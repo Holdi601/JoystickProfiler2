@@ -65,7 +65,7 @@ public static class FunctionNames
 
         // JoyPro's plain names of the catalog's slots (DB/Functions/slots.json) that the quick review shows instead of a
         // slot id ("GearIn", "Trim_NoseDown", "LaunchWeapon"): DCS, Falcon BMS and the other games set up by slots (ById)
-        N("Function name: Trigger: first click"), N("Function name: Cursor (TDC) left/right"), N("Function name: Cursor (TDC) up/down"),
+        N("Function name: Trigger: first stage"), N("Function name: Cursor (TDC) left/right"), N("Function name: Cursor (TDC) up/down"),
         N("Function name: Cursor (TDC) up"), N("Function name: Cursor (TDC) down"), N("Function name: Cursor (TDC) left"), N("Function name: Cursor (TDC) right"),
         N("Function name: Cursor (TDC) press"), N("Function name: China hat forward"), N("Function name: China hat back"),
         N("Function name: Radio 1: talk"), N("Function name: Radio 2: talk"), N("Function name: Intercom: talk"), N("Function name: IFF check"),
@@ -108,7 +108,7 @@ public static class FunctionNames
         ["trim_axis_aileron"] = "Aileron trim", ["trim_axis_elevator"] = "Elevator trim", ["trim_axis_rudder"] = "Rudder trim", // nonloc
         ["gear_toggle"] = "Landing gear up/down", ["gearin"] = "Landing gear up", ["gearout"] = "Landing gear down", // nonloc
         ["flapsdown"] = "Flaps down", ["flapsup"] = "Flaps up", ["flaps_toggle"] = "Flaps toggle", ["flapsneutral"] = "Flaps middle", // nonloc
-        ["trigger1ststage"] = "Trigger: first click", ["trigger2ndstage"] = "Fire gun", ["launchweapon"] = "Launch weapon", // nonloc
+        ["trigger1ststage"] = "Trigger: first stage", ["trigger2ndstage"] = "Fire gun", ["launchweapon"] = "Launch weapon", // nonloc
         ["comm1_up"] = "Radio 1: talk", ["comm2_down"] = "Radio 2: talk", ["comm3_aft_ics"] = "Intercom: talk", ["comm4_fwd_iff"] = "IFF check", ["easycomms"] = "Command menu", // nonloc
         ["radar_gunsight_rng_2"] = "Radar range +", ["radar_gunsight_rng"] = "Radar range -", // nonloc
         ["cms_fwd_start_program_or_just_flare"] = "Flares and chaff program (CMS forward)", ["cms_aft_panic_or_just_chaff"] = "Chaff (CMS back)", // nonloc
@@ -172,7 +172,11 @@ public static class FunctionNames
         if (ById.TryGetValue(id, out string? english))
             return Translate(english);
         if (System.Text.RegularExpressions.Regex.Match(id, @"^weaponselector(\d)", System.Text.RegularExpressions.RegexOptions.IgnoreCase) is { Success: true } select)
-            return T("Function name: Weapon select {0}", select.Groups[1].Value);
+        {
+            // (English has no translation file: the key's prefix is no part of the name, walkthrough 2026-11-30)
+            string text = T("Function name: Weapon select {0}", select.Groups[1].Value);
+            return text.StartsWith(Prefix, StringComparison.Ordinal) ? text[Prefix.Length..] : text;
+        }
         string plain = JoyPro.Gui.Models.SetupReviewRow.PlainName(bare);
         if (IsKnown(plain))
             return Translate(plain);

@@ -223,6 +223,7 @@ public sealed partial class MainWindowViewModel
         DetentCalibrationText = string.Empty;
         DetentHasCalibration = false;
         DetentCalibratedTravel = double.NaN;
+        ClearDetentFlow();
         DetentStatus = SelectedBindIsAxis ? T("Loading...") : T("Select a throttle axis relation.");
         if (IsDetentExpanded && SelectedBindIsAxis && SelectedBind != null)
             _ = LoadDetentAsync();
@@ -250,6 +251,7 @@ public sealed partial class MainWindowViewModel
             return;
         }
         ApplyDetentShow(result.StandardOutput);
+        await LoadDetentPairAsync(version);
     }
 
     internal void ApplyDetentShow(string output)
@@ -303,6 +305,7 @@ public sealed partial class MainWindowViewModel
             foreach (JsonElement group in root.GetProperty("Groups").EnumerateArray())
                 DetentGroups.Add(ParseDetentGroup(group, detentTravel));
             OnPropertyChanged(nameof(HasDetentGroups));
+            ReadDetentAircraftStates(root);
 
             // "Not calibrated" is the state line's to say, once.
             List<string> warnings = root.GetProperty("Warnings").EnumerateArray().Select(w => w.GetString() ?? string.Empty)
@@ -316,6 +319,7 @@ public sealed partial class MainWindowViewModel
             DetentLoaded = true;
             OnPropertyChanged(nameof(CanPrepareDetentCopy));
             OnPropertyChanged(nameof(CanCopyDetent));
+            UpdateDetentResult();
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
         {
@@ -341,8 +345,8 @@ public sealed partial class MainWindowViewModel
             string own = GetJsonString(game, "OwnScope");
             if (own.Length > 0)
             {
-                // 2.7.1 report: the helicopters' own DCS curve kept detent mode off; say how to hand it back.
-                lines.Add(T("{0}: own tuning ({1}) wins over detent mode. To let detent mode bend it, tick {0} in the curve above and press Use the default curve again.", title, own));
+                // 2.7.1 report: the helicopters' own DCS curve kept detent mode off (Hand them to detent mode, above, gives it back).
+                lines.Add(T("{0}: an own curve wins over detent mode.", title));
                 continue;
             }
             if (!game.TryGetProperty("Fit", out JsonElement fit) || fit.ValueKind != JsonValueKind.Object)

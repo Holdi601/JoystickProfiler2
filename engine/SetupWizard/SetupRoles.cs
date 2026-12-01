@@ -20,11 +20,17 @@ namespace JoyPro.Setup
         public const string Collective = "collective";
         public const string Pedals = "pedals";
         public const string Panel = "panel";
+        // (owner list 2026-11-28: keypads and displays are laid out too) a UFC / ICP / CDU keypad panel, an MFD bezel panel
+        // (Cougar MFDs), the keyboard's number block for the cockpit keypads, the whole keyboard for cockpit keyboards
+        public const string KeypadPanel = "keypad-panel";
+        public const string MfdPanel = "mfd-panel";
+        public const string Numpad = "numpad";
+        public const string CockpitKeyboard = "cockpit-keyboard";
         public const string KeyboardJoystick = "keyboard-joystick";
         public const string Virtual = "virtual";
         public const string Unused = "unused";
 
-        public static readonly string[] All = { MainStick, HeliStick, LeftStick, Throttle, Collective, Pedals, Panel, KeyboardJoystick, Virtual, Unused };
+        public static readonly string[] All = { MainStick, HeliStick, LeftStick, Throttle, Collective, Pedals, Panel, KeypadPanel, MfdPanel, Numpad, CockpitKeyboard, KeyboardJoystick, Virtual, Unused };
 
         public static string Title(string role)
         {
@@ -37,6 +43,10 @@ namespace JoyPro.Setup
                 case Collective: return "Collective (helicopters)";
                 case Pedals: return "Pedals";
                 case Panel: return "Panel / button box";
+                case KeypadPanel: return "UFC / keypad panel";
+                case MfdPanel: return "MFD bezel panel";
+                case Numpad: return "Numpad (for cockpit keypads)";
+                case CockpitKeyboard: return "Keyboard for cockpit keyboards";
                 case KeyboardJoystick: return "Keyboard joystick (extra)";
                 case Virtual: return "Virtual device (kept as is)";
                 default: return "Not used";
@@ -46,7 +56,21 @@ namespace JoyPro.Setup
         // Roles whose inputs the plan binds.
         public static bool Binds(string role)
         {
-            return role == MainStick || role == HeliStick || role == LeftStick || role == Throttle || role == Collective || role == Pedals || role == Panel;
+            return role == MainStick || role == HeliStick || role == LeftStick || role == Throttle || role == Collective || role == Pedals || role == Panel ||
+                   role == KeypadPanel || role == MfdPanel || role == Numpad || role == CockpitKeyboard;
+        }
+
+        // A panel role (system switches, keypads, display keys): no hand holds it in flight.
+        public static bool IsPanel(string role)
+        {
+            return role == Panel || role == KeypadPanel || role == MfdPanel || role == Numpad || role == CockpitKeyboard;
+        }
+
+        // A role whose inputs take only keypad / display functions (the keypad functions on a keypad panel or the keyboard,
+        // the display keys on an MFD bezel panel).
+        public static bool KeysOnly(string role)
+        {
+            return role == KeypadPanel || role == MfdPanel || role == Numpad || role == CockpitKeyboard;
         }
 
         // The proposal: catalog kind and hand first, then the device the profile already uses most, a known layout and
@@ -68,7 +92,9 @@ namespace JoyPro.Setup
                 string kind = (device.Kind ?? string.Empty).ToLowerInvariant();
                 if (kind == "gamepad" && !hasStick)
                     continue;
-                if (kind == "virtual" || Regex.IsMatch(name, @"\bvjoy\b|vigem|virtual (joystick|device|controller)") || device.VidPid.Equals("1234:BEAD", StringComparison.OrdinalIgnoreCase))
+                if (kind == "keyboard-keys")
+                    Set(device, device.Role.Length > 0 ? device.Role : Numpad, "the keyboard: the cockpit keypads' keys in the game's keyboard column (only when you choose it)");
+                else if (kind == "virtual" || Regex.IsMatch(name, @"\bvjoy\b|vigem|virtual (joystick|device|controller)") || device.VidPid.Equals("1234:BEAD", StringComparison.OrdinalIgnoreCase))
                     Set(device, Virtual, "virtual device: binds on it are kept, the plan does not use it");
                 else if (kind == "keyboard" || Regex.IsMatch(name, @"wooting|keyboard"))
                     Set(device, KeyboardJoystick, "keyboard with joystick mode: an extra, kept for your keyboard binds");
@@ -116,7 +142,11 @@ namespace JoyPro.Setup
             foreach (SetupDevice device in devices.Where(d => d.ProposedRole.Length == 0))
             {
                 string kind = device.Kind ?? string.Empty;
-                if (kind == "panel" || kind == "mfd" || kind == "buttonbox" || kind == "controller")
+                if (kind == "mfd")
+                    Set(device, MfdPanel, "MFD bezel panel: the display keys (OSB) and rockers of the aircraft's displays");
+                else if (kind == "panel" && KeypadLike(device))
+                    Set(device, KeypadPanel, "UFC / keypad panel: the cockpit keypad's keys, digits on digits");
+                else if (kind == "panel" || kind == "buttonbox" || kind == "controller")
                     Set(device, Panel, "panel / button box: system switches where their type and label fit");
                 else if (kind == "stick" || kind == "hotas" || kind == "yoke" || kind == "base")
                     Set(device, Unused, "a second " + (IsLeftHand(device) ? "left" : "right") + "-hand stick: an alternative (one device per hand)" +
@@ -155,6 +185,28 @@ namespace JoyPro.Setup
         {
             if (list.Count > 0 && list[0].ProposedRole.Length == 0)
                 Set(list[0], role, reason);
+        }
+
+        // A panel that is a cockpit keypad (WinWing UFC / ICP, MCDU, a keypad box): its keys are digits, or its name says so.
+        private static bool KeypadLike(SetupDevice device)
+        {
+            return device.Keypad || Regex.IsMatch(device.Model + " " + device.ModelId, @"\b(ufc|icp|cdu|mcdu|fmc|keypad|ufcp|pvi)\b", RegexOptions.IgnoreCase);
+        }
+
+        // Whether these inputs are a keypad's: ten digits (labels 0-9, keypad positions panel.key.0-9).
+        public static bool KeypadInputs(IEnumerable<SetupInput> inputs)
+        {
+            HashSet<string> digits = new HashSet<string>(StringComparer.Ordinal);
+            foreach (SetupInput input in inputs.Where(i => !i.IsAxis))
+            {
+                Match label = Regex.Match(input.Label ?? string.Empty, @"^\s*(\d)(\s|/|$)");
+                Match key = Regex.Match(input.Control ?? string.Empty, @"^panel\.key\.(\d)$");
+                if (label.Success)
+                    digits.Add(label.Groups[1].Value);
+                else if (key.Success)
+                    digits.Add(key.Groups[1].Value);
+            }
+            return digits.Count >= 10;
         }
 
         private static void Set(SetupDevice device, string role, string reason)
@@ -212,7 +264,7 @@ namespace JoyPro.Setup
                 set.Add(right.Device);
             if (left != null)
                 set.Add(left.Device);
-            foreach (SetupDevice device in devices.Where(d => d.Role == Pedals || d.Role == Panel))
+            foreach (SetupDevice device in devices.Where(d => d.Role == Pedals || IsPanel(d.Role)))
                 set.Add(device.Device);
             return set;
         }
@@ -245,6 +297,9 @@ namespace JoyPro.Setup
                 rules.Add("Pedals: yaw / rudder and toe brakes on " + Short(pedals) + ".");
             if (panels.Count > 0)
                 rules.Add("Panels: system switches (gear, lights, master arm ...) where their type and label fit: " + string.Join(", ", panels.Select(Short)) + ".");
+            List<SetupDevice> keypads = devices.Where(d => KeysOnly(d.Role)).ToList();
+            if (keypads.Count > 0)
+                rules.Add("Keypads and display keys: the cockpit keypads' keys (digits on digits) and the displays' keys: " + string.Join(", ", keypads.Select(Short)) + ".");
             // Devices JoyPro does not know (not in its device list): set up anyway, like a usual device of their kind.
             foreach (SetupDevice device in devices.Where(d => d.Generic && Binds(d.Role)))
             {

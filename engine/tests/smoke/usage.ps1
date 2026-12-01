@@ -92,10 +92,10 @@ try {
     Run-Engine @("--profile", $usProfile, "binds", "set", "Target Management System Up", "--device", "AA Test Panel {aaaaaaaa-0000-0000-0000-000000000004}", "--input", "JOY_BTN7") | Out-Null
     Run-Engine @("--profile", $usProfile, "relations", "add", "Target Management System Up [F-15E]", "--button", "--node", "DCS:aa_tms_up_15e:F-15E") | Out-Null
     $usStyled = Run-Engine @("--confirm-corrections", "false", "--profile", $usProfile, "relations", "auto-assign", "--ignore-device", "AA Test Base", "--dry-run", "--text")
-    Assert-Match $usStyled.Output "(?m)^  - Target Management System Up \[F-15E\] => AA Test Panel \{[^}]+\} JOY_BTN7" "the new aircraft did not follow the most used one's control."
+    Assert-Match $usStyled.Output "(?m)^  - (Target switch \(TMS\) up|Target Management System Up) \[F-15E\] => AA Test Panel \{[^}]+\} JOY_BTN7" "the new aircraft did not follow the most used one's control."
     Assert-Match $usStyled.Output "Usage ranking: 1 function" "auto-assign did not say it followed the usage ranking."
     $usPlain = Run-Engine @("--usage-style", "off", "--confirm-corrections", "false", "--profile", $usProfile, "relations", "auto-assign", "--ignore-device", "AA Test Base", "--dry-run", "--text")
-    Assert-Match $usPlain.Output "(?m)^  - Target Management System Up \[F-15E\] => AA Test Stick \{[^}]+\} JOY_BTN4 \(stick.hat.tms.up\)" "--usage-style off still followed the usage ranking."
+    Assert-Match $usPlain.Output "(?m)^  - (Target switch \(TMS\) up|Target Management System Up) \[F-15E\] => AA Test Stick \{[^}]+\} JOY_BTN4 \(stick.hat.tms.up\)" "--usage-style off still followed the usage ranking."
     Write-Host "Usage statistics: OK"
 }
 finally {

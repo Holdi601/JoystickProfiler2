@@ -19,13 +19,16 @@ internal static class EngineTexts
         N("needs an MFD device"), N("no axis on the devices the hands reach for {0}"), N("no button on the devices the hands reach for {0}"),
         N("no fitting axis (flight axes only take their own functions)"), N("no fitting input (grips keep cockpit panel functions off; no panel button left)"),
         N("every fitting input is taken by more important functions of {0} (best: {1} = {2})"),
+        N("every fitting axis is taken by more important functions of {0} (best: {1} = {2})"),
         N("every fitting input is taken by more important functions of the same aircraft (best: {0} = {1})"),
+        N("every fitting input is taken by a function of another aircraft you didn't pick (best: {0} = {1})"),
+        N("every fitting axis is taken by a function of another aircraft you didn't pick (best: {0} = {1})"),
         N("no hat with the free up direction for its set ({0}): a set goes together on one hat or not at all"),
         N("no hat with the free down direction for its set ({0}): a set goes together on one hat or not at all"),
         N("no hat with the free left direction for its set ({0}): a set goes together on one hat or not at all"),
         N("no hat with the free right direction for its set ({0}): a set goes together on one hat or not at all"),
         N("no hat with the free press direction for its set ({0}): a set goes together on one hat or not at all"), N("every fitting input is taken"),
-        N("your own modifier"), N("the pinky lever / button, the classic shift"), N("a grip button JoyPro reserved as shift"),
+        N("your own modifier"), N("the pinky lever / button, the classic shift"), N("a grip button JoyPro reserved as shift"), N("a base button JoyPro reserved as shift"),
         N("the aircraft already have it on another input ({0})"),
         N("mode switch up: the air to air layer"), N("mode switch down: the air to ground layer"), N("mode switch up: the air to ground layer"), N("mode switch down: the air to air layer")
     ];
@@ -43,15 +46,23 @@ internal static class EngineTexts
         N("Throttle: no lever, slider or throttle wheel on your devices ({0}): a throttle on a spring-return stick axis would snap back - use the game's throttle keys or add a throttle."),
         N("Looking around in {0}: no spring-centred axis is left for the look axes - {1} stays free for it: turn it into the look axes with Hat to axes (virtual functions) or set it as the view hat in the game."),
         N("Looking around in {0}: no spring-centred axis and no free grip hat on your devices (a hardware limit): use the mouse, the game's view keys or head tracking."),
-        N("Only {0} free buttons on the sticks for the {1} most important functions of {2}: JoyPro added {3} modifier(s) although you asked for none."),
-        N("Only {0} free buttons on the sticks for the {1} most important functions: JoyPro added {2} modifier(s) although you asked for none."),
-        N("Only {0} free buttons on the sticks for the {1} most important functions of {2}: JoyPro added {3} modifier(s) although you asked for at most {4}."),
-        N("Only {0} free buttons on the sticks for the {1} most important functions: JoyPro added {2} modifier(s) although you asked for at most {3}."),
+        N("Only {0} free buttons on the sticks for the {1} most important functions of {2}: JoyPro added {3} modifier although you asked for none."),
+        N("Only {0} free buttons on the sticks for the {1} most important functions of {2}: JoyPro added {3} modifiers although you asked for none."),
+        N("Only {0} free buttons on the sticks for the {1} most important functions: JoyPro added {2} modifier although you asked for none."),
+        N("Only {0} free buttons on the sticks for the {1} most important functions: JoyPro added {2} modifiers although you asked for none."),
+        N("Only {0} free buttons on the sticks for the {1} most important functions of {2}: JoyPro added {3} modifier although you asked for at most {4}."),
+        N("Only {0} free buttons on the sticks for the {1} most important functions of {2}: JoyPro added {3} modifiers although you asked for at most {4}."),
+        N("Only {0} free buttons on the sticks for the {1} most important functions: JoyPro added {2} modifier although you asked for at most {3}."),
+        N("Only {0} free buttons on the sticks for the {1} most important functions: JoyPro added {2} modifiers although you asked for at most {3}."),
         N("Only {0} of the {1} modifiers you allowed were needed."),
-        N("No free hat for {0} of {1}: JoyPro added {2} modifier(s) although you asked for none."),
-        N("No free hat for {0} of {1}: JoyPro added {2} modifier(s) although you asked for at most {3}."),
+        N("No free hat for {0} of {1}: JoyPro added {2} modifier although you asked for none."),
+        N("No free hat for {0} of {1}: JoyPro added {2} modifiers although you asked for none."),
+        N("No free hat for {0} of {1}: JoyPro added {2} modifier although you asked for at most {3}."),
+        N("No free hat for {0} of {1}: JoyPro added {2} modifiers although you asked for at most {3}."),
         N("Phase layers: not needed, the functions fit without the mode switch."),
         N("{0} display / keypad commands left out: no MFD or keypad device in this setup."),
+        N("{0} display key commands left out: no MFD device in this setup."),
+        N("{0} keypad commands left out: no keypad device in this setup."),
         N("{0} new relations for {1} aircraft / games"), N("{0} functions placed, {1} not placed, {2} of your binds kept."),
         N("Placement {0} % toward the real aircraft: the same button for the same job in every aircraft."),
         N("Placement {0} % toward the real aircraft: aircraft whose real HOTAS has a function elsewhere got their own relation ({1} split relations). Positions from the {2}."),
@@ -90,7 +101,14 @@ internal static class EngineTexts
         N("Pedals: yaw / rudder and toe brakes on {0}."), N("Panels: system switches (gear, lights, master arm ...) where their type and label fit: {0}."),
         N("{0}: an extra, kept for your keyboard binds (the plan does not bind it)."), N("{0}: virtual, its binds are kept."), N("Not used: {0}."),
         N("Flight controls"), N("Weapons, countermeasures, sensors"), N("Systems"), N("Views and comms"), N("Display keys"),
-        N("Flying"), N("Take-off and landing"), N("Navigation"), N("Air to air"), N("Air to ground"), N("Comms"), N("Views")
+        N("Flying"), N("Take-off and landing"), N("Navigation"), N("Air to air"), N("Air to ground"), N("Comms"), N("Views"),
+        // (owner list 2026-11-28: keypads and display keys laid out)
+        N("UFC / keypad panel"), N("MFD bezel panel"), N("Numpad (for cockpit keypads)"),
+        N("Keyboard for cockpit keyboards"), N("MFD bezel panel: the display keys (OSB) and rockers of the aircraft's displays"), N("UFC / keypad panel: the cockpit keypad's keys, digits on digits"),
+        N("the keyboard: the cockpit keypads' keys in the game's keyboard column (only when you choose it)"), N("Keypads and display keys: the cockpit keypads' keys (digits on digits) and the displays' keys: {0}."), N("A panel with the role \"UFC / keypad panel\" or \"MFD bezel panel\", or the keyboard as \"Numpad (for cockpit keypads)\", lays them out."),
+        N("Cockpit keypads on your keyboard: {0}"), N("They go into DCS's keyboard column. Export with \"DCS: keep keyboard defaults\" off; only DCS's default keys on these keys go, for these aircraft only, after a backup."), N("the modifier you chose for the letters of the cockpit keyboards"),
+        N("a keypad panel"), N("an MFD bezel panel"), N("your numpad"),
+        N("your numpad + keyboard"), N("other panel buttons")
     ];
 
     // Changing the plan by hand.
@@ -149,5 +167,30 @@ internal static class EngineTexts
         N("\"{0}\": some of its DCS commands serve {1} and other aircraft at once ({2}); they stay."),
         N("No {0} in your setup for: {1}"), N("No bound axis relation of that kind for: {0}"),
         N("The local AI model was not asked: {0}"), N("The local AI model did not start: {0}"), N("The local AI model did not answer: {0}")
+    ];
+
+    // One way per function, the wheel brake fitted to the hardware, pairs and the same input for every aircraft
+    // (engine/SetupWizard/SetupVariants.cs, SetupPlanner.cs; a note is "One way per function; <family>; <form>; <reason>").
+    public static readonly string[] Variants =
+    [
+        N("One way per function"),
+        N("Landing gear"), N("Flaps"), N("Speed brake"), N("Master arm"), N("Tail hook"), N("Canopy"), N("Gun arm / safety"), N("Alternator"), N("Battery"),
+        N("Master mode (NAV / A-A / A-G)"), N("Night vision"), N("Radar mode"), N("Weapon select"), N("Wing fold"), N("Change seat"), N("Exterior lights"),
+        N("one toggle button"), N("next / previous"), N("separate buttons"), N("its most important position only"), N("left out"), N("one button per position"),
+        N("inputs are short ({0} buttons for {1} functions of {2})"), N("inputs are short ({0} buttons for {1} functions)"), N("there is room ({0} buttons for {1} functions)"),
+        N("you asked for one input (toggle / cycle)"), N("you asked for separate buttons"), N("a switch of your devices is labelled for it"),
+        N("both positions fit one latched switch of your devices"), N("separate buttons would have taken an input a more important function needs"),
+        N("the game has no one-button command for it"), N("the game has no separate commands for it"), N("the other form found no input"),
+        N("One wheel brake on your one brake axis for both wheels (each aircraft's both-brakes command, else its left and right brake together)."),
+        N("The wheel brake is a button (no toe brakes or brake lever on your devices)."),
+        N("Wheel brake left / right buttons for {0} (they steer on the ground by braking one wheel)."),
+        N("Wheel brake left / right (steering on the ground)"), N("the aircraft steer on the ground by braking one wheel, and there is room"),
+        N("inputs are short (the one wheel brake input brakes both wheels)"),
+        N("No free button for the landing gear of {0}: JoyPro added {1} modifier although you asked for none."),
+        N("No free button for the landing gear of {0}: JoyPro added {1} modifiers although you asked for none."),
+        N("No free button for the landing gear of {0}: JoyPro added {1} modifier although you asked for at most {2}."),
+        N("No free button for the landing gear of {0}: JoyPro added {1} modifiers although you asked for at most {2}."),
+        N("the same input as for the other aircraft that have it"), N("the other half of its pair"), N("next to the other half of its pair"),
+        N("its other half ({0}) found no input, and one half of a pair alone is no use")
     ];
 }

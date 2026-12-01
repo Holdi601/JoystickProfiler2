@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -47,9 +47,9 @@ public sealed partial class MainWindowViewModel
         {
             // The quick path writes to the game right away (pad games: the pad steps instead, they get no export); the
             // full wizard opens the Export page.
-            if (made is { QuickMode: true, PadGamesOnly: true })
+            if (made is { PadGamesOnly: true } && (made.QuickMode || made.StartedQuick))
                 QuickSetUpPad(made.ChosenGames);
-            else if (made is { QuickMode: true })
+            else if (made is { QuickMode: true } or { StartedQuick: true })
                 _ = QuickExportAsync(made.ChosenGames);
             else
                 CurrentStage = UiStage.Export;
@@ -68,14 +68,23 @@ public sealed partial class MainWindowViewModel
         // "Use this layout" on the Cockpits page before the wizard was made.
         if (TakePendingCockpitLayout() is { } cockpit)
             wizard.UseCockpitLayout(cockpit);
+        // Where the profile is saved (no profile open), the binds the games already have, and the last screen.
+        WireSetupWizardStartAndEnd(wizard);
+        _ = wizard.LookAtGameBindsAsync();
         return wizard;
     }
 
-    private Task<EngineCommandResult?> RunSetupWizardEngineAsync(System.Collections.Generic.IReadOnlyList<string> args, bool includeProfile, bool mutatesProfile, string busyLabel, bool quiet)
+    private async Task<EngineCommandResult?> RunSetupWizardEngineAsync(System.Collections.Generic.IReadOnlyList<string> args, bool includeProfile, bool mutatesProfile, string busyLabel, bool quiet)
     {
+        // The steps that read the games' command lists wait for their update in the background (first start).
+        await WaitForCommandListsAsync(args);
         bool withProfile = mutatesProfile || (includeProfile && HasProfile);
-        return RunEngineAsync(args, withProfile, mutatesProfile, busyLabel, forceText: false, background: quiet);
+        return await RunEngineAsync(args, withProfile, mutatesProfile, busyLabel, forceText: false, background: quiet);
     }
+
+    // Tests: an engine call as the setup makes it.
+    internal Task<EngineCommandResult?> RunSetupWizardEngineForTestsAsync(IReadOnlyList<string> args) =>
+        RunSetupWizardEngineAsync(args, includeProfile: false, mutatesProfile: false, busyLabel: "Test", quiet: true); // nonloc
 
     private async Task SetupWizardAppliedAsync()
     {

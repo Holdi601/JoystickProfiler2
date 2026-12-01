@@ -36,7 +36,7 @@ public sealed class DeviceReplaceTests
         Assert.True(vm.HasDeviceRemapNotice);
         Assert.True(vm.CanUndoDeviceRemap);
         DeviceRemapNoticeItem item = Assert.Single(vm.DeviceRemapNoticeItems);
-        Assert.StartsWith("LEFT VPC Throttle MT-50 CM: 127 bind(s), 1 modifier(s) moved", item.Text);
+        Assert.StartsWith("LEFT VPC Throttle MT-50 CM: 127 binds and 1 modifier moved", item.Text);
         Assert.Contains("{42CEC570-0A3F-11f0-800B-444553540000}", item.Text);
         Assert.Contains("vJoy Device", vm.DeviceRemapSkippedText);
         Assert.True(vm.HasDeviceRemapSkipped);

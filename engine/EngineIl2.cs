@@ -402,6 +402,24 @@ namespace JoyPro.Engine
                 ? new Dictionary<string, string>(InternalDataManagement.JoystickAliases, StringComparer.OrdinalIgnoreCase)
                 : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
+            // (action id, device, input, axis) -> the relation that has it: a bind imported before under its readable name is
+            // found again (the machine key of older imports is found by its name).
+            Dictionary<string, string> byBind = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            // The names JoyPro's //JP: comments give lines of this import: a readable name never takes one of them.
+            HashSet<string> ownNames = new HashSet<string>(candidates.Where(c => c != null && !c.NameGenerated && !string.IsNullOrWhiteSpace(c.RelationName)).Select(c => c.RelationName.Trim()), StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<string, Relation> pair in relations)
+            {
+                Bind known;
+                if (pair.Value == null || pair.Value.NODES == null || !binds.TryGetValue(pair.Key, out known) || known == null)
+                    continue;
+                foreach (RelationItem node in pair.Value.NODES.Where(n => n != null && string.Equals(n.Game, Il2Game, StringComparison.OrdinalIgnoreCase)))
+                {
+                    string key = BindKey(node.ID, known.Joystick, pair.Value.ISAXIS ? known.JAxis : known.JButton, pair.Value.ISAXIS);
+                    if (!byBind.ContainsKey(key))
+                        byBind[key] = pair.Key;
+                }
+            }
+
             for (int i = 0; i < candidates.Count; i++)
             {
                 ImportCandidate candidate = candidates[i];
@@ -412,6 +430,10 @@ namespace JoyPro.Engine
                 }
 
                 string relationName = candidate.RelationName;
+                string sameBind;
+                if (candidate.NameGenerated && !relations.ContainsKey(relationName) &&
+                    byBind.TryGetValue(BindKey(candidate.NodeId, candidate.Joystick, candidate.Input, candidate.IsAxis), out sameBind))
+                    relationName = sameBind;
                 if (TryGetCompatibleExistingRelation(relationName, candidate, relations, binds, out Relation existingRelation, out Bind existingBind))
                 {
                     MergeCandidateIntoExisting(candidate, existingRelation, existingBind, aliases);
@@ -452,7 +474,9 @@ namespace JoyPro.Engine
                     continue;
                 }
 
-                if (relations.ContainsKey(relationName))
+                if (candidate.NameGenerated)
+                    relationName = JoyPro.Engine.Games.GameProfileBridge.ReadableImportName(candidate.Title, candidate.Description, Il2Game, "IL-2 Sturmovik: Great Battles", relations, ownNames);
+                else if (relations.ContainsKey(relationName))
                     relationName = BuildUniqueRelationName(relationName, relations);
 
                 Relation relation = new Relation();
@@ -491,6 +515,7 @@ namespace JoyPro.Engine
 
                 relations[relationName] = relation;
                 binds[relationName] = bind;
+                byBind[BindKey(candidate.NodeId, candidate.Joystick, candidate.Input, candidate.IsAxis)] = relationName;
                 result.ImportedRelations++;
                 result.ImportedBinds++;
 
@@ -516,6 +541,11 @@ namespace JoyPro.Engine
             InternalDataManagement.ResyncBindsToMods();
             InternalDataManagement.ResyncRelations();
             InternalDataManagement.RecalcFigures();
+        }
+
+        private static string BindKey(string nodeId, string joystick, string input, bool isAxis)
+        {
+            return (nodeId ?? string.Empty).Trim() + "" + (joystick ?? string.Empty).Trim() + "" + (input ?? string.Empty).Trim() + "" + (isAxis ? "1" : "0");
         }
 
         private static bool TryGetCompatibleExistingRelation(
@@ -745,6 +775,8 @@ namespace JoyPro.Engine
 
                     ImportCandidate candidate = new ImportCandidate();
                     candidate.RelationName = relationName;
+                    candidate.NameGenerated = string.IsNullOrWhiteSpace(meta.RelationName);
+                    candidate.Title = EngineReadableNames.Il2Title(line.Id, line.Description);
                     candidate.NodeId = line.Id + (side.SideSuffix == '\0' ? string.Empty : side.SideSuffix.ToString());
                     candidate.IsAxis = isAxis;
                     candidate.Joystick = joystick;
@@ -3025,6 +3057,9 @@ namespace JoyPro.Engine
         private sealed class ImportCandidate
         {
             public string RelationName { get; set; }
+            // The name is the machine key of BuildGeneratedRelationName (no //JP: name): the relation gets Title instead.
+            public bool NameGenerated { get; set; }
+            public string Title { get; set; }
             public string NodeId { get; set; }
             public bool IsAxis { get; set; }
             public string Joystick { get; set; }

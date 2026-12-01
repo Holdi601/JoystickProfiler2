@@ -113,6 +113,20 @@
         <Setter Property="Width" Value="24" />
         <Setter Property="Height" Value="24" />
     </Style>
+    <!-- (on an accent button: the text colour of the button on a light veil of it - Border.iconVeil under the badge) -->
+    <Style Selector="Border.iconBadge.onAccent">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.iconBadge.onAccent > PathIcon">
+        <Setter Property="Foreground" Value="{DynamicResource JP.OnAccentTextBrush}" />
+    </Style>
+    <Style Selector="Border.iconVeil">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Background" Value="{DynamicResource JP.OnAccentTextBrush}" />
+        <Setter Property="Opacity" Value="0.2" />
+    </Style>
     <Style Selector="Border.iconBadge.warn">
         <Setter Property="Background" Value="{DynamicResource JP.Chip.WarnBrush}" />
     </Style>
@@ -167,6 +181,13 @@
     <Style Selector="TextBlock.warnText">
         <Setter Property="Foreground" Value="{DynamicResource JP.WarnTextBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.okText">
+        <Setter Property="Foreground" Value="{DynamicResource JP.OkTextBrush}" />
+    </Style>
+    <!-- A value the row inherits (from its game or the default curve), not one set for it: quieter than one set by you -->
+    <Style Selector="TextBlock.caption.inherited">
+        <Setter Property="FontStyle" Value="Italic" />
     </Style>
 
     <!-- Chips -->
@@ -361,6 +382,17 @@
         <Setter Property="Padding" Value="6" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <!-- The Start page's big choices without a profile (NoProfileChoice): a card that is a button. -->
+    <Style Selector="Button.choiceCard">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="MinHeight" Value="160" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JP.BorderBrush}" />
+    </Style>
+    <Style Selector="Button.choiceCard.accent">
+        <Setter Property="BorderThickness" Value="2" />
     </Style>
     <!-- Red text on the surface color with a red frame: Fluent's gray button face is too dark for red text in the light theme. -->
     <Style Selector="Button.danger">

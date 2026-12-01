@@ -285,6 +285,10 @@ public sealed partial class MainWindowViewModel
         ClearAxisTuningRows();
         axisTuningStored = new(StringComparer.OrdinalIgnoreCase);
         axisTuningUses = new(StringComparer.OrdinalIgnoreCase);
+        axisTuningBlocked = new(StringComparer.OrdinalIgnoreCase);
+        AxisTuningSummaryText = string.Empty;
+        AxisTuningNoticeText = string.Empty;
+        UpdateDetentHeader();
         axisTuningXboxPadGames = new(StringComparer.OrdinalIgnoreCase);
         OnPropertyChanged(nameof(AxisTuningXboxPadNote));
         OnPropertyChanged(nameof(HasAxisTuningXboxPadNote));

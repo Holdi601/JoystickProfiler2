@@ -1423,7 +1423,7 @@
     "names": [
      "MOZA FMP18"
     ],
-    "note": "Layout unpublished; placeholder button list."
+    "note": "Layout unpublished; placeholder button list. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
    },
    "image": "https://us.mozaracing.com/cdn/shop/files/FMP18-1.png?v=1783499175&width=2000",
    "productUrl": "https://us.mozaracing.com/products/fmp18",
@@ -1723,7 +1723,7 @@
      "MOZA MA3F FCD",
      "MOZA MA3F MFCD Display"
     ],
-    "note": "Placeholder button list."
+    "note": "A320-style MCDU with display. Button numbers 1-74 and key names from MobiFlight's MA3F definition (MobiFlight is MOZA's integration partner): digits, letters, LSK 1L-6R, page keys, arrows, BRT / DIM and two blank keys."
    },
    "image": "https://us.mozaracing.com/cdn/shop/files/MA3F-1.png?v=1783500052&width=2000",
    "productUrl": "https://us.mozaracing.com/products/ma3f-fcd",
@@ -1731,39 +1731,451 @@
     "https://us.mozaracing.com/products/ma3f-fcd",
     "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/moza/moza_ma3f.joystick.json"
    ],
-   "confidence": "low",
+   "confidence": "medium",
    "axes": [],
    "controls": [
     {
-     "control": "panel.button.1",
+     "input": "JOY_BTN1",
+     "control": "panel.key.1",
+     "label": "1",
      "type": "momentary"
     },
     {
-     "control": "panel.button.2",
+     "input": "JOY_BTN2",
+     "control": "panel.key.2",
+     "label": "2",
      "type": "momentary"
     },
     {
-     "control": "panel.button.3",
+     "input": "JOY_BTN3",
+     "control": "panel.key.3",
+     "label": "3",
      "type": "momentary"
     },
     {
-     "control": "panel.button.4",
+     "input": "JOY_BTN4",
+     "control": "panel.key.4",
+     "label": "4",
      "type": "momentary"
     },
     {
-     "control": "panel.button.5",
+     "input": "JOY_BTN5",
+     "control": "panel.key.5",
+     "label": "5",
      "type": "momentary"
     },
     {
-     "control": "panel.button.6",
+     "input": "JOY_BTN6",
+     "control": "panel.key.6",
+     "label": "6",
      "type": "momentary"
     },
     {
-     "control": "panel.button.7",
+     "input": "JOY_BTN7",
+     "control": "panel.key.7",
+     "label": "7",
      "type": "momentary"
     },
     {
-     "control": "panel.button.8",
+     "input": "JOY_BTN8",
+     "control": "panel.key.8",
+     "label": "8",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "panel.key.9",
+     "label": "9",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "panel.key.period",
+     "label": ".",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "panel.key.0",
+     "label": "0",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "panel.key.plusminus",
+     "label": "+/-",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "panel.key.a",
+     "label": "A",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "panel.key.b",
+     "label": "B",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "panel.key.c",
+     "label": "C",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "panel.key.d",
+     "label": "D",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "panel.key.e",
+     "label": "E",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "panel.key.f",
+     "label": "F",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "panel.key.g",
+     "label": "G",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "panel.key.h",
+     "label": "H",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.key.i",
+     "label": "I",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.key.j",
+     "label": "J",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.key.k",
+     "label": "K",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.key.l",
+     "label": "L",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.key.m",
+     "label": "M",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.key.n",
+     "label": "N",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "panel.key.o",
+     "label": "O",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "panel.key.p",
+     "label": "P",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "panel.key.q",
+     "label": "Q",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "panel.key.r",
+     "label": "R",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "panel.key.s",
+     "label": "S",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "panel.key.t",
+     "label": "T",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "panel.key.u",
+     "label": "U",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "panel.key.v",
+     "label": "V",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "panel.key.w",
+     "label": "W",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "panel.key.x",
+     "label": "X",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "panel.key.y",
+     "label": "Y",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "panel.key.z",
+     "label": "Z",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "panel.key.slash",
+     "label": "/",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "panel.key.sp",
+     "label": "SP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "panel.key.ovfy",
+     "label": "OVFY",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN42",
+     "control": "panel.key.clr",
+     "label": "CLR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN43",
+     "control": "panel.key.lsk_1l",
+     "label": "LSK 1L",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN44",
+     "control": "panel.key.lsk_2l",
+     "label": "LSK 2L",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN45",
+     "control": "panel.key.lsk_3l",
+     "label": "LSK 3L",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN46",
+     "control": "panel.key.lsk_4l",
+     "label": "LSK 4L",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN47",
+     "control": "panel.key.lsk_5l",
+     "label": "LSK 5L",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN48",
+     "control": "panel.key.lsk_6l",
+     "label": "LSK 6L",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN49",
+     "control": "panel.key.lsk_1r",
+     "label": "LSK 1R",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN50",
+     "control": "panel.key.lsk_2r",
+     "label": "LSK 2R",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN51",
+     "control": "panel.key.lsk_3r",
+     "label": "LSK 3R",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN52",
+     "control": "panel.key.lsk_4r",
+     "label": "LSK 4R",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN53",
+     "control": "panel.key.lsk_5r",
+     "label": "LSK 5R",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN54",
+     "control": "panel.key.lsk_6r",
+     "label": "LSK 6R",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN55",
+     "control": "panel.key.brt_plus",
+     "label": "BRT +",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN56",
+     "control": "panel.key.brt_minus",
+     "label": "BRT -",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN57",
+     "control": "panel.key.dir",
+     "label": "DIR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN58",
+     "control": "panel.key.prog",
+     "label": "PROG",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN59",
+     "control": "panel.key.perf",
+     "label": "PERF",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN60",
+     "control": "panel.key.init",
+     "label": "INIT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN61",
+     "control": "panel.key.data",
+     "label": "DATA",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN62",
+     "control": "panel.key.f_pln",
+     "label": "F-PLN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN63",
+     "control": "panel.key.rad_nav",
+     "label": "RAD NAV",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN64",
+     "control": "panel.key.fuel_pred",
+     "label": "FUEL PRED",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN65",
+     "control": "panel.key.sec_f_pln",
+     "label": "SEC F-PLN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN66",
+     "control": "panel.key.atc_comm",
+     "label": "ATC COMM",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN67",
+     "control": "panel.key.menu",
+     "label": "MCDU MENU",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN68",
+     "control": "panel.key.airport",
+     "label": "AIRPORT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN69",
+     "control": "panel.key.arrow_left",
+     "label": "ARROW LEFT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN70",
+     "control": "panel.key.up",
+     "label": "UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN71",
+     "control": "panel.key.arrow_right",
+     "label": "ARROW RIGHT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN72",
+     "control": "panel.key.down",
+     "label": "DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN73",
+     "control": "panel.key.blank_r",
+     "label": "blank key right",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN74",
+     "control": "panel.key.blank_l",
+     "label": "blank key left",
      "type": "momentary"
     }
    ]
@@ -1780,7 +2192,8 @@
     "names": [
      "MOZA MGX1000",
      "MOZA MGX1000 Instrument Panel"
-    ]
+    ],
+    "note": "G1000-style instrument panel (10.4 inch display over DisplayLink). Button numbers 1-73 and their names from MobiFlight's MGX1000 definition (MobiFlight is MOZA's integration partner): AP keys, softkeys 1-12, dual concentric NAV / COM / ALT / FMS knobs (outer and inner ring are separate encoders, the push sits on the inner one), RANGE knob and PAN joystick (four directions + push)."
    },
    "image": "https://us.mozaracing.com/cdn/shop/files/MGX1000InstrumentPanel-2.png?v=1783499795&width=2000",
    "productUrl": "https://us.mozaracing.com/products/mgx1000",
@@ -1788,9 +2201,448 @@
     "https://us.mozaracing.com/products/mgx1000",
     "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/moza/moza_mgx1000.joystick.json"
    ],
-   "confidence": "low",
+   "confidence": "medium",
    "axes": [],
-   "controls": []
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "panel.button.1",
+     "label": "AP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.2",
+     "label": "FD",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "panel.button.3",
+     "label": "HDG",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "panel.button.4",
+     "label": "ALT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "panel.button.5",
+     "label": "NAV",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "panel.button.6",
+     "label": "VNV",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "panel.button.7",
+     "label": "APR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "panel.button.8",
+     "label": "BC",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "panel.button.9",
+     "label": "VS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "panel.button.10",
+     "label": "NOSE UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "panel.button.11",
+     "label": "FLC",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "panel.button.12",
+     "label": "NOSE DN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "panel.key.direct_to",
+     "label": "DIRECT TO",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "panel.key.menu",
+     "label": "MENU",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "panel.key.fpl",
+     "label": "FPL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "panel.key.proc",
+     "label": "PROC",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "panel.key.clr",
+     "label": "CLR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "panel.key.ent",
+     "label": "ENT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "panel.key.softkey_1",
+     "label": "SOFTKEY 1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "panel.key.softkey_2",
+     "label": "SOFTKEY 2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.key.softkey_3",
+     "label": "SOFTKEY 3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.key.softkey_4",
+     "label": "SOFTKEY 4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.key.softkey_5",
+     "label": "SOFTKEY 5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.key.softkey_6",
+     "label": "SOFTKEY 6",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.key.softkey_7",
+     "label": "SOFTKEY 7",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.key.softkey_8",
+     "label": "SOFTKEY 8",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "panel.key.softkey_9",
+     "label": "SOFTKEY 9",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "panel.key.softkey_10",
+     "label": "SOFTKEY 10",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "panel.key.softkey_11",
+     "label": "SOFTKEY 11",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "panel.key.softkey_12",
+     "label": "SOFTKEY 12",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "panel.key.nav_swap",
+     "label": "NAV SWAP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "panel.key.com_swap",
+     "label": "COM SWAP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "panel.encoder.1.ccw",
+     "label": "NAV VOL counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "panel.encoder.1.cw",
+     "label": "NAV VOL clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "panel.encoder.1.press",
+     "label": "NAV ID",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "panel.encoder.2.ccw",
+     "label": "COM VOL counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "panel.encoder.2.cw",
+     "label": "COM VOL clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "panel.encoder.2.press",
+     "label": "COM SQ",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "panel.encoder.3.ccw",
+     "label": "HDG knob counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "panel.encoder.3.cw",
+     "label": "HDG knob clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "panel.encoder.3.press",
+     "label": "HDG SYNC",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN42",
+     "control": "panel.encoder.4.ccw",
+     "label": "NAV outer knob (MHz) counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN43",
+     "control": "panel.encoder.4.cw",
+     "label": "NAV outer knob (MHz) clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN44",
+     "control": "panel.encoder.5.ccw",
+     "label": "NAV inner knob (kHz) counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN45",
+     "control": "panel.encoder.5.cw",
+     "label": "NAV inner knob (kHz) clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN46",
+     "control": "panel.encoder.5.press",
+     "label": "NAV knob push (select)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN47",
+     "control": "panel.encoder.6.ccw",
+     "label": "ALT outer knob (1000 ft) counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN48",
+     "control": "panel.encoder.6.cw",
+     "label": "ALT outer knob (1000 ft) clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN49",
+     "control": "panel.encoder.7.ccw",
+     "label": "ALT inner knob (100 ft) counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN50",
+     "control": "panel.encoder.7.cw",
+     "label": "ALT inner knob (100 ft) clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN51",
+     "control": "panel.encoder.7.press",
+     "label": "ALT knob push",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN52",
+     "control": "panel.encoder.8.ccw",
+     "label": "COM outer knob (MHz) counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN53",
+     "control": "panel.encoder.8.cw",
+     "label": "COM outer knob (MHz) clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN54",
+     "control": "panel.encoder.9.ccw",
+     "label": "COM inner knob (kHz) counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN55",
+     "control": "panel.encoder.9.cw",
+     "label": "COM inner knob (kHz) clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN56",
+     "control": "panel.encoder.9.press",
+     "label": "COM knob push (select)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN57",
+     "control": "panel.encoder.10.ccw",
+     "label": "BARO knob counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN58",
+     "control": "panel.encoder.10.cw",
+     "label": "BARO knob clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN59",
+     "control": "panel.encoder.11.ccw",
+     "label": "CRS knob counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN60",
+     "control": "panel.encoder.11.cw",
+     "label": "CRS knob clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN61",
+     "control": "panel.encoder.11.press",
+     "label": "CRS CTR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN62",
+     "control": "panel.encoder.12.ccw",
+     "label": "FMS outer knob counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN63",
+     "control": "panel.encoder.12.cw",
+     "label": "FMS outer knob clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN64",
+     "control": "panel.encoder.13.ccw",
+     "label": "FMS inner knob counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN65",
+     "control": "panel.encoder.13.cw",
+     "label": "FMS inner knob clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN66",
+     "control": "panel.encoder.13.press",
+     "label": "FMS PUSH CRSR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN67",
+     "control": "panel.encoder.14.ccw",
+     "label": "RANGE knob counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN68",
+     "control": "panel.encoder.14.cw",
+     "label": "RANGE knob clockwise",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN69",
+     "control": "panel.hat.1.left",
+     "label": "PAN left",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN70",
+     "control": "panel.hat.1.right",
+     "label": "PAN right",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN71",
+     "control": "panel.hat.1.up",
+     "label": "PAN up",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN72",
+     "control": "panel.hat.1.down",
+     "label": "PAN down",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN73",
+     "control": "panel.hat.1.press",
+     "label": "PAN push",
+     "type": "momentary"
+    }
+   ]
   },
   {
    "id": "moza-ampcd",
@@ -1800,7 +2652,8 @@
    "identify": {
     "names": [
      "MOZA AMPCD"
-    ]
+    ],
+    "note": "Layout unpublished. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
    },
    "image": "https://us.mozaracing.com/cdn/shop/files/MOZAAMPCDDisplayPanel_b192385b-bb3b-4567-9ff1-c45f9bdb975e.png?v=1783499099&width=2000",
    "productUrl": "https://us.mozaracing.com/products/ampcd",
@@ -2451,7 +3304,7 @@
     "names": [
      "MOZA MB7F MFCD Display"
     ],
-    "note": "Boeing 737-style CDU with IPS display (2026). Keys from the MOZA product picture: LSK 1L-6L / 1R-6R, INIT REF, RTE, CLB, CRZ, DES, BRT -/+, MENU, LEGS, DEP ARR, HOLD, PROG, EXEC, N1 LIMIT, FIX, PREV/NEXT PAGE, digits, letters, SP, DEL, /, CLR. MOZA VID is 346E; PID and button numbers not published."
+    "note": "Boeing 737-style CDU with IPS display (2026). Keys from the MOZA product picture: LSK 1L-6L / 1R-6R, INIT REF, RTE, CLB, CRZ, DES, BRT -/+, MENU, LEGS, DEP ARR, HOLD, PROG, EXEC, N1 LIMIT, FIX, PREV/NEXT PAGE, digits, letters, SP, DEL, /, CLR. MOZA VID is 346E; PID and button numbers not published. Button numbers 1-71 from MobiFlight's MB7F definition (MOZA's integration partner)."
    },
    "image": "https://us.mozaracing.com/cdn/shop/files/MB7FFCD-1.png",
    "productUrl": "https://us.mozaracing.com/products/mb7f-fcd",
@@ -2459,360 +3312,431 @@
     "https://us.mozaracing.com/products/mb7f-fcd",
     "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/moza/moza_mb7f.joystick.json"
    ],
-   "confidence": "low",
+   "confidence": "medium",
    "axes": [],
    "controls": [
     {
+     "input": "JOY_BTN43",
      "control": "panel.key.lsk_1l",
      "label": "LSK 1L",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN44",
      "control": "panel.key.lsk_2l",
      "label": "LSK 2L",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN45",
      "control": "panel.key.lsk_3l",
      "label": "LSK 3L",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN46",
      "control": "panel.key.lsk_4l",
      "label": "LSK 4L",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN47",
      "control": "panel.key.lsk_5l",
      "label": "LSK 5L",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN48",
      "control": "panel.key.lsk_6l",
      "label": "LSK 6L",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN49",
      "control": "panel.key.lsk_1r",
      "label": "LSK 1R",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN50",
      "control": "panel.key.lsk_2r",
      "label": "LSK 2R",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN51",
      "control": "panel.key.lsk_3r",
      "label": "LSK 3R",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN52",
      "control": "panel.key.lsk_4r",
      "label": "LSK 4R",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN53",
      "control": "panel.key.lsk_5r",
      "label": "LSK 5R",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN54",
      "control": "panel.key.lsk_6r",
      "label": "LSK 6R",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN57",
      "control": "panel.key.init_ref",
      "label": "INIT REF",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN58",
      "control": "panel.key.rte",
      "label": "RTE",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN59",
      "control": "panel.key.clb",
      "label": "CLB",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN60",
      "control": "panel.key.crz",
      "label": "CRZ",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN61",
      "control": "panel.key.des",
      "label": "DES",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN56",
      "control": "panel.key.brt_minus",
      "label": "BRT -",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN55",
      "control": "panel.key.brt_plus",
      "label": "BRT +",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN62",
      "control": "panel.key.menu",
      "label": "MENU",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN63",
      "control": "panel.key.legs",
      "label": "LEGS",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN64",
      "control": "panel.key.dep_arr",
      "label": "DEP ARR",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN65",
      "control": "panel.key.hold",
      "label": "HOLD",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN66",
      "control": "panel.key.prog",
      "label": "PROG",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN71",
      "control": "panel.key.exec",
      "label": "EXEC",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN67",
      "control": "panel.key.n1_limit",
      "label": "N1 LIMIT",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN68",
      "control": "panel.key.fix",
      "label": "FIX",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN69",
      "control": "panel.key.prev_page",
      "label": "PREV PAGE",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN70",
      "control": "panel.key.next_page",
      "label": "NEXT PAGE",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN1",
      "control": "panel.key.1",
      "label": "1",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN2",
      "control": "panel.key.2",
      "label": "2",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN3",
      "control": "panel.key.3",
      "label": "3",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN4",
      "control": "panel.key.4",
      "label": "4",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN5",
      "control": "panel.key.5",
      "label": "5",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN6",
      "control": "panel.key.6",
      "label": "6",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN7",
      "control": "panel.key.7",
      "label": "7",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN8",
      "control": "panel.key.8",
      "label": "8",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN9",
      "control": "panel.key.9",
      "label": "9",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN10",
      "control": "panel.key.period",
      "label": ".",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN11",
      "control": "panel.key.0",
      "label": "0",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN12",
      "control": "panel.key.plusminus",
      "label": "+/-",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN13",
      "control": "panel.key.a",
      "label": "A",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN14",
      "control": "panel.key.b",
      "label": "B",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN15",
      "control": "panel.key.c",
      "label": "C",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN16",
      "control": "panel.key.d",
      "label": "D",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN17",
      "control": "panel.key.e",
      "label": "E",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN18",
      "control": "panel.key.f",
      "label": "F",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN19",
      "control": "panel.key.g",
      "label": "G",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN20",
      "control": "panel.key.h",
      "label": "H",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN21",
      "control": "panel.key.i",
      "label": "I",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN22",
      "control": "panel.key.j",
      "label": "J",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN23",
      "control": "panel.key.k",
      "label": "K",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN24",
      "control": "panel.key.l",
      "label": "L",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN25",
      "control": "panel.key.m",
      "label": "M",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN26",
      "control": "panel.key.n",
      "label": "N",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN27",
      "control": "panel.key.o",
      "label": "O",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN28",
      "control": "panel.key.p",
      "label": "P",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN29",
      "control": "panel.key.q",
      "label": "Q",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN30",
      "control": "panel.key.r",
      "label": "R",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN31",
      "control": "panel.key.s",
      "label": "S",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN32",
      "control": "panel.key.t",
      "label": "T",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN33",
      "control": "panel.key.u",
      "label": "U",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN34",
      "control": "panel.key.v",
      "label": "V",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN35",
      "control": "panel.key.w",
      "label": "W",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN36",
      "control": "panel.key.x",
      "label": "X",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN37",
      "control": "panel.key.y",
      "label": "Y",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN38",
      "control": "panel.key.z",
      "label": "Z",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN40",
      "control": "panel.key.sp",
      "label": "SP",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN41",
      "control": "panel.key.del",
      "label": "DEL",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN39",
      "control": "panel.key.slash",
      "label": "/",
      "type": "momentary"
     },
     {
+     "input": "JOY_BTN42",
      "control": "panel.key.clr",
      "label": "CLR",
      "type": "momentary"

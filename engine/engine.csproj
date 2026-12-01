@@ -164,7 +164,11 @@
     <Compile Include="EngineSetupEval.cs" />
     <Compile Include="EngineSetupEvalGates.cs" />
     <Compile Include="EngineSetupEvalPad.cs" />
+    <Compile Include="SetupWizard\AircraftGrouping.cs" />
     <Compile Include="SetupWizard\SetupModel.cs" />
+    <Compile Include="SetupWizard\SetupVariants.cs" />
+    <Compile Include="SetupWizard\SetupEconomy.cs" />
+    <Compile Include="SetupWizard\SetupKeyboard.cs" />
     <Compile Include="SetupWizard\SetupRoles.cs" />
     <Compile Include="SetupWizard\SetupCockpits.cs" />
     <Compile Include="SetupWizard\SetupCatalog.cs" />
@@ -407,6 +411,7 @@
     <Compile Include="Games\GameOwnershipStore.cs" />
     <Compile Include="Games\BindMetadata.cs" />
     <Compile Include="Games\GameProfileBridge.cs" />
+    <Compile Include="Games\LeverDirection.cs" />
     <Compile Include="Games\GameRegistry.cs" />
     <Compile Include="Games\UeIniStruct.cs" />
     <Compile Include="Games\WardogsIntegration.cs" />

@@ -25,6 +25,7 @@ namespace JoyPro.Setup
         public bool ForceFeedback;
         public bool NeedsGrip;                    // a base that takes several grips: the user picks one
         public bool Assumed;                      // the catalog does not publish its numbers: the usual order was assumed
+        public bool Keypad;                       // its keys are a keypad's: digits (labels 0-9 or panel.key.*), set from its inputs
         public string VidPid = string.Empty;
         public int Buttons;
         public int Hats;
@@ -53,6 +54,7 @@ namespace JoyPro.Setup
         public string Label = string.Empty;       // printed label of panel switches
         public string Type = "momentary";         // momentary, latched, detent, selector, rotary, analog
         public bool IsAxis;
+        public bool Guarded;                      // under a guard / cover: master arm, jettison, eject and the like prefer it
         // The real-HOTAS positions this input stands in for (device catalog "hotas", e.g. a T.16000M's only hat = the trim
         // hat): the real-position match of "Where should functions go?" uses these instead of Control.
         public List<string> Hotas = new List<string>();
@@ -61,8 +63,17 @@ namespace JoyPro.Setup
     // A function of the knowledge map (DB\Functions\slots.json + slot_controls.tsv): "TMS up", "Gear up", "Pitch".
     public sealed class SetupFunction
     {
+        // A copy to change for one demand (a directional set held the other way round: its positions flipped).
+        internal SetupFunction CloneShallow()
+        {
+            SetupFunction copy = (SetupFunction)MemberwiseClone();
+            copy.Prefs = Prefs.ToList();
+            return copy;
+        }
+
         public string Id = string.Empty;
-        public string Name = string.Empty;
+        public string Name = string.Empty;        // the readable name (function-names.tsv in the function catalog), what a new relation is called
+        public string CatalogName = string.Empty; // the catalog's own spelling (slots.json "name"): older relations of that name still match
         public string Kind = string.Empty;        // cockpit, hotas, axis, lights, mfd-osb, ufc-key, starcitizen, ns430 ...
         public bool IsAxis;
         public string Side = "any";               // stick, throttle, collective, pedals, panel, any
@@ -162,6 +173,8 @@ namespace JoyPro.Setup
         public string Input = string.Empty;
         public string Modifier = string.Empty;    // modifier name of the bind
         public bool OnSetup;                      // the bind is on a device of this setup (else keyboard, vJoy, a missing device)
+        public bool Missing;                      // (fix 2.7.6) the bind is on a device that is not connected: kept as it is, but its
+                                                  // commands are planned as if unbound (it places nothing on this hardware)
     }
 
     public sealed class SetupModifierChoice
@@ -199,6 +212,19 @@ namespace JoyPro.Setup
         // (docs/setup-wizard.md#head-tracking): yes = no buttons for looking around in the sims that support it (only the
         // view recenter); no = looking around goes on a grip hat right after the fight essentials.
         public bool HeadTracking;
+        // One way per function (docs/setup-wizard.md#one-way-per-function): auto = the single-input form (toggle, cycle)
+        // when the inputs are short, separate buttons (extend / retract, one per position) when there is room; toggle /
+        // separate = always that form where the game has it. ActionStyleFor: per family (gear, flaps, airbrake ...), a
+        // slot id or a function of the knowledge map -> toggle | separate.
+        public string ActionStyle = "auto";
+        public Dictionary<string, string> ActionStyleFor = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        // (set by the planner's economy pass, not by the user) family id -> aircraft as the user sees them (seats and _easy
+        // variants folded) that take the single-input form although the family got separate buttons: there their separate
+        // buttons took an input a more important function of the same aircraft needed (the F-5E's flaps up / down while its
+        // jettison found none). Only with ActionStyle auto and no ActionStyleFor entry for the family.
+        public Dictionary<string, HashSet<string>> SingleInputFor = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        // The modifier the letters of a cockpit keyboard (the keyboard's role "cockpit-keyboard") use: none, RCtrl, RAlt ...
+        public string KeyboardModifier = SetupKeyboard.DefaultModifier;
     }
 
     // A preference rule: functions (by id pattern, category or phase, of aircraft classes) get a bonus on controls that
@@ -230,6 +256,8 @@ namespace JoyPro.Setup
         // Commands the user switched off in a relation ("Game|Action|Aircraft"): never added again.
         public HashSet<string> Disabled = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public ICockpitPositions Cockpits;
+        // The functions that can be mapped several ways (function-variants.json of the function catalog); null = none known.
+        public SetupVariantTable Variants;
         public SetupOptions Options = new SetupOptions();
         public List<string> Warnings = new List<string>();
         public List<string> Notes = new List<string>();
@@ -258,6 +286,12 @@ namespace JoyPro.Setup
         public List<SetupPlanRelation> Relations = new List<SetupPlanRelation>();
         public List<SetupNotPlaced> NotPlaced = new List<SetupNotPlaced>();
         public List<SetupQuality> Quality = new List<SetupQuality>();
+        public string ActionStyle = "auto";
+        public Dictionary<string, string> ActionStyleFor = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        public string KeyboardModifier = string.Empty;           // the cockpit keyboard's letters: none, RCtrl, RAlt ... (empty = no cockpit keyboard)
+        public List<string> OnlyAircraft = new List<string>();   // the plan's --only-aircraft (setup coverage plans again with it)
+        // The form chosen per function family (one way per function) and why.
+        public List<SetupVariantChoice> Variants = new List<SetupVariantChoice>();
         public List<string> Notes = new List<string>();
         public List<string> Warnings = new List<string>();
 
@@ -273,6 +307,12 @@ namespace JoyPro.Setup
         public bool IsAxis;
         public bool Existing;                     // the profile already has a relation of this name
         public bool Kept;                         // an existing bind that stays (not part of the new layout)
+        // Kept and joined by new commands of other aircraft (JoinKeptRelations): the profile's name of the relation, which
+        // setup apply renames to Name (the readable function name, not one aircraft's command title for all of them).
+        public string KeptName = string.Empty;
+        // Kept: how many binds of the user's own it holds (one per command and aircraft, like the game files count them);
+        // "N of your binds kept" adds these up.
+        public int OwnBinds;
         public bool Removed;                      // the user removed it in the review
         public List<SetupNode> Nodes = new List<SetupNode>();      // nodes to add (empty for existing relations)
         public List<string> Aircraft = new List<string>();         // its aircraft (input sharing: no aircraft in common)
@@ -286,8 +326,12 @@ namespace JoyPro.Setup
         public double Score;
         public double RealMatch;                  // 0..1: how much the position is the real aircraft's
         public bool RealKnown;                    // the cockpit database knows where the real aircraft has it (RealMatch means something)
+        // Per aircraft with a known real position (cockpit database): 0..1 how close the input is to its own (in memory only)
+        public Dictionary<string, double> RealByAircraft = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         public string Phase = string.Empty;       // a2a / a2g: its function is used only in that combat phase
         public string Reason = string.Empty;
+        // Per game and aircraft (seats folded): the readable name, the game's own command name and what it does.
+        public List<SetupPlanItem> Items = new List<SetupPlanItem>();
         // What it may share an input with across a DCS input layer (SetupPlanner.ShareKey): the same function, or an axis
         // of the same kind ("ax:throttle|right|"). Two relations of one real aircraft never share.
         public string Share = string.Empty;
@@ -317,6 +361,34 @@ namespace JoyPro.Setup
         // An essential of its aircraft (flight controls and weapons used often) that no other placed input covers: the
         // quick review counts it as "important, no room".
         public bool Essential;
+        public List<SetupPlanItem> Items = new List<SetupPlanItem>();
+    }
+
+    // One game command of a plan entry for one aircraft (plan JSON contract, docs/setup-wizard.md#plan-file).
+    public sealed class SetupPlanItem
+    {
+        public string Game = string.Empty;
+        public string Plane = string.Empty;           // aircraft / ship id, seats folded (AircraftGrouping.PlaneOf)
+        public string Seat = string.Empty;            // the seat's key when the aircraft has several (Mi-24P_operator)
+        public string Function = string.Empty;        // the catalog slot
+        public string RelationName = string.Empty;    // the readable relation name
+        public string Action = string.Empty;          // the game's command id
+        public string GameTitle = string.Empty;       // the game's own name of the command
+        public string GameDescription = string.Empty; // what it does, when JoyPro knows it
+    }
+
+    // The form one function family got in a plan (gear as a toggle, flaps up / down ...).
+    public sealed class SetupVariantChoice
+    {
+        public string Family = string.Empty;
+        public string Name = string.Empty;
+        public string Form = string.Empty;            // toggle, separate, cycle, positions, single-position
+        public string Style = string.Empty;           // the style asked (auto, toggle, separate) and how it was decided
+        public string Reason = string.Empty;
+        public List<string> Aircraft = new List<string>();
+        public List<string> Dropped = new List<string>();   // the slots of the other forms left out
+        public List<string> Planes = new List<string>();    // the aircraft ids (seats and variants unfolded) the choice is for
+        public bool Exception;                              // a form other than the one decided (the aircraft has no other): named in its note
     }
 
     public sealed class SetupQuality
@@ -330,6 +402,12 @@ namespace JoyPro.Setup
         public int Total;
         public int EssentialPlaced;               // flight controls, weapons, countermeasures, sensors
         public int EssentialTotal;
+        // The cockpit keypads and display keys (UFC, ICP, CDU, KU, MFD keys) of this aircraft: placed of all, and where
+        // ("a keypad panel", "your numpad", "your numpad + keyboard", "an MFD bezel panel"; empty = nowhere). They count in
+        // Placed / Total too.
+        public int KeypadPlaced;
+        public int KeypadTotal;
+        public string KeypadWhere = string.Empty;
     }
 
     internal static class SetupText

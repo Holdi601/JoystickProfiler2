@@ -227,3 +227,24 @@ The card's own button that does the step for you: on the pad tour, **Set it all 
 <!-- easy: Big text and short sentences in tours and help. -->
 **Easy words**: big cards and the shortest texts in the tours, and the help leads with one plain sentence (German says
 "du"). The same switch as in Settings > Tours; it stays after a restart.
+
+<!-- entry: ConfirmProfilePromptCommand -->
+<!-- easy: Makes your new profile where you said. -->
+**Create** in **Create a new profile**: makes an empty profile at the path in the box and opens it (the Relations page
+follows). A bare name goes into `Documents\JoyPro2\profiles`, `.pr0file` is added. A name that is taken is refused with
+a plain reason; nothing is overwritten. Engine: [[cli:profile new]].
+
+<!-- entry: CancelProfilePromptCommand -->
+<!-- easy: Closes this box. Nothing is made. -->
+**Cancel** in **Create a new profile**: closes the box; no profile and no folder is made.
+
+<!-- entry: BrowseProfilePromptCommand -->
+<!-- easy: Pick the folder and the name in a Windows window. -->
+**Browse...** in **Create a new profile**: a Windows save dialog in the folder of the suggestion; the file you pick goes
+into the box. Nothing is made before **Create**.
+
+<!-- entry: RunGameSetupAgainCommand -->
+<!-- easy: Shows your games. Link a game from another folder here. -->
+**A game is missing?** in the welcome: opens the list of games JoyPro found (the same as Settings > Games > **Run setup
+again**). Link a game installed somewhere else, a portable copy or another drive, or point JoyPro to another folder for
+a game's controls.

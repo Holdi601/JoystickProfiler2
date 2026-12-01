@@ -167,7 +167,7 @@ try {
     $noAuto = Run-Engine @("--profile", (Join-Path $noDir "auto.pr0file"), "relations", "auto-group", "--planes", "NuclearOption", "--dry-run", "--text")
     Assert-True ($noAuto.ExitCode -eq 0) "relations auto-group for NuclearOption failed. Output: $($noAuto.Output)"
     Assert-Match $noAuto.Output "(?m)^Relations Created: [1-9]" "auto-group should create Nuclear Option relations."
-    Assert-Match $noAuto.Output "Gear TOGGLE \(button, new, \+1 nodes\): NuclearOption" "auto-group should map the gear toggle of Nuclear Option."
+    Assert-Match $noAuto.Output "(Gear TOGGLE|Landing gear \(toggle\)) \(button, new, \+1 nodes\): NuclearOption" "auto-group should map the gear toggle of Nuclear Option."
 
     # ---- refusals ----------------------------------------------------------------------------------------------------
     $noBadPath = Run-Engine @("nuclearoption", "scan", "HKCU\Software\Somebody\Else", "--text")

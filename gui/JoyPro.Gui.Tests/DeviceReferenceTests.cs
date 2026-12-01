@@ -99,6 +99,65 @@ public sealed class DeviceReferenceTests : IDisposable
             Assert.True(DevicePhotoDb.HostEntryProblem(host).Length == 0, DevicePhotoDb.HostEntryProblem(host));
     }
 
+    // Panels and special controllers (docs/devices.md): every panel, MFD and button box names its USB id or says in its
+    // note why it has none (not published, unverified, a bundle of other devices); the panels of the 2.7.6 sweep label
+    // every control, and the MOZA panels mapped from MobiFlight's definitions number every key once.
+    [Fact]
+    public void Panels_NameTheirUsbIdOrSayWhyNot_AndTheSweptPanelsAreLabelled()
+    {
+        DeviceCatalog catalog = DeviceCatalog.Load(ShippedCatalog);
+        System.Text.RegularExpressions.Regex why = new(@"VID:PID|\bPID\b|product id|USB id|not one USB device", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        foreach (RefDevice device in catalog.Devices.Where(d => d.Kind is "panel" or "mfd" or "buttonbox"))
+            Assert.True(device.VidPids.Count > 0 || why.IsMatch(device.Note), device.Id + ": no VID:PID and the note does not say why");
+
+        string[] swept =
+        [
+            "desktopaviator-2530-flaps-controller", "desktopaviator-3020-fuel-gear-panel", "desktopaviator-3025-fuel-selector-panel",
+            "desktopaviator-2887-ignition-panel", "desktopaviator-2940-carb-heat-panel", "desktopaviator-2980-parking-brake-panel",
+            "desktopaviator-3010-trim-wheel-panel", "moza-mgx1000", "moza-ma3f-fcd", "moza-mb7f-fcd"
+        ];
+        foreach (string id in swept)
+        {
+            RefDevice? device = catalog.Find(id);
+            Assert.True(device != null, id + " missing");
+            Assert.Equal("panel", device!.Kind);
+            Assert.NotEmpty(device.Controls);
+            Assert.All(device.Controls, c => Assert.True(c.Label.Trim().Length > 0, id + ": " + c.Control + " has no label"));
+            Assert.Equal(device.Controls.Count, device.Controls.Select(c => c.Control).Distinct().Count());
+            if (device.VidPids.Count == 0)
+                Assert.Matches(@"VID:PID not published \(unverified\)", device.Note);
+        }
+        foreach (string id in new[] { "moza-mgx1000", "moza-ma3f-fcd", "moza-mb7f-fcd" })
+        {
+            RefDevice device = catalog.Find(id)!;
+            Assert.NotEmpty(device.VidPids);
+            Assert.All(device.Controls, c => Assert.Matches(@"^JOY_BTN\d+$", c.Input));
+            Assert.Equal(device.Controls.Count, device.Controls.Select(c => c.Input).Distinct().Count());
+            Assert.Equal(device.Controls.Count, device.Controls.Max(c => int.Parse(c.Input.Substring(7), System.Globalization.CultureInfo.InvariantCulture)));
+        }
+
+        // The printed labels of the GA / airliner panels name their functions (DB\Functions\slot_controls.tsv).
+        string functionsFolder = Path.Combine(Path.GetDirectoryName(ShippedCatalog)!, "Functions");
+        JoyPro.Setup.SetupCatalog.Load(functionsFolder, [], out Dictionary<string, JoyPro.Setup.SetupFunction> functions, out _, out _);
+        (string Slot, string Label)[] named =
+        [
+            ("autopilot_master", "AP"), ("autopilot_flight_director", "FD"), ("autopilot_approach", "APR"), ("autopilot_back_course", "BC"),
+            ("autopilot_vertical_speed", "VS"), ("autopilot_flight_level_change", "FLC"), ("autopilot_vs_up", "NOSE UP"), ("autopilot_yaw_damper", "YD"),
+            ("pitot_heat", "PITOT HEAT"), ("anti_ice_wing", "DE-ICE"), ("fuel_pump", "FUEL PUMP"), ("com1_swap", "COM SWAP"), ("nav1_swap", "NAV SWAP"),
+            ("altimeter_baro", "BARO +"), ("altimeter_baro_std", "BARO STD PULL"), ("autopilot_course_up", "CRS +"), ("g1000_mfd_sk1", "SOFTKEY 1"),
+            ("g1000_mfd_directto", "DIRECT TO"), ("magnetos_both", "IGNITION BOTH"), ("parkbreakpull", "PARKING BRAKE handle pulled (set)")
+        ];
+        foreach ((string slot, string label) in named)
+        {
+            Assert.True(functions.TryGetValue(slot, out JoyPro.Setup.SetupFunction? f), slot + " missing in slot_controls.tsv");
+            Assert.True(JoyPro.Setup.SetupPhases.LabelNames(f!, label), "\"" + label + "\" does not name " + slot);
+        }
+        // ... and do not take a neighbour's: the APU START switch is no APU stop, a selector's MINS BARO no baro setting.
+        Assert.False(JoyPro.Setup.SetupPhases.LabelNames(functions["apu_stop"], "APU START"));
+        Assert.False(JoyPro.Setup.SetupPhases.LabelNames(functions["altimeter_baro"], "MINS BARO"));
+        Assert.False(JoyPro.Setup.SetupPhases.LabelNames(functions["autopilot_master"], "APR"));
+    }
+
     [Fact]
     public void MiniJson_RoundTripsADefinition()
     {

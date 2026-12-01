@@ -15,6 +15,12 @@ the binds you made in a game into JoyPro; **Export** writes them back. The impor
 :::layer beginner
 ## From top to bottom
 
+- **No profile open yet**: three big cards on top. **Open a profile** (your .pr0file), **Create a new profile** (JoyPro
+  asks where to save it; a name is enough) and **Lay it out for me** (recommended for new users: JoyPro lays out your
+  stick, throttle and pedals for your games, you look at it and say yes). The auto setup card below only shows once a
+  profile is open.
+- **Reading the controls of your games**: at the first start JoyPro brings the command lists of your games up to date in
+  the background, with a progress bar. You can go on meanwhile.
 - **Notices**: missing requirements, command lists to build or update, a crash report to send, an update.
 - **Set up your devices**: the auto setup card. JoyPro looks (read-only) which of your games have nothing assigned yet
   and names them: "Set up your devices for War Thunder and Star Citizen". **Set it all up for me** (the blue button) does it all by itself; **Set up step by step...** opens the setup
@@ -475,3 +481,14 @@ device model; Settings > Privacy forgets the answers.
 The game watcher's main switch (on by default, kept across restarts): after a game closes, JoyPro asks whether to take
 the binds you changed in the game into your profile. Only games ticked **Watch for changes** are watched; off, none
 is. The same as Settings > Games > Watch game configs.
+
+<!-- entry: ChooseOpenProfileCommand -->
+<!-- easy: Opens the profile you already have. -->
+Only while no profile is open, one of the three big cards: **Open a profile** picks a `.pr0file` you already have (the
+same as **Open profile...** in the top bar) and opens it.
+
+<!-- entry: ChooseNewProfileCommand -->
+<!-- easy: Makes a new, empty profile. You say where. -->
+Only while no profile is open, one of the three big cards: **Create a new profile** asks where to save it (the
+suggestion `Documents\JoyPro2\profiles\My profile.pr0file` stays editable; **Browse...** opens a Windows dialog) and
+makes an empty profile there. Then read the binds of a game (Import) or set up your controls yourself.

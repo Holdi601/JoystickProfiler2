@@ -107,8 +107,8 @@ public sealed partial class DeviceReplaceRow : ObservableObject
 public sealed record DeviceRemapNoticeItem(string OldDevice, string NewDevice, int Binds, int Modifiers, string Reason)
 {
     public string Text => Modifiers > 0
-        ? T("{0}: {1} bind(s), {2} modifier(s) moved to the connected one (new ID {3})", ShortName(OldDevice), Binds, Modifiers, GuidOf(NewDevice))
-        : T("{0}: {1} bind(s) moved to the connected one (new ID {2})", ShortName(OldDevice), Binds, GuidOf(NewDevice));
+        ? T("{0}: {1} and {2} moved to the connected one (new ID {3})", ShortName(OldDevice), Plural("{0} bind", "{0} binds", Binds), Plural("{0} modifier", "{0} modifiers", Modifiers), GuidOf(NewDevice))
+        : T("{0}: {1} moved to the connected one (new ID {2})", ShortName(OldDevice), Plural("{0} bind", "{0} binds", Binds), GuidOf(NewDevice));
 
     public string Tip => OldDevice + "  ->  " + NewDevice + Environment.NewLine + Reason;
 

@@ -40,14 +40,13 @@ public sealed class QuickSetupTests
         await vm.StartWelcomeChoiceCommand.ExecuteAsync(null);
 
         SetupWizardViewModel wizard = vm.SetupWizard!;
+        await QuickFlow.ToReviewAsync(wizard);
         Assert.Equal(1, opened);
         Assert.False(vm.IsWelcomeOpen);
-        Assert.True(wizard.QuickMode);
+        Assert.True(wizard.StartedQuick);
         Assert.False(wizard.QuickStuck);
         Assert.Equal(["IL2Game"], wizard.ChosenGames);
         Assert.True(wizard.IsReviewStep, wizard.Status + " / " + wizard.QuickSummary);
-        Assert.Contains("IL-2", wizard.QuickSummary);
-        AssertPlainWords(wizard.QuickSummary);
         Assert.Equal(T("Use these buttons"), wizard.ApplyText);
         Assert.Equal(T("Write to my game"), wizard.ExportText);
         // The engine's steps, in order: the devices, the aircraft of IL-2, the plan.
@@ -67,6 +66,7 @@ public sealed class QuickSetupTests
         MainWindowViewModel vm = await NewVmAsync(engine);
         await vm.StartQuickSetupAsync();
         SetupWizardViewModel wizard = vm.SetupWizard!;
+        await QuickFlow.ToReviewAsync(wizard);
         Assert.True(wizard.IsReviewStep, wizard.Status + " / " + wizard.QuickSummary);
         Assert.False(wizard.QuickStuck);
     }
@@ -78,6 +78,7 @@ public sealed class QuickSetupTests
         MainWindowViewModel vm = await NewVmAsync(engine);
         await vm.StartQuickSetupAsync();
         SetupWizardViewModel wizard = vm.SetupWizard!;
+        await QuickFlow.ToReviewAsync(wizard);
         Assert.True(wizard.QuickStuck);
         Assert.False(wizard.IsReviewStep);
         AssertPlainWords(wizard.QuickSummary);
@@ -85,6 +86,7 @@ public sealed class QuickSetupTests
         engine.NoDevices = false;
         await wizard.QuickTryAgainCommand.ExecuteAsync(null);
         Assert.False(wizard.QuickStuck);
+        await QuickFlow.ToReviewAsync(wizard);
         Assert.True(wizard.IsReviewStep, wizard.Status + " / " + wizard.QuickSummary);
         // Or the usual steps, from the first one.
         wizard.QuickStepByStepCommand.Execute(null);

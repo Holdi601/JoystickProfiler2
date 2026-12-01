@@ -473,10 +473,21 @@ public sealed partial class ListFilterViewModel : ObservableObject
             foreach (string game in gameKeys)
             {
                 FilterGameItem item = new(game, DisplayText.Game(game), GameState(game), OnGameTicked) { IsExpanded = expanded.Contains(game) };
-                foreach (string plane in byGame[game])
+                // One entry per aircraft, its seats below it (docs/setup-wizard.md#seats).
+                foreach (JoyPro.Gui.Models.SeatGroups.Group group in JoyPro.Gui.Models.SeatGroups.GroupByKey(byGame[game].Select(p => new KeyValuePair<string, string>(p, game))))
                 {
-                    string key = FilterSubject.Key(game, plane);
-                    item.Planes.Add(new FilterOptionItem(key, plane, wholeGames.Contains(game) || planes.Contains(key), OnPlaneTicked));
+                    List<FilterOptionItem> seats = [];
+                    List<FilterOptionItem> hidden = [];
+                    bool several = group.HasSeats;
+                    foreach (JoyPro.Gui.Models.SeatGroups.Member member in group.Members)
+                    {
+                        string key = FilterSubject.Key(game, member.Key);
+                        FilterOptionItem option = new(key, several && !member.Pseudo ? Models.GameTree.SeatName(member.Title) : member.Key,
+                            wholeGames.Contains(game) || planes.Contains(key), OnPlaneTicked, member.Key);
+                        item.Planes.Add(option);
+                        (member.Pseudo && group.Visible.Any() ? hidden : seats).Add(option);
+                    }
+                    item.PlaneGroups.Add(new FilterPlaneGroup(several ? group.Name : seats.FirstOrDefault()?.Label ?? group.Name, seats, hidden, OnPlaneGroupTicked));
                 }
                 item.PlanesChanged();
                 Games.Add(item);
@@ -539,6 +550,8 @@ public sealed partial class ListFilterViewModel : ObservableObject
             game.SetChecked(GameState(game.Game));
             foreach (FilterOptionItem plane in game.Planes)
                 plane.SetChecked(wholeGames.Contains(game.Game) || planes.Contains(plane.Key));
+            foreach (FilterPlaneGroup group in game.PlaneGroups)
+                group.Refresh();
             game.RefreshSummary();
         }
     }
@@ -582,6 +595,15 @@ public sealed partial class ListFilterViewModel : ObservableObject
         if (game == null)
             return;
         SetPlanes(game, [option], value);
+    }
+
+    // An aircraft's tick in the tree: all its seats (and its hidden menus) at once.
+    private void OnPlaneGroupTicked(FilterPlaneGroup group, bool value)
+    {
+        FilterGameItem? game = Games.FirstOrDefault(g => g.PlaneGroups.Contains(group));
+        if (game == null)
+            return;
+        SetPlanes(game, group.All.ToList(), value);
     }
 
     private void SetPlanes(FilterGameItem game, IReadOnlyCollection<FilterOptionItem> which, bool value)
@@ -855,6 +877,8 @@ public sealed partial class ListFilterViewModel : ObservableObject
             game.Count = gameCounts.GetValueOrDefault(game.Game);
             foreach (FilterOptionItem plane in game.Planes)
                 plane.Count = planeCounts.GetValueOrDefault(plane.Key);
+            foreach (FilterPlaneGroup group in game.PlaneGroups)
+                group.Refresh();
         }
         ShownCount = shown;
         TotalCount = subjects.Count;

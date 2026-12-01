@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:JoyPro.Gui.Localization"
+             xmlns:models="using:JoyPro.Gui.Models"
+             x:Class="JoyPro.Gui.Views.Controls.DevicePictureBar"
+             x:DataType="models:DevicePictureItem">
+    <!-- The picture bar (Models/DevicePictureItem.cs, Services/DevicePictures.cs): wherever JoyPro shows a device (the
+         setup wizard, the Layout page, Bind on the picture, the layout window, the device cards, the HUD designer) the user
+         is not stuck with JoyPro's drawing: "Download the original picture" (the maker's photo of exactly this model, with
+         its progress and result), "Use my own picture..." (a PNG, JPG or WebP file) and the switch between the drawing,
+         the original and his own picture. The choice is kept per model and shared by every place. ShowName: the device's
+         name in the first line (lists of several devices); Compact: without the state line (device cards, the layout
+         window), the buttons say it all. -->
+    <StackPanel Spacing="4">
+        <TextBlock x:Name="PictureBarName" Text="{Binding Name}" IsVisible="False" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <!-- One line where there is room: what is shown, the buttons, the switch; it wraps in narrow places. -->
+        <WrapPanel ItemSpacing="8" LineSpacing="6">
+            <TextBlock x:Name="PictureBarState" Text="{Binding StateText}" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="460" />
+            <Button x:Name="DownloadOriginalButton" Classes="accent icon small" Tag="{StaticResource Icon.Import}" Content="{l:T 'Download the original picture'}" Command="{Binding DownloadCommand}"
+                    IsVisible="{Binding CanDownload}" ToolTip.Tip="{l:T 'Downloads the maker\'s photo of exactly this model from the internet; it stays on this PC'}" />
+            <!-- No photo of exactly this model is known: said on the button itself, next to the way out. -->
+            <Button x:Name="NoOriginalButton" Classes="icon small" Tag="{StaticResource Icon.Image}" Content="{l:T 'No original picture known'}" IsEnabled="False"
+                    IsVisible="{Binding HasNoPhoto}" ToolTip.ShowOnDisabled="True"
+                    ToolTip.Tip="{l:T 'JoyPro knows no photo of exactly this model. Use your own picture instead of the drawing.'}" />
+            <Button x:Name="UseOwnPictureButton" Classes="icon small" Tag="{StaticResource Icon.FolderOpen}" Content="{l:T 'Use my own picture...'}" Click="UseOwnPictureClicked"
+                    ToolTip.Tip="{l:T 'Pick a picture of your device (PNG, JPG or WebP). JoyPro keeps a copy on this PC and shows it wherever it shows this device.'}" />
+            <Button Classes="small ghost" Content="{l:T 'Open the picture'}" Command="{Binding ShowCommand}" IsVisible="{Binding HasShownPicture}"
+                    ToolTip.Tip="{l:T 'The shown picture full size in your picture viewer'}" />
+            <WrapPanel x:Name="PictureBarSwitch" ItemSpacing="12" LineSpacing="4" VerticalAlignment="Center" IsVisible="{Binding HasChoice}">
+                <RadioButton Content="{l:T 'JoyPro\'s drawing'}" IsChecked="{Binding ShowsDrawing}"
+                             ToolTip.Tip="{l:T 'JoyPro\'s drawing of the device, with the function of every control where the page shows them'}" />
+                <RadioButton Content="{l:T 'Original picture'}" IsChecked="{Binding ShowsPicture}" IsVisible="{Binding HasPicture}"
+                             ToolTip.Tip="{l:T 'The maker\'s photo of your device instead of the drawing, to see which button is which on the real device'}" />
+                <RadioButton Content="{l:T 'My own picture'}" IsChecked="{Binding ShowsOwn}" IsVisible="{Binding HasOwnPicture}"
+                             ToolTip.Tip="{l:T 'The picture you picked with Use my own picture...'}" />
+            </WrapPanel>
+        </WrapPanel>
+        <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" IsIndeterminate="{Binding !ProgressKnown}" IsVisible="{Binding IsDownloading}" Height="6" MinHeight="6" />
+        <TextBlock Text="{Binding Status}" IsVisible="{Binding HasStatus}" Classes.warnText="{Binding StatusIsError}" TextWrapping="Wrap" FontSize="{DynamicResource JP.FontSize.12}" />
+    </StackPanel>
+</UserControl>

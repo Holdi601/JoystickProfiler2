@@ -68,8 +68,37 @@ public sealed partial class MainWindowViewModel
     {
         llmServerMonitor.IdleMinutes = (double)LlmIdleMinutes;
         LlmServerMonitor.PublishOwner((double)LlmIdleMinutes);
-        llmServerTimer ??= new Timer(_ => Dispatcher.UIThread.Post(() => _ = PollLlmServerAsync()), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
+        llmServerTimer ??= NewLlmServerTimer(new WeakReference<MainWindowViewModel>(this));
         ApplyLlmServerSnapshot(LlmServerSnapshot.Stopped);
+    }
+
+    // The timer holds the view model weakly and keeps at most one poll waiting for the UI thread: a view model nobody
+    // uses any more (a window's or a test's) is not kept alive by its clock, the clock ends with it, and a UI thread
+    // that is busy for a while gets one poll, not one every 2 s (fix 2.7.6: the GUI test host grew to 20 GB).
+    private int llmServerPollQueued;
+
+    private static Timer NewLlmServerTimer(WeakReference<MainWindowViewModel> owner)
+    {
+        Timer? timer = null;
+        timer = new Timer(_ =>
+        {
+            if (!owner.TryGetTarget(out MainWindowViewModel? vm))
+            {
+                timer?.Dispose();
+                return;
+            }
+            if (Interlocked.Exchange(ref vm.llmServerPollQueued, 1) == 1)
+                return;
+            vm = null;
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (!owner.TryGetTarget(out MainWindowViewModel? target))
+                    return;
+                Volatile.Write(ref target.llmServerPollQueued, 0);
+                _ = target.PollLlmServerAsync();
+            });
+        }, null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
+        return timer;
     }
 
     partial void OnLlmIdleMinutesChanged(decimal value)

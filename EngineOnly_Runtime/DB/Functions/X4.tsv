@@ -1,6 +1,6 @@
 # plane	slot	action	status	hotas	frequency	control
 X4	afterburner	INPUT_STATE_BOOST	new	throttle	frequent	stick/throttle: boost
-X4	airbakeextend	INPUT_ACTION_STOP	new	throttle	frequent	throttle: stop engines
+X4	throttle_zero	INPUT_ACTION_STOP	new	throttle	frequent	throttle: stop engines (speed to zero)
 X4	autopilot_on	INPUT_ACTION_TOGGLE_AUTOPILOT	new	panel	occasional	panel: autopilot
 X4	cms_fwd_start_program_or_just_flare	INPUT_ACTION_DEPLOY_COUNTERMEASURE	new	stick	frequent	stick: countermeasures
 X4	easycomms	INPUT_ACTION_COMM_ACTION	new	panel	occasional	panel: object comm

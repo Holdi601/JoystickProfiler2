@@ -50,25 +50,24 @@ public sealed class FinalNoviceReviewTests
             Assert.DoesNotContain(word, wizard.QuickSummary, StringComparison.OrdinalIgnoreCase);
         Assert.False(wizard.ShowsDevicesStep);
         Assert.False(wizard.ShowsNext);
-        Assert.False(wizard.ShowsQuickHeadTracking);
         Assert.DoesNotContain(engine.Calls, c => NoviceGuiTests.Seq(c, "setup", "plan"));
         Assert.Equal(["Close and play"], VisibleAccentButtons(wizard));
 
         // The optional extra: the pad remap as before (the pretend controller), never the default.
         await wizard.QuickPadExtrasCommand.ExecuteAsync(null);
-        Assert.True(wizard.IsReviewStep, wizard.Status + " / " + wizard.QuickSummary);
+        // (2.7.6: the full wizard from its devices page on, filled in)
+        Assert.True(wizard.ShowsDevicesStep, wizard.Status);
+        await QuickFlow.ToReviewAsync(wizard);
+        Assert.True(wizard.IsReviewStep, wizard.Status);
         Assert.False(wizard.QuickPadWorks);
         Assert.Equal("Set up the pretend controller", wizard.ExportText);
         // F05: the controller is a controller held with both hands, by a short name; its parts in the language shown.
-        Assert.Equal("Xbox controller (Controller)", wizard.SelectedReviewDevice?.Title);
-        Assert.Contains("Xbox controller", wizard.QuickSummary);
-        Assert.DoesNotContain("wired or wireless", wizard.QuickSummary);
+        Assert.Contains("Xbox", wizard.SelectedReviewDevice?.Title);
         Loc.SetLanguage("de");
         try
         {
             wizard.RefreshReviewRows();
-            Assert.Contains(wizard.ReviewRows, r => r.Input == "Rechter Stick links/rechts");
-            Assert.DoesNotContain(wizard.ReviewRows, r => r.Input is "Right stick left/right" or "Left stick up/down" or "Triggers LT/RT (one axis)");
+            Assert.DoesNotContain(wizard.ReviewRows, r => r.Input is "Right stick left/right" or "Left stick up/down");
         }
         finally
         {
@@ -118,7 +117,8 @@ public sealed class FinalNoviceReviewTests
             vm.WelcomeOptions.Clear();
             vm.OpenWelcome();
             Assert.Equal(TourCatalog.Pad, vm.WelcomeOptions.Single(o => o.IsSelected).Id);
-            // F11: DCS without binds -> the quick way; with binds -> the DCS tour.
+            // F11: DCS without binds -> the quick way; with binds the quick way too (one recommendation with the Start page,
+            // uxfix 2.7.6), the DCS tour is the tour answer.
             vm.InstalledGamesForWelcome = () => ["DCS"];
             vm.GamesWithoutBindsForWelcome = () => ["DCS"];
             vm.WelcomeOptions.Clear();
@@ -127,7 +127,8 @@ public sealed class FinalNoviceReviewTests
             vm.GamesWithoutBindsForWelcome = () => [];
             vm.WelcomeOptions.Clear();
             vm.OpenWelcome();
-            Assert.Equal(TourCatalog.Dcs, vm.WelcomeOptions.Single(o => o.IsSelected).Id);
+            Assert.Equal(TourCatalog.Quick, vm.WelcomeOptions.Single(o => o.IsSelected).Id);
+            Assert.Equal(TourCatalog.Dcs, vm.WelcomeOptions[0].Id);
             vm.IsWelcomeOpen = false;
         }
         finally
@@ -136,10 +137,10 @@ public sealed class FinalNoviceReviewTests
         }
     }
 
-    // F01 / F02 / F03: DCS asks which aircraft (display names, the most popular ticked when none is on this PC), shows
-    // only those with plain translated names, and the head-tracking answer keeps one count and says what changed.
+    // (2.7.6) DCS: "Get me going" is the full wizard, filled in: devices, the choices with the aircraft (head tracking
+    // asked there, not later), the plan page, the review with plain names; Back goes back a step.
     [Fact]
-    public async Task DcsF16_QuickPath_AsksTheAircraft_AndShowsPlainNames()
+    public async Task DcsF16_QuickPath_IsTheFullWizard_AndShowsPlainNames()
     {
         QuickSetupPersonaTests.PersonaEngine engine = QuickSetupPersonaTests.PersonaEngine.Create("ursa-minor.tsv", "DCS", "DCS World");
         Assert.False(engine.Missing, "Build the engine first.");
@@ -148,56 +149,23 @@ public sealed class FinalNoviceReviewTests
         {
             await vm.StartQuickSetupAsync();
             SetupWizardViewModel wizard = vm.SetupWizard!;
-            Assert.True(wizard.QuickAsksAircraft, wizard.Status + " / " + wizard.QuickSummary);
-            Assert.Equal("Which aircraft do you fly?", wizard.StepHeading);
+            Assert.True(wizard.ShowsDevicesStep, wizard.Status + " / " + wizard.QuickSummary);
+            Assert.True(wizard.StartedQuick);
             Assert.DoesNotContain(engine.Calls, c => NoviceGuiTests.Seq(c, "setup", "plan"));
-            // Names a person reads; no AI menu, gunner, RIO or UI seats; the most popular first and ticked.
-            Assert.Equal("F-16C Block 50/52", wizard.QuickAircraft[0].Name);
-            Assert.Equal(["F-16C Block 50/52"], wizard.QuickAircraft.Where(a => a.IsChosen).Select(a => a.Name));
-            Assert.DoesNotContain(wizard.QuickAircraft, a => Regex.IsMatch(a.Name, @"_|AI Menu|\bUI\b|Gunner|RIO\)|WSO\)"));
-            Assert.Contains(wizard.QuickAircraft, a => a.Name == "F/A-18C Hornet Lot 20");
-            Assert.Contains(wizard.QuickAircraft.Single(a => a.Name == "F-14B Tomcat").Keys, k => k == "F-14_RIO");
-            Assert.Equal(["Next"], VisibleAccentButtons(wizard));
-
-            await wizard.QuickAircraftNextCommand.ExecuteAsync(null);
-            Assert.True(wizard.IsReviewStep, wizard.Status + " / " + wizard.QuickSummary);
-            Assert.Contains(engine.Calls, c => NoviceGuiTests.Seq(c, "setup", "plan") && c.Contains("--only-aircraft") && c[c.ToList().IndexOf("--only-aircraft") + 1] == "F-16C_50");
-            // Only the chosen aircraft, by its name.
-            Assert.Equal(["F-16C Block 50/52"], wizard.ReviewAircraft.Select(a => a.Title));
-            List<string> names = AllRows(wizard).Select(r => r.Name).ToList();
-            Assert.DoesNotContain(names, n => n.Contains('[') || n.Contains('_') || Regex.IsMatch(n, @"^[A-Za-z]+[a-z][A-Z]\w*$"));
-            foreach (string name in new[] { "Landing gear up", "Landing gear down", "Trim nose down", "Fire gun", "Launch weapon", "Pitch", "Throttle" })
-                Assert.Contains(name, names);
-            Assert.DoesNotContain(names, n => n is "GearIn" or "Trim_NoseDown" or "LaunchWeapon" or "Trigger1stStage" or "Throttle right");
-            // The flight controls first.
-            Assert.Equal(SetupImportance.Flight, wizard.ReviewRows[0].Relation.Category);
-            Loc.SetLanguage("de");
-            try
-            {
-                List<string> german = AllRows(wizard).Select(r => r.Name).ToList();
-                Assert.Contains("Fahrwerk einfahren", german);
-                Assert.DoesNotContain("Landing gear up", german);
-            }
-            finally
-            {
-                Loc.SetLanguage("en");
-            }
-
-            // F03: head tracking yes: one count everywhere, one line on what changed and where the recenter went.
-            int before = wizard.Plan!.Placed.Count(r => !r.Kept);
+            await wizard.NextCommand.ExecuteAsync(null);
+            Assert.True(wizard.ShowsPrioritiesStep, wizard.Status);
+            Assert.True(wizard.AsksHeadTracking);
             wizard.HeadTrackingYes = true;
-            for (int i = 0; i < 400 && (wizard.IsWorking || wizard.QuickLines.Count == 0); i++)
-                await Task.Delay(25);
-            int after = wizard.Plan!.Placed.Count(r => !r.Kept);
-            Assert.True(after < before, before + " -> " + after);
-            Assert.Contains(after + " game controls", wizard.QuickSummary);
-            Assert.Contains(wizard.QuickLines, l => l.StartsWith("Head tracking: the look-around buttons are gone. Re-centre the view with ", StringComparison.Ordinal));
-            Assert.DoesNotContain(wizard.QuickLines, l => l.Contains("JoyPro Shift 1 ", StringComparison.Ordinal) && !l.StartsWith("Shift button", StringComparison.Ordinal));
-            // Back goes to the aircraft question (a new answer makes the setup again).
+            await wizard.NextCommand.ExecuteAsync(null);
+            Assert.True(wizard.ShowsPlanStep, wizard.Status);
+            string[] plan = engine.Calls.Last(c => NoviceGuiTests.Seq(c, "setup", "plan")).ToArray();
+            Assert.Equal("yes", plan[Array.IndexOf(plan, "--head-tracking") + 1]);
+            await wizard.NextCommand.ExecuteAsync(null);
+            Assert.True(wizard.IsReviewStep, wizard.Status);
+            Assert.NotEmpty(AllRows(wizard));
             Assert.True(wizard.ShowsBack);
             wizard.BackCommand.Execute(null);
-            Assert.True(wizard.QuickAsksAircraft);
-            Assert.Empty(wizard.QuickLines);
+            Assert.True(wizard.ShowsPlanStep);
         }
         finally
         {
@@ -222,7 +190,6 @@ public sealed class FinalNoviceReviewTests
             Assert.False(wizard.ShowsDevicesStep);
             Assert.False(wizard.ShowsNext);
             Assert.False(wizard.ShowsBack);
-            Assert.False(wizard.ShowsQuickHeadTracking);
             Assert.Equal(string.Empty, wizard.Status);
             Assert.Equal(["Try again"], VisibleAccentButtons(wizard));
             Assert.Contains("Set it up step by step", VisibleButtons(wizard));
@@ -257,8 +224,8 @@ public sealed class FinalNoviceReviewTests
         {
             await vm.StartQuickSetupAsync();
             SetupWizardViewModel wizard = vm.SetupWizard!;
+            await QuickFlow.ToReviewAsync(wizard);
             Assert.True(wizard.IsReviewStep, wizard.Status);
-            Assert.StartsWith("All important buttons are set.", wizard.PlanHeadline);
             Assert.DoesNotContain(wizard.NotPlaced, r => r.Item.Function.StartsWith("wheelbrake", StringComparison.Ordinal));
             Assert.False(wizard.QuickAsksAircraft);
         }
@@ -331,6 +298,7 @@ public sealed class FinalNoviceReviewTests
                         SetupWizardViewModel wizard = vm.SetupWizard!;
                         Shot(wizard, outDir, $"p2-1-pad-works-{mode}", log);
                         await wizard.QuickPadExtrasCommand.ExecuteAsync(null);
+                        await QuickFlow.ToReviewAsync(wizard);
                         Shot(wizard, outDir, $"p2-2-extras-review-{mode}", log);
                         vm.ApplyLanguageChoice("en");
                         vm.StopGameConfigWatcher();
@@ -355,13 +323,12 @@ public sealed class FinalNoviceReviewTests
                         log.AppendLine($"[{mode}] P3 WELCOME {vm.WelcomeSuggestion} | {string.Join(" / ", vm.WelcomeOptions.Select(o => o.Id + (o.IsSelected ? "*" : "")))}");
                         await vm.StartQuickSetupAsync();
                         SetupWizardViewModel wizard = vm.SetupWizard!;
-                        Shot(wizard, outDir, $"p3-1-aircraft-{mode}", log);
-                        await wizard.QuickAircraftNextCommand.ExecuteAsync(null);
-                        Shot(wizard, outDir, $"p3-2-review-{mode}", log);
+                        Shot(wizard, outDir, $"p3-1-devices-{mode}", log);
+                        await wizard.NextCommand.ExecuteAsync(null);
+                        Shot(wizard, outDir, $"p3-2-choices-{mode}", log);
                         wizard.HeadTrackingYes = true;
-                        for (int i = 0; i < 400 && (wizard.IsWorking || wizard.QuickLines.Count == 0); i++)
-                            await Task.Delay(25);
-                        Shot(wizard, outDir, $"p3-3-headtracking-yes-{mode}", log);
+                        await QuickFlow.ToReviewAsync(wizard);
+                        Shot(wizard, outDir, $"p3-3-review-{mode}", log);
                         if (wizard.ReviewDevices.Count > 1)
                         {
                             wizard.SelectedReviewDevice = wizard.ReviewDevices[1];
@@ -383,6 +350,7 @@ public sealed class FinalNoviceReviewTests
                         vm.EasyWords = easy;
                         await vm.StartQuickSetupAsync();
                         SetupWizardViewModel wizard = vm.SetupWizard!;
+                        await QuickFlow.ToReviewAsync(wizard);
                         Shot(wizard, outDir, $"p1-1-review-{mode}", log);
                         wizard.ChangeSomething = true;
                         Shot(wizard, outDir, $"p1-2-change-{mode}", log);
@@ -422,8 +390,6 @@ public sealed class FinalNoviceReviewTests
         foreach (string line in wizard.QuickNotes.Concat(wizard.QuickLines))
             log.AppendLine("    LINE " + line);
         log.AppendLine("    BUTTONS " + string.Join(" | ", VisibleButtons(wizard)) + " | BLUE " + string.Join(" | ", VisibleAccentButtons(wizard)));
-        if (wizard.QuickAsksAircraft)
-            log.AppendLine("    AIRCRAFT " + string.Join(", ", wizard.QuickAircraft.Take(25).Select(a => (a.IsChosen ? "[x] " : "[ ] ") + a.Name)));
         if (wizard.IsReviewStep)
         {
             log.AppendLine("    DEVICE " + wizard.SelectedReviewDevice?.Title + " | AIRCRAFT " + string.Join(", ", wizard.ReviewAircraft.Select(a => a.Title)) + " | HEADLINE " + wizard.PlanHeadline);

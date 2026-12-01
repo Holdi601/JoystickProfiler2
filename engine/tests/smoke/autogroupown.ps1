@@ -47,8 +47,8 @@ try {
     $aoHtRun = Invoke-AoJson @("--profile", $aoHt, "relations", "auto-group", "--planes", "F-16C_50|IL2Game")
     Assert-True ($aoHtRun.HeadTrackingSkipped -ge 1) "auto-group with head tracking left no look-around function out."
     $aoHtList = Run-Engine @("--profile", $aoHt, "relations", "list", "--text")
-    Assert-NotMatch $aoHtList.Output "(?m)^View: look (left|right|forward|back) \(snap\)|^View: look (left / right|up / down) axis" ("auto-group made look-around relations with head tracking: " + $aoHtList.Output)
-    Assert-Match $aoHtList.Output "(?m)^View Center " "auto-group must keep the view recenter with head tracking."
+    Assert-NotMatch $aoHtList.Output "(?m)^View: look (left|right|forward|back) \(snap\)|^View: look (left / right|up / down) axis|^Look (left|right|forward|back) |^Look (left/right|up/down) \(axis\)" ("auto-group made look-around relations with head tracking: " + $aoHtList.Output)
+    Assert-Match $aoHtList.Output "(?m)^(View Center|View recenter) " "auto-group must keep the view recenter with head tracking."
     Run-Engine @("--profile", $aoHt, "relations", "add", "My look left", "--button", "--node", "DCS:dnilp28u209cdnilvdnilvpnilvunil:F-16C_50", "--text") | Out-Null
     $aoHtSuggest = Run-Engine @("--profile", $aoHt, "relations", "suggest", "My look left", "--min", "low", "--text")
     Assert-NotMatch $aoHtSuggest.Output "(?m)^\s*- \[\w+\] (DCS|IL2Game|MSFS2020|MSFS2024|XPlane12|StarCitizen|Arma3):" ("suggestions proposed look commands of head-tracking sims: " + $aoHtSuggest.Output)

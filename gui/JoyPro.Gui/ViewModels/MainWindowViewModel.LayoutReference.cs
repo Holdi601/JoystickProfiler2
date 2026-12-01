@@ -307,6 +307,7 @@ public sealed partial class MainWindowViewModel
                 RebuildLayoutBindCandidates();
                 break;
             case nameof(DeviceReferenceViewModel.SelectedPicture):
+                SyncLayoutDevicePicture();
                 SyncSelectedWorkspacePicture();
                 OnPropertyChanged(nameof(LayoutWorkspacePictureCaption));
                 UpdateLayoutPictureStatus();
@@ -323,6 +324,7 @@ public sealed partial class MainWindowViewModel
             case nameof(DeviceReferenceViewModel.Model):
             case nameof(DeviceReferenceViewModel.HasModel):
             case nameof(DeviceReferenceViewModel.IsGeneric):
+                SyncLayoutDevicePicture();
                 NotifyWorkspacePicture();
                 UpdateLayoutPictureStatus();
                 break;

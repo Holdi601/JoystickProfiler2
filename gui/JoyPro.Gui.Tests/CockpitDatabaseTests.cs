@@ -386,7 +386,7 @@ public sealed class CockpitDatabaseTests
         Assert.True(withFile.TryGet("F-16C_50", "laser_1nd_detent", out List<string>? laser));
         Assert.Equal(["stick.hat.cms.up"], laser!);
         Assert.False(withFile.TryGet("F-16C_50", "target_management_system_up", out _));
-        Assert.StartsWith("cockpit database: cockpit-f16", withFile.Source);
+        Assert.StartsWith("cockpit database: f16", withFile.Source);
     }
 
     // ------------------------------------------------------------------ the page

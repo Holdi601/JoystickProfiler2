@@ -253,7 +253,7 @@ public sealed class LayoutWorkspaceTests
     [Fact]
     public void Autosave_NeverFiresByItsTimer_InTheseTests()
     {
-        Assert.True(MainWindowViewModel.AutosaveDelay >= TimeSpan.FromMinutes(10), "A view model left behind by a test saves into the next test's files: " + MainWindowViewModel.AutosaveDelay);
+        Assert.True(MainWindowViewModel.AutosaveDelay == System.Threading.Timeout.InfiniteTimeSpan || MainWindowViewModel.AutosaveDelay >= TimeSpan.FromMinutes(10), "A view model left behind by a test saves into the next test's files: " + MainWindowViewModel.AutosaveDelay);
     }
 
     [Fact]

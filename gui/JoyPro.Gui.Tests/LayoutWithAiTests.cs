@@ -660,7 +660,7 @@ public sealed class LayoutWithAiTests
     }
 
     [Fact]
-    public void ViewModel_PreviewShowsWhatJoyProUnderstood_UntickedChangesAreSkipped()
+    public Task ViewModel_PreviewShowsWhatJoyProUnderstood_UntickedChangesAreSkipped() => UiThread.RunAsync(async () =>
     {
         LayoutFakeEngine engine = new();
         MainWindowViewModel vm = new(engine, new AxisTuningFakeCapture(), loadPersistedUiSettings: false) { EnginePath = "engine.exe", ProfilePath = Path.Combine(Path.GetTempPath(), "layout-ai-vm.pr0file") };
@@ -671,7 +671,7 @@ public sealed class LayoutWithAiTests
         vm.UseLayoutExampleCommand.Execute("trim on the hat, curves softer for helis");
         Assert.Equal("throttle and left-hand stick, trim on the hat, curves softer for helis", vm.LayoutRequest);
         vm.LlmEnabled = false;
-        vm.AskLayoutCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+        await vm.AskLayoutCommand.ExecuteAsync(null);
 
         string[] ask = engine.Calls.Last(c => c.Contains("ask"));
         Assert.Contains("--llm", ask);
@@ -700,27 +700,27 @@ public sealed class LayoutWithAiTests
         vm.LayoutChangeGroups.First(g => g.Kind == "vjoy").AllSelected = false;
         vm.LayoutChangeGroups.First(g => g.Kind == "bind-new").Changes[0].IsSelected = false;
         Assert.False(vm.LayoutChangeGroups.First(g => g.Kind == "vjoy").AllSelected);
-        vm.ApplyLayoutCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+        await vm.ApplyLayoutCommand.ExecuteAsync(null);
         string[] apply = engine.Calls.Last(c => c.Contains("apply"));
         Assert.Contains("vjoy:StarCitizen", apply);
         Assert.Contains("bind:Gear TOGGLE", apply);
         Assert.DoesNotContain("bind:Space_Yaw", apply);
         Assert.True(vm.LayoutApplied);
         Assert.False(vm.CanApplyLayout);
-    }
+    });
 
     [Fact]
-    public void ViewModel_ForgetSavedPreference_AsksTheEngine()
+    public Task ViewModel_ForgetSavedPreference_AsksTheEngine() => UiThread.RunAsync(async () =>
     {
         LayoutFakeEngine engine = new();
         MainWindowViewModel vm = new(engine, new AxisTuningFakeCapture(), loadPersistedUiSettings: false) { EnginePath = "engine.exe", ProfilePath = Path.Combine(Path.GetTempPath(), "layout-ai-vm.pr0file") };
         vm.ShowLayoutProposal(ProposalJson);
         LayoutPreferenceItem saved = vm.LayoutPreferences.First(p => !p.IsNew);
-        vm.RemoveLayoutPreferenceCommand.ExecuteAsync(saved).GetAwaiter().GetResult();
+        await vm.RemoveLayoutPreferenceCommand.ExecuteAsync(saved);
         Assert.Contains(engine.Calls, c => c.Contains("prefs") && c.Contains("remove") && c.Contains("function-on|^trim|*|*"));
         Assert.DoesNotContain(vm.LayoutPreferences, p => p.Key == saved.Key);
         Assert.False(vm.HasLayoutPreview);
-    }
+    });
 
     [Fact]
     public void Settings_AutoAssignWizardAndLayoutChoices_SurviveARestart()

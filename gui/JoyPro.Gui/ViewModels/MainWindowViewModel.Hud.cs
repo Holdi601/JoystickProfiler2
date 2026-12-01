@@ -85,6 +85,7 @@ public sealed partial class MainWindowViewModel
             newValue.IsSelected = true;
         OnPropertyChanged(nameof(HasSelectedHudWidget));
         OnPropertyChanged(nameof(SelectedHudWidgetIsDevice));
+        SyncHudDevicePicture();
         OnPropertyChanged(nameof(SelectedHudGrip));
         OnPropertyChanged(nameof(SelectedHudWidgetIsAircraft));
         OnPropertyChanged(nameof(SelectedHudWidgetIsHeader));
@@ -273,6 +274,7 @@ public sealed partial class MainWindowViewModel
             }
         }
         RebuildHudWidgets(found.Select(f => f.Device).ToList());
+        lastHudPictures = found;
         int shown = HudWidgets.Count(w => w.IsDevice && w.Visible);
         HudStatus = found.Count == 0
             ? T("No devices found. Connect your devices, then press Reload devices.")
@@ -310,7 +312,8 @@ public sealed partial class MainWindowViewModel
             ReadJsonInt(item, "Buttons"), ReadJsonInt(item, "Hats"), axes, labels, grips, ReadJsonString(item, "Hand"))
         {
             Controls = controls,
-            VidPid = ReadJsonString(item, "VidPid")
+            VidPid = ReadJsonString(item, "VidPid"),
+            ModelId = ReadJsonString(item, "ModelId")
         };
         string layoutPicture = string.Empty;
         List<(string, double, double)> markers = [];
@@ -525,7 +528,7 @@ public sealed partial class MainWindowViewModel
     {
         foreach ((HudDevice device, string image, string layoutPicture, List<(string, double, double)> markers) in devices)
         {
-            Bitmap? photo = await LoadHudPictureAsync(image);
+            Bitmap? photo = await LoadHudPictureAsync(HudPhotoSourceOf(device, image));
             Bitmap? layout = await LoadHudPictureAsync(layoutPicture);
             HudWidget? widget = HudWidgets.FirstOrDefault(w => w.Device == device);
             device.SetPictures(photo, layout, markers, widget?.PictureSource ?? "Auto");

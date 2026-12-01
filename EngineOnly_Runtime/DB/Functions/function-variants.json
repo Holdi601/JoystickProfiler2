@@ -1,0 +1,24 @@
+{
+ "format": "joypro-function-variants",
+ "version": 1,
+ "note": "Functions that can be mapped several ways (tools/function_variants.py, docs/setup-wizard.md#one-way-per-function). Per family: toggle (one input), separate (two inputs: extend / retract, on / off, up / down), cycle (next / previous), positions (one input per position of a selector). The planner places exactly one form per family and aircraft: the single-input form (toggle, else cycle) when inputs are short, separate / positions only when there is room or the user asks (--action-style, --action-style-for). rank: lower = more important (gear first).",
+ "aliases": {"tdc_vertical_inv": "tdc_vertical", "wheelbrakeleftanaloginv": "wheelbrakeleftanalog", "wheelbrakerightanaloginv": "wheelbrakerightanalog"},
+ "families": [
+  {"id": "gear", "name": "Landing gear", "rank": 1, "single": true, "toggle": ["gear_toggle"], "separate": ["gearin", "gearout", "space_gear_down", "space_gear_up"], "cycle": [], "positions": [], "source": "function-map"},
+  {"id": "flaps", "name": "Flaps", "rank": 2, "single": true, "toggle": ["flaps_toggle"], "separate": ["flapsdown", "flapsup"], "cycle": [], "positions": ["flapsdown", "flapsneutral", "flapsup"], "source": "function-map"},
+  {"id": "airbrake", "name": "Speed brake", "rank": 3, "single": true, "toggle": ["airbrake_toggle"], "separate": ["airbakeextend", "airbrakeretract"], "cycle": [], "positions": [], "source": "function-map"},
+  {"id": "master_arm", "name": "Master arm", "rank": 5, "single": true, "toggle": ["master_arm_toggle"], "separate": ["master_arm_off", "master_arm_on", "space_weapons_off", "space_weapons_on"], "cycle": [], "positions": [], "source": "function-map"},
+  {"id": "tailhook", "name": "Tail hook", "rank": 6, "single": true, "toggle": ["tailhook_toggle"], "separate": ["tailhook_down", "tailhook_up"], "cycle": [], "positions": [], "source": "function-map"},
+  {"id": "id:canopy", "name": "Canopy", "rank": 9, "single": true, "toggle": ["canopy_toggle"], "separate": ["canopy_open", "canopy_close"], "cycle": [], "positions": [], "source": "slot ids"},
+  {"id": "crew_position", "name": "Change seat", "rank": 50, "single": false, "toggle": [], "separate": [], "cycle": [], "positions": ["set3rdseat", "set4thseat", "setpilotseat", "setwsorioseat"], "source": "function-map"},
+  {"id": "gun_arm", "name": "Gun arm / safety", "rank": 50, "single": true, "toggle": ["gun_safety_lever_toggle"], "separate": ["gunarm", "gunsafe"], "cycle": [], "positions": [], "source": "function-map"},
+  {"id": "id:electrics_alternator", "name": "Alternator", "rank": 50, "single": true, "toggle": ["electrics_alternator"], "separate": ["electrics_alternator_on", "electrics_alternator_off"], "cycle": [], "positions": [], "source": "slot ids"},
+  {"id": "id:electrics_battery", "name": "Battery", "rank": 50, "single": true, "toggle": ["electrics_battery"], "separate": ["electrics_battery_on", "electrics_battery_off"], "cycle": [], "positions": [], "source": "slot ids"},
+  {"id": "lights_exterior", "name": "Exterior lights", "rank": 50, "single": true, "toggle": ["space_light"], "separate": ["lights_ext_off", "lights_ext_on"], "cycle": [], "positions": [], "source": "function-map"},
+  {"id": "master_mode", "name": "Master mode (NAV / A-A / A-G)", "rank": 50, "single": false, "toggle": [], "separate": [], "cycle": [], "positions": ["mode_a2a_bvr", "mode_a2a_cas", "mode_a2g", "mode_ldg", "mode_nav", "mode_to"], "source": "function-map"},
+  {"id": "nvg", "name": "Night vision", "rank": 50, "single": true, "toggle": ["nvg"], "separate": [], "cycle": [], "positions": ["nvg_mode_1", "nvg_mode_2"], "source": "function-map"},
+  {"id": "radar_mode", "name": "Radar mode", "rank": 50, "single": true, "toggle": ["radar_tws_rws_toggle"], "separate": [], "cycle": ["radar_next_mode_f1", "radar_prev_mode_f1"], "positions": ["mig_21_radar_locked_beam_off", "mig_21_radar_locked_beam_on", "mig_21_radar_low_alt_filter", "mig_21_radar_low_speed_target", "mig_21_radar_passive", "mig_21_radar_weather"], "source": "function-map"},
+  {"id": "weapon_select", "name": "Weapon select", "rank": 50, "single": true, "toggle": ["space_missile_mode"], "separate": [], "cycle": ["space_missile_cycle", "space_missile_decrease"], "positions": ["weaponselector1", "weaponselector2", "weaponselector3", "weaponselector4", "weaponselector5_ground_gun"], "source": "function-map"},
+  {"id": "wing_fold", "name": "Wing fold", "rank": 50, "single": false, "toggle": [], "separate": ["wingfoldfold", "wingfoldspread"], "cycle": [], "positions": ["wingfoldcenter", "wingfoldfold", "wingfoldspread", "wingfoldstow"], "source": "function-map"}
+ ]
+}

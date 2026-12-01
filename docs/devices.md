@@ -31,7 +31,9 @@ vocabulary. [Auto Assign](auto-assign.md) uses it to place functions on the righ
 - `base`: for grips and heads on an exchangeable base. The base has its own entry (`kind: base`) with its own axes
   and buttons. Each grip lists the numbers its controls get on that base.
 - `identify`: USB `VID:PID` (hex, as Windows reports it) and HID product names. Devices are matched by VID:PID first,
-  then by name. If one product name names a grip exactly, that grip is chosen without asking.
+  then by name. If one product name names a grip exactly, that grip is chosen without asking. A panel, MFD or button
+  box without `vidPids` says why in `identify.note` ("VID:PID not published (unverified)", a bundle of other devices);
+  IDs come only from the maker or from exact dumps (MobiFlight definitions, EDCD button maps), never from a guess.
 - `image`: the manufacturer's own product picture. It is loaded at run time on the user's PC and never shipped. It is
   only shown when its host is in the file's top-level `officialHosts` (the vendor's own sites and CDNs). See
   [device-reference.md](device-reference.md).

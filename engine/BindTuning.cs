@@ -199,6 +199,13 @@ namespace JoyPro.Engine.Axis
                 if (tuning != null)
                     return new ResolvedTuning { Tuning = tuning, Model = model, Source = scope };
             }
+            return ResolveBase(bind, game);
+        }
+
+        // The default curve as a game gets it (fitted to its model, the pad's invert), whatever scope it has of its own.
+        public static ResolvedTuning ResolveBase(Bind bind, string game)
+        {
+            AxisModel model = AxisModels.ForGame(game);
             AxisTuning baseTuning = Base(bind);
             ResolvedTuning inherited = model.Id == AxisModels.Dcs || model.Fit == null
                 ? new ResolvedTuning { Tuning = baseTuning, Model = model, Source = BaseScope }

@@ -124,7 +124,17 @@ curve, else the default curve. **Applies to** lists them with checkboxes:
 
 Next to each row stands what it uses today: **own curve**, **same as ...** (aircraft whose own curves are identical),
 **uses DCS** / **uses the default curve** (no curve of its own; a change there changes it too). Its tooltip says the
-same in a sentence. Only DCS has a row per aircraft: it is the only game whose curves are written per aircraft. The DCS
+same in a sentence. A mark in front tells at a glance where it comes from:
+
+| Mark | Means |
+|---|---|
+| **set by you** (blue) | the row has a curve of its own |
+| no mark, text in italics | inherited: it uses its game's curve or the default curve |
+| **detent mode** (green) | detent mode bends the default curve for this aircraft |
+| **blocks detent mode** (orange) | an own curve (its own or its game's) wins, so detent mode is off for it |
+
+The line at the top sums it up for the whole relation, e.g. "Now: F-5E Tiger II: detent mode (bends the default
+curve)"; with the section closed it stands under its title. Only DCS has a row per aircraft: it is the only game whose curves are written per aircraft. The DCS
 row means this relation's DCS aircraft listed under it, not all of DCS; with a curve of its own it says **own curve, for
 the aircraft below without one**.
 
@@ -176,10 +186,13 @@ Edits preview at once (also with the live position of your stick as a dot); **Sa
 in one step (one Ctrl+Z). **Use the game's curve again** removes the own curve of the ticked aircraft (for a game:
 **Use the default curve again**), also in one step. **Reload** reads them again.
 
-**In detent mode** the curve of an aircraft that detent mode bends ("uses the default curve, bent at the detent") is
-shown as the game gets it, and it cannot be changed or saved here: a curve saved for it would win over detent mode and
-switch it off for that aircraft. To change it, tick **Default curve** (the curve detent mode bends) or change the detent
-settings below.
+**When Save is off, the page says why.** The curve of an aircraft that detent mode bends (mark **detent mode**) is
+shown as the game gets it and cannot be saved here: a curve saved for it would win over detent mode and switch it off
+for that aircraft. An orange line above the buttons says so, with **Edit the default curve instead**: it ticks
+**Default curve**, the curve detent mode bends, and **Save** stores it. When an own curve keeps detent mode off for the
+ticked aircraft (mark **blocks detent mode**), the line offers **Hand ... to detent mode**: it removes that own curve in
+one step (one Ctrl+Z), and detent mode bends the default curve for it again. **Use the game's curve again** only shows
+while a ticked row has an own curve to remove.
 
 **Copy to another axis...** puts the same settings on another bound axis in one step, e.g. Thrust Left to Thrust
 Right: pick the axis, tick **Copy invert too** only if both should invert alike, then **Copy**. It goes to the same
@@ -204,9 +217,19 @@ relation's own curve dips.
   it reaches full power there; otherwise you would have to push through the detent for the last part. Untick it and its
   curve runs over the whole travel.
 
-1. **Calibrate detent...**: move the throttle to idle, then to the detent, then fully forward, then (optional) behind
-   the idle detent (cut-off). **Confirm** each position; JoyPro reads the axis live. **Save calibration**.
-2. Tick **Detent mode on**.
+**At a glance:** the section's title line says whether detent mode works and for which aircraft ("Active for F-5E Tiger II",
+"Off", "On, not calibrated yet"), also while it is closed. Inside, the line at the top says the same in full: "Active on this axis: 1 (F-5E Tiger II)", with "blocked: 1 (own curve)" and **Hand them to detent mode** when an own curve
+keeps an aircraft out. There is no separate apply button: every change here is saved in your profile at once (Ctrl+Z
+undoes it), and the next export writes it to the game.
+
+**Two levers** (Thrust Left and Thrust Right): when the other lever has no detent mode yet, the top line offers **Same
+for ...** (the other relation's name): it gets the same detent mode in one step, with this lever's calibration until you calibrate
+it there. Once both work, the line says "detent mode is on there too".
+
+1. **Step 1: calibrate the detent.** **Calibrate detent...**: move the throttle to idle, then to the detent, then fully
+   forward, then (optional) behind the idle detent (cut-off). **Confirm** each position; JoyPro reads the axis live.
+   **Save calibration**. The line above the button turns green with the values once the axis is calibrated.
+2. **Step 2: switch detent mode on.** Tick **Detent mode on**.
 3. Already have one throttle relation per aircraft? **Merge my throttle relations...** shows a plan per device axis
    with every throttle relation of that axis ticked. Untick the ones to keep apart (a helicopter collective, a
    propeller aircraft): they stay as they are, with their own curve and their own detent settings, and the plan is
@@ -446,7 +469,8 @@ axis's invert and slider settings of that game.
 
 <!-- entry: SaveAxisTuningCommand -->
 Stores the curve shown for the ticked rows, in one engine run (one Ctrl+Z): the line above the button says what it does.
-Not while detent mode makes the curve of the ticked aircraft (the button is off then).
+Not while detent mode makes the curve of the ticked aircraft (the button is off then; the orange line above says why and
+offers **Edit the default curve instead**).
 All the aircraft that use DCS's curve ticked: DCS's curve (`engine binds tuning set --scope game:DCS`, ticked aircraft
 with an own curve lose it in the same run with `--clear-scope`); some of them: a curve per aircraft (`--scope` once
 each). For the default curve it also updates the bind's own axis values. The ticks are remembered for the relation. In the game:
@@ -466,6 +490,25 @@ shows their curve. Nothing is stored until **Save**.
 Switches detent mode on or off for this throttle relation (`engine binds detent set --on/--off`). On: per aircraft
 the curve is bent so your device's detent is where that aircraft's afterburner starts. In the game: after the
 export, the afterburner starts exactly at the detent in every aircraft.
+
+<!-- entry: EditDefaultCurveInsteadCommand -->
+**Edit the default curve instead** (the orange line above a greyed **Save**): ticks **Default curve**, the curve detent
+mode bends for these aircraft, so you can change it and save it. Nothing is stored before **Save**.
+
+<!-- entry: HandAxisTuningToDetentCommand -->
+**Hand ... to detent mode** (the orange line above **Save**): removes the own curve that keeps detent mode off for the
+ticked aircraft, in one step that one Ctrl+Z takes back ([[cli:binds tuning clear]]). In the game: after the next
+export detent mode bends their curve again.
+
+<!-- entry: HandDetentAircraftCommand -->
+**Hand them to detent mode** (detent mode's top line): removes the own curves that keep detent mode off for the aircraft
+counted as "blocked", in one step that one Ctrl+Z takes back ([[cli:binds tuning clear]]). In the game: after the next
+export the afterburner starts at your detent for them as well.
+
+<!-- entry: CopyDetentToPairCommand -->
+**Same for ...** (detent mode's top line, a left and a right lever): the other lever gets the same detent mode in one
+step, with this lever's calibration until you calibrate it there ([[cli:binds detent copy]] `--calibration`). One Ctrl+Z
+takes it back.
 
 <!-- entry: ReloadDetentCommand -->
 Reads the relation's detent settings, calibration and aircraft groups again (`engine binds detent show`).
@@ -502,7 +545,9 @@ Closes the merge helper; merges already made stay.
 
 <!-- entry: bind:BindInverted -->
 Axis only: the axis works the other way round. Saved with **Set Bind** (`--inverted`). DCS and IL-2 store it per
-axis bind; other games get it through the axis tuning.
+axis bind; other games get it through the axis tuning. Set it as DCS needs it: JoyPro turns it into each game's own
+direction, so one throttle relation gives more thrust with the lever forward in every game. A game's export says when
+a throttle has its lever the other way round than your other throttle relations on it.
 
 <!-- entry: bind:BindSlider -->
 Axis only: a one-sided axis without a centre (throttle, brake, slider). Saved with **Set Bind** (`--slider`). In the

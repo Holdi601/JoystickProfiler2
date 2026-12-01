@@ -204,7 +204,7 @@ public sealed class NoviceGuiTests
         Assert.True(vm.HasMissingCommandLists);
         Assert.Equal(2, vm.DbUpdateItems.Count);
         Assert.All(vm.DbUpdateItems, i => Assert.True(i.MissingList));
-        Assert.Equal("Build List", vm.DbUpdateItems[0].RefreshLabel);
+        Assert.Equal("Read the controls", vm.DbUpdateItems[0].RefreshLabel);
         Assert.False(vm.DbUpdateItems[0].CanKeep);
         GameCardItem dcsCard = vm.GameCards.Single(c => c.GameId == "DCS");
         Assert.True(dcsCard.MissingCommandList);

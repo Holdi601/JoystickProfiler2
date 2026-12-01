@@ -1152,7 +1152,7 @@ Assert-Match $newProfileSummary.Output "(?m)^Relations:\s+0\s*$" "engine profile
     $agPurist = Run-Engine @("--profile", $agProfile, "relations", "auto-group", "--preset", "purist", "--replace", "--planes", "F-16C_50", "--text")
     Assert-True ($agPurist.ExitCode -eq 0) "relations auto-group --preset purist --replace failed. Output: $($agPurist.Output)"
     Assert-Match $agPurist.Output "(?m)^Relations Removed: [1-9]" "relations auto-group --replace did not remove the earlier AutoGroup relations."
-    $agTms = Run-Engine @("--profile", $agProfile, "relations", "show", "Target Management System Up [F-16C_50]", "--text")
+    $agTms = Run-Engine @("--profile", $agProfile, "relations", "show", "Target switch (TMS) up [F-16C_50]", "--text")
     Assert-True ($agTms.ExitCode -eq 0) "purist preset did not create a per-aircraft relation for a non-basic function."
     $agPuristPitch = Run-Engine @("--profile", $agProfile, "relations", "show", "Pitch", "--text")
     Assert-True ($agPuristPitch.ExitCode -eq 0) "purist preset did not keep the shared basic relation Pitch."
@@ -2414,12 +2414,15 @@ return diff
     [System.IO.File]::WriteAllText((Join-Path $il2DevInput "current.responses"), "type1Devices=actionId%2CcenterDeadZone%2CsensitivityBallance%2CsideDeadZone%7C%0D%0Arpc_yaw%2C0%2C0%2C0.0%7C%0D%0A")
     $il2RespProfile = Join-Path $tempDir "il2resp.pr0file"
     Run-Engine @("--profile", $il2RespProfile, "il2", "import", $il2DevRoot, "--confirm", "false", "--import-deadzone", "--text") | Out-Null
-    $il2RespBinds = Run-Engine @("--profile", $il2RespProfile, "relations", "show", "rpc_yaw__Old_Pedals_66666666-7777-8888-8011-444553540000__JOY_Z__rpc_yaw__single", "--text")
+    # (an imported relation carries the action's readable title, never "rpc_yaw__Old_Pedals_...__JOY_Z__rpc_yaw__single")
+    $il2RespList = (Run-Engine @("--profile", $il2RespProfile, "relations", "list")).Output | ConvertFrom-Json
+    $il2YawRelation = @($il2RespList.Relations | Where-Object { @($_.Nodes | Where-Object { $_.Id -eq "rpc_yaw" }).Count -gt 0 })[0].Name
+    Assert-True (-not [string]::IsNullOrEmpty($il2YawRelation) -and $il2YawRelation -notlike "*__*") ("the imported rpc_yaw relation must have a readable name: " + $il2YawRelation)
+    $il2RespBinds = Run-Engine @("--profile", $il2RespProfile, "relations", "show", $il2YawRelation, "--text")
     Assert-Match $il2RespBinds.Output "Bind Inverted/Slider/DoubleTap: \S+ / false" "il2 import of a response row without dead zones must not mark the axis as a slider."
     Assert-NotMatch $il2RespBinds.Output "Bind Inverted/Slider/DoubleTap: \S+ / true" "il2 import must not turn a centred axis into a slider."
     # Responses the base holds (curvature = 2 x balance, dead zone = 4 x centre) stay in the base; one with both dead
     # zones is kept as the relation's IL-2 tuning and written back as it was.
-    $il2YawRelation = "rpc_yaw__Old_Pedals_66666666-7777-8888-8011-444553540000__JOY_Z__rpc_yaw__single"
     $il2ResponsesFile = Join-Path $il2DevInput "current.responses"
     [System.IO.File]::WriteAllText($il2ResponsesFile, "type1Devices=actionId%2CcenterDeadZone%2CsensitivityBallance%2CsideDeadZone%7C%0D%0Arpc_yaw%2C0.05%2C0.2%2C0")
     $il2TuneProfile = Join-Path $tempDir "il2tune.pr0file"
@@ -3551,7 +3554,7 @@ return diff
     # $tempDir and $engineDir, and clean up what they change.
     # The parts that read real game catalogs (DB\<game>, CleanProfile) run only with the development game lists. A new
     # part that needs them goes into this list (check: it must pass in a checkout without EngineOnly_Runtime\DB\<game>).
-    $smokeNeedingGameData = @("aiallgames.ps1", "arma.ps1", "autoaddcorrection.ps1", "bms.ps1", "elite.ps1", "grebels.ps1", "il2.ps1", "legacyids.ps1", "msfs.ps1", "multibind.ps1",
+    $smokeNeedingGameData = @("aiallgames.ps1", "arma.ps1", "autoaddcorrection.ps1", "bms.ps1", "dbupdatefirststart.ps1", "elite.ps1", "grebels.ps1", "il2.ps1", "legacyids.ps1", "msfs.ps1", "multibind.ps1",
         "nlgroup.ps1", "nuclearoption.ps1", "progress.ps1", "reforger.ps1", "relationtransfer.ps1", "roundtrip.ps1", "relationassistant.ps1", "relationbuilder.ps1", "searchliteral.ps1", "searchranking.ps1", "suggestlearned.ps1", "autogroupown.ps1", "autogroupslots.ps1", "setupwizard.ps1", "autosetup.ps1", "autoassignmatrix.ps1", "sync.ps1",
         "tinycombatarena.ps1", "vtolvr.ps1", "wardogs.ps1", "warthunder.ps1", "x4.ps1", "xplane.ps1")
     foreach ($gameSmoke in @(Get-ChildItem -Path (Join-Path $engineDir "tests\smoke") -Filter "*.ps1" -ErrorAction SilentlyContinue | Sort-Object Name)) {

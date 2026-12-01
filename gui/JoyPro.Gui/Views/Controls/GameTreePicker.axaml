@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:JoyPro.Gui.Models"
+             xmlns:controls="using:JoyPro.Gui.Views.Controls"
+             x:Class="JoyPro.Gui.Views.Controls.GameTreePicker"
+             x:DataType="models:GameTreeModel">
+    <!-- One game / aircraft / seat to pick (the review's and the layout window's aircraft): a button with the picked name
+         that opens the tree (search, open and close games and aircraft); a click on an entry picks it and closes. -->
+    <Button x:Name="PickerButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" MinWidth="240">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Text="{Binding PickedText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <PathIcon Grid.Column="1" Data="{StaticResource Icon.ChevronDown}" Width="12" Height="12" VerticalAlignment="Center" />
+        </Grid>
+        <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+                <Border Width="440" Height="480">
+                    <controls:GameTreeView />
+                </Border>
+            </Flyout>
+        </Button.Flyout>
+    </Button>
+</UserControl>

@@ -507,14 +507,15 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine llm server | engine llm stop   (what runs now / end it and free its memory)
   engine llm fake-server [--port N] [--port-file <path>] [--response <file>] [--serve <folder>] [--log <file>] [--lifetime <s>]
   engine setup devices [--grip <device>=<grip id>]... [--role <device|VID:PID>=<role>]... [--add-device <catalog id>]...
-  engine setup aircraft --games <g1,g2>   (the aircraft / games for the priority list)
+  engine setup aircraft --games <g1,g2>   (the aircraft / games for the priority list; Parent, SeatName, PseudoSeat and Groups fold seats and variants)
   engine setup plan --games <g1,g2> [--priorities "A>B|C>D"] [--priority "B|C"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]
   engine arrange ask "<your preferences in words>" [--llm auto|on|off] [--games <g1,g2>] [--add-missing] [--forget-saved] [--proposal <file>] [--role ...] [--grip ...] [--add-device ...]
   engine arrange apply --proposal <file> [--skip <change id>]... [--dry-run]   (applies the preview in one history version; keeps the preferences in the profile)
   engine arrange prefs [show | clear | remove <key>]   (the layout preferences kept in the profile)
-  engine setup check --plan <plan.json> [--modifiers N]   (the rules every plan keeps: conflicts, modifiers, trigger/pinky, MFD OSB order, panel labels, slew vs TMS, CMS, one device per hand, phase layers; exit code 1 when a rule fails)
+  engine setup check --plan <plan.json> [--modifiers N]   (the rules every plan keeps: conflicts, modifiers, trigger/pinky, MFD OSB order, panel labels, slew vs TMS, CMS, one device per hand, phase layers; E1-E9 input economy, wheel brakes, pedals, not-placed list, readable names, notes match the placement; exit code 1 when a rule fails)
+  engine setup coverage --plan <plan.json> [--modifiers 0,1,2,3] [--json]   (the plan made again with 0..3 modifier buttons: per game and aircraft the essentials and all functions placed, in %)
   engine setup apply --plan <plan.json> [--dry-run] [--force]   (writes the plan's relations, binds and modifiers in one step)
-  engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a callout sheet per device; --aircraft: only the binds of that aircraft, labelled with its function names; --width: picture width, default 1800; the --drawing-* options paint JoyPro's drawings of the devices, default: the GUI's settings)
+  engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--spots] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a callout sheet per device; --aircraft: only the binds of that aircraft, labelled with its function names; --width: picture width, default 1800; --spots: also the picture alone with a numbered spot per control group that has a function; the --drawing-* options paint JoyPro's drawings of the devices, default: the GUI's settings)
   engine setup games [--games <ids>] [--path <game>=<config folder>]... [--status-only]   (per game: empty = nothing assigned, game = binds of your own in the game (import first, then fill the gaps), profile = already in the profile; the Start page's auto setup; only reads the game's control files)
   engine setup preview (--plan <plan.json> | --from-profile) [--game <id>] [--aircraft <key>] [--out-dir <folder>] [--live-data] [--light] [--width <px>]   (the layout window: the games and aircraft with binds; with --aircraft and --out-dir one sheet per device, or with --live-data each device's drawing, callout sheet and row texts)
   engine setup eval [--random N] [--seed N] [--setups popular|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--no-stress] [--out-dir <folder>] [--baseline <results.json>] [--min-coverage <pct>] [--min-ergonomics <pct>] [--min-popular-coverage <pct>] [--min-row-coverage <pct>] [--min-flight <pct>] [--no-pipeline] [--min-pipeline-coverage <pct>] [--max-wrong N] [--no-persona] [--no-typical] [--no-pad-alone] [--head-tracking yes|no] [--placement same-button|real-aircraft|0..1] [--placement-sweep <positions>] [--min-hard-pass <pct>] [--min-popular-hard-pass <pct>] [--max-destructive N] [--popular-zero-gates <gates>] [--min-typical-hard-pass <pct>] [--min-pad-hard-pass <pct>] [--min-regression-hard-pass <pct>] [--min-pipeline-hard-pass <pct>] [--max-pipeline-destructive N] [--max-pipeline-lost N] [--max-all-games-lost N] [--pipeline-zero-gates <gates>] [--min-all-games-hard-pass <pct>] [--gate-baseline <json>] [--write-gate-baseline <json>]   (setup eval --help prints this)
@@ -7478,8 +7479,8 @@ Examples:
 engine setup devices --text
 ```
 
-### `engine setup aircraft --games <g1,g2>   (the aircraft / games for the priority list)`
-What it does: The aircraft / games for the priority list.
+### `engine setup aircraft --games <g1,g2>   (the aircraft / games for the priority list; Parent, SeatName, PseudoSeat and Groups fold seats and variants)`
+What it does: The aircraft / games for the priority list; Parent, SeatName, PseudoSeat and Groups fold seats and variants.
 
 Arguments and example values:
 - `--games`: Game filter values as CSV. Example: DCS,IL2Game,StarCitizen.
@@ -7575,7 +7576,7 @@ Examples:
 engine arrange prefs [show --text
 ```
 
-### `engine setup check --plan <plan.json> [--modifiers N]   (the rules every plan keeps: conflicts, modifiers, trigger/pinky, MFD OSB order, panel labels, slew vs TMS, CMS, one device per hand, phase layers; exit code 1 when a rule fails)`
+### `engine setup check --plan <plan.json> [--modifiers N]   (the rules every plan keeps: conflicts, modifiers, trigger/pinky, MFD OSB order, panel labels, slew vs TMS, CMS, one device per hand, phase layers; E1-E9 input economy, wheel brakes, pedals, not-placed list, readable names, notes match the placement; exit code 1 when a rule fails)`
 What it does: Checks a saved plan against the rules every plan keeps (conflicts, modifiers, trigger/pinky, MFD OSB order, panel labels, slew vs TMS, CMS, one device per hand, phase layers); exit code 1 when a rule fails.
 
 Arguments and example values:
@@ -7586,6 +7587,20 @@ Arguments and example values:
 Examples:
 ```powershell
 engine setup check --plan <plan.json> --text
+```
+
+### `engine setup coverage --plan <plan.json> [--modifiers 0,1,2,3] [--json]   (the plan made again with 0..3 modifier buttons: per game and aircraft the essentials and all functions placed, in %)`
+What it does: The plan made again with 0..3 modifier buttons: per game and aircraft the essentials and all functions placed, in %.
+
+Arguments and example values:
+- `--plan`: Command argument. See examples for typical values.
+- `<plan.json>`: Command argument. See examples for typical values.
+- `--modifiers`: Command argument. See examples for typical values.
+- `--json`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine setup coverage --plan <plan.json> --text
 ```
 
 ### `engine setup apply --plan <plan.json> [--dry-run] [--force]   (writes the plan's relations, binds and modifiers in one step)`
@@ -7602,7 +7617,7 @@ Examples:
 engine setup apply --plan <plan.json> --text
 ```
 
-### `engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a callout sheet per device; --aircraft: only the binds of that aircraft, labelled with its function names; --width: picture width, default 1800; the --drawing-* options paint JoyPro's drawings of the devices, default: the GUI's settings)`
+### `engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--spots] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a callout sheet per device; --aircraft: only the binds of that aircraft, labelled with its function names; --width: picture width, default 1800; --spots: also the picture alone with a numbered spot per control group that has a function; the --drawing-* options paint JoyPro's drawings of the devices, default: the GUI's settings)`
 What it does: Draws a callout sheet per device of a saved plan into --out-dir; with --aircraft only the binds that cover that aircraft, labelled with its function names. The --drawing-* options paint JoyPro's drawings of the devices (default: the GUI's settings).
 
 Arguments and example values:
@@ -7615,6 +7630,7 @@ Arguments and example values:
 - `--light`: Command argument. See examples for typical values.
 - `--width`: Width of each sheet in pixels (default 1800).
 - `<px>`: Command argument. See examples for typical values.
+- `--spots`: Command argument. See examples for typical values.
 - `--drawing-style`: JoyPro's drawings of the devices: lines (line art) or cel (shaded). Default: the GUI's setting.
 - `--drawing-preset`: The colours of JoyPro's drawings: joypro, manual, blueprint, print or custom (then --drawing-ink / --drawing-paper / --drawing-accent). Default: the GUI's setting.
 - `--drawing-ink`: Line colour of JoyPro's drawings (#RRGGBB, preset custom).

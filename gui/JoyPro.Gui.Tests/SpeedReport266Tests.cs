@@ -107,7 +107,7 @@ public sealed class SpeedReport266Tests
         MainWindowViewModel vm = await setup.OpenAsync(Throttle);
 
         Assert.Equal("game:DCS", vm.SelectedAxisTuningScope!.Scope);
-        Assert.Contains(vm.AxisTuningScopes, r => r.IsAircraft && r.UsesText == "uses the default curve, bent at the detent");
+        Assert.Contains(vm.AxisTuningScopes, r => r.IsAircraft && r.StatusKind == "detent" && r.ChipText == "detent mode" && r.UsesText == "bends the default curve");
         Assert.True(vm.AxisTuningDetentLocked);
         Assert.False(vm.AxisTuningEditable);
         Assert.False(vm.CanSaveAxisTuning);

@@ -866,7 +866,7 @@ public sealed class ProfileHistoryTests : IDisposable
     [Fact]
     public async Task PendingModifier_IsSavedByTheAutosave_AndComesBackWithTheProfile()
     {
-        MainWindowViewModel.AutosaveDelay = TimeSpan.FromHours(1);
+        MainWindowViewModel.AutosaveDelay = System.Threading.Timeout.InfiniteTimeSpan;
         HistoryFakeEngine fake = new();
         MainWindowViewModel vm = CreateVm(fake);
         string profile = NewProfile("drafts");
@@ -894,7 +894,7 @@ public sealed class ProfileHistoryTests : IDisposable
     [Fact]
     public async Task SwitchingProfile_SavesThePendingEditsIntoTheOldOne()
     {
-        MainWindowViewModel.AutosaveDelay = TimeSpan.FromHours(1);
+        MainWindowViewModel.AutosaveDelay = System.Threading.Timeout.InfiniteTimeSpan;
         HistoryFakeEngine fake = new();
         MainWindowViewModel vm = CreateVm(fake);
         string first = NewProfile("switch-a");

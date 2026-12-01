@@ -321,9 +321,25 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
             updating = false;
         }
         await SelectPictureAsync(Pictures.First(p => p.Kind is "schematic" or "class"));
+        string? chosenId = PictureChoiceKey() is { Length: > 0 } choiceKey ? DeviceReferenceService.PictureChoiceOf(choiceKey, Model!.Id) : null;
+        // What the user wants to see of this model in every place (the picture bar: JoyPro's drawing, the original
+        // picture or his own; DevicePictureChoice): the picture of that kind he picked for this device first, else the
+        // first of that kind. The maker's photos are only there with his yes (Settings > Privacy).
+        string mode = DevicePictureChoice.ModeOf(Model!.Id);
+        if (mode.Length > 0)
+        {
+            List<ReferencePictureOption> wanted = Pictures.Where(p => DevicePictureChoice.ModeOfKind(p.Kind) == mode)
+                .OrderByDescending(p => chosenId != null && PictureId(p) == chosenId).ToList();
+            foreach (ReferencePictureOption option in wanted)
+            {
+                if (current != version)
+                    return;
+                if (await SelectPictureAsync(option, quiet: true))
+                    return;
+            }
+        }
         // The picture the user picked for this device (kept since he picked it), when it is still there and loads.
-        if (PictureChoiceKey() is { Length: > 0 } choiceKey && DeviceReferenceService.PictureChoiceOf(choiceKey, Model!.Id) is { Length: > 0 } chosenId &&
-            Pictures.FirstOrDefault(p => PictureId(p) == chosenId) is { } chosen)
+        if (chosenId != null && Pictures.FirstOrDefault(p => PictureId(p) == chosenId) is { } chosen)
         {
             if (current != version)
                 return;
@@ -446,7 +462,14 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
     // needed; its markers are the ones of that picture (each picture keeps its own positions).
     private async Task ChoosePictureAsync(ReferencePictureOption option)
     {
-        if (!await SelectPictureAsync(option) || Model == null)
+        if (await SelectPictureAsync(option))
+            KeepPictureChoice(option);
+    }
+
+    // The shown picture is kept for the device (pictures.json) and its kind for the model (DevicePictureChoice).
+    private void KeepPictureChoice(ReferencePictureOption option)
+    {
+        if (Model == null)
             return;
         string key = PictureChoiceKey();
         if (key.Length == 0)
@@ -454,6 +477,8 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         try
         {
             DeviceReferenceService.SetPictureChoice(key, Model.Id, PictureId(option));
+            // The kind of picture is the model's choice in every place (the picture bar, the device cards, the HUD).
+            DevicePictureChoice.Set(Model.Id, DevicePictureChoice.ModeOfKind(option.Kind));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -939,9 +964,48 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
             updating = false;
         }
         ReferencePictureOption option = Pictures.First(p => p.Kind == "user");
-        await SelectPictureAsync(option);
+        if (await SelectPictureAsync(option))
+            DevicePictureChoice.Set(Model.Id, DevicePictureChoice.Own);
         if (PictureKind == "user" && KnownMarkerCount == 0)
             Status = T("Your photo is shown. Marker assistant: press a button on the device, then click its spot on the photo.");
+    }
+
+    // The picture bar picked what to show (DevicePictureChoice): the first picture of that kind, the maker's photo the bar
+    // downloaded first (its address), shown and kept for the device like a pick in the strip. The bar's download was the
+    // yes for the model's photos, so they are listed now. False when there is no such picture.
+    public async Task<bool> ApplyPictureModeAsync(string mode, string photoUrl = "")
+    {
+        if (Model == null || !DevicePictureChoice.IsMode(mode))
+            return false;
+        bool photos = mode == DevicePictureChoice.Photo && !IsGeneric && !VendorPhotosEnabled && DevicePhotoConsent.Allows(Model.Id);
+        if (photos || mode == DevicePictureChoice.Own)
+        {
+            updating = true;
+            try
+            {
+                if (photos)
+                {
+                    VendorPhotosEnabled = true;
+                    AsksPhotoConsent = false;
+                }
+                BuildPictureOptions();
+            }
+            finally
+            {
+                updating = false;
+            }
+        }
+        foreach (ReferencePictureOption option in Pictures.Where(p => DevicePictureChoice.ModeOfKind(p.Kind) == mode)
+                     .OrderByDescending(p => photoUrl.Length > 0 && string.Equals(p.Source, photoUrl, StringComparison.OrdinalIgnoreCase))
+                     .ThenByDescending(p => ReferenceEquals(p, SelectedPicture)).ToList())
+        {
+            if (ReferenceEquals(option, loadedPicture) || await SelectPictureAsync(option, quiet: true))
+            {
+                KeepPictureChoice(option);
+                return true;
+            }
+        }
+        return false;
     }
 
     [RelayCommand]

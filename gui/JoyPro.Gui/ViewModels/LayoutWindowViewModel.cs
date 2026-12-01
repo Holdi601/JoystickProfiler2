@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -39,6 +39,7 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
     private readonly Action<Action> post;
     private readonly string workFolder;
     private readonly Dictionary<string, List<string>> aircraftByGame = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, DevicePictureItem> pictureChoices = new(StringComparer.OrdinalIgnoreCase);
     private string? planFile;
     private bool light;
     private int renderVersion;
@@ -63,6 +64,9 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
     }
 
     public LayoutWindowSettings Settings { get; }
+
+    // The downloader of the picture bars; replaceable for tests.
+    public Func<string, IProgress<double>?, Task<DeviceImageCache.DownloadResult>> DownloadPicture { get; set; } = DeviceImageCache.DownloadToCacheAsync;
 
     public bool FromPlan => planFile != null;
 
@@ -165,6 +169,8 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
         {
             EngineCommandResult? result = await run(SourceArgs(), !FromPlan, false, T("Reading where your functions are..."), true);
             aircraftByGame.Clear();
+            aircraftNames.Clear();
+            firstAircraft.Clear();
             Games.Clear();
             if (result != null && result.ExitCode == 0)
             {
@@ -180,6 +186,15 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
                         if (id.Length == 0 || planes.Count == 0)
                             continue;
                         aircraftByGame[id] = planes;
+                        // (2.7.6) the names a person reads ("A-10A", never "a-10a") and the aircraft to open on
+                        List<string> names = game.TryGetProperty("Names", out JsonElement n) && n.ValueKind == JsonValueKind.Array
+                            ? n.EnumerateArray().Select(x => x.GetString() ?? string.Empty).ToList()
+                            : [];
+                        for (int i = 0; i < planes.Count && i < names.Count; i++)
+                            if (names[i].Length > 0)
+                                aircraftNames[planes[i]] = names[i];
+                        if (Text(game, "First") is { Length: > 0 } first)
+                            firstAircraft[id] = first;
                         Games.Add(new LayoutPreviewChoice(id, gameName(id)));
                     }
                 }
@@ -229,16 +244,67 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
         }
         foreach (string plane in planes)
             Aircraft.Add(plane);
+        BuildAircraftTree();
         OnPropertyChanged(nameof(ShowsAircraft));
-        string? wanted = planes.FirstOrDefault(p => string.Equals(p, Settings.Aircraft, StringComparison.OrdinalIgnoreCase)) ?? planes.FirstOrDefault();
+        // The aircraft looked at last, else the user's first priority / the one with most functions (the engine's First).
+        string? wanted = planes.FirstOrDefault(p => string.Equals(p, Settings.Aircraft, StringComparison.OrdinalIgnoreCase))
+                         ?? (firstAircraft.TryGetValue(SelectedGame.Id, out string? first) ? planes.FirstOrDefault(p => string.Equals(p, first, StringComparison.OrdinalIgnoreCase)) : null)
+                         ?? planes.FirstOrDefault();
         if (SelectedAircraft == wanted)
             _ = RenderAsync();
         else
             SelectedAircraft = wanted;
     }
 
+    // The aircraft of the game as a tree (docs/setup-wizard.md#seats): each aircraft once, its seats below it; an
+    // aircraft with seats picks its first seat (the pilot). The AI menu is no aircraft to pick.
+    public JoyPro.Gui.Models.GameTreeModel AircraftTree { get; } = new() { PicksParents = true };
+
+    private readonly Dictionary<string, string> aircraftNames = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> firstAircraft = new(StringComparer.OrdinalIgnoreCase);
+
+    private void BuildAircraftTree()
+    {
+        List<JoyPro.Gui.Models.GameTreeNode> roots = [];
+        string gameId = SelectedGame?.Id is { Length: > 0 } g ? g : "DCS";
+        foreach (JoyPro.Gui.Models.SeatGroups.Group group in JoyPro.Gui.Models.SeatGroups.GroupAll(Aircraft.Select(a =>
+                     new JoyPro.Gui.Models.SeatGroups.Entry(a, gameId, aircraftNames.TryGetValue(a, out string? name) ? name : string.Empty))))
+        {
+            List<JoyPro.Gui.Models.SeatGroups.Member> shown = group.Visible.ToList();
+            if (shown.Count == 0)
+                shown = group.Members;
+            if (shown.Count == 1)
+            {
+                // (the name a person reads, never the id: "F-16C", not "F-16C_50"; a game's own entry is the game)
+                string title = string.Equals(shown[0].Key, group.Game, StringComparison.OrdinalIgnoreCase)
+                    ? JoyPro.Gui.Models.DisplayText.Game(group.Game)
+                    : group.Name.Length > 0 && !group.Name.Contains('_') ? group.Name : JoyPro.Setup.AircraftGrouping.DisplayName(group.Game, shown[0].Key);
+                roots.Add(new JoyPro.Gui.Models.GameTreeNode(JoyPro.Gui.Models.GameTreeKind.Aircraft, shown[0].Key, group.Game, title));
+                continue;
+            }
+            JoyPro.Gui.Models.GameTreeNode node = new(JoyPro.Gui.Models.GameTreeKind.Aircraft, group.Key, group.Game, group.Name);
+            foreach (JoyPro.Gui.Models.SeatGroups.Member member in shown)
+                node.Add(new JoyPro.Gui.Models.GameTreeNode(JoyPro.Gui.Models.GameTreeKind.Seat, member.Key, group.Game, JoyPro.Gui.Models.GameTree.SeatName(member.Title)));
+            roots.Add(node);
+        }
+        AircraftTree.ShowsSearch = Aircraft.Count > 8;
+        AircraftTree.SetRoots(roots, false);
+        AircraftTree.Picked = node => SelectedAircraft = node.IsLeaf ? node.Key : node.Leaves().FirstOrDefault()?.Key ?? SelectedAircraft;
+        AircraftTree.PickedText = AircraftText(SelectedAircraft);
+    }
+
+    // "Mi-24P: Operator" for a seat, else the aircraft's name.
+    private string AircraftText(string? key)
+    {
+        if (string.IsNullOrEmpty(key))
+            return string.Empty;
+        JoyPro.Gui.Models.GameTreeNode? node = AircraftTree.AllNodes().FirstOrDefault(n => n.IsLeaf && string.Equals(n.Key, key, StringComparison.OrdinalIgnoreCase));
+        return node is { Kind: JoyPro.Gui.Models.GameTreeKind.Seat, Parent: not null } ? node.Parent.Title + ": " + node.Title : node?.Title ?? key;
+    }
+
     partial void OnSelectedAircraftChanged(string? value)
     {
+        AircraftTree.PickedText = AircraftText(value);
         if (value == null || SelectedGame == null)
             return;
         Settings.Game = SelectedGame.Id;
@@ -268,7 +334,7 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
             return;
         int version = ++renderVersion;
         IsWorking = true;
-        Status = T("Drawing {0}...", aircraft);
+        Status = T("Drawing {0}...", AircraftText(aircraft));
         try
         {
             string folder = Path.Combine(workFolder, "sheets-" + version.ToString(CultureInfo.InvariantCulture));
@@ -277,7 +343,7 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
             if (light)
                 args.Add("--light");
             args.AddRange(DeviceReferenceService.ExportDrawingArguments());
-            EngineCommandResult? result = await run(args, !FromPlan, false, T("Drawing {0}...", aircraft), true);
+            EngineCommandResult? result = await run(args, !FromPlan, false, T("Drawing {0}...", AircraftText(aircraft)), true);
             if (version != renderVersion)
                 return;
             List<LayoutWindowDevice> list = [];
@@ -290,7 +356,17 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
                     {
                         LayoutWindowDevice? device = LayoutWindowDevice.Read(item);
                         if (device != null)
+                        {
+                            if (device.Model.Length > 0)
+                            {
+                                // (kept over renders: a new aircraft does not decode the pictures again)
+                                string key = device.Device + "|" + device.Model;
+                                if (!pictureChoices.TryGetValue(key, out DevicePictureItem? choice))
+                                    pictureChoices[key] = choice = Services.DevicePictures.Create(device.Device, device.Name, device.Model, download: () => DownloadPicture);
+                                device.SetPictureChoice(choice);
+                            }
                             list.Add(device);
+                        }
                     }
                 }
             }
@@ -450,7 +526,7 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
         if (!FollowGame || string.IsNullOrWhiteSpace(game))
             return;
         LayoutPreviewChoice? choice = Games.FirstOrDefault(g => string.Equals(g.Id, game, StringComparison.OrdinalIgnoreCase));
-        FollowText = aircraft.Length > 0 ? T("{0} reports {1}.", gameName(game), aircraft) : T("{0} is running.", gameName(game));
+        FollowText = aircraft.Length > 0 ? T("{0} reports {1}.", gameName(game), AircraftText(aircraft)) : T("{0} is running.", gameName(game));
         if (choice == null)
             return;
         if (!ReferenceEquals(SelectedGame, choice))
@@ -469,8 +545,9 @@ public sealed record LayoutPreviewChoice(string Id, string Name)
 }
 
 // One device of the layout window: its drawing, its callout sheet with the functions of the aircraft, and what it does
-// right now (the canvas lights the row of a held input up).
-public sealed class LayoutWindowDevice
+// right now (the canvas lights the row of a held input up). Its picture bar (DevicePictureBar) offers the original
+// picture or an own one instead of the drawing (the model's choice, the same in every place of JoyPro).
+public sealed class LayoutWindowDevice : ObservableObject
 {
     private readonly Dictionary<string, string[]> texts;
 
@@ -483,6 +560,46 @@ public sealed class LayoutWindowDevice
         this.texts = new Dictionary<string, string[]>(texts, StringComparer.OrdinalIgnoreCase);
         Callouts = new CalloutSheetViewModel { TextOfColumn = TextOf };
         Callouts.ShowFixed(sheet);
+    }
+
+    // The catalog model id (engine setup preview --live-data "Model").
+    public string Model { get; init; } = string.Empty;
+
+    // The picture bar; null without a model.
+    public DevicePictureItem? PictureChoice { get; private set; }
+
+    public bool HasPictureChoice => PictureChoice != null;
+
+    // The original or the own picture instead of the drawing (the model's choice).
+    public bool ShowsPhoto => PictureChoice?.HasShownPicture == true;
+
+    public bool ShowsSheet => !ShowsPhoto;
+
+    // Width / height of the shown photo (the window gives it the height that fits its width, like the sheet).
+    public double PhotoAspect => PictureChoice?.ShownPicture is { Size.Height: > 0 } photo ? photo.Size.Width / photo.Size.Height : 0.75;
+
+    public void SetPictureChoice(DevicePictureItem? item)
+    {
+        if (PictureChoice != null)
+            PictureChoice.PropertyChanged -= OnPictureChoiceChanged;
+        PictureChoice = item;
+        if (item != null)
+            item.PropertyChanged += OnPictureChoiceChanged;
+        OnPropertyChanged(nameof(PictureChoice));
+        OnPropertyChanged(nameof(HasPictureChoice));
+        OnPropertyChanged(nameof(ShowsPhoto));
+        OnPropertyChanged(nameof(ShowsSheet));
+        OnPropertyChanged(nameof(PhotoAspect));
+    }
+
+    private void OnPictureChoiceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(DevicePictureItem.ShownPicture) or nameof(DevicePictureItem.HasShownPicture) or nameof(DevicePictureItem.Mode))
+        {
+            OnPropertyChanged(nameof(ShowsPhoto));
+            OnPropertyChanged(nameof(ShowsSheet));
+            OnPropertyChanged(nameof(PhotoAspect));
+        }
     }
 
     public string Device { get; }
@@ -527,6 +644,6 @@ public sealed class LayoutWindowDevice
                 texts[row.Name] = row.Value.ValueKind == JsonValueKind.Array ? row.Value.EnumerateArray().Select(x => x.GetString() ?? string.Empty).ToArray() : [];
         }
         string Get(string key) => item.TryGetProperty(key, out JsonElement v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? string.Empty : string.Empty;
-        return new LayoutWindowDevice(Get("Device"), Get("Name"), Get("Role"), sheet, picture, texts);
+        return new LayoutWindowDevice(Get("Device"), Get("Name"), Get("Role"), sheet, picture, texts) { Model = Get("Model") };
     }
 }

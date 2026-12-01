@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Text.Json;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JoyPro.Engine.Axis;
@@ -32,6 +33,8 @@ public sealed partial class MainWindowViewModel
     // What the engine's binds tuning show answered last: every stored scope and per game / DCS aircraft its source.
     private Dictionary<string, string> axisTuningStored = new(StringComparer.OrdinalIgnoreCase);
     private Dictionary<string, (string Source, bool Detent)> axisTuningUses = new(StringComparer.OrdinalIgnoreCase);
+    // The games / DCS aircraft whose own curve (or their game's) keeps detent mode off (binds tuning show Uses.Blocked).
+    private HashSet<string> axisTuningBlocked = new(StringComparer.OrdinalIgnoreCase);
     private bool axisTuningTicking;
     // The shown row inherits a curve fitted to its game's model (binds tuning show's Resolved.Fitted for that row).
     private string axisTuningFittedScope = string.Empty;
@@ -335,6 +338,7 @@ public sealed partial class MainWindowViewModel
                 stored[entry.Name] = entry.Value.ValueKind == JsonValueKind.String ? entry.Value.GetString() ?? string.Empty : string.Empty;
         }
         Dictionary<string, (string, bool)> uses = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> blocked = new(StringComparer.OrdinalIgnoreCase);
         if (root.TryGetProperty("Uses", out JsonElement list) && list.ValueKind == JsonValueKind.Array)
         {
             foreach (JsonElement use in list.EnumerateArray())
@@ -345,11 +349,16 @@ public sealed partial class MainWindowViewModel
                 if (game.Length == 0 || source.Length == 0)
                     continue;
                 bool detent = use.TryGetProperty("Detent", out JsonElement d) && d.ValueKind == JsonValueKind.True;
-                uses[plane.Length > 0 ? "plane:" + game + ":" + plane : "game:" + game] = (source, detent);
+                string key = plane.Length > 0 ? "plane:" + game + ":" + plane : "game:" + game;
+                uses[key] = (source, detent);
+                if (use.TryGetProperty("Blocked", out JsonElement b) && b.ValueKind == JsonValueKind.True)
+                    blocked.Add(key);
             }
         }
         axisTuningStored = stored;
         axisTuningUses = uses;
+        axisTuningBlocked = blocked;
+        UpdateDetentHeader();
         HashSet<string> pad = new(StringComparer.OrdinalIgnoreCase);
         if (root.TryGetProperty("XboxPadGames", out JsonElement padGames) && padGames.ValueKind == JsonValueKind.Array)
         {
@@ -431,22 +440,37 @@ public sealed partial class MainWindowViewModel
             row.IsOwn = own;
             if (row.IsBase)
             {
+                row.StatusKind = "base";
+                row.ChipText = string.Empty;
                 row.UsesText = T("for all without their own curve");
                 row.UsesTip = T("The curve every game and aircraft uses unless it has its own.");
                 continue;
             }
+            bool blocked = axisTuningBlocked.Contains(row.Scope);
             if (!own)
             {
                 // The base is "the default curve" (2.6.5 report: "uses All games" read as if All games were ticked).
                 bool usesDefault = string.Equals(source, "base", StringComparison.OrdinalIgnoreCase);
                 string from = usesDefault ? T("the default curve") : AxisTuningScopeLabel(source);
-                row.UsesText = detent ? T("uses {0}, bent at the detent", from) : T("uses {0}", from);
+                // Inherited, bent by detent mode, or inherited from a game whose own curve keeps detent mode off.
+                row.StatusKind = detent ? "detent" : blocked ? "blocked" : "inherited";
+                row.ChipText = detent ? T("detent mode") : blocked ? T("blocks detent mode") : string.Empty;
+                row.UsesText = detent ? T("bends the default curve") : blocked ? T("uses {0}, whose own curve wins over detent mode", from) : T("uses {0}", from);
                 row.UsesTip = (usesDefault
                                   ? T("{0} has no curve of its own and uses the default curve: a change there changes it too. Tick it and save to give it its own.", row.Label)
                                   : T("{0} has no curve of its own and uses the one of {1}: a change there changes it too. Tick it and save to give it its own.", row.Label, from)) +
-                              (detent ? " " + T("Detent mode bends it so your throttle's detent is where this aircraft's afterburner starts.") : string.Empty);
+                              (detent ? " " + T("Detent mode bends it so your throttle's detent is where this aircraft's afterburner starts.") : string.Empty) +
+                              (blocked ? " " + T("Detent mode is on for this axis, but this own curve wins over it. Hand it to detent mode to let detent mode bend the default curve for it.") : string.Empty);
                 if (IsAxisTuningAircraftGame(row))
                     row.UsesTip += " " + T("{0} here is only this relation, for its aircraft listed below.", row.Label);
+                continue;
+            }
+            row.StatusKind = blocked ? "blocked" : "own";
+            row.ChipText = blocked ? T("blocks detent mode") : T("set by you");
+            if (blocked)
+            {
+                row.UsesText = T("own curve, wins over detent mode");
+                row.UsesTip = T("Detent mode is on for this axis, but this own curve wins over it. Hand it to detent mode to let detent mode bend the default curve for it.");
                 continue;
             }
             // Aircraft of one game with the same own curve: "same as".
@@ -475,6 +499,17 @@ public sealed partial class MainWindowViewModel
                     : T("{0} has its own curve: a change for the default curve does not reach it.", row.Label);
             }
         }
+        // A game whose own curve keeps detent mode off for its aircraft below says so too.
+        foreach (AxisTuningScopeItem game in AxisTuningScopes.Where(r => r.IsOwn && !r.IsBase && IsAxisTuningAircraftGame(r)).ToList())
+        {
+            if (!AxisTuningAircraftOf(game.Game).Any(a => a.StatusKind == "blocked" && string.Equals(sources[a].Source, game.Scope, StringComparison.OrdinalIgnoreCase)))
+                continue;
+            game.StatusKind = "blocked";
+            game.ChipText = T("blocks detent mode");
+            game.UsesText = T("own curve, wins over detent mode for the aircraft below");
+            game.UsesTip = T("Detent mode is on for this axis, but this own curve wins over it. Hand it to detent mode to let detent mode bend the default curve for it.");
+        }
+        AxisTuningSummaryText = BuildAxisTuningSummary();
         BuildAxisTuningGroups();
         SyncAxisTuningGameRows();
         // The plan may lead with another row now (after a save or a clear): the curve shown stays (it is that row's now).
@@ -482,6 +517,134 @@ public sealed partial class MainWindowViewModel
         if (lead != null && !ReferenceEquals(lead, SelectedAxisTuningScope) && SelectedAxisTuningScope != null && lead.Model.Id == SelectedAxisTuningScope.Model.Id)
             SetAxisTuningLead(lead);
         UpdateAxisTuningSelectionTexts();
+    }
+
+    // One line for the relation: what every aircraft (a game without aircraft rows: the game) gets now, grouped,
+    // "Now: F-5E Tiger II: detent mode (bends the default curve) · A-10C: own curve".
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAxisTuningSummary))]
+    private string axisTuningSummaryText = string.Empty;
+
+    public bool HasAxisTuningSummary => AxisTuningSummaryText.Length > 0;
+
+    private string BuildAxisTuningSummary()
+    {
+        List<AxisTuningScopeItem> units = [];
+        foreach (AxisTuningScopeItem game in AxisTuningScopes.Where(r => r.IsShown && r.Scope.StartsWith("game:", StringComparison.Ordinal)))
+        {
+            List<AxisTuningScopeItem> aircraft = AxisTuningAircraftOf(game.Game);
+            units.AddRange(aircraft.Count > 0 ? aircraft : [game]);
+        }
+        if (units.Count == 0)
+            return string.Empty;
+        List<string> parts = units
+            .GroupBy(r => r.StatusKind switch
+            {
+                "detent" => T("detent mode (bends the default curve)"),
+                "blocked" => r.IsOwn ? T("own curve, wins over detent mode") : r.UsesText,
+                "own" => T("own curve"),
+                _ => r.UsesText
+            }, StringComparer.Ordinal)
+            .Select(g => AxisTuningNames(g.Select(r => r.Label).ToList()) + ": " + g.Key)
+            .ToList();
+        return T("Now: {0}", string.Join(" · ", parts));
+    }
+
+    // "A, B, C" or "A, B, C and 4 more".
+    internal static string AxisTuningNames(IReadOnlyList<string> names) =>
+        names.Count <= 3 ? string.Join(", ", names) : T("{0} and {1} more", string.Join(", ", names.Take(3)), names.Count - 3);
+
+    // ---- what blocks Save, and the way out (2.7.5 report: "Save" and "Use the default curve again" greyed without why) ----
+
+    // One line above the buttons when Save is off or detent mode is kept off, and the one click that solves it.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAxisTuningNotice))]
+    private string axisTuningNoticeText = string.Empty;
+
+    [ObservableProperty]
+    private string axisTuningWayOutText = string.Empty;
+
+    [ObservableProperty]
+    private string axisTuningWayOutTip = string.Empty;
+
+    public bool HasAxisTuningNotice => AxisTuningNoticeText.Length > 0;
+
+    // The way out shown: "base" (Edit the default curve instead) or "hand" (Hand ... to detent mode).
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAxisTuningWayOutEditDefault))]
+    [NotifyPropertyChangedFor(nameof(IsAxisTuningWayOutHand))]
+    private string axisTuningWayOut = string.Empty;
+
+    public bool IsAxisTuningWayOutEditDefault => AxisTuningWayOut == "base";
+
+    public bool IsAxisTuningWayOutHand => AxisTuningWayOut == "hand";
+    private List<string> axisTuningHandScopes = [];
+    private string axisTuningHandNames = string.Empty;
+
+    private void UpdateAxisTuningNotice(AxisTuningSavePlan plan, List<AxisTuningScopeItem> bent)
+    {
+        AxisTuningWayOut = string.Empty;
+        axisTuningHandScopes = [];
+        if (plan.Lead != null && bent.Count > 0)
+        {
+            AxisTuningNoticeText = T("Save is off here: detent mode makes this curve from the default curve for {0}.", AxisTuningNames(bent.Select(b => b.Label).ToList()));
+            AxisTuningWayOutText = T("Edit the default curve instead");
+            AxisTuningWayOutTip = T("Ticks Default curve: the curve detent mode bends for these aircraft. Nothing is stored until you press Save.");
+            AxisTuningWayOut = "base";
+            return;
+        }
+        IEnumerable<AxisTuningScopeItem> rows = plan.Lead == null ? [] : plan.Kind is "aircraft" or "gameAll" ? plan.Aircraft : [plan.Lead];
+        List<AxisTuningScopeItem> blocked = rows.Where(r => !r.IsBase && axisTuningBlocked.Contains(r.Scope)).ToList();
+        if (blocked.Count == 0)
+        {
+            AxisTuningNoticeText = string.Empty;
+            AxisTuningWayOutText = string.Empty;
+            AxisTuningWayOutTip = string.Empty;
+            return;
+        }
+        string names = AxisTuningNames(blocked.Select(b => b.Label).ToList());
+        axisTuningHandScopes = blocked.Select(b => b.IsOwn ? b.Scope : AxisTuningSourceOf(b, axisTuningStored, axisTuningUses).Source)
+            .Where(s => s.Length > 0 && s != "base").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        axisTuningHandNames = names;
+        AxisTuningNoticeText = T("{0}: an own curve wins over detent mode, so detent mode is off for it.", names);
+        AxisTuningWayOutText = HandToDetentText(blocked.Count, blocked[0].Label);
+        AxisTuningWayOutTip = T("Removes the own curve that wins over detent mode ({0}), in one step: Ctrl+Z undoes it.",
+            string.Join(", ", axisTuningHandScopes.Select(AxisTuningScopeLabel)));
+        AxisTuningWayOut = "hand";
+    }
+
+    internal static string HandToDetentText(int count, string name) =>
+        count == 1 ? T("Hand {0} to detent mode", name) : T("Hand them to detent mode");
+
+    // Save is off on a curve detent mode makes: the default curve (the one it bends) ticked instead; nothing is stored.
+    [RelayCommand]
+    private void EditDefaultCurveInstead() => TickAxisTuningRows(["base"]);
+
+    // The ticked aircraft's blocking own curves removed (one engine run, one Ctrl+Z).
+    [RelayCommand]
+    private async Task HandAxisTuningToDetentAsync()
+    {
+        if (AxisTuningWayOut == "hand")
+            await HandToDetentModeAsync(axisTuningRelation, axisTuningHandScopes, axisTuningHandNames, AxisTuningBindArgs());
+    }
+
+    // Detent mode for aircraft whose own curve wins over it: that curve goes, in one engine run (one Ctrl+Z), so detent
+    // mode bends the default curve for them (the axis response's way out and the detent section's button).
+    private async Task HandToDetentModeAsync(string relation, IReadOnlyList<string> scopes, string names, IEnumerable<string> bindArgs)
+    {
+        if (relation.Length == 0 || scopes.Count == 0)
+            return;
+        List<string> args = ["binds", "tuning", "clear", relation, .. bindArgs];
+        foreach (string scope in scopes)
+            args.AddRange(["--scope", scope]);
+        EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: N("Clearing axis tuning..."));
+        if (result?.ExitCode != 0)
+            return;
+        StatusText = T("{0}: the own curve is removed, detent mode bends the default curve now. Ctrl+Z undoes it.", names);
+        if (IsAxisTuningExpanded && SelectedAxisTuningScope != null && string.Equals(axisTuningRelation, relation, StringComparison.OrdinalIgnoreCase))
+            await LoadAxisTuningScopeAsync();
+        if (IsDetentExpanded && string.Equals(detentRelation, relation, StringComparison.OrdinalIgnoreCase))
+            await LoadDetentAsync();
     }
 
     // Per game with aircraft: the aircraft that use the game's curve, then each set of aircraft with the same own curve.
@@ -493,7 +656,8 @@ public sealed partial class MainWindowViewModel
             List<AxisTuningScopeItem> all = AxisTuningAircraftOf(game.Game);
             List<AxisTuningScopeItem> following = all.Where(a => !a.IsOwn).ToList();
             if (following.Count > 0)
-                AxisTuningGroups.Add(new AxisTuningGroupItem(string.Join(", ", following.Select(a => a.Label)) + ": " + following[0].UsesText,
+                AxisTuningGroups.Add(new AxisTuningGroupItem(string.Join(", ", following.Select(a => a.Label)) + ": " +
+                    (following[0].StatusKind == "detent" ? T("detent mode (bends the default curve)") : following[0].UsesText),
                     T("Ticks these aircraft: their curve is shown, and Save changes it for all of them."), [game.Scope]));
             foreach (IGrouping<string, AxisTuningScopeItem> same in all.Where(a => a.IsOwn).GroupBy(a => AxisTuningCurveKey(a.Scope), StringComparer.Ordinal))
             {
@@ -546,6 +710,10 @@ public sealed partial class MainWindowViewModel
         AxisTuningReplaceText = plan.Replaced.Count == 0 ? string.Empty : T("This replaces the own curve of {0}.", string.Join(", ", plan.Replaced.Select(a => a.Label)));
         List<AxisTuningScopeItem> bent = AxisTuningBentRows(plan);
         AxisTuningDetentLocked = bent.Count > 0;
+        // Save is off while detent mode makes the curve: no plan line then, the notice says why and how to go on.
+        if (AxisTuningDetentLocked)
+            AxisTuningSavePlanText = string.Empty;
+        UpdateAxisTuningNotice(plan, bent);
         List<AxisTuningScopeItem> clearing = AxisTuningClearRows();
         AxisTuningClearText = clearing.Count > 0 && clearing.All(t => t.IsAircraft) ? T("Use the game's curve again") : T("Use the default curve again");
         RaiseAxisTuningCommandState();
@@ -562,8 +730,7 @@ public sealed partial class MainWindowViewModel
         bool fitted = axisTuningFitted && string.Equals(axisTuningFittedScope, lead.Scope, StringComparison.OrdinalIgnoreCase);
         if (bent.Count > 0)
         {
-            AxisTuningStatus = T("Shown: the curve detent mode makes for {0}. Detent mode sets it, so it cannot be changed here: change the default curve it bends, or switch detent mode off.",
-                bent[0].Label);
+            AxisTuningStatus = T("Shown: the curve detent mode makes for {0} from the default curve.", bent[0].Label);
             return;
         }
         AxisTuningStatus = differ ? T("Shown: the curve of {0}. The ticked aircraft have different curves today.", lead.Label)

@@ -445,6 +445,9 @@ public sealed partial class HudDevice : ObservableObject
 
     public string Model { get; }
 
+    // The catalog model id (engine hud devices "ModelId"): the picture choice of the model (DevicePictureChoice).
+    public string ModelId { get; init; } = string.Empty;
+
     public string DeviceKind { get; }
 
     // left, right, none or empty (catalog).

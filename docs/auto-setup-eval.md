@@ -92,7 +92,12 @@ setups' typical DCS hangar (20 modules in one plan) at each position (`EngineSet
 
 - hard gates, destructive bindings, in-flight essentials;
 - **cockpit-position fidelity %**: how close the functions sit to the real aircraft's HOTAS (the cockpit database
-  `DB\Cockpits`; the mean real match of the functions whose real position is known), per aircraft too;
+  `DB\Cockpits`; the mean real match of the functions whose real position is known), per aircraft too. Since 2.7.6 each
+  aircraft's own match counts (`SetupPlanRelation.RealByAircraft`): before, the relation's match averaged every
+  aircraft sharing the input, so the F/A-18's radar lock on its real thumb stick press read 57 % once three aircraft
+  without that position joined it, and the step 0.5 -> 0.75 measured +0.5 points although the functions moved closer.
+  The thresholds stayed; the sweep of the smoke (seven popular setups) reads 29.4 / 35.9 / 39.5 / 40.6 / 41.2 %
+  (before: 25.6 / 28.0 / 31.6 / 32.1 / 32.6 %), consistency unchanged (95.9 -> 82.3 %);
 - **cross-aircraft consistency %**: per function bound for two or more modules, the share of them that have it on the
   one input most of them use.
 
@@ -134,7 +139,16 @@ input the rules keep for something else - a panel key with another function's la
 (trim rocker) - and a printed grip label holds its button only when the plan's games have that function: the YOKO Neo's
 "Electric trim" rocker takes the nearest hostile in a space game, its PTT keeps Fate of the Galaxy's comms menu. A device
 whose catalog entry lists no buttons at all (RealSimulator FUSBA: numbering not published) has nothing to give in the
-eval; on a PC Windows reports its buttons and the pass uses them.
+eval; on a PC Windows reports its buttons and the pass uses them - the button gates are n/a there ("the devices the
+hands hold have no button").
+
+Flares (gun, release and countermeasures never missing where the inputs exist, at every slider
+position): when the weapon release takes a hat direction from the whole CMS set, the flares come back to a direction the
+release left (the CH GameStick 3D's one hat: release down, flares up, before trim and the wheel brake button). They may
+also take a momentary button of the throttle hand (the Fulcrum quadrant's rockers) from a pair of no essential, and a
+grip button whose catalog label names a function the plan does not have. The flares gate counts a button whose label -
+printed or the catalog's ("PTT (left handle)", "Button 1 (trim reset in standalone mode)") - names another function of
+the request as held, the same label rule the planner follows.
 
 The real-position match uses the device catalog's **HOTAS equivalence** (`"hotas"` on a control in `DB/Devices`: which
 real F-16C / A-10C II HOTAS position a generic control stands in for, taken from DCS World's own default profile of
@@ -307,6 +321,65 @@ VTOL VR's native input has rudder and toe brakes only: without pedals the row is
 0 %. ACE COMBAT 8 (the virtual Xbox pad, `--games AceCombat8`) has no setup table: after Auto Group and Fill all it is
 scored by `engine vjoy pad-check` (throttle split on the triggers, yaw, the flare chord, the menu D-pad) plus the pad's
 own pitch and roll from the stick axes, the gun on the trigger and missiles on a grip.
+
+## Economy
+
+Every input must earn its place. Per row the plan is checked by `SetupEconomy`
+(`engine/SetupWizard/SetupEconomy.cs`; the same checks are E1-E9 of `engine setup check`); `report.md` "Input economy",
+`results.json` per row `Economy` and `Buttons`:
+
+| Kind | Check |
+|---|---|
+| a | a function's separate buttons (extend / retract, up / down) while a more important function of that aircraft found no input and the game has a toggle or cycle for it |
+| b | two forms of one function for one aircraft (toggle + extend + retract) |
+| c | one button per position of a selector (flaps up / manoeuvre / down, master modes, radar modes) while inputs are short and the game has a cycle or toggle |
+| d | an essential without an input while a function that is none holds an unshifted hand button |
+| brakes | left and right wheel brake relations without two brake axes |
+| pedals | rudder pedals connected but the rudder or the toe brakes not on them |
+| unplaced | the not-placed list names what the aircraft have another way, an input layer or AI menu alone, or a name twice |
+| names | a relation named with the catalog's old spelling instead of JoyPro's readable name |
+| notes | a plan note on a function's form ("Speed brake: one toggle button") that does not match what was placed for an aircraft: every aircraft placed in another form must be named in a note of its own ("Speed brake: separate buttons for F-16C_50, A-10C II; the game has no one-button command for it"); any finding fails the run (2.7.6) |
+| consistency (measure) | one function on different inputs for aircraft of one game without a real-position reason |
+
+`--max-economy N` fails the run when the small and medium setups (up to 80 momentary buttons) have more than N
+findings (every kind but the consistency measure), setup rows and fill rows together. The regression set takes the
+kinds as signatures (`economy-<kind>:<target>`): a kind fixed for a setup that comes back fails the run.
+
+**Fill the gaps** (`FillRows`, off with `--no-fill`): for every DCS target of a setup, every other relation of its plan
+(by importance) is kept as a bind of the user's and the plan is made again around them ("Your profile first"), scored
+like the setup rows - the path of the Start page's **Fill the gaps...** and **Import, then fill the gaps**.
+
+Measured 2026-11-28 (seed 219004658, 70 setups incl. the regression set x 7 targets: Elite Dangerous, IL-2, Falcon
+BMS, F-16C, A-10C II, AH-64D, P-51D; placement 0.5, no head tracking; before = 2.7.5, after = this version):
+
+| | before | after |
+|---|---|---|
+| hard gates, all rows / popular / random / regression | 94.0 / 99.3 / 76.2 / 48.7 % | 94.5 / 99.3 / 78.6 / 50.0 % |
+| the same with head tracking | 94.0 / 100 / 73.8 / 55.8 % | 94.5 / 100 / 76.2 / 57.1 % |
+| typical DCS hangar | 65.8 % | 66.5 % |
+| destructive bindings (every slider position) | 0 | 0 |
+| placement sweep 0 .. 1: hard gates / fidelity / consistency | 89.6-90.2 / 25.2-34.4 / 93.9-75.7 % | 89.8-90.2 / 25.3-31.0 / 96.3-80.5 % |
+| `setup check` E1-E8 on 75 plans (popular + random x F-16C, A-10C II, P-51D) | E1 3, E2 10, E4 8, E5 45, E7 3380, E8 11799 | E1 1, E2 0, E4 9, E5 0, E7 0, E8 0 |
+| economy findings, small / medium setup rows (406) / fill rows (232) | n/a | 17 / 10 (rudder trim not counted) |
+
+Round 2, measured 2026-11-28 with a fresh seed (628157627, 72 setups incl. the regression set x the same 7 targets;
+before = 2.7.5, after = this version; head tracking no, placement 0.5 unless said):
+
+| | before | after |
+|---|---|---|
+| hard gates, all rows / popular / random / regression | 97.8 / 99.3 / 92.9 / 50.9 % | 97.8 / 99.3 / 92.9 / 54.3 % |
+| gun, weapon release, countermeasures gate failures (every slider position 0 / 0.25 / 0.5 / 0.75 / 1, head tracking yes / no) | 54 (at 0.5) | 0 at every position |
+| head tracking yes: all / popular / random / regression | - | 100 / 100 / 100 / 62.7 % |
+| typical DCS hangar | 67.2 % | 69.0 % |
+| placement sweep 0 .. 1: hard gates | - | 90.6 - 91.0 % (destructive 0) |
+| economy findings, small / medium setup rows / fill rows | - | 7 / 6 (each a case the freed input could not take: a pair needs two inputs, a latched switch centre is no button, a base switch no grip button, fill rows keep the user's own binds) |
+
+The gun / release / countermeasures failures before were the flares losing their hat to trim or a wheel brake button
+after the release took another direction (CH GameStick 3D, HORI HOTAS), flares behind a shift while a quadrant rocker
+held the lights (Fulcrum quadrant with a YOKO Neo / Brunner yoke) and devices whose catalog lists no buttons (FUSBA,
+now n/a). The remaining hard-gate failures are hardware: no throttle lever, slider or left stick (yokes and sticks
+alone), no rudder axis (no twist, no pedals), no hat for the snap views (look), the gear never on a hat direction of a
+one-hat stick.
 
 ## After Auto Group and Fill all
 

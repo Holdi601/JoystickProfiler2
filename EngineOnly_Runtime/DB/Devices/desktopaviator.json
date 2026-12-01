@@ -143,6 +143,319 @@
     }
    ],
    "vendor": "Desktop Aviator"
+  },
+  {
+   "id": "desktopaviator-2530-flaps-controller",
+   "name": "Desktop Aviator Model 2530 FLAPs Controller Panel",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "note": "USB flaps panel: a 4-position lever switch with a Cessna-style knob, incremental settings from fully retracted to fully extended (maker text). Position labels and button numbers not published; positions 1 and 4 are the end stops. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
+   },
+   "productUrl": "https://www.desktopaviator.com/Products/Model_2530/index.htm",
+   "sources": [
+    "https://www.desktopaviator.com/Pages/Panels/index.html",
+    "https://www.desktopaviator.com/Products/Model_2530/index.htm"
+   ],
+   "confidence": "low",
+   "axes": [],
+   "controls": [
+    {
+     "control": "panel.lever.flaps.up",
+     "label": "FLAPS lever position 1 (fully retracted)",
+     "type": "latched"
+    },
+    {
+     "control": "panel.lever.flaps.mid",
+     "label": "FLAPS lever position 2",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.3",
+     "label": "FLAPS lever position 3",
+     "type": "latched"
+    },
+    {
+     "control": "panel.lever.flaps.down",
+     "label": "FLAPS lever position 4 (fully extended)",
+     "type": "latched"
+    }
+   ],
+   "vendor": "Desktop Aviator"
+  },
+  {
+   "id": "desktopaviator-3020-fuel-gear-panel",
+   "name": "Desktop Aviator Model 3020 Fuel Tank Select Panel with Landing Gear Control",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "note": "USB panel: fuel selector for the left / both / right tanks and a large 3D-printed landing gear knob (maker text; gear positions taken as up / down). Button numbers not published. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
+   },
+   "productUrl": "https://www.desktopaviator.com/Products/Model_2390/index.htm",
+   "sources": [
+    "https://www.desktopaviator.com/Pages/Panels/index.html",
+    "https://www.desktopaviator.com/Products/Model_2390/index.htm"
+   ],
+   "confidence": "low",
+   "axes": [],
+   "controls": [
+    {
+     "control": "panel.selector.1.pos.1",
+     "label": "FUEL selector LEFT tank",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.2",
+     "label": "FUEL selector BOTH tanks",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.3",
+     "label": "FUEL selector RIGHT tank",
+     "type": "latched"
+    },
+    {
+     "control": "panel.lever.gear.up",
+     "label": "GEAR knob up",
+     "type": "latched"
+    },
+    {
+     "control": "panel.lever.gear.down",
+     "label": "GEAR knob down",
+     "type": "latched"
+    }
+   ],
+   "vendor": "Desktop Aviator"
+  },
+  {
+   "id": "desktopaviator-3025-fuel-selector-panel",
+   "name": "Desktop Aviator Model 3025 / 2395 Fuel Tank Select Panel",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "note": "USB panel: 4-position mechanical rotary fuel selector with 90 degree indexing (2395 text: 12 o'clock both tanks, 9 o'clock left, 3 o'clock right; the fourth position is not named) and a push / pull emergency fuel cut-off knob; green LED = fuel flow, red LED = cut-off (outputs, no inputs). Button numbers not published. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
+   },
+   "productUrl": "https://www.desktopaviator.com/Products/Model_2390/index.htm",
+   "sources": [
+    "https://www.desktopaviator.com/Pages/Panels/index.html",
+    "https://www.desktopaviator.com/Products/Model_2390/index.htm"
+   ],
+   "confidence": "low",
+   "axes": [],
+   "controls": [
+    {
+     "control": "panel.selector.1.pos.1",
+     "label": "FUEL selector LEFT tank (9 o'clock)",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.2",
+     "label": "FUEL selector BOTH tanks (12 o'clock)",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.3",
+     "label": "FUEL selector RIGHT tank (3 o'clock)",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.4",
+     "label": "fuel selector fourth position (not named by the maker)",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.1.up",
+     "label": "FUEL CUT-OFF knob pushed (fuel on)",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.1.down",
+     "label": "FUEL CUT-OFF knob pulled (fuel off)",
+     "type": "latched"
+    }
+   ],
+   "vendor": "Desktop Aviator"
+  },
+  {
+   "id": "desktopaviator-2887-ignition-panel",
+   "name": "Desktop Aviator Model 2887 Ignition Add-on Panel",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "note": "USB add-on for the 2857 switch panel: a 5-position rotary switch that emulates the five ignition positions of GA aircraft (maker text). Labels and order follow the standard GA key switch (OFF, R, L, BOTH, START); START is spring-loaded on real aircraft. Button numbers not published. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
+   },
+   "productUrl": "https://www.desktopaviator.com/Products/Model_2887/index.htm",
+   "sources": [
+    "https://www.desktopaviator.com/Pages/Panels/index.html",
+    "https://www.desktopaviator.com/Products/Model_2887/index.htm"
+   ],
+   "confidence": "low",
+   "axes": [],
+   "controls": [
+    {
+     "control": "panel.selector.1.pos.1",
+     "label": "IGNITION OFF",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.2",
+     "label": "IGNITION R",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.3",
+     "label": "IGNITION L",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.4",
+     "label": "IGNITION BOTH",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.5",
+     "label": "IGNITION START",
+     "type": "latched"
+    }
+   ],
+   "vendor": "Desktop Aviator"
+  },
+  {
+   "id": "desktopaviator-2940-carb-heat-panel",
+   "name": "Desktop Aviator Model 2940 Carb Heat Controller",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "note": "USB HID add-on (no driver): a push / pull carb heat switch with a constant-ON output, red LED = carb heat off, green LED = carb heat on; up to 14 extra SPST toggle or rocker switches can be wired to its board (builder's wiring, not listed). Button numbers not published. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
+   },
+   "productUrl": "https://www.desktopaviator.com/Products/Model_2940/index.htm",
+   "sources": [
+    "https://www.desktopaviator.com/Pages/Panels/index.html",
+    "https://www.desktopaviator.com/Products/Model_2940/index.htm"
+   ],
+   "confidence": "low",
+   "axes": [],
+   "controls": [
+    {
+     "control": "panel.toggle.1.up",
+     "label": "CARB HEAT ON (knob pulled)",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.1.down",
+     "label": "CARB HEAT OFF (knob pushed)",
+     "type": "latched"
+    }
+   ],
+   "vendor": "Desktop Aviator"
+  },
+  {
+   "id": "desktopaviator-2980-parking-brake-panel",
+   "name": "Desktop Aviator Model 2980 Parking Brake Panel",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "note": "USB panel: black T handle on a push / pull switch, amber LED on while the brake is set; up to 16 extra SPST toggle or rocker switches can be wired to its board (builder's wiring, not listed). Button numbers not published. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
+   },
+   "productUrl": "https://www.desktopaviator.com/Products/Model_2980/index.htm",
+   "sources": [
+    "https://www.desktopaviator.com/Pages/Panels/index.html",
+    "https://www.desktopaviator.com/Products/Model_2980/index.htm"
+   ],
+   "confidence": "low",
+   "axes": [],
+   "controls": [
+    {
+     "control": "panel.toggle.1.up",
+     "label": "PARKING BRAKE handle pulled (set)",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.1.down",
+     "label": "PARKING BRAKE handle pushed (released)",
+     "type": "latched"
+    }
+   ],
+   "vendor": "Desktop Aviator"
+  },
+  {
+   "id": "desktopaviator-3010-trim-wheel-panel",
+   "name": "Desktop Aviator Model 3010 Digital Trim Wheel Panel",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "note": "USB panel: 4 inch Cessna-style trim wheel and a second knob on rotary encoder switches (digital steps, pitch and rudder trim; each can also be set up as aileron trim or tiller) and four programmable SPDT toggle switches (product page; the overview page says six toggles and a potentiometer). Wheel direction and button numbers not published. The 3015 Mini trim wheel has one encoder and no toggles. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
+   },
+   "productUrl": "https://www.desktopaviator.com/Products/Model_2700/index.htm",
+   "sources": [
+    "https://www.desktopaviator.com/Pages/Panels/index.html",
+    "https://www.desktopaviator.com/Products/Model_2700/index.htm"
+   ],
+   "confidence": "low",
+   "axes": [],
+   "controls": [
+    {
+     "control": "panel.rotary.1.cw",
+     "label": "elevator TRIM wheel, one step one way",
+     "type": "rotary"
+    },
+    {
+     "control": "panel.rotary.1.ccw",
+     "label": "elevator TRIM wheel, one step the other way",
+     "type": "rotary"
+    },
+    {
+     "control": "panel.rotary.2.cw",
+     "label": "RUDDER TRIM knob clockwise",
+     "type": "rotary"
+    },
+    {
+     "control": "panel.rotary.2.ccw",
+     "label": "RUDDER TRIM knob counter-clockwise",
+     "type": "rotary"
+    },
+    {
+     "control": "panel.toggle.1.up",
+     "label": "toggle 1 up",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.1.down",
+     "label": "toggle 1 down",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.2.up",
+     "label": "toggle 2 up",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.2.down",
+     "label": "toggle 2 down",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.3.up",
+     "label": "toggle 3 up",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.3.down",
+     "label": "toggle 3 down",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.4.up",
+     "label": "toggle 4 up",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.4.down",
+     "label": "toggle 4 down",
+     "type": "latched"
+    }
+   ],
+   "vendor": "Desktop Aviator"
   }
  ]
 }

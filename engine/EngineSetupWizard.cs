@@ -73,7 +73,9 @@ namespace JoyPro.Engine
                 if (choices.Grips.TryGetValue(entry.JoyProName, out chosen) || choices.Grips.TryGetValue(Product(entry.JoyProName), out chosen))
                     device.Grip = chosen;
                 devices.Add(device);
-                inputs.AddRange(InputsOf(entry, device));
+                List<SetupInput> own = InputsOf(entry, device).ToList();
+                device.Keypad = SetupRoles.KeypadInputs(own);
+                inputs.AddRange(own);
             }
 
             // Devices the catalog calls "other" (keyboards with joystick mode, vJoy, wheels, gamepads): listed, not bound.
@@ -98,6 +100,16 @@ namespace JoyPro.Engine
                     Hats = reported.PovCount,
                     Axes = (reported.AxisSlots ?? new List<int>()).Count
                 });
+            }
+
+            // (owner list 2026-11-28) The keyboard as a keypad: only when the user gives it that role (--role Keyboard=numpad or
+            // Keyboard=cockpit-keyboard): DCS cannot tell keyboards apart, the keys go into the game's keyboard column.
+            string keyboardRole;
+            if ((choices.Roles.TryGetValue(SetupKeyboard.Device, out keyboardRole) || choices.Roles.TryGetValue("Numpad", out keyboardRole)) && SetupKeyboard.IsKeyboardRole(keyboardRole))
+            {
+                devices.RemoveAll(d => SetupKeyboard.IsKeyboard(d.Device));
+                devices.Add(SetupKeyboard.MakeDevice(keyboardRole));
+                inputs.AddRange(SetupKeyboard.Inputs(keyboardRole));
             }
 
             foreach (SetupDevice device in devices)
@@ -140,7 +152,7 @@ namespace JoyPro.Engine
             {
                 if (list.Any(i => i.Input == control.Input))
                     continue;
-                list.Add(new SetupInput { Device = entry.JoyProName, Input = control.Input, Control = control.Control, Label = control.Label ?? string.Empty, Type = control.Type, IsAxis = false, Hotas = control.Hotas.ToList() });
+                list.Add(new SetupInput { Device = entry.JoyProName, Input = control.Input, Control = control.Control, Label = control.Label ?? string.Empty, Type = control.Type, IsAxis = false, Hotas = control.Hotas.ToList(), Guarded = control.Guarded });
             }
             if (AssumeNumbers(entry, list, axes.ToList(), controls.ToList()))
                 device.Assumed = true;
@@ -422,6 +434,10 @@ namespace JoyPro.Engine
                 part.Commands = scratch.Commands.Where(c => wanted(c.Game, c.Aircraft)).ToList();
                 part.Warnings.AddRange(scratch.Warnings);
                 part.Notes.AddRange(scratch.Notes);
+                // (owner 2026-11-28: a picked game that silently vanished from the plan) A game none of whose commands is
+                // known on this PC (its command list is built from the installed game) gets no relation: said, per game.
+                foreach (string game in games.Where(g => !part.Commands.Any(c => string.Equals(c.Game, g, StringComparison.OrdinalIgnoreCase))).OrderBy(g => g, StringComparer.OrdinalIgnoreCase))
+                    part.Warnings.Add(game + ": nothing laid out - JoyPro has not read this game's commands on this PC yet (it reads them from the installed game). Install or start the game once, then make the plan again.");
             }
 
             // The cockpit database itself (docs/cockpits.md): every game aircraft a variant names.
@@ -495,7 +511,9 @@ namespace JoyPro.Engine
             // One title, one function: titles two functions would share stay slot names.
             foreach (IGrouping<string, KeyValuePair<string, string>> same in proposed.GroupBy(p => p.Value, StringComparer.OrdinalIgnoreCase))
             {
-                if (same.Count() > 1 || functions.Values.Any(f => !proposed.ContainsKey(f.Id) && string.Equals(f.Name, same.Key, StringComparison.OrdinalIgnoreCase)))
+                // (only functions the plan's commands use can share a name: the catalog's "Fire gun" of DCS's second trigger
+                // stage does not block ACE COMBAT's "Fire gun")
+                if (same.Count() > 1 || functions.Values.Any(f => !proposed.ContainsKey(f.Id) && string.Equals(f.Name, same.Key, StringComparison.OrdinalIgnoreCase) && byFunction.Any(g => string.Equals(g.Key, f.Id, StringComparison.OrdinalIgnoreCase))))
                     continue;
                 KeyValuePair<string, string> only = same.First();
                 if (renamed == null)
@@ -518,6 +536,10 @@ namespace JoyPro.Engine
             {
                 SetupAircraft plane;
                 if (!request.Aircraft.TryGetValue(quality.Aircraft, out plane) || plane.SharedLayer || (plane.Type != "fixed_wing" && plane.Type != "rotary_wing"))
+                    continue;
+                // (owner list 2026-11-28, item 9: a seat that does not fly - operator, gunner, the AI menu - has no pitch
+                // and roll of its own; that is no gap)
+                if (EngineAutoGroup.IsDcs(plane.Game) && AircraftGrouping.IsNonPilotSeat(quality.Aircraft))
                     continue;
                 List<string> missing = FlightAxes.Where(f => !request.Commands.Any(c => string.Equals(c.Aircraft, quality.Aircraft, StringComparison.OrdinalIgnoreCase) && string.Equals(c.Function, f, StringComparison.OrdinalIgnoreCase)) &&
                                                              !request.Existing.Any(e => string.Equals(e.Function, f, StringComparison.OrdinalIgnoreCase) && e.Nodes.Any(n => string.Equals(n.Aircraft, quality.Aircraft, StringComparison.OrdinalIgnoreCase))))
@@ -561,6 +583,7 @@ namespace JoyPro.Engine
             request.Commands = new List<SetupCommand>(catalog.Commands);
             Program.CommandTitles(request.Commands, request.Warnings);
             request.Functions = functions = PadFunctionNames(functions, request.Commands);
+            request.Variants = SetupVariantTable.Load(FunctionsFolder(), request.Warnings);
             request.Notes.AddRange(catalog.Notes);
 
             // The profile: its relations, binds (mapped onto this setup by product) and modifiers.
@@ -574,7 +597,13 @@ namespace JoyPro.Engine
                     slotsOf[key] = list = new List<string>();
                 list.Add(command.Function);
             }
-            Dictionary<string, string> byName = functions.Values.GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Id, StringComparer.OrdinalIgnoreCase);
+            // (a relation named by an earlier JoyPro with the catalog's spelling, or with the readable name of today)
+            Dictionary<string, string> byName = functions.Values.Where(f => f.CatalogName.Length > 0).GroupBy(f => f.CatalogName, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Id, StringComparer.OrdinalIgnoreCase);
+            foreach (IGrouping<string, SetupFunction> readable in functions.Values.GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                if (!byName.ContainsKey(readable.Key))
+                    byName[readable.Key] = readable.OrderBy(f => f.Id, StringComparer.Ordinal).First().Id;
+            }
             foreach (KeyValuePair<string, Relation> pair in InternalDataManagement.AllRelations.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
             {
                 Relation relation = pair.Value;
@@ -625,6 +654,7 @@ namespace JoyPro.Engine
                     Modifier modifier = bind.AllReformers != null && bind.AllReformers.Count > 0 ? Modifier.ReformerToMod(bind.AllReformers[0]) : null;
                     existing.Modifier = modifier == null ? string.Empty : modifier.name ?? string.Empty;
                     existing.OnSetup = binding.Contains(existing.Device);
+                    existing.Missing = IsMissingDevice(existing.Device, devices);
                 }
                 request.Existing.Add(existing);
             }
@@ -790,6 +820,14 @@ namespace JoyPro.Engine
         }
 
         // A device named in the profile -> the device of the setup: same name, else the only one with that product name.
+        // (fix 2.7.6, walkthrough 3) A bind on a device that is neither connected nor part of this setup (the Warthog throttle
+        // left at home) places nothing: the bind stays, its commands are planned again on the connected hardware.
+        public static bool IsMissingDevice(string device, List<SetupDevice> devices)
+        {
+            return !string.IsNullOrWhiteSpace(device) && !SetupKeyboard.IsKeyboard(device) &&
+                   !devices.Any(d => d.Device == device && (d.Connected || SetupRoles.Binds(d.Role)));
+        }
+
         private static string MapDevice(string profileDevice, List<SetupDevice> devices)
         {
             if (string.IsNullOrWhiteSpace(profileDevice) || devices.Any(d => d.Device == profileDevice))
@@ -810,6 +848,55 @@ namespace JoyPro.Engine
             Dictionary<string, HashSet<string>> dbIds = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
             HashSet<string> withCommands = new HashSet<string>(commands.Select(c => c.Aircraft), StringComparer.OrdinalIgnoreCase);
             return SetupCatalog.AircraftOf(aircraft, games, a => withCommands.Contains(a.Key) && (!EngineAutoGroup.IsDcs(a.Game) || EngineAutoGroup.DatabaseIds(dbIds, a.Key).Count > 0));
+        }
+
+        // The plan JSON's GameTitle / GameDescription (docs/setup-wizard.md#plan-file): DCS titles from the local command
+        // lists (DB\DCS\<aircraft>.html), the other games' from their action lists; the explanation from JoyPro's action
+        // texts (DB\Functions\ActionTexts) where the catalog has none.
+        public static void FillGameTexts(SetupPlan plan)
+        {
+            Dictionary<string, Dictionary<string, string>> dcs = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (SetupPlanItem item in plan.Relations.SelectMany(r => r.Items).Concat(plan.NotPlaced.SelectMany(n => n.Items)))
+            {
+                string aircraft = item.Seat.Length > 0 ? item.Seat : item.Plane;
+                if (item.GameTitle.Length == 0 && EngineAutoGroup.IsDcs(item.Game))
+                {
+                    Dictionary<string, string> titles;
+                    if (!dcs.TryGetValue(aircraft, out titles))
+                    {
+                        dcs[aircraft] = titles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                        try
+                        {
+                            string file = GameDataPaths.DbFile("DCS", aircraft + ".html");
+                            if (File.Exists(file))
+                            {
+                                foreach (DCSInput input in InternalDataManagement.ParseDcsHtmlInputs(file, aircraft))
+                                {
+                                    if (input != null && !string.IsNullOrWhiteSpace(input.ID) && !titles.ContainsKey(input.ID))
+                                        titles[input.ID] = (input.Title ?? string.Empty).Trim();
+                                }
+                            }
+                        }
+                        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                        {
+                        }
+                    }
+                    string title;
+                    if (titles.TryGetValue(item.Action, out title))
+                        item.GameTitle = title;
+                }
+                if (!EngineAutoGroup.IsDcs(item.Game))
+                {
+                    ActionTexts.Entry entry = EngineActionTexts.Find(item.Game, item.Action);
+                    if (entry != null)
+                    {
+                        if (item.GameTitle.Length == 0 && entry.Name.Length > 0)
+                            item.GameTitle = entry.Name;
+                        if (entry.Explanation.Length > 0)
+                            item.GameDescription = entry.Explanation;
+                    }
+                }
+            }
         }
 
         // The profile's binds on the connected devices as a plan (the layout preview after the setup): every bound relation
@@ -894,6 +981,12 @@ namespace JoyPro.Engine
             Dictionary<string, string> used = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (KeyValuePair<string, Relation> pair in InternalDataManagement.AllRelations)
             {
+                // (fix 2.7.6) a relation bound only to a missing device keeps its bind; the plan binds its commands again on the
+                // connected hardware (the planner did the same, SetupExistingRelation.Missing)
+                Bind away;
+                if (plan.Devices.Count > 0 && InternalDataManagement.AllBinds.TryGetValue(pair.Key, out away) && away != null && !string.IsNullOrWhiteSpace(away.Joystick) &&
+                    !string.IsNullOrWhiteSpace(pair.Value != null && pair.Value.ISAXIS ? away.JAxis : away.JButton) && IsMissingDevice(MapDevice(away.Joystick, plan.Devices), plan.Devices))
+                    continue;
                 foreach (RelationItem node in (pair.Value == null ? null : pair.Value.NODES) ?? new List<RelationItem>())
                 {
                     if (node == null)
@@ -930,8 +1023,19 @@ namespace JoyPro.Engine
                 bool bindIt = !planned.Kept && planned.Device.Length > 0 && planned.Input.Length > 0;
                 if (!bindIt && (planned.Nodes.Count == 0 || !planned.Kept))
                     continue;
+                // (fix 2.7.6) A kept relation that other aircraft's commands joined takes the readable function name.
+                string lookup = planned.Name;
+                if (planned.Kept && planned.KeptName.Length > 0 && !InternalDataManagement.AllRelations.ContainsKey(planned.Name) &&
+                    InternalDataManagement.AllRelations.ContainsKey(planned.KeptName))
+                {
+                    lookup = dryRun ? planned.KeptName : Program.RenameRelation(planned.KeptName, planned.Name);
+                    if (!dryRun)
+                        planned.Name = lookup;
+                    foreach (string key in used.Where(u => string.Equals(u.Value, planned.KeptName, StringComparison.OrdinalIgnoreCase)).Select(u => u.Key).ToList())
+                        used[key] = planned.Name;
+                }
                 Relation relation;
-                bool exists = InternalDataManagement.AllRelations.TryGetValue(planned.Name, out relation) && relation != null;
+                bool exists = InternalDataManagement.AllRelations.TryGetValue(lookup, out relation) && relation != null;
                 if (exists && relation.ISAXIS != planned.IsAxis)
                 {
                     result.Skipped.Add(planned.Name + ": the profile has it as " + (relation.ISAXIS ? "an axis" : "a button") + " now");
@@ -1040,6 +1144,17 @@ namespace JoyPro.Engine
 
         public static List<KeyValuePair<string, string>> Render(SetupPlan plan, string outDir, string aircraft, bool light, int width, List<string> warnings)
         {
+            return Render(plan, outDir, aircraft, light, width, warnings, null, null);
+        }
+
+        // spots (setup render --spots, the wizard's review): per device its picture alone (<n>-<device>.spots.png, on the
+        // picture's background, up to twice the sheet's size, 2400 pixels wide at most) and a numbered spot per control group that has a function
+        // (numbered top to bottom, left to right; X / Y from 0 to 1 on the picture), so the app shows the device with
+        // readable numbers next to its list of what goes where (a whole sheet squeezed into a window cannot be read).
+        // captions (file -> "<device>\t<aircraft>"): what each picture shows, in words (the PDF's contents page).
+        public static List<KeyValuePair<string, string>> Render(SetupPlan plan, string outDir, string aircraft, bool light, int width, List<string> warnings,
+                                                                Dictionary<string, Dictionary<string, object>> spots, Dictionary<string, string> captions = null)
+        {
             List<KeyValuePair<string, string>> files = new List<KeyValuePair<string, string>>();
             Directory.CreateDirectory(outDir);
             DeviceCatalog catalog = Program.LoadReferenceCatalog();
@@ -1054,8 +1169,7 @@ namespace JoyPro.Engine
                     warnings.Add(SetupRoles.Short(device) + ": no drawing (not in the device catalog); see the table.");
                     continue;
                 }
-                List<SetupPlanRelation> mine = plan.Placed.Where(r => r.Device == device.Device && (string.IsNullOrEmpty(aircraft) || r.Aircraft.Contains(aircraft, StringComparer.OrdinalIgnoreCase) ||
-                                                                                                  r.Overlap.Contains(aircraft, StringComparer.OrdinalIgnoreCase))).ToList();
+                List<SetupPlanRelation> mine = plan.Placed.Where(r => r.Device == device.Device && (string.IsNullOrEmpty(aircraft) || r.Aircraft.Contains(aircraft, StringComparer.OrdinalIgnoreCase))).ToList();
                 Func<string, bool, string> text = (input, withModifier) =>
                 {
                     List<string> labels = mine.Where(r => string.Equals(r.Input, input, StringComparison.OrdinalIgnoreCase) && (r.Modifier.Length > 0) == withModifier)
@@ -1086,15 +1200,27 @@ namespace JoyPro.Engine
                         Dark = !light,
                         PrintWidth = Math.Max(0, Math.Min(6000, width)),
                         // The footer names the plan's games ("GAME: IL-2 Sturmovik: Great Battles"), never "Setup plan".
-                        Game = string.IsNullOrEmpty(aircraft) ? PlanGameNames(plan) : GameOf(plan, aircraft),
-                        Plane = string.IsNullOrEmpty(aircraft) ? "All aircraft" : aircraft,
+                        // (and the aircraft by its name: "F-16C Block 50/52", never the folder id "F-16C_50")
+                        Game = string.IsNullOrEmpty(aircraft) ? PlanGameNames(plan) : EngineLayoutRenderer.HeaderGame(GameOf(plan, aircraft)),
+                        Plane = string.IsNullOrEmpty(aircraft) ? "All aircraft" : EngineLayoutRenderer.HeaderPlane(GameOf(plan, aircraft), aircraft),
                         Device = SetupRoles.Short(device) + " - " + SetupRoles.Title(device.Role)
                     };
                     EngineCalloutRenderer.ApplyStyle(options, set);
-                    string file = Path.Combine(outDir, index.ToString("D2", CultureInfo.InvariantCulture) + "-" + Safe(SetupRoles.Short(device)) + (string.IsNullOrEmpty(aircraft) ? string.Empty : "-" + Safe(aircraft)) + ".png");
+                    // (2.7.6) The file names a person reads: the device and the aircraft by their names ("F-16C Block 50-52",
+                    // never "F-16C_50" or "Mi-24P_pilot").
+                    string file = Path.Combine(outDir, index.ToString("D2", CultureInfo.InvariantCulture) + " " + FileName(SetupRoles.Short(device), 60) +
+                                                       (string.IsNullOrEmpty(aircraft) ? string.Empty : " - " + FileName(options.Plane, 50)) + ".png");
+                    if (captions != null)
+                        captions[file] = SetupRoles.Short(device) + "\t" + options.Plane;
                     using (Bitmap rendered = EngineCalloutRenderer.Render(sheet, picture, text, options))
                         rendered.Save(JoyPro.Engine.TestSandbox.EnsureWritable(file, "Image save"), ImageFormat.Png);
                     files.Add(new KeyValuePair<string, string>(device.Device, file));
+                    if (spots != null)
+                    {
+                        Dictionary<string, object> numbered = SpotsOf(set, sheet, text, Path.ChangeExtension(file, null) + ".spots.png", light, warnings);
+                        if (numbered != null)
+                            spots[device.Device] = numbered;
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -1107,6 +1233,66 @@ namespace JoyPro.Engine
                 }
             }
             return files;
+        }
+
+        private static Dictionary<string, object> SpotsOf(DeviceLayoutSet set, CalloutSheet sheet, Func<string, bool, string> text, string file, bool light, List<string> warnings)
+        {
+            if (sheet.PictureWidth < 1 || sheet.PictureHeight < 1)
+                return null;
+            // The control groups with a function, at the spot their line starts on the picture.
+            var bound = sheet.Tables
+                .Select(t => new
+                {
+                    Table = t,
+                    Inputs = t.Rows.Select(r => r.Input).Where(i => !string.IsNullOrEmpty(i) && (text(i, false).Length > 0 || text(i, true).Length > 0))
+                        .Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+                    Line = sheet.Lines.FirstOrDefault(l => l.Table == t.Id && l.Points.Count > 0)
+                })
+                .Where(x => x.Inputs.Count > 0 && x.Line != null)
+                .Select(x => new
+                {
+                    x.Table,
+                    x.Inputs,
+                    X = Math.Max(0, Math.Min(1, (x.Line.Points[0][0] - sheet.PictureX) / sheet.PictureWidth)),
+                    Y = Math.Max(0, Math.Min(1, (x.Line.Points[0][1] - sheet.PictureY) / sheet.PictureHeight))
+                })
+                .ToList();
+            if (bound.Count == 0)
+                return null;
+            // Reading order: bands of an eighth of the picture's height, left to right in a band.
+            bound = bound.OrderBy(b => Math.Floor(b.Y * 8)).ThenBy(b => b.X).ThenBy(b => b.Y).ToList();
+            CalloutSheet big = sheet.Clone();
+            double factor = Math.Max(1, Math.Min(2, 2400 / sheet.PictureWidth));
+            big.PictureWidth *= factor;
+            big.PictureHeight *= factor;
+            using (Bitmap picture = EngineCalloutRenderer.LoadPicture(set, big, null, !light, warnings))
+            {
+                if (picture == null)
+                    return null;
+                int w = (int)Math.Round(big.PictureWidth), h = (int)Math.Round(big.PictureHeight);
+                using (Bitmap output = new Bitmap(w, h, PixelFormat.Format32bppArgb))
+                {
+                    using (Graphics g = Graphics.FromImage(output))
+                    {
+                        g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                        g.Clear(EngineCalloutRenderer.PictureBackOf(!light));
+                        g.DrawImage(picture, new Rectangle(0, 0, w, h));
+                    }
+                    output.Save(JoyPro.Engine.TestSandbox.EnsureWritable(file, "Image save"), ImageFormat.Png);
+                }
+            }
+            int number = 0;
+            return new Dictionary<string, object>
+            {
+                { "Picture", file },
+                { "Aspect", sheet.PictureWidth / sheet.PictureHeight },
+                { "Spots", bound.Select(b => (object)new Dictionary<string, object>
+                    {
+                        { "Number", ++number }, { "Title", b.Table.Title }, { "X", Math.Round(b.X, 4) }, { "Y", Math.Round(b.Y, 4) },
+                        { "Inputs", b.Inputs.Cast<object>().ToList() }
+                    }).ToList() }
+            };
         }
 
         // The layout window's live view (docs/setup-wizard.md#layout-window): per device of the plan the drawing alone
@@ -1129,8 +1315,7 @@ namespace JoyPro.Engine
                     warnings.Add(SetupRoles.Short(device) + ": no drawing (not in the device catalog).");
                     continue;
                 }
-                List<SetupPlanRelation> mine = plan.Placed.Where(r => r.Device == device.Device && (string.IsNullOrEmpty(aircraft) || r.Aircraft.Contains(aircraft, StringComparer.OrdinalIgnoreCase) ||
-                                                                                                  r.Overlap.Contains(aircraft, StringComparer.OrdinalIgnoreCase))).ToList();
+                List<SetupPlanRelation> mine = plan.Placed.Where(r => r.Device == device.Device && (string.IsNullOrEmpty(aircraft) || r.Aircraft.Contains(aircraft, StringComparer.OrdinalIgnoreCase))).ToList();
                 Func<string, bool, string> text = TextOf(plan, mine, aircraft);
                 Bitmap picture = null;
                 try
@@ -1222,6 +1407,16 @@ namespace JoyPro.Engine
             return index >= 0 ? "S" + (index + 1).ToString(CultureInfo.InvariantCulture) : name;
         }
 
+        // A name as a file name: what Windows refuses becomes "-", spaces stay.
+        private static string FileName(string name, int max)
+        {
+            string safe = Regex.Replace(name ?? string.Empty, @"[\\/:*?""<>|\x00-\x1f]+", "-");
+            safe = Regex.Replace(safe, @"\s+", " ").Trim(' ', '.', '-');
+            if (safe.Length > max)
+                safe = safe.Substring(0, max).TrimEnd(' ', '.', '-');
+            return safe.Length > 0 ? safe : "device";
+        }
+
         private static string Safe(string name)
         {
             string safe = Regex.Replace(name ?? string.Empty, @"[^A-Za-z0-9_.-]+", "_").Trim('_');
@@ -1238,7 +1433,7 @@ namespace JoyPro.Engine
         //     [--out-plan <plan.json>] (also --plan-file)
         // engine setup check --plan <plan.json> [--modifiers N]
         // engine setup apply --plan <plan.json> [--dry-run] [--force]
-        // engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>]
+        // engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--spots]
         private static int RunSetup(List<string> command, string outPath, bool textOutput)
         {
             string action = command.Count == 0 ? "devices" : command[0].ToLowerInvariant();
@@ -1304,12 +1499,17 @@ namespace JoyPro.Engine
                         return Fail("setup aircraft needs --games <game ids>.");
                     List<SetupAircraft> aircraft = EngineSetupWizard.Aircraft(games, warnings);
                     Dictionary<string, string> installed = aircraft.Any(a => EngineAutoGroup.IsDcs(a.Game)) ? InstalledDcsModules(warnings) : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    // Seat grouping (AircraftGrouping): one entry per aircraft with its seats as children.
+                    List<AircraftGrouping.Group> groups = AircraftGrouping.Build(aircraft.Select(a => new KeyValuePair<string, string>(a.Game, a.Key)));
                     if (textOutput)
                     {
                         StringBuilder sb = new StringBuilder();
                         sb.AppendLine("Setup Aircraft: " + aircraft.Count.ToString(CultureInfo.InvariantCulture));
                         foreach (SetupAircraft plane in aircraft)
                             sb.AppendLine("  - " + plane.Key + " | " + plane.Game + " | " + SetupClasses.Title(plane.Class));
+                        sb.AppendLine("Groups: " + groups.Count.ToString(CultureInfo.InvariantCulture));
+                        foreach (AircraftGrouping.Group group in groups.Where(g => g.Seats.Count > 1))
+                            sb.AppendLine("  - " + group.Parent + " | " + group.Game + " | " + string.Join(", ", group.Seats.Select(s => s.Key + " (" + s.Name + (s.Pseudo ? ", hidden" : string.Empty) + ")")));
                         foreach (string warning in warnings.Distinct())
                             sb.AppendLine("Warning: " + warning);
                         EmitPayload(sb.ToString(), outPath);
@@ -1326,7 +1526,20 @@ namespace JoyPro.Engine
                                     };
                                     foreach (KeyValuePair<string, object> part in SetupAircraftChoice(a, installed))
                                         entry[part.Key] = part.Value;
+                                    AircraftGrouping.Seat seat = AircraftGrouping.SeatOf(a.Key);
+                                    bool dcs = EngineAutoGroup.IsDcs(a.Game);
+                                    entry["Parent"] = AircraftGrouping.PlaneOf(a.Game, a.Key);
+                                    entry["SeatName"] = dcs ? seat.Name : string.Empty;
+                                    entry["PseudoSeat"] = dcs && seat.Pseudo;
                                     return (object)entry;
+                                }).ToList() },
+                            { "Groups", groups.Select(g => (object)new Dictionary<string, object>
+                                {
+                                    { "Parent", g.Parent }, { "Game", g.Game }, { "Primary", g.Primary },
+                                    { "Seats", g.Seats.Select(s => (object)new Dictionary<string, object>
+                                        {
+                                            { "Key", s.Key }, { "Seat", s.Name }, { "Primary", s.Key == g.Primary }, { "Pseudo", s.Pseudo }, { "Variant", s.Variant }
+                                        }).ToList() }
                                 }).ToList() },
                             { "Warnings", warnings.Distinct().Cast<object>().ToList() }
                         };
@@ -1365,6 +1578,10 @@ namespace JoyPro.Engine
                     if (preferFewer && useAll)
                         return Fail("--prefer-fewer and --use-all-modifiers exclude each other.");
                     options.PreferFewer = !useAll;
+                    // (fix 2.7.6, "Cover more") As many modifiers as help, but never more than asked: the plan the plan page
+                    // compared ("with 2 modifiers: 94 %", setup coverage) is the plan "Use this" makes.
+                    if (useAll)
+                        options.ForcedModifierLimit = options.Modifiers;
                     // Where functions go: --placement same-button | real-aircraft | <0..1> (--realism is the old name of it).
                     string realism = PopOptionValue(args, "--placement") ?? PopOptionValue(args, "--realism");
                     if (realism != null)
@@ -1388,6 +1605,34 @@ namespace JoyPro.Engine
                     }
                     options.HeadTracking = headTrackingAnswer == "yes";
                     options.OnlyAircraft = SplitList(PopOptionValue(args, "--only-aircraft"));
+                    // The cockpit keyboard's letters (keyboard role cockpit-keyboard): --keyboard-modifier none|RCtrl|RAlt|LCtrl|LAlt|RShift|LShift
+                    string keyboardModifier = PopOptionValue(args, "--keyboard-modifier");
+                    if (keyboardModifier != null)
+                    {
+                        if (!keyboardModifier.Trim().Equals("none", StringComparison.OrdinalIgnoreCase) && !SetupKeyboard.Modifiers.ContainsKey(keyboardModifier.Trim()))
+                            return Fail("--keyboard-modifier takes none, " + string.Join(", ", SetupKeyboard.Modifiers.Keys) + ".");
+                        options.KeyboardModifier = SetupKeyboard.NormalizeModifier(keyboardModifier);
+                    }
+                    // One way per function: --action-style auto|toggle|separate, --action-style-for gear=separate,flaps=toggle
+                    string actionStyle = PopOptionValue(args, "--action-style");
+                    if (actionStyle != null)
+                    {
+                        string style = actionStyle.Trim().ToLowerInvariant();
+                        if (style != "auto" && style != "toggle" && style != "separate")
+                            return Fail("--action-style takes auto, toggle or separate.");
+                        options.ActionStyle = style;
+                    }
+                    foreach (string list in PopOptionValues(args, "--action-style-for"))
+                    {
+                        foreach (string item in list.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            string[] pair = item.Split('=');
+                            string value = pair.Length == 2 ? pair[1].Trim().ToLowerInvariant() : string.Empty;
+                            if (pair.Length != 2 || pair[0].Trim().Length == 0 || (value != "toggle" && value != "separate" && value != "auto"))
+                                return Fail("--action-style-for expects <function>=toggle|separate[,...] (function: gear, flaps, airbrake, master_arm ... or a slot id).");
+                            options.ActionStyleFor[pair[0].Trim()] = value;
+                        }
+                    }
                     options.ReplaceExisting = PopFlag(args, "--replace-existing");
                     string phaseLayers = PopOptionValue(args, "--phase-layers");
                     if (phaseLayers != null && !Regex.IsMatch(phaseLayers.Trim(), "^(on|off|auto)$", RegexOptions.IgnoreCase))
@@ -1408,6 +1653,7 @@ namespace JoyPro.Engine
                     SetupPlan plan = SetupPlanner.Plan(request);
                     plan.HeadTracking = headTrackingAnswer;
                     EngineSetupWizard.FlightAxesGuard(plan, request);
+                    EngineSetupWizard.FillGameTexts(plan);
                     string json = SetupPlanJson.Write(plan, false);
                     if (!string.IsNullOrWhiteSpace(save))
                     {
@@ -1447,11 +1693,14 @@ namespace JoyPro.Engine
                     Dictionary<string, string> support = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                     foreach (string game in plan.Games.Concat(plan.Relations.SelectMany(r => r.Nodes).Select(n => n.Game)).Where(g => !string.IsNullOrWhiteSpace(g)).Distinct(StringComparer.OrdinalIgnoreCase))
                         support[game] = EngineGameSupport.ModifierSupport(game);
-                    SetupCheckReport report = SetupPlanChecks.Check(plan, functions, support, Math.Max(allowed, plan.ModifiersWanted));
+                    SetupCheckReport report = SetupPlanChecks.Check(plan, functions, support, Math.Max(allowed, plan.ModifiersWanted), commands,
+                        SetupVariantTable.Load(EngineSetupWizard.FunctionsFolder(), errors));
                     EmitPayload(textOutput ? SetupPlanChecks.ToText(report) : EngineSerialization.ToJson(report), outPath);
                     // Exit code 1 when a rule failed (the report says which), as for db check.
                     return report.Passed ? 0 : 1;
                 }
+                case "coverage":
+                    return RunSetupCoverage(args, outPath, textOutput);
                 case "apply":
                 {
                     string file = PopOptionValue(args, "--plan");
@@ -1521,6 +1770,7 @@ namespace JoyPro.Engine
                     string aircraft = PopOptionValue(args, "--aircraft") ?? string.Empty;
                     bool light = PopFlag(args, "--light");
                     int width = PopOptionInt(args, "--width", 1800);
+                    bool withSpots = PopFlag(args, "--spots");
                     DrawingStyle optionStyle = DrawingStyle.FromOptions(args, DrawingStyle.FromSettings(DeviceCatalog.DataRoot(), true));
                     if (optionStyle != null)
                         EngineCalloutRenderer.ExportStyle = optionStyle;
@@ -1537,7 +1787,9 @@ namespace JoyPro.Engine
                     {
                         return Fail("The plan could not be read: " + ex.Message);
                     }
-                    List<KeyValuePair<string, string>> files = EngineSetupWizard.Render(plan, NormalizePath(outDir), aircraft, light, width, warnings);
+                    Dictionary<string, Dictionary<string, object>> spots = withSpots ? new Dictionary<string, Dictionary<string, object>>(StringComparer.OrdinalIgnoreCase) : null;
+                    Dictionary<string, string> captions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    List<KeyValuePair<string, string>> files = EngineSetupWizard.Render(plan, NormalizePath(outDir), aircraft, light, width, warnings, spots, captions);
                     if (textOutput)
                     {
                         StringBuilder sb = new StringBuilder();
@@ -1552,7 +1804,20 @@ namespace JoyPro.Engine
                     {
                         EmitPayload(MiniJson.Write(new Dictionary<string, object>
                         {
-                            { "Sheets", files.Select(f => (object)new Dictionary<string, object> { { "Device", f.Key }, { "File", f.Value } }).ToList() },
+                            { "Sheets", files.Select(f =>
+                            {
+                                Dictionary<string, object> item = new Dictionary<string, object> { { "Device", f.Key }, { "File", f.Value } };
+                                string caption;
+                                if (captions.TryGetValue(f.Value, out caption))
+                                {
+                                    item["Name"] = caption.Split('\t')[0];
+                                    item["Plane"] = caption.Split('\t')[1];
+                                }
+                                Dictionary<string, object> numbered;
+                                if (spots != null && spots.TryGetValue(f.Key, out numbered))
+                                    item["Numbered"] = numbered;
+                                return (object)item;
+                            }).ToList() },
                             { "Warnings", warnings.Distinct().Cast<object>().ToList() }
                         }, false), outPath);
                     }
@@ -1689,6 +1954,144 @@ namespace JoyPro.Engine
             }
         }
 
+        // engine setup coverage --plan <plan.json> [--modifiers 0,1,2,3] [--json]
+        // (owner list 2026-11-28, item 7: "I want higher coverage") The plan made again with each number of JoyPro modifier
+        // buttons on the same devices, games, aircraft and choices: per game and aircraft (seats folded) the share of the
+        // essential functions and of all functions placed. The plan page shows "with 1 modifier: 94 %"; choosing one makes
+        // the plan again with --modifiers N.
+        private static int RunSetupCoverage(List<string> args, string outPath, bool textOutput)
+        {
+            string file = PopOptionValue(args, "--plan");
+            string counts = PopOptionValue(args, "--modifiers") ?? "0,1,2,3";
+            PopFlag(args, "--json");
+            if (args.Count > 0)
+                return Fail("Unknown setup coverage argument(s): " + string.Join(" ", args));
+            if (string.IsNullOrWhiteSpace(file) || !File.Exists(NormalizePath(file)))
+                return Fail("setup coverage needs --plan <plan.json> (from engine setup plan --out-plan).");
+            List<int> modifiers = new List<int>();
+            foreach (string part in counts.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                int n;
+                if (!int.TryParse(part.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 0 || n > 3)
+                    return Fail("--modifiers takes a list of 0 to 3 (e.g. 0,1,2,3).");
+                if (!modifiers.Contains(n))
+                    modifiers.Add(n);
+            }
+            SetupPlan source;
+            try
+            {
+                source = SetupPlanJson.Read(File.ReadAllText(NormalizePath(file), Encoding.UTF8));
+            }
+            catch (Exception ex)
+            {
+                return Fail("The plan could not be read: " + ex.Message);
+            }
+            List<string> warnings = new List<string>();
+            Dictionary<string, Dictionary<int, SetupQuality[]>> rows = new Dictionary<string, Dictionary<int, SetupQuality[]>>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string> gameOf = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<int, double[]> overallOf = new Dictionary<int, double[]>();
+            Dictionary<int, int> usedOf = new Dictionary<int, int>();
+            foreach (int count in modifiers)
+            {
+                SetupOptions options = new SetupOptions
+                {
+                    Games = source.Games.ToList(),
+                    Priorities = source.Priorities.Select(t => t.ToList()).ToList(),
+                    Modifiers = count,
+                    // (what the devices can reach with that many modifiers: every layer offered)
+                    PreferFewer = false,
+                    ForcedModifierLimit = count,
+                    Realism = source.Realism,
+                    Seed = source.Seed,
+                    PhaseLayers = source.PhaseLayers.Length > 0 ? source.PhaseLayers : "auto",
+                    HeadTracking = source.HeadTracking == "yes",
+                    OnlyAircraft = source.OnlyAircraft.ToList(),
+                    ActionStyle = source.ActionStyle,
+                    ActionStyleFor = new Dictionary<string, string>(source.ActionStyleFor, StringComparer.OrdinalIgnoreCase)
+                };
+                List<SetupInput> inputs = source.Inputs.ToList();
+                SetupRequest request = EngineSetupWizard.Request(source.Devices.ToList(), inputs, options, new List<string>(), warnings);
+                SetupPlan plan = SetupPlanner.Plan(request);
+                // The whole plan for the picked aircraft (every aircraft without a priority list): important, then all functions.
+                bool tiers = plan.Quality.Any(q => q.Tier >= 0);
+                List<SetupQuality> picked = plan.Quality.Where(q => !AircraftGrouping.IsPseudoSeat(q.Aircraft) && (!tiers || q.Tier >= 0)).ToList();
+                int pe = picked.Sum(q => q.EssentialPlaced), te = picked.Sum(q => q.EssentialTotal), pa = picked.Sum(q => q.Placed), ta = picked.Sum(q => q.Total);
+                overallOf[count] = new[] { te <= 0 ? 100 : Math.Round(100.0 * pe / te, 1), ta <= 0 ? 100 : Math.Round(100.0 * pa / ta, 1) };
+                usedOf[count] = plan.Modifiers.Count(m => !m.Switch);
+                foreach (SetupQuality quality in plan.Quality)
+                {
+                    if (AircraftGrouping.IsPseudoSeat(quality.Aircraft))
+                        continue;
+                    string plane = AircraftGrouping.PlaneOf(quality.Game, quality.Aircraft);
+                    string key = quality.Game + "|" + plane;
+                    gameOf[key] = quality.Game;
+                    Dictionary<int, SetupQuality[]> byCount;
+                    if (!rows.TryGetValue(key, out byCount))
+                        rows[key] = byCount = new Dictionary<int, SetupQuality[]>();
+                    SetupQuality[] seats;
+                    byCount[count] = byCount.TryGetValue(count, out seats) ? seats.Concat(new[] { quality }).ToArray() : new[] { quality };
+                }
+            }
+            Func<double, double, double> pct = (a, b) => b <= 0 ? 100 : Math.Round(100.0 * a / b, 1);
+            // (fix 2.7.6, walkthrough: 2 modifiers showed more than "Use this" then gave, and 1 modifier less than none) Per
+            // number of modifiers the plan that reaches most of the picked aircraft's functions with at most that many: the
+            // numbers of every row are that plan's, and PlanWith is the number "Use this" makes the plan with - more
+            // modifiers never show less, and what is shown is what the plan then gives.
+            Dictionary<int, int> planWith = new Dictionary<int, int>();
+            foreach (int count in modifiers.OrderBy(c => c))
+            {
+                int best = count;
+                foreach (int fewer in modifiers.Where(c => c < count).OrderBy(c => c))
+                {
+                    double[] a = overallOf[fewer], b = overallOf[best];
+                    if (a[0] > b[0] + 0.05 || (Math.Abs(a[0] - b[0]) <= 0.05 && a[1] >= b[1] - 0.05))
+                        best = fewer;
+                }
+                planWith[count] = best;
+            }
+            List<object> list = new List<object>();
+            StringBuilder text = new StringBuilder("Setup Coverage: " + Path.GetFileName(file) + Environment.NewLine);
+            foreach (KeyValuePair<string, Dictionary<int, SetupQuality[]>> row in rows.OrderBy(r => r.Key, StringComparer.OrdinalIgnoreCase))
+            {
+                string plane = row.Key.Substring(row.Key.IndexOf('|') + 1);
+                List<object> perCount = new List<object>();
+                StringBuilder line = new StringBuilder("  - " + gameOf[row.Key] + " / " + plane + ":");
+                foreach (int count in modifiers.OrderBy(c => c))
+                {
+                    SetupQuality[] seats;
+                    int with = planWith[count];
+                    if (!row.Value.TryGetValue(with, out seats))
+                        continue;
+                    int ep = seats.Sum(q => q.EssentialPlaced), et = seats.Sum(q => q.EssentialTotal), ap = seats.Sum(q => q.Placed), at = seats.Sum(q => q.Total);
+                    perCount.Add(new Dictionary<string, object>
+                    {
+                        { "Modifiers", count }, { "Essentials", pct(ep, et) }, { "All", pct(ap, at) }, { "PlanWith", with },
+                        { "EssentialPlaced", ep }, { "EssentialTotal", et }, { "Placed", ap }, { "Total", at }
+                    });
+                    line.Append(string.Format(CultureInfo.InvariantCulture, " {0} {3}: essentials {1} %, all {2} %;", count, pct(ep, et), pct(ap, at), count == 1 ? "modifier" : "modifiers"));
+                }
+                list.Add(new Dictionary<string, object>
+                {
+                    { "Game", gameOf[row.Key] }, { "Plane", plane },
+                    { "Seats", row.Value.Values.SelectMany(s => s).Select(s => (object)s.Aircraft).Distinct().ToList() },
+                    { "Coverage", perCount }
+                });
+                text.AppendLine(line.ToString().TrimEnd(';'));
+            }
+            Dictionary<string, object> root = new Dictionary<string, object>
+            {
+                { "Plan", NormalizePath(file) }, { "Modifiers", modifiers.Cast<object>().ToList() }, { "Rows", list },
+                // the picked aircraft together, per number: the plan "Use this" makes (PlanWith) and the modifiers it uses
+                { "Overall", modifiers.OrderBy(c => c).Select(c => (object)new Dictionary<string, object>
+                    {
+                        { "Count", c }, { "PlanWith", planWith[c] }, { "EssentialsPercent", overallOf[planWith[c]][0] }, { "AllPercent", overallOf[planWith[c]][1] }, { "Uses", usedOf[planWith[c]] }
+                    }).ToList() },
+                { "Warnings", warnings.Distinct().Cast<object>().ToList() }
+            };
+            EmitPayload(textOutput ? text.ToString() : MiniJson.Write(root, false), outPath);
+            return 0;
+        }
+
         // engine setup grip-sweep [--games DCS,IL2Game,StarCitizen] [--only-aircraft F-16C_50] [--only <catalog ids>]
         // (review 7 B12 / L44) Every catalog stick or grip with a numbered trigger, planned alone: the gun of every game lands
         // on a trigger without a modifier. Exit code 1 names the grips where it does not. Runs on the catalog only (the
@@ -1806,6 +2209,8 @@ namespace JoyPro.Engine
                     { "Game", state.Game.Length > 0 ? state.Game : game }, { "Status", status }, { "Wizard", planned }, { "ConfigFound", state.ConfigPath.Length > 0 },
                     { "GameBinds", state.GameJoystickBindCount }, { "GameKeyboardBinds", state.GameBindCount - state.GameJoystickBindCount }, { "GameBindsRead", state.GameFilesRead },
                     { "ProfileBinds", profileBinds }, { "Imported", state.Imported }, { "Exported", state.Exported },
+                    // The game's own stick binds per aircraft (DCS: per aircraft folder), for the per-aircraft question.
+                    { "GameBindsByAircraft", state.GameJoystickBindsByPlane.ToDictionary(p => p.Key, p => (object)p.Value, StringComparer.OrdinalIgnoreCase) },
                     { "Warnings", state.Warnings.Cast<object>().ToList() }
                 });
             }
@@ -1875,6 +2280,7 @@ namespace JoyPro.Engine
             List<SetupCommand> commands;
             SetupCatalog.Load(EngineSetupWizard.FunctionsFolder(), new List<string>(), out functions, out known, out commands);
             Dictionary<string, SortedSet<string>> byGame = new Dictionary<string, SortedSet<string>>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, int> placedOf = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             foreach (SetupPlanRelation relation in plan.Placed)
             {
                 IEnumerable<SetupNode> nodes = relation.Nodes.Count > 0 ? relation.Nodes : relation.Aircraft.Select(a => new SetupNode { Aircraft = a, Game = GameOfAircraft(known, a) });
@@ -1890,8 +2296,23 @@ namespace JoyPro.Engine
                     if (!byGame.TryGetValue(g, out set))
                         byGame[g] = set = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
                     set.Add(node.Aircraft);
+                    int count;
+                    placedOf[node.Aircraft] = placedOf.TryGetValue(node.Aircraft, out count) ? count + 1 : 1;
                 }
             }
+            // (2.7.6) The aircraft a window opens on: the plan's first priority, else the one with the most functions
+            // placed (never simply the first by name: "a-10a").
+            Func<SortedSet<string>, string> firstOf = set => set
+                .OrderBy(a =>
+                {
+                    SetupQuality q = plan.Quality.FirstOrDefault(x => string.Equals(x.Aircraft, a, StringComparison.OrdinalIgnoreCase));
+                    return q != null && q.Tier >= 0 ? q.Tier : int.MaxValue;
+                })
+                // (the aircraft itself before its "_easy" variant, its seats and its AI menu)
+                .ThenBy(a => AircraftGrouping.IsPseudoSeat(a) ? 2 : string.Equals(AircraftGrouping.ParentOf(a), a, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                .ThenByDescending(a => placedOf.TryGetValue(a, out int n) ? n : 0)
+                .ThenBy(a => a, StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault() ?? string.Empty;
             List<KeyValuePair<string, string>> sheets = new List<KeyValuePair<string, string>>();
             List<Dictionary<string, object>> live = new List<Dictionary<string, object>>();
             if (liveData && aircraft.Length > 0 && !string.IsNullOrWhiteSpace(outDir))
@@ -1922,7 +2343,13 @@ namespace JoyPro.Engine
                 EmitPayload(MiniJson.Write(new Dictionary<string, object>
                 {
                     { "Source", fromProfile ? "profile" : "plan" },
-                    { "Games", byGame.OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase).Select(g => (object)new Dictionary<string, object> { { "Game", g.Key }, { "Aircraft", g.Value.Cast<object>().ToList() } }).ToList() },
+                    { "Games", byGame.OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase).Select(g => (object)new Dictionary<string, object>
+                        {
+                            { "Game", g.Key }, { "Aircraft", g.Value.Cast<object>().ToList() },
+                            // (2.7.6) the names a person reads, in the same order ("A-10A", never "a-10a")
+                            { "Names", g.Value.Select(a => (object)EngineLayoutRenderer.HeaderPlane(g.Key, a)).ToList() },
+                            { "First", firstOf(g.Value) }
+                        }).ToList() },
                     { "Sheets", sheets.Select(s =>
                         {
                             SetupDevice device = plan.Devices.FirstOrDefault(d => d.Device == s.Key);

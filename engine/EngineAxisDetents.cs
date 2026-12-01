@@ -290,6 +290,16 @@ namespace JoyPro.Engine
             return best;
         }
 
+        // The own curve that keeps detent mode off for this game / aircraft (an aircraft's or its game's scope): detent mode
+        // would bend it if that curve were gone. Null: nothing blocks it (detent mode bends it, or would not bend it anyway).
+        public static string BlockingScope(Bind bind, string game, string plane)
+        {
+            ResolvedTuning normal = BindTuning.ResolveWithoutDetent(bind, game, plane);
+            if (normal.Source == BindTuning.BaseScope)
+                return null;
+            return Resolve(bind, game, plane, BindTuning.ResolveBase(bind, game)) == null ? null : normal.Source;
+        }
+
         // BindTuning.Resolve's detent step: null when the relation has no detent mode, the device axis is not
         // calibrated, the aircraft keeps the relation's curve, or the game cannot express the curve (then a warning).
         public static ResolvedTuning Resolve(Bind bind, string game, string plane, ResolvedTuning normal)

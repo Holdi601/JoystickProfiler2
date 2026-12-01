@@ -177,6 +177,9 @@ public sealed class UiDesignRenderTests
         Assert.True(new FileInfo(file).Length > 1000);
         if (detach)
             main.DataContext = null;
+        // (a window that is never closed keeps its native window and the whole page alive for the rest of the run)
+        main.DataContext = null;
+        main.Close();
     }
 
     // A window laid out by the caller (HelpModeTests): the page onto its background as a PNG.

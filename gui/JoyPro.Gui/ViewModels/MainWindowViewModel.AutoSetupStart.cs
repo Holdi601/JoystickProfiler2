@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -29,7 +29,11 @@ public sealed partial class MainWindowViewModel
 
     public ObservableCollection<AutoSetupGameItem> AutoSetupProfileGames { get; } = [];
 
-    public bool ShowAutoSetupCard => AutoSetupNewGames.Count + AutoSetupOwnGames.Count + AutoSetupProfileGames.Count > 0;
+    // Without a profile the Start page's three big choices stand in its place (one way in, not two).
+    public bool ShowAutoSetupCard => HasProfile && AutoSetupNewGames.Count + AutoSetupOwnGames.Count + AutoSetupProfileGames.Count > 0;
+
+    // The small "Set up my devices automatically..." next to Your games: only with a profile and no card above.
+    public bool ShowsSetupWizardButton => HasProfile && !ShowAutoSetupCard;
 
     public bool HasAutoSetupNewGames => AutoSetupNewGames.Count > 0;
 
@@ -261,11 +265,17 @@ public sealed partial class MainWindowViewModel
 
     internal void ApplyAutoSetupStatus(IEnumerable<AutoSetupGameItem> items)
     {
-        List<AutoSetupGameItem> list = items.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        // (2.7.6, walkthrough: right after the wizard the card said "Your games already have binds ... Fill the gaps" for
+        // the games it had just laid out) A game the wizard laid out in this profile is done: the card leaves it out
+        // while it stays in the profile; the small "Set up my devices automatically..." still opens the wizard.
+        string profile = HasProfile ? ProfilePath : string.Empty;
+        List<AutoSetupGameItem> list = items.Where(i => !(i.Status == "profile" && laidOutGames.Contains(profile + "|" + i.GameId))) // nonloc (engine status)
+            .OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         Replace(AutoSetupNewGames, list.Where(i => i.Status == "empty"));
         Replace(AutoSetupOwnGames, list.Where(i => i.Status == "game"));
         Replace(AutoSetupProfileGames, list.Where(i => i.Status == "profile"));
         OnPropertyChanged(nameof(ShowAutoSetupCard));
+        OnPropertyChanged(nameof(ShowsSetupWizardButton));
         OnPropertyChanged(nameof(HasAutoSetupNewGames));
         OnPropertyChanged(nameof(HasAutoSetupOwnGames));
         OnPropertyChanged(nameof(HasAutoSetupProfileGames));
@@ -277,6 +287,29 @@ public sealed partial class MainWindowViewModel
         // The next steps follow the card (no second blue button while it offers "Set it all up for me").
         RebuildNextSteps();
         RefreshOpenWelcome();
+    }
+
+    // The wizard laid these games out (their binds are in the profile now): the card shows them as "in your profile"
+    // until the next look at the games answers.
+    // The games the wizard laid out, per profile ("<profile>|<game>").
+    private readonly HashSet<string> laidOutGames = new(StringComparer.OrdinalIgnoreCase);
+
+    internal void ShowSetupGamesAsDone(IEnumerable<string> gameIds)
+    {
+        HashSet<string> done = new(gameIds, StringComparer.OrdinalIgnoreCase);
+        if (done.Count == 0)
+            return;
+        foreach (string id in done)
+            laidOutGames.Add((HasProfile ? ProfilePath : string.Empty) + "|" + id);
+        List<AutoSetupGameItem> items = AutoSetupNewGames.Concat(AutoSetupOwnGames).Concat(AutoSetupProfileGames)
+            .Select(i => done.Contains(i.GameId) ? new AutoSetupGameItem(i.GameId, i.Name, "profile", i.GameBinds, Math.Max(1, i.ProfileBinds)) : i).ToList(); // nonloc (engine status)
+        foreach (string id in done.Where(id => items.All(i => !string.Equals(i.GameId, id, StringComparison.OrdinalIgnoreCase))))
+        {
+            GameCardItem? card = GameCards.FirstOrDefault(c => string.Equals(c.GameId, id, StringComparison.OrdinalIgnoreCase));
+            if (card != null)
+                items.Add(new AutoSetupGameItem(card.GameId, card.Name, "profile", 0, 1)); // nonloc (engine status)
+        }
+        ApplyAutoSetupStatus(items);
     }
 
     private static void Replace(ObservableCollection<AutoSetupGameItem> target, IEnumerable<AutoSetupGameItem> items)
@@ -368,7 +401,9 @@ public sealed partial class MainWindowViewModel
             await Task.Delay(50);
         autoSetupGeneration++;
         await LookAtGamesAsync(CancellationToken.None, background: false);
-        List<string> games = AutoSetupNewGames.Select(g => g.GameId).ToList();
+        // The games with nothing assigned, and the ones with binds of the user's own (the setup asks what to do with
+        // those: keep them, leave the game out, or a layout of JoyPro's own).
+        List<string> games = AutoSetupNewGames.Concat(AutoSetupOwnGames).Select(g => g.GameId).ToList();
         if (games.Count == 0)
             games = AutoSetupProfileGames.Select(g => g.GameId).ToList();
         SetupWizard = CreateSetupWizard(games);
@@ -386,6 +421,54 @@ public sealed partial class MainWindowViewModel
     // setup window says how to go on.
     internal async Task QuickExportAsync(IReadOnlyCollection<string> gameIds)
     {
+        await WriteGamesCoreAsync(gameIds);
+        // Written: the setup window has done its job; the quick tour shows where to change a button later.
+        if (LastExportedGames.Count > 0)
+        {
+            string kept = StatusText;
+            SetupWizard?.RequestClose();
+            quickTourAfterWrite = false;
+            StartQuickTourAfterSetup(gameIds.ToList());
+            // The status line says what happened to the old buttons (the tour's page change does not hide it).
+            StatusText = kept;
+        }
+    }
+
+    // The write itself (also the wizard's last screen, one game at a time): the Export page with only these games ticked,
+    // the one plain question, the export. The status line (and the wizard's) says what happened.
+    internal async Task WriteGamesCoreAsync(IReadOnlyCollection<string> gameIds)
+    {
+        // The setup's answers per aircraft: an aircraft whose binds the user ignores is not written (nor cleaned).
+        SetupWizardViewModel? wizard = SetupWizard;
+        bool leavesOut = wizard != null && gameIds.Any(wizard.LeavesAircraftOutOf);
+        exportPlaneFilter = leavesOut ? wizard!.WritesAircraft : null;
+        bool cleanAllBefore = ExportDcsCleanAllAircraft;
+        try
+        {
+            if (leavesOut)
+            {
+                using (SuppressExportSettings())
+                    ExportDcsCleanAllAircraft = false;
+            }
+            await WriteGamesCoreUnfilteredAsync(gameIds);
+        }
+        finally
+        {
+            exportPlaneFilter = null;
+            if (leavesOut)
+            {
+                using (SuppressExportSettings())
+                    ExportDcsCleanAllAircraft = cleanAllBefore;
+            }
+        }
+    }
+
+    // (game id, aircraft) -> written; null = every aircraft (MainWindowViewModel.ExportGames.cs).
+    private Func<string, string, bool>? exportPlaneFilter;
+
+    private async Task WriteGamesCoreUnfilteredAsync(IReadOnlyCollection<string> gameIds)
+    {
+        LastExportedGames = [];
         CurrentStage = UiStage.Export;
         await RefreshExportGamesAsync();
         using (SuppressExportSettings())
@@ -440,16 +523,6 @@ public sealed partial class MainWindowViewModel
             StatusText = kept;
         if (SetupWizard != null)
             SetupWizard.Status = StatusText;
-        // Written: the setup window has done its job; the quick tour shows where to change a button later.
-        if (LastExportedGames.Count > 0)
-        {
-            SetupWizard?.RequestClose();
-            quickTourAfterWrite = false;
-            StartQuickTourAfterSetup(gameIds.ToList());
-            // The status line says what happened to the old buttons (the tour's page change does not hide it).
-            if (kept.Length > 0)
-                StatusText = kept;
-        }
     }
 
     internal enum QuickWriteChoice
@@ -479,10 +552,10 @@ public sealed partial class MainWindowViewModel
             return QuickWriteChoice.UseNew;
         string names = JoinAnd(set);
         ConfirmChoice answer = await ConfirmChoiceAsync(
-            EasyWords ? T("Your game has buttons already") : T("{0} already has buttons set", names),
+            EasyWords ? T("Your game has buttons already") : Plural("{0} already has buttons set", "{0} already have buttons set", set.Count, names),
             EasyWords
-                ? T("{0} has buttons already. Use the new ones? JoyPro keeps the old ones safe. You can go back.", names)
-                : T("{0} already has buttons set. Use the new ones instead? JoyPro keeps a copy of the old ones, and you can undo.", names),
+                ? Plural("{0} has buttons already. Use the new ones? JoyPro keeps the old ones safe. You can go back.", "{0} have buttons already. Use the new ones? JoyPro keeps the old ones safe. You can go back.", set.Count, names)
+                : Plural("{0} already has buttons set. Use the new ones instead? JoyPro keeps a copy of the old ones, and you can undo.", "{0} already have buttons set. Use the new ones instead? JoyPro keeps a copy of the old ones, and you can undo.", set.Count, names),
             T("Use the new ones"), T("Keep the old ones too"));
         return answer switch
         {

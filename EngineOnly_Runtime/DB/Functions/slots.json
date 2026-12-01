@@ -5688,6 +5688,18 @@
   "planes": 2
  },
  {
+  "id": "throttle_zero",
+  "name": "Throttle to zero (full stop)",
+  "kind": "cockpit",
+  "axis": false,
+  "basic": false,
+  "scope": "generic",
+  "hotas": "throttle",
+  "frequency": "frequent",
+  "placement": "",
+  "planes": 3
+ },
+ {
   "id": "space_cycle_camera_view",
   "name": "SPACE_CYCLE_CAMERA_VIEW",
   "kind": "starcitizen",
@@ -6466,6 +6478,42 @@
   "frequency": "frequent",
   "placement": "",
   "planes": 4
+ },
+ {
+  "id": "wheelbrakesanalog",
+  "name": "Wheel brake (both, axis)",
+  "kind": "axis",
+  "axis": true,
+  "basic": true,
+  "scope": "generic",
+  "hotas": "pedals",
+  "frequency": "frequent",
+  "placement": "",
+  "planes": 0
+ },
+ {
+  "id": "wheelbrakeleft_button",
+  "name": "Wheel brake left (button)",
+  "kind": "cockpit",
+  "axis": false,
+  "basic": false,
+  "scope": "generic",
+  "hotas": "stick",
+  "frequency": "occasional",
+  "placement": "",
+  "planes": 0
+ },
+ {
+  "id": "wheelbrakeright_button",
+  "name": "Wheel brake right (button)",
+  "kind": "cockpit",
+  "axis": false,
+  "basic": false,
+  "scope": "generic",
+  "hotas": "stick",
+  "frequency": "occasional",
+  "placement": "",
+  "planes": 0
  },
  {
   "id": "apu_stop",

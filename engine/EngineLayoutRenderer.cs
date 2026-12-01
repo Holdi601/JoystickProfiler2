@@ -664,10 +664,42 @@ namespace JoyPro.Engine
                 Dark = options == null || !options.LightStyle,
                 Style = options == null ? null : options.Style,
                 PrintWidth = options == null ? 3508 : Math.Max(0, options.PrintWidth),
-                Game = game ?? string.Empty,
-                Plane = plane ?? string.Empty,
+                Game = HeaderGame(game),
+                Plane = HeaderPlane(game, plane),
                 Device = Program.StripKneeboardGuid(device ?? string.Empty)
             };
+        }
+
+        // The sheet's header names what a person reads ("DCS World", "F-16C Block 50/52"), never the ids (walkthrough
+        // 2026-11-29: printed pictures said "GAME: DCS", "PLANE: F-16C_50").
+        internal static string HeaderGame(string game)
+        {
+            string id = (game ?? string.Empty).Trim();
+            if (id.Length == 0)
+                return string.Empty;
+            string name = EngineVJoy.GameName(id);
+            const string experimental = " (experimental)";
+            return name.EndsWith(experimental, StringComparison.OrdinalIgnoreCase) ? name.Substring(0, name.Length - experimental.Length).Trim() : name;
+        }
+
+        internal static string HeaderPlane(string game, string plane)
+        {
+            string id = (plane ?? string.Empty).Trim();
+            if (id.Length == 0)
+                return string.Empty;
+            if (string.Equals(id, (game ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase))
+                return HeaderGame(id);
+            // ("Relation names" of the overview page is a caption already)
+            if (id.IndexOf(' ') >= 0 && id.IndexOf('_') < 0)
+                return id;
+            try
+            {
+                return Program.UsageUnitName(game ?? string.Empty, id, null);
+            }
+            catch (Exception)
+            {
+                return id;
+            }
         }
 
         // What a row of a callout sheet shows: the game's own menu title of the bound command for this game and plane

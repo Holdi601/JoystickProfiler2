@@ -1754,10 +1754,28 @@ public sealed class MainWindowViewModelSmokeTests
     {
         string axaml = LoadMainWindowAxaml();
 
-        Assert.Contains("ItemsSource=\"{Binding DcsRefreshPlaneOptions}\"", axaml);
+        // Since 2.7.6 the aircraft are a tree (each aircraft once, its seats below it) over DcsRefreshPlaneOptions, the
+        // list the refresh reads; All / None stay.
+        Assert.Contains("<controls:GameTreeView DataContext=\"{Binding DcsRefreshPlaneTree}\"", axaml);
         Assert.Contains("IsChecked=\"{Binding DcsRefreshSelectAllPlanes}\"", axaml);
         Assert.Contains("IsChecked=\"{Binding DcsRefreshSelectNonePlanes}\"", axaml);
         Assert.DoesNotContain("Text=\"{Binding DcsRefreshPlanesCsv}\"", axaml);
+        AssertTreeTicksTheList(vm => vm.DcsRefreshPlaneOptions, vm => vm.DcsRefreshPlaneTree);
+    }
+
+    // A plane tree is made from the option list the command reads: one node per aircraft with its seats below it, and a
+    // tick on the aircraft selects every seat in that list.
+    private static void AssertTreeTicksTheList(Func<MainWindowViewModel, System.Collections.ObjectModel.ObservableCollection<SelectableTagItem>> options,
+        Func<MainWindowViewModel, GameTreeModel> tree)
+    {
+        MainWindowViewModel vm = CreateVm(new FakeEngineCliClient());
+        options(vm).Clear();
+        foreach (string plane in new[] { "F-16C_50", "Mi-24P_pilot", "Mi-24P_operator" })
+            options(vm).Add(new SelectableTagItem(plane));
+        GameTreeNode mi24 = tree(vm).AllNodes().Single(n => n.Key == "Mi-24P" && n.HasChildren);
+        Assert.Equal(["Mi-24P_pilot", "Mi-24P_operator"], mi24.Children.Select(c => c.Key).ToArray());
+        mi24.IsChecked = true;
+        Assert.Equal(["Mi-24P_pilot", "Mi-24P_operator"], options(vm).Where(o => o.IsSelected).Select(o => o.Value).ToArray());
     }
 
     [Fact]
@@ -1779,10 +1797,12 @@ public sealed class MainWindowViewModelSmokeTests
     {
         string axaml = LoadMainWindowAxaml();
 
-        Assert.Contains("ItemsSource=\"{Binding LayoutPlaneOptions}\"", axaml);
+        // Since 2.7.6 a tree over LayoutPlaneOptions (each aircraft once, its seats below it); All / None stay.
+        Assert.Contains("<controls:GameTreeView DataContext=\"{Binding LayoutPlaneTree}\"", axaml);
         Assert.Contains("IsChecked=\"{Binding LayoutSelectAllPlanes}\"", axaml);
         Assert.Contains("IsChecked=\"{Binding LayoutSelectNonePlanes}\"", axaml);
         Assert.DoesNotContain("Text=\"{Binding LayoutPlaneCsv}\" />\r\n                            <TextBox", axaml);
+        AssertTreeTicksTheList(vm => vm.LayoutPlaneOptions, vm => vm.LayoutPlaneTree);
     }
 
     [Fact]
@@ -2418,7 +2438,8 @@ public sealed class MainWindowViewModelSmokeTests
         Assert.True(vm.HasDbUpdates);
         string message = Assert.Single(vm.DbUpdateMessages);
         Assert.Contains("DCS World was updated", message, StringComparison.Ordinal);
-        Assert.Contains("F-4E", message, StringComparison.Ordinal);
+        // (one plain sentence: no build ids or module lists in brackets - walkthrough 2026-11-29)
+        Assert.DoesNotContain("[", message, StringComparison.Ordinal);
         Assert.NotNull(warning);
 
         await vm.AcceptDbUpdatesCommand.ExecuteAsync(null);
@@ -2445,7 +2466,7 @@ public sealed class MainWindowViewModelSmokeTests
         Assert.True(item.CanRefresh);
         Assert.StartsWith("Your DCS mods changed the controls list; rebuild the command list.", item.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("(engine", item.Message, StringComparison.Ordinal);
-        Assert.Contains("InputCommands", vm.DbUpdateMessages[0], StringComparison.Ordinal);
+        Assert.DoesNotContain("[", vm.DbUpdateMessages[0], StringComparison.Ordinal);
 
         await vm.RefreshDbUpdateCommand.ExecuteAsync(item);
 

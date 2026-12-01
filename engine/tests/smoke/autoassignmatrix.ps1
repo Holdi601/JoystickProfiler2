@@ -1,4 +1,4 @@
-# Auto Assign's combination matrix in short (docs/auto-assign.md#combination-matrix) and Lay out with AI
+﻿# Auto Assign's combination matrix in short (docs/auto-assign.md#combination-matrix) and Lay out with AI
 # (docs/layout-with-ai.md) on fake device sets with the shipped device and function catalogs:
 # - setup plan + setup check on a small stick + throttle, a pit with a take-off panel and two MFDs, two sticks for space
 #   and a small set with a mode switch (phase layers on): every check passes, MFD keys in OSB order, a panel label for
@@ -40,14 +40,34 @@ try {
             Assert-NotMatch $amBadCheck.Output "(?m)^Checks: all passed" ("the plan with two functions on one button passed: " + $amBadCheck.Output)
         }
         if ($amSet -eq "pit-panels-mfds") {
-            Assert-Match $amPlan.Output "JOY_BTN\d+ \(mfd\.left\.osb\.T1\) => MFD__LEFT__T1" "the left MFD's T1 key did not get the left MFD's T1 function."
-            Assert-Match $amPlan.Output "`"LDG GEAR UP`"\) => GearIn" "gear up did not follow the take-off panel's label."
-            Assert-NotMatch $amPlan.Output "\(mfd\.(left|right)\.osb\.[TBLR]\d+\) => (?!MFD__)" "an MFD key got a function that is no MFD function."
+            Assert-Match $amPlan.Output "JOY_BTN\d+ \(mfd\.left\.osb\.T1\) => Left display button T1" "the left MFD's T1 key did not get the left MFD's T1 function."
+            Assert-Match $amPlan.Output "`"LDG GEAR UP`"\) => Landing gear up" "gear up did not follow the take-off panel's label."
+            Assert-NotMatch $amPlan.Output "\(mfd\.(left|right)\.osb\.[TBLR]\d+\) => (?!MFD__|(Left|Right) display button )" "an MFD key got a function that is no MFD function."
         }
         if ($amSet -eq "mode-switch-small") {
             Assert-Match $amPlan.Output "phase layer\(s\) on a mode switch" "--phase-layers on made no phase layer on the Bravo's toggle switch (the X56's toggles spring back)."
             Assert-Match $amPlan.Output "\[phase layer: Air to (air|ground)\]" "the plan does not name the phase of its layer."
         }
+    }
+
+    # The user's own binds kept (engine\tests\fixtures\dcs-own-binds: the F-16's "TRIM NOSE UP" on hat up, the gun on the
+    # trigger's first detent): the trim set is built the same way round around it (nose down on hat down, for every aircraft)
+    # and the plan's nose up of the other aircraft joins the kept relation - no second relation of one function on one input.
+    $env:JOYPRO_FAKE_DEVICES = Join-Path $amFixtures "stick-throttle-pedals.tsv"
+    $amOwnProfile = Join-Path $amDir "own-binds.pr0file"
+    $amOwnImport = Run-Engine @("--profile", $amOwnProfile, "dcs", "import", (Join-Path $engineDir "tests\fixtures\dcs-own-binds"), "--text")
+    Assert-True ($amOwnImport.ExitCode -eq 0) ("dcs import of the own-binds fixture failed: " + $amOwnImport.Output)
+    $amOwnPlanFile = Join-Path $amDir "own-binds-plan.json"
+    $amOwnPlan = Run-Engine @("--profile", $amOwnProfile, "setup", "plan", "--games", "DCS", "--priorities", "F-16C_50>FA-18C_hornet>Mi-24P_pilot", "--modifiers", "0", "--prefer-fewer", "--realism", "0.5", "--out-plan", $amOwnPlanFile, "--text")
+    Assert-True ($amOwnPlan.ExitCode -eq 0) ("setup plan with kept own binds failed: " + $amOwnPlan.Output)
+    $amOwnCheck = Run-Engine @("setup", "check", "--plan", $amOwnPlanFile, "--text")
+    Assert-Match $amOwnCheck.Output "(?m)^Checks: all passed" ("the plan around the user's own binds broke a rule: " + $amOwnCheck.Output)
+    $amOwnJson = Get-Content -Path $amOwnPlanFile -Raw | ConvertFrom-Json
+    $amNoseDown = @($amOwnJson.Relations | Where-Object { $_.Function -eq "trim_nosedown" -and $_.Control -eq "stick.hat.trim.down" -and @($_.Aircraft) -contains "F-16C_50" })
+    Assert-True ($amNoseDown.Count -eq 1) "with the user's own nose up kept on hat up, the F-16's trim nose down must go on hat down."
+    Assert-True (@($amOwnJson.Relations | Where-Object { $_.Function -eq "trimnoseup" -and $_.Control -eq "stick.hat.trim.down" }).Count -eq 0) "trim nose up must not stand on hat down next to the user's own nose up on hat up."
+    foreach ($amSame in @($amOwnJson.Relations | Where-Object { $_.Device -and $_.Input -and $_.Function } | Group-Object { $_.Device + "|" + $_.Input + "|" + $_.Modifier + "|" + $_.Function } | Where-Object { $_.Count -gt 1 })) {
+        Assert-True (@($amSame.Group | Where-Object { $_.Kept }).Count -eq 0 -or @($amSame.Group | Where-Object { -not $_.Kept }).Count -eq 0) ("a kept relation and a new one share one function on one input: " + (($amSame.Group | ForEach-Object { $_.Name }) -join ", "))
     }
 
     # Auto Assign with phase layers on a profile the plan made.

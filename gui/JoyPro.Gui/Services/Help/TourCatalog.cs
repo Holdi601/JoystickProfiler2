@@ -113,6 +113,9 @@ public static class TourConditions
 
     // The tour runs from its first card (not joined in the middle by the first start's quick path).
     public const string FromTheStart = "from-start";
+
+    // A profile is open (the Start page's three big choices are not shown).
+    public const string ProfileOpen = "profile-open";
 }
 
 // What a step does when it opens (TourStep.Prepare).
@@ -162,8 +165,9 @@ public static class TourCatalog
     public static readonly IReadOnlyCollection<string> PadGames = new HashSet<string>(["AceCombat7", "AceCombat8", "HLLVietnam"], StringComparer.OrdinalIgnoreCase);
     public static readonly IReadOnlyCollection<string> StudySims = new HashSet<string>(["DCS", "FalconBMS"], StringComparer.OrdinalIgnoreCase);
 
-    // The path the welcome suggests for the installed games: DCS (or another study sim) -> the DCS path; only pad games
-    // -> the pad path; anything else -> the quick path. The user can pick another.
+    // The path the welcome suggests for the installed games: only pad games -> the pad path; anything else (DCS and the
+    // other study sims too) -> the quick path, like the Start page's "Lay it out for me" (recommended for new users). The
+    // DCS tour stays the welcome's tour answer for a study sim (TourFor). The user can pick another.
     public static string SuggestPath(IEnumerable<string> installedGameIds, bool joyPro1Profile)
     {
         // Someone with JoyPro 1's profile on the PC wants to see where its functions are now (and to open it).
@@ -171,26 +175,35 @@ public static class TourCatalog
     }
 
     // With what the Start page knows: only a gamepad and only pad games -> no tour (the controller already works); pad
-    // games without a flight stick -> never the flight-stick way; a study sim that has no buttons set yet -> the quick
-    // way (the DCS tour starts with reading the binds the game has).
+    // games without a flight stick -> never the flight-stick way; a new user with games and devices -> the quick way
+    // (one recommendation with the Start page's "Lay it out for me"; it asks what to do with binds a game already has).
     public static string SuggestPath(IEnumerable<string> installedGameIds, bool joyPro1Profile, bool? stickConnected, bool gamepadOnly, IReadOnlyCollection<string> gamesWithoutBinds)
     {
         if (joyPro1Profile)
             return JoyPro1;
         List<string> games = installedGameIds.Where(g => !string.IsNullOrWhiteSpace(g)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        List<string> sims = games.Where(g => StudySims.Contains(g)).ToList();
-        if (sims.Count > 0)
-            return sims.All(g => gamesWithoutBinds.Contains(g, StringComparer.OrdinalIgnoreCase)) ? Quick : Dcs;
         if (games.Count > 0 && games.All(g => PadGames.Contains(g)))
             return gamepadOnly ? NoTour : stickConnected == false ? Quick : Pad;
         return Quick;
     }
 
-    public static string SuggestPath(IEnumerable<string> installedGameIds)
+    // The welcome's tour answer for this PC (whatever is suggested): the JoyPro 1 way, the pad way (with a flight stick),
+    // the DCS way for a study sim, else the newcomer's tour.
+    public static string TourFor(IEnumerable<string> installedGameIds, bool joyPro1Profile, bool? stickConnected)
     {
+        if (joyPro1Profile)
+            return JoyPro1;
         List<string> games = installedGameIds.Where(g => !string.IsNullOrWhiteSpace(g)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (games.Any(g => StudySims.Contains(g)))
             return Dcs;
+        if (games.Count > 0 && games.All(g => PadGames.Contains(g)) && stickConnected != false)
+            return Pad;
+        return Newcomer;
+    }
+
+    public static string SuggestPath(IEnumerable<string> installedGameIds)
+    {
+        List<string> games = installedGameIds.Where(g => !string.IsNullOrWhiteSpace(g)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (games.Count > 0 && games.All(g => PadGames.Contains(g)))
             return Pad;
         return Quick;
@@ -450,7 +463,14 @@ public static class TourCatalog
             {
                 Easy = N("JoyPro puts game controls on your stick. This tour has five short parts. Take your time.")
             },
-            new(N("1. Your profile"),
+            // No profile open: the Start page's three big choices (MainWindowViewModel.Onboarding.cs) come first.
+            new(N("Start here"),
+                N("No profile is open yet. Open yours, or create a new one. Or let JoyPro lay it all out for you: that is the blue card."),
+                "name:NoProfileChoice", UiStage.Start)
+            {
+                Easy = N("Start here. Click the blue card: JoyPro sets it all up for you."),
+                SkipIf = TourConditions.ProfileOpen
+            },            new(N("1. Your profile"),
                 N("This is your profile. It keeps all your settings for every game. JoyPro saves it for you, so you never press Save."),
                 "name:ProfileHeaderGrid")
             {
@@ -569,7 +589,14 @@ public static class TourCatalog
     [
         ("start", UiStage.Start,
         [
-            new(N("Your games"), N("Each card is one game: read its binds, write yours into it, or update its list of functions."), "cmd:StartImportWizardCommand"),
+            // No profile open: the Start page's three big choices (MainWindowViewModel.Onboarding.cs) come first.
+            new(N("Start here"),
+                N("No profile is open yet. Open yours, or create a new one. Or let JoyPro lay it all out for you: that is the blue card."),
+                "name:NoProfileChoice", UiStage.Start)
+            {
+                Easy = N("Start here. Click the blue card: JoyPro sets it all up for you."),
+                SkipIf = TourConditions.ProfileOpen
+            },            new(N("Your games"), N("Each card is one game: read its binds, write yours into it, or update its list of functions."), "cmd:StartImportWizardCommand"),
             new(N("Set up automatically"), N("This button puts the functions of your games on your devices for you."), "cmd:QuickSetupCommand|cmd:OpenSetupWizardCommand")
             {
                 // Games with binds: the page offers to fill the gaps (or to import first), not to set everything up.

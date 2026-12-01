@@ -48,8 +48,8 @@ public sealed class GuiParityRenderTests
             Render(vm, Path.Combine(outDir, "start-db-updates.png"), "Game updates detected", 420, page =>
             {
                 List<Button> buttons = page.GetVisualDescendantsOfType<Button>().Where(b => b.IsEffectivelyVisible).ToList();
-                Assert.Equal(2, buttons.Count(b => (b.Content as string) == "Refresh DB"));
-                Assert.Equal(3, buttons.Count(b => (b.Content as string) == "Keep DB"));
+                Assert.Equal(2, buttons.Count(b => (b.Content as string) == "Read again"));
+                Assert.Equal(3, buttons.Count(b => (b.Content as string) == "Keep as it is"));
             });
 
             // Binds page ("Put relations on my buttons automatically"): Auto Assign with a device layout and an explanation.

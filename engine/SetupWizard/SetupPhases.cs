@@ -328,7 +328,7 @@ namespace JoyPro.Setup
 
         public static bool LabelNames(SetupFunction function, string label)
         {
-            return function != null && LabelNames(function.Labels, function.Id + " " + function.Name, label);
+            return function != null && LabelNames(function.Labels, function.Id + " " + (function.CatalogName.Length > 0 ? function.CatalogName : function.Name), label);
         }
 
         // Slew is not TMS (the user's style, docs/auto-group.md#free-slots-and-your-style): slew directions never on a TMS
@@ -379,7 +379,63 @@ namespace JoyPro.Setup
             return true;
         }
 
+        // (fix 2.7.6, a user's own trim: "TRIM NOSE UP" kept on hat up) The way round a kept bind of the user's own holds a
+        // directional set: per set key "v" when a kept up / down member sits on the opposite direction of a hat, "h" for
+        // left / right ("vh" both). The rest of the set is built around it, the same way round (Flipped).
+        public static Dictionary<string, string> KeptOrientation(IEnumerable<KeyValuePair<string, string>> keptGroupAndControl, HashSet<string> directional)
+        {
+            Dictionary<string, string> flips = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, string> kept in keptGroupAndControl ?? Enumerable.Empty<KeyValuePair<string, string>>())
+            {
+                string key, role;
+                if (!DirectionalMember(kept.Key, directional, out key, out role) || role == "press")
+                    continue;
+                string c = (kept.Value ?? string.Empty).ToLowerInvariant();
+                if (c.IndexOf(".axis.", StringComparison.Ordinal) >= 0 || (c.IndexOf(".hat.", StringComparison.Ordinal) < 0 && c.IndexOf(".coolie", StringComparison.Ordinal) < 0 && c.IndexOf(".ministick", StringComparison.Ordinal) < 0))
+                    continue;
+                string dir = c.Substring(c.LastIndexOf('.') + 1);
+                if (dir != Opposite(role))
+                    continue;
+                string axis = role == "up" || role == "down" ? "v" : "h";
+                string had;
+                flips.TryGetValue(key, out had);
+                if ((had ?? string.Empty).IndexOf(axis, StringComparison.Ordinal) < 0)
+                    flips[key] = (had ?? string.Empty) + axis;
+            }
+            return flips;
+        }
+
+        public static string Opposite(string role)
+        {
+            switch (role)
+            {
+                case "up": return "down";
+                case "down": return "up";
+                case "left": return "right";
+                case "right": return "left";
+                default: return role;
+            }
+        }
+
+        // A set member's direction the way round its set is held (KeptOrientation).
+        public static string Flipped(string role, string flip)
+        {
+            if (string.IsNullOrEmpty(flip))
+                return role;
+            if ((role == "up" || role == "down") && flip.IndexOf('v') >= 0)
+                return Opposite(role);
+            if ((role == "left" || role == "right") && flip.IndexOf('h') >= 0)
+                return Opposite(role);
+            return role;
+        }
+
         // A control that is the given direction of a hat, coolie or thumb stick ("stick.hat.tms.up" for up).
+        // A direction of a hat, coolie or thumb stick (stick.hat.trim.up), not its press or an axis.
+        public static bool IsHatDirection(string control)
+        {
+            return new[] { "up", "down", "left", "right" }.Any(role => MatchesDirection(role, control));
+        }
+
         public static bool MatchesDirection(string role, string control)
         {
             string c = (control ?? string.Empty).ToLowerInvariant();

@@ -236,17 +236,51 @@
                                   ToolTip.Tip="{l:T 'Big text and very short sentences in the tours and the help. Change it any time in Settings > Tours.'}">
                             <TextBlock Classes="welcomeText" Text="{l:T 'Easy words: big text, short sentences'}" TextWrapping="Wrap" />
                         </CheckBox>
+                        <!-- A new user: the games' command lists are brought up to date meanwhile (one line why, the progress). -->
+                        <Border x:Name="WelcomeCommandListUpdate" Classes="sunken" Padding="10,8" IsVisible="{Binding ShowsCommandListUpdate}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="welcomeText" Text="{Binding CommandListUpdateText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                <TextBlock Classes="caption" Text="{Binding CommandListUpdateWhy}" TextWrapping="Wrap" IsVisible="{Binding IsUpdatingCommandLists}" />
+                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding CommandListUpdatePercent}" Height="4" IsVisible="{Binding IsUpdatingCommandLists}" />
+                            </StackPanel>
+                        </Border>
                         <WrapPanel ItemSpacing="8" LineSpacing="6">
                             <Button x:Name="WelcomeStartButton" Classes="icon accent" Tag="{StaticResource Icon.Play}" Content="{Binding WelcomeStartLabel}"
                                     Command="{Binding StartWelcomeChoiceCommand}" ToolTip.Tip="{Binding WelcomeStartTip}" />
-                            <Button x:Name="WelcomeLaterButton" Content="{l:T 'Not now'}" Command="{Binding SkipWelcomeCommand}"
-                                    IsVisible="{Binding IsWelcomeTourPicked}"
-                                    ToolTip.Tip="{l:T 'Closes the welcome; it does not come back by itself'}" />
+                            <!-- No "Not now": "I know JoyPro: just open it" is that answer (one way, not two). -->
+
+                            <!-- The games JoyPro found are named above; one in another folder (a portable install) is linked here. -->
+                            <Button x:Name="WelcomeGamesButton" Classes="ghost" Content="{l:T 'A game is missing?'}" Command="{Binding RunGameSetupAgainCommand}"
+                                    ToolTip.Tip="{l:T 'Shows the games JoyPro found and lets you link a game in another folder (a portable install, another drive)'}" />
                         </WrapPanel>
                         <TextBlock Classes="caption" TextWrapping="Wrap"
                                    Text="{l:T 'Come back here any time: the Help button > Tours, Settings > Tours, or the \'JoyPro 2 - Tour\' entry next to JoyPro.'}" />
                     </StackPanel>
                 </ScrollViewer>
+            </Border>
+        </Panel>
+
+        <!-- Where a new profile is saved (MainWindowViewModel.Onboarding.cs): a suggestion the user can change. -->
+        <Panel x:Name="ProfilePromptPanel" IsVisible="{Binding IsProfilePromptOpen}">
+            <Border Background="{DynamicResource JP.OverlayDimBrush}" />
+            <Border x:Name="ProfilePromptCard" Classes="helpCard" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="720" MinWidth="460" Margin="24" Padding="22,18">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{l:T 'Create a new profile'}" FontSize="{DynamicResource JP.FontSize.20}" FontWeight="Bold" TextWrapping="Wrap" />
+                    <TextBlock Classes="welcomeText" TextWrapping="Wrap"
+                               Text="{l:T 'Where should JoyPro save it? A name is enough; JoyPro puts it in your profiles folder. Change the whole path to save it somewhere else.'}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox x:Name="ProfilePromptPathBox" Text="{Binding ProfilePromptPath}" TextWrapping="Wrap" AcceptsReturn="False" AutomationProperties.Name="{l:T 'Profile file'}" />
+                        <Button Grid.Column="1" Content="{l:T 'Browse...'}" Command="{Binding BrowseProfilePromptCommand}"
+                                ToolTip.Tip="{l:T 'Pick the folder and the file name in a Windows dialog'}" />
+                    </Grid>
+                    <TextBlock Text="{Binding ProfilePromptError}" Classes="warnText" TextWrapping="Wrap" IsVisible="{Binding HasProfilePromptError}" />
+                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="{l:T 'JoyPro saves every change by itself; you never press Save.'}" />
+                    <WrapPanel ItemSpacing="8" LineSpacing="6">
+                        <Button x:Name="ProfilePromptCreateButton" Classes="icon accent" Tag="{StaticResource Icon.Plus}" Content="{l:T 'Create'}"
+                                Command="{Binding ConfirmProfilePromptCommand}" IsEnabled="{Binding CanRun}" />
+                        <Button Content="{l:T 'Cancel'}" Command="{Binding CancelProfilePromptCommand}" />
+                    </WrapPanel>
+                </StackPanel>
             </Border>
         </Panel>
 

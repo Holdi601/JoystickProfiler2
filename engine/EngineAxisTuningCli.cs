@@ -406,6 +406,8 @@ namespace JoyPro.Engine
             public string Source;
             public bool Fitted;
             public bool Detent;
+            // Its own curve (Source) keeps detent mode off: detent mode would bend it without that curve.
+            public bool Blocked;
         }
 
         internal static List<TuningUse> TuningUses(Relation relation, Bind bind)
@@ -426,7 +428,8 @@ namespace JoyPro.Engine
                         continue;
                     ResolvedTuning normal = BindTuning.ResolveWithoutDetent(bind, game, plane);
                     ResolvedTuning used = BindTuning.Resolve(bind, game, plane);
-                    uses.Add(new TuningUse { Game = game, Plane = plane, Source = normal.Source, Fitted = normal.Fitted, Detent = used.Source == BindTuning.DetentSource });
+                    uses.Add(new TuningUse { Game = game, Plane = plane, Source = normal.Source, Fitted = normal.Fitted, Detent = used.Source == BindTuning.DetentSource,
+                        Blocked = EngineAxisDetents.BlockingScope(bind, game, plane) != null });
                 }
             }
             return uses.OrderBy(u => u.Game, StringComparer.OrdinalIgnoreCase).ThenBy(u => u.Plane ?? string.Empty, StringComparer.OrdinalIgnoreCase).ToList();
@@ -480,7 +483,7 @@ namespace JoyPro.Engine
                             FullOutput = Math.Round(resolved.FullOutput, 4)
                         }
                     },
-                    Uses = uses.Select(u => new { u.Game, u.Plane, u.Source, u.Fitted, u.Detent }).ToList(),
+                    Uses = uses.Select(u => new { u.Game, u.Plane, u.Source, u.Fitted, u.Detent, u.Blocked }).ToList(),
                     XboxPadGames = xboxPadGames,
                     // The game-wide response settings of the relation's games (FSO's dead zone / sensitivity), so the GUI's
                     // preview draws what the game does (AxisModels.GameSetting).

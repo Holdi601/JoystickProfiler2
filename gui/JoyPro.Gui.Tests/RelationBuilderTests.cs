@@ -23,7 +23,8 @@ public sealed class RelationBuilderTests : IAsyncLifetime
 {
     // Every view model of the running test: the editor starts work on its own (suggestions after a selection, the
     // search after typing, pictures); a test ends only when that work is done, so nothing of it overlaps the next test
-    // (render tests use Avalonia's one UI thread).
+    // (render tests use Avalonia's one UI thread). Emptied after every test of every class (MemProbe): the 18 other
+    // classes that make their view model here kept every one of them alive for the rest of the run.
     private static readonly List<MainWindowViewModel> Created = [];
 
     public Task InitializeAsync() => Task.CompletedTask;
@@ -38,6 +39,8 @@ public sealed class RelationBuilderTests : IAsyncLifetime
             vms = [.. Created];
             Created.Clear();
         }
+        if (vms.Count == 0)
+            return;
         // The typed search waits 300 ms before it runs.
         await Task.Delay(400);
         foreach (MainWindowViewModel vm in vms)

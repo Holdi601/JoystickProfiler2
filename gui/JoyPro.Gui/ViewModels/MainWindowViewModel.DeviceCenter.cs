@@ -549,10 +549,18 @@ public sealed partial class MainWindowViewModel
             {
                 consent = PhotoConsentState.Denied;
             }
-            // A card that shows JoyPro's line drawing does not ask for the maker's photo (the Layout page still offers it).
-            card.AsksPhotoConsent = consent == PhotoConsentState.Ask && plan.LineArt == null;
+            // The model's choice of picture (the card's picture bar) comes first.
+            bool chosenPicture = ApplyCardPictureChoice(card, plan);
+            // A card that shows JoyPro's line drawing does not ask for the maker's photo (the Layout page still offers
+            // it), nor does a card whose picture bar offers "Download the original picture" (the click is the yes).
+            card.AsksPhotoConsent = consent == PhotoConsentState.Ask && plan.LineArt == null && card.PictureChoice == null;
             card.PhotoConsentText = card.AsksPhotoConsent ? DevicePhotoConsent.Question(card.Title, plan.VendorPhoto) : string.Empty;
             bool vendorPhotos = consent == PhotoConsentState.Allowed;
+            if (chosenPicture)
+            {
+                cardsWithChosenIcon.Remove(card);
+                continue;
+            }
             if (!vendorPhotos && card.PictureSource == T("Maker's photo"))
             {
                 // The answer is now no: back to JoyPro's line drawing or drawing.

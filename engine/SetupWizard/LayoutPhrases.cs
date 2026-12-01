@@ -354,7 +354,7 @@ namespace JoyPro.Setup
                     p.Value = "few";
                 else
                     p.Value = "2";
-                p.Template = p.Value == "0" ? "No modifier buttons." : p.Value == "few" ? "As few modifier buttons as possible." : "At most {0} modifier button(s).";
+                p.Template = p.Value == "0" ? "No modifier buttons." : p.Value == "few" ? "As few modifier buttons as possible." : p.Value == "1" ? "At most {0} modifier button." : "At most {0} modifier buttons.";
                 if (p.Value != "0" && p.Value != "few")
                     p.Args.Add(p.Value);
                 prefs.Add(p);

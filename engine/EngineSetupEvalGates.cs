@@ -329,8 +329,10 @@ namespace JoyPro.Engine
                 bool brakeAxes = axes.Any(i => FitsBrake.IsMatch(i.Control));
                 // Aircraft with one brake lever for both wheels (Spitfire, Ka-50, Mi-8: the catalog has one side only).
                 bool oneSided = !available.Any(f => f.StartsWith("wheelbrakeleft", StringComparison.OrdinalIgnoreCase)) || !available.Any(f => f.StartsWith("wheelbrakeright", StringComparison.OrdinalIgnoreCase));
-                if ((left.Any(toeOk) && right.Any(toeOk)) || (oneSided && left.Concat(right).Any(toeOk)))
-                    Gate(row, "wheel_brakes", "ok", string.Join(" / ", left.Concat(right).Where(toeOk).Select(where).Distinct()));
+                // (owner list 2026-11-28, item 13: one brake axis brakes both wheels - one "Wheel brake" relation)
+                List<SetupPlanRelation> both = mine.Where(r => string.Equals(r.Function, "wheelbrakesanalog", StringComparison.OrdinalIgnoreCase)).ToList();
+                if ((left.Any(toeOk) && right.Any(toeOk)) || (oneSided && left.Concat(right).Any(toeOk)) || both.Any(toeOk))
+                    Gate(row, "wheel_brakes", "ok", string.Join(" / ", left.Concat(right).Concat(both).Where(toeOk).Select(where).Distinct()));
                 else if (button.Any(buttonOk))
                     Gate(row, "wheel_brakes", "ok", where(button.First(buttonOk)));
                 // (owner 2026-11-16: the gun, the release and the flares keep the grip buttons of a combat aircraft; the wheel
@@ -657,8 +659,17 @@ namespace JoyPro.Engine
                                                             plan.Devices.Any(d => d.Device == i.Device && (d.Role == SetupRoles.MainStick || d.Role == SetupRoles.HeliStick || d.Role == SetupRoles.Throttle ||
                                                                                                            d.Role == SetupRoles.Collective || d.Role == SetupRoles.LeftStick))).ToList();
             List<string> layers = new List<string> { string.Empty }.Concat(plan.Modifiers.Where(m => !m.Switch).Select(m => m.Name)).ToList();
+            // (no button at all on the devices the hands hold - an adapter or a catalog entry that lists only axes, the FUSBA -
+            // nothing can carry a button function: the device, not the planner)
+            bool noButton = !plan.Inputs.Any(i => !i.IsAxis && HandDevice(plan, i.Device));
             foreach (EvalGate gate in row.Gates.Where(g => g.Status == "fail" && PriorityFunctions.ContainsKey(g.Gate)).ToList())
             {
+                if (noButton)
+                {
+                    gate.Status = "n/a";
+                    gate.Detail = "device too small: the devices the hands hold have no button - " + gate.Detail;
+                    continue;
+                }
                 int rank = Array.IndexOf(GripPriority, gate.Gate);
                 HashSet<string> before = new HashSet<string>(GripPriority.Take(rank).SelectMany(g => PriorityFunctions[g]), StringComparer.OrdinalIgnoreCase);
                 // The gun, release, flares and the brake button never sit behind a modifier: only the plain layer counts.
@@ -700,14 +711,16 @@ namespace JoyPro.Engine
         }
 
         // Every unshifted push button of the hands (grip buttons, no hat, and the throttle hand's momentary buttons) holds the
-        // gun, the release or the flares of this aircraft, or carries a printed label of another function.
+        // gun, the release or the flares of this aircraft, or carries a label of another function (printed, or the catalog's:
+        // the YOKO Neo's "PTT (left handle)", the Brunner yoke's "Button 1 (trim reset in standalone mode)" - the planner
+        // keeps those buttons for their function, owner 2026-11-22).
         private static bool HandButtonsHeld(SetupRequest request, SetupPlan plan, List<SetupPlanRelation> mine)
         {
             HashSet<string> modifierInputs = new HashSet<string>(plan.Modifiers.Select(m => m.Device + "|" + m.Input), StringComparer.OrdinalIgnoreCase);
             List<SetupInput> buttons = plan.Inputs.Where(i => !i.IsAxis && !HatControl.IsMatch(i.Control) && !modifierInputs.Contains(i.Device + "|" + i.Input) &&
                                                               ((SetupPlanner.IsGrip(i.Control) && HandDevice(plan, i.Device)) || ThrottleHandButton(plan, i))).ToList();
             int rank = SetupPlanner.EssentialRank("cms_");
-            return buttons.All(i => (SetupPlanner.FunctionCockpitLabel(i.Label) && LabelVeto(request, "cms_fwd_start_program_or_just_flare", i.Label)) ||
+            return buttons.All(i => LabelVeto(request, "cms_fwd_start_program_or_just_flare", i.Label) ||
                                     mine.Any(r => r.Modifier.Length == 0 && r.Device == i.Device && r.Input == i.Input && SetupPlanner.EssentialRank(r.Function) <= rank));
         }
 

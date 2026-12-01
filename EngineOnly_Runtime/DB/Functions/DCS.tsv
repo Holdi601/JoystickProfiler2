@@ -18,8 +18,8 @@ A-10C	canopy_open	d71pnilunilcdnilvdnilvpnilvunil	confirmed	panel	occasional	rig
 A-10C	cms_aft_panic_or_just_chaff	d557pnilu560cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS aft
 A-10C	cms_depress_ecm	d1041pnilu1042cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS depress (Z-axis)
 A-10C	cms_fwd_start_program_or_just_flare	d556pnilu560cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: CMS forward
-A-10C	cms_left	d558pnilu560cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS left
-A-10C	cms_right	d559pnilu560cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS right
+A-10C	cms_left	d558pnilu560cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: CMS left
+A-10C	cms_right	d559pnilu560cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: CMS right
 A-10C	comm2_down	d573pnilu576cdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: mic switch down
 A-10C	comm3_aft_ics	d574pnilu576cdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: mic switch aft
 A-10C	comm4_fwd_iff	d575pnilu576cdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: mic switch forward
@@ -225,8 +225,8 @@ A-10C II	canopy_open	d71pnilunilcdnilvdnilvpnilvunil	confirmed	panel	occasional	
 A-10C II	cms_aft_panic_or_just_chaff	d557pnilu560cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS aft
 A-10C II	cms_depress_ecm	d1041pnilu1042cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS depress (Z-axis)
 A-10C II	cms_fwd_start_program_or_just_flare	d556pnilu560cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: CMS forward
-A-10C II	cms_left	d558pnilu560cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS left
-A-10C II	cms_right	d559pnilu560cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS right
+A-10C II	cms_left	d558pnilu560cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: CMS left
+A-10C II	cms_right	d559pnilu560cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: CMS right
 A-10C II	comm2_down	d573pnilu576cdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: mic switch down
 A-10C II	comm3_aft_ics	d574pnilu576cdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: mic switch aft
 A-10C II	comm4_fwd_iff	d575pnilu576cdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: mic switch forward
@@ -435,8 +435,8 @@ A-10C II_easy	canopy_open	d71pnilunilcdnilvdnilvpnilvunil	confirmed	panel	occasi
 A-10C II_easy	cms_aft_panic_or_just_chaff	d557pnilu560cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS aft
 A-10C II_easy	cms_depress_ecm	d1041pnilu1042cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS depress (Z-axis)
 A-10C II_easy	cms_fwd_start_program_or_just_flare	d556pnilu560cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: CMS forward
-A-10C II_easy	cms_left	d558pnilu560cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS left
-A-10C II_easy	cms_right	d559pnilu560cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS right
+A-10C II_easy	cms_left	d558pnilu560cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: CMS left
+A-10C II_easy	cms_right	d559pnilu560cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: CMS right
 A-10C II_easy	comm2_down	d573pnilu576cdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: mic switch down
 A-10C II_easy	comm3_aft_ics	d574pnilu576cdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: mic switch aft
 A-10C II_easy	comm4_fwd_iff	d575pnilu576cdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: mic switch forward
@@ -514,8 +514,8 @@ A-10C_easy	canopy_open	d71pnilunilcdnilvdnilvpnilvunil	confirmed	panel	occasiona
 A-10C_easy	cms_aft_panic_or_just_chaff	d557pnilu560cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS aft
 A-10C_easy	cms_depress_ecm	d1041pnilu1042cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS depress (Z-axis)
 A-10C_easy	cms_fwd_start_program_or_just_flare	d556pnilu560cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: CMS forward
-A-10C_easy	cms_left	d558pnilu560cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS left
-A-10C_easy	cms_right	d559pnilu560cdnilvdnilvpnilvunil	confirmed	stick	occasional	stick: CMS right
+A-10C_easy	cms_left	d558pnilu560cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: CMS left
+A-10C_easy	cms_right	d559pnilu560cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: CMS right
 A-10C_easy	comm2_down	d573pnilu576cdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: mic switch down
 A-10C_easy	comm3_aft_ics	d574pnilu576cdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: mic switch aft
 A-10C_easy	comm4_fwd_iff	d575pnilu576cdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: mic switch forward
@@ -10916,3 +10916,143 @@ La-7	throttle_up_button	d1032pnilu1034cdnilvdnilvpnilvunil	new	throttle	frequent
 La-7	throttle_down_button	d1033pnilu1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Down (key command, held)
 MiG-29-Fulcrum	throttle_up_button	d1032pnilu1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Smoothly (Both) - Increase (key command, held: a throttle without a lever, e.g. a gamepad)
 MiG-29-Fulcrum	throttle_down_button	d1033pnilu1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Smoothly (Both) - Decrease (key command, held)
+A-10C II	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+A-10C II	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+A-10C II	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+A-10C II_easy	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left"): differential braking without toe brakes
+A-10C II_easy	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right"): differential braking without toe brakes
+A-10C II_easy	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+A-10C	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+A-10C	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+A-10C	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+A-10C_easy	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left"): differential braking without toe brakes
+A-10C_easy	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right"): differential braking without toe brakes
+A-10C_easy	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+AH-64D_BLK_II_CPG	wheelbrakeleft_button	d961pnilu962cdnilvd1vpnilvu0	new	stick	frequent	left wheel brake while held ("Wheel Brake Left - ON/OFF"): differential braking without toe brakes
+AH-64D_BLK_II_CPG	wheelbrakeright_button	d963pnilu964cdnilvd1vpnilvu0	new	stick	frequent	right wheel brake while held ("Wheel Brake Right - ON/OFF"): differential braking without toe brakes
+AH-64D_BLK_II_PLT	wheelbrakeleft_button	d961pnilu962cdnilvd1vpnilvu0	new	stick	frequent	left wheel brake while held ("Wheel Brake Left - ON/OFF"): differential braking without toe brakes
+AH-64D_BLK_II_PLT	wheelbrakeright_button	d963pnilu964cdnilvd1vpnilvu0	new	stick	frequent	right wheel brake while held ("Wheel Brake Right - ON/OFF"): differential braking without toe brakes
+AJS37	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+AV8BNA	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake LEFT"): differential braking without toe brakes
+AV8BNA	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake RIGHT"): differential braking without toe brakes
+AV8BNA	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brakes")
+Bf-109K-4	wheelbrakeleft_button	d3016pnilu3016cd4vd1vpnilvu0	new	stick	frequent	left wheel brake while held ("Wheel Brake Left"): differential braking without toe brakes
+Bf-109K-4	wheelbrakeright_button	d3019pnilu3019cd4vd1vpnilvu0	new	stick	frequent	right wheel brake while held ("Wheel Brake Right"): differential braking without toe brakes
+Bf-109K-4	wheelbrakesanalog	a3014cd4	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brakes Both (analog)")
+Bf-109K-4_easy	wheelbrakeleft_button	d3016pnilu3016cd4vd1vpnilvu0	new	stick	frequent	left wheel brake while held ("Wheel Brake Left"): differential braking without toe brakes
+Bf-109K-4_easy	wheelbrakeright_button	d3019pnilu3019cd4vd1vpnilvu0	new	stick	frequent	right wheel brake while held ("Wheel Brake Right"): differential braking without toe brakes
+Bf-109K-4_easy	wheelbrakesanalog	a3014cd4	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brakes Both (analog)")
+C-101CC	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+C-101CC	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+C-101CC	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brakes")
+C-101EB	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+C-101EB	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+C-101EB	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brakes")
+C-130J	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+CH-47F	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel brake Left"): differential braking without toe brakes
+CH-47F	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel brake Right"): differential braking without toe brakes
+CH-47F	wheelbrakesanalog	a3022cd23	new	pedals	frequent	both wheel brakes on one axis ("Wheel brake Both (analog)")
+Christen Eagle II	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel brake axis")
+F-14	wheelbrakeleft_button	dnilp2112u2112cdnilvdnilvp1vu-1	new	stick	frequent	left wheel brake while held ("Wheel Brake Left"): differential braking without toe brakes
+F-14	wheelbrakeright_button	dnilp2113u2113cdnilvdnilvp1vu-1	new	stick	frequent	right wheel brake while held ("Wheel Brake Right"): differential braking without toe brakes
+F-14	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake both")
+F-15C	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+F-15C	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+F-15C	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+F-15E	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left - ON/OFF"): differential braking without toe brakes
+F-15E	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right - ON/OFF"): differential braking without toe brakes
+F-15E	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+F-15E_WSO	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left - ON/OFF"): differential braking without toe brakes
+F-15E_WSO	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right - ON/OFF"): differential braking without toe brakes
+F-15E_WSO	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+F-16C_50	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left - ON/OFF"): differential braking without toe brakes
+F-16C_50	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right - ON/OFF"): differential braking without toe brakes
+F-16C_50	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+F-4E-45MC	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake (Both)")
+F-4E-45MC_WSO	wheelbrakesanalog	a3004cd9	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake (Both)")
+F-5E-3	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left - ON/OFF"): differential braking without toe brakes
+F-5E-3	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right - ON/OFF"): differential braking without toe brakes
+F-5E-3	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+F-86F Sabre	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+F-86F Sabre	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+F-86F Sabre	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+F-86F	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+F-86F	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+F-86F	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+F-86F_easy	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left"): differential braking without toe brakes
+F-86F_easy	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right"): differential braking without toe brakes
+F-86F_easy	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+FA-18C_hornet	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left - ON/OFF"): differential braking without toe brakes
+FA-18C_hornet	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right - ON/OFF"): differential braking without toe brakes
+FA-18C_hornet	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+FW-190A8	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel brake Left"): differential braking without toe brakes
+FW-190A8	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel brake Right"): differential braking without toe brakes
+FW-190A8	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+FW-190A8_easy	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel brake Left"): differential braking without toe brakes
+FW-190A8_easy	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel brake Right"): differential braking without toe brakes
+FW-190A8_easy	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+FW-190D9	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel brake Left"): differential braking without toe brakes
+FW-190D9	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel brake Right"): differential braking without toe brakes
+FW-190D9	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+FW-190D9_easy	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel brake Left"): differential braking without toe brakes
+FW-190D9_easy	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel brake Right"): differential braking without toe brakes
+FW-190D9_easy	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+I-16	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+I-16	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+I-16	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+J-11A	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+J-11A	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+J-11A	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+JF-17	wheelbrakeleft_button	d10029pnilu10030cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On"): differential braking without toe brakes
+JF-17	wheelbrakeright_button	d10031pnilu10032cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On"): differential braking without toe brakes
+JF-17	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+M-2000C	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake LEFT"): differential braking without toe brakes
+M-2000C	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake RIGHT"): differential braking without toe brakes
+M-2000C	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brakes")
+MB-339A	wheelbrakeleft_button	dnilp2112u2112cdnilvdnilvp-1vu1	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+MB-339A	wheelbrakeright_button	dnilp2113u2113cdnilvdnilvp-1vu1	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+MB-339A	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+MB-339APAN	wheelbrakeleft_button	dnilp2112u2112cdnilvdnilvp-1vu1	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+MB-339APAN	wheelbrakeright_button	dnilp2113u2113cdnilvdnilvp-1vu1	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+MB-339APAN	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+MiG-15bis_easy	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right"): differential braking without toe brakes
+Mirage-F1BE	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+Mirage-F1BE	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+Mirage-F1BE	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brakes")
+Mirage-F1CE	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+Mirage-F1CE	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+Mirage-F1CE	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brakes")
+Mirage-F1EE	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+Mirage-F1EE	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+Mirage-F1EE	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brakes")
+Mirage-F1M-EE	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+Mirage-F1M-EE	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+Mirage-F1M-EE	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brakes")
+P-47D-30	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel brake Left"): differential braking without toe brakes
+P-47D-30	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel brake Right"): differential braking without toe brakes
+P-47D-30	wheelbrakesanalog	a3025cd2	new	pedals	frequent	both wheel brakes on one axis ("Wheel brake Both (analog)")
+P-47D-30_easy	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel brake Left"): differential braking without toe brakes
+P-47D-30_easy	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel brake Right"): differential braking without toe brakes
+P-47D-30_easy	wheelbrakesanalog	a3025cd2	new	pedals	frequent	both wheel brakes on one axis ("Wheel brake Both (analog)")
+P-51D-30-NA	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel brake Left"): differential braking without toe brakes
+P-51D-30-NA	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel brake Right"): differential braking without toe brakes
+P-51D-30-NA	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+P-51D-30-NA_easy	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel brake Left"): differential braking without toe brakes
+P-51D-30-NA_easy	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel brake Right"): differential braking without toe brakes
+P-51D-30-NA_easy	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+P-51D	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel brake Left"): differential braking without toe brakes
+P-51D	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel brake Right"): differential braking without toe brakes
+P-51D	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+TF-51D	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel brake Left"): differential braking without toe brakes
+TF-51D	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel brake Right"): differential braking without toe brakes
+TF-51D	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+TF-51D_easy	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel brake Left"): differential braking without toe brakes
+TF-51D_easy	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel brake Right"): differential braking without toe brakes
+TF-51D_easy	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+a-10a	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+su-27	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
+su-27	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
+su-27	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+su-33	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left"): differential braking without toe brakes
+su-33	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right"): differential braking without toe brakes
+su-33	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")

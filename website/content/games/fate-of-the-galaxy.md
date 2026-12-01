@@ -98,8 +98,11 @@ Every file gets a `.jpbak` copy and a versioned backup before the first write.
 
 ## Curves and game settings
 
-- **Invert** per bind. A throttle lever pushed forward gives more thrust without an invert (the game reads the axis
-  the same way as DCS); JoyPro writes the game's invert flag only when you invert the axis yourself.
+- **Invert** per bind, the same as in DCS: the game reads the axis the same way as DCS, so a throttle you invert for
+  DCS is written with the game's invert flag here too, and pushing the lever forward gives more thrust in both. If your
+  Fate of the Galaxy throttle has its lever the other way round than your other throttle relations, the export and the
+  import say so; set **Invert** on that bind as on the others and export again. In the game, **Controls** shows the
+  flag on the absolute throttle row.
 - **JoyPro's notes** for a re-import sit next to your pilot as `<pilot>.json.joypro-meta`, a name the game ignores.
   JoyPro 2.7.3 used `<pilot>.json.joypro-meta.json`, which the game tried to load as a pilot and then stopped at start;
   the next export removes that old file (or delete it in `data\players` yourself).

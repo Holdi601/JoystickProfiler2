@@ -67,7 +67,7 @@ public sealed class TourTargetWalkTests(ITestOutputHelper output)
                 vm.ApplyAutoSetupStatus(GamesWithBinds());
                 using HiddenWindow window = HiddenWindow.Create(new MainWindow { DataContext = vm }, new Size(1280, 800));
                 HelpLayer layer = window.Page.GetVisualDescendants().OfType<HelpLayer>().Single();
-                vm.StartTour("page:start", everyFeature: true, step: 2);
+                vm.StartTour("page:start", everyFeature: true, step: TourCatalog.PageTour("start")!.Steps.ToList().FindIndex(s => s.Title == "Set up automatically"));
                 Settle(window, layer);
                 Assert.Equal("Set up automatically", vm.CurrentTourStep!.Title);
                 Assert.IsType<Button>(layer.TourTarget);

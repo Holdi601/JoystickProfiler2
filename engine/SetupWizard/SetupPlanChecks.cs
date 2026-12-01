@@ -36,6 +36,7 @@ namespace JoyPro.Setup
         public int Modifiers;
         public int PhaseLayers;
         public int OnPhaseLayers;
+        public int Inconsistent;      // functions on different inputs for aircraft of one game (no real-position reason)
 
         public bool Passed { get { return Checks.All(c => c.Passed); } }
 
@@ -47,7 +48,8 @@ namespace JoyPro.Setup
         private static readonly Regex Dedicated = new Regex(@"^stick\.trigger\.|^stick\.weapon_release$|\.pinky\.", RegexOptions.Compiled);
         private static readonly Regex Osb = new Regex(@"\.osb\.([TBLR]\d+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static SetupCheckReport Check(SetupPlan plan, Dictionary<string, SetupFunction> functions, Dictionary<string, string> modifierSupport, int modifiersAllowed)
+        public static SetupCheckReport Check(SetupPlan plan, Dictionary<string, SetupFunction> functions, Dictionary<string, string> modifierSupport, int modifiersAllowed,
+            List<SetupCommand> commands = null, SetupVariantTable variants = null)
         {
             SetupCheckReport report = new SetupCheckReport();
             functions = functions ?? new Dictionary<string, SetupFunction>(StringComparer.OrdinalIgnoreCase);
@@ -124,7 +126,7 @@ namespace JoyPro.Setup
                 if (!r.Control.StartsWith("panel.", StringComparison.Ordinal))
                 {
                     if (f != null && !exact && !named && r.Reason.IndexOf("your own control", StringComparison.Ordinal) < 0 &&
-                        (SetupPhases.LabelContradicts(f.Labels, f.Id + " " + f.Name, r.Label) || SetupPhases.IsCriticalFunction(f.Id, f.Crit, r.Category)))
+                        (SetupPhases.LabelContradicts(f.Labels, f.Id + " " + (f.CatalogName.Length > 0 ? f.CatalogName : f.Name), r.Label) || SetupPhases.IsCriticalFunction(f.Id, f.Crit, r.Category)))
                         labels.Problems.Add(r.Name + " on \"" + r.Label + "\"");
                     continue;
                 }
@@ -196,6 +198,9 @@ namespace JoyPro.Setup
             // C11 a directional set (TMS, DMS, CMS, trim, slew ...) together on one hat's matching directions, or not at all
             SetupCheck sets = Add(report, "C11", "Directional sets together on one hat's matching directions");
             HashSet<string> directional = SetupPhases.DirectionalGroups(functions.Values.Select(f => f.Group));
+            // (a kept bind of the user's own decides which way round its set is held: SetupPhases.KeptOrientation)
+            Dictionary<string, string> flips = SetupPhases.KeptOrientation(plan.Placed.Where(r => r.Kept && functionOf(r) != null)
+                .Select(r => new KeyValuePair<string, string>(functionOf(r).Group, RuleControl(r, devices))), directional);
             List<Tuple<SetupPlanRelation, string, string>> members = new List<Tuple<SetupPlanRelation, string, string>>();
             // (a set needs only the members its aircraft have: the only member of a set for its aircraft - ACE COMBAT's
             // target switch, one sensor direction - is a plain function and may sit on any button)
@@ -217,12 +222,19 @@ namespace JoyPro.Setup
                 if (r.Aircraft.Count > 0 && r.Aircraft.All(plane => perPlane.ContainsKey(key + "|" + plane) && perPlane[key + "|" + plane] <= 1))
                     continue;
                 string control = RuleControl(r, devices);
+                string flip;
+                if (flips.TryGetValue(key, out flip))
+                    role = SetupPhases.Flipped(role, flip);
                 // (the planner's last resort for the fly-and-fight functions - flares on a grip button when no hat is
                 // free - is a placement of its own, not a split set)
                 if (!SetupPhases.MatchesDirection(role, control) && SetupPlanner.LastResortButton(f.Id, control))
                     continue;
                 if (!SetupPhases.MatchesDirection(role, control))
                     sets.Problems.Add(r.Name + " (" + key.ToUpperInvariant() + " " + role + ") on " + r.Control);
+                // (the TDC press on the press of the thumb stick whose axes carry the TDC slew belongs with those axes)
+                if (key == "slew" && role == "press" && control.EndsWith(".ministick.press", StringComparison.Ordinal) &&
+                    TdcAxesOn(plan, r, control))
+                    continue;
                 members.Add(Tuple.Create(r, key, r.Device + "|" + r.Modifier + "|" + SetupPhases.HatOf(control)));
             }
             foreach (IGrouping<string, Tuple<SetupPlanRelation, string, string>> group in members.GroupBy(m => m.Item2, StringComparer.Ordinal))
@@ -234,9 +246,33 @@ namespace JoyPro.Setup
                     {
                         // (one aircraft's set split over two hats; a DCS input layer's set next to an aircraft's own is not one)
                         if (list[i].Item3 != list[j].Item3 && list[i].Item1.Aircraft.Intersect(list[j].Item1.Aircraft, StringComparer.OrdinalIgnoreCase).Any())
-                            sets.Problems.Add(list[i].Item1.Name + " and " + list[j].Item1.Name + " (" + group.Key.ToUpperInvariant() + ") on different hats: " + list[i].Item1.Control + " / " + list[j].Item1.Control);
+                            sets.Problems.Add(list[i].Item1.Name + " and " + list[j].Item1.Name + " (" + SetupPlanner.SetName(group.Key) + ") on different hats: " + list[i].Item1.Control + " / " + list[j].Item1.Control);
                     }
                 }
+            }
+
+            // E1-E8 the input economy and sanity (SetupEconomy): with the catalog's commands and the variants table
+            if (variants != null)
+            {
+                List<SetupEconomyFinding> findings = SetupEconomy.Check(plan, functions, commands, variants);
+                string[][] titles =
+                {
+                    new[] { "a", "E1", "Separate buttons only while every more important function has an input" },
+                    new[] { "b", "E2", "One form per function (never toggle and extend / retract together)" },
+                    new[] { "c", "E3", "No button per selector position while inputs are short" },
+                    new[] { "d", "E4", "No essential without an input while a lesser function holds a hand button" },
+                    new[] { "brakes", "E5", "Wheel brake fitted to the brake axes (left / right only with toe brakes)" },
+                    new[] { "pedals", "E6", "Rudder and toe brakes on the pedals" },
+                    new[] { "unplaced", "E7", "The not-placed list names only what is really missing, once" },
+                    new[] { "names", "E8", "Readable relation names" },
+                    new[] { "notes", "E9", "The plan's notes on toggle / separate buttons say what was placed for each aircraft" }
+                };
+                foreach (string[] title in titles)
+                {
+                    SetupCheck check = Add(report, title[1], title[2]);
+                    check.Problems.AddRange(findings.Where(f => f.Kind == title[0]).Select(f => (f.Plane.Length > 0 ? f.Plane + ": " : string.Empty) + f.Text).Distinct());
+                }
+                report.Inconsistent = findings.Count(f => f.Kind == "consistency");
             }
 
             // Measures
@@ -269,6 +305,16 @@ namespace JoyPro.Setup
         }
 
         // A left stick's controls count as the throttle side (SetupPlanner.LeftStickAlias).
+        // A TDC slew axis of one of the relation's aircraft on the axes of the thumb stick whose press the relation is on.
+        private static bool TdcAxesOn(SetupPlan plan, SetupPlanRelation press, string control)
+        {
+            string stick = control.Substring(0, control.Length - ".press".Length);
+            int dot = stick.IndexOf('.');
+            string axes = dot > 0 ? stick.Substring(0, dot) + ".axis" + stick.Substring(dot) + "." : string.Empty;
+            return axes.Length > 0 && plan.Placed.Any(r => r.IsAxis && r.Device == press.Device && r.Modifier == press.Modifier && r.Function.StartsWith("tdc_", StringComparison.Ordinal) &&
+                                                          (r.Control ?? string.Empty).StartsWith(axes, StringComparison.Ordinal) && r.Aircraft.Intersect(press.Aircraft, StringComparer.OrdinalIgnoreCase).Any());
+        }
+
         private static string RuleControl(SetupPlanRelation r, Dictionary<string, SetupDevice> devices)
         {
             SetupDevice device;

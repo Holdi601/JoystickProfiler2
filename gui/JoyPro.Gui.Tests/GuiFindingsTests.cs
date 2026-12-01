@@ -115,7 +115,7 @@ public sealed class GuiFindingsTests : IDisposable
 
             await wizard.NextCommand.ExecuteAsync(null);
             Assert.True(wizard.IsPrioritiesStep);
-            Assert.Contains(wizard.Aircraft, a => a.Key == "F-16C_50" && a.Game == "DCS");
+            Assert.Contains(wizard.PriorityTree.AllNodes(), a => a.Key == "F-16C_50" && a.Game == "DCS");
         }
         finally
         {

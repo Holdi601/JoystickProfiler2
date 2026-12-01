@@ -81,7 +81,7 @@
       "type": "key",
       "name": "0",
       "inputs": [
-        {"input": "", "control": "panel.key.0"}
+        {"input": "JOY_BTN11", "control": "panel.key.0"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -91,7 +91,7 @@
       "type": "key",
       "name": "1",
       "inputs": [
-        {"input": "", "control": "panel.key.1"}
+        {"input": "JOY_BTN1", "control": "panel.key.1"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -101,7 +101,7 @@
       "type": "key",
       "name": "2",
       "inputs": [
-        {"input": "", "control": "panel.key.2"}
+        {"input": "JOY_BTN2", "control": "panel.key.2"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -111,7 +111,7 @@
       "type": "key",
       "name": "3",
       "inputs": [
-        {"input": "", "control": "panel.key.3"}
+        {"input": "JOY_BTN3", "control": "panel.key.3"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -121,7 +121,7 @@
       "type": "key",
       "name": "4",
       "inputs": [
-        {"input": "", "control": "panel.key.4"}
+        {"input": "JOY_BTN4", "control": "panel.key.4"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -131,7 +131,7 @@
       "type": "key",
       "name": "5",
       "inputs": [
-        {"input": "", "control": "panel.key.5"}
+        {"input": "JOY_BTN5", "control": "panel.key.5"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -141,7 +141,7 @@
       "type": "key",
       "name": "6",
       "inputs": [
-        {"input": "", "control": "panel.key.6"}
+        {"input": "JOY_BTN6", "control": "panel.key.6"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -151,7 +151,7 @@
       "type": "key",
       "name": "7",
       "inputs": [
-        {"input": "", "control": "panel.key.7"}
+        {"input": "JOY_BTN7", "control": "panel.key.7"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -161,7 +161,7 @@
       "type": "key",
       "name": "8",
       "inputs": [
-        {"input": "", "control": "panel.key.8"}
+        {"input": "JOY_BTN8", "control": "panel.key.8"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -171,7 +171,7 @@
       "type": "key",
       "name": "9",
       "inputs": [
-        {"input": "", "control": "panel.key.9"}
+        {"input": "JOY_BTN9", "control": "panel.key.9"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -181,7 +181,7 @@
       "type": "key",
       "name": "A",
       "inputs": [
-        {"input": "", "control": "panel.key.a"}
+        {"input": "JOY_BTN13", "control": "panel.key.a"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -191,7 +191,7 @@
       "type": "key",
       "name": "B",
       "inputs": [
-        {"input": "", "control": "panel.key.b"}
+        {"input": "JOY_BTN14", "control": "panel.key.b"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -201,7 +201,7 @@
       "type": "key",
       "name": "BRT -",
       "inputs": [
-        {"input": "", "control": "panel.key.brt_minus"}
+        {"input": "JOY_BTN56", "control": "panel.key.brt_minus"}
       ],
       "mapping": "medium",
       "confidence": "medium",
@@ -211,7 +211,7 @@
       "type": "key",
       "name": "BRT +",
       "inputs": [
-        {"input": "", "control": "panel.key.brt_plus"}
+        {"input": "JOY_BTN55", "control": "panel.key.brt_plus"}
       ],
       "mapping": "medium",
       "confidence": "medium",
@@ -221,7 +221,7 @@
       "type": "key",
       "name": "C",
       "inputs": [
-        {"input": "", "control": "panel.key.c"}
+        {"input": "JOY_BTN15", "control": "panel.key.c"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -231,7 +231,7 @@
       "type": "key",
       "name": "CLB",
       "inputs": [
-        {"input": "", "control": "panel.key.clb"}
+        {"input": "JOY_BTN59", "control": "panel.key.clb"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -241,7 +241,7 @@
       "type": "key",
       "name": "CLR",
       "inputs": [
-        {"input": "", "control": "panel.key.clr"}
+        {"input": "JOY_BTN42", "control": "panel.key.clr"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -251,7 +251,7 @@
       "type": "key",
       "name": "CRZ",
       "inputs": [
-        {"input": "", "control": "panel.key.crz"}
+        {"input": "JOY_BTN60", "control": "panel.key.crz"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -261,7 +261,7 @@
       "type": "key",
       "name": "D",
       "inputs": [
-        {"input": "", "control": "panel.key.d"}
+        {"input": "JOY_BTN16", "control": "panel.key.d"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -271,7 +271,7 @@
       "type": "key",
       "name": "DEL",
       "inputs": [
-        {"input": "", "control": "panel.key.del"}
+        {"input": "JOY_BTN41", "control": "panel.key.del"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -281,7 +281,7 @@
       "type": "key",
       "name": "DEP ARR",
       "inputs": [
-        {"input": "", "control": "panel.key.dep_arr"}
+        {"input": "JOY_BTN64", "control": "panel.key.dep_arr"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -291,7 +291,7 @@
       "type": "key",
       "name": "DES",
       "inputs": [
-        {"input": "", "control": "panel.key.des"}
+        {"input": "JOY_BTN61", "control": "panel.key.des"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -301,7 +301,7 @@
       "type": "key",
       "name": "E",
       "inputs": [
-        {"input": "", "control": "panel.key.e"}
+        {"input": "JOY_BTN17", "control": "panel.key.e"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -311,7 +311,7 @@
       "type": "key",
       "name": "EXEC",
       "inputs": [
-        {"input": "", "control": "panel.key.exec"}
+        {"input": "JOY_BTN71", "control": "panel.key.exec"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -321,7 +321,7 @@
       "type": "key",
       "name": "F",
       "inputs": [
-        {"input": "", "control": "panel.key.f"}
+        {"input": "JOY_BTN18", "control": "panel.key.f"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -331,7 +331,7 @@
       "type": "key",
       "name": "FIX",
       "inputs": [
-        {"input": "", "control": "panel.key.fix"}
+        {"input": "JOY_BTN68", "control": "panel.key.fix"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -341,7 +341,7 @@
       "type": "key",
       "name": "G",
       "inputs": [
-        {"input": "", "control": "panel.key.g"}
+        {"input": "JOY_BTN19", "control": "panel.key.g"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -351,7 +351,7 @@
       "type": "key",
       "name": "H",
       "inputs": [
-        {"input": "", "control": "panel.key.h"}
+        {"input": "JOY_BTN20", "control": "panel.key.h"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -361,7 +361,7 @@
       "type": "key",
       "name": "HOLD",
       "inputs": [
-        {"input": "", "control": "panel.key.hold"}
+        {"input": "JOY_BTN65", "control": "panel.key.hold"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -371,7 +371,7 @@
       "type": "key",
       "name": "I",
       "inputs": [
-        {"input": "", "control": "panel.key.i"}
+        {"input": "JOY_BTN21", "control": "panel.key.i"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -381,7 +381,7 @@
       "type": "key",
       "name": "INIT REF",
       "inputs": [
-        {"input": "", "control": "panel.key.init_ref"}
+        {"input": "JOY_BTN57", "control": "panel.key.init_ref"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -391,7 +391,7 @@
       "type": "key",
       "name": "J",
       "inputs": [
-        {"input": "", "control": "panel.key.j"}
+        {"input": "JOY_BTN22", "control": "panel.key.j"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -401,7 +401,7 @@
       "type": "key",
       "name": "K",
       "inputs": [
-        {"input": "", "control": "panel.key.k"}
+        {"input": "JOY_BTN23", "control": "panel.key.k"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -411,7 +411,7 @@
       "type": "key",
       "name": "L",
       "inputs": [
-        {"input": "", "control": "panel.key.l"}
+        {"input": "JOY_BTN24", "control": "panel.key.l"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -421,7 +421,7 @@
       "type": "key",
       "name": "LEGS",
       "inputs": [
-        {"input": "", "control": "panel.key.legs"}
+        {"input": "JOY_BTN63", "control": "panel.key.legs"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -431,7 +431,7 @@
       "type": "key",
       "name": "LSK 1L",
       "inputs": [
-        {"input": "", "control": "panel.key.lsk_1l"}
+        {"input": "JOY_BTN43", "control": "panel.key.lsk_1l"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -441,7 +441,7 @@
       "type": "key",
       "name": "LSK 1R",
       "inputs": [
-        {"input": "", "control": "panel.key.lsk_1r"}
+        {"input": "JOY_BTN49", "control": "panel.key.lsk_1r"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -451,7 +451,7 @@
       "type": "key",
       "name": "LSK 2L",
       "inputs": [
-        {"input": "", "control": "panel.key.lsk_2l"}
+        {"input": "JOY_BTN44", "control": "panel.key.lsk_2l"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -461,7 +461,7 @@
       "type": "key",
       "name": "LSK 2R",
       "inputs": [
-        {"input": "", "control": "panel.key.lsk_2r"}
+        {"input": "JOY_BTN50", "control": "panel.key.lsk_2r"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -471,7 +471,7 @@
       "type": "key",
       "name": "LSK 3L",
       "inputs": [
-        {"input": "", "control": "panel.key.lsk_3l"}
+        {"input": "JOY_BTN45", "control": "panel.key.lsk_3l"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -481,7 +481,7 @@
       "type": "key",
       "name": "LSK 3R",
       "inputs": [
-        {"input": "", "control": "panel.key.lsk_3r"}
+        {"input": "JOY_BTN51", "control": "panel.key.lsk_3r"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -491,7 +491,7 @@
       "type": "key",
       "name": "LSK 4L",
       "inputs": [
-        {"input": "", "control": "panel.key.lsk_4l"}
+        {"input": "JOY_BTN46", "control": "panel.key.lsk_4l"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -501,7 +501,7 @@
       "type": "key",
       "name": "LSK 4R",
       "inputs": [
-        {"input": "", "control": "panel.key.lsk_4r"}
+        {"input": "JOY_BTN52", "control": "panel.key.lsk_4r"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -511,7 +511,7 @@
       "type": "key",
       "name": "LSK 5L",
       "inputs": [
-        {"input": "", "control": "panel.key.lsk_5l"}
+        {"input": "JOY_BTN47", "control": "panel.key.lsk_5l"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -521,7 +521,7 @@
       "type": "key",
       "name": "LSK 5R",
       "inputs": [
-        {"input": "", "control": "panel.key.lsk_5r"}
+        {"input": "JOY_BTN53", "control": "panel.key.lsk_5r"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -531,7 +531,7 @@
       "type": "key",
       "name": "LSK 6L",
       "inputs": [
-        {"input": "", "control": "panel.key.lsk_6l"}
+        {"input": "JOY_BTN48", "control": "panel.key.lsk_6l"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -541,7 +541,7 @@
       "type": "key",
       "name": "LSK 6R",
       "inputs": [
-        {"input": "", "control": "panel.key.lsk_6r"}
+        {"input": "JOY_BTN54", "control": "panel.key.lsk_6r"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -551,7 +551,7 @@
       "type": "key",
       "name": "M",
       "inputs": [
-        {"input": "", "control": "panel.key.m"}
+        {"input": "JOY_BTN25", "control": "panel.key.m"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -561,7 +561,7 @@
       "type": "key",
       "name": "MENU",
       "inputs": [
-        {"input": "", "control": "panel.key.menu"}
+        {"input": "JOY_BTN62", "control": "panel.key.menu"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -571,7 +571,7 @@
       "type": "key",
       "name": "N",
       "inputs": [
-        {"input": "", "control": "panel.key.n"}
+        {"input": "JOY_BTN26", "control": "panel.key.n"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -581,7 +581,7 @@
       "type": "key",
       "name": "N1 LIMIT",
       "inputs": [
-        {"input": "", "control": "panel.key.n1_limit"}
+        {"input": "JOY_BTN67", "control": "panel.key.n1_limit"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -591,7 +591,7 @@
       "type": "key",
       "name": "NEXT PAGE",
       "inputs": [
-        {"input": "", "control": "panel.key.next_page"}
+        {"input": "JOY_BTN70", "control": "panel.key.next_page"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -601,7 +601,7 @@
       "type": "key",
       "name": "O",
       "inputs": [
-        {"input": "", "control": "panel.key.o"}
+        {"input": "JOY_BTN27", "control": "panel.key.o"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -611,7 +611,7 @@
       "type": "key",
       "name": "P",
       "inputs": [
-        {"input": "", "control": "panel.key.p"}
+        {"input": "JOY_BTN28", "control": "panel.key.p"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -621,7 +621,7 @@
       "type": "key",
       "name": ".",
       "inputs": [
-        {"input": "", "control": "panel.key.period"}
+        {"input": "JOY_BTN10", "control": "panel.key.period"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -631,7 +631,7 @@
       "type": "key",
       "name": "+/-",
       "inputs": [
-        {"input": "", "control": "panel.key.plusminus"}
+        {"input": "JOY_BTN12", "control": "panel.key.plusminus"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -641,7 +641,7 @@
       "type": "key",
       "name": "PREV PAGE",
       "inputs": [
-        {"input": "", "control": "panel.key.prev_page"}
+        {"input": "JOY_BTN69", "control": "panel.key.prev_page"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -651,7 +651,7 @@
       "type": "key",
       "name": "PROG",
       "inputs": [
-        {"input": "", "control": "panel.key.prog"}
+        {"input": "JOY_BTN66", "control": "panel.key.prog"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -661,7 +661,7 @@
       "type": "key",
       "name": "Q",
       "inputs": [
-        {"input": "", "control": "panel.key.q"}
+        {"input": "JOY_BTN29", "control": "panel.key.q"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -671,7 +671,7 @@
       "type": "key",
       "name": "R",
       "inputs": [
-        {"input": "", "control": "panel.key.r"}
+        {"input": "JOY_BTN30", "control": "panel.key.r"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -681,7 +681,7 @@
       "type": "key",
       "name": "RTE",
       "inputs": [
-        {"input": "", "control": "panel.key.rte"}
+        {"input": "JOY_BTN58", "control": "panel.key.rte"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -691,7 +691,7 @@
       "type": "key",
       "name": "S",
       "inputs": [
-        {"input": "", "control": "panel.key.s"}
+        {"input": "JOY_BTN31", "control": "panel.key.s"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -701,7 +701,7 @@
       "type": "key",
       "name": "/",
       "inputs": [
-        {"input": "", "control": "panel.key.slash"}
+        {"input": "JOY_BTN39", "control": "panel.key.slash"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -711,7 +711,7 @@
       "type": "key",
       "name": "SP",
       "inputs": [
-        {"input": "", "control": "panel.key.sp"}
+        {"input": "JOY_BTN40", "control": "panel.key.sp"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -721,7 +721,7 @@
       "type": "key",
       "name": "T",
       "inputs": [
-        {"input": "", "control": "panel.key.t"}
+        {"input": "JOY_BTN32", "control": "panel.key.t"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -731,7 +731,7 @@
       "type": "key",
       "name": "U",
       "inputs": [
-        {"input": "", "control": "panel.key.u"}
+        {"input": "JOY_BTN33", "control": "panel.key.u"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -741,7 +741,7 @@
       "type": "key",
       "name": "V",
       "inputs": [
-        {"input": "", "control": "panel.key.v"}
+        {"input": "JOY_BTN34", "control": "panel.key.v"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -751,7 +751,7 @@
       "type": "key",
       "name": "W",
       "inputs": [
-        {"input": "", "control": "panel.key.w"}
+        {"input": "JOY_BTN35", "control": "panel.key.w"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -761,7 +761,7 @@
       "type": "key",
       "name": "X",
       "inputs": [
-        {"input": "", "control": "panel.key.x"}
+        {"input": "JOY_BTN36", "control": "panel.key.x"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -771,7 +771,7 @@
       "type": "key",
       "name": "Y",
       "inputs": [
-        {"input": "", "control": "panel.key.y"}
+        {"input": "JOY_BTN37", "control": "panel.key.y"}
       ],
       "mapping": "medium",
       "confidence": "high",
@@ -781,7 +781,7 @@
       "type": "key",
       "name": "Z",
       "inputs": [
-        {"input": "", "control": "panel.key.z"}
+        {"input": "JOY_BTN38", "control": "panel.key.z"}
       ],
       "mapping": "medium",
       "confidence": "high",

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -19,7 +19,11 @@ public sealed partial class MainWindowViewModel
     public ObservableCollection<DbUpdateItem> DbUpdateItems { get; } = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsDbUpdateNotice))]
     private bool hasDbUpdates;
+
+    // While the background update for a new user runs, its progress line stands in the notice's place.
+    public bool ShowsDbUpdateNotice => HasDbUpdates && !IsUpdatingCommandLists;
 
     [RelayCommand]
     private async Task CheckDbUpdatesAsync()
@@ -56,7 +60,7 @@ public sealed partial class MainWindowViewModel
         List<string>? args = DbRefreshArguments(item);
         if (args == null)
         {
-            StatusText = T("{0} has no DB refresh: its action list comes with JoyPro updates. Use \"Keep DB\" to hide the notice.", item.DisplayName);
+            StatusText = T("{0} has no DB refresh: its action list comes with JoyPro updates. Use \"Keep as it is\" to hide the notice.", item.DisplayName);
             return;
         }
         await AddHllvOodleConsentAsync(item.Game, args);
@@ -177,6 +181,24 @@ public sealed partial class MainWindowViewModel
         _ => null
     };
 
+    // One plain sentence per game for the notice (walkthrough 2026-11-29: the engine's line with its build ids and
+    // command examples - "callbacks D2D6... 4.38.1 -> callbacks D2D6... 4.38.1 [298 new flight callback(s), e.g.
+    // SimF15JtidsA]" - was shown as it is).
+    internal static string PlainDbUpdateMessage(string state, string reason, string name, int newCommands, string engineMessage)
+    {
+        if (state == "no-catalog") // nonloc (engine state)
+            return T("JoyPro has no list of the {0} controls yet. It reads them from your game.", name);
+        return reason switch // nonloc (engine reasons)
+        {
+            "list" => newCommands > 0
+                ? Plural("Your {0} has {1} control that JoyPro's list does not have yet. JoyPro can read it from the game.",
+                    "Your {0} has {1} controls that JoyPro's list does not have yet. JoyPro can read them from the game.", newCommands, name, newCommands)
+                : T("Your {0} has controls that JoyPro's list does not have yet. JoyPro can read them from the game.", name),
+            "game" => T("{0} was updated since JoyPro read its controls. New controls may be missing: JoyPro can read them again.", name),
+            _ => DbUpdateReasonMessage(reason) ?? FriendlyDbUpdateMessage(engineMessage)
+        };
+    }
+
     private async Task RunDbUpdateCheckAsync(string[] args, string busyLabel)
     {
         EngineCommandResult? result = await RunEngineAsync(args, includeProfile: false, mutatesProfile: false, busyLabel: busyLabel, forceText: false);
@@ -190,16 +212,19 @@ public sealed partial class MainWindowViewModel
             using JsonDocument doc = JsonDocument.Parse(ExtractJsonPayload(result.StandardOutput));
             if (doc.RootElement.TryGetProperty("Games", out JsonElement games) && games.ValueKind == JsonValueKind.Array)
             {
+                // (2.7.6, walkthrough: the notice named Falcon BMS where only DCS and Elite were installed) Only the games
+                // JoyPro shows as installed (the engine also finds installs the game list does not count).
+                HashSet<string> installed = new(GameCards.Where(c => c.Installed).Select(c => c.GameId), System.StringComparer.OrdinalIgnoreCase);
                 foreach (JsonElement game in games.EnumerateArray().Where(g => GetJsonString(g, "State") is "game-updated" or "no-catalog"))
                 {
-                    string details = game.TryGetProperty("Details", out JsonElement detailsEl) && detailsEl.ValueKind == JsonValueKind.Array
-                        ? string.Join("; ", detailsEl.EnumerateArray().Select(d => d.GetString()))
-                        : string.Empty;
-                    string message = DbUpdateReasonMessage(GetJsonString(game, "Reason")) ?? FriendlyDbUpdateMessage(GetJsonString(game, "Message"));
-                    message += details.Length > 0 ? " [" + details + "]" : string.Empty;
-                    DbUpdateMessages.Add(message);
                     string id = GetJsonString(game, "Game");
+                    if (GameCards.Count > 0 && id.Length > 0 && !installed.Contains(id))
+                        continue;
                     string name = GetJsonString(game, "DisplayName");
+                    int newCommands = game.TryGetProperty("NewCommands", out JsonElement countEl) && countEl.TryGetInt32(out int count) ? count : 0;
+                    string message = PlainDbUpdateMessage(GetJsonString(game, "State"), GetJsonString(game, "Reason"), DisplayText.Game(id.Length > 0 ? id : name),
+                        newCommands, GetJsonString(game, "Message"));
+                    DbUpdateMessages.Add(message);
                     DbUpdateItem item = new(id, name.Length > 0 ? name : id, message, GetJsonString(game, "RefreshCommand"),
                         GetJsonString(game, "State") == "no-catalog");
                     item.CanRefresh = DbRefreshArguments(item) != null;
@@ -211,6 +236,7 @@ public sealed partial class MainWindowViewModel
         {
         }
         HasDbUpdates = DbUpdateMessages.Count > 0;
+        OnPropertyChanged(nameof(HasSeveralDbUpdates));
         HasMissingCommandLists = DbUpdateItems.Any(u => u.MissingList && u.CanRefresh);
         foreach (GameCardItem card in GameCards)
         {
@@ -219,6 +245,9 @@ public sealed partial class MainWindowViewModel
             card.NeedsDbUpdate = update != null;
         }
     }
+
+    // The notice's buttons for all games: only with several games (one game has its own pair on its row).
+    public bool HasSeveralDbUpdates => DbUpdateItems.Count > 1;
 
     // Some installed games have no command list yet (a fresh install ships none; docs/licensing-audit.md).
     [ObservableProperty]

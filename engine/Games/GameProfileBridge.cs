@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using JoyPro.Engine.Axis;
 
 namespace JoyPro.Engine.Games
@@ -40,6 +41,11 @@ namespace JoyPro.Engine.Games
                 // The main bind, and the relation's extra binds where the game keeps several inputs per action
                 // (experimental multi-bind; off: the main bind alone, as always).
                 List<Bind> relationBinds = ExportedBinds(game, relation, mainBind, result, extrasOff);
+                // A throttle with its lever the other way round than the other throttle relations on it runs backwards
+                // in this game (JoyPro's Invert is the same for every game): said, not changed.
+                string leverNote = LeverDirection.Note(game, entry.Key, relation, mainBind, false);
+                if (leverNote != null)
+                    result.Warnings.Add(leverNote);
 
                 foreach (RelationItem node in relation.NODES)
                 {
@@ -184,6 +190,8 @@ namespace JoyPro.Engine.Games
             // Relations this import made from an extra input JoyPro exported (multi-bind): their main input may still come.
             HashSet<string> extrasFirst = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, string> relationBySignature = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            // Relations this import made or gave their bind (LeverDirection's check at the end).
+            HashSet<string> newBinds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (KeyValuePair<string, Relation> entry in relations)
             {
                 Bind existingBind;
@@ -250,6 +258,7 @@ namespace JoyPro.Engine.Games
                     binds[unbound] = filled;
                     ScopeNode(relations[unbound], binding, action, game, result, meta != null);
                     relationBySignature[bindingSignature] = unbound;
+                    newBinds.Add(unbound);
                     result.NodesAddedToExisting++;
                     applied.Add(binding);
                     continue;
@@ -363,6 +372,7 @@ namespace JoyPro.Engine.Games
                 relations[relationName] = relation;
                 binds[relationName] = bind;
                 relationBySignature[bindingSignature] = relationName;
+                newBinds.Add(relationName);
                 if (MultiBind.Enabled && meta != null && meta.Input > 1)
                     extrasFirst.Add(relationName);
                 result.RelationsImported++;
@@ -373,6 +383,16 @@ namespace JoyPro.Engine.Games
             InternalDataManagement.AllBinds = binds;
             InternalDataManagement.ResyncBindsToMods();
             InternalDataManagement.ResyncRelations();
+            foreach (string name in newBinds.OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
+            {
+                Relation relation;
+                Bind bind;
+                if (!relations.TryGetValue(name, out relation) || !binds.TryGetValue(name, out bind))
+                    continue;
+                string leverNote = LeverDirection.Note(game, name, relation, bind, true);
+                if (leverNote != null)
+                    result.Warnings.Add(leverNote);
+            }
             return applied;
         }
 
@@ -521,10 +541,31 @@ namespace JoyPro.Engine.Games
             if (root.Length == 0)
                 root = "Relation";
             Relation clash;
+            bool dcs = EngineAutoGroup.IsDcs(gameId);
             if (existing.TryGetValue(root, out clash) && clash != null &&
-                !(clash.NODES ?? new List<RelationItem>()).Any(n => n != null && string.Equals(n.Game, gameId, StringComparison.OrdinalIgnoreCase)))
+                !(clash.NODES ?? new List<RelationItem>()).Any(n => n != null && (string.Equals(n.Game, gameId, StringComparison.OrdinalIgnoreCase) || (dcs && EngineAutoGroup.IsDcs(n.Game)))))
                 root = root + " (" + GameLabel(gameName, gameId) + ")";
             return UniqueRelationName(root, existing);
+        }
+
+        // The name of a relation an import of DCS, IL-2 or Star Citizen makes for a bind without JoyPro's metadata: the
+        // game's readable command title, like JoyPro's own relations ("Weapon release", "Flight Control Cyclic Pitch"),
+        // never the machine key "<title>__<device>__<input>__<id>__<axis>" (walkthrough 2026-11-29: those reached the
+        // review list, the reasons and the printed pictures). The same title again gets " (2)"; a relation of that
+        // name of another game only gets the game in brackets.
+        // reserved: names JoyPro's own metadata gives other binds of the same import (.jp / //JP: / actionmaps hints): never
+        // taken by a readable name, else a bind that comes later under its own name would join this relation (a round trip
+        // import -> export -> import turned a device's default into an extra input of another device's relation).
+        public static string ReadableImportName(string title, string fallback, string gameId, string gameName, Dictionary<string, Relation> existing, ICollection<string> reserved = null)
+        {
+            string root = EngineReadableNames.WithoutRepeat(title ?? string.Empty).Trim();
+            if (root.Length == 0)
+                root = (fallback ?? string.Empty).Trim();
+            root = Regex.Replace(root, "\\s+", " ");
+            string name = NewRelationName(root, gameId, gameName, existing);
+            for (int index = 2; reserved != null && reserved.Contains(name); index++)
+                name = NewRelationName(root + " (" + index.ToString(CultureInfo.InvariantCulture) + ")", gameId, gameName, existing);
+            return name;
         }
 
         // "Elite Dangerous (experimental)" -> "Elite Dangerous".

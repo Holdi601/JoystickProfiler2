@@ -22,6 +22,7 @@ namespace JoyPro.Engine
         {
             public string Id = string.Empty;
             public string Name = string.Empty;
+            public string Title = string.Empty;   // JoyPro's readable name (function-names.tsv): what a new relation is called
             public string Kind = string.Empty;
             public bool Axis;
             public bool Basic;
@@ -211,7 +212,9 @@ namespace JoyPro.Engine
                         result.UsageReferences.Add(plane.Key + " -> " + usageReference[plane.Key]);
                     // A new relation gets a readable name ("AntiSkidOff" -> "Anti Skid Off", "ai_menu_down" -> "AI menu
                     // down"); a relation of the catalog's own spelling (an earlier Auto Group) keeps being used.
-                    string slotName = relations.ContainsKey(slot.Name + suffix) ? slot.Name : ReadableName(slot.Name);
+                    // (JoyPro's readable name; a relation an earlier Auto Group named the old way keeps being used)
+                    string slotName = relations.ContainsKey(slot.Name + suffix) ? slot.Name :
+                                      relations.ContainsKey(ReadableName(slot.Name) + suffix) || slot.Title.Length == 0 ? ReadableName(slot.Name) : slot.Title;
                     string name = preset == "all" && !relations.ContainsKey(slot.Name) && !relations.ContainsKey(slotName) && learnedNames.TryGetValue(slot.Id, out target)
                         ? target
                         : slotName + suffix;
@@ -991,6 +994,13 @@ namespace JoyPro.Engine
                     };
                     if (slot.Id.Length > 0 && slot.Name.Length > 0)
                         slots[slot.Id] = slot;
+                }
+                // (owner list 2026-11-28, item 14: readable names, never the names of a profile the catalog was learned from)
+                foreach (KeyValuePair<string, string> title in JoyPro.Setup.SetupCatalog.ReadableNames(folder))
+                {
+                    Slot named;
+                    if (slots.TryGetValue(title.Key, out named))
+                        named.Title = title.Value;
                 }
                 foreach (KeyValuePair<string, Dictionary<string, object>> item in EngineSerialization.FromJson<Dictionary<string, Dictionary<string, object>>>(File.ReadAllText(aircraftFile, Encoding.UTF8)))
                 {

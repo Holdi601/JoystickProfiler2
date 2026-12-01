@@ -127,6 +127,9 @@ internal sealed class HiddenWindow : IDisposable
         protected override System.Type StyleKeyOverride => typeof(EmbeddableControlRoot);
     }
 
+    // (fix 2.7.6: the suite's test host grew to 20 GB) The MainWindow the page came from was never closed: its native
+    // window, render target and the whole page with its view model stayed alive for the rest of the run, one per test.
+    // Closing a window that was never shown releases them.
     public void Dispose()
     {
         root.StopRendering();
@@ -134,5 +137,12 @@ internal sealed class HiddenWindow : IDisposable
         root.DataContext = null;
         Window.DataContext = null;
         root.Dispose();
+        try
+        {
+            Window.Close();
+        }
+        catch (InvalidOperationException)
+        {
+        }
     }
 }

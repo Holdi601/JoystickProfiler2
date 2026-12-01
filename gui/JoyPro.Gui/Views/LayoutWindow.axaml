@@ -32,7 +32,8 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowsAircraft}">
                 <TextBlock Text="{l:T 'Aircraft'}" VerticalAlignment="Center" />
-                <ComboBox x:Name="LayoutAircraftBox" ItemsSource="{Binding Aircraft}" SelectedItem="{Binding SelectedAircraft}" MinWidth="200" MaxWidth="360" />
+                <!-- Each aircraft once, its seats below it (Models/GameTreeItems.cs). -->
+                <controls:GameTreePicker x:Name="LayoutAircraftPicker" DataContext="{Binding AircraftTree}" MinWidth="240" MaxWidth="360" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasDevices}">
                 <TextBlock Text="{l:T 'Device'}" VerticalAlignment="Center" />
@@ -74,8 +75,16 @@
                         <DataTemplate x:DataType="vm:LayoutWindowDevice">
                             <StackPanel Spacing="4" Margin="0,0,0,12">
                                 <TextBlock Classes="h3" Text="{Binding Title}" TextWrapping="Wrap" />
-                                <controls:AspectBox Aspect="{Binding Aspect}" MaxBoxHeight="{Binding #SheetScroller.Bounds.Height}">
+                                <!-- The device's picture bar: the original picture or an own one instead of the drawing
+                                     (the model's choice in every place of JoyPro). -->
+                                <Border Classes="callout info" Padding="10,6" IsVisible="{Binding HasPictureChoice}">
+                                    <controls:DevicePictureBar DataContext="{Binding PictureChoice}" Compact="True" />
+                                </Border>
+                                <controls:AspectBox Aspect="{Binding Aspect}" MaxBoxHeight="{Binding #SheetScroller.Bounds.Height}" IsVisible="{Binding ShowsSheet}">
                                     <controls:CalloutSheetCanvas Callouts="{Binding Callouts}" Source="{Binding Picture}" Mode="View" LiveInput="{Binding Live}" />
+                                </controls:AspectBox>
+                                <controls:AspectBox Aspect="{Binding PhotoAspect}" MaxBoxHeight="{Binding #SheetScroller.Bounds.Height}" IsVisible="{Binding ShowsPhoto}">
+                                    <Image x:Name="LayoutWindowPhoto" Source="{Binding PictureChoice.ShownPicture, FallbackValue={x:Null}}" Stretch="Uniform" />
                                 </controls:AspectBox>
                             </StackPanel>
                         </DataTemplate>

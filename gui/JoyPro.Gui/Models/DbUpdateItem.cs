@@ -27,7 +27,7 @@ public sealed class DbUpdateItem
 
     public bool CanKeep => !MissingList;
 
-    public string RefreshLabel => MissingList ? T("Build List") : T("Refresh DB");
+    public string RefreshLabel => MissingList ? T("Read the controls") : T("Read again");
 
     // JoyPro can refresh this game's DB (else only a JoyPro update brings new actions).
     public bool CanRefresh { get; set; }

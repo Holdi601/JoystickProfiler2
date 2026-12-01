@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -54,10 +54,222 @@ public sealed partial class SetupGameChoice : ObservableObject
 
     public bool Started { get; }
 
-    public string Hint => !Started ? T("not started yet") : Watched ? T("watched on the Start page") : T("not watched");
+    // (plain words: "watched" was JoyPro's word for the Start page's game list - walkthrough 2026-11-29)
+    public string Hint => !Started ? T("not started yet") : Watched ? string.Empty : T("not on your Start page");
+
+    public bool HasHint => Hint.Length > 0;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AsksAboutBinds))]
     private bool isChosen;
+
+    // ---- the binds the game already has (engine setup games: "game" = binds of the user's own, not in the profile) ----
+
+    // How many binds the game has of its own (0: none, or they are in the profile already): then the wizard asks what
+    // to do with them (owner list 2026-11-28 item 12).
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOwnBinds), nameof(AsksAboutBinds), nameof(OwnBindsText))]
+    private int ownBinds;
+
+    public bool HasOwnBinds => OwnBinds > 0;
+
+    // The question shows under a ticked game with binds of its own that are not taken into JoyPro yet.
+    public bool AsksAboutBinds => IsChosen && HasOwnBinds && !Imported;
+
+    public string OwnBindsText => Plural("{0} already has {1} bind of yours. What should JoyPro do with it?", "{0} already has {1} binds of yours. What should JoyPro do with them?", OwnBinds, Name, OwnBinds);
+
+    // ---- per aircraft (DCS keeps binds per aircraft): the game's answer holds for every aircraft; each aircraft with
+    // binds of its own can have its own answer (keep the F-16's, JoyPro's layout for the A-10C, leave the Mi-24P out) ----
+
+    public ObservableCollection<SetupAircraftBinds> AircraftBinds { get; } = [];
+
+    // Asked per aircraft only when the binds sit in two or more aircraft.
+    public bool HasAircraftBinds => AircraftBinds.Count > 1;
+
+    public string AircraftBindsHeader
+    {
+        get
+        {
+            int own = AircraftBinds.Count(a => a.HasOwnChoice);
+            string header = Plural("Change it per aircraft ({0} aircraft with binds)", "Change it per aircraft ({0} aircraft with binds)", AircraftBinds.Count, AircraftBinds.Count);
+            return own == 0 ? header : header + " · " + Plural("{0} with its own answer", "{0} with their own answer", own, own);
+        }
+    }
+
+    // The aircraft's binds per aircraft key (DCS: the aircraft folder, seats folded into their aircraft).
+    public void SetAircraftBinds(IEnumerable<(string Key, string Name, int Binds)> aircraft)
+    {
+        AircraftBinds.Clear();
+        foreach ((string key, string name, int binds) in aircraft.OrderByDescending(a => a.Binds).ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
+        {
+            SetupAircraftBinds row = new(key, name, binds);
+            row.Changed = () =>
+            {
+                OnPropertyChanged(nameof(AircraftBindsHeader));
+                OnPropertyChanged(nameof(TakesPart));
+                Changed?.Invoke();
+            };
+            AircraftBinds.Add(row);
+        }
+        OnPropertyChanged(nameof(HasAircraftBinds));
+        OnPropertyChanged(nameof(AircraftBindsHeader));
+    }
+
+    // The answer that holds for one aircraft (its own, else the game's). An aircraft without binds of its own takes the
+    // game's answer too (ignore the game = every aircraft of it is left out, except the ones with an answer of their own).
+    public string ChoiceFor(string aircraft)
+    {
+        if (!HasOwnBinds)
+            return Own;
+        SetupAircraftBinds? row = AircraftBinds.FirstOrDefault(a => string.Equals(a.Key, aircraft, StringComparison.OrdinalIgnoreCase));
+        return row?.Choice.Id is { Length: > 0 } own ? own : BindsChoice;
+    }
+
+    // An aircraft of the game is planned and written (not "ignore").
+    public bool IncludesAircraft(string aircraft) => ChoiceFor(aircraft) != Ignore;
+
+    // Some aircraft are left out while the game takes part: the plan and the write name the rest.
+    public bool LeavesAircraftOut => HasOwnBinds && TakesPart && (BindsChoice == Ignore || AircraftBinds.Any(a => a.Choice.Id == Ignore));
+
+    // The aircraft whose binds come into JoyPro (Keep); null = the whole game (every aircraft keeps its binds).
+    public IReadOnlyList<string>? KeptAircraft()
+    {
+        if (!HasAircraftBinds)
+            return BindsChoice == Keep ? null : [];
+        List<string> kept = AircraftBinds.Where(a => ChoiceFor(a.Key) == Keep).SelectMany(a => a.Folders).ToList();
+        return kept.Count == AircraftBinds.Sum(a => a.Folders.Count) && BindsChoice == Keep ? null : kept;
+    }
+
+    // keep: the game's binds come into JoyPro as they are (import), the layout only fills the gaps; ignore: the game is
+    // left out of this layout; own: JoyPro proposes its own layout (the game's binds are replaced when it is written).
+    public const string Keep = "keep";
+    public const string Ignore = "ignore";
+    public const string Own = "own";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(KeepsBinds), nameof(IgnoresGame), nameof(ProposesLayout))]
+    private string bindsChoice = Keep;
+
+    public bool KeepsBinds
+    {
+        get => BindsChoice == Keep;
+        set
+        {
+            if (value)
+                BindsChoice = Keep;
+        }
+    }
+
+    public bool IgnoresGame
+    {
+        get => BindsChoice == Ignore;
+        set
+        {
+            if (value)
+                BindsChoice = Ignore;
+        }
+    }
+
+    public bool ProposesLayout
+    {
+        get => BindsChoice == Own;
+        set
+        {
+            if (value)
+                BindsChoice = Own;
+        }
+    }
+
+    // The game takes part in the layout: ticked, and not "Ignore this game" (asked only when it has binds of its own),
+    // unless an aircraft of it has an answer of its own that is not "ignore".
+    public bool TakesPart => IsChosen && !(HasOwnBinds && BindsChoice == Ignore && !AircraftBinds.Any(a => a.Choice.Id is Keep or Own));
+
+    // "Keep my binds": its import ran (the question is answered, the plan keeps those binds).
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AsksAboutBinds))]
+    private bool imported;
+
+    // The quick path asks only for the ticked games (they are not shown as a list there).
+    partial void OnBindsChoiceChanged(string value) => Changed?.Invoke();
+
+    partial void OnIsChosenChanged(bool value) => Changed?.Invoke();
+
+    internal Action? Changed { get; set; }
+}
+
+// One aircraft of a game with binds of the user's own (the setup's first step, "Change it per aircraft"): its binds and
+// its own answer ("" = the game's answer).
+public sealed partial class SetupAircraftBinds : ObservableObject
+{
+    // (made per row: the texts in the language of the moment)
+    private static IReadOnlyList<SetupRoleOption> NewChoices() =>
+    [
+        new(string.Empty, T("Same as the game")),
+        new(SetupGameChoice.Keep, T("Keep my binds")),
+        new(SetupGameChoice.Ignore, T("Ignore this aircraft")),
+        new(SetupGameChoice.Own, T("JoyPro's own layout"))
+    ];
+
+    public SetupAircraftBinds(string key, string name, int binds, IReadOnlyList<string>? folders = null)
+    {
+        Key = key;
+        Name = name;
+        Binds = binds;
+        Folders = folders is { Count: > 0 } ? folders : [key];
+        ChoiceList = NewChoices();
+        choice = ChoiceList[0];
+    }
+
+    // The aircraft (DCS: the folded key, seats in it) and the game's folders of it (DCS: one per seat).
+    public string Key { get; }
+
+    public string Name { get; }
+
+    public int Binds { get; }
+
+    public IReadOnlyList<string> Folders { get; internal set; }
+
+    public string BindsText => Plural("{0} bind", "{0} binds", Binds);
+
+    public IReadOnlyList<SetupRoleOption> ChoiceList { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOwnChoice))]
+    private SetupRoleOption choice;
+
+    public bool HasOwnChoice => Choice.Id.Length > 0;
+
+    internal Action? Changed { get; set; }
+
+    partial void OnChoiceChanged(SetupRoleOption value) => Changed?.Invoke();
+}
+
+// One game on the wizard's last screen: write the layout into it now (with the game's backup first).
+public sealed partial class SetupWriteGameItem : ObservableObject
+{
+    public SetupWriteGameItem(string gameId, string name)
+    {
+        GameId = gameId;
+        Name = name;
+    }
+
+    public string GameId { get; }
+
+    public string Name { get; }
+
+    public string WriteText => T("Write to {0}", Name);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasResult))]
+    private string result = string.Empty;
+
+    public bool HasResult => Result.Length > 0;
+
+    [ObservableProperty]
+    private bool failed;
+
+    [ObservableProperty]
+    private bool isWriting;
 }
 
 public sealed record SetupRoleOption(string Id, string Title)
@@ -74,7 +286,8 @@ public sealed partial class SetupDeviceItem : ObservableObject
         Roles = roles;
         selectedRole = roles.FirstOrDefault(r => r.Id == device.Role) ?? roles.Last();
         Grips = device.Grips.Select(g => new SetupRoleOption(g.Id, g.Name)).ToList();
-        selectedGrip = Grips.FirstOrDefault(g => g.Id == device.Grip);
+        // (a base with its stock grip shows that grip picked, never an empty "Pick the grip" box: walkthrough 2026-11-29)
+        selectedGrip = Grips.FirstOrDefault(g => g.Id == device.Grip) ?? (device.NeedsGrip ? null : Grips.FirstOrDefault(g => g.Id == device.ModelId));
     }
 
     public SetupDevice Device { get; }
@@ -111,11 +324,19 @@ public sealed partial class SetupDeviceItem : ObservableObject
 
     public int Inputs { get; }
 
+    // The small picture of the row: the model's picture (own / original, DevicePictureItem) or JoyPro's drawing.
+    [ObservableProperty]
+    private DevicePictureItem? picture;
+
+    [ObservableProperty]
+    private JoyPro.DeviceReference.DeviceSchematic? drawing;
+
     public IReadOnlyList<SetupRoleOption> Roles { get; }
 
     public IReadOnlyList<SetupRoleOption> Grips { get; }
 
-    public bool HasGrips => Grips.Count > 0;
+    // A real choice of grips on this base (more than its own stock grip), or a base that needs one.
+    public bool HasGrips => Device.NeedsGrip || Grips.Any(g => g.Id != Device.ModelId);
 
     public bool NeedsGrip => Device.NeedsGrip && SelectedGrip == null;
 
@@ -161,15 +382,19 @@ public sealed record SetupAircraftItem(string Key, string Game, string ClassTitl
 // stands for (its seats and same-named variants come with it).
 public sealed partial class SetupAircraftPick : ObservableObject
 {
-    public SetupAircraftPick(string name, IReadOnlyList<string> keys, bool installed, int popular)
+    public SetupAircraftPick(string name, IReadOnlyList<string> keys, bool installed, int popular, string game = "DCS")
     {
         Name = name;
         Keys = keys;
         Installed = installed;
         Popular = popular;
+        Game = game;
     }
 
     public string Name { get; }
+
+    // The game it belongs to (the tree's game row).
+    public string Game { get; }
 
     public IReadOnlyList<string> Keys { get; }
 
@@ -187,6 +412,10 @@ public sealed partial class SetupAircraftPick : ObservableObject
     public Action? Changed { get; set; }
 
     partial void OnIsChosenChanged(bool value) => Changed?.Invoke();
+
+    // The user's priority for it (0 = none given: after the ranked ones; 1 = the most important; the same = equal).
+    [ObservableProperty]
+    private int rank;
 
     public override string ToString() => Name;
 }
@@ -224,6 +453,13 @@ public sealed class SetupReviewRow
 
     public SetupPlanRelation Relation { get; }
 
+    // The number of its control on the review's picture (0 = no spot: the device has no drawing, or the control none).
+    public int Spot { get; init; }
+
+    public bool HasSpot => Spot > 0;
+
+    public string SpotText => Spot > 0 ? Spot.ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
+
     // In plain words: "Hat 1 down + JoyPro Shift", "TMS hat down" or the printed label (never an input or control id).
     // The quick path: what the user holds, in the plainest words: an axis by its part ("Twist", not "Z rotation"), a
     // button by its printed label (L1, Square), else its number ("Hat 1 left", never the catalog's "Trim hat left" for a
@@ -258,9 +494,25 @@ public sealed class SetupReviewRow
         }
     }
 
+    // One game and aircraft picked in the review (not "All"): the game's own name of the command at this position and what
+    // it does (plan JSON GameTitle / GameDescription); empty = not known, then the relation name.
+    public string GameTitle { get; init; } = string.Empty;
+
+    public string GameDescription { get; init; } = string.Empty;
+
+    public string Description => GameDescription;
+
+    // "All aircraft" with several relations on one input: whom this one is for ("for helicopters", "for 14 aircraft").
+    public string Scope { get; init; } = string.Empty;
+
+    public bool HasScope => Scope.Length > 0;
+
+    public bool HasDescription => GameDescription.Length > 0 && !string.Equals(GameDescription, GameTitle, StringComparison.OrdinalIgnoreCase);
+
     // The quick path: the game's function in plain words, in the language shown ("GearIn [A-10C, AJS37 +52]" -> "Landing
     // gear up", "TrimRudderLeft" -> "Trim rudder left"): never a slot id, never the list of aircraft in brackets.
-    public string Name => (Plain ? (nameOverride.Length > 0 ? nameOverride : JoyPro.Gui.Services.FunctionNames.Plain(Relation.Name, Relation.Function)) : Relation.Name) +
+    public string Name => (Plain ? (nameOverride.Length > 0 ? nameOverride : JoyPro.Gui.Services.FunctionNames.Plain(Relation.Name, Relation.Function))
+                              : GameTitle.Length > 0 ? GameTitle : Relation.Name) +
                           (Relation.Removed ? T(" (removed)") : string.Empty);
 
     // "GearIn [A-10C, A-10C II, AJS37 +52]" -> "GearIn": the plan's relation name without the aircraft it is split for.
@@ -377,9 +629,44 @@ public sealed class SetupNotPlacedRow
     public string Category => JoyPro.Gui.Services.EngineText.Tr(SetupImportance.CategoryTitle(Item.Category.Length > 0 ? Item.Category : SetupImportance.Systems));
 
     // (the quick path: a lever the devices do not have is said to be normal, not a missing place)
-    public string Reason => !Plain ? JoyPro.Gui.Services.EngineText.Tr(Item.Reason)
+    public string Reason => !Plain ? ClearReason(Item.Reason)
         : HardwareLimit(Item) ? T("Your stick has no spare lever for it. That is normal: the game has keys for it too.")
         : PlainReason(Item.Reason);
+
+    // The wizard's review: why a function found no place, in plain words (the planner's words are for the planner:
+    // "no hat with the free press direction for its set (SLEW)"); a reason without a plain form stays the engine's.
+    internal static string ClearReason(string reason)
+    {
+        string text = reason ?? string.Empty;
+        System.Text.RegularExpressions.Match set = System.Text.RegularExpressions.Regex.Match(text, @"^no hat with the free \w+ direction for its set \((?<set>[^)]+)\)");
+        if (set.Success)
+            return T("It belongs on one hat together with the other {0} functions, and no hat had all of them free.", set.Groups["set"].Value);
+        System.Text.RegularExpressions.Match taken = System.Text.RegularExpressions.Regex.Match(text, @"^every fitting input is taken by more important functions of (?<who>.+?) \(best: (?<input>.+) = (?<by>[^=]+)\)$");
+        if (taken.Success)
+            return T("Every button that fits is already used by a more important function of {0} (the best one has {1}).", taken.Groups["who"].Value == "the same aircraft" ? T("the same aircraft") : taken.Groups["who"].Value, taken.Groups["by"].Value.Trim());
+        System.Text.RegularExpressions.Match axisTaken = System.Text.RegularExpressions.Regex.Match(text, @"^every fitting axis is taken by more important functions of (?<who>.+?) \(best: (?<input>.+) = (?<by>[^=]+)\)$");
+        if (axisTaken.Success)
+            return T("Every axis that fits is already used by a more important function of {0} (the best one has {1}).", axisTaken.Groups["who"].Value == "the same aircraft" ? T("the same aircraft") : axisTaken.Groups["who"].Value, axisTaken.Groups["by"].Value.Trim());
+        System.Text.RegularExpressions.Match other = System.Text.RegularExpressions.Regex.Match(text, @"^every fitting (?<kind>input|axis) is taken by a function of another aircraft you didn't pick \(best: (?<input>.+) = (?<by>[^=]+)\)$");
+        if (other.Success)
+            return other.Groups["kind"].Value == "axis"
+                ? T("Every axis that fits is already used by a function of an aircraft you didn't pick (the best one has {0}).", other.Groups["by"].Value.Trim())
+                : T("Every button that fits is already used by a function of an aircraft you didn't pick (the best one has {0}).", other.Groups["by"].Value.Trim());
+        if (text == "every fitting input is taken")
+            return T("Every button that fits is already used by a more important function.");
+        if (text.StartsWith("no fitting axis", StringComparison.Ordinal))
+            return T("No free axis for it: the flight axes keep their own functions.");
+        if (text.StartsWith("no fitting input (grips keep cockpit panel functions off", StringComparison.Ordinal))
+            return T("No free button for it: cockpit panel functions stay off your stick and throttle, and no panel button was left.");
+        System.Text.RegularExpressions.Match reach = System.Text.RegularExpressions.Regex.Match(text, @"^no (?<kind>axis|button) on the devices the hands reach for (?<what>.+)$");
+        if (reach.Success)
+            return reach.Groups["kind"].Value == "axis"
+                ? T("None of the devices you use for {0} has an axis for it.", JoyPro.Gui.Services.EngineText.Tr(reach.Groups["what"].Value))
+                : T("None of the devices you use for {0} has a button for it.", JoyPro.Gui.Services.EngineText.Tr(reach.Groups["what"].Value));
+        if (text == "needs an MFD device")
+            return T("It needs an MFD device (a frame with buttons around a screen).");
+        return JoyPro.Gui.Services.EngineText.Tr(text);
+    }
 
     internal static string PlainReason(string reason)
     {
@@ -427,7 +714,19 @@ public sealed record SetupTargetItem(string Device, string Input, string Modifie
     public override string ToString() => Text;
 }
 
-public sealed record SetupSheetItem(string Device, string Title, string File);
+public sealed record SetupSheetItem(string Device, string Title, string File)
+{
+    // The device's picture alone with a numbered spot per control group that has a function (engine setup render --spots):
+    // the review shows it next to the list, whose rows carry the same numbers.
+    public string SpotsPicture { get; init; } = string.Empty;
+
+    public double SpotsAspect { get; init; }
+
+    public IReadOnlyList<SetupSpot> Spots { get; init; } = [];
+}
+
+// A numbered spot on the review's device picture: X / Y from 0 to 1 on the picture; the inputs of its control group.
+public sealed record SetupSpot(int Number, string Title, double X, double Y, IReadOnlyList<string> Inputs);
 
 // A game on the Start page's auto setup card (MainWindowViewModel.AutoSetupStart.cs): empty (nothing assigned), game (binds
 // of the user's own in the game) or profile (already in the profile).
@@ -455,4 +754,85 @@ public sealed class AutoSetupGameItem
     public string Detail => Status == "game"
         ? Plural("{0} bind in the game", "{0} binds in the game", GameBinds, GameBinds)
         : Status == "profile" ? Plural("{0} bind in your profile", "{0} binds in your profile", ProfileBinds, ProfileBinds) : T("Nothing assigned yet");
+}
+
+// One number of modifiers of the plan page's "Cover more": what the plan would cover with it (important functions and all
+// functions in %, -1 = not measured) and whether the plan has it now.
+public sealed class SetupCoverageChoice
+{
+    public SetupCoverageChoice(int count, double essentials, double all, bool isCurrent, int planWith = -1)
+    {
+        Count = count;
+        Essentials = essentials;
+        All = all;
+        IsCurrent = isCurrent;
+        PlanWith = planWith < 0 ? count : planWith;
+    }
+
+    public int Count { get; }
+
+    // The number of modifiers "Use this" makes the plan with: fewer when they reach as much (setup coverage's PlanWith).
+    public int PlanWith { get; }
+
+    public double Essentials { get; }
+
+    public double All { get; }
+
+    public bool IsCurrent { get; }
+
+    public bool IsKnown => Essentials >= 0;
+
+    public bool CanUse => !IsCurrent;
+
+    public string Title => Count == 0 ? T("No modifier") : Plural("{0} modifier", "{0} modifiers", Count, Count);
+
+    public string Text => !IsKnown ? T("not measured")
+        : T("{0} % of the important functions, {1} % of all", Math.Round(Essentials).ToString("0", System.Globalization.CultureInfo.CurrentCulture),
+            All < 0 ? "?" : Math.Round(All).ToString("0", System.Globalization.CultureInfo.CurrentCulture));
+
+    public double EssentialsValue => Math.Max(0, Essentials);
+
+    public string UseText => IsCurrent ? T("the plan now") : T("Use this");
+
+    // "Use this": the plan again with this many modifiers (set by the wizard).
+    public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand? UseCommand { get; set; }
+}
+
+// One function with a toggle and a position each (gear, flaps, airbrake): automatic, one toggle button or separate
+// extend / retract buttons (engine setup plan --action-style-for <function>=toggle|separate).
+public sealed partial class SetupActionStyleRow : ObservableObject
+{
+    public SetupActionStyleRow(string function, string title, IReadOnlyList<SetupRoleOption> choices)
+    {
+        Function = function;
+        Title = title;
+        Choices = choices;
+        selected = choices.FirstOrDefault();
+    }
+
+    public string Function { get; }
+
+    public string Title { get; }
+
+    public IReadOnlyList<SetupRoleOption> Choices { get; }
+
+    [ObservableProperty]
+    private SetupRoleOption? selected;
+
+    public Action? Changed { get; set; }
+
+    private bool silent;
+
+    public void SetSilently(SetupRoleOption? value)
+    {
+        silent = true;
+        Selected = value;
+        silent = false;
+    }
+
+    partial void OnSelectedChanged(SetupRoleOption? value)
+    {
+        if (!silent)
+            Changed?.Invoke();
+    }
 }

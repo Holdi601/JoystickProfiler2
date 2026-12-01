@@ -22,6 +22,9 @@ namespace JoyPro.Engine
         public int GameBindCount { get; set; }
         // Of them on game devices (not the keyboard or mouse): what the Start page's auto setup asks about.
         public int GameJoystickBindCount { get; set; }
+        // Those binds per aircraft (DCS: the aircraft folder; a game without aircraft of its own: the game's id), for the
+        // setup's per-aircraft question (keep / ignore / JoyPro's layout).
+        public Dictionary<string, int> GameJoystickBindsByPlane { get; set; }
         // The game's control files were read (false: the game was not found, or the profile already decided its state).
         public bool GameFilesRead { get; set; }
         public List<string> Warnings { get; set; }
@@ -30,6 +33,7 @@ namespace JoyPro.Engine
         {
             Game = ConfigPath = string.Empty;
             Warnings = new List<string>();
+            GameJoystickBindsByPlane = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         }
     }
 
@@ -116,7 +120,13 @@ namespace JoyPro.Engine
             List<SyncEntry> entries = ReadCurrent(game, location, null, readWarnings, readErrors, out scratch);
             state.GameFilesRead = true;
             state.GameBindCount = readErrors.Count == 0 ? entries.Count : 0;
-            state.GameJoystickBindCount = readErrors.Count == 0 ? entries.Count(e => !e.IsKeyboard && !string.Equals(e.Device.Trim(), "Mouse", StringComparison.OrdinalIgnoreCase) && e.Device.Trim().Length > 0) : 0;
+            Func<SyncEntry, bool> onStick = e => !e.IsKeyboard && !string.Equals(e.Device.Trim(), "Mouse", StringComparison.OrdinalIgnoreCase) && e.Device.Trim().Length > 0;
+            state.GameJoystickBindCount = readErrors.Count == 0 ? entries.Count(onStick) : 0;
+            if (readErrors.Count == 0)
+            {
+                foreach (IGrouping<string, SyncEntry> plane in entries.Where(onStick).GroupBy(e => (e.Plane ?? string.Empty).Trim(), StringComparer.OrdinalIgnoreCase))
+                    state.GameJoystickBindsByPlane[plane.Key.Length > 0 ? plane.Key : game.Id] = plane.Count();
+            }
             state.GameHasBinds = state.GameBindCount > 0;
             state.Warnings.AddRange(readErrors);
             return state;

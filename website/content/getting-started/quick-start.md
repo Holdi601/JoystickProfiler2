@@ -30,8 +30,10 @@ the result and click two blue buttons. That is all.
    then skip step 2.
 2. **Press Set it all up for me.** You find it on the Start page, in the card "Set up your devices". The answer
    **Just make my stick work** to the welcome (JoyPro's first question after the first start) does the same.
-3. **Look at the list.** It says what each button does, for example "Button 4: Reload guns". **Show the picture big**
-   shows your stick with every button.
+3. **Press Next on each page.** JoyPro has filled in every answer: your devices, your aircraft with their priority,
+   your choices, the plan. Change what you like, or just press **Next**. Then **look at the review**: your device is
+   shown big with a numbered mark on every control, and the list next to it says what each number does, for example
+   "4 Button 4: Reload guns".
 4. **Press Use these buttons.** Now JoyPro has your buttons. Your game does not change yet.
 5. **Press Write to my game.** Now your game has your buttons. JoyPro keeps a copy of the old ones.
 6. **Fly.** The Start page says "It worked!". Start your game and fly.
@@ -42,7 +44,7 @@ Only one button is blue at a time. Click the blue one, and the next one turns bl
 
 ### The head tracking question
 
-For a flight sim, the list asks: **Do you use head tracking or VR?** Answer **Yes** if you look around by moving your
+For a flight sim, the page with your aircraft asks: **Do you use head tracking or VR?** Answer **Yes** if you look around by moving your
 head (TrackIR, a face tracking webcam, Tobii or VR), or plan to. Then no look buttons go on your stick, only "recenter
 the view". Answer **No** if you look around with your stick: a hat gets looking around. See
 [[page:how-do-i/head-tracking.html|Head tracking and looking around]].
@@ -111,16 +113,15 @@ first window. Every tour card has **Easier words** too. See [[page:how-do-i/easy
 :::layer advanced
 ## What the quick setup does
 
-- It is the [[page:gui/setup-wizard.html|setup wizard]] running by itself. It uses its defaults: your devices and their
-  usual jobs, every aircraft equal, no modifier.
+- It is the [[page:gui/setup-wizard.html|setup wizard]] with every answer filled in: your devices and their usual jobs,
+  every aircraft equal, no modifier. Each page can be changed before you press **Next**.
 - It sets up only the games where nothing is on your sticks yet. The Start page card names them: "Set up your devices
   for War Thunder and Star Citizen".
 - **Where should functions go?** comes from your last choice in the wizard (the middle at first). See
   [[page:how-do-i/where-functions-go.html|Where should functions go?]].
 - A device JoyPro does not know is set up like a usual one of its kind. Moving the stick steers, button 1 fires, the
   first hat trims, the first lever is the throttle. The box at the top says so.
-- **Change something** shows the tools: move, swap or leave out a function, and put it back. It also shows what did
-  not fit.
+- The review has the tools: move, swap or leave out a function, and put it back. It also shows what did not fit.
 - Games where you made binds yourself are listed below the card. **Import, then fill the gaps** takes your binds in
   first; then the setup only uses the free controls. Games already in your profile get **Fill the gaps...**.
 - **Use these buttons** is one step in the profile history. One **Undo** (Ctrl+Z) takes it all back.
@@ -131,7 +132,7 @@ first window. Every tour card has **Easier words** too. See [[page:how-do-i/easy
 :::layer technical
 ## Behind the quick setup
 
-The quick path runs the wizard's engine steps without showing them: [[cli:setup devices]], [[cli:setup aircraft]] and
+The quick path is the wizard's own steps, filled in: [[cli:setup devices]], [[cli:setup aircraft]] and
 [[cli:setup plan]] up to the review. **Use these buttons** runs [[cli:setup apply]] (one profile version).
 **Write to my game** runs the game's export with the Export page's settings and backup. For pad-only games it opens
 the Virtual Joystick page instead; their table comes from [[cli:vjoy map]]. GUI: `QuickSetupCommand` on the Start

@@ -1134,7 +1134,7 @@ namespace JoyPro.Engine
             sb.AppendLine("Device Auto Remap" + (result.DryRun ? " (dry run)" : string.Empty));
             sb.AppendLine("Remapped: " + result.Remapped.Count.ToString(CultureInfo.InvariantCulture) + (result.Applied ? " (applied)" : string.Empty));
             foreach (AutoRemapEntry entry in result.Remapped)
-                sb.AppendLine("  " + entry.OldDevice + " -> " + entry.NewDevice + " | " + entry.Binds + " bind(s), " + entry.Modifiers + " modifier(s) | " + entry.Reason);
+                sb.AppendLine("  " + entry.OldDevice + " -> " + entry.NewDevice + " | " + entry.Binds + (entry.Binds == 1 ? " bind, " : " binds, ") + entry.Modifiers + (entry.Modifiers == 1 ? " modifier | " : " modifiers | ") + entry.Reason);
             sb.AppendLine("Skipped: " + result.Skipped.Count.ToString(CultureInfo.InvariantCulture));
             foreach (AutoRemapSkip skip in result.Skipped)
                 sb.AppendLine("  " + skip.OldDevice + " | " + skip.Reason + (skip.Candidates.Count > 0 ? " | " + string.Join(", ", skip.Candidates) : string.Empty));
@@ -1149,7 +1149,7 @@ namespace JoyPro.Engine
         {
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("Device Replace" + (plan.DryRun ? " (preview)" : plan.Applied ? " (applied)" : string.Empty));
-            sb.AppendLine("Old: " + plan.OldDevice + " | " + plan.OldModel + (plan.OldConnected ? string.Empty : " | not connected") + " | " + plan.OldBinds + " bind(s), " + plan.OldModifiers + " modifier(s)");
+            sb.AppendLine("Old: " + plan.OldDevice + " | " + plan.OldModel + (plan.OldConnected ? string.Empty : " | not connected") + " | " + plan.OldBinds + (plan.OldBinds == 1 ? " bind, " : " binds, ") + plan.OldModifiers + (plan.OldModifiers == 1 ? " modifier" : " modifiers"));
             sb.AppendLine("New: " + plan.NewDevice + " | " + plan.NewModel + (plan.NewConnected ? string.Empty : " | not connected") + " | " + plan.TargetBinds + " bind(s)");
             sb.AppendLine("Mode: " + plan.Mode + " (" + plan.ModeReason + ")");
             sb.AppendLine("Mapped: " + plan.MappedInputs + ", not mapped: " + plan.UnmappedInputs);

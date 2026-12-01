@@ -38,12 +38,24 @@ namespace JoyPro.Setup
                 { "NotPlaced", plan.NotPlaced.Select(n => (object)new Dictionary<string, object>
                     {
                         { "Relation", n.Relation }, { "Function", n.Function }, { "Category", n.Category }, { "Importance", n.Importance },
-                        { "Aircraft", n.Aircraft.Cast<object>().ToList() }, { "Reason", n.Reason }, { "Essential", n.Essential }
+                        { "Aircraft", n.Aircraft.Cast<object>().ToList() }, { "Reason", n.Reason }, { "Essential", n.Essential },
+                        { "Items", n.Items.Select(ItemObject).Cast<object>().ToList() }
+                    }).ToList() },
+                { "ActionStyle", plan.ActionStyle },
+                { "KeyboardModifier", plan.KeyboardModifier },
+                { "ActionStyleFor", plan.ActionStyleFor.ToDictionary(p => p.Key, p => (object)p.Value) },
+                { "OnlyAircraft", plan.OnlyAircraft.Cast<object>().ToList() },
+                { "Variants", plan.Variants.Select(v => (object)new Dictionary<string, object>
+                    {
+                        { "Family", v.Family }, { "Name", v.Name }, { "Form", v.Form }, { "Style", v.Style }, { "Reason", v.Reason },
+                        { "Aircraft", v.Aircraft.Cast<object>().ToList() }, { "Dropped", v.Dropped.Cast<object>().ToList() },
+                        { "Planes", v.Planes.Cast<object>().ToList() }, { "Exception", v.Exception }
                     }).ToList() },
                 { "Quality", plan.Quality.Select(q => (object)new Dictionary<string, object>
                     {
                         { "Aircraft", q.Aircraft }, { "Game", q.Game }, { "Tier", q.Tier }, { "Weight", q.Weight }, { "Score", q.Score }, { "Placed", q.Placed },
-                        { "Total", q.Total }, { "EssentialPlaced", q.EssentialPlaced }, { "EssentialTotal", q.EssentialTotal }
+                        { "Total", q.Total }, { "EssentialPlaced", q.EssentialPlaced }, { "EssentialTotal", q.EssentialTotal },
+                        { "KeypadPlaced", q.KeypadPlaced }, { "KeypadTotal", q.KeypadTotal }, { "KeypadWhere", q.KeypadWhere }
                     }).ToList() },
                 { "Notes", plan.Notes.Cast<object>().ToList() },
                 { "Warnings", plan.Warnings.Cast<object>().ToList() },
@@ -72,12 +84,31 @@ namespace JoyPro.Setup
             return new Dictionary<string, object>
             {
                 { "Name", r.Name }, { "Function", r.Function }, { "FunctionName", r.FunctionName }, { "Category", r.Category }, { "IsAxis", r.IsAxis },
-                { "Existing", r.Existing }, { "Kept", r.Kept }, { "Removed", r.Removed },
+                { "Existing", r.Existing }, { "Kept", r.Kept }, { "KeptName", r.KeptName }, { "OwnBinds", r.OwnBinds }, { "Removed", r.Removed },
                 { "Nodes", r.Nodes.Select(n => (object)new Dictionary<string, object> { { "Game", n.Game }, { "Action", n.Action }, { "Aircraft", n.Aircraft } }).ToList() },
                 { "Aircraft", r.Aircraft.Cast<object>().ToList() }, { "Overlap", r.Overlap.Cast<object>().ToList() }, { "Importance", r.Importance },
                 { "Device", r.Device }, { "Input", r.Input }, { "Control", r.Control }, { "Label", r.Label }, { "Modifier", r.Modifier }, { "Phase", r.Phase }, { "Score", r.Score },
-                { "RealMatch", r.RealMatch }, { "Reason", r.Reason }, { "Share", r.Share }
+                { "RealMatch", r.RealMatch }, { "RealKnown", r.RealKnown }, { "Reason", r.Reason }, { "Share", r.Share },
+                { "Items", r.Items.Select(ItemObject).Cast<object>().ToList() }
             };
+        }
+
+        private static Dictionary<string, object> ItemObject(SetupPlanItem i)
+        {
+            return new Dictionary<string, object>
+            {
+                { "Game", i.Game }, { "Plane", i.Plane }, { "Seat", i.Seat }, { "Function", i.Function }, { "RelationName", i.RelationName },
+                { "Action", i.Action }, { "GameTitle", i.GameTitle }, { "GameDescription", i.GameDescription }
+            };
+        }
+
+        private static List<SetupPlanItem> Items(IDictionary<string, object> owner)
+        {
+            return Objects(owner, "Items").Select(i => new SetupPlanItem
+            {
+                Game = Text(i, "Game"), Plane = Text(i, "Plane"), Seat = Text(i, "Seat"), Function = Text(i, "Function"), RelationName = Text(i, "RelationName"),
+                Action = Text(i, "Action"), GameTitle = Text(i, "GameTitle"), GameDescription = Text(i, "GameDescription")
+            }).ToList();
         }
 
         public static SetupPlan Read(string json)
@@ -105,6 +136,9 @@ namespace JoyPro.Setup
                 CockpitSource = Text(root, "CockpitSource"),
                 Rules = Strings(root, "Rules"),
                 Notes = Strings(root, "Notes"),
+                ActionStyle = Text(root, "ActionStyle").Length > 0 ? Text(root, "ActionStyle") : "auto",
+                KeyboardModifier = Text(root, "KeyboardModifier"),
+                OnlyAircraft = Strings(root, "OnlyAircraft"),
                 Warnings = Strings(root, "Warnings")
             };
             foreach (IDictionary<string, object> d in Objects(root, "Devices"))
@@ -134,10 +168,11 @@ namespace JoyPro.Setup
                 SetupPlanRelation relation = new SetupPlanRelation
                 {
                     Name = Text(r, "Name"), Function = Text(r, "Function"), FunctionName = Text(r, "FunctionName"), Category = Text(r, "Category"),
-                    IsAxis = Bool(r, "IsAxis"), Existing = Bool(r, "Existing"), Kept = Bool(r, "Kept"), Removed = Bool(r, "Removed"),
+                    IsAxis = Bool(r, "IsAxis"), Existing = Bool(r, "Existing"), Kept = Bool(r, "Kept"), KeptName = Text(r, "KeptName"), OwnBinds = (int)Number(r, "OwnBinds", 0), Removed = Bool(r, "Removed"),
                     Aircraft = Strings(r, "Aircraft"), Overlap = Strings(r, "Overlap"), Importance = Number(r, "Importance", 0),
                     Device = Text(r, "Device"), Input = Text(r, "Input"), Control = Text(r, "Control"), Label = Text(r, "Label"), Modifier = Text(r, "Modifier"), Phase = Text(r, "Phase"),
-                    Score = Number(r, "Score", 0), RealMatch = Number(r, "RealMatch", 0), Reason = Text(r, "Reason"), Share = Text(r, "Share")
+                    Score = Number(r, "Score", 0), RealMatch = Number(r, "RealMatch", 0), RealKnown = Bool(r, "RealKnown"), Reason = Text(r, "Reason"), Share = Text(r, "Share"),
+                    Items = Items(r)
                 };
                 foreach (IDictionary<string, object> n in Objects(r, "Nodes"))
                     relation.Nodes.Add(new SetupNode { Game = Text(n, "Game"), Action = Text(n, "Action"), Aircraft = Text(n, "Aircraft") });
@@ -148,7 +183,21 @@ namespace JoyPro.Setup
                 plan.NotPlaced.Add(new SetupNotPlaced
                 {
                     Relation = Text(n, "Relation"), Function = Text(n, "Function"), Category = Text(n, "Category"), Importance = Number(n, "Importance", 0),
-                    Aircraft = Strings(n, "Aircraft"), Reason = Text(n, "Reason"), Essential = Bool(n, "Essential")
+                    Aircraft = Strings(n, "Aircraft"), Reason = Text(n, "Reason"), Essential = Bool(n, "Essential"), Items = Items(n)
+                });
+            }
+            IDictionary<string, object> styles = Get(root, "ActionStyleFor") as IDictionary<string, object>;
+            if (styles != null)
+            {
+                foreach (KeyValuePair<string, object> style in styles)
+                    plan.ActionStyleFor[style.Key] = Str(style.Value);
+            }
+            foreach (IDictionary<string, object> v in Objects(root, "Variants"))
+            {
+                plan.Variants.Add(new SetupVariantChoice
+                {
+                    Family = Text(v, "Family"), Name = Text(v, "Name"), Form = Text(v, "Form"), Style = Text(v, "Style"), Reason = Text(v, "Reason"),
+                    Aircraft = Strings(v, "Aircraft"), Dropped = Strings(v, "Dropped"), Planes = Strings(v, "Planes"), Exception = Bool(v, "Exception")
                 });
             }
             foreach (IDictionary<string, object> q in Objects(root, "Quality"))
@@ -157,7 +206,10 @@ namespace JoyPro.Setup
                 {
                     Aircraft = Text(q, "Aircraft"), Game = Text(q, "Game"), Tier = (int)Number(q, "Tier", -1), Weight = Number(q, "Weight", 0), Score = Number(q, "Score", 0),
                     Placed = (int)Number(q, "Placed", 0), Total = (int)Number(q, "Total", 0), EssentialPlaced = (int)Number(q, "EssentialPlaced", 0),
-                    EssentialTotal = (int)Number(q, "EssentialTotal", 0)
+                    EssentialTotal = (int)Number(q, "EssentialTotal", 0),
+                    KeypadPlaced = (int)Number(q, "KeypadPlaced", 0),
+                    KeypadTotal = (int)Number(q, "KeypadTotal", 0),
+                    KeypadWhere = Text(q, "KeypadWhere")
                 });
             }
             foreach (IDictionary<string, object> i in Objects(root, "Inputs"))

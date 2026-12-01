@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
@@ -253,38 +253,21 @@ public sealed class LayoutRedesignRenderTests
         return file;
     }
 
+    // (2.7.6) In the hidden native host, as on screen: the lists virtualize and the page gets the window's height. The
+    // old way (every list unvirtualized, measured without a host) made the page about 1200 pixels high at 1280 x 800 and
+    // drew the device below the fold, which the app never does.
     private static void RenderWindow(MainWindowViewModel vm, int width, int height, string file)
     {
         MainWindow main = new() { DataContext = vm, Width = width, Height = height };
-        Size size = new(width, height);
-        Control page = (Control)main.Content!;
-        foreach (ListBox list in Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(main).OfType<ListBox>())
+        using (HiddenWindow hidden = HiddenWindow.Create(main, new Size(width, height)))
         {
-            list.AutoScrollToSelectedItem = false;
-            list.ItemsPanel = new Avalonia.Controls.Templates.FuncTemplate<Panel?>(() => new StackPanel());
+            hidden.Settle();
+            using RenderTargetBitmap bitmap = hidden.Render();
+            bitmap.Save(file);
         }
-        RenderPanels.UnvirtualizeItemsControls(main);
-        for (int pass = 0; pass < 6; pass++)
-        {
-            main.Measure(size);
-            main.Arrange(new Rect(size));
-            page.Measure(size);
-            page.Arrange(new Rect(size));
-            AvaloniaRenderThread.Pump();
-        }
-        IBrush background = main.TryFindResource("JP.PageBackgroundBrush", main.ActualThemeVariant, out object? page2) && page2 is IBrush own
-            ? own
-            : new SolidColorBrush(main.ActualThemeVariant == ThemeVariant.Light ? Color.Parse("#F3F3F3") : Color.Parse("#202020"));
-        using RenderTargetBitmap content = new(new PixelSize(width, height));
-        content.Render(page);
-        using RenderTargetBitmap bitmap = new(new PixelSize(width, height));
-        using (DrawingContext context = bitmap.CreateDrawingContext())
-        {
-            context.FillRectangle(background, new Rect(size));
-            context.DrawImage(content, new Rect(size), new Rect(size));
-        }
-        bitmap.Save(file);
         Assert.True(new FileInfo(file).Length > 1000);
+        main.DataContext = null;
+        main.Close();
     }
 
     // The design profile of UiDesignRenderTests plus the layout commands: a layout for the stick (VKB Gunfighter

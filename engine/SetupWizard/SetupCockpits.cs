@@ -37,7 +37,18 @@ namespace JoyPro.Setup
 
         public string Source
         {
-            get { return sources.Count == 0 ? "knowledge map (no cockpit database entry)" : "cockpit database: " + string.Join(", ", sources); }
+            // (2.7.6, walkthrough: the note showed the wizard's work file names, "cockpit-F-16C_50") Aircraft by display name.
+            get { return sources.Count == 0 ? "knowledge map (no cockpit database entry)" : "cockpit database: " + string.Join(", ", sources.Select(SourceDisplayName).Distinct()); }
+        }
+
+        private static string SourceDisplayName(string source)
+        {
+            string key = source.StartsWith("cockpit-", StringComparison.OrdinalIgnoreCase) ? source.Substring("cockpit-".Length) : source;
+            int cut = key.IndexOfAny(new[] { ':', '_' });
+            string game = cut > 0 && key[cut] == ':' ? key.Substring(0, cut) : "DCS";
+            if (cut > 0 && key[cut] == ':')
+                key = key.Substring(cut + 1);
+            return AircraftGrouping.DisplayName(game, key);
         }
 
         public int Count { get { return byAircraft.Count; } }

@@ -438,6 +438,64 @@
                                         IsEnabled="{Binding CanRun}" ToolTip.Tip="{l:T 'Look at your devices and the recent activity again'}" />
                             </Grid>
 
+                            <!-- No profile open (MainWindowViewModel.Onboarding.cs, docs/ui/first-start.md): three big choices,
+                                 front and center. The profile buttons in the header stay as the small way. -->
+                            <Border x:Name="NoProfileChoice" Classes="surface" IsVisible="{Binding ShowsNoProfileChoice}" Padding="20,18">
+                                <StackPanel Spacing="14">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="h2" Text="{l:T 'Let\'s get you started'}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="caption" TextWrapping="Wrap"
+                                                   Text="{l:T 'JoyPro keeps your controls for all your games in a profile. You have none open yet. Pick one way:'}" />
+                                    </StackPanel>
+                                    <Grid x:Name="NoProfileChoiceGrid" ColumnDefinitions="*,*,*" ColumnSpacing="14">
+                                        <Button x:Name="NoProfileOpenButton" Classes="choiceCard" Command="{Binding ChooseOpenProfileCommand}"
+                                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top"
+                                                ToolTip.Tip="{l:T 'Open a JoyPro profile (.pr0file) you already have'}">
+                                            <StackPanel Spacing="8" Margin="6,8">
+                                                <Border Classes="iconBadge large" HorizontalAlignment="Left"><PathIcon Data="{StaticResource Icon.FolderOpen}" /></Border>
+                                                <TextBlock Text="{l:T 'Open a profile'}" FontSize="{DynamicResource JP.FontSize.18}" FontWeight="Bold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{l:T 'You have used JoyPro before: pick your .pr0file and go on where you stopped.'}" TextWrapping="Wrap" Opacity="0.85" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button x:Name="NoProfileNewButton" Grid.Column="1" Classes="choiceCard" Command="{Binding ChooseNewProfileCommand}"
+                                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top"
+                                                ToolTip.Tip="{l:T 'An empty profile; you say where it is saved'}">
+                                            <StackPanel Spacing="8" Margin="6,8">
+                                                <Border Classes="iconBadge large" HorizontalAlignment="Left"><PathIcon Data="{StaticResource Icon.Plus}" /></Border>
+                                                <TextBlock Text="{l:T 'Create a new profile'}" FontSize="{DynamicResource JP.FontSize.18}" FontWeight="Bold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{l:T 'Start empty and set up your controls yourself, or read the binds your games already have.'}" TextWrapping="Wrap" Opacity="0.85" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button x:Name="NoProfileLayOutButton" Grid.Column="2" Classes="choiceCard accent" Command="{Binding QuickSetupCommand}" IsEnabled="{Binding CanRun}"
+                                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top"
+                                                ToolTip.Tip="{l:T 'JoyPro puts the important functions of your games on your stick, throttle and pedals; you look at the result before anything changes'}">
+                                            <StackPanel Spacing="8" Margin="6,8">
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <Panel HorizontalAlignment="Left"><Border Classes="iconVeil" /><Border Classes="iconBadge large onAccent"><PathIcon Data="{StaticResource Icon.Wand}" /></Border></Panel>
+                                                    <Border Grid.Column="1" Classes="chip ok" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="8,2">
+                                                        <TextBlock Text="{l:T 'Recommended for new users'}" FontSize="{DynamicResource JP.FontSize.11}" FontWeight="SemiBold" />
+                                                    </Border>
+                                                </Grid>
+                                                <TextBlock Text="{l:T 'Lay it out for me'}" FontSize="{DynamicResource JP.FontSize.18}" FontWeight="Bold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{l:T 'JoyPro lays out your stick, throttle and pedals for your games. You look at it, say yes, and write it into your games.'}" TextWrapping="Wrap" Opacity="0.9" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- The games' command lists, brought up to date in the background for a new user (never in the way). -->
+                            <Border x:Name="CommandListUpdateArea" Classes="callout" IsVisible="{Binding ShowsCommandListUpdate}">
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <PathIcon Data="{StaticResource Icon.Database}" Width="18" Height="18" Classes="info" />
+                                        <TextBlock Text="{Binding CommandListUpdateText}" TextWrapping="Wrap" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding CommandListUpdateWhy}" TextWrapping="Wrap" Classes="caption" IsVisible="{Binding IsUpdatingCommandLists}" />
+                                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding CommandListUpdatePercent}" Height="4" IsVisible="{Binding IsUpdatingCommandLists}" />
+                                </StackPanel>
+                            </Border>
+
                             <!-- Notices -->
                             <Border Classes="callout error" IsVisible="{Binding HasMissingRequirements}">
                                 <StackPanel Spacing="6">
@@ -482,11 +540,11 @@
                                 </Grid>
                             </Border>
 
-                            <Border Classes="callout warn" IsVisible="{Binding HasDbUpdates}">
+                            <Border Classes="callout warn" IsVisible="{Binding ShowsDbUpdateNotice}">
                                 <StackPanel Spacing="6">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <PathIcon Data="{StaticResource Icon.Database}" Width="18" Height="18" Classes="warn" />
-                                        <TextBlock Classes="h3" Text="{l:T 'Command lists to build or update (JoyPro reads them from your installed games)'}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="h3" Text="{l:T 'Controls of your games to read (JoyPro reads them from the installed games)'}" TextWrapping="Wrap" />
                                     </StackPanel>
                                     <ItemsControl ItemsSource="{Binding DbUpdateItems}">
                                         <ItemsControl.ItemTemplate>
@@ -496,9 +554,9 @@
                                                     <Button Grid.Column="1" Content="{Binding RefreshLabel}" Classes="small" IsVisible="{Binding CanRefresh}"
                                                             Command="{Binding #RootWindow.DataContext.RefreshDbUpdateCommand}" CommandParameter="{Binding}"
                                                             ToolTip.Tip="{l:T 'Reads the game\'s commands from its own files into JoyPro\'s list (DCS is read without starting the game)'}" />
-                                                    <Button Grid.Column="2" Content="{l:T 'Keep DB'}" Classes="small" IsVisible="{Binding CanKeep}"
+                                                    <Button Grid.Column="2" Content="{l:T 'Keep as it is'}" Classes="small" IsVisible="{Binding CanKeep}"
                                                             Command="{Binding #RootWindow.DataContext.AcceptDbUpdateCommand}" CommandParameter="{Binding}"
-                                                            ToolTip.Tip="{l:T 'This game\'s current build counts as known; its DB stays as it is'}" />
+                                                            ToolTip.Tip="{l:T 'JoyPro keeps its list of this game as it is and stops asking'}" />
                                                 </Grid>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
@@ -506,8 +564,8 @@
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <Button Command="{Binding BuildMissingCommandListsCommand}" Content="{l:T 'Build All Missing Lists'}" Classes="small accent" IsEnabled="{Binding CanRun}" IsVisible="{Binding HasMissingCommandLists}"
                                                 ToolTip.Tip="{l:T 'Builds the command list of every installed game that has none yet, from the game\'s own files'}" />
-                                        <Button Command="{Binding CheckDbUpdatesCommand}" Content="{l:T 'Check Again'}" Classes="small" IsEnabled="{Binding CanRun}" />
-                                        <Button Command="{Binding AcceptDbUpdatesCommand}" Content="{l:T 'Keep All DBs, Hide Notice'}" Classes="small" IsEnabled="{Binding CanRun}" ToolTip.Tip="{l:T 'Marks the current game builds as known without refreshing the DBs'}" />
+                                        <Button Command="{Binding CheckDbUpdatesCommand}" Content="{l:T 'Check Again'}" Classes="small" IsEnabled="{Binding CanRun}" IsVisible="{Binding HasSeveralDbUpdates}" />
+                                        <Button Command="{Binding AcceptDbUpdatesCommand}" Content="{l:T 'Keep all as they are'}" Classes="small" IsEnabled="{Binding CanRun}" IsVisible="{Binding HasSeveralDbUpdates}" ToolTip.Tip="{l:T 'JoyPro keeps its lists of these games as they are and stops asking'}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -666,7 +724,7 @@
                                                 <!-- Setup wizard (MainWindowViewModel.SetupWizard.cs, docs/setup-wizard.md): relations and binds for the
                                                      watched games; the auto setup card above it names the games that need it. -->
                                                 <Button Grid.Column="4" Classes="icon small" Tag="{StaticResource Icon.Wand}" Content="{l:T 'Set up my devices automatically...'}" Command="{Binding OpenSetupWizardCommand}"
-                                                        IsEnabled="{Binding CanRun}" IsVisible="{Binding !ShowAutoSetupCard}"
+                                                        IsEnabled="{Binding CanRun}" IsVisible="{Binding ShowsSetupWizardButton}"
                                                         ToolTip.Tip="{l:T 'Binds the most important functions of the games you watch to your devices: roles, priorities, modifiers, where functions go; you review before anything changes'}" />
                                                 <!-- Watch all / none (MainWindowViewModel.GameSync.cs WatchAllGames): mixed when only some games are ticked. -->
                                                 <CheckBox Grid.Column="2" Name="WatchAllGamesBox" Content="{l:T 'Watch all'}" IsChecked="{Binding WatchAllGames}" VerticalAlignment="Center"
@@ -897,20 +955,8 @@
                                                     </StackPanel>
                                                     <CheckBox Content="{l:T 'All my DCS aircraft'}" IsChecked="{Binding ImportAllDcsPlanes}" />
                                                     <Border Classes="sunken" Padding="6" IsVisible="{Binding ShowDcsPlaneSelection}">
-                                                        <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
-                                                            <ItemsControl ItemsSource="{Binding ImportPlaneOptions}">
-                                                                <ItemsControl.ItemsPanel>
-                                                                    <ItemsPanelTemplate>
-                                                                        <WrapPanel />
-                                                                    </ItemsPanelTemplate>
-                                                                </ItemsControl.ItemsPanel>
-                                                                <ItemsControl.ItemTemplate>
-                                                                    <DataTemplate x:DataType="models:SelectableTagItem">
-                                                                        <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}" Width="200" Margin="0,0,6,2" />
-                                                                    </DataTemplate>
-                                                                </ItemsControl.ItemTemplate>
-                                                            </ItemsControl>
-                                                        </ScrollViewer>
+                                                        <!-- Each aircraft once, its seats below it (Models/SelectableTagTree.cs); the AI menu goes with its aircraft. -->
+                                                        <controls:GameTreeView DataContext="{Binding ImportPlaneTree}" Height="240" />
                                                     </Border>
                                                 </StackPanel>
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -950,15 +996,8 @@
                             <StackPanel IsVisible="{Binding ShowDcsPlaneSelection}" Spacing="6">
                                 <TextBlock Text="{l:T 'Select DCS aircraft to import'}" FontWeight="SemiBold" />
                                 <Border Classes="sunken" Padding="6">
-                                    <ScrollViewer Height="130" VerticalScrollBarVisibility="Auto">
-                                        <ItemsControl ItemsSource="{Binding ImportPlaneOptions}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate x:DataType="models:SelectableTagItem">
-                                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}" Margin="0,2,0,2" />
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </ScrollViewer>
+                                    <!-- Each aircraft once, its seats below it (Models/SelectableTagTree.cs); the AI menu goes with its aircraft. -->
+                                    <controls:GameTreeView DataContext="{Binding ImportPlaneTree}" Height="240" />
                                 </Border>
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                                     <TextBlock Text="{l:T 'Additional planes CSV'}" VerticalAlignment="Center" />
@@ -1167,6 +1206,10 @@
                                                                 </StackPanel>
                                                             </Grid>
                                                         </Button>
+                                                        <!-- The card's picture bar: the original picture, an own one, back to JoyPro's drawing -->
+                                                        <Border Margin="2,0,2,8" IsVisible="{Binding PictureChoice, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                            <controls:DevicePictureBar DataContext="{Binding PictureChoice}" Compact="True" />
+                                                        </Border>
                                                         <!-- Asked once per device before the maker's photo is downloaded (DevicePhotoConsent) -->
                                                         <Border Classes="raised" Padding="8" Margin="0,0,0,8" IsVisible="{Binding AsksPhotoConsent}">
                                                             <StackPanel Spacing="6">
@@ -3317,7 +3360,7 @@
                                      photo or JoyPro's drawing; or your layout file) on the picture canvas in Bind mode (contract:
                                      docs/ui/layout-redesign.md), the selected input and its relation picker on the right. -->
                                 <Border IsVisible="{Binding OpenVisualAssignMode}" Classes="surface" Padding="0" ClipToBounds="True">
-                                    <Grid RowDefinitions="Auto,560">
+                                    <Grid RowDefinitions="Auto,Auto,560">
                                         <Border Classes="toolbar">
                                             <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="10">
                                                 <Border Classes="iconBadge"><PathIcon Data="{StaticResource Icon.Image}" /></Border>
@@ -3342,7 +3385,11 @@
                                                 </StackPanel>
                                             </Grid>
                                         </Border>
-                                        <Grid Grid.Row="1" ColumnDefinitions="*,300">
+                                        <!-- The picture bar of the device (the same as on the Layout page) -->
+                                        <Border x:Name="VisualAssignPictureBar" Grid.Row="1" Classes="callout info" Margin="8,6,8,2" Padding="10,6" IsVisible="{Binding HasLayoutDevicePicture}">
+                                            <controls:DevicePictureBar DataContext="{Binding LayoutDevicePicture}" />
+                                        </Border>
+                                        <Grid Grid.Row="2" ColumnDefinitions="*,300">
                                             <Panel>
                                                 <Border Classes="canvasHost">
                                                     <controls:DeviceMarkerCanvas x:Name="VisualAssignCanvas"
@@ -3858,8 +3905,27 @@
 
                                     <!-- The axis response curve: opens by itself for an axis (closing it is remembered) -->
                                     <Border x:Name="AxisResponsePanel" IsVisible="{Binding SelectedBindIsAxis}">
-                                <Expander x:Name="AxisResponseExpander" Header="{l:T 'Axis response: curve, dead zone, saturation'}" HorizontalAlignment="Stretch" IsEnabled="{Binding SelectedBindIsAxis}" IsExpanded="{Binding IsAxisTuningExpanded}">
+                                <Expander x:Name="AxisResponseExpander" HorizontalAlignment="Stretch" IsEnabled="{Binding SelectedBindIsAxis}" IsExpanded="{Binding IsAxisTuningExpanded}">
+                                    <!-- Closed: what each aircraft gets now, in one line under the title (2.7.5) -->
+                                    <Expander.Header>
+                                        <StackPanel Spacing="1" Background="Transparent">
+                                            <TextBlock Text="{l:T 'Axis response: curve, dead zone, saturation'}" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="AxisResponseHeaderSummary" Classes="caption" Text="{Binding AxisTuningSummaryText}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis">
+                                                <TextBlock.IsVisible>
+                                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                        <Binding Path="HasAxisTuningSummary" />
+                                                        <Binding Path="!IsAxisTuningExpanded" />
+                                                    </MultiBinding>
+                                                </TextBlock.IsVisible>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Expander.Header>
                                     <StackPanel Margin="0,6,0,0" Spacing="8">
+                                        <!-- What applies now, per aircraft and where it comes from (2.7.5 report: "difficult to tell if
+                                             something is set from default or not") -->
+                                        <Border x:Name="AxisTuningSummary" Classes="callout" Padding="12,8" IsVisible="{Binding HasAxisTuningSummary}">
+                                            <TextBlock Text="{Binding AxisTuningSummaryText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        </Border>
                                         <!-- Multi-bind: which input of the relation this tunes (each input has its own curves) -->
                                         <Grid x:Name="AxisTuningInputPicker" ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding HasAxisTuningInputChoices}">
                                             <TextBlock Text="{l:T 'Input'}" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -3886,8 +3952,15 @@
                                                             <Grid ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding IsShown}">
                                                                 <Border Width="{Binding IndentWidth}" />
                                                                 <CheckBox Grid.Column="1" IsChecked="{Binding IsChecked}" Content="{Binding Label}" ToolTip.Tip="{Binding UsesTip}" MinHeight="28" />
-                                                                <TextBlock Grid.Column="2" Classes="caption" Text="{Binding UsesText}" ToolTip.Tip="{Binding UsesTip}"
-                                                                           VerticalAlignment="Center" TextWrapping="Wrap" Margin="14,0,0,0" />
+                                                                <!-- Set by you (blue), detent mode (green), blocks detent mode (orange); inherited: no mark, italic -->
+                                                                <Grid Grid.Column="2" ColumnDefinitions="Auto,*" Margin="14,0,0,0" VerticalAlignment="Center">
+                                                                    <Border Classes="chip" Classes.recommended="{Binding IsChipOwn}" Classes.ok="{Binding IsChipDetent}" Classes.warn="{Binding IsChipBlocked}"
+                                                                            IsVisible="{Binding HasChip}" Margin="0,0,8,0" ToolTip.Tip="{Binding UsesTip}">
+                                                                        <TextBlock Text="{Binding ChipText}" />
+                                                                    </Border>
+                                                                    <TextBlock Grid.Column="1" Classes="caption" Classes.inherited="{Binding IsInherited}" Text="{Binding UsesText}" ToolTip.Tip="{Binding UsesTip}"
+                                                                               VerticalAlignment="Center" TextWrapping="Wrap" />
+                                                                </Grid>
                                                             </Grid>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
@@ -3914,7 +3987,8 @@
                                             </ItemsControl>
                                         </StackPanel>
                                         <TextBlock x:Name="AxisTuningStatusLine" Text="{Binding AxisTuningStatus}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                        <TextBlock x:Name="AxisTuningSavePlanLine" Text="{Binding AxisTuningSavePlanText}" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="AxisTuningSavePlanLine" Text="{Binding AxisTuningSavePlanText}" TextWrapping="Wrap"
+                                                   IsVisible="{Binding AxisTuningSavePlanText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                         <TextBlock x:Name="AxisTuningReplaceLine" Text="{Binding AxisTuningReplaceText}" Foreground="{DynamicResource JP.WarnTextBrush}" FontWeight="SemiBold"
                                                    TextWrapping="Wrap" IsVisible="{Binding HasAxisTuningReplaceText}" />
                                         <TextBlock Text="{Binding AxisTuningModelText}" FontSize="{DynamicResource JP.FontSize.11}" Opacity="0.8" TextWrapping="Wrap" />
@@ -4044,6 +4118,20 @@
                                                            FontSize="{DynamicResource JP.FontSize.11}"
                                                            TextWrapping="Wrap"
                                                            IsVisible="{Binding HasAxisTuningValidation}" />
+                                                <!-- Why Save is off, or why detent mode is off for the ticked aircraft, with the one click out -->
+                                                <Border x:Name="AxisTuningNotice" Classes="callout warn" Padding="12,8" IsVisible="{Binding HasAxisTuningNotice}">
+                                                    <StackPanel Spacing="6">
+                                                        <TextBlock Text="{Binding AxisTuningNoticeText}" TextWrapping="Wrap" />
+                                                        <Button x:Name="AxisTuningEditDefaultButton" Classes="accent" HorizontalAlignment="Left" Command="{Binding EditDefaultCurveInsteadCommand}"
+                                                                Content="{l:T 'Edit the default curve instead'}" IsVisible="{Binding IsAxisTuningWayOutEditDefault}"
+                                                                ToolTip.Tip="{l:T 'Ticks Default curve: the curve detent mode bends for these aircraft. Nothing is stored until you press Save.'}" />
+                                                        <Button x:Name="AxisTuningHandButton" Classes="accent" HorizontalAlignment="Left" Command="{Binding HandAxisTuningToDetentCommand}"
+                                                                AutomationProperties.Name="{l:T 'Hand them to detent mode'}" IsVisible="{Binding IsAxisTuningWayOutHand}"
+                                                                ToolTip.Tip="{Binding AxisTuningWayOutTip}">
+                                                            <TextBlock Text="{Binding AxisTuningWayOutText}" TextWrapping="Wrap" />
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Border>
                                                 <WrapPanel>
                                                     <Button x:Name="AxisTuningSaveButton"
                                                             Command="{Binding SaveAxisTuningCommand}"
@@ -4055,6 +4143,7 @@
                                                             Command="{Binding ClearAxisTuningCommand}"
                                                             Content="{Binding AxisTuningClearText}"
                                                             IsEnabled="{Binding CanClearAxisTuning}"
+                                                            IsVisible="{Binding CanClearAxisTuning}"
                                                             ToolTip.Tip="{l:T 'Removes the own curve of the ticked rows, in one step (Ctrl+Z undoes it): an aircraft then uses its game\'s curve, a game the default curve.'}"
                                                             Margin="0,0,8,4" />
                                                     <!-- The same response on another axis in one step (Thrust Left -> Thrust Right; Ctrl+Z undoes it) -->
@@ -4107,18 +4196,77 @@
 
                                     <!-- Detent mode: one throttle relation for all aircraft (docs/axis-curves.md "Detent mode") -->
                                     <Border IsVisible="{Binding SelectedBindIsAxis}">
-                                <Expander x:Name="DetentModeExpander" Header="{l:T 'Detent mode: one throttle for all aircraft (afterburner detent)'}" HorizontalAlignment="Stretch" IsEnabled="{Binding SelectedBindIsAxis}" IsExpanded="{Binding IsDetentExpanded}">
+                                <Expander x:Name="DetentModeExpander" HorizontalAlignment="Stretch" IsEnabled="{Binding SelectedBindIsAxis}" IsExpanded="{Binding IsDetentExpanded}">
+                                    <!-- The header says whether detent mode works and for which aircraft, also while closed (2.7.5) -->
+                                    <Expander.Header>
+                                        <StackPanel Spacing="2" Background="Transparent">
+                                            <TextBlock Text="{l:T 'Detent mode: one throttle for all aircraft (afterburner detent)'}" TextWrapping="Wrap" />
+                                            <Border x:Name="DetentHeaderChip" Classes="chip" Classes.ok="{Binding DetentHeaderActive}" IsVisible="{Binding HasDetentHeaderSummary}">
+                                                <TextBlock Text="{Binding DetentHeaderSummary}" />
+                                            </Border>
+                                        </StackPanel>
+                                    </Expander.Header>
                                     <StackPanel Margin="0,6,0,0" Spacing="8">
                                         <TextBlock x:Name="DetentExplanation" Text="{l:T 'One throttle relation for every aircraft: JoyPro bends the curve per aircraft, so your throttle\'s afterburner detent is exactly where that aircraft\'s afterburner starts.'}"
                                                    FontSize="{DynamicResource JP.FontSize.11}" TextWrapping="Wrap" />
-                                        <TextBlock x:Name="DetentAxisExplanation" Text="{l:T 'The calibration belongs to the device axis: every throttle relation on it shares it, and a left and a right lever are separate axes.'}"
-                                                   FontSize="{DynamicResource JP.FontSize.11}" TextWrapping="Wrap" />
-                                        <WrapPanel>
-                                            <CheckBox Content="{l:T 'Detent mode on'}" IsChecked="{Binding DetentOn}" IsEnabled="{Binding DetentLoaded}" Margin="0,0,16,0" />
-                                            <CheckBox Content="{l:T 'Aircraft without afterburner: full power at the detent'}" IsChecked="{Binding DetentNoAbFull}" IsEnabled="{Binding DetentLoaded}"
-                                                      ToolTip.Tip="{l:T 'An aircraft without afterburner has nothing behind the detent, so it reaches full power there; otherwise you would have to push through the detent for the last part. Off: its curve runs over the whole travel.'}" Margin="0,0,16,0" />
-                                            <Button Command="{Binding StartDetentWizardCommand}" Content="{l:T 'Calibrate detent...'}" Margin="0,0,8,0"
+                                        <!-- The result: active for which aircraft, which ones an own curve keeps out, the other lever -->
+                                        <Border x:Name="DetentResult" Classes="callout" Classes.ok="{Binding IsDetentResultOk}" Classes.warn="{Binding IsDetentResultWarn}" Padding="12,8"
+                                                IsVisible="{Binding HasDetentResult}">
+                                            <StackPanel Spacing="6">
+                                                <TextBlock x:Name="DetentResultLine" Text="{Binding DetentResultText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding DetentPairNote}" FontSize="{DynamicResource JP.FontSize.11.5}" TextWrapping="Wrap" IsVisible="{Binding HasDetentPairNote}" />
+                                                <WrapPanel IsVisible="{Binding HasDetentHandButton}">
+                                                    <Button x:Name="DetentHandButton" Classes="accent" Command="{Binding HandDetentAircraftCommand}" ToolTip.Tip="{Binding DetentHandTip}" Margin="0,0,8,0"
+                                                            AutomationProperties.Name="{l:T 'Hand them to detent mode'}">
+                                                        <TextBlock Text="{Binding DetentHandText}" TextWrapping="Wrap" />
+                                                    </Button>
+                                                </WrapPanel>
+                                                <Button x:Name="DetentPairButton" Classes="icon" Tag="{StaticResource Icon.Copy}" Command="{Binding CopyDetentToPairCommand}" IsVisible="{Binding HasDetentPairButton}"
+                                                        HorizontalAlignment="Left" AutomationProperties.Name="{l:T 'Same for the other lever'}"
+                                                        Content="{Binding DetentPairText}"
+                                                        ToolTip.Tip="{l:T 'The other lever gets the same detent mode in one step, with this axis\'s calibration until you calibrate it there: Ctrl+Z undoes it.'}" />
+                                                <TextBlock Text="{l:T 'Every change here is saved in your profile at once; Ctrl+Z undoes it. In the game: after the next export.'}"
+                                                           FontSize="{DynamicResource JP.FontSize.11}" Opacity="0.85" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                        <!-- Step 1: the calibration of the device axis -->
+                                        <StackPanel x:Name="DetentStepCalibrate" Spacing="4">
+                                            <TextBlock Text="{l:T 'Step 1: calibrate the detent'}" FontWeight="SemiBold"
+                                                       ToolTip.Tip="{l:T 'The calibration belongs to the device axis: every throttle relation on it shares it, and a left and a right lever are separate axes.'}" />
+                                            <TextBlock x:Name="DetentCalibrationState" Text="{Binding DetentCalibrationText}" FontSize="{DynamicResource JP.FontSize.11.5}" TextWrapping="Wrap"
+                                                       Classes.okText="{Binding DetentHasCalibration}" Classes.warnText="{Binding !DetentHasCalibration}"
+                                                       ToolTip.Tip="{l:T 'The calibration is part of the profile: Undo or restoring an older version can bring back the state before it. Without one, every aircraft keeps the relation\'s curve.'}" />
+                                            <Button Command="{Binding StartDetentWizardCommand}" Content="{l:T 'Calibrate detent...'}" HorizontalAlignment="Left" Classes.accent="{Binding !DetentHasCalibration}"
                                                     ToolTip.Tip="{l:T 'Move the throttle to idle, to the detent and to full; JoyPro reads the device live. Stored for this device axis, for every throttle relation on it.'}" />
+                                            <!-- Calibration wizard -->
+                                            <Border IsVisible="{Binding IsDetentWizardOpen}" Background="{DynamicResource JP.SurfaceRaisedBrush}" BorderBrush="{DynamicResource JP.AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Text="{Binding DetentWizardStepTitle}" FontWeight="SemiBold" FontSize="{DynamicResource JP.FontSize.13}" />
+                                                    <TextBlock Text="{Binding DetentWizardStepText}" TextWrapping="Wrap" />
+                                                    <controls:DetentTravelBar Raw="{Binding DetentWizardRaw}" Marks="{Binding DetentWizardMarks}" IsVisible="{Binding IsDetentWizardCapturing}" />
+                                                    <TextBlock Text="{Binding DetentWizardLiveText}" FontSize="{DynamicResource JP.FontSize.11}" IsVisible="{Binding IsDetentWizardCapturing}" />
+                                                    <TextBlock Text="{Binding DetentWizardMarksText}" FontSize="{DynamicResource JP.FontSize.11}" Opacity="0.85" />
+                                                    <TextBlock Text="{Binding DetentWizardError}" Foreground="{DynamicResource JP.WarnTextBrush}" FontSize="{DynamicResource JP.FontSize.11}" TextWrapping="Wrap" IsVisible="{Binding HasDetentWizardError}" />
+                                                    <WrapPanel>
+                                                        <Button Command="{Binding ConfirmDetentWizardStepCommand}" Content="{l:T 'Confirm'}" IsEnabled="{Binding CanConfirmDetentWizardStep}" IsVisible="{Binding IsDetentWizardCapturing}" Margin="0,0,8,0" />
+                                                        <Button Command="{Binding SkipDetentWizardStepCommand}" Content="{l:T 'Skip'}" IsVisible="{Binding CanSkipDetentWizardStep}" Margin="0,0,8,0" />
+                                                        <Button Command="{Binding SaveDetentWizardCommand}" Content="{l:T 'Save calibration'}" IsVisible="{Binding IsDetentWizardSummary}" Margin="0,0,8,0" />
+                                                        <Button Command="{Binding BackDetentWizardStepCommand}" Content="{l:T 'Back'}" IsEnabled="{Binding CanGoBackDetentWizard}" Margin="0,0,8,0" />
+                                                        <Button Command="{Binding CancelDetentWizardCommand}" Content="{l:T 'Cancel'}" />
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                        <!-- Step 2: switch it on (stored at once) -->
+                                        <StackPanel x:Name="DetentStepOn" Spacing="4">
+                                            <TextBlock Text="{l:T 'Step 2: switch detent mode on'}" FontWeight="SemiBold" />
+                                            <WrapPanel>
+                                                <CheckBox x:Name="DetentOnBox" Content="{l:T 'Detent mode on'}" IsChecked="{Binding DetentOn}" IsEnabled="{Binding DetentLoaded}" Margin="0,0,16,0" FontWeight="SemiBold" />
+                                                <CheckBox Content="{l:T 'Aircraft without afterburner: full power at the detent'}" IsChecked="{Binding DetentNoAbFull}" IsEnabled="{Binding DetentLoaded}"
+                                                          ToolTip.Tip="{l:T 'An aircraft without afterburner has nothing behind the detent, so it reaches full power there; otherwise you would have to push through the detent for the last part. Off: its curve runs over the whole travel.'}" Margin="0,0,16,0" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                        <WrapPanel>
                                             <Button Command="{Binding OpenDetentMergeCommand}" Content="{l:T 'Merge my throttle relations...'}" Margin="0,0,8,0"
                                                     ToolTip.Tip="{l:T 'Your per-aircraft throttle relations on one device axis become one relation in detent mode (preview first, undo afterwards).'}" />
                                             <!-- The same detent mode on another axis (Thrust Right -> Thrust Left; 2.7.1 report), one step -->
@@ -4150,31 +4298,9 @@
                                             </Button>
                                             <Button Command="{Binding ReloadDetentCommand}" Content="{l:T 'Reload'}" />
                                         </WrapPanel>
-                                        <TextBlock x:Name="DetentNoAfterburnerExplanation" Text="{l:T 'Full power at the detent is on by default: an aircraft without afterburner has nothing behind the detent, so it reaches full power there; otherwise you would have to push through the detent for the last part. Off: its curve runs over the whole travel.'}"
-                                                   FontSize="{DynamicResource JP.FontSize.11}" Opacity="0.85" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding DetentStatus}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                        <TextBlock x:Name="DetentCalibrationState" Text="{Binding DetentCalibrationText}" FontSize="{DynamicResource JP.FontSize.11.5}" TextWrapping="Wrap"
-                                                   ToolTip.Tip="{l:T 'The calibration is part of the profile: Undo or restoring an older version can bring back the state before it. Without one, every aircraft keeps the relation\'s curve.'}" />
+                                        <!-- Loading, or the engine's answer could not be read (the result above says the rest) -->
+                                        <TextBlock Text="{Binding DetentStatus}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding !DetentLoaded}" />
                                         <TextBlock Text="{Binding DetentWarningText}" Foreground="{DynamicResource JP.WarnTextBrush}" FontSize="{DynamicResource JP.FontSize.11}" TextWrapping="Wrap" IsVisible="{Binding HasDetentWarning}" />
-
-                                        <!-- Calibration wizard -->
-                                        <Border IsVisible="{Binding IsDetentWizardOpen}" Background="{DynamicResource JP.SurfaceRaisedBrush}" BorderBrush="{DynamicResource JP.AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
-                                            <StackPanel Spacing="6">
-                                                <TextBlock Text="{Binding DetentWizardStepTitle}" FontWeight="SemiBold" FontSize="{DynamicResource JP.FontSize.13}" />
-                                                <TextBlock Text="{Binding DetentWizardStepText}" TextWrapping="Wrap" />
-                                                <controls:DetentTravelBar Raw="{Binding DetentWizardRaw}" Marks="{Binding DetentWizardMarks}" IsVisible="{Binding IsDetentWizardCapturing}" />
-                                                <TextBlock Text="{Binding DetentWizardLiveText}" FontSize="{DynamicResource JP.FontSize.11}" IsVisible="{Binding IsDetentWizardCapturing}" />
-                                                <TextBlock Text="{Binding DetentWizardMarksText}" FontSize="{DynamicResource JP.FontSize.11}" Opacity="0.85" />
-                                                <TextBlock Text="{Binding DetentWizardError}" Foreground="{DynamicResource JP.WarnTextBrush}" FontSize="{DynamicResource JP.FontSize.11}" TextWrapping="Wrap" IsVisible="{Binding HasDetentWizardError}" />
-                                                <WrapPanel>
-                                                    <Button Command="{Binding ConfirmDetentWizardStepCommand}" Content="{l:T 'Confirm'}" IsEnabled="{Binding CanConfirmDetentWizardStep}" IsVisible="{Binding IsDetentWizardCapturing}" Margin="0,0,8,0" />
-                                                    <Button Command="{Binding SkipDetentWizardStepCommand}" Content="{l:T 'Skip'}" IsVisible="{Binding CanSkipDetentWizardStep}" Margin="0,0,8,0" />
-                                                    <Button Command="{Binding SaveDetentWizardCommand}" Content="{l:T 'Save calibration'}" IsVisible="{Binding IsDetentWizardSummary}" Margin="0,0,8,0" />
-                                                    <Button Command="{Binding BackDetentWizardStepCommand}" Content="{l:T 'Back'}" IsEnabled="{Binding CanGoBackDetentWizard}" Margin="0,0,8,0" />
-                                                    <Button Command="{Binding CancelDetentWizardCommand}" Content="{l:T 'Cancel'}" />
-                                                </WrapPanel>
-                                            </StackPanel>
-                                        </Border>
 
                                         <!-- Merge helper -->
                                         <Border IsVisible="{Binding IsDetentMergeOpen}" Background="{DynamicResource JP.SurfaceRaisedBrush}" BorderBrush="{DynamicResource JP.BorderStrongBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
@@ -4688,6 +4814,12 @@
                                     </Border>
 
                                     <DockPanel Grid.Row="1">
+                                    <!-- The picture bar of the shown device (DevicePictureBar): the original picture of exactly this
+                                         model, an own picture, back to JoyPro's drawing; the model's choice in every place. -->
+                                    <Border x:Name="LayoutDevicePictureBar" DockPanel.Dock="Top" Classes="callout info" Margin="8,6,8,2" Padding="10,6"
+                                            IsVisible="{Binding HasLayoutDevicePicture}">
+                                        <controls:DevicePictureBar DataContext="{Binding LayoutDevicePicture}" />
+                                    </Border>
                                     <!-- The connected devices' reference photos are not on this PC yet: an inline banner above the
                                          picture (it never covers it), the progress of the download in its place. -->
                                     <Border x:Name="LayoutReferencePhotoOffer" DockPanel.Dock="Top" Classes="sunken" Margin="8,6,8,2" Padding="10,6"
@@ -4711,7 +4843,7 @@
                                             <ProgressBar Minimum="0" Maximum="100" Value="{Binding ReferencePhotoProgressPercent}" Height="4" />
                                         </StackPanel>
                                     </Border>
-                                    <Panel>
+                                    <Panel x:Name="LayoutCanvasArea">
                                         <!-- Several views on one page (MainWindowViewModel.MultiView.cs, MultiViewCanvas): over everything else -->
                                         <Border Classes="canvasHost" IsVisible="{Binding IsMultiViewOpen}" ZIndex="10" Background="{DynamicResource JP.SurfaceBrush}">
                                             <Grid RowDefinitions="Auto,*,Auto">
@@ -4913,12 +5045,18 @@
                                         </Border>
 
                                         <!-- The device, the picture choice and the grip on a base -->
-                                        <Border Classes="floatingLabel" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" IsVisible="{Binding ShowWorkspaceLabel}">
+                                        <Border x:Name="LayoutDeviceCard" Classes="floatingLabel" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" IsVisible="{Binding ShowWorkspaceLabel}">
                                             <StackPanel Spacing="6">
+                                                <!-- A low picture area (1280 x 800): the card shows its title row only, the drawing gets the room; the
+                                                     arrow opens the rest (MainWindow.LayoutDeviceCard.cs). -->
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <PathIcon Data="{StaticResource Icon.Joystick}" Width="14" Height="14" Foreground="{DynamicResource JP.AccentTextBrush}" />
-                                                    <TextBlock Text="{Binding LayoutWorkspaceDeviceTitle}" FontWeight="SemiBold" MaxWidth="300" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock x:Name="LayoutDeviceCardTitle" Text="{Binding LayoutWorkspaceDeviceTitle}" FontWeight="SemiBold" MaxWidth="300" TextTrimming="CharacterEllipsis" />
+                                                    <Button x:Name="LayoutDeviceCardMore" Classes="icon small ghost iconOnly" Tag="{StaticResource Icon.ChevronDown}" IsVisible="False"
+                                                            Click="LayoutDeviceCardMoreClicked" Padding="4,2" MinHeight="22" ToolTip.Tip="{l:T 'The pictures, the icon and the name of this device'}"
+                                                            AutomationProperties.Name="{l:T 'More about this device'}" />
                                                 </StackPanel>
+                                                <StackPanel x:Name="LayoutDeviceCardDetails" Spacing="6">
                                                 <!-- The pictures of the device: your layout, your photo, the maker's photos (one per view), JoyPro's drawing -->
                                                 <ItemsControl ItemsSource="{Binding WorkspacePictures}" IsVisible="{Binding HasSeveralWorkspacePictures}">
                                                     <ItemsControl.ItemsPanel>
@@ -4937,10 +5075,17 @@
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
                                                 <!-- The maker's photo a line drawing was made from: downloaded only by this click (and the device's photo consent) -->
+                                                <!-- (only while the picture bar above does not offer the same download) -->
                                                 <Button x:Name="DownloadReferencePhotoButton" Classes="icon small" Tag="{StaticResource Icon.Import}" FontSize="{DynamicResource JP.FontSize.11.5}" HorizontalAlignment="Left"
                                                         Content="{l:T 'Download the reference photo'}" Command="{Binding DeviceReference.DownloadReferencePhotoCommand}"
-                                                        IsVisible="{Binding DeviceReference.CanDownloadReferencePhoto, FallbackValue=False}"
-                                                        ToolTip.Tip="{l:T 'Download the maker\'s product photo this drawing was made from (stored on this PC only, never shipped)'}" />
+                                                        ToolTip.Tip="{l:T 'Download the maker\'s product photo this drawing was made from (stored on this PC only, never shipped)'}">
+                                                    <Button.IsVisible>
+                                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                            <Binding Path="DeviceReference.CanDownloadReferencePhoto" FallbackValue="False" />
+                                                            <Binding Path="!LayoutDevicePicture.CanDownload" FallbackValue="True" />
+                                                        </MultiBinding>
+                                                    </Button.IsVisible>
+                                                </Button>
                                                 <StackPanel Spacing="4" MaxWidth="460">
                                                     <ProgressBar Height="4" Minimum="0" Maximum="1" Value="{Binding DeviceReference.ReferencePhotoProgress, FallbackValue=0}"
                                                                  IsIndeterminate="{Binding !DeviceReference.ReferencePhotoProgressKnown, FallbackValue=False}"
@@ -5047,6 +5192,7 @@
                                                 <TextBlock Classes="caption" Text="{Binding DeviceReference.PhotoCredit}" IsVisible="{Binding DeviceReference.PhotoCredit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                                 <!-- A community 2D layout: its maker is named wherever it is shown -->
                                                 <TextBlock x:Name="LayoutVariantCredit" Classes="caption" Text="{Binding LayoutVariantCreditText}" IsVisible="{Binding HasLayoutVariantCredit}" />
+                                                </StackPanel>
                                             </StackPanel>
                                         </Border>
 
@@ -5834,20 +5980,8 @@
                                                 <CheckBox Grid.Column="1" Content="{l:T 'All'}" IsChecked="{Binding LayoutSelectAllPlanes}" MinWidth="0" />
                                                 <CheckBox Grid.Column="2" Content="{l:T 'None'}" IsChecked="{Binding LayoutSelectNonePlanes}" MinWidth="0" />
                                             </Grid>
-                                            <ScrollViewer MaxHeight="170" VerticalScrollBarVisibility="Auto" IsEnabled="{Binding LayoutIncludePlanes}">
-                                                <ItemsControl ItemsSource="{Binding LayoutPlaneOptions}">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <WrapPanel />
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate x:DataType="models:SelectableTagItem">
-                                                            <ToggleButton Classes="filterChip trimmed" Content="{Binding Name}" IsChecked="{Binding IsSelected}" />
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                            </ScrollViewer>
+                                            <!-- Each aircraft once, its seats below it (Models/SelectableTagTree.cs); the AI menu goes with its aircraft. -->
+                                            <controls:GameTreeView DataContext="{Binding LayoutPlaneTree}" Height="260" />
                                         </StackPanel>
                                     </Border>
 
@@ -6592,6 +6726,11 @@
                             <StackPanel Spacing="8" IsVisible="{Binding HasSelectedHudWidget}">
                                 <TextBlock Text="{Binding SelectedHudWidget.Title, Converter={x:Static l:TConverter.Instance}}" FontSize="{DynamicResource JP.FontSize.16}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                 <TextBlock Text="{Binding SelectedHudWidget.Subtitle, Converter={x:Static l:TConverter.Instance}}" Opacity="0.7" TextWrapping="Wrap" />
+                                <!-- The device's picture bar (the same as on the Layout page): the original picture, an own one, or
+                                     JoyPro's drawing (the HUD then shows no photo, its buttons as a grid) -->
+                                <Border x:Name="HudDevicePictureBar" Classes="callout info" Padding="8,6" Margin="0,2,0,4" IsVisible="{Binding HasHudDevicePicture}">
+                                    <controls:DevicePictureBar DataContext="{Binding HudDevicePicture}" />
+                                </Border>
                                 <CheckBox Content="{l:T 'Show on my screen'}" IsChecked="{Binding SelectedHudWidget.Visible}" />
                                 <CheckBox Content="{l:T 'Show in the stream'}" IsChecked="{Binding SelectedHudWidget.StreamVisible}" />
                                 <TextBlock Text="{l:T 'Size'}" />
@@ -7938,6 +8077,9 @@
                                                                         Command="{Binding #RootWindow.DataContext.RemoveDeviceCardCommand}" CommandParameter="{Binding}"
                                                                         ToolTip.Tip="{l:T 'Remove this device\'s binds from your profile (asks first)'}" />
                                                             </WrapPanel>
+                                                            <Border Margin="0,4,0,0" IsVisible="{Binding PictureChoice, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                                <controls:DevicePictureBar DataContext="{Binding PictureChoice}" Compact="True" />
+                                                            </Border>
                                                         </StackPanel>
                                                     </Grid>
                                                 </Border>
@@ -8105,15 +8247,8 @@
                                         <CheckBox Content="{l:T 'None'}" IsChecked="{Binding DcsRefreshSelectNonePlanes}" />
                                     </WrapPanel>
                                     <Border BorderBrush="{DynamicResource JP.BorderStrongBrush}" BorderThickness="1" CornerRadius="6" Padding="6">
-                                        <ScrollViewer Height="120" VerticalScrollBarVisibility="Auto">
-                                            <ItemsControl ItemsSource="{Binding DcsRefreshPlaneOptions}">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="models:SelectableTagItem">
-                                                        <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}" Margin="0,2,8,2" />
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </ScrollViewer>
+                                        <!-- Each aircraft once, its seats below it (Models/SelectableTagTree.cs); the AI menu goes with its aircraft. -->
+                                        <controls:GameTreeView DataContext="{Binding DcsRefreshPlaneTree}" Height="240" />
                                     </Border>
                                     <WrapPanel>
                                         <CheckBox Content="{l:T 'Headless (recommended: DCS stays closed, uses DCS\'s own Lua export)'}" IsChecked="{Binding DcsRefreshHeadlessLua}" Margin="0,0,10,0" />

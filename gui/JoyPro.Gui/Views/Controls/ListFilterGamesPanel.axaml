@@ -7,6 +7,17 @@
              x:Class="JoyPro.Gui.Views.Controls.ListFilterGamesPanel"
              x:DataType="vm:ListFilterViewModel">
     <!-- The games of the filter bar, each with its aircraft (in the Games drop-down of ListFilterBar). -->
+    <UserControl.Resources>
+        <DataTemplate x:Key="FilterPlaneOption" x:DataType="models:FilterOptionItem">
+            <CheckBox IsChecked="{Binding IsChecked}" IsVisible="{Binding IsVisible}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                      Classes.dim="{Binding IsEmpty}" ToolTip.Tip="{Binding Tooltip}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding CountText}" />
+                </Grid>
+            </CheckBox>
+        </DataTemplate>
+    </UserControl.Resources>
     <UserControl.Styles>
         <Style Selector="CheckBox.dim">
             <Setter Property="Opacity" Value="0.5" />
@@ -51,16 +62,38 @@
                                     <TextBox Text="{Binding PlaneFilterText}" Watermark="{l:T 'Filter, e.g. A-10'}" MinWidth="140" IsVisible="{Binding HasManyPlanes}"
                                              ToolTip.Tip="{l:T 'Shows only the aircraft with these letters; All and None then tick only those'}" />
                                 </WrapPanel>
-                                <ItemsControl ItemsSource="{Binding Planes}">
+                                <!-- Each aircraft once, its seats below it (Mi-24P: pilot, operator, gunner); the AI menu goes with its
+                                     aircraft's tick. -->
+                                <ItemsControl ItemsSource="{Binding PlaneGroups}">
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="models:FilterOptionItem">
-                                            <CheckBox IsChecked="{Binding IsChecked}" IsVisible="{Binding IsVisible}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                                      Classes.dim="{Binding IsEmpty}" ToolTip.Tip="{l:T 'Relations with an action for this aircraft'}">
-                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding CountText}" />
+                                        <DataTemplate x:DataType="models:FilterPlaneGroup">
+                                            <StackPanel IsVisible="{Binding IsVisible}">
+                                                <ContentControl Content="{Binding Single}" IsVisible="{Binding IsSingle}" ContentTemplate="{StaticResource FilterPlaneOption}" />
+                                                <Grid ColumnDefinitions="22,*" ColumnSpacing="2" IsVisible="{Binding HasSeats}">
+                                                    <Button Classes="ghost small" Padding="2" Width="20" Height="20" Command="{Binding ToggleExpandedCommand}"
+                                                            ToolTip.Tip="{l:T 'Show its seats'}">
+                                                        <Panel>
+                                                            <TextBlock Text="&gt;" FontWeight="Bold" IsVisible="{Binding !IsExpanded}" HorizontalAlignment="Center" />
+                                                            <TextBlock Text="v" FontWeight="Bold" IsVisible="{Binding IsExpanded}" HorizontalAlignment="Center" />
+                                                        </Panel>
+                                                    </Button>
+                                                    <CheckBox Grid.Column="1" IsChecked="{Binding IsChecked}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                              ToolTip.Tip="{l:T 'Relations with an action for this aircraft, any seat'}">
+                                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                                                            <TextBlock Grid.Column="1" Classes="caption" Text="{Binding CountText}" />
+                                                        </Grid>
+                                                    </CheckBox>
                                                 </Grid>
-                                            </CheckBox>
+                                                <ItemsControl ItemsSource="{Binding Seats}" ItemTemplate="{StaticResource FilterPlaneOption}" Margin="24,0,0,2">
+                                                    <ItemsControl.IsVisible>
+                                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                            <Binding Path="HasSeats" />
+                                                            <Binding Path="IsExpanded" />
+                                                        </MultiBinding>
+                                                    </ItemsControl.IsVisible>
+                                                </ItemsControl>
+                                            </StackPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>

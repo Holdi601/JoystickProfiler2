@@ -411,7 +411,10 @@ public sealed class DetentModeTests
         vm.ApplyDetentShow(DetentFakeEngine.ShowJson.Replace("\"Source\":\"wizard\"", "\"Source\":\"copy\"")
             .Replace("\"OwnScope\":\"\",\"PlaneCurves\":true,\"Fit\":{\"Method\":\"user curve\"", "\"OwnScope\":\"game:DCS\",\"PlaneCurves\":true,\"Fit\":{\"Method\":\"user curve\""));
         Assert.Contains("uses the calibration copied from another lever", vm.DetentCalibrationText);
-        Assert.Contains("DCS: own tuning (game:DCS) wins over detent mode. To let detent mode bend it, tick DCS in the curve above and press Use the default curve again.", vm.DetentGroups[0].GamesText);
+        Assert.Contains("DCS: an own curve wins over detent mode.", vm.DetentGroups[0].GamesText);
+        // The result line counts it as blocked and offers to hand it back (an engine before 2.7.5: from the game's own scope).
+        Assert.Contains("blocked: ", vm.DetentResultText);
+        Assert.True(vm.HasDetentHandButton);
     });
 
     // 2.7.1 report: "make visible in the graph where the afterburner starts": binds tuning show's Resolved.Detent.

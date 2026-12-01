@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -49,6 +49,12 @@ namespace JoyPro.Engine
                 Grid = C(p.Grid), Text = C(p.Text), Faint = C(p.Faint), Line = C(p.Line), LineGlow = C(p.LineGlow), Header = C(p.Band),
                 HeaderText = C(p.BandText), HeaderBox = C(p.BandBox), HeaderBoxText = C(p.BandBoxText), PictureBack = C(p.PictureBack), OtherText = C(p.OtherText)
             };
+        }
+
+        // The background under the device picture of a sheet (the wizard's numbered picture keeps it).
+        internal static Color PictureBackOf(bool dark)
+        {
+            return PaletteOf(dark).PictureBack;
         }
 
         internal static Color C(uint argb)

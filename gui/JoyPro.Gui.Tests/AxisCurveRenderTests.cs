@@ -292,6 +292,42 @@ internal static class AvaloniaRenderThread
         return thread;
     });
 
+    public static bool Started => Worker.IsValueCreated;
+
+    // (fix 2.7.6: the suite's test host still grew to 7 GB) A window a test made and never closed stays rooted by its
+    // native window (the input pane's and the drop target's COM handles hold it), and with it the view model, the page
+    // and the render data: 250 to 340 MB per render test. After every test the native windows still open are destroyed
+    // (as Close does after its Closing event; a test never keeps a window for the next one).
+    public static int CloseLeftWindows()
+    {
+        if (!Started)
+            return 0;
+        int closed = 0;
+        Run(() =>
+        {
+            Type? type = Type.GetType("Avalonia.Win32.WindowImpl, Avalonia.Win32");
+            if (type?.GetField("s_instances", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.GetValue(null) is not System.Collections.IList list)
+                return;
+            object[] open;
+            lock (list)
+                open = [.. list.Cast<object>()];
+            foreach (IDisposable impl in open.OfType<IDisposable>())
+            {
+                try
+                {
+                    impl.Dispose();
+                    closed++;
+                }
+                catch (Exception)
+                {
+                }
+            }
+            if (closed > 0)
+                Pump();
+        });
+        return closed;
+    }
+
     public static void Run(Action action)
     {
         _ = Worker.Value;
@@ -336,17 +372,20 @@ internal static class AvaloniaRenderThread
 
     // A view model test that ran just before (on another thread) can leave Avalonia's dispatcher suspended for a moment;
     // RunJobs then throws "dispatcher processing is suspended". Waiting a little and pumping again lets the render test
-    // go on (it failed about every other run when it followed a view model test).
+    // go on (it failed about every other run when it followed a view model test). Up to 5 s: a whole-suite run under load
+    // kept it suspended past 1 s (2.7.6). Still suspended after that: the suspension is held further up this thread's own
+    // stack (a re-entrant settle), so waiting cannot end it; skip this pump - the caller's next settle round pumps again,
+    // and a page that really never lays out still fails the test's own checks.
     public static void Pump()
     {
-        for (int attempt = 0; ; attempt++)
+        for (int attempt = 0; attempt < 500; attempt++)
         {
             try
             {
                 Avalonia.Threading.Dispatcher.UIThread.RunJobs();
                 return;
             }
-            catch (InvalidOperationException) when (attempt < 100)
+            catch (InvalidOperationException)
             {
                 Thread.Sleep(10);
             }

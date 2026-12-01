@@ -317,6 +317,7 @@ public sealed class NoviceRenderTests
                     vm.ApplyLanguageChoice(lang);
                     await vm.StartQuickSetupAsync();
                     SetupWizardViewModel wizard = vm.SetupWizard!;
+                    await QuickFlow.ToReviewAsync(wizard);
                     log.AppendLine($"[{lang}] {who}: review={wizard.IsReviewStep} summary={wizard.QuickSummary}");
                     log.AppendLine($"    APPLY {wizard.ApplyText} / EXPORT {wizard.ExportText}");
                     foreach (SetupReviewRow row in wizard.ReviewRows.Take(14))

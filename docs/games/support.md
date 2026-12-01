@@ -67,7 +67,7 @@ Combat flight sims and combat flight games that read several joysticks.
 
 | Game | Support | Import | Export | Keyboard | Modifiers | List refresh | Watcher | Axis tuning | Game settings | In-game FFB | Telemetry FFB | Telemetry recording | vJoy mode | Xbox pad | Virtual functions | Setup wizard / Auto Assign | Cockpits | Cheat sheet | In-game test |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [DCS World](dcs.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓<sup>8</sup> | ✓ | ✗<sup>9</sup> | ✓ | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 10917 | ✓ 44 | ✓ | ✓ 56/56 |
+| [DCS World](dcs.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓<sup>8</sup> | ✓ | ✗<sup>9</sup> | ✓ | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 11057 | ✓ 44 | ✓ | ✓ 56/56 |
 | [IL-2 Sturmovik: Great Battles](README.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓<sup>10</sup> | ✓ | ✓ | ✓ | ✓ | ◐<sup>11</sup> | ✓ | ◐<sup>3</sup> | ✓ | ✓ 82 | ✓ 41 | ✓ | ✓ 38/38 |
 | [IL-2 Series: Korea](il2-korea.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓<sup>12</sup> | ✓ | ✓ | ✓ | ✓ | ◐<sup>11</sup> | ✓ | ◐<sup>3</sup> | ✓ | ✓ 84 | ✓ 2 | ✓ | ✓ 49/49 |
 | [IL-2 Sturmovik: 1946](il2-1946.md) | native | ✓ | ✓ | ✓ | ◐<sup>13</sup> | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 63 | ✗ | ✓ | ◐ 29/33<sup>14</sup> |
@@ -90,7 +90,7 @@ Space sims: clean and nuke touch only the cataloged ship actions, on-foot and ve
 | Game | Support | Import | Export | Keyboard | Modifiers | List refresh | Watcher | Axis tuning | Game settings | In-game FFB | Telemetry FFB | Telemetry recording | vJoy mode | Xbox pad | Virtual functions | Setup wizard / Auto Assign | Cockpits | Cheat sheet | In-game test |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | [Star Citizen](starcitizen.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 125 | ✓ 12 | ✓ | ✓ 54/54 |
-| [Elite Dangerous](elite-dangerous.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ◐<sup>11</sup> | ✓ | ◐<sup>3</sup> | ✓ | ✓ 75 | ✓ 7 | ✓ | ✓ 23/23 |
+| [Elite Dangerous](elite-dangerous.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ◐<sup>11</sup> | ✓ | ◐<sup>3</sup> | ✓ | ✓ 72 | ✓ 7 | ✓ | ✓ 23/23 |
 | [X4: Foundations](x4.md) | native | ✓ | ✓ | ✓ | ◐<sup>27</sup> | ✓ | ✓ | ✗<sup>28</sup> | ✓ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 60 | ✓ 6 | ✓ | ✓ 36/36 |
 | [Fate of the Galaxy](fate-of-the-galaxy.md) | virtual vJoy | ✓ | ✓ | ✓ | ◐<sup>29</sup> | ✓ | ✓ | ✓<sup>30</sup> | ✓ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 47 | ✗ | ✓ | ✗ |
 | [No Man's Sky](no-mans-sky.md) | documented only | — | — | — | — | — | — | — | — | — | — | — | — | —<sup>31</sup> | — | — | — | — | — |

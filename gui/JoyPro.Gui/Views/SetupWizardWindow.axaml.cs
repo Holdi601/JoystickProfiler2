@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using Avalonia;
+using Avalonia.Platform.Storage;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -26,6 +28,63 @@ public partial class SetupWizardWindow : Window
         AddHandler(PointerReleasedEvent, (_, _) => dragItem = null, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
+        // The review's drawing: Ctrl + mouse wheel zooms, the panel's size and the zoom size the picture.
+        SheetScroll.AddHandler(PointerWheelChangedEvent, OnSheetWheel, RoutingStrategies.Tunnel);
+        SheetScroll.SizeChanged += (_, _) =>
+        {
+            if (Wizard?.SheetZoomed == true)
+                SizeSheet();
+        };
+    }
+
+    private void OnSheetWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (Wizard is not { } wizard || (e.KeyModifiers & KeyModifiers.Control) == 0 || e.Delta.Y == 0)
+            return;
+        wizard.SheetZoom = Math.Clamp(wizard.SheetZoom * (e.Delta.Y > 0 ? 1.25 : 0.8), 1, SetupWizardViewModel.MaxSheetZoom);
+        e.Handled = true;
+    }
+
+    // Zoom 1: the picture fits the panel by layout - no scroll bars, no size of its own, Stretch="Uniform" in the panel's
+    // space - so the whole device and its labels are in view whatever the order of the layout passes (fix 2.7.6: the size
+    // was set from the scroll viewer's SizeChanged; when that came before the panel had its size, or not at all, the sheet
+    // stood at its own 1600 pixels: the stick cut off in the lower right, the zoom bar over a label). Above 1: that size
+    // times the zoom inside scroll bars (the middle of what is seen stays in the middle).
+    private void SizeSheet()
+    {
+        double zoom = Wizard?.SheetZoom ?? 1;
+        if (zoom <= 1.001)
+        {
+            SheetScroll.HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
+            SheetScroll.VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
+            SheetPicture.Width = double.NaN;
+            SheetPicture.Height = double.NaN;
+            SheetScroll.Offset = default;
+            return;
+        }
+        Size view = SheetScroll.Bounds.Size;
+        if (view.Width <= 8 || view.Height <= 8)
+            return;
+        Size extent = SheetScroll.Extent;
+        Vector offset = SheetScroll.Offset;
+        double cx = extent.Width > 0 ? (offset.X + view.Width / 2) / extent.Width : 0.5;
+        double cy = extent.Height > 0 ? (offset.Y + view.Height / 2) / extent.Height : 0.5;
+        SheetScroll.HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
+        SheetScroll.VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
+        SheetPicture.Width = Math.Max(1, view.Width * zoom - 8);
+        SheetPicture.Height = Math.Max(1, view.Height * zoom - 8);
+        // (after the next layout pass: the extent of the new size)
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            Size grown = SheetScroll.Extent;
+            SheetScroll.Offset = new Vector(Math.Max(0, cx * grown.Width - view.Width / 2), Math.Max(0, cy * grown.Height - view.Height / 2));
+        }, Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    private void OnWizardPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SetupWizardViewModel.SheetZoom))
+            SizeSheet();
     }
 
     private SetupWizardViewModel? Wizard => DataContext as SetupWizardViewModel;
@@ -37,10 +96,17 @@ public partial class SetupWizardWindow : Window
     {
         base.OnDataContextChanged(e);
         if (observed != null)
+        {
             observed.CloseRequested -= OnCloseRequested;
+            observed.PropertyChanged -= OnWizardPropertyChanged;
+        }
         observed = Wizard;
         if (observed != null)
+        {
             observed.CloseRequested += OnCloseRequested;
+            observed.PropertyChanged += OnWizardPropertyChanged;
+        }
+        SizeSheet();
     }
 
     private void OnCloseRequested() => Close();
@@ -123,5 +189,45 @@ public partial class SetupWizardWindow : Window
     private void CloseClicked(object? sender, RoutedEventArgs e)
     {
         Close();
+    }
+
+    // "Browse..." for where the new profile is saved (no profile open): a Windows save dialog.
+    private async void BrowseProfileTargetClicked(object? sender, RoutedEventArgs e)
+    {
+        if (Wizard is not { } wizard)
+            return;
+        string? path = await PickProfileFileAsync(T("Where should JoyPro save your profile?"), wizard.ProfileTarget);
+        if (!string.IsNullOrWhiteSpace(path))
+            wizard.ProfileTarget = path;
+    }
+
+    // The last screen's "Save a copy as...".
+    private async void SaveCopyClicked(object? sender, RoutedEventArgs e)
+    {
+        if (Wizard is not { } wizard)
+            return;
+        string current = wizard.ProfilePathSource?.Invoke() ?? string.Empty;
+        string? path = await PickProfileFileAsync(T("Save a copy of your profile"), current.Length > 0 ? Path.Combine(Path.GetDirectoryName(current) ?? string.Empty,
+            Path.GetFileNameWithoutExtension(current) + " " + T("copy") + ".pr0file") : current);
+        if (!string.IsNullOrWhiteSpace(path))
+            await wizard.SaveCopyToAsync(path);
+    }
+
+    private async System.Threading.Tasks.Task<string?> PickProfileFileAsync(string title, string suggested)
+    {
+        IStorageFolder? folder = null;
+        string? directory = suggested.Trim().Length > 0 ? Path.GetDirectoryName(suggested.Trim()) : null;
+        if (!string.IsNullOrWhiteSpace(directory) && Directory.Exists(directory))
+            folder = await StorageProvider.TryGetFolderFromPathAsync(directory);
+        IStorageFile? file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = Path.GetFileName(suggested.Trim()),
+            SuggestedStartLocation = folder,
+            DefaultExtension = "pr0file",
+            ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType(T("JoyPro profile")) { Patterns = ["*.pr0file"] }]
+        });
+        return file == null ? null : file.TryGetLocalPath() ?? (file.Path.IsAbsoluteUri ? file.Path.LocalPath : null);
     }
 }

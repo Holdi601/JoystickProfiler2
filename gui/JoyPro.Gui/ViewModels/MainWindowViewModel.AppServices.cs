@@ -73,9 +73,13 @@ public sealed partial class MainWindowViewModel
         CheckRequirements();
         await CheckEngineStartsAsync();
         await RefreshGameInstallsAsync();
-        bool setupShown = ShouldShowFirstStartSetup;
-        ShowFirstStartSetupIfNeeded();
-        // The welcome (once per user, docs/ui/help-and-tours.md): after the first-start setup when that shows.
+        // A new user sees ONE prompt (docs/ui/first-start.md): the welcome; its answers lead through the games (the
+        // setup's first step lists them, "A game is missing?" opens the game setup). Only users who answered the welcome
+        // before but never saw the game setup still get the game setup by itself.
+        bool setupShown = !ShouldShowWelcome && ShouldShowFirstStartSetup;
+        if (setupShown)
+            ShowFirstStartSetupIfNeeded();
+        // The welcome (once per user, docs/ui/help-and-tours.md).
         ShowWelcomeAfterStartupChecks(setupShown);
 
         JoyProLog.Info("Startup", "Requirements: " + string.Join(" | ", RequirementItems) + (HasMissingRequirements ? " (something is missing)" : string.Empty));
@@ -87,7 +91,12 @@ public sealed partial class MainWindowViewModel
             ? string.Empty
             : T("{0} ({1}). Please report it so it can be fixed.", (crashes.Count == 1 ? T("JoyPro2 ran into an error last time") : T("JoyPro2 ran into {0} errors since the last start", crashes.Count)), Path.GetFileName(crashes[0]));
 
-        await CheckDbUpdatesAsync();
+        // A new user (the welcome shows, or no profile and no profiles folder yet): the missing and old command lists are
+        // brought up to date in the background, with one plain line why (no warning popup). Everyone else: the notice.
+        if (persistUiFiles && IsNewUserForUpdates)
+            _ = UpdateCommandListsInBackground();
+        else
+            await CheckDbUpdatesAsync();
         // A DCS update brings DCS's default-bind files back: switch them off again when the user switched that on.
         await AutoApplyDcsDefaultsAsync();
         // The Start page's connected devices (with their pictures).

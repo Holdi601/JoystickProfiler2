@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -50,6 +50,9 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         foreach (SetupGameChoice game in games)
             Games.Add(game);
         RoleOptions = SetupRoles.All.Select(r => new SetupRoleOption(r, EngineText.Tr(SetupRoles.Title(r)))).ToList();
+        PriorityTree.TickChanged = PriorityTicked;
+        InitActionStyles();
+        PriorityTree.SearchWatermark = T("Search, e.g. F-16, helicopter, gunner, Star Citizen");
         UpdateSteps();
     }
 
@@ -57,7 +60,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsGamesStep), nameof(IsDevicesStep), nameof(IsPrioritiesStep), nameof(IsPlanStep), nameof(IsReviewStep), nameof(CanGoBack), nameof(NextText), nameof(StepHeading),
-        nameof(ShowsGamesStep), nameof(ShowsDevicesStep), nameof(ShowsPrioritiesStep), nameof(ShowsPlanStep), nameof(ShowsNext), nameof(ShowsBack), nameof(ShowsQuickHeadTracking))]
+        nameof(ShowsGamesStep), nameof(ShowsDevicesStep), nameof(ShowsPrioritiesStep), nameof(ShowsPlanStep), nameof(ShowsNext), nameof(ShowsBack))]
     private int currentStep;
 
     [ObservableProperty]
@@ -76,7 +79,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     public bool CanGoNext => !IsWorking && CurrentStep < StepTitles.Length - 1;
     public string NextText => CurrentStep == 2 ? T("Make the plan") : CurrentStep == 3 ? T("Review") : T("Next");
 
-    public string StepHeading => QuickMode ? QuickHeading : CurrentStep switch
+    public string StepHeading => ShowsFinish ? T("Done! What next?") : QuickMode ? QuickHeading : CurrentStep switch
     {
         0 => T("1. Which games should JoyPro set up?"),
         1 => T("2. Your devices and what each one is for"),
@@ -86,7 +89,8 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     };
 
     // The quick path shows no step strip and no step numbers: one plain heading for what is on the screen.
-    private string QuickHeading => IsReviewStep && !QuickStuck ? T("Look: what goes where")
+    private string QuickHeading => QuickAsksStart ? T("Before JoyPro starts")
+        : IsReviewStep && !QuickStuck ? T("Look: what goes where")
         : QuickAsksAircraft ? (Easy ? T("Which planes do you fly?") : T("Which aircraft do you fly?"))
         : QuickPadWorks ? T("Your controller already works")
         : QuickStuck ? T("One thing first")
@@ -105,7 +109,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     public bool ShowsNext => !QuickMode && !IsReviewStep;
 
     // The quick review goes back to its aircraft question (when it asked one); the wizard goes back a step.
-    public bool ShowsBack => !QuickMode || (IsReviewStep && hadAircraftQuestion && !Applied);
+    public bool ShowsBack => !ShowsFinish && !QuickMode;
 
     // The main window's Easy words (German "du", the shortest texts) for the quick path's sentences.
     public Func<bool>? EasyWordsSource { get; set; }
@@ -115,16 +119,18 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     partial void OnCurrentStepChanged(int value)
     {
         UpdateSteps();
+        RaiseFinish();
         OnPropertyChanged(nameof(AsksHeadTracking));
-        OnPropertyChanged(nameof(ShowsQuickHeadTracking));
     }
 
+    // The last screen after Apply: every step is done (none is current any more).
     private void UpdateSteps()
     {
+        bool finished = ShowsFinish;
         foreach (SetupStepItem step in Steps)
         {
-            step.IsCurrent = step.Index == CurrentStep;
-            step.IsDone = step.Index < CurrentStep;
+            step.IsCurrent = !finished && step.Index == CurrentStep;
+            step.IsDone = finished || step.Index < CurrentStep;
         }
     }
 
@@ -132,12 +138,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     private void Back()
     {
         if (QuickMode)
-        {
-            // The quick review: back to "Which aircraft do you fly?" (a new answer makes the setup again).
-            if (IsReviewStep && hadAircraftQuestion && !Applied)
-                AskAircraft();
             return;
-        }
         if (CurrentStep > 0)
             CurrentStep--;
     }
@@ -153,6 +154,9 @@ public sealed partial class SetupWizardViewModel : ObservableObject
                     Status = T("Tick at least one game.");
                     return;
                 }
+                // The profile (when none is open) and the games whose binds the user keeps, before anything needs them.
+                if (!await PrepareStartAsync())
+                    return;
                 CurrentStep = 1;
                 if (Devices.Count == 0)
                     await DetectDevicesAsync();
@@ -165,6 +169,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
                 }
                 CurrentStep = 2;
                 await LoadAircraftAsync();
+                PrefillQuickPriorities();
                 break;
             case 2:
                 CurrentStep = 3;
@@ -187,7 +192,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
 
     public ObservableCollection<SetupGameChoice> Games { get; } = [];
 
-    public List<string> ChosenGames => Games.Where(g => g.IsChosen).Select(g => g.GameId).ToList();
+    public List<string> ChosenGames => Games.Where(g => g.TakesPart).Select(g => g.GameId).ToList();
 
     public bool HasGames => Games.Count > 0;
 
@@ -214,7 +219,15 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             foreach (JsonElement item in Array(doc.RootElement, "Devices"))
             {
                 SetupDevice device = ReadDevice(item);
-                SetupDeviceItem row = new(device, Int(item, "Inputs"), RoleOptions) { Changed = UpdateRules };
+                SetupDeviceItem row = new(device, Int(item, "Inputs"), RoleOptions);
+                // (a grip picked on a base: the grip's picture)
+                row.Changed = () =>
+                {
+                    if (row.Picture?.ModelId != (row.Device.Grip.Length > 0 ? row.Device.Grip : row.Device.ModelId))
+                        AttachThumbnail(row);
+                    UpdateRules();
+                };
+                AttachThumbnail(row);
                 Devices.Add(row);
             }
         }
@@ -256,17 +269,18 @@ public sealed partial class SetupWizardViewModel : ObservableObject
 
     // ---- 3 priorities ----
 
-    public ObservableCollection<SetupAircraftItem> Aircraft { get; } = [];
+    // Games -> aircraft -> seats (Models/GameTreeItems.cs, docs/setup-wizard.md#seats): a tick puts a game, an aircraft or
+    // one seat into the priority list as its next row. A game or an aircraft ticked as a whole keeps the rows its
+    // children already have (the F-16 at priority 1, "the rest of DCS" at priority 2).
+    public GameTreeModel PriorityTree { get; } = new();
 
     public ObservableCollection<SetupTierItem> Tiers { get; } = [];
 
     public IReadOnlyList<int> ModifierChoices { get; } = [0, 1, 2, 3, 4];
 
+    // The tree's search (tests and the old filter box).
     [ObservableProperty]
     private string aircraftFilter = string.Empty;
-
-    [ObservableProperty]
-    private SetupAircraftItem? selectedAircraft;
 
     [ObservableProperty]
     private SetupTierItem? selectedTier;
@@ -298,7 +312,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             ? T("In between: the same button for the same job, but aircraft with a very different real stick get their own buttons.")
             : T("Where the real aircraft has it: each button does what the real aircraft's button at that place does.");
 
-    partial void OnAircraftFilterChanged(string value) => FilterAircraft();
+    partial void OnAircraftFilterChanged(string value) => PriorityTree.SearchText = value;
 
     partial void OnModifiersChanged(int value) => ChoiceChanged();
 
@@ -356,20 +370,6 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     partial void OnHeadTrackingAnswerChanged(string value)
     {
         ChoiceChanged();
-        // (the quick path makes its plan again with the answer)
-        if (QuickMode && !IsWorking && CurrentStep >= 3 && !Applied)
-            _ = RemakeQuickPlanAsync();
-    }
-
-    private async Task RemakeQuickPlanAsync()
-    {
-        headTrackingChangedInReview = true;
-        await MakePlanAsync();
-        if (Plan != null)
-        {
-            await BuildReviewAsync();
-            UpdateQuickSummary();
-        }
     }
 
     private Action<SetupWizardViewModel>? settingsChanged;
@@ -383,6 +383,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         Realism = Math.Clamp(settings.WizardRealism, 0, 100);
         PhaseLayers = PhaseLayerChoice.FromArgument(settings.WizardPhaseLayers);
         HeadTrackingAnswer = HeadTrackingChoice.Normalize(settings.WizardHeadTracking);
+        UseActionStyleSettings(settings.WizardActionStyle, settings.WizardActionStyleFor);
         settingsChanged = changed;
     }
 
@@ -419,16 +420,148 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             return;
         }
         aircraftGames = games;
+        BuildPriorityTree();
         // Aircraft of games that are no longer chosen leave the priority list.
         foreach (SetupTierItem tier in Tiers.ToList())
         {
-            foreach (SetupAircraftItem plane in tier.Aircraft.Where(a => allAircraft.All(x => x.Key != a.Key)).ToList())
+            foreach (SetupAircraftItem plane in tier.Aircraft.Where(a => NodeOf(a) == null).ToList())
                 tier.Aircraft.Remove(plane);
         }
         RemoveEmptyTiers();
-        FilterAircraft();
-        Status = T("{0} aircraft / games. Put the ones you fly most at the top; aircraft in one row count the same.", allAircraft.Count);
+        AfterTierChange();
+        Status = T("Tick what you fly; the first ticks count most. Open a game to pick single aircraft, open an aircraft for its seats.");
         PutCockpitAircraftFirst();
+        OpenTickedPaths();
+    }
+
+    // The tree of the chosen games, in the order of the first step, closed: every game at one look (DCS alone has more
+    // than 60 aircraft). OpenTickedPaths opens the way to what is ticked inside a game.
+    private void BuildPriorityTree()
+    {
+        List<GameTreeNode> roots = GameTree.Build(allAircraft.Select(a => new GameTreeSource(a.Key, a.Game, GameName(a.Game), a.Key == a.Game ? GameName(a.Game) : a.Name, a.Module,
+            a.Key == a.Game ? string.Empty : T(a.ClassTitle))));
+        roots = roots.OrderBy(r => GameOrder(r.Game)).ToList();
+        foreach (GameTreeNode node in roots.SelectMany(r => r.SelfAndDescendants()))
+            node.IsExpanded = false;
+        PriorityTree.SetRoots(roots, true);
+    }
+
+    // A single aircraft or seat ticked inside a game that is not ticked as a whole: its game (and aircraft) open, so the
+    // tick is seen; everything else stays closed.
+    internal void OpenTickedPaths()
+    {
+        foreach (GameTreeNode node in PriorityTree.AllNodes().Where(n => n.HasChildren))
+            node.IsExpanded = false;
+        foreach (GameTreeNode node in PriorityTree.AllNodes().Where(n => n.Parent != null && n.IsChecked == true && n.Parent.IsChecked != true))
+        {
+            foreach (GameTreeNode above in node.Ancestors())
+                above.IsExpanded = true;
+        }
+    }
+
+    // The name the Start page shows for a game id.
+    private string GameName(string game) => Games.FirstOrDefault(g => string.Equals(g.GameId, game, StringComparison.OrdinalIgnoreCase)) is { } choice && choice.Name.Length > 0 ? choice.Name : game;
+
+    private int GameOrder(string game)
+    {
+        int index = Games.ToList().FindIndex(g => string.Equals(g.GameId, game, StringComparison.OrdinalIgnoreCase));
+        return index < 0 ? int.MaxValue : index;
+    }
+
+    // ---- the priority rows and the tree's ticks ----
+
+    // Seats the user unticked inside a game or aircraft that is ticked as a whole.
+    private readonly HashSet<string> excludedLeaves = new(StringComparer.OrdinalIgnoreCase);
+
+    // The row of each ticked seat / aircraft key (0 = the first row).
+    private readonly Dictionary<string, int> leafTier = new(StringComparer.OrdinalIgnoreCase);
+
+    // A chip's id: an aircraft key, "group:<game>|<aircraft>" for an aircraft with its seats, "game:<game>" for a game.
+    internal static string NodeId(GameTreeNode node) => node.IsLeaf ? node.Key : node.IsGame ? "game:" + node.Key : "group:" + node.Game + "|" + node.Key; // nonloc
+
+    private GameTreeNode? NodeOf(SetupAircraftItem chip) => PriorityTree.AllNodes().FirstOrDefault(n => string.Equals(NodeId(n), chip.Key, StringComparison.OrdinalIgnoreCase));
+
+    // The chip of a tree entry in the priority list: an aircraft by its name ("Mi-24P: Operator" for one seat), an aircraft
+    // with all its seats, a whole game.
+    private SetupAircraftItem ChipFor(GameTreeNode node)
+    {
+        SetupAircraftItem? plane = node.IsLeaf ? allAircraft.FirstOrDefault(a => string.Equals(a.Key, node.Key, StringComparison.OrdinalIgnoreCase)) : null;
+        string name = node.Kind == GameTreeKind.Seat && node.Parent != null ? node.Parent.Title + ": " + node.Title
+            : !node.IsLeaf && node.Leaves().Any(l => leafTier.ContainsKey(l.Key)) ? (node.IsGame ? T("{0} (the other aircraft)", node.Title) : T("{0} (the other seats)", node.Title))
+            : node.IsGame && !node.IsLeaf ? T("{0} (all aircraft)", node.Title)
+            : !node.IsLeaf ? T("{0} (all seats)", node.Title)
+            : node.Title;
+        return plane != null ? plane with { Name = name } : new SetupAircraftItem(NodeId(node), node.Game, string.Empty, name);
+    }
+
+    private void ComputeLeafTiers()
+    {
+        leafTier.Clear();
+        var chips = Tiers.SelectMany((t, i) => t.Aircraft.Select(a => (Tier: i, Node: NodeOf(a)))).Where(x => x.Node != null)
+            .OrderByDescending(x => x.Node!.Depth).ThenBy(x => x.Tier).ToList();
+        // The most specific tick wins: a seat's own row before its aircraft's, an aircraft's before its game's.
+        foreach ((int tier, GameTreeNode? node) in chips)
+        {
+            foreach (GameTreeNode leaf in node!.Leaves())
+            {
+                if (leaf != node && excludedLeaves.Contains(leaf.Key))
+                    continue;
+                leafTier.TryAdd(leaf.Key, tier);
+            }
+        }
+    }
+
+    // A tick in the tree: ticked = its next row (only for what is not in a row yet); unticked = out of the list, also
+    // inside a game or aircraft that stays ticked.
+    private void PriorityTicked(GameTreeNode node, bool ticked)
+    {
+        List<GameTreeNode> leaves = node.Leaves().ToList();
+        if (ticked)
+        {
+            foreach (GameTreeNode leaf in leaves)
+                excludedLeaves.Remove(leaf.Key);
+            ComputeLeafTiers();
+            if (leaves.Any(l => !leafTier.ContainsKey(l.Key)))
+            {
+                SetupTierItem tier = NewTier();
+                tier.Aircraft.Add(ChipFor(node));
+            }
+        }
+        else
+        {
+            HashSet<string> ids = node.SelfAndDescendants().Select(NodeId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (SetupTierItem tier in Tiers)
+            {
+                foreach (SetupAircraftItem chip in tier.Aircraft.Where(c => ids.Contains(c.Key)).ToList())
+                    tier.Aircraft.Remove(chip);
+            }
+            foreach (GameTreeNode leaf in leaves)
+                excludedLeaves.Add(leaf.Key);
+            RemoveEmptyTiers();
+        }
+        AfterTierChange();
+    }
+
+    // The ticks and the "Priority n" chips of the tree from the rows.
+    private void RefreshPriorityTree()
+    {
+        // An unticked seat stays out only while a game or aircraft above it is ticked.
+        HashSet<string> chipIds = Tiers.SelectMany(t => t.Aircraft).Select(a => a.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (GameTreeNode leaf in PriorityTree.AllNodes().Where(n => n.IsLeaf && excludedLeaves.Contains(n.Key)).ToList())
+        {
+            if (!leaf.Ancestors().Any(a => chipIds.Contains(NodeId(a))))
+                excludedLeaves.Remove(leaf.Key);
+        }
+        ComputeLeafTiers();
+        foreach (GameTreeNode node in PriorityTree.AllNodes())
+        {
+            List<int> ranks = node.Leaves().Select(l => leafTier.TryGetValue(l.Key, out int t) ? t : -1).Where(t => t >= 0).Distinct().OrderBy(t => t).ToList();
+            if (node.IsLeaf)
+                node.SetCheckedSilently(ranks.Count > 0);
+            node.Badge = ranks.Count == 0 ? string.Empty
+                : T("Priority {0}", string.Join(", ", ranks.Take(3).Select(r => (r + 1).ToString(CultureInfo.CurrentCulture))) + (ranks.Count > 3 ? " ..." : string.Empty));
+        }
+        GameTree.RefreshAll(PriorityTree.Roots);
     }
 
     // ---- a cockpit layout picked on the Cockpits page ("Use this layout", docs/cockpits.md) ----
@@ -492,7 +625,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     }
 
     // An aircraft of the wizard's list that the picked cockpit names ("DCS:F-16C_50"; a game-wide entry by the game).
-    private bool IsCockpitLayoutAircraft(SetupAircraftItem plane)
+    private bool IsCockpitLayoutAircraft(string key)
     {
         if (cockpitLayout == null)
             return false;
@@ -500,7 +633,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         {
             int colon = entry.IndexOf(':');
             string name = colon < 0 ? entry : entry[(colon + 1)..];
-            if (string.Equals(name.Trim(), plane.Key, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(name.Trim(), key, StringComparison.OrdinalIgnoreCase))
                 return true;
         }
         return false;
@@ -510,37 +643,45 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     {
         if (cockpitLayout == null || allAircraft.Count == 0)
             return;
-        SetupAircraftItem? plane = allAircraft.FirstOrDefault(IsCockpitLayoutAircraft);
-        if (plane == null || (Tiers.Count > 0 && Tiers[0].Aircraft.Contains(plane)))
+        SetupAircraftItem? plane = allAircraft.FirstOrDefault(a => IsCockpitLayoutAircraft(a.Key));
+        if (plane == null)
+            return;
+        GameTreeNode? node = PriorityTree.AllNodes().FirstOrDefault(n => n.IsLeaf && string.Equals(n.Key, plane.Key, StringComparison.OrdinalIgnoreCase));
+        SetupAircraftItem chip = node != null ? ChipFor(node) : plane;
+        if (Tiers.Count > 0 && Tiers[0].Aircraft.Any(a => a.Key == chip.Key))
             return;
         foreach (SetupTierItem tier in Tiers)
-            tier.Aircraft.Remove(plane);
+        {
+            foreach (SetupAircraftItem same in tier.Aircraft.Where(a => a.Key == chip.Key).ToList())
+                tier.Aircraft.Remove(same);
+        }
         RemoveEmptyTiers();
         SetupTierItem first = new();
-        first.Aircraft.Add(plane);
+        first.Aircraft.Add(chip);
         Tiers.Insert(0, first);
         AfterTierChange();
     }
 
-    private void FilterAircraft()
-    {
-        HashSet<string> listed = Tiers.SelectMany(t => t.Aircraft).Select(a => a.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        string filter = AircraftFilter.Trim();
-        Aircraft.Clear();
-        foreach (SetupAircraftItem plane in allAircraft.Where(a => !listed.Contains(a.Key) &&
-                     (filter.Length == 0 || a.Key.Contains(filter, StringComparison.OrdinalIgnoreCase) || a.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
-                      a.Game.Contains(filter, StringComparison.OrdinalIgnoreCase) || a.ClassTitle.Contains(filter, StringComparison.OrdinalIgnoreCase))))
-            Aircraft.Add(plane);
-    }
-
-    // Puts aircraft into the priority list (tests, and the GUI's double click): a new row at the end.
+    // Puts an aircraft, an aircraft with its seats ("group:DCS|Mi-24P") or a game ("game:DCS") into the priority list
+    // (tests, and the GUI's drag and drop): a new row at the end, or the last row.
     public void AddPriority(string key, bool equalToLast = false)
     {
-        SetupAircraftItem? plane = allAircraft.FirstOrDefault(a => string.Equals(a.Key, key, StringComparison.OrdinalIgnoreCase));
-        if (plane == null || Tiers.Any(t => t.Aircraft.Contains(plane)))
+        ComputeLeafTiers();
+        GameTreeNode? node = PriorityTree.AllNodes().FirstOrDefault(n => string.Equals(NodeId(n), key, StringComparison.OrdinalIgnoreCase))
+                             ?? PriorityTree.AllNodes().FirstOrDefault(n => n.IsLeaf && string.Equals(n.Key, key, StringComparison.OrdinalIgnoreCase));
+        SetupAircraftItem? chip = node != null ? ChipFor(node) : allAircraft.FirstOrDefault(a => string.Equals(a.Key, key, StringComparison.OrdinalIgnoreCase));
+        if (chip == null || Tiers.Any(t => t.Aircraft.Any(a => a.Key == chip.Key)))
             return;
+        if (node != null)
+        {
+            foreach (GameTreeNode leaf in node.Leaves())
+                excludedLeaves.Remove(leaf.Key);
+            // (the tree shows the tick: the way to it opens)
+            foreach (GameTreeNode above in node.Ancestors())
+                above.IsExpanded = true;
+        }
         SetupTierItem tier = equalToLast && Tiers.Count > 0 ? Tiers[^1] : NewTier();
-        tier.Aircraft.Add(plane);
+        tier.Aircraft.Add(chip);
         AfterTierChange();
     }
 
@@ -549,27 +690,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         allAircraft.Clear();
         allAircraft.AddRange(aircraft);
         aircraftGames = games;
-        FilterAircraft();
-    }
-
-    [RelayCommand]
-    private void AddAsNewPriority()
-    {
-        if (SelectedAircraft == null)
-            return;
-        SetupTierItem tier = NewTier();
-        tier.Aircraft.Add(SelectedAircraft);
-        SelectedTier = tier;
-        AfterTierChange();
-    }
-
-    [RelayCommand]
-    private void AddToSelectedPriority()
-    {
-        if (SelectedAircraft == null)
-            return;
-        SetupTierItem tier = SelectedTier ?? (Tiers.Count > 0 ? Tiers[^1] : NewTier());
-        tier.Aircraft.Add(SelectedAircraft);
+        BuildPriorityTree();
         AfterTierChange();
     }
 
@@ -681,11 +802,38 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             Tiers[i].Refresh();
         }
         OnPropertyChanged(nameof(HasTiers));
-        FilterAircraft();
+        RefreshPriorityTree();
         InvalidatePlan();
     }
 
-    public string PriorityArgument() => string.Join(">", Tiers.Where(t => t.Aircraft.Count > 0).Select(t => string.Join("|", t.Aircraft.Select(a => a.Key))));
+    // engine setup plan --priorities: the rows (">") of aircraft keys ("|"); a game or an aircraft ticked as a whole stands
+    // for its seats that have no row of their own (never the AI menu).
+    public string PriorityArgument()
+    {
+        ComputeLeafTiers();
+        List<string> rows = [];
+        HashSet<string> written = new(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < Tiers.Count; i++)
+        {
+            List<string> keys = [];
+            foreach (SetupAircraftItem chip in Tiers[i].Aircraft)
+            {
+                GameTreeNode? node = NodeOf(chip);
+                IEnumerable<string> leaves = node == null ? [chip.Key] : node.Leaves().Select(l => l.Key).Where(k => leafTier.TryGetValue(k, out int t) && t == i);
+                foreach (string key in leaves)
+                {
+                    if (written.Add(key))
+                        keys.Add(key);
+                }
+            }
+            if (keys.Count > 0)
+                rows.Add(string.Join("|", keys));
+        }
+        return string.Join(">", rows);
+    }
+
+    // The aircraft keys of the priority list, the most important first.
+    private List<string> PriorityKeys() => PriorityArgument().Split('>', '|').Where(k => k.Length > 0).ToList();
 
     // ---- 4 plan ----
 
@@ -706,6 +854,10 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     public ObservableCollection<string> PlanRules { get; } = [];
 
     public bool HasNoPlanModifiers => PlanModifiers.Count == 0;
+
+    // "N of your binds kept": the user's own binds the plan keeps, one per command and aircraft (SetupPlanRelation.OwnBinds),
+    // so the number matches "DCS World already has N binds of yours" on the first step.
+    internal static int KeptBindCount(SetupPlan plan) => plan.Relations.Where(r => r.Kept && !r.Removed).Sum(r => Math.Max(1, r.OwnBinds));
 
     public string PlanHeadline
     {
@@ -728,8 +880,15 @@ public sealed partial class SetupWizardViewModel : ObservableObject
                         ? T("{0} game controls are on your stick. A few important ones did not fit. Click Change something to see them.", placed)
                         : T("{0} game controls are on your stick. A few important ones had no room: Change something shows them.", placed);
             }
-            int kept = Plan.Relations.Count(r => r.Kept);
-            return T("{0} functions placed{1}, {2} not placed, {3}.", placed, (kept > 0 ? T(", {0} of your binds kept", kept) : string.Empty), Plan.NotPlaced.Count, (Plan.Modifiers.Count == 0 ? T("no modifier") : Plural("{0} modifier", "{0} modifiers", Plan.Modifiers.Count)));
+            // (the user's own binds, counted like the question on the first step counts them: one per command and aircraft)
+            int kept = KeptBindCount(Plan);
+            // (fix 2.7.6, walkthrough 2: "8 of your binds kept" after the first step counted 11 - 3 were on the throttle that
+            // was not plugged in) The binds the first step counted that the plan does not hold are said with the reason.
+            int counted = Games.Where(g => g.KeepsBinds).Sum(g => g.HasAircraftBinds ? g.AircraftBinds.Where(a => g.ChoiceFor(a.Key) == SetupGameChoice.Keep).Sum(a => a.Binds) : g.OwnBinds);
+            string keptText = kept > 0 ? T(", {0} of your binds kept", kept) : string.Empty;
+            if (kept > 0 && counted > kept)
+                keptText += T(" ({0} are on a device that isn't connected or not part of this setup)", counted - kept);
+            return T("{0} functions placed{1}, {2} not placed, {3}.", placed, keptText, Plan.NotPlaced.Count, (Plan.Modifiers.Count == 0 ? T("no modifier") : Plural("{0} modifier", "{0} modifiers", Plan.Modifiers.Count)));
         }
     }
 
@@ -738,7 +897,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     private bool applied;
 
     // One main button at a time: after "Use these buttons" the quick path's next button is the only blue one.
-    public bool CanApply => !IsWorking && !(QuickMode && Applied);
+    public bool CanApply => !IsWorking && !((QuickMode || StartedQuick) && Applied);
 
     // The window closes itself (the quick path after "Write to my game" or "Set up the pretend controller").
     public event Action? CloseRequested;
@@ -760,34 +919,70 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     private async Task MakePlanAsync()
     {
         Directory.CreateDirectory(workFolder);
-        List<string> args = ["setup", "plan", "--games", string.Join(",", ChosenGames), "--modifiers", Modifiers.ToString(CultureInfo.InvariantCulture),
-            PreferFewer ? "--prefer-fewer" : "--use-all-modifiers", "--realism", (Realism / 100.0).ToString("0.###", CultureInfo.InvariantCulture),
-            "--phase-layers", PhaseLayerChoice.ToArgument(PhaseLayers)];
-        if (HeadTrackingAnswer.Length > 0)
-            args.AddRange(["--head-tracking", HeadTrackingAnswer]);
-        // The quick path: only the aircraft the user said they fly (their seats come with them).
-        if (QuickMode && QuickAircraft.Count > 0 && ChosenAircraftKeys().Count > 0)
-            args.AddRange(["--only-aircraft", string.Join(",", ChosenAircraftKeys())]);
-        string priorities = PriorityArgument();
-        if (priorities.Length > 0)
-            args.AddRange(["--priorities", priorities]);
-        AddDeviceChoices(args);
-        foreach (string file in await CockpitEntriesAsync())
-            args.AddRange(["--cockpit-file", file]);
         if (File.Exists(PlanFile))
             File.Delete(PlanFile);
-        args.AddRange(["--out-plan", PlanFile]);
+        List<string> args = await PlanArgumentsAsync(Modifiers, PlanFile);
+        LastPlanArguments = args;
         EngineCommandResult? result = await Run(args, false, "Making the plan...");
         if (result == null || result.ExitCode != 0)
+        {
+            // An engine without the toggle / separate choice: said in plain words.
+            if (result != null && (result.StandardError + result.StandardOutput).Contains("--action-style", StringComparison.Ordinal))
+                Status = T("This JoyPro version cannot choose between toggle and separate buttons yet; set it back to Automatic.");
             return;
+        }
         SetupPlan? made = ReadPlanFile(PlanFile) ?? ReadPlanText(result.StandardOutput);
         if (made == null)
         {
             Status = T("The plan could not be read; see Engine Output.");
             return;
         }
+        ReadGameTitles(File.Exists(PlanFile) ? File.ReadAllText(PlanFile, Encoding.UTF8) : MainWindowViewModel.ExtractJsonPayload(result.StandardOutput));
         LoadPlan(made);
         Status = PlanHeadline;
+        // What more modifiers would cover (quietly; the full wizard shows it on the plan page).
+        if (!QuickMode)
+            _ = MeasureCoverageAsync(false);
+    }
+
+    // The arguments of the last engine setup plan (tests: the quick path passes the same choices as the full wizard).
+    internal IReadOnlyList<string> LastPlanArguments { get; private set; } = [];
+
+    // engine setup plan with the wizard's choices and the given number of modifiers, written to the given file.
+    private async Task<List<string>> PlanArgumentsAsync(int modifiers, string outPlan, bool? preferFewer = null)
+    {
+        List<string> args = ["setup", "plan", "--games", string.Join(",", ChosenGames), "--modifiers", modifiers.ToString(CultureInfo.InvariantCulture),
+            (preferFewer ?? PreferFewer) ? "--prefer-fewer" : "--use-all-modifiers", "--realism", (Realism / 100.0).ToString("0.###", CultureInfo.InvariantCulture),
+            "--phase-layers", PhaseLayerChoice.ToArgument(PhaseLayers)];
+        if (HeadTrackingAnswer.Length > 0)
+            args.AddRange(["--head-tracking", HeadTrackingAnswer]);
+        // The quick path: only the aircraft the user said they fly (their seats come with them). Aircraft whose binds the
+        // user ignores (the first step's answers per aircraft) are left out of the plan.
+        List<string>? only = QuickMode && QuickAircraft.Count > 0 && ChosenAircraftKeys().Count > 0 ? ChosenAircraftKeys() : null;
+        if (Games.Any(g => g.LeavesAircraftOut))
+        {
+            if (!ChosenGames.All(g => allAircraft.Any(a => string.Equals(a.Game, g, StringComparison.OrdinalIgnoreCase))))
+                await LoadAircraftAsync();
+            HashSet<string> ignored = IgnoredAircraftKeys();
+            if (ignored.Count > 0)
+            {
+                only = (only ?? allAircraft.Where(a => string.Equals(a.Game, "DCS", StringComparison.OrdinalIgnoreCase)).Select(a => a.Key).ToList()).Where(k => !ignored.Contains(k)).ToList();
+                // (every listed aircraft left out: no aircraft of its own, only the shared input layers)
+                if (only.Count == 0)
+                    only.Add("-");
+            }
+        }
+        if (only is { Count: > 0 })
+            args.AddRange(["--only-aircraft", string.Join(",", only)]);
+        string priorities = PriorityArgument();
+        if (priorities.Length > 0)
+            args.AddRange(["--priorities", priorities]);
+        AddActionStyleArguments(args);
+        AddDeviceChoices(args);
+        foreach (string file in await CockpitEntriesAsync())
+            args.AddRange(["--cockpit-file", file]);
+        args.AddRange(["--out-plan", outPlan]);
+        return args;
     }
 
     // The cockpit database (engine cockpits get <aircraft> --json): real HOTAS positions of the priority aircraft for
@@ -797,11 +992,11 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         List<string> files = [];
         if (Realism < 1)
             return files;
-        foreach (SetupAircraftItem plane in Tiers.SelectMany(t => t.Aircraft).Take(12))
+        foreach (string key in PriorityKeys().Take(12))
         {
             // The variant picked on the Cockpits page for its aircraft, else the aircraft's first variant.
-            IReadOnlyList<string> get = IsCockpitLayoutAircraft(plane) ? cockpitLayout!.EngineArguments : ["cockpits", "get", plane.Key, "--json"];
-            EngineCommandResult? result = await runEngine(get, false, false, T("Reading the cockpit of {0}...", plane.Key), true);
+            IReadOnlyList<string> get = IsCockpitLayoutAircraft(key) ? cockpitLayout!.EngineArguments : ["cockpits", "get", key, "--json"];
+            EngineCommandResult? result = await runEngine(get, false, false, T("Reading the cockpit of {0}...", key), true);
             if (result == null || result.ExitCode != 0)
             {
                 // No cockpit database in this engine: stop asking.
@@ -812,7 +1007,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             string json = MainWindowViewModel.ExtractJsonPayload(result.StandardOutput);
             if (json.Length == 0 || (json[0] != '{' && json[0] != '['))
                 continue;
-            string file = Path.Combine(workFolder, "cockpit-" + Safe(plane.Key) + ".json");
+            string file = Path.Combine(workFolder, "cockpit-" + Safe(key) + ".json");
             File.WriteAllText(file, json, new UTF8Encoding(false));
             files.Add(file);
         }
@@ -841,6 +1036,19 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         OnPropertyChanged(nameof(HasNoPlanModifiers));
         RefreshNotPlaced();
         OnPropertyChanged(nameof(PlanHeadline));
+        BuildPlanTrees(made);
+        BuildDevicePictures(made);
+        // (2.7.6, walkthrough: after "Use this" the comparison fell back to "Compare" while it was measured again) The
+        // comparison stays until the new numbers replace it (MeasureCoverageAsync runs right after the plan).
+        if (!CoverageKnown)
+        {
+            CoverageChoices.Clear();
+            CoverageNote = string.Empty;
+        }
+        else
+        {
+            MarkCoverageCurrent(made);
+        }
     }
 
     // "... of IL2Game" -> "... of IL-2 Sturmovik: Great Battles": the plan's notes name the games as the Start page does.
@@ -856,8 +1064,16 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         NotPlaced.Clear();
         if (Plan != null)
         {
+            // (fix 2.7.6, walkthrough 2: with the A-10C II shown the list had the F/A-18's launch bar and Elite's roll) The
+            // aircraft shown on the review, else the aircraft the user picked (all of them without a priority list).
+            string shown = SelectedReviewAircraft?.Id ?? AllAircraft;
+            HashSet<string> keys = shown.Length == 0
+                ? Plan.Priorities.SelectMany(t => t).ToHashSet(StringComparer.OrdinalIgnoreCase)
+                : reviewPickKeys.TryGetValue(shown, out HashSet<string>? picked) ? picked : new HashSet<string>([shown], StringComparer.OrdinalIgnoreCase);
             foreach (SetupNotPlaced item in Plan.NotPlaced.OrderByDescending(n => n.Importance))
             {
+                if (keys.Count > 0 && !item.Aircraft.Any(keys.Contains) && !item.Items.Any(i => keys.Contains(i.Plane) || keys.Contains(i.Seat) || keys.Contains(i.Game)))
+                    continue;
                 // Quick path: an alternative the plan covers (ThrottleLeft / ThrottleRight while the throttle is placed)
                 // is no gap for the user.
                 if (QuickMode && SetupNotPlacedRow.CoveredByPlan(Plan, item))
@@ -903,7 +1119,10 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     // itself show the same; the choice shows only with two aircraft or more.
     public bool ShowsAircraftChoice => ReviewAircraft.Count > 2;
 
-    public ObservableCollection<SetupReviewRow> ReviewRows { get; } = [];
+    // (2.7.6) A new list per refresh, never the shown one changed: the rows are renumbered when the device's numbered
+    // picture arrives, and a reader of the old list (a test, the list being laid out) never sees it change under it.
+    [ObservableProperty]
+    private ObservableCollection<SetupReviewRow> reviewRows = [];
 
     public ObservableCollection<SetupTargetItem> MoveTargets { get; } = [];
 
@@ -916,10 +1135,11 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     private SetupRoleOption? selectedReviewAircraft;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelectedRow))]
+    [NotifyPropertyChangedFor(nameof(HasSelectedRow), nameof(ShowsChangeBox))]
     private SetupReviewRow? selectedRow;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsChangeBox))]
     private SetupNotPlacedRow? selectedNotPlaced;
 
     [ObservableProperty]
@@ -936,6 +1156,58 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     private string sheetNote = string.Empty;
 
     public bool HasSheet => SheetImage != null;
+
+    // The numbered spots on the shown picture (empty: the picture is the whole callout sheet) and its width / height.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSheetSpots))]
+    private IReadOnlyList<SetupSpot> sheetSpots = [];
+
+    public bool HasSheetSpots => SheetSpots.Count > 0;
+
+    [ObservableProperty]
+    private double sheetAspect;
+
+    // The device and aircraft the spots belong to ("" = none shown).
+    private string spotsKey = string.Empty;
+
+    // Input -> the number of its spot, for the device and aircraft the shown picture belongs to.
+    private Dictionary<string, int> SpotsFor(string device, string aircraft)
+    {
+        Dictionary<string, int> map = new(StringComparer.OrdinalIgnoreCase);
+        if (spotsKey.Length == 0 || spotsKey != device + "|" + aircraft)
+            return map;
+        foreach (SetupSpot spot in SheetSpots)
+            foreach (string input in spot.Inputs)
+                map.TryAdd(input, spot.Number);
+        return map;
+    }
+
+    // The review's drawing larger (1 = fits the panel; the labels are small at 1280 pixels): - / Fit / +, Ctrl + mouse wheel.
+    public const double MaxSheetZoom = 6;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SheetZoomText), nameof(SheetZoomed))]
+    private double sheetZoom = 1;
+
+    public string SheetZoomText => Math.Round(SheetZoom * 100).ToString("0", CultureInfo.CurrentCulture) + " %";
+
+    public bool SheetZoomed => SheetZoom > 1.001;
+
+    partial void OnSheetZoomChanged(double value)
+    {
+        double clamped = Math.Clamp(value, 1, MaxSheetZoom);
+        if (Math.Abs(clamped - value) > 0.0001)
+            SheetZoom = clamped;
+    }
+
+    [RelayCommand]
+    private void ZoomSheetIn() => SheetZoom = Math.Min(MaxSheetZoom, SheetZoom * 1.5);
+
+    [RelayCommand]
+    private void ZoomSheetOut() => SheetZoom = Math.Max(1, SheetZoom / 1.5);
+
+    [RelayCommand]
+    private void ZoomSheetFit() => SheetZoom = 1;
 
     public bool HasSelectedRow => SelectedRow != null;
 
@@ -971,27 +1243,43 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         {
             // The quick path speaks no JoyPro words ("relation").
             ReviewAircraft.Add(new SetupRoleOption(AllAircraft, QuickMode ? T("All aircraft together") : T("All aircraft (relation names)")));
-            foreach (SetupQuality quality in Plan.Quality.OrderBy(q => q.Tier < 0 ? int.MaxValue : q.Tier).ThenBy(q => q.Aircraft, StringComparer.OrdinalIgnoreCase))
-                ReviewAircraft.Add(new SetupRoleOption(quality.Aircraft, AircraftName(quality.Aircraft) + (quality.Tier >= 0 ? T(" (priority {0})", (quality.Tier + 1)) : string.Empty)));
+            foreach (SetupQuality quality in Plan.Quality.Where(q => !SeatGroups.IsPseudoSeat(q.Aircraft)).OrderBy(q => q.Tier < 0 ? int.MaxValue : q.Tier).ThenBy(q => q.Aircraft, StringComparer.OrdinalIgnoreCase))
+                ReviewAircraft.Add(new SetupRoleOption(quality.Aircraft, SeatName(quality.Aircraft) + (quality.Tier >= 0 ? T(" (priority {0})", (quality.Tier + 1)) : string.Empty)));
+            BuildReviewAircraftTree();
         }
         OnPropertyChanged(nameof(ShowsAircraftChoice));
+        OnPropertyChanged(nameof(ShowsAircraftTree));
+        OnPropertyChanged(nameof(ShowsAircraftCombo));
         SelectedReviewDevice = ReviewDevices.FirstOrDefault(d => d.Id == device) ?? ReviewDevices.FirstOrDefault();
         SelectedReviewAircraft = ReviewAircraft.FirstOrDefault(a => a.Id == aircraft)
                                  ?? (chosen.Count > 0 ? ReviewAircraft.FirstOrDefault(a => a.Id.StartsWith(PickPrefix, StringComparison.Ordinal)) : null)
                                  ?? (ReviewAircraft.Count > 1 && Plan.Priorities.Count > 0 ? ReviewAircraft[1] : ReviewAircraft.FirstOrDefault());
+        // The first look: the device that holds the most of the shown aircraft (not an empty left stick for an F-16).
+        if (device == null && !QuickMode && SelectedReviewAircraft is { Id.Length: > 0 } shown)
+        {
+            SetupRoleOption? best = ReviewDevices.OrderByDescending(d => Plan.Placed.Count(r => r.Device == d.Id && r.Aircraft.Contains(shown.Id, StringComparer.OrdinalIgnoreCase))).FirstOrDefault();
+            if (best != null)
+                SelectedReviewDevice = best;
+        }
         RefreshReviewRows();
         await ShowSheetAsync();
     }
 
     partial void OnSelectedReviewDeviceChanged(SetupRoleOption? value)
     {
+        // (a new device starts fitted: the whole drawing with its labels)
+        SheetZoom = 1;
+        RaisePictureState();
         RefreshReviewRows();
         _ = ShowSheetAsync();
     }
 
     partial void OnSelectedReviewAircraftChanged(SetupRoleOption? value)
     {
+        SheetZoom = 1;
+        ReviewAircraftTree.PickedText = value?.Title ?? string.Empty;
         RefreshReviewRows();
+        RefreshNotPlaced();
         _ = ShowSheetAsync();
     }
 
@@ -1005,25 +1293,52 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         RefreshTargets(Plan.Relations.FirstOrDefault(r => r.Name == value.Item.Relation));
     }
 
+    // Whom a relation is for, from the plan's aircraft of it: "for helicopters", "for aircraft without afterburner",
+    // "for 14 aircraft", "only for F-16C Block 50/52".
+    internal string ScopeOf(SetupPlanRelation relation)
+    {
+        List<string> planes = relation.Aircraft.Where(a => !SeatGroups.IsPseudoSeat(a)).ToList();
+        if (planes.Count == 0)
+            return string.Empty;
+        List<SetupAircraftItem> known = planes.Select(p => allAircraft.FirstOrDefault(a => string.Equals(a.Key, p, StringComparison.OrdinalIgnoreCase))).OfType<SetupAircraftItem>().ToList();
+        // (every aircraft of it JoyPro knows is a helicopter; a key the aircraft list does not name says nothing against it)
+        if (known.Count > 0 && known.All(a => a.ClassTitle == "Helicopters")) // nonloc (the engine's class title)
+            return T("for helicopters");
+        if (System.Text.RegularExpressions.Regex.IsMatch(relation.Name, @"\(no afterburner\)", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            return Plural("for {0} aircraft without afterburner", "for {0} aircraft without afterburner", planes.Count, planes.Count);
+        if (planes.Count == 1)
+            return T("only for {0}", known.Count == 1 && known[0].Name.Length > 0 ? known[0].Name : planes[0]);
+        return Plural("for {0} aircraft", "for {0} aircraft", planes.Count, planes.Count);
+    }
+
     public void RefreshReviewRows()
     {
-        ReviewRows.Clear();
+        ObservableCollection<SetupReviewRow> fresh = [];
+        try
+        {
+            FillReviewRows(fresh);
+        }
+        finally
+        {
+            ReviewRows = fresh;
+        }
+        OnPropertyChanged(nameof(HasNotPlaced));
+    }
+
+    private void FillReviewRows(ObservableCollection<SetupReviewRow> target)
+    {
         if (Plan == null || SelectedReviewDevice == null)
             return;
         string aircraft = SelectedReviewAircraft?.Id ?? AllAircraft;
         List<SetupPlanRelation> rows;
         if (QuickMode && reviewPickKeys.Count > 0)
         {
-            // The quick path: the chosen aircraft (one, or all of them together). A relation of a shared DCS layer (Default,
-            // the ground units) shows only when the aircraft has no relation of that function of its own.
+            // The quick path: the chosen aircraft (one, or all of them together), only relations with a node of their own
+            // (fix 2.7.6: a shared DCS layer - Default, the ground units - is no aircraft and shows nowhere).
             HashSet<string> keys = aircraft.Length > 0 && reviewPickKeys.TryGetValue(aircraft, out HashSet<string>? picked)
                 ? picked
                 : reviewPickKeys.Values.SelectMany(k => k).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            HashSet<string> known = allAircraft.Select(a => a.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            List<SetupPlanRelation> onDevice = Plan.Relations.Where(r => r.Device == SelectedReviewDevice.Id && r.Input.Length > 0).ToList();
-            List<SetupPlanRelation> own = onDevice.Where(r => r.Aircraft.Any(keys.Contains)).ToList();
-            HashSet<string> ownFunctions = own.Select(r => r.Function).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            rows = own.Concat(onDevice.Where(r => !own.Contains(r) && r.Aircraft.All(a => !known.Contains(a)) && r.Overlap.Any(keys.Contains) && !ownFunctions.Contains(r.Function))).ToList();
+            rows = Plan.Relations.Where(r => r.Device == SelectedReviewDevice.Id && r.Input.Length > 0 && r.Aircraft.Any(keys.Contains)).ToList();
             // The flight controls and weapons first, then the rest; the most important first.
             rows = rows.OrderBy(r => r.Modifier, StringComparer.Ordinal).ThenBy(r => CategoryOrder(r.Category)).ThenByDescending(r => r.Importance).ThenBy(r => InputOrder(r.Input)).ThenBy(r => r.Input, StringComparer.Ordinal)
                 .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList();
@@ -1031,15 +1346,41 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         else
         {
             rows = Plan.Relations.Where(r => r.Device == SelectedReviewDevice.Id && r.Input.Length > 0 &&
-                                             (aircraft.Length == 0 || r.Aircraft.Contains(aircraft, StringComparer.OrdinalIgnoreCase) || r.Overlap.Contains(aircraft, StringComparer.OrdinalIgnoreCase)))
+                                             (aircraft.Length == 0 || r.Aircraft.Contains(aircraft, StringComparer.OrdinalIgnoreCase)))
                 .OrderBy(r => r.Modifier, StringComparer.Ordinal).ThenBy(r => QuickMode ? CategoryOrder(r.Category) : 0).ThenBy(r => InputOrder(r.Input)).ThenBy(r => r.Input, StringComparer.Ordinal)
                 .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            // (fix 2.7.6, walkthrough: one aircraft showed the X axis twice - its own kept bind and the new relation of the
+            // other aircraft that only shares the input) A relation that is not the aircraft's own gives way on an input
+            // where the aircraft has one of its own.
+            if (aircraft.Length > 0)
+            {
+                List<SetupPlanRelation> all = rows;
+                rows = all.Where(r => r.Aircraft.Contains(aircraft, StringComparer.OrdinalIgnoreCase) ||
+                                      !all.Any(o => o != r && o.Input == r.Input && o.Modifier == r.Modifier && o.Aircraft.Contains(aircraft, StringComparer.OrdinalIgnoreCase))).ToList();
+            }
         }
         // An aircraft's only throttle lever is "Throttle" (the F-16's lever is the slot "ThrottleRight").
         List<SetupPlanRelation> levers = QuickMode ? Plan.Relations.Where(r => r.Device.Length > 0 && r.IsAxis && FunctionNames.IsThrottleLever(r.Function) && rows.Contains(r)).ToList() : [];
+        // "All aircraft": several relations on one input (the collective of the helicopters, the throttle of the aircraft
+        // without afterburner ...) each say whom they are for.
+        HashSet<string> shared = aircraft.Length == 0 && !QuickMode
+            ? rows.GroupBy(r => r.Input + "|" + r.Modifier, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.Ordinal)
+            : [];
+        // The numbers of the picture (2.7.6): the rows in the order of the numbered spots, a row without a spot last.
+        Dictionary<string, int> spotOf = SpotsFor(SelectedReviewDevice.Id, aircraft);
+        if (spotOf.Count > 0)
+            rows = rows.Select((r, i) => (r, i)).OrderBy(x => spotOf.TryGetValue(x.r.Input, out int n) ? n : int.MaxValue).ThenBy(x => x.i).Select(x => x.r).ToList();
         foreach (SetupPlanRelation relation in rows)
-            ReviewRows.Add(new SetupReviewRow(relation, QuickMode, levers.Count == 1 && levers[0] == relation ? FunctionNames.Translate("Throttle") : string.Empty)); // nonloc
-        OnPropertyChanged(nameof(HasNotPlaced));
+        {
+            // "All aircraft": the relation names only; one game or aircraft: the game's own command name and what it does.
+            (string title, string description) = aircraft.Length > 0 && !QuickMode ? GameTitleOf(relation, aircraft) : (string.Empty, string.Empty);
+            target.Add(new SetupReviewRow(relation, QuickMode, levers.Count == 1 && levers[0] == relation ? FunctionNames.Translate("Throttle") : string.Empty) // nonloc
+            {
+                GameTitle = title, GameDescription = description,
+                Scope = shared.Contains(relation.Input + "|" + relation.Modifier) ? ScopeOf(relation) : string.Empty,
+                Spot = spotOf.TryGetValue(relation.Input, out int spot) ? spot : 0
+            });
+        }
     }
 
     // The aircraft keys of a quick review choice ("pick:F-16C bl.50").
@@ -1057,6 +1398,48 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     // The name a person reads for an aircraft key (the full wizard's review): the engine's name, else the key.
     private string AircraftName(string key) =>
         allAircraft.FirstOrDefault(a => string.Equals(a.Key, key, StringComparison.OrdinalIgnoreCase)) is { } plane ? plane.Display : key;
+
+    // An aircraft or one of its seats by the names of the tree ("Mi-24P: Operator"), else by the engine's name.
+    private string SeatName(string key)
+    {
+        GameTreeNode? node = PriorityTree.AllNodes().FirstOrDefault(n => n.IsLeaf && string.Equals(n.Key, key, StringComparison.OrdinalIgnoreCase));
+        if (node == null)
+            return AircraftName(key);
+        return node.Kind == GameTreeKind.Seat && node.Parent != null ? node.Parent.Title + ": " + node.Title : node.Title;
+    }
+
+    // The review's aircraft as a tree (game -> aircraft -> seats) with "All aircraft" on top; an aircraft with seats picks
+    // its first seat (the pilot).
+    public GameTreeModel ReviewAircraftTree { get; } = new() { PicksParents = true };
+
+    public bool ShowsAircraftTree => ShowsAircraftChoice && !QuickMode;
+
+    public bool ShowsAircraftCombo => ShowsAircraftChoice && QuickMode;
+
+    private void BuildReviewAircraftTree()
+    {
+        List<GameTreeNode> roots = [new GameTreeNode(GameTreeKind.Game, AllAircraft, string.Empty, T("All aircraft (relation names)"))];
+        List<GameTreeSource> sources = [];
+        foreach (SetupRoleOption option in ReviewAircraft.Where(a => a.Id.Length > 0))
+        {
+            SetupAircraftItem? known = allAircraft.FirstOrDefault(a => string.Equals(a.Key, option.Id, StringComparison.OrdinalIgnoreCase));
+            SetupQuality? quality = Plan?.Quality.FirstOrDefault(q => string.Equals(q.Aircraft, option.Id, StringComparison.OrdinalIgnoreCase));
+            string game = known?.Game ?? quality?.Game ?? string.Empty;
+            string module = known?.Module ?? (SeatGroups.IsCrewSeat(option.Id) || SeatGroups.IsPilotSeat(option.Id) ? SeatGroups.BaseKey(option.Id) : string.Empty);
+            sources.Add(new GameTreeSource(option.Id, game, GameName(game), option.Id == game ? GameName(game) : known?.Name is { Length: > 0 } n ? n : option.Id, module,
+                quality is { Tier: >= 0 } ? T("Priority {0}", quality.Tier + 1) : string.Empty));
+        }
+        List<GameTreeNode> games = GameTree.Build(sources).OrderBy(r => GameOrder(r.Game)).ToList();
+        foreach (GameTreeNode game in games)
+            game.IsExpanded = games.Count == 1 || game.Children.Count <= 12;
+        roots.AddRange(games);
+        ReviewAircraftTree.SetRoots(roots, false);
+        ReviewAircraftTree.Picked = node =>
+        {
+            string key = node.IsLeaf ? node.Key : node.Leaves().FirstOrDefault()?.Key ?? string.Empty;
+            SelectedReviewAircraft = ReviewAircraft.FirstOrDefault(a => a.Id == key) ?? SelectedReviewAircraft;
+        };
+    }
 
     private void RefreshTargets(SetupPlanRelation? relation)
     {
@@ -1173,19 +1556,38 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             return;
         if (sheet == null || !File.Exists(sheet.File))
         {
+            SheetSpots = [];
+            if (spotsKey.Length > 0)
+            {
+                spotsKey = string.Empty;
+                RefreshReviewRows();
+            }
             SheetImage = null;
             SheetNote = T("No drawing of this device: the table lists what goes where.");
             return;
         }
         // A sheet the engine just wrote can be held by another reader for a moment (a virus scanner, the folder sync):
         // read again a few times instead of showing an empty panel.
+        bool numbered = !QuickMode && sheet.Spots.Count > 0 && File.Exists(sheet.SpotsPicture);
         for (int attempt = 0; ; attempt++)
         {
             try
             {
-                SheetImage = new Bitmap(sheet.File);
+                SheetImage = new Bitmap(numbered ? sheet.SpotsPicture : sheet.File);
                 SheetFile = sheet.File;
                 SheetNote = string.Empty;
+                SheetSpots = numbered ? sheet.Spots : [];
+                SheetAspect = numbered ? sheet.SpotsAspect : 0;
+                string key = numbered ? device + "|" + aircraft : string.Empty;
+                if (key != spotsKey)
+                {
+                    spotsKey = key;
+                    // (the rows take the numbers; the selected row stays selected)
+                    SetupPlanRelation? selected = SelectedRow?.Relation;
+                    RefreshReviewRows();
+                    if (selected != null)
+                        SelectedRow = ReviewRows.FirstOrDefault(r => r.Relation == selected);
+                }
                 return;
             }
             catch (Exception) when (attempt < 4)
@@ -1197,6 +1599,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             catch (Exception)
             {
                 SheetImage = null;
+                SheetSpots = [];
                 SheetFile = sheet.File;
                 SheetNote = T("No picture this time: the list shows what goes where.");
                 return;
@@ -1210,7 +1613,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         string tag = version.ToString(CultureInfo.InvariantCulture) + "-" + (aircraft.Length == 0 ? "all" : Safe(aircraft));
         string file = Path.Combine(workFolder, "plan-review-" + tag + ".json");
         File.WriteAllText(file, SetupPlanJson.Write(plan, false), new UTF8Encoding(false));
-        List<string> args = ["setup", "render", "--plan", file, "--out-dir", Path.Combine(workFolder, "sheets-" + tag), "--width", "1600"];
+        List<string> args = ["setup", "render", "--plan", file, "--out-dir", Path.Combine(workFolder, "sheets-" + tag), "--width", "1600", "--spots"];
         args.AddRange(JoyPro.Gui.Services.DeviceReferenceService.ExportDrawingArguments());
         if (aircraft.Length > 0)
             args.AddRange(["--aircraft", aircraft]);
@@ -1222,7 +1625,16 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             {
                 using JsonDocument doc = JsonDocument.Parse(MainWindowViewModel.ExtractJsonPayload(result.StandardOutput));
                 foreach (JsonElement item in Array(doc.RootElement, "Sheets"))
-                    list.Add(new SetupSheetItem(Text(item, "Device"), string.Empty, Text(item, "File")));
+                {
+                    JsonElement numbered = item.TryGetProperty("Numbered", out JsonElement n) ? n : default;
+                    list.Add(new SetupSheetItem(Text(item, "Device"), string.Empty, Text(item, "File"))
+                    {
+                        SpotsPicture = Text(numbered, "Picture"),
+                        SpotsAspect = Number(numbered, "Aspect"),
+                        Spots = [.. Array(numbered, "Spots").Select(spot => new SetupSpot(Int(spot, "Number"), Text(spot, "Title"), Number(spot, "X"), Number(spot, "Y"),
+                            [.. Array(spot, "Inputs").Where(i => i.ValueKind == JsonValueKind.String).Select(i => i.GetString() ?? string.Empty)]))]
+                    });
+                }
             }
             catch (JsonException)
             {
@@ -1251,13 +1663,18 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         if (result == null || result.ExitCode != 0)
             return;
         Applied = true;
-        Status = !QuickMode
+        OnPropertyChanged(nameof(ExportText));
+        Status = !QuickMode && !StartedQuick
             ? T("Done: the relations and binds are in your profile (one step: Undo takes all of it back). Export writes them to your games.")
             : PadGamesOnly
                 ? T("Saved in JoyPro. Now set up the pretend controller: press \"Set up the pretend controller\".")
-                : T("Saved in JoyPro. {0} does not know it yet: press \"Write to my game\".", ChosenGameNames);
+                : Plural("Saved in JoyPro. {0} does not know it yet: press \"Write to my game\".", "Saved in JoyPro. {0} do not know it yet: press \"Write to my games\".",
+                    Games.Count(g => g.TakesPart), ChosenGameNames);
         if (onApplied != null)
             await onApplied();
+        if (!QuickMode && !StartedQuick && RelationCountSource?.Invoke() is > 0 and int relations)
+            Status = Plural("Done: your profile has {0} relation now, with its binds (one step: Undo takes all of it back). Export writes them to your games.",
+                "Done: your profile has {0} relations now, with their binds (one step: Undo takes all of it back). Export writes them to your games.", relations);
     }
 
     [RelayCommand]
@@ -1269,9 +1686,9 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     // (the devices it found and their roles, every aircraft equal, no modifier) and stops at the review. The words stay
     // plain: what is set up, what JoyPro does not know, then "Use these binds" and "Write to my game".
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ApplyText), nameof(ApplyTip), nameof(ExportText), nameof(ExportTip), nameof(CanApply), nameof(ShowsChangeTools),
+    [NotifyPropertyChangedFor(nameof(ApplyText), nameof(ApplyTip), nameof(ExportText), nameof(ExportTip), nameof(CanApply), nameof(ShowsChangeTools), nameof(ShowsChangeBox),
         nameof(ShowsSheetPanel), nameof(ReviewListColumn), nameof(ReviewListSpan), nameof(ReviewListRowSpan), nameof(OpenSheetText), nameof(StepHeading),
-        nameof(ShowsGamesStep), nameof(ShowsDevicesStep), nameof(ShowsPrioritiesStep), nameof(ShowsPlanStep), nameof(ShowsNext), nameof(ShowsBack), nameof(ShowsQuickHeadTracking))]
+        nameof(ShowsGamesStep), nameof(ShowsDevicesStep), nameof(ShowsPrioritiesStep), nameof(ShowsPlanStep), nameof(ShowsNext), nameof(ShowsBack))]
     private bool quickMode;
 
     // The quick path's games only take an Xbox pad (ACE COMBAT ...): they get no export; "Set up the pretend controller" goes on to the
@@ -1281,10 +1698,14 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     // The quick review keeps the tools to change the plan (move, swap, remove, the reasons, what did not fit) behind
     // "Change something"; the full wizard always shows them.
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsChangeTools), nameof(ChangeSomethingText), nameof(ReviewListRowSpan))]
+    [NotifyPropertyChangedFor(nameof(ShowsChangeTools), nameof(ShowsChangeBox), nameof(ChangeSomethingText), nameof(ReviewListRowSpan))]
     private bool changeSomething;
 
     public bool ShowsChangeTools => !QuickMode || ChangeSomething;
+
+    // "Change the selected function" once a function is picked (2.7.6: before, its empty box took the list's room at
+    // 1280 pixels; the list of what goes where showed three rows).
+    public bool ShowsChangeBox => ShowsChangeTools && (SelectedRow != null || SelectedNotPlaced != null);
 
     public string ChangeSomethingText => ChangeSomething ? T("Hide the change tools") : T("Change something");
 
@@ -1311,23 +1732,25 @@ public sealed partial class SetupWizardViewModel : ObservableObject
 
     public bool HasQuickNotes => QuickNotes.Count > 0;
 
-    public string ApplyText => QuickMode ? T("Use these buttons") : T("Apply to my profile");
+    public string ApplyText => QuickMode || StartedQuick ? T("Use these buttons") : T("Apply to my profile");
 
-    public string ApplyTip => !QuickMode
+    public string ApplyTip => !QuickMode && !StartedQuick
         ? T("Writes the relations and binds into your profile in one step (Undo takes all of it back)")
         : PadGamesOnly
             ? T("Puts these buttons into JoyPro (Undo takes them back). Then \"Set up the pretend controller\" sends them to the game.")
             : T("Puts these buttons into JoyPro (Undo takes them back). Your game changes only when you press \"Write to my game\".");
 
-    public string ExportText => !QuickMode ? T("Export to my games") : PadGamesOnly ? T("Set up the pretend controller") : T("Write to my game");
+    // (a wizard started by "Get me going" ends like it: "Write to my game", then the quick tour)
+    public string ExportText => !QuickMode && !StartedQuick ? T("Open the Export page") : PadGamesOnly ? T("Set up the pretend controller")
+        : Games.Count(g => g.TakesPart) > 1 ? T("Write to my games") : T("Write to my game");
 
-    public string ExportTip => !QuickMode
+    public string ExportTip => !QuickMode && !StartedQuick
         ? T("Opens the Export page, where you write the binds into your games")
         : PadGamesOnly
             ? T("Opens the Virtual Joystick page: the pretend controller that sends your stick to the game")
             : T("Writes these buttons into the game. JoyPro keeps a backup, so you can undo it.");
 
-    public string ChosenGameNames => JoinNames(Games.Where(g => g.IsChosen).Select(g => g.Name).ToList());
+    public string ChosenGameNames => JoinNames(Games.Where(g => g.TakesPart).Select(g => g.Name).ToList());
 
     // "A", "A and B", "A, B and C" in the language shown.
     private static string JoinNames(IReadOnlyList<string> names) => JoinAnd(names);
@@ -1335,7 +1758,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     // The quick path stopped before its review (no game, no stick, no plan): it says why, and offers "Try again" and
     // "Set it up step by step" (the usual steps), never a dead end.
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StepHeading), nameof(ShowsQuickHeadTracking))]
+    [NotifyPropertyChangedFor(nameof(StepHeading))]
     private bool quickStuck;
 
     [RelayCommand]
@@ -1358,7 +1781,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     // The only device is an Xbox controller and every chosen game reads it: nothing to set up. The window says so; the
     // pad remap (other buttons, stick curves through the pretend controller) stays an optional extra.
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StepHeading), nameof(ShowsQuickHeadTracking))]
+    [NotifyPropertyChangedFor(nameof(StepHeading))]
     private bool quickPadWorks;
 
     // "Make it feel better (optional)": the user wants the pad remap anyway.
@@ -1386,11 +1809,9 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     public ObservableCollection<SetupAircraftPick> QuickAircraft { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StepHeading), nameof(ShowsQuickHeadTracking))]
+    [NotifyPropertyChangedFor(nameof(StepHeading))]
     private bool quickAsksAircraft;
 
-    private bool aircraftAnswered;
-    private bool hadAircraftQuestion;
 
     // The keys of the chosen aircraft and their seats, for engine setup plan --only-aircraft.
     private List<string> ChosenAircraftKeys() => QuickAircraft.Where(a => a.IsChosen).SelectMany(a => a.Keys).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -1401,6 +1822,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     private void BuildAircraftPicks()
     {
         HashSet<string> before = QuickAircraft.Where(a => a.IsChosen).Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, int> ranksBefore = QuickAircraft.Where(a => a.Rank > 0).GroupBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Rank, StringComparer.OrdinalIgnoreCase);
         bool answeredBefore = QuickAircraft.Count > 0;
         QuickAircraft.Clear();
         // (the aircraft the engine names: a game's own aircraft list, today DCS)
@@ -1410,48 +1832,177 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             HashSet<string> modules = group.Select(a => a.Module).Where(m => m.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
             List<string> keys = group.Select(a => a.Key).Concat(planes.Where(a => a.Seat && modules.Contains(a.Module)).Select(a => a.Key)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             int popular = group.Where(a => a.Popular >= 0).Select(a => a.Popular).DefaultIfEmpty(int.MaxValue).Min();
-            QuickAircraft.Add(new SetupAircraftPick(group.Key, keys, group.Any(a => a.Installed), popular));
+            QuickAircraft.Add(new SetupAircraftPick(group.Key, keys, group.Any(a => a.Installed), popular, group.First().Game));
         }
         List<SetupAircraftPick> ordered = QuickAircraft.OrderByDescending(a => a.Installed).ThenBy(a => a.Popular).ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         QuickAircraft.Clear();
         bool anyInstalled = ordered.Any(a => a.Installed);
+        // (2.7.6, walkthrough: the F/A-18C and the Mi-24P had the user's own binds but were not ticked) An aircraft with
+        // binds of the user's own is one they fly: ticked too, unless they said to ignore it.
+        HashSet<string> ownBinds = Games.Where(g => g.IsChosen).SelectMany(g => g.AircraftBinds)
+            .Where(a => a.Binds > 0 && a.Choice.Id != SetupGameChoice.Ignore)
+            .SelectMany(a => a.Folders.Append(a.Key)).Select(SeatGroups.BaseKey).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (SetupAircraftPick pick in ordered)
         {
-            pick.IsChosen = answeredBefore ? before.Contains(pick.Name) : anyInstalled ? pick.Installed : ReferenceEquals(pick, ordered[0]);
-            pick.Changed = InvalidatePlan;
+            bool own = pick.Keys.Any(k => ownBinds.Contains(SeatGroups.BaseKey(k)));
+            pick.IsChosen = answeredBefore ? before.Contains(pick.Name) : own || (anyInstalled ? pick.Installed : ownBinds.Count == 0 && ReferenceEquals(pick, ordered[0]));
+            pick.Rank = ranksBefore.TryGetValue(pick.Name, out int rank) ? rank : 0;
+            SetupAircraftPick picked = pick;
+            pick.Changed = () =>
+            {
+                InvalidatePlan();
+                TickQuickTreeNode(picked);
+                // (unticked = not picked: its number goes too)
+                if (!picked.IsChosen && picked.Rank > 0)
+                    SetQuickRank(picked, 0);
+                else
+                    ApplyQuickRanks();
+            };
             QuickAircraft.Add(pick);
         }
+        BuildQuickAircraftTree();
+        ApplyQuickRanks();
     }
 
-    private void AskAircraft()
+    // A priority picked on an aircraft row of the quick question (2.7.6): a number ticks the aircraft too.
+    public void SetQuickRank(SetupAircraftPick pick, int rank)
     {
-        QuickAsksAircraft = true;
-        QuickLines.Clear();
-        QuickWarnings.Clear();
-        OnPropertyChanged(nameof(HasQuickWarnings));
-        CurrentStep = 2;
-        Status = string.Empty;
-        bool installed = QuickAircraft.Any(a => a.Installed);
-        QuickSummary = Easy
-            ? T("Tick the planes you fly. Then click Next.")
-            : installed
-                ? T("Tick the aircraft you fly, and JoyPro sets up their buttons. The ones on this PC are ticked.")
-                : T("Tick the aircraft you fly, and JoyPro sets up their buttons. The most popular one is ticked.");
-        OnPropertyChanged(nameof(ShowsBack));
-    }
-
-    [RelayCommand]
-    private async Task QuickAircraftNextAsync()
-    {
-        if (!QuickAircraft.Any(a => a.IsChosen))
+        rank = Math.Clamp(rank, 0, GameTreeNode.RankChoices.Count - 1);
+        GameTreeNode? node = quickTreePicks.FirstOrDefault(p => ReferenceEquals(p.Value, pick)).Key;
+        if (node != null && node.Rank != rank)
         {
-            Status = Easy ? T("Tick one plane first.") : T("Tick at least one aircraft.");
+            node.Rank = rank;
             return;
         }
-        aircraftAnswered = true;
-        hadAircraftQuestion = true;
-        QuickAsksAircraft = false;
-        await FinishQuickAsync();
+        pick.Rank = rank;
+        if (rank > 0 && !pick.IsChosen)
+            pick.IsChosen = true;
+        else
+            ApplyQuickRanks();
+    }
+
+    // The tiers the user's own priority list had before the quick ranks replaced it (back when all numbers are cleared).
+    private List<List<SetupAircraftItem>>? tiersBeforeQuickRanks;
+
+    // The quick path's priorities, into the same rows as the wizard's priorities step (--priorities, the coverage tree's
+    // "Priority n"): the ranked aircraft by their number (the same number = one row), the ticked ones without a number in
+    // one row after them. Nothing ranked: the rows stay as they were (all equal).
+    private void ApplyQuickRanks()
+    {
+        if (!QuickMode && tiersBeforeQuickRanks == null)
+            return;
+        List<SetupAircraftPick> chosen = QuickAircraft.Where(a => a.IsChosen).ToList();
+        if (!chosen.Any(a => a.Rank > 0))
+        {
+            if (tiersBeforeQuickRanks == null)
+                return;
+            Tiers.Clear();
+            foreach (List<SetupAircraftItem> row in tiersBeforeQuickRanks)
+            {
+                SetupTierItem tier = NewTier();
+                foreach (SetupAircraftItem plane in row)
+                    tier.Aircraft.Add(plane);
+            }
+            tiersBeforeQuickRanks = null;
+            AfterTierChange();
+            return;
+        }
+        tiersBeforeQuickRanks ??= Tiers.Select(t => t.Aircraft.ToList()).ToList();
+        Tiers.Clear();
+        excludedLeaves.Clear();
+        ComputeLeafTiers();
+        foreach (IGrouping<int, SetupAircraftPick> group in chosen.GroupBy(a => a.Rank > 0 ? a.Rank : int.MaxValue).OrderBy(g => g.Key))
+        {
+            SetupTierItem tier = NewTier();
+            foreach (SetupAircraftItem chip in group.SelectMany(QuickRankChips))
+            {
+                if (!Tiers.Any(t => t.Aircraft.Any(a => string.Equals(a.Key, chip.Key, StringComparison.OrdinalIgnoreCase))))
+                    tier.Aircraft.Add(chip);
+            }
+        }
+        RemoveEmptyTiers();
+        AfterTierChange();
+    }
+
+    // The priority entries of one quick answer: the aircraft with all its seats as one entry, else its seats one by one.
+    private IEnumerable<SetupAircraftItem> QuickRankChips(SetupAircraftPick pick)
+    {
+        HashSet<string> keys = pick.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        List<GameTreeNode> leaves = PriorityTree.AllNodes().Where(n => n.IsLeaf && keys.Contains(n.Key)).ToList();
+        HashSet<GameTreeNode> done = [];
+        foreach (GameTreeNode leaf in leaves)
+        {
+            GameTreeNode? parent = leaf.Parent;
+            if (parent != null && !parent.IsGame && parent.Leaves().All(l => keys.Contains(l.Key)))
+            {
+                if (done.Add(parent))
+                    yield return ChipFor(parent);
+            }
+            else
+                yield return ChipFor(leaf);
+        }
+        // (no tree entry: the aircraft list has not been read)
+        if (leaves.Count == 0)
+        {
+            foreach (SetupAircraftItem plane in allAircraft.Where(a => keys.Contains(a.Key) && !a.Seat))
+                yield return plane;
+        }
+    }
+
+    // The question as the same tree as the wizard's "What do you fly?" (games -> aircraft, a plane's seats and variants
+    // with it), not a flat grid of 60 boxes (walkthrough 2026-11-29): the game open, the ones on this PC and the popular
+    // ones first, ticks kept in step with the answers.
+    public GameTreeModel QuickAircraftTree { get; } = new() { SearchWatermark = T("Search, e.g. F-16, helicopter, Hornet") };
+
+    private readonly Dictionary<GameTreeNode, SetupAircraftPick> quickTreePicks = [];
+
+    private void BuildQuickAircraftTree()
+    {
+        quickTreePicks.Clear();
+        List<GameTreeNode> roots = [];
+        foreach (IGrouping<string, SetupAircraftPick> game in QuickAircraft.GroupBy(p => p.Game, StringComparer.OrdinalIgnoreCase).OrderBy(g => GameOrder(g.Key)))
+        {
+            GameTreeNode root = new(GameTreeKind.Game, game.Key, game.Key, GameName(game.Key), Plural("{0} aircraft", "{0} aircraft", game.Count(), game.Count()));
+            foreach (SetupAircraftPick pick in game)
+            {
+                GameTreeNode node = new(GameTreeKind.Aircraft, pick.Keys.FirstOrDefault() ?? pick.Name, game.Key, pick.Name, pick.Hint) { ShowsRank = true, Rank = pick.Rank };
+                node.SetCheckedSilently(pick.IsChosen);
+                SetupAircraftPick ranked = pick;
+                node.RankChanged = (_, rank) => SetQuickRank(ranked, rank);
+                quickTreePicks[node] = pick;
+                root.Add(node);
+            }
+            root.IsExpanded = true;
+            roots.Add(root);
+        }
+        QuickAircraftTree.ShowsSearch = QuickAircraft.Count > 8;
+        QuickAircraftTree.TickChanged = QuickTreeTicked;
+        QuickAircraftTree.SetRoots(roots, true);
+        GameTree.RefreshAll(roots);
+    }
+
+    // A tick in the tree: an aircraft, or a whole game (all its aircraft).
+    private void QuickTreeTicked(GameTreeNode node, bool value)
+    {
+        foreach (GameTreeNode leaf in node.Leaves().ToList())
+        {
+            if (quickTreePicks.TryGetValue(leaf, out SetupAircraftPick? pick) && pick.IsChosen != value)
+                pick.IsChosen = value;
+            leaf.SetCheckedSilently(value);
+            GameTree.RefreshParents(leaf);
+        }
+        if (node.HasChildren)
+            GameTree.RefreshAll(QuickAircraftTree.Roots);
+    }
+
+    // An answer changed outside the tree (tests, an earlier answer): its row follows.
+    private void TickQuickTreeNode(SetupAircraftPick pick)
+    {
+        GameTreeNode? node = quickTreePicks.FirstOrDefault(p => ReferenceEquals(p.Value, pick)).Key;
+        if (node == null || node.IsChecked == pick.IsChosen)
+            return;
+        node.SetCheckedSilently(pick.IsChosen);
+        GameTree.RefreshParents(node);
     }
 
     // ---- the quick review's lines: what the head-tracking answer changed, which real button the shift is ----
@@ -1466,10 +2017,8 @@ public sealed partial class SetupWizardViewModel : ObservableObject
 
     public bool HasQuickWarnings => QuickWarnings.Count > 0;
 
-    private bool headTrackingChangedInReview;
 
     // The head-tracking question on the quick review (not on its question and error screens).
-    public bool ShowsQuickHeadTracking => QuickMode && AsksHeadTracking && IsReviewStep && !QuickStuck && !QuickAsksAircraft && !QuickPadWorks;
 
     // The question with Easy words ("du" in German) or the full one.
     public string HeadTrackingQuestion => Easy ? T("Do you look around by moving your head (VR or a head tracker)?") : T("Do you use head tracking or VR?");
@@ -1486,23 +2035,17 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         List<SetupDevice> used = Plan.Devices.Where(d => SetupRoles.Binds(d.Role)).ToList();
         int placed = Plan.Placed.Count(r => !r.Kept);
         string devices = JoinNames(used.Select(QuickDeviceName).ToList());
-        // Short sentences, the blue button named by its colour: the list is what to look at (the picture opens big).
-        QuickSummary = Easy
-            ? T("JoyPro put {1} game controls on your {0}. Look at the list. Then click the blue button.", devices, placed)
-            : T("JoyPro put {2} game controls for {1} on your {0}. Look at the list. Then press the blue button.", devices, ChosenGameNames, placed);
+        // Short sentences, the blue button named by its colour: the list is what to look at (the picture opens big). Once
+        // it is applied (the Done screen) only what was done: "Look at the list" there came after the fact (walkthrough
+        // 2026-11-29).
+        QuickSummary = Applied
+            ? (Easy
+                ? T("JoyPro put {1} game controls on your {0}.", devices, placed)
+                : T("JoyPro put {2} game controls for {1} on your {0}.", devices, ChosenGameNames, placed))
+            : Easy
+                ? T("JoyPro put {1} game controls on your {0}. Look at the list. Then click the blue button.", devices, placed)
+                : T("JoyPro put {2} game controls for {1} on your {0}. Look at the list. Then press the blue button.", devices, ChosenGameNames, placed);
         QuickLines.Clear();
-        if (headTrackingChangedInReview && AsksHeadTracking)
-        {
-            if (HeadTrackingYes)
-            {
-                SetupPlanRelation? center = Plan.Placed.FirstOrDefault(r => string.Equals(r.Function, "view_center", StringComparison.OrdinalIgnoreCase)); // nonloc
-                QuickLines.Add(center != null
-                    ? T("Head tracking: the look-around buttons are gone. Re-centre the view with {0}.", PlaceOf(center))
-                    : T("Head tracking: the look-around buttons are gone. Re-centre the view with your head tracker's own key."));
-            }
-            else
-                QuickLines.Add(T("No head tracking: looking around is on a hat of your stick or throttle."));
-        }
         foreach (SetupPlanModifier modifier in Plan.Modifiers.Where(m => Plan.Placed.Any(r => r.Modifier == m.Name)))
             QuickLines.Add(T("Shift button: {0}. Hold it, and other buttons do a second job. The list calls it \"{1}\".", ButtonPlace(modifier.Device, modifier.Input, modifier.Control), modifier.Name));
         AddPlanNotes();
@@ -1589,10 +2132,11 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     public async Task RunQuickAsync()
     {
         QuickMode = true;
+        StartedQuick = false;
+        quickPrefilled = false;
         QuickStuck = false;
         QuickPadWorks = false;
         QuickAsksAircraft = false;
-        headTrackingChangedInReview = false;
         QuickNotes.Clear();
         QuickLines.Clear();
         QuickWarnings.Clear();
@@ -1602,6 +2146,9 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         OnPropertyChanged(nameof(HeadTrackingQuestion));
         OnPropertyChanged(nameof(HeadTrackingYesText));
         OnPropertyChanged(nameof(HeadTrackingNoText));
+        // No profile yet, or games with binds of the user's own: one card with those questions first.
+        if (await QuickStartQuestionsAsync())
+            return;
         if (ChosenGames.Count == 0)
         {
             QuickSummary = T("JoyPro found no game it can set up. Start your game once (so it makes its control files), then try again.");
@@ -1629,37 +2176,48 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             Status = string.Empty;
             return;
         }
-        // What JoyPro does not know is said first: it is set up anyway, like a usual device of its kind.
-        foreach (string rule in englishRules.Where(r => r.StartsWith("JoyPro does not know", StringComparison.Ordinal) || r.StartsWith("Button numbers not published", StringComparison.Ordinal)))
-            QuickNotes.Add(EngineText.Tr(rule));
-        OnPropertyChanged(nameof(HasQuickNotes));
-        CurrentStep = 2;
-        await LoadAircraftAsync();
-        BuildAircraftPicks();
-        // A game with many aircraft (DCS): which ones does the user fly?
-        if (QuickAircraft.Count > 1 && !aircraftAnswered)
-        {
-            AskAircraft();
-            return;
-        }
-        await FinishQuickAsync();
+        // (2.7.6) From here "Get me going" is the full wizard, filled in with its usual defaults: the devices page, the
+        // choices and aircraft page, the plan page (Cover more, toggle or several buttons, pictures), the review and the
+        // last screen. Next, Next, ... makes the usual plan; every choice is the full wizard's own (same saved settings).
+        QuickMode = false;
+        StartedQuick = true;
+        Status = string.Empty;
+        CurrentStep = 1;
     }
 
-    private async Task FinishQuickAsync()
+    private bool quickPrefilled;
+
+    // (2.7.6) "Get me going": the priorities page comes filled in like the old quick aircraft question: the aircraft with
+    // the user's own binds and the ones on this PC (else the most popular one), each its own row in that order; a game
+    // without an aircraft list (Elite Dangerous ...) ticked as a whole, its own row after them. Once; the full wizard
+    // and every later visit keep the rows as they are.
+    private void PrefillQuickPriorities()
     {
-        CurrentStep = 3;
-        await MakePlanAsync();
-        if (Plan == null)
-        {
-            QuickSummary = T("JoyPro could not make the setup; see the message below.");
-            QuickStuck = true;
+        if (!StartedQuick || quickPrefilled || Tiers.Count > 0 || allAircraft.Count == 0)
             return;
+        quickPrefilled = true;
+        BuildAircraftPicks();
+        ComputeLeafTiers();
+        HashSet<string> ignored = IgnoredAircraftKeys();
+        foreach (SetupAircraftPick pick in QuickAircraft.Where(a => a.IsChosen && !a.Keys.Any(ignored.Contains)))
+        {
+            List<SetupAircraftItem> chips = QuickRankChips(pick).Where(c => !Tiers.Any(t => t.Aircraft.Any(a => a.Key == c.Key))).ToList();
+            if (chips.Count == 0)
+                continue;
+            SetupTierItem tier = NewTier();
+            foreach (SetupAircraftItem chip in chips)
+                tier.Aircraft.Add(chip);
         }
-        CurrentStep = 4;
-        await BuildReviewAsync();
-        UpdateQuickSummary();
-        OnPropertyChanged(nameof(ShowsBack));
+        foreach (string game in ChosenGames.Where(g => allAircraft.Any(a => a.Game == g) && allAircraft.Where(a => a.Game == g).All(a => a.Key == a.Game)))
+            AddPriority(game);
+        AfterTierChange();
+        OpenTickedPaths();
     }
+
+    // The wizard was started by "Get me going" / "Lay it out for me" (its pad-only games end with the pretend controller).
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ExportText), nameof(ExportTip), nameof(ApplyText), nameof(ApplyTip))]
+    private bool startedQuick;
 
     // ---- helpers ----
 
@@ -1721,6 +2279,9 @@ public sealed partial class SetupWizardViewModel : ObservableObject
 
     private static bool Bool(JsonElement item, string name) =>
         item.ValueKind == JsonValueKind.Object && item.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.True;
+
+    private static double Number(JsonElement item, string name) =>
+        item.ValueKind == JsonValueKind.Object && item.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number ? value.GetDouble() : 0;
 
     private static int Int(JsonElement item, string name) =>
         item.ValueKind == JsonValueKind.Object && item.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number ? (int)value.GetDouble() : 0;

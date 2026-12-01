@@ -49,6 +49,13 @@ More: [[page:how-do-i/dcs-kneeboard.html|See my binds on the DCS kneeboard]].
   guessed wrong); the swap button moves its binds to another device.
 - **Middle: the picture.** JoyPro's drawing of the device, the maker's photo or your own photo, with a label at every
   input that says what it does ("Weapon Release", "Gear Up/Down").
+- **Above the picture: you are not stuck with JoyPro's drawing.** **Download the original picture** fetches the
+  maker's photo of exactly your model (never a look-alike), with its progress and a clear result. **Use my own
+  picture...** takes a PNG, JPG or WebP file of your device; JoyPro keeps a copy on this PC. Then switch between
+  **JoyPro's drawing**, **Original picture** and **My own picture**. Where JoyPro knows no photo of your model, the
+  button says **No original picture known**. Your choice counts for the model everywhere: the device cards on the Start
+  page and in Settings, Bind on the picture, the HUD designer, the **Where is what?** window and the setup wizard show
+  the same buttons and the same picture.
 - **Right: the selected input** (click a label or a row of the legend) and the **legend**: every input of the device
   with its bind, "7 of 25 inputs bound".
 
@@ -85,6 +92,11 @@ the Binds page.
 3. The maker's reference photos (one per view), downloaded only after your yes.
 4. JoyPro's drawing of the device.
 5. The outline of its kind (stick, throttle, pedals ...).
+
+What you pick above the picture (or in the picture strip) is kept per model on this PC (in
+`<data>\DeviceReference\picture-mode.json`, not in your profile) and comes first in every place. The HUD shows your own
+picture or the original picture; with JoyPro's drawing it shows no photo, only its buttons. The cheat sheets use the
+picture last shown on the Layout page.
 
 The picture strip above the canvas has a button per picture of the device. The box next to the 3D button picks the
 drawing style: **Lines** or flat colours under bold outlines (colours in Settings > Drawings). Devices with a 3D model
@@ -186,6 +198,37 @@ flowchart TD
   devices), [[cli:devices reference]] (identification, detected spots), [[cli:binds list]].
 - Reference: [[doc:device-reference]], [[doc:ui/layout-redesign]], [[doc:devices]].
 :::
+
+<!-- entry: DownloadCommand -->
+Wherever JoyPro shows a device (the Layout page, Bind on the picture, the device cards, the HUD designer, the **Where
+is what?** window, the setup wizard): **Download the original picture** fetches the maker's photo of exactly this
+device model from the internet (the device catalog's photos, never a look-alike), with its progress and a clear
+result. It stays on this PC; your click is the yes for this model's photos (Settings > Privacy keeps it, and with
+**Never** there the button is gone). JoyPro's drawing stays where the download fails.
+
+<!-- entry: NoOriginalButton -->
+JoyPro knows no photo of exactly this model, so there is nothing to download. **Use my own picture...** puts a picture
+of yours in place of the drawing.
+
+<!-- entry: click:UseOwnPictureClicked -->
+**Use my own picture...** takes a picture of your device (PNG, JPG or WebP). JoyPro checks that it is a picture, keeps a
+copy on this PC for this model and shows it wherever it shows this device, also after a restart. A new picture
+replaces the old one.
+
+<!-- entry: ShowCommand -->
+**Open the picture** shows the original picture or your own picture full size in your picture viewer.
+
+<!-- entry: bind:ShowsDrawing -->
+Shows JoyPro's drawing of the device again, with the function of every control where the page shows them. The other
+pictures stay on this PC, one click away.
+
+<!-- entry: bind:ShowsPicture -->
+Shows the maker's photo of your device instead of the drawing, to see which button is which on the real device. The
+choice counts for this model in every place.
+
+<!-- entry: bind:ShowsOwn -->
+Shows the picture you picked with **Use my own picture...** instead of the drawing, in every place that shows this
+model.
 
 <!-- entry: RemoveUserPhotoCommand -->
 Removes your own photo of this model; the picture falls back to the maker's photo or JoyPro's drawing. Your marker
@@ -547,6 +590,11 @@ and **Your own picture...**. The icon shows on the device cards, in the bind lis
 Keeps the name typed in the box as your name for this device (Enter does the same). JoyPro shows it everywhere instead
 of the device's name; the games keep getting the real device. Needs an open profile and is a change in its History.
 Engine: `engine devices alias set`.
+
+<!-- entry: click:LayoutDeviceCardMoreClicked -->
+In a small window the card over the picture shows only the device's name, so the drawing gets the room. The arrow opens
+the rest of the card (the device's pictures, its icon and your name for it) and closes it again; another device starts
+closed.
 
 <!-- entry: ClearDeviceAliasCommand -->
 Takes your name for this device back: the device's real name shows again everywhere. Engine: `engine devices alias

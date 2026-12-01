@@ -71,11 +71,19 @@ four slots taken the bind is skipped with a hint to pick the device in the game'
 - Response (`joy_get_scaled_reading`): dead zone = size x 2 % of the half travel (10 = 20 %), the rest rescaled, then
   `p * s + p^5 * (1 - s)` with `s = sensitivity / 9`. The absolute throttle skips both: its raw travel 0..1 becomes -10..110 %
   and is clipped. Axis model `fso` (`engine/AxisModels/FreeSpaceOpen.cs`).
-- Invert is JoyPro's (DCS's) direction. The absolute throttle is written as it is: FSO's speed is
-  `(1 - (raw 0..1 x 1.2 - 0.1)) x 100 %` (`playercontrol.cpp`), so the low end of the raw axis is full throttle, as in DCS
-  (a lever that reads low when pushed forward, as most HOTAS throttles do, needs no invert) [SRC; checked with a user's
-  own preset, VPC throttle `AXIS`: JoyPro 2.7.3 wrote `INVERTED` and the throttle ran backwards]. Only the relative throttle
-  gets `INVERTED` (the centred reading is added, pushed forward would slow down); stick axes are written as they are.
+- Invert is JoyPro's (DCS's) direction ([axis curves](../axis-curves.md#direction-per-game)). The absolute throttle is
+  written as it is: FSO 26.0.1 reads SDL's axis + 32768 (`joy-sdl.cpp joystick_read_raw_axis`), scales it to 0..1
+  (`controlsconfig.cpp joy_get_unscaled_reading`; `INVERTED` = 1 - value) and sets the speed to
+  `(1 - (raw 0..1 x 1.2 - 0.1)) x 100 %` (`playercontrol.cpp`): the low end of the raw axis is full throttle, as in DCS
+  [SRC]. So the same Invert works in both: a lever that reads low when pushed forward (Warthog type) needs none, one that
+  reads high (Virpil, VKB: Invert in DCS) gets `INVERTED`. Only the relative throttle is turned over (the centred reading
+  is added, pushed forward would slow down); stick axes are written as they are.
+- History: 2.7.3 wrote the absolute throttle with `INVERTED` turned over. 2.7.4 fixed the mapping, but its reasoning
+  ("a user's own preset with plain `AXIS` works") was wrong: that preset, a VPC throttle whose DCS binds are all inverted,
+  ran backwards in the game too, and that profile's FotG throttle relation had Invert off, so 2.7.4 wrote the same
+  backwards `AXIS`. Since 2.7.6 the export and the import say when a throttle has its lever the other way round than the
+  other throttle relations on that lever (`LeverDirection`), and a 2.7.3 file re-imported next to such relations keeps
+  the file's direction (`UpgradeLegacyMetadata`).
 
 ## Export, import, watcher
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -21,16 +21,40 @@ internal static class TestEnvironment
     // The Run key every AutostartService of the tests gets (in memory).
     public static InMemoryRunKeyStore SharedRunKey { get; } = new();
 
+    private static System.Threading.Timer? memTimer;
+
     [ModuleInitializer]
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     internal static void Initialize()
     {
         ExternalProcess.Start = _ => null;
+        // (diagnostics, opt-in) JOYPRO_TEST_MEMLOG=<file>: every 15 s the managed heap, committed GC memory, private bytes
+        // and handles of the test host, to tell a managed leak from native memory (render targets, windows).
+        string? memLog = Environment.GetEnvironmentVariable("JOYPRO_TEST_MEMLOG");
+        if (!string.IsNullOrWhiteSpace(memLog))
+        {
+            memTimer = new System.Threading.Timer(_ =>
+            {
+                try
+                {
+                    GCMemoryInfo info = GC.GetGCMemoryInfo();
+                    using System.Diagnostics.Process self = System.Diagnostics.Process.GetCurrentProcess();
+                    File.AppendAllText(memLog, DateTime.Now.ToString("HH:mm:ss") + " heap " + (info.HeapSizeBytes >> 20) + " MB, committed " + (info.TotalCommittedBytes >> 20) +
+                                               " MB, private " + (self.PrivateMemorySize64 >> 20) + " MB, ws " + (self.WorkingSet64 >> 20) + " MB, handles " + self.HandleCount +
+                                               ", gen2 " + GC.CollectionCount(2) + Environment.NewLine);
+                }
+                catch (Exception)
+                {
+                }
+            }, null, 15000, 15000);
+        }
         // The autosave never fires by its timer: a view model a test leaves behind would otherwise write its unsaved marker
         // positions 2 s later, into the same data folder, in the middle of the next test (seen: "Reset to default" found
         // the file it had just moved away, written by the marker assistant test's view model). A test of the autosave sets
         // its own delay (ProfileHistoryTests) or flushes (FlushAutosaveAsync).
-        JoyPro.Gui.ViewModels.MainWindowViewModel.AutosaveDelay = TimeSpan.FromHours(1);
+        // (2.7.6) Infinite, not an hour: a pending hour's delay is a timer that kept every view model with a change (and the
+        // pages its events reach) alive for the rest of the run; an infinite delay has no timer, only its cancellation.
+        JoyPro.Gui.ViewModels.MainWindowViewModel.AutosaveDelay = System.Threading.Timeout.InfiniteTimeSpan;
         // No picture is downloaded from the internet (manufacturers' product pictures, docs/device-reference.md).
         DeviceImageCache.InternetPicturesEnabled = false;
         DeviceImageCache.InternetPicturesBlocked = true;

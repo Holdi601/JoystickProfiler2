@@ -592,7 +592,7 @@
    "synonyms": ["wheel brake", "wheel brakes", "toe brake", "toe brakes", "brake", "brakes", "brake pedal", "brake pedals", "brake axis", "differential brake", "brakes momentary", "left brake", "right brake", "wheel brake left", "wheel brake right", "brake lever", "apply brakes", "brakes toggle", "wheels brake", "heli brake", "heli wheels brake"],
    "not": ["parking", "park", "rotor", "air", "speed", "dive", "space", "hand", "chute", "parachute", "prop", "propeller", "collective", "antiskid", "anti skid", "emergency", "pressure", "indicator", "gauge", "light", "accumulator", "camera", "brake chute", "magnetic", "engine brake", "motor brake", "trim", "auto brake", "auto brakes", "autobrake", "autobrakes"],
    "dirs": {"left": ["left"], "right": ["right"], "toggle": ["toggle"]},
-   "slots": {"wheelbrakeleftanalog": "left", "wheelbrakerightanalog": "right", "wheelbrakeleftanaloginv": "left", "wheelbrakerightanaloginv": "right", "wheelbrakes_button": ""}},
+   "slots": {"wheelbrakeleftanalog": "left", "wheelbrakerightanalog": "right", "wheelbrakeleftanaloginv": "left", "wheelbrakerightanaloginv": "right", "wheelbrakes_button": "", "wheelbrakesanalog": "", "wheelbrakeleft_button": "left", "wheelbrakeright_button": "right"}},
 
   {"id": "autobrake", "name": "Autobrake", "category": "flight", "kind": "button", "only": "button",
    "synonyms": ["autobrake", "auto brake", "auto brakes", "autobrakes", "autobrake control", "auto brake control", "autobrake setting", "autobrake selector", "rto brake"],
@@ -827,7 +827,7 @@
 
   {"id": "nozzle", "name": "Nozzle / thrust vector", "category": "engine", "kind": "axis",
    "synonyms": ["nozzle", "nozzles", "nozzle angle", "nozzle lever", "thrust vector", "thrust vectoring", "vtol nozzle", "vtol vectoring", "vtol", "vtol raise nozzle", "vtol lower nozzle", "vtol nozzle axis", "switch thrust vectoring", "nozzle control", "vector thrust", "vectoring", "vtol mode", "hover nozzle"],
-   "terms": {"StarCitizen": ["vtol"]},
+   "terms": {"StarCitizen": ["vtol"], "VTOLVR": ["tilt"]},
    "not": ["indicator", "gauge", "position indicator", "light", "rotation", "exhaust nozzle", "nozzle position"],
    "dirs": {"down": ["down", "lower", "increase", "raise nozzle"], "up": ["up", "raise", "decrease"], "toggle": ["toggle", "switch", "cancel"]},
    "slots": {"nozzle_angle_mixture_control": "@0.9", "space_vtol": ""}},
@@ -1141,7 +1141,8 @@
 
   {"id": "ufc_key", "name": "UFC / keypad key", "category": "sensors", "kind": "button", "only": "button", "keyed": "label",
    "synonyms": ["ufc", "icp", "keypad", "ufcp", "ufc key", "ufc button", "cdu key", "cdu", "scratchpad", "keyboard key", "dek", "pvi", "data entry", "data entry keyboard", "multifunction keyboard", "multi function keyboard", "up front control", "up front controller", "integrated control panel", "ufc option", "option select", "ufc option select", "osb ufc", "ufc pb", "icp button", "fmc key", "mcdu", "keyboard"],
-   "not": ["brightness", "brt", "light", "volume", "power", "on off", "symbology", "contrast", "dimmer", "rate", "mouse", "camera", "keyboard rate"]},
+   "not": ["brightness", "brt", "light", "volume", "power", "on off", "symbology", "contrast", "dimmer", "rate", "mouse", "camera", "keyboard rate"],
+   "slots": {"ufc_0": "0", "ufc_1": "1", "ufc_2_2": "2", "ufc_3": "3", "ufc_4": "4", "ufc_5": "5", "ufc_6": "6", "ufc_7": "7", "ufc_8": "8", "ufc_9": "9", "ufc_a": "a", "ufc_b": "b", "ufc_c": "c", "ufc_d": "d", "ufc_e": "e", "ufc_f": "f", "ufc_g": "g", "ufc_h": "h", "ufc_i": "i", "ufc_j": "j", "ufc_k": "k", "ufc_l": "l", "ufc_m": "m", "ufc_n": "n", "ufc_o": "o", "ufc_p": "p", "ufc_q": "q", "ufc_r": "r", "ufc_s": "s", "ufc_t": "t", "ufc_u": "u", "ufc_v": "v", "ufc_w": "w", "ufc_x": "x", "ufc_y": "y", "ufc_z": "z", "ufc_enter": "enter", "ufc_clear": "clear"}},
 
   {"id": "master_caution", "name": "Master caution reset", "category": "systems", "kind": "button", "only": "button",
    "synonyms": ["master caution", "master warning", "caution reset", "warning reset", "caution light", "master caution reset", "master warning reset", "caution", "warning light reset", "master caution light", "mc reset", "caution panel reset", "warning silence", "silence warning", "horn silence", "warning horn silence", "alarm reset", "acknowledge warning", "warning acknowledge"],
@@ -1277,7 +1278,7 @@
    "synonyms": ["autopilot disconnect", "ap disconnect", "ap disc", "autopilot disc", "paddle switch", "paddle", "autopilot disengage", "a p disconnect", "autopilot release", "ap release", "autopilot cutout", "ap cutout", "autopilot emergency disconnect", "emergency disconnect", "nws disc", "ap disengage", "a p disc", "afcs disconnect", "autopilot interrupt", "ap off button", "control wheel steering"],
    "not": ["light", "test"],
    "dirs": {},
-   "slots": {"autopilot_off": "@0.8"}},
+   "slots": {"autopilot_off": "@0.8", "fbw_disconnect": ""}},
 
   {"id": "ap_altitude", "name": "Altitude hold", "category": "nav", "kind": "button",
    "synonyms": ["altitude hold", "alt hold", "altitude hold mode", "barometric altitude hold", "radar altitude hold", "baro altitude hold", "alt hld", "hold altitude", "altitude mode", "alt mode", "autopilot altitude", "autopilot altitude hold", "ap alt", "ap altitude", "alt sel", "altitude select", "altitude preselect", "height hold", "hover height", "radio altitude hold", "barometric altitude", "assign altitude"],
@@ -1321,7 +1322,7 @@
    "terms": {"StarCitizen": ["decouple", "toggle decoupled", "g safety", "esp", "vector decoupling", "ifcs toggle"], "X4": ["toggle flight assist", "suspend flight assist"]},
    "not": ["light", "test", "indicator", "steering assist", "aim assist", "toggle aim assist", "landing assist", "reset light", "fcs light", "hover"],
    "dirs": {"on": ["on", "engage", "enable"], "off": ["off", "disconnect", "disengage", "disable", "suspend"], "toggle": ["toggle", "on off", "on/off", "switch"]},
-   "slots": {"fbw_disconnect": "off", "space_decouple": "toggle", "space_g_safety": "toggle"}},
+   "slots": {"fbw_disconnect": "off@0.5", "space_decouple": "toggle", "space_g_safety": "toggle"}},
 
   {"id": "waypoint", "name": "Waypoint / steerpoint", "category": "nav", "kind": "button",
    "synonyms": ["waypoint", "waypoints", "steerpoint", "steerpoints", "wp", "stpt", "steer point", "way point", "next waypoint", "previous waypoint", "nav point", "navpoint", "route point", "waypoint increment", "waypoint decrement", "steerpoint increment", "steerpoint decrement", "steerpoint select", "waypoint select", "wpt", "destination", "next steerpoint", "previous steerpoint", "turn point", "turnpoint", "target next system in route", "nav target", "route point next"],
@@ -1367,7 +1368,7 @@
 
   {"id": "clock", "name": "Clock / stopwatch", "category": "systems", "kind": "button",
    "synonyms": ["clock", "stopwatch", "chronometer", "timer", "elapsed time", "stop watch", "clock reset", "clock start stop", "elapsed timer", "chrono", "time button"],
-   "not": ["light", "test", "time compression", "time acceleration", "accelerate time", "time warp", "release", "bombing", "bomb"]},
+   "not": ["light", "test", "time compression", "time acceleration", "accelerate time", "time warp", "release", "bombing", "bomb", "icp", "ufc", "keypad"]},
 
   {"id": "gyro", "name": "Gyro / compass / attitude indicator", "category": "nav", "kind": "button",
    "synonyms": ["gyro", "compass", "directional gyro", "gyro cage", "cage gyro", "gyro fast erect", "fast erect", "adi", "attitude indicator", "artificial horizon", "horizon", "attitude indicator cage", "gyrocompass", "slaving", "gyro slave", "compass slave", "compass mode", "magnetic compass", "standby attitude", "sai", "gyro reset", "gyro uncage"],
@@ -1534,7 +1535,7 @@
    "synonyms": ["space brake", "spacebrake", "stop ship", "brake ship", "retro thrust", "kill velocity", "zero velocity", "set speed to 0", "set speed zero"],
    "terms": {"class:space": ["brake", "brakes", "full stop", "stop engines", "all stop", "throttle to zero", "set throttle to zero"]},
    "not": ["camera", "light", "targeting"],
-   "dirs": {}},
+   "dirs": {}, "slots": {"throttle_zero": ""}},
 
   {"id": "speed_control", "name": "Speed limiter / cruise / set speed", "category": "space", "kind": "both",
    "synonyms": ["speed limiter", "cruise control", "match target speed", "match speed", "set speed", "speed limit", "cruise", "cruise mode", "speed limiter axis", "speed limiter toggle", "set speed to", "speed preset", "velocity limiter", "travel mode", "toggle travel mode", "speed lock"],

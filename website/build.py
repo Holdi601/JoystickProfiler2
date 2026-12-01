@@ -124,11 +124,14 @@ VIEW_PAGES = {
     "ConfirmationSettingsPanel.axaml": "settings",
     "ListFilterBar.axaml": "relations",
     "ListFilterGamesPanel.axaml": "relations",
+    "GameTreeView.axaml": "setup-wizard",
+    "GameTreePicker.axaml": "setup-wizard",
     "ListSortBar.axaml": "relations",
     "LocalAiStatusChip.axaml": "settings",
     "MissingReviewPanel.axaml": "relations",
     "SheetStyleEditor.axaml": "layout",
     "DrawingStyleEditor.axaml": "layout",
+    "DevicePictureBar.axaml": "layout",
     "TelemetryRecordingPanel.axaml": "settings",
     "ReplaceDeviceWindow.axaml": "header",
     "ConfirmWindow.axaml": "overlays",
@@ -2235,7 +2238,7 @@ class Site:
             pages.setdefault(p.status, []).append(p.url)
         missing_gui_pages = [s for s, *_ in GUI_PAGES if f"gui/{s}.html" not in self.pages]
         return {
-            "gui": {"controls": len(self.gui), **gui_levels, "missing_list": [f"{e.page}: {e.label or e.key} ({e.file}:{e.line})" for e in self.gui if e.level == "missing"]},
+            "gui": {"controls": len(self.gui), **gui_levels, "missing_list": [f"{e.page}: {e.label or e.key} ({e.file}:{e.line})" for e in self.gui if e.level == "missing"], "basic_list": [f"{e.page}: {e.key} ({e.file}:{e.line})" for e in self.gui if e.level == "basic"]},
             "cli": {"commands": len(self.cli), **cli_levels, "missing_list": [c.key for c in self.cli if c.level == "missing"]},
             "vm_commands": len(self.commands),
             "vm_commands_not_in_axaml": len(unbound),
@@ -2735,7 +2738,7 @@ def check(comp: dict) -> int:
         # The number with only source facts (no hand-written text) may not grow either: a text taken out shows here.
         limit = base.get(area + "_basic")
         if limit is not None and comp[area]["basic"] > limit:
-            problems.append(f"{area}: {comp[area]['basic']} entries with only source facts (baseline {limit}); a hand-written text was removed or a new "
+            problems.append(f"{area}: {comp[area]['basic']} entries with only source facts (baseline {limit}); " + "; ".join(comp[area].get("basic_list", [])[:20]) + " - a hand-written text was removed or a new "
                             f"entry has none")
     for p in problems:
         print("COMPLETENESS: " + p)

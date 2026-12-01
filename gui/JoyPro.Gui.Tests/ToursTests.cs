@@ -68,12 +68,11 @@ public sealed class ToursTests : IDisposable
         Assert.True(vm.ShouldShowWelcome);
         vm.InstalledGamesForWelcome = () => ["IL2Game"];
         vm.OpenWelcome();
-        vm.WelcomeOptions.Single(o => o.Id == TourCatalog.JoyPro1).IsSelected = true;
-        foreach (WelcomeOption other in vm.WelcomeOptions.Where(o => o.Id != TourCatalog.JoyPro1))
-            other.IsSelected = false;
+        // "Take the tour": the tour that fits (IL-2 only: the newcomer's tour).
+        vm.WelcomeOptions[0].IsSelected = true;
         vm.StartWelcomeChoiceCommand.Execute(null);
         Assert.True(vm.IsTourActive);
-        Assert.Equal(TourCatalog.JoyPro1, vm.ActiveTour!.Id);
+        Assert.Equal(TourCatalog.Newcomer, vm.ActiveTour!.Id);
         Assert.Contains("\"welcomeDone\": true", File.ReadAllText(uiSettings));
         Assert.False(Vm(persist: true).ShouldShowWelcome);
         // The rest of the 2.6 settings stay.
@@ -114,16 +113,18 @@ public sealed class ToursTests : IDisposable
                     File.Exists(Path.Combine(Path.GetDirectoryName(typeof(MainWindowViewModel).Assembly.Location)!, "JoyPro 2 - Tour.cmd")));
     }
 
+    // One recommendation with the Start page (uxfix 2.7.6): a new user with games gets the quick way ("Lay it out for me"),
+    // a study sim keeps the DCS tour as the tour answer.
     [Theory]
-    [InlineData(new[] { "AceCombat8" }, TourCatalog.Pad)]
-    [InlineData(new[] { "AceCombat7", "HLLVietnam" }, TourCatalog.Pad)]
-    [InlineData(new[] { "DCS" }, TourCatalog.Dcs)]
-    [InlineData(new[] { "AceCombat8", "DCS", "WarThunder" }, TourCatalog.Dcs)]
-    [InlineData(new[] { "FalconBMS" }, TourCatalog.Dcs)]
-    [InlineData(new[] { "IL2Game" }, TourCatalog.Quick)]
-    [InlineData(new[] { "AceCombat8", "WarThunder" }, TourCatalog.Quick)]
-    [InlineData(new string[0], TourCatalog.Quick)]
-    public void WelcomePath_SuggestedFromTheInstalledGames(string[] games, string expected)
+    [InlineData(new[] { "AceCombat8" }, TourCatalog.Pad, TourCatalog.Pad)]
+    [InlineData(new[] { "AceCombat7", "HLLVietnam" }, TourCatalog.Pad, TourCatalog.Pad)]
+    [InlineData(new[] { "DCS" }, TourCatalog.Quick, TourCatalog.Dcs)]
+    [InlineData(new[] { "AceCombat8", "DCS", "WarThunder" }, TourCatalog.Quick, TourCatalog.Dcs)]
+    [InlineData(new[] { "FalconBMS" }, TourCatalog.Quick, TourCatalog.Dcs)]
+    [InlineData(new[] { "IL2Game" }, TourCatalog.Quick, TourCatalog.Newcomer)]
+    [InlineData(new[] { "AceCombat8", "WarThunder" }, TourCatalog.Quick, TourCatalog.Newcomer)]
+    [InlineData(new string[0], TourCatalog.Quick, TourCatalog.Newcomer)]
+    public void WelcomePath_SuggestedFromTheInstalledGames(string[] games, string expected, string tour)
     {
         Assert.Equal(expected, TourCatalog.SuggestPath(games));
         MainWindowViewModel vm = Vm(persist: false);
@@ -132,9 +133,8 @@ public sealed class ToursTests : IDisposable
         WelcomeOption picked = vm.WelcomeOptions.Single(o => o.IsSelected);
         Assert.Equal(expected, picked.Id);
         Assert.True(picked.IsSuggested);
-        // Every answer is there to pick another: pad, DCS, quick, new, JoyPro 1, no tour.
-        Assert.Equal([TourCatalog.Pad, TourCatalog.Dcs, TourCatalog.Quick, TourCatalog.Newcomer, TourCatalog.JoyPro1, TourCatalog.NoTour],
-            vm.WelcomeOptions.Select(o => o.Id).ToArray());
+        // Three answers (owner list 2026-11-28 item 2): the tour that fits, the quick way, no tour.
+        Assert.Equal([tour, TourCatalog.Quick, TourCatalog.NoTour], vm.WelcomeOptions.Select(o => o.Id).ToArray());
         Assert.False(string.IsNullOrWhiteSpace(vm.WelcomeSuggestion));
     }
 

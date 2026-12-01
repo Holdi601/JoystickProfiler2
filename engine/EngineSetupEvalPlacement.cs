@@ -89,9 +89,11 @@ namespace JoyPro.Engine
         // whose real position the cockpit database knows.
         internal static double Fidelity(SetupPlan plan, string module, out int known)
         {
-            List<SetupPlanRelation> list = plan.Relations.Where(r => r.RealKnown && !r.IsAxis && r.Device.Length > 0 && r.Aircraft.Contains(module, StringComparer.OrdinalIgnoreCase)).ToList();
+            // (fix 2.7.6: the module's own match - the relation's RealMatch averages every aircraft sharing the input, so the
+            // F/A-18's radar lock on its real thumb stick press read 57 % once three aircraft without that position joined it)
+            List<SetupPlanRelation> list = plan.Relations.Where(r => !r.IsAxis && r.Device.Length > 0 && r.RealByAircraft.ContainsKey(module)).ToList();
             known = list.Count;
-            return list.Count == 0 ? double.NaN : 100.0 * list.Average(r => r.RealMatch);
+            return list.Count == 0 ? double.NaN : 100.0 * list.Average(r => r.RealByAircraft[module]);
         }
 
         // Cross-aircraft consistency of a plan: per function bound for two or more modules, the share of those modules

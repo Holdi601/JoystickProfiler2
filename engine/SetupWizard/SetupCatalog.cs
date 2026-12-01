@@ -94,6 +94,15 @@ namespace JoyPro.Setup
                 {
                     errors.Add("slot_controls.tsv missing in " + folder + ": every function is treated as a plain button.");
                 }
+                // Readable names (owner list 2026-11-28, item 14): JoyPro's own name for every slot, never a profile's.
+                Dictionary<string, string> readable = ReadableNames(folder);
+                foreach (SetupFunction function in functions.Values)
+                {
+                    function.CatalogName = function.Name;
+                    string title;
+                    if (readable.TryGetValue(function.Id, out title))
+                        function.Name = title;
+                }
                 DerivePairs(functions);
                 ReadMapCategories(Path.Combine(folder, "function-map.json"), functions, errors);
 
@@ -130,6 +139,24 @@ namespace JoyPro.Setup
                 return false;
             }
             return true;
+        }
+
+        // DB\Functions\function-names.tsv: slot id -> the readable name a new relation of that function gets.
+        public static Dictionary<string, string> ReadableNames(string folder)
+        {
+            Dictionary<string, string> names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            string file = Path.Combine(folder ?? string.Empty, "function-names.tsv");
+            if (!File.Exists(file))
+                return names;
+            foreach (string line in File.ReadAllLines(file, Encoding.UTF8))
+            {
+                if (line.Length == 0 || line[0] == '#')
+                    continue;
+                string[] parts = line.Split('\t');
+                if (parts.Length >= 2 && parts[0].Trim().Length > 0 && parts[1].Trim().Length > 0)
+                    names[parts[0].Trim()] = parts[1].Trim();
+            }
+            return names;
         }
 
         // The function knowledge map (DB\Functions\function-map.json, docs/relation-builder.md): each function names the

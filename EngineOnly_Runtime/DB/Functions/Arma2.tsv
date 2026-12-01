@@ -31,7 +31,7 @@ Arma2	throttlerightnonab	Axis.Throttle	new	collective	constant	collective lever:
 Arma2	toggle_crew_ai	HeliManualFire	substitute	panel	occasional	pilot takes over the gunner weapon (manual fire toggle)
 Arma2	trigger2ndstage	DefaultAction	new	stick	frequent	stick: fire selected weapon
 Arma2	zoom	Axis.Zoom	new	none	occasional	zoom axis (continuous zoom in / out)
-Arma2	comm4_fwd_iff	PushToTalkCommand	new	throttle	occasional	profile style 2026-11-04
+Arma2	comm4_fwd_iff	PushToTalkCommand	substitute	throttle	occasional	profile style 2026-11-04
 Arma2	eject	Eject	new	panel	occasional	profile style 2026-11-04
 Arma2	view_snap_back	LookDown	new	throttle	occasional	profile style 2026-11-04
 Arma2	view_look_horizontal	Axis.LookHorizontal	new	throttle	occasional	profile style 2026-11-04

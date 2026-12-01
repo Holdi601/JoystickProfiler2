@@ -112,6 +112,7 @@ public sealed partial class WebsiteScreenshotTests
         {
             AvaloniaRenderThread.Wait(Done(vm.StartQuickSetupAsync()));
             SetupWizardViewModel wizard = vm.SetupWizard!;
+            QuickFlow.ToReview(wizard);
             Assert.True(wizard.IsReviewStep, wizard.Status + " / " + wizard.QuickSummary);
             CurrentRealProfile = vm.ProfilePath;
             foreach (string theme in Themes)

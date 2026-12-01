@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Runtime;
 using System.IO;
 using System.Linq;
 using System.Runtime.Versioning;
@@ -396,6 +397,7 @@ public sealed class TrayHostResourceTests : IDisposable
         (int handlesCycled, long managedCycled) = Measure();
         output.WriteLine($"200 hand-overs: handles {handlesAfter} -> {handlesCycled}, managed {managedAfter / 1024} KB -> {managedCycled / 1024} KB, watchers created {real.Count}");
         Assert.InRange(handlesCycled - handlesAfter, int.MinValue, 20);
+        Assert.InRange(managedCycled - managedAfter, long.MinValue, 2 * 1024 * 1024);
         Assert.Equal(1, real.Count(w => w.HandleCount > 0));
         lock (gate)
             host.Dispose();
@@ -414,13 +416,19 @@ public sealed class TrayHostResourceTests : IDisposable
         return condition();
     }
 
+    // The live managed bytes after a compacting full collection (the large object heap too). (fix 2.7.6: the heap size of a
+    // plain GC.Collect counts the free gaps between live objects; 1000 file events left ~1.9 MB of such gaps - the heap
+    // 39.3 MB with 3.1 MB fragmented, 37.8 MB once compacted - while the live objects grew by 9 KB, and the test failed
+    // at 2.02 MB against its 2 MB budget now and then. The gaps are reused, they are no growth.)
     private static (int Handles, long Managed) Measure()
     {
-        GC.Collect();
+        GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
         GC.WaitForPendingFinalizers();
-        GC.Collect();
+        GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+        GCMemoryInfo info = GC.GetGCMemoryInfo(GCKind.FullBlocking);
         using Process self = Process.GetCurrentProcess();
-        return (self.HandleCount, GC.GetGCMemoryInfo(GCKind.FullBlocking).HeapSizeBytes);
+        return (self.HandleCount, info.HeapSizeBytes - info.FragmentedBytes);
     }
 
     private sealed class CountingView(Action notified) : ITrayView

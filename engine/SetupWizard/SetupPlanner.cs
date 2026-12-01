@@ -29,13 +29,19 @@ namespace JoyPro.Setup
         private const double Eps = 1e-6;
 
         private static readonly Regex Dedicated = new Regex(@"^stick\.trigger\.|^stick\.weapon_release$|\.pinky\.|^throttle\.detent\.|^throttle\.cage$", RegexOptions.Compiled);
+        // The controls setup check C3 keeps for their own functions at every slider position (trigger, weapon release, pinky).
+        private static readonly Regex HandDedicated = new Regex(@"^stick\.trigger\.|^stick\.weapon_release$|\.pinky\.", RegexOptions.Compiled);
         private static readonly Regex Named = new Regex(@"\.(hat\.(tms|dms|cms|trim|mic)|coolie|china|boat|speedbrake|dogfight)\.", RegexOptions.Compiled);
         private static readonly Regex DedicatedAxis = new Regex(@"^(stick\.axis\.(pitch|roll|twist|brake_lever|ministick2?\.[xy])|pedals\.axis\.|throttle\.axis\.(main|left|right|ministick2?\.[xy])|collective\.axis\.main|yoke\.axis\.(pitch|roll))", RegexOptions.Compiled);
         private static readonly Regex CenteringAxis = new Regex(@"^(pitch|roll|rudder|space_yaw)$", RegexOptions.Compiled);
-        private static readonly Regex ToeBrake = new Regex(@"^wheelbrake(left|right)analog(inv)?$", RegexOptions.Compiled);
+        private static readonly Regex ToeBrake = new Regex(@"^wheelbrake((left|right)analog(inv)?|sanalog)$", RegexOptions.Compiled);
         private static readonly Regex BrakeAxis = new Regex(@"\.axis\.brake|brake_lever", RegexOptions.Compiled);
         private static readonly Regex NonCentering =new Regex(@"\.axis\.(lever|slider|wheel|flaps|throttle|main|left|right|detent|rotary|trim|friction|prop|mixture|spoiler|condition)", RegexOptions.Compiled);
         private static readonly Regex HatControl = new Regex(@"\.(hat|coolie)\.", RegexOptions.Compiled);
+        // The turns of a knob or encoder (panel.rotary.1.cw, throttle.base.encoder.2.ccw).
+        internal static readonly Regex KnobTurn = new Regex(@"\.(cw|ccw)$", RegexOptions.Compiled);
+        // Functions a guarded switch is for (master arm, jettison, eject, emergency systems, fuel dump).
+        private static readonly Regex GuardedFunction = new Regex(@"master_?arm|jett|eject|emerg|fuel_?dump|fire_?ext|arm_?safe|gun_?arm|laser_?arm", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex NumberedThrottleButton = new Regex(@"^(throttle|collective)\.button\.\d+$", RegexOptions.Compiled);
         // Throttle levers (not a knob, thumb wheel or thumb stick): where an engine's throttle belongs.
         private static readonly Regex LeverAxis = new Regex(@"^(throttle|quadrant)\.axis\.(main|left|right|throttle|lever(\.\d+)?)$", RegexOptions.Compiled);
@@ -113,6 +119,9 @@ namespace JoyPro.Setup
             public bool Existing;
             public bool Kept;
             public string KeptKey = string.Empty;
+            // A member of a directional set whose aircraft keeps another member of the user's own on a hat: the set goes
+            // there around it and stays (no snap view or single takes its directions).
+            public bool KeptAnchor;
             public SetupExistingRelation Source;
             public string StyleDevice = string.Empty;
             public string StyleInput = string.Empty;
@@ -135,7 +144,7 @@ namespace JoyPro.Setup
             public string DirKey = string.Empty;               // a directional set (tms, dms, cms, trim ...): its key
             public string DirRole = string.Empty;              // and its direction (up, down, left, right, press)
             public bool Lone;                                  // the only member of its set its aircraft have (ACE COMBAT's target switch = TMS right): any free button
-            public bool AnyDirection;                          // RescueGripEssentials only: a set member may take any grip hat direction
+            public bool AnyDirection;                          // RescueGripEssentials only: a set member may take any grip hat direction (the flares: a momentary button of the throttle hand too)
             public bool IgnorePanelLabels;                     // RescueSurvivalAnywhere's last try only: a printed panel label, a replica key or a
                                                                // dedicated control (trim rocker) does not veto
             public bool CameraDetent;                          // trigger1ststage that is a detent before the gun (F-16, A-10C ...)
@@ -171,6 +180,8 @@ namespace JoyPro.Setup
             public string BaseKey = string.Empty;        // device|input: the normal and the phase layers of one input
             public bool Replica;                         // a cockpit-replica panel: only the functions its labels name
             public bool MfdDevice;                       // an MFD: only MFD functions
+            public bool KeysOnly;                        // a keypad panel or the keyboard as a keypad: only keypad functions
+            public bool KeyboardKey;                     // a key of the keyboard as a keypad: only its own key, DCS only
         }
 
         internal sealed class Run
@@ -191,11 +202,18 @@ namespace JoyPro.Setup
             public Dictionary<string, int> AircraftIndex;
             public int Words;
             public Dictionary<string, List<Slot>> Siblings = new Dictionary<string, List<Slot>>(StringComparer.OrdinalIgnoreCase);
+            public Dictionary<int, Slot> KnobMate = new Dictionary<int, Slot>();   // a knob's cw slot <-> its ccw slot (same layer)
             public HashSet<string> Directional = new HashSet<string>(StringComparer.Ordinal);
+            // A directional set's hats that hold a kept member of the user's own (set key -> device|layer|hat): the rest of
+            // the set is built there (fix 2.7.6, a kept "TRIM NOSE UP").
+            public Dictionary<string, HashSet<string>> KeptSetHats = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            // Per slot: the hat directions a kept set member reserves for the rest of its set (set key, the kept aircraft).
+            public Dictionary<int, List<KeyValuePair<string, ulong[]>>> KeptHatReserve = new Dictionary<int, List<KeyValuePair<string, ulong[]>>>();
             public Dictionary<string, System.Text.RegularExpressions.Regex> RuleRegex = new Dictionary<string, System.Text.RegularExpressions.Regex>(StringComparer.Ordinal);
             public bool GripsForPanel;   // too few panel / base buttons: panel functions may use the grips
             public bool GripsForGearFlaps;   // too few base buttons free for any function: gear and flaps may use the grips
             public HashSet<string> NotHere = new HashSet<string>(StringComparer.Ordinal);
+            public int GripHats = -1;    // unshifted grip hats of the setup (-1 = not counted yet)
             public Dictionary<int, Slot> DetentLever = new Dictionary<int, Slot>();
             public Dictionary<string, List<Demand>> SetMates = new Dictionary<string, List<Demand>>(StringComparer.Ordinal);   // directional set key -> its members   // demand|slot pairs a post check took back (a detent of another lever)
             public HashSet<string> TwoStage = new HashSet<string>(StringComparer.Ordinal);   // devices with a two-stage trigger
@@ -212,6 +230,7 @@ namespace JoyPro.Setup
             public HashSet<string> ThrottleButtonAircraft = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // aircraft with throttle increase / decrease buttons
             public HashSet<string> GunAircraft = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // aircraft with a gun / trigger command
             public HashSet<string> Armed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // aircraft with a gun, release or countermeasures
+            public Dictionary<string, List<Demand>> Parts;   // readable name -> the demands of that function (PartsOf)
             public Dictionary<string, HashSet<string>> LabelOwners = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
         }
 
@@ -220,11 +239,328 @@ namespace JoyPro.Setup
         public static SetupPlan Plan(SetupRequest request)
         {
             SetupOptions options = request.Options ?? new SetupOptions();
+            // One way per function and the wheel brakes fitted to the hardware (SetupVariants): the planner sees the catalog's
+            // commands with the other forms left out; the request keeps all of them.
+            List<SetupCommand> original = request.Commands;
+            SetupVariants.Result variants;
+            SetupPlan plan = PlanWithVariants(request, options, original, out variants);
+            // (input economy, owner 2026-11-28) The room estimate gave a family separate buttons, but a more important
+            // function of an aircraft found no input that one of them could have had: plan once more with that family on one
+            // input for that aircraft (its seats and variants with it; the other aircraft keep their buttons). A few rounds:
+            // what the first round freed may show the next waste. (fix 2.7.6: the whole family toggled for every aircraft
+            // moved other aircraft's essentials around - the F/A-18's flares lost their button to the gear toggle - and the
+            // second plan was judged by the essentials placed, which a toggle in place of a pair always lowers: never taken)
+            SetupOptions current = options;
+            if (request.Variants != null && request.Variants.Families.Count > 0)
+            {
+                bool auto = SetupVariants.NormalizeStyle(options.ActionStyle) == "auto";
+                Dictionary<string, string> asked = options.ActionStyleFor ?? new Dictionary<string, string>();
+                for (int round = 0; round < 3; round++)
+                {
+                    List<SetupEconomyFinding> waste = SetupEconomy.Check(plan, request.Functions, original, request.Variants)
+                        .Where(f => (f.Kind == "a" || f.Kind == "c") && f.Family.Length > 0).ToList();
+                    SetupOptions retry = Clone(current);
+                    bool more = false;
+                    foreach (SetupEconomyFinding finding in waste.Where(f => auto && !asked.ContainsKey(f.Family)))
+                    {
+                        SetupAircraft known;
+                        string unit = request.Aircraft.TryGetValue(finding.Plane, out known) ? AircraftGrouping.PlaneOf(known.Game, finding.Plane) : finding.Plane;
+                        HashSet<string> planes;
+                        if (!retry.SingleInputFor.TryGetValue(finding.Family, out planes))
+                            retry.SingleInputFor[finding.Family] = planes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        more |= planes.Add(unit);
+                    }
+                    // (the gear or the flaps without any input in the chosen form while the other form exists - a toggle where
+                    // only a latched switch is left: the up / down pair takes it)
+                    List<string> missingEssential = MissingGearFlaps(plan, request, original);
+                    List<string> flip = missingEssential.Where(f => !asked.ContainsKey(f) && auto && !retry.ActionStyleFor.ContainsKey(f)).ToList();
+                    if (!more && flip.Count == 0)
+                        break;
+                    foreach (string family in flip)
+                        retry.ActionStyleFor[family] = variants.Choices.Any(c => c.Family == family && c.Style == "auto: separate") ? "toggle" : "separate";
+                    SetupVariants.Result second;
+                    SetupPlan again = PlanWithVariants(request, retry, original, out second);
+                    int before = waste.Count, after = SetupEconomy.Check(again, request.Functions, original, request.Variants).Count(f => (f.Kind == "a" || f.Kind == "c") && f.Family.Length > 0);
+                    int missingBefore = missingEssential.Count, missingAfter = MissingGearFlaps(again, request, original).Count;
+                    // (the gear or the flaps without any input is a hard gate: the plan that gives them one wins although a
+                    // lesser essential - Star Citizen's decoupled mode - moves; else the second plan must not leave more
+                    // essentials of the picked aircraft without an input)
+                    if (!(missingAfter < missingBefore || (missingAfter == missingBefore && after < before && EssentialGaps(again) <= EssentialGaps(plan))))
+                        break;
+                    plan = again;
+                    variants = second;
+                    current = retry;
+                    List<SetupVariantChoice> changed = variants.Choices.Where(c => flip.Contains(c.Family, StringComparer.OrdinalIgnoreCase)).ToList();
+                    foreach (SetupVariantChoice choice in changed)
+                    {
+                        choice.Style = "auto: " + retry.ActionStyleFor[choice.Family];
+                        // (an aircraft without the chosen form keeps the reason its note gives)
+                        if (!choice.Exception)
+                            choice.Reason = "the other form found no input";
+                        variants.Notes.RemoveAll(n => n.StartsWith(choice.Name + ": ", StringComparison.Ordinal));
+                    }
+                    variants.Notes.AddRange(SetupVariants.NotesOf(changed, request, current));
+                }
+            }
+            plan.ActionStyle = SetupVariants.NormalizeStyle(options.ActionStyle);
+            plan.ActionStyleFor = new Dictionary<string, string>(options.ActionStyleFor ?? new Dictionary<string, string>(), StringComparer.OrdinalIgnoreCase);
+            plan.OnlyAircraft = (options.OnlyAircraft ?? new List<string>()).ToList();
+            // (fix 2.7.6, walkthrough: "Speed brake for F-16C, A-10C II: separate buttons" while neither extend nor retract had
+            // an input) A note on a function's form names only the aircraft that got that form placed; a form placed for
+            // none of its aircraft has no note (the not-placed list says what is missing).
+            PruneVariantNotes(plan, request, variants, current);
+            PickedVariantNotes(plan, request, variants, current);
+            JoinKeptRelations(plan);
+            plan.Variants = variants.Choices;
+            plan.Notes.InsertRange(Math.Min(plan.Notes.Count, 1), variants.Notes);
+            KeyboardKeys(plan, request, options);
+            return plan;
+        }
+
+        // (owner list 2026-11-28) The keyboard as a keypad: the cockpit keyboard's letters carry the modifier the user chose,
+        // and the plan says where the keypads went and how they get into the game (DCS's keyboard column: the export writes
+        // the keyboard with "DCS: keep keyboard defaults" off; only the default keys on these keys go, for these aircraft).
+        private static void KeyboardKeys(SetupPlan plan, SetupRequest request, SetupOptions options)
+        {
+            List<SetupPlanRelation> keys = plan.Relations.Where(r => !r.Kept && SetupKeyboard.IsKeyboard(r.Device) && r.Input.Length > 0).ToList();
+            SetupDevice keyboard = request.Devices.FirstOrDefault(d => SetupKeyboard.IsKeyboard(d.Device) && SetupKeyboard.IsKeyboardRole(d.Role));
+            if (keyboard == null || keys.Count == 0)
+                return;
+            string modifier = SetupKeyboard.NormalizeModifier(options.KeyboardModifier);
+            List<SetupPlanRelation> letters = keys.Where(r => SetupKeyboard.IsLetterKey(r.Control)).ToList();
+            if (letters.Count > 0)
+            {
+                plan.KeyboardModifier = modifier;
+                if (modifier != "none")
+                {
+                    foreach (SetupPlanRelation letter in letters)
+                        letter.Modifier = modifier;
+                    if (!plan.Modifiers.Any(m => m.Name == modifier))
+                        plan.Modifiers.Add(new SetupPlanModifier { Name = modifier, Device = SetupKeyboard.Device, Input = SetupKeyboard.Modifiers[modifier], Control = "keyboard.modifier",
+                                                                   Reason = "the modifier you chose for the letters of the cockpit keyboards" });
+                }
+            }
+            List<string> planes = keys.SelectMany(r => r.Aircraft).Where(a => !AircraftGrouping.IsPseudoSeat(a)).Select(AircraftGrouping.ParentOf).Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(a => a, StringComparer.OrdinalIgnoreCase).ToList();
+            plan.Notes.Add("Cockpit keypads on your keyboard: " + SetupText.Join(planes, 12));
+            plan.Notes.Add("They go into DCS's keyboard column. Export with \"DCS: keep keyboard defaults\" off; only DCS's default keys on these keys go, for these aircraft only, after a backup.");
+        }
+
+        // (fix 2.7.6, walkthrough: the F-16 sheet listed "Fire gun" twice on the trigger - the user's own kept bind and the
+        // plan's relation for the other aircraft) A new relation on the very input, layer and function of a kept bind of the
+        // user's own joins that relation: its commands are added there (setup apply adds them to the kept relation), one row
+        // per function and input.
+        private static void JoinKeptRelations(SetupPlan plan)
+        {
+            List<SetupPlanRelation> kept = plan.Relations.Where(r => r.Kept && r.Function.Length > 0 && r.Device.Length > 0 && r.Input.Length > 0).ToList();
+            if (kept.Count == 0)
+                return;
+            foreach (SetupPlanRelation added in plan.Relations.Where(r => !r.Kept && !r.Existing && r.Function.Length > 0 && r.Device.Length > 0 && r.Input.Length > 0).ToList())
+            {
+                SetupPlanRelation own = kept.FirstOrDefault(k => k.Device == added.Device && string.Equals(k.Input, added.Input, StringComparison.OrdinalIgnoreCase) &&
+                                                                 k.Modifier == added.Modifier && k.IsAxis == added.IsAxis && string.Equals(k.Function, added.Function, StringComparison.OrdinalIgnoreCase));
+                if (own == null)
+                    continue;
+                foreach (SetupNode node in added.Nodes)
+                {
+                    if (!own.Nodes.Any(n => n.Game == node.Game && n.Action == node.Action && string.Equals(n.Aircraft, node.Aircraft, StringComparison.OrdinalIgnoreCase)))
+                        own.Nodes.Add(node);
+                }
+                own.Aircraft = own.Aircraft.Concat(added.Aircraft).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase).ToList();
+                own.Items.AddRange(added.Items);
+                plan.Relations.Remove(added);
+                // (fix 2.7.6, walkthrough 2: the F/A-18's kept "Weapon Release Button" then named the release of 65 aircraft and
+                // Elite) The joined relation takes the readable function name; its items keep each aircraft's own command name.
+                if (own.KeptName.Length == 0)
+                {
+                    string bare = Regex.Replace(added.Name, @"\s*\[[^\]]*\]$", string.Empty);
+                    string name = bare.Length > 0 && !plan.Relations.Any(r => r != own && string.Equals(r.Name, bare, StringComparison.OrdinalIgnoreCase)) ? bare : added.Name;
+                    if (!string.Equals(name, own.Name, StringComparison.OrdinalIgnoreCase) && !plan.Relations.Any(r => r != own && string.Equals(r.Name, name, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        own.KeptName = own.Name;
+                        own.Name = name;
+                        foreach (SetupPlanItem item in own.Items)
+                            item.RelationName = name;
+                    }
+                }
+            }
+        }
+
+        // The family choices keep only the aircraft (ids with their seats / variants) that have one of the family's slots
+        // placed (or kept); a choice left without aircraft goes, and the family's notes are written again from what is left.
+        private static void PruneVariantNotes(SetupPlan plan, SetupRequest request, SetupVariants.Result variants, SetupOptions options)
+        {
+            SetupVariantTable table = request.Variants;
+            if (table == null || variants.Choices.Count == 0)
+                return;
+            Func<string, string> slotOf = f =>
+            {
+                string target;
+                return table.Aliases.TryGetValue(f ?? string.Empty, out target) ? target : f ?? string.Empty;
+            };
+            Dictionary<string, SetupVariantFamily> families = table.Families.GroupBy(f => f.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            List<SetupVariantChoice> changed = new List<SetupVariantChoice>();
+            foreach (SetupVariantChoice choice in variants.Choices.ToList())
+            {
+                SetupVariantFamily family;
+                if (!families.TryGetValue(choice.Family, out family) || choice.Planes.Count == 0)
+                    continue;
+                List<string> keep = choice.Planes.Where(plane => plan.Placed.Any(r => r.Aircraft.Contains(plane, StringComparer.OrdinalIgnoreCase) &&
+                                                                                     family.All.Contains(slotOf(r.Function), StringComparer.OrdinalIgnoreCase))).ToList();
+                if (keep.Count == choice.Planes.Count)
+                    continue;
+                changed.Add(choice);
+                choice.Planes = keep;
+                choice.Aircraft = keep.Select(a =>
+                {
+                    SetupAircraft known;
+                    return AircraftGrouping.PlaneOf(request.Aircraft.TryGetValue(a, out known) ? known.Game : "DCS", a);
+                }).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase).ToList();
+                if (keep.Count == 0)
+                    variants.Choices.Remove(choice);
+            }
+            if (changed.Count == 0)
+                return;
+            HashSet<string> names = new HashSet<string>(changed.Select(c => c.Name), StringComparer.Ordinal);
+            // (a family that had a note keeps one for what is left: its exception forms - the A-10C II's master arm on / off -
+            // are said even when the main form, the one that dropped slots, was placed for nobody)
+            HashSet<string> noted = new HashSet<string>(names.Where(name => variants.Notes.Any(n => n.StartsWith(name + ": ", StringComparison.Ordinal))), StringComparer.Ordinal);
+            variants.Notes.RemoveAll(n => names.Any(name => n.StartsWith(name + ": ", StringComparison.Ordinal)));
+            Dictionary<string, int> tierOf;
+            SetupImportance.Weights(options.Priorities, request.Aircraft.Values, out tierOf);
+            variants.Notes.AddRange(variants.Choices.Where(c => noted.Contains(c.Name) && c.Family != "diffbrake" && (c.Exception ? c.Form != "single-position" : c.Dropped.Count > 0))
+                .Select(c => SetupVariants.NoteOf(c, tierOf)));
+        }
+
+        // (fix 2.7.6, walkthrough 2: "Master arm: one toggle button ... (F-16C)" although the F-16's master arm found no input,
+        // "Seat: its most important position only" for a one-seat jet) With a priority list a note on a function's form names
+        // the picked aircraft that got that form placed; a form placed for none of them has no note. Positions only for an
+        // aircraft that has several of them.
+        private static void PickedVariantNotes(SetupPlan plan, SetupRequest request, SetupVariants.Result variants, SetupOptions options)
+        {
+            SetupVariantTable table = request.Variants;
+            if (table == null || options.Priorities == null || options.Priorities.Count == 0 || variants.Notes.Count == 0)
+                return;
+            Dictionary<string, int> tierOf;
+            SetupImportance.Weights(options.Priorities, request.Aircraft.Values, out tierOf);
+            Func<string, string> slotOf = f =>
+            {
+                string target;
+                return table.Aliases.TryGetValue(f ?? string.Empty, out target) ? target : f ?? string.Empty;
+            };
+            for (int i = variants.Notes.Count - 1; i >= 0; i--)
+            {
+                string note = variants.Notes[i];
+                SetupVariantChoice choice = variants.Choices.FirstOrDefault(c => note.StartsWith(c.Name + ": " + SetupVariants.FormTitle(c.Form), StringComparison.Ordinal));
+                SetupVariantFamily family = choice == null ? null : table.Families.FirstOrDefault(f => string.Equals(f.Id, choice.Family, StringComparison.OrdinalIgnoreCase));
+                if (family == null)
+                    continue;
+                List<string> picked = choice.Planes.Where(plane =>
+                {
+                    int tier;
+                    SetupAircraft known;
+                    return tierOf.TryGetValue(plane, out tier) && tier >= 0 && request.Aircraft.TryGetValue(plane, out known) && !known.SharedLayer && !AircraftGrouping.IsPseudoSeat(plane) &&
+                           plan.Placed.Any(r => r.Aircraft.Contains(plane, StringComparer.OrdinalIgnoreCase) && family.All.Contains(slotOf(r.Function), StringComparer.OrdinalIgnoreCase)) &&
+                           (choice.Form != "single-position" || request.Commands.Where(c => string.Equals(c.Aircraft, plane, StringComparison.OrdinalIgnoreCase) && family.Positions.Contains(slotOf(c.Function), StringComparer.OrdinalIgnoreCase))
+                                .Select(c => slotOf(c.Function)).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1);
+                }).ToList();
+                if (picked.Count == 0)
+                {
+                    variants.Notes.RemoveAt(i);
+                    continue;
+                }
+                if (choice.Exception)
+                    continue;
+                List<string> names = picked.Select(p =>
+                {
+                    SetupAircraft known;
+                    string game = request.Aircraft.TryGetValue(p, out known) ? known.Game : "DCS";
+                    return AircraftGrouping.DisplayName(game, known != null && known.VariantOf.Length > 0 ? known.VariantOf : p);
+                }).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+                string head = choice.Name + ": " + SetupVariants.FormTitle(choice.Form);
+                variants.Notes[i] = head + " for " + string.Join(", ", names.Take(4)) + (names.Count > 4 ? " +" + (names.Count - 4).ToString(CultureInfo.InvariantCulture) : string.Empty) + note.Substring(head.Length);
+            }
+        }
+
+        // The essentials of the picked aircraft (every aircraft without a priority list) that found no input: a plan with one
+        // form per function in place of another has fewer essentials, so the gaps are compared, not the placed count.
+        private static int EssentialGaps(SetupPlan plan)
+        {
+            bool tiers = plan.Quality.Any(q => q.Tier >= 0);
+            return plan.Quality.Where(q => !tiers || q.Tier >= 0).Sum(q => Math.Max(0, q.EssentialTotal - q.EssentialPlaced));
+        }
+
+        // The gear and flaps families that some top aircraft of the plan has in its catalog but got no input for.
+        private static List<string> MissingGearFlaps(SetupPlan plan, SetupRequest request, List<SetupCommand> original)
+        {
+            List<string> missing = new List<string>();
+            foreach (SetupVariantFamily family in request.Variants.Families.Where(f => f.Id == "gear" || f.Id == "flaps"))
+            {
+                foreach (SetupQuality quality in plan.Quality.Where(q => q.Tier <= 0))
+                {
+                    bool has = original.Any(c => string.Equals(c.Aircraft, quality.Aircraft, StringComparison.OrdinalIgnoreCase) && family.All.Contains(c.Function, StringComparer.OrdinalIgnoreCase));
+                    bool placed = plan.Placed.Any(r => r.Aircraft.Contains(quality.Aircraft, StringComparer.OrdinalIgnoreCase) && family.All.Contains(r.Function, StringComparer.OrdinalIgnoreCase));
+                    if (has && !placed && !missing.Contains(family.Id))
+                        missing.Add(family.Id);
+                }
+            }
+            return missing;
+        }
+
+        private static SetupPlan PlanWithVariants(SetupRequest request, SetupOptions options, List<SetupCommand> original, out SetupVariants.Result variants)
+        {
+            request.Commands = original;
+            variants = SetupVariants.Apply(request, options);
+            request.Commands = variants.Commands;
+            SetupOptions saved = request.Options;
+            request.Options = options;
+            try
+            {
+                return PlanCore(request, options);
+            }
+            finally
+            {
+                request.Commands = original;
+                request.Options = saved;
+            }
+        }
+
+        private static SetupOptions Clone(SetupOptions options)
+        {
+            return new SetupOptions
+            {
+                Games = (options.Games ?? new List<string>()).ToList(),
+                Priorities = (options.Priorities ?? new List<List<string>>()).Select(t => t.ToList()).ToList(),
+                Modifiers = options.Modifiers,
+                PreferFewer = options.PreferFewer,
+                Realism = options.Realism,
+                Seed = options.Seed,
+                ReplaceExisting = options.ReplaceExisting,
+                ForcedModifierLimit = options.ForcedModifierLimit,
+                PhaseLayers = options.PhaseLayers,
+                Rules = options.Rules,
+                ExistingOnly = options.ExistingOnly,
+                ReplaceOnly = options.ReplaceOnly,
+                OnlyAircraft = (options.OnlyAircraft ?? new List<string>()).ToList(),
+                HeadTracking = options.HeadTracking,
+                ActionStyle = options.ActionStyle,
+                ActionStyleFor = new Dictionary<string, string>(options.ActionStyleFor ?? new Dictionary<string, string>(), StringComparer.OrdinalIgnoreCase),
+                SingleInputFor = (options.SingleInputFor ?? new Dictionary<string, HashSet<string>>()).ToDictionary(p => p.Key, p => new HashSet<string>(p.Value, StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase),
+                KeyboardModifier = options.KeyboardModifier
+            };
+        }
+
+        private static SetupPlan PlanCore(SetupRequest request, SetupOptions options)
+        {
             request.Cockpits = request.Cockpits ?? new CockpitPositionTable();
             SetupRoles.Propose(request.Devices);
             int preferred = Math.Max(0, options.Modifiers);
             int forcedLimit = Math.Max(preferred, Math.Max(0, options.ForcedModifierLimit));
             int start = options.PreferFewer ? 0 : preferred;
+            // (and "use them all" measures the fewer counts too: the asked count only where it covers no less)
+            bool monotonic = options.Priorities != null && options.Priorities.Count > 0;
+            if (monotonic)
+                start = 0;
 
             Run best = null;
             int bestMissing = int.MaxValue;
@@ -232,16 +568,26 @@ namespace JoyPro.Setup
             int fewNeed = 0, fewHave = 0;
             string fewAircraft = string.Empty;
             string fewSets = string.Empty;
+            Dictionary<string, int[]> bestCoverage = null;
+            List<Dictionary<string, int[]>> measured = new List<Dictionary<string, int[]>>();
             for (int layers = start; layers <= forcedLimit; layers++)
             {
                 Run run = Execute(request, options, layers, 0, null);
                 int missing = EssentialMissing(run);
-                if (best == null || missing < bestMissing)
+                // (fix 2.7.6, walkthrough 2: two modifiers placed 255 functions where one placed 267, the F-16 lost its TDC press)
+                // "Use N modifiers" (use them all) takes N only when no picked aircraft has fewer essentials or fewer functions
+                // placed than with any fewer count: more modifiers never cover less (the GUI keeps the old plan otherwise).
+                Dictionary<string, int[]> coverage = PickedCoverage(run);
+                // ("use them all": a count is taken when it covers no less than every fewer count measured)
+                bool better = options.PreferFewer || layers > preferred ? missing < bestMissing : measured.All(m => Dominates(coverage, m, true));
+                measured.Add(coverage);
+                if (best == null || better)
                 {
                     best = run;
                     bestMissing = missing;
+                    bestCoverage = coverage;
                 }
-                if (missing == 0)
+                if (missing == 0 && (options.PreferFewer || layers >= preferred))
                     break;
                 if (layers >= preferred)
                 {
@@ -252,7 +598,14 @@ namespace JoyPro.Setup
                         // Hat sets (TMS, DMS, CMS ...) of the top aircraft without a free hat: a modifier layer gives each
                         // hat a second use.
                         if (!FewHats(run, out fewSets, out fewAircraft))
-                            break;
+                        {
+                            // (owner 2026-11-28: the gear of a top aircraft without any input - a small stick - is worth a modifier)
+                            string gearAircraft = GearMissing(run);
+                            if (gearAircraft.Length == 0)
+                                break;
+                            fewSets = "the landing gear";
+                            fewAircraft = gearAircraft;
+                        }
                         fewNeed = 0;
                     }
                     if (layers + 1 > forcedLimit)
@@ -296,13 +649,16 @@ namespace JoyPro.Setup
             {
                 foreach (SetupPlanModifier modifier in plan.Modifiers.Where(m => !m.Switch).Skip(preferred))
                     modifier.Forced = true;
-                if (fewNeed == 0 && fewSets.Length > 0)
+                if (fewNeed == 0 && fewSets == "the landing gear")
+                    plan.Notes.Insert(0, "No free button for the landing gear" + (fewAircraft.Length > 0 ? " of " + fewAircraft : string.Empty) + ": JoyPro added " + (used - preferred).ToString(CultureInfo.InvariantCulture) +
+                                         (used - preferred == 1 ? " modifier" : " modifiers") + " although you asked for " + (preferred == 0 ? "none" : "at most " + preferred.ToString(CultureInfo.InvariantCulture)) + ".");
+                else if (fewNeed == 0 && fewSets.Length > 0)
                     plan.Notes.Insert(0, "No free hat for " + fewSets + (fewAircraft.Length > 0 ? " of " + fewAircraft : string.Empty) + ": JoyPro added " + (used - preferred).ToString(CultureInfo.InvariantCulture) +
-                                         " modifier(s) although you asked for " + (preferred == 0 ? "none" : "at most " + preferred.ToString(CultureInfo.InvariantCulture)) + ".");
+                                         (used - preferred == 1 ? " modifier" : " modifiers") + " although you asked for " + (preferred == 0 ? "none" : "at most " + preferred.ToString(CultureInfo.InvariantCulture)) + ".");
                 else
                 plan.Notes.Insert(0, "Only " + fewHave.ToString(CultureInfo.InvariantCulture) + " free buttons on the sticks for the " + fewNeed.ToString(CultureInfo.InvariantCulture) +
                                      " most important functions" + (fewAircraft.Length > 0 ? " of " + fewAircraft : string.Empty) + ": JoyPro added " + (used - preferred).ToString(CultureInfo.InvariantCulture) +
-                                     " modifier(s) although you asked for " + (preferred == 0 ? "none" : "at most " + preferred.ToString(CultureInfo.InvariantCulture)) + ".");
+                                     (used - preferred == 1 ? " modifier" : " modifiers") + " although you asked for " + (preferred == 0 ? "none" : "at most " + preferred.ToString(CultureInfo.InvariantCulture)) + ".");
             }
             else if (preferred > 0 && used < preferred)
             {
@@ -310,6 +666,48 @@ namespace JoyPro.Setup
             }
             plan.Notes.AddRange(notes);
             return plan;
+        }
+
+        // Per picked aircraft (the priority list's aircraft and games): its essentials and all its functions with an input.
+        private static Dictionary<string, int[]> PickedCoverage(Run run)
+        {
+            Dictionary<string, int[]> result = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
+            if (run.Options.Priorities == null || run.Options.Priorities.Count == 0)
+                return result;
+            HashSet<string> picked = new HashSet<string>(run.Options.Priorities.SelectMany(t => t ?? new List<string>()).Where(a => !string.IsNullOrWhiteSpace(a)).Select(a => a.Trim()), StringComparer.OrdinalIgnoreCase);
+            foreach (Demand demand in run.Demands)
+            {
+                bool on = demand.Kept || run.Placed.ContainsKey(demand);
+                bool essential = SetupImportance.Essential(demand.Category, demand.Frequency);
+                foreach (string plane in demand.Aircraft)
+                {
+                    SetupAircraft known;
+                    if (!run.Request.Aircraft.TryGetValue(plane, out known) || known.SharedLayer || !(picked.Contains(plane) || (known.VariantOf.Length == 0 && picked.Contains(known.Game))))
+                        continue;
+                    int[] counts;
+                    if (!result.TryGetValue(plane, out counts))
+                        result[plane] = counts = new int[2];
+                    if (on)
+                        counts[1]++;
+                    if (essential && (on || EssentialCoveredAnotherWay(run, demand, plane)))
+                        counts[0]++;
+                }
+            }
+            return result;
+        }
+
+        // (placed: all functions too - "use N modifiers"; else the essentials only)
+        private static bool Dominates(Dictionary<string, int[]> candidate, Dictionary<string, int[]> current, bool placed)
+        {
+            if (current == null)
+                return true;
+            foreach (KeyValuePair<string, int[]> plane in current)
+            {
+                int[] counts;
+                if (!candidate.TryGetValue(plane.Key, out counts) || counts[0] < plane.Value[0] || (placed && counts[1] < plane.Value[1]))
+                    return false;
+            }
+            return true;
         }
 
         internal static string NormalizePhaseMode(string mode)
@@ -436,7 +834,17 @@ namespace JoyPro.Setup
         // Essential functions of the top aircraft (tier 0, or all without a priority list) that are not placed.
         private static int EssentialMissing(Run run)
         {
-            return run.Demands.Count(d => !d.Kept && !d.Redundant && !run.Placed.ContainsKey(d) && (SetupImportance.Essential(d.Category, d.Frequency) || d.DirKey == "snapview") && IsTop(run, d) && !d.IsAxis && CouldUseGrip(run, d));
+            // (owner 2026-11-28: the gear is an in-flight essential - with one input per function a small stick has no
+            // spare button for it, so it may cost a modifier like the other essentials)
+            return run.Demands.Count(d => !d.Kept && !d.Redundant && !run.Placed.ContainsKey(d) && (SetupImportance.Essential(d.Category, d.Frequency) || d.DirKey == "snapview" || Regex.IsMatch(d.FunctionId, "^(gear_toggle|gearin|gearout)$")) && IsTop(run, d) && !d.IsAxis && CouldUseGrip(run, d));
+        }
+
+        // A top aircraft whose landing gear found no input although the hands have grip buttons (its key, else empty).
+        private static string GearMissing(Run run)
+        {
+            Demand gear = run.Demands.FirstOrDefault(d => !d.Kept && !d.Redundant && !d.IsAxis && Regex.IsMatch(d.FunctionId, "^(gear_toggle|gearin|gearout)$") && !run.Placed.ContainsKey(d) && IsTop(run, d) && CouldUseGrip(run, d) &&
+                                                          !(d.FunctionId == "gear_toggle" && d.Aircraft.All(p => run.Placed.Keys.Count(o => (o.FunctionId == "gearin" || o.FunctionId == "gearout") && o.Aircraft.Contains(p, StringComparer.OrdinalIgnoreCase)) >= 2)));
+            return gear == null ? string.Empty : gear.Aircraft.FirstOrDefault() ?? string.Empty;
         }
 
         private static bool IsTop(Run run, Demand demand)
@@ -478,7 +886,11 @@ namespace JoyPro.Setup
                     few = true;
                     need = busiest.Value;
                     have = buttons;
-                    aircraft = busiest.Key;
+                    // (the aircraft by its name: "A-10C II", not the id of its easy variant)
+                    SetupAircraft known;
+                    aircraft = run.Request.Aircraft.TryGetValue(busiest.Key, out known)
+                        ? AircraftGrouping.DisplayName(known.Game, known.VariantOf.Length > 0 ? known.VariantOf : busiest.Key)
+                        : busiest.Key;
                 }
             }
             return few;
@@ -495,7 +907,7 @@ namespace JoyPro.Setup
                                                           (SetupImportance.Essential(d.Category, d.Frequency) || d.DirKey == "snapview") && run.Slots.Any(s => s.Layer == 0 && s.Grip && HatControl.IsMatch(s.RuleControl) && d.Reachable.Contains(s.Device.Device))).ToList();
             if (missing.Count == 0)
                 return false;
-            sets = string.Join(", ", missing.Select(d => d.DirKey.ToUpperInvariant()).Distinct(StringComparer.Ordinal).OrderBy(k => k, StringComparer.Ordinal));
+            sets = string.Join(", ", missing.Select(d => SetName(d.DirKey)).Distinct(StringComparer.Ordinal).OrderBy(k => k, StringComparer.Ordinal));
             Dictionary<string, int> perAircraft = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             foreach (Demand demand in missing)
             {
@@ -599,13 +1011,24 @@ namespace JoyPro.Setup
         // in another form (the wheel brake axes next to the "Wheel brakes" button, the engine 2 throttle next to the one
         // lever IL-2 moves all engines with); an axis named N next to placed buttons named "N: ..." (the trim axis
         // "Elevator trim" next to "Elevator trim: nose up / down").
+        private static readonly Regex ZoomGroup = new Regex("^(zoom|fov_toggle_china_hat_fwd|reset_curser_fov_out_lss_china_aft|sensor_select_depress_fov_zoom_out)$", RegexOptions.Compiled);
+
         private static bool EssentialCoveredAnotherWay(Run run, Demand demand, string plane)
         {
             if (demand.Redundant)
                 return true;
-            if (!demand.IsAxis)
-                return false;
             Func<Demand, bool> mine = o => o != demand && (o.Aircraft.Contains(plane, StringComparer.OrdinalIgnoreCase) || SharedLayer(run, o, plane));
+            // (a view button next to two placed buttons of its own function - zoom reset where zoom in and out have inputs - is
+            // the view covered, no important gap)
+            if (!demand.IsAxis)
+            {
+                // (and the zoom: IL-2's zoom reset on the China hat aft where zoom in and out, or the zoom axis, have inputs)
+                if (ZoomGroup.IsMatch(demand.FunctionId) && (run.Placed.Keys.Count(o => mine(o) && !o.IsAxis && ZoomGroup.IsMatch(o.FunctionId)) >= 2 ||
+                                                          run.Placed.Keys.Any(o => mine(o) && o.IsAxis && o.FunctionId == "zoom")))
+                    return true;
+                string view = demand.Function == null || demand.Category != SetupImportance.Views ? string.Empty : demand.Function.MapFunction;
+                return view.Length > 0 && run.Placed.Keys.Count(o => mine(o) && !o.IsAxis && o.Function != null && string.Equals(o.Function.MapFunction, view, StringComparison.OrdinalIgnoreCase)) >= 2;
+            }
             string map = demand.Function == null ? string.Empty : demand.Function.MapFunction;
             if (map.Length > 0 && run.Placed.Keys.Any(o => mine(o) && o.Function != null && string.Equals(o.Function.MapFunction, map, StringComparison.OrdinalIgnoreCase)))
                 return true;
@@ -615,6 +1038,14 @@ namespace JoyPro.Setup
         }
 
         // A demand of a DCS input layer (Default ...) that the aircraft shares.
+        // A demand of a DCS input layer only (Default, ground_unit): no aircraft of its own - the rescues of the survival
+        // functions are for aircraft (fix 2.7.6: the Default layer's flares took a Warthog's pinky, then its China hat).
+        private static bool LayerOnly(Run run, Demand demand)
+        {
+            SetupAircraft known;
+            return demand.Aircraft.Count > 0 && demand.Aircraft.All(p => run.Request.Aircraft.TryGetValue(p, out known) && known.SharedLayer);
+        }
+
         private static bool SharedLayer(Run run, Demand demand, string plane)
         {
             SetupAircraft known;
@@ -1026,7 +1457,7 @@ namespace JoyPro.Setup
             // (and gear up / down or flaps up / down that a real position of a function that is no essential left without a
             // place: the far end of "Where should functions go?")
             // (and with head tracking the recenter of a head-tracking sim: the tracker needs it - review 5 m2)
-            foreach (Demand gear in run.Demands.Where(d => !d.Kept && !d.Redundant && (d.FunctionId == "gear_toggle" || Regex.IsMatch(d.FunctionId, "^(gearin|gearout|flapsup|flapsdown)$") || (d.Lone && !d.IsAxis && EssentialRank(d.FunctionId) < 99) ||
+            foreach (Demand gear in run.Demands.Where(d => !d.Kept && !d.Redundant && (d.FunctionId == "gear_toggle" || Regex.IsMatch(d.FunctionId, "^(gearin|gearout|flapsup|flapsdown|flaps_toggle)$") || (d.Lone && !d.IsAxis && EssentialRank(d.FunctionId) < 99) ||
                                                                                       (d.FunctionId == "view_center" && (!run.Options.HeadTracking || d.Nodes.Any(n => HeadTrackingGame(n.Game)))) ||
                                                                                       // (owner 2026-11-16: zoom is a look essential with and without head tracking - the zoom-in
                                                                                       // button where no zoom axis is placed for the aircraft)
@@ -1098,7 +1529,7 @@ namespace JoyPro.Setup
             bool any = false;
             if (!run.Slots.Any(s => s.Grip && !s.Input.IsAxis && s.Layer == 0))
                 return false;
-            foreach (Demand essential in run.Demands.Where(d => !d.Kept && !d.Redundant && !d.IsAxis && d.StyleDevice.Length == 0 && IsTop(run, d) &&
+            foreach (Demand essential in run.Demands.Where(d => !d.Kept && !d.Redundant && !d.IsAxis && d.StyleDevice.Length == 0 && IsTop(run, d) && !LayerOnly(run, d) &&
                                                                 (GripEssentials.Contains(d.FunctionId) || d.FunctionId == FlareFunction || GunDemand(run, d) || NearestHostile(d)))
                                                        .OrderBy(d => NearestHostile(d) ? 50 : EssentialRank(d.FunctionId)).ThenByDescending(d => d.Importance).ToList())
             {
@@ -1137,11 +1568,15 @@ namespace JoyPro.Setup
                 // before they go behind a shift)
                 foreach (Slot slot in run.Slots.Where(s => (s.Grip || (flare && s.Role == SetupRoles.Throttle && string.Equals(s.Input.Type, "momentary", StringComparison.OrdinalIgnoreCase) && !HatControl.IsMatch(s.Control))) &&
                                                           !s.Input.IsAxis && s.Layer == 0 && s.Phase.Length == 0 && (flare || nearest || GripEssentials.Contains(essential.FunctionId) || !HatControl.IsMatch(s.Control)) &&
-                                                          RescueScore(run, essential, s, nearest) > Forbidden))
+                                                          RescueScore(run, essential, s, nearest || flare, flare && s.Grip) > Forbidden))
                 {
                     string reserved;
                     if ((run.ReservedFor.TryGetValue(slot.Index, out reserved) && essential.Nodes.Any(n => string.Equals(n.Game, reserved, StringComparison.OrdinalIgnoreCase))) ||
-                        run.NotHere.Contains(essential.Index.ToString(CultureInfo.InvariantCulture) + "|" + slot.Index.ToString(CultureInfo.InvariantCulture)))
+                        (run.NotHere.Contains(essential.Index.ToString(CultureInfo.InvariantCulture) + "|" + slot.Index.ToString(CultureInfo.InvariantCulture)) &&
+                         // (owner list 2026-11-28: the flares the weapon release moved off a hat with the whole CMS set come back to a
+                         // direction the release left - a CH GameStick's one hat carries release and flares, not trim and the
+                         // wheel brake button)
+                         !(flare && !run.Occupants[slot.Index].Any(o => EssentialRank(o.FunctionId) <= rank || GunDemand(run, o)))))
                         continue;
                     List<Demand> others = GivingWay(run, slot, essential);
                     // (an essential of its own aircraft that comes later in the grip order gives way too: on a stick with
@@ -1160,11 +1595,14 @@ namespace JoyPro.Setup
                                         // (and never the countermeasures: they come before it in the survival order)
                                         (nearest && EssentialRank(o.FunctionId) <= rank) ||
                                         // (the nearest hostile moves a hat set of no essential - energy, target cycle - whole; never a pair)
+                                        // (owner list 2026-11-28: the flares outrank a pair of no essential on a plain button - the Fulcrum
+                                        // quadrant's rockers held lights on / off while the flares went behind a shift; the other half
+                                        // gives its input back in the half-pair pass)
                                         (EssentialRank(o.FunctionId) == 99 && o.Fixed && (o.Function.PairGroup.Length > 0 || o.Function.Group.Length > 0) &&
-                                         !(nearest && o.DirKey.Length > 0 && o.Function.PairGroup.Length == 0))))
+                                         !(nearest && o.DirKey.Length > 0 && o.Function.PairGroup.Length == 0) && !(flare && o.DirKey.Length == 0 && !HatControl.IsMatch(slot.Control)))))
                         continue;
                     // (a hat direction costs a little more than a free push button: the set it breaks is placed again)
-                    double c = others.Sum(o => o.Importance * (EssentialRank(o.FunctionId) < 99 ? 4 : 1)) - 0.01 * RescueScore(run, essential, slot, nearest) + (HatControl.IsMatch(slot.Control) ? 0.5 : 0);
+                    double c = others.Sum(o => o.Importance * (EssentialRank(o.FunctionId) < 99 ? 4 : 1)) - 0.01 * RescueScore(run, essential, slot, nearest || flare, flare && slot.Grip) + (HatControl.IsMatch(slot.Control) ? 0.5 : 0);
                     if (c < cost)
                     {
                         cost = c;
@@ -1182,6 +1620,9 @@ namespace JoyPro.Setup
                 }
                 if (run.Placed.ContainsKey(essential))
                     Unplace(run, essential);
+                // (the flares back on the direction the release left them: their old "not here" mark is void)
+                if (flare)
+                    run.NotHere.Remove(essential.Index.ToString(CultureInfo.InvariantCulture) + "|" + best.Index.ToString(CultureInfo.InvariantCulture));
                 if (Free(run, best, essential, null))
                 {
                     Place(run, essential, best, "an in-flight essential takes the place of a function that is none");
@@ -1192,6 +1633,86 @@ namespace JoyPro.Setup
                     Place(run, essential, now, essential.Reason);
             }
             return any;
+        }
+
+        // (owner list 2026-11-28, newcomer review) An in-flight essential with no input whose own first position - the F-16's
+        // TDC press on the throttle's thumb stick press - holds a less important function after the trim in the essential order
+        // (an intercom switch, the lights; never the gun, release, flares, brakes or trim) that has no
+        // claim on it (not its preference, real position or label: the dogfight switch, whose positions belong on a hat or
+        // the slide) takes that position; the other is placed again. Returns whether anything moved.
+        private static bool PreferredBack(Run run)
+        {
+            bool any = false;
+            foreach (Demand essential in run.Demands.Where(d => !d.Kept && !d.Redundant && !d.IsAxis && d.StyleDevice.Length == 0 && !run.Placed.ContainsKey(d) && d.Function != null &&
+                                                                d.Function.Prefs.Count > 0 && d.Function.Prefs[0].IndexOf('*') < 0 && SetupImportance.Essential(d.Category, d.Frequency) && IsTop(run, d))
+                                                       .OrderByDescending(d => d.Importance).ToList())
+            {
+                foreach (Slot slot in run.Slots.Where(s => s.Layer == 0 && s.Phase.Length == 0 && !s.Input.IsAxis && PrefIndex(run, essential.Function, s) == 0).ToList())
+                {
+                    if (run.NotHere.Contains(essential.Index.ToString(CultureInfo.InvariantCulture) + "|" + slot.Index.ToString(CultureInfo.InvariantCulture)) || S(run, essential, slot) <= Forbidden)
+                        continue;
+                    List<Demand> others = GivingWay(run, slot, essential);
+                    if (others.Count == 0 || others.Any(o => o.Kept || o.Existing || HasWish(o) || o.StyleDevice.Length > 0 || o.Function == null ||
+                                                            (o.DirKey.Length > 0 && !o.Lone && SetupPhases.MatchesDirection(o.DirRole, slot.RuleControl)) ||
+                                                            (o.Function.PairGroup.Length > 0 && EssentialRank(o.FunctionId) < 99) ||
+                                                            EssentialRank(o.FunctionId) <= EssentialRank("trim_nosedown") || o.Importance > essential.Importance || PrefIndex(run, o.Function, slot) >= 0 ||
+                                                            RealMatch(run, o, slot) >= 0.99 || LabelMatches(o.Function, slot)))
+                        continue;
+                    foreach (Demand other in others)
+                    {
+                        Slot was;
+                        if (run.Placed.TryGetValue(other, out was))
+                            run.NotHere.Add(other.Index.ToString(CultureInfo.InvariantCulture) + "|" + was.Index.ToString(CultureInfo.InvariantCulture));
+                        Unplace(run, other);
+                    }
+                    if (Free(run, slot, essential, null))
+                    {
+                        Place(run, essential, slot, "its own position");
+                        essential.Fixed = true;
+                        any = true;
+                        break;
+                    }
+                }
+            }
+            return any;
+        }
+
+        // The press of a set (TDC press) on the press of a thumb stick whose axes are placed for the demand's aircraft (the F-16's
+        // TDC slew on the throttle's thumb stick axes): it belongs with those axes, not with the set's buttons on a hat.
+        private static bool PressOfPlacedAxes(Run run, Slot slot, Demand demand)
+        {
+            if (demand.DirRole != "press" || demand.DirKey != "slew" || LastSegment(slot.RuleControl) != "press")
+                return false;
+            string stick = Prefix(slot.RuleControl);
+            int dot = stick.IndexOf('.');
+            if (dot <= 0 || stick.IndexOf("ministick", StringComparison.Ordinal) < 0)
+                return false;
+            string axes = stick.Substring(0, dot) + ".axis" + stick.Substring(dot) + ".";
+            return run.Placed.Any(p => p.Key.IsAxis && p.Value.Device == slot.Device && p.Value.Layer == slot.Layer && p.Value.RuleControl.StartsWith(axes, StringComparison.Ordinal) &&
+                                       p.Key.FunctionId.StartsWith("tdc_", StringComparison.Ordinal) && Overlaps(p.Key.Bits, demand.Bits));
+        }
+
+        // Which way a function turns a knob: +1 raises (increase, next, brighter, up, +, right, cw), -1 lowers, 0 neither.
+        private static int KnobWay(SetupFunction function)
+        {
+            string dir = (function.MapDir ?? string.Empty).Split('@')[0];
+            string name = function.Name ?? string.Empty;
+            bool up = Regex.IsMatch(dir, "^(increase|next|up|cw|fwd|right)$") || Regex.IsMatch(name, @"(\+$|brighter|increase|\bup\b|\bnext\b)", RegexOptions.IgnoreCase);
+            bool down = Regex.IsMatch(dir, "^(decrease|prev|down|ccw|aft|left)$") || Regex.IsMatch(name, @"(-$|dimmer|decrease|\bdown\b|\bprev(ious)?\b)", RegexOptions.IgnoreCase);
+            return up == down ? 0 : up ? 1 : -1;
+        }
+
+        // Two functions that belong on the two turns of one knob: a pair (PairGroup), the two directions of one function of
+        // the knowledge map (next / previous, brighter / dimmer, increase / decrease), or one function's two commands.
+        internal static bool KnobPair(Demand a, Demand b)
+        {
+            if (a.Function == null || b.Function == null)
+                return false;
+            if (a.FunctionId == b.FunctionId)
+                return true;
+            if (a.Function.PairGroup.Length > 0 && a.Function.PairGroup.Split(':')[0] == b.Function.PairGroup.Split(':')[0])
+                return true;
+            return a.Function.MapFunction.Length > 0 && a.Function.MapFunction == b.Function.MapFunction && a.Function.MapDir != b.Function.MapDir;
         }
 
         // A demand of civil aircraft only: a civil sim's, or an aircraft without gun, release or countermeasures.
@@ -1268,7 +1789,7 @@ namespace JoyPro.Setup
         private static bool RescueShiftedFlares(Run run)
         {
             bool any = false;
-            foreach (Demand flare in run.Demands.Where(d => d.FunctionId == FlareFunction && !d.Kept && !d.Redundant && d.StyleDevice.Length == 0 && IsTop(run, d)).ToList())
+            foreach (Demand flare in run.Demands.Where(d => d.FunctionId == FlareFunction && !d.Kept && !d.Redundant && d.StyleDevice.Length == 0 && IsTop(run, d) && !LayerOnly(run, d)).ToList())
             {
                 if (DispenseOnGrip(run, flare) || FlareOnShiftedGrip(run, flare))
                     continue;
@@ -1322,6 +1843,25 @@ namespace JoyPro.Setup
         private static List<Demand> GivingWay(Run run, Slot slot, Demand essential)
         {
             List<Demand> others = run.Occupants[slot.Index].Where(o => Conflict(o, essential)).ToList();
+            // (fix 2.7.6: with phase layers - JoyPro Mode A2A / A2G - the input's phase layer holds functions too; what Free
+            // would refuse there gives way as well, else the rescue cleared the base layer and the flares still found it
+            // taken: the Honeycomb's A-10C II flares went behind a shift at slider 0.25)
+            List<Slot> siblings;
+            if (slot.BaseKey.Length > 0 && run.Siblings.TryGetValue(slot.BaseKey, out siblings) && siblings.Count > 1)
+            {
+                bool phase = slot.Phase.Length > 0;
+                foreach (Slot sibling in siblings)
+                {
+                    if (sibling == slot || (sibling.Phase.Length > 0) == phase)
+                        continue;
+                    string layerPhase = phase ? slot.Phase : sibling.Phase;
+                    foreach (Demand other in run.Occupants[sibling.Index])
+                    {
+                        if (other != essential && Conflict(other, essential) && !OtherPhaseOnly(phase ? other : essential, layerPhase) && !others.Contains(other))
+                            others.Add(other);
+                    }
+                }
+            }
             string hat = Prefix(slot.RuleControl);
             foreach (Demand member in others.Where(o => o.DirKey.Length > 0).ToList())
             {
@@ -1334,7 +1874,7 @@ namespace JoyPro.Setup
             }
             // (the essential's own set mates on another hat or layer - CMS left / right behind a shift on the other hat -
             // leave too: a set never ends up on two hats, they are placed again around it)
-            if (essential.DirKey.Length > 0 && GroupRoles.Contains(LastSegment(slot.RuleControl)))
+            if (essential.DirKey.Length > 0 && GroupRoles.Contains(LastSegment(slot.RuleControl)) && !PressOfPlacedAxes(run, slot, essential))
             {
                 foreach (KeyValuePair<Demand, Slot> mate in run.Placed.Where(p => p.Key != essential && p.Key.DirKey == essential.DirKey && Overlaps(p.Key.DirectBits ?? p.Key.Bits, essential.DirectBits ?? essential.Bits) &&
                                                                                  !p.Value.Input.IsAxis && GroupRoles.Contains(LastSegment(p.Value.RuleControl)) &&
@@ -1374,7 +1914,14 @@ namespace JoyPro.Setup
                 return 0;
             if (d.FunctionId == "launchweapon")
                 return 1;
-            return NearestHostile(d) ? 2 : 99;
+            if (NearestHostile(d))
+                return 2;
+            // (owner 2026-11-28 dogfood: the flares / program dispense - CMS forward - never lost to a camera or sensor
+            // function; it takes only what is no in-flight essential)
+            if (d.FunctionId == FlareFunction)
+                return 3;
+            // (fix 2.7.6, walkthrough 3: the F/A-18 lost its countermeasures to the trim of a higher priority) the chaff too
+            return d.FunctionId == "cms_aft_panic_or_just_chaff" ? 4 : 99;
         }
 
         // (owner 2026-11-22) Primary fire, secondary fire and the nearest hostile that found no input take, in this order, any
@@ -1385,7 +1932,9 @@ namespace JoyPro.Setup
         private static bool RescueSurvivalAnywhere(Run run)
         {
             bool any = false;
-            foreach (Demand essential in run.Demands.Where(d => !d.Kept && !d.Redundant && !d.IsAxis && d.StyleDevice.Length == 0 && IsTop(run, d) && SurvivalOrder(run, d) < 99 && !run.Placed.ContainsKey(d))
+            // (fix 2.7.6) the countermeasures of every aircraft of the priority list, the rest of the first priority
+            foreach (Demand essential in run.Demands.Where(d => !d.Kept && !d.Redundant && !d.IsAxis && d.StyleDevice.Length == 0 && (IsTop(run, d) || (SurvivalOrder(run, d) >= 3 && Picked(run, d))) &&
+                                                                !LayerOnly(run, d) && SurvivalOrder(run, d) < 99 && !run.Placed.ContainsKey(d))
                                                        .OrderBy(d => SurvivalOrder(run, d)).ThenByDescending(d => d.Importance).ToList())
             {
                 if (run.Placed.ContainsKey(essential))
@@ -1410,12 +1959,16 @@ namespace JoyPro.Setup
                         LabelTakenFor(run, essential, slot, attempt == 1))
                         continue;
                     List<Demand> others = GivingWay(run, slot, essential);
+                    // (fix 2.7.6) on a plain button the countermeasures may take a radar lock or a view's input
+                    bool plainButton = !HatControl.IsMatch(slot.RuleControl) && Regex.IsMatch(slot.RuleControl, @"\.button\.");
                     if (others.Any(o => o.Kept || HasWish(o) || (o.Fixed && o.StyleDevice.Length > 0) || o.Function.PairGroup.Length > 0 ||
-                                        SurvivalOrder(run, o) <= order || EssentialRank(o.FunctionId) == 0 ||
+                                        SurvivalOrder(run, o) <= order || EssentialRank(o.FunctionId) == 0 || (order >= 3 && EssentialRank(o.FunctionId) < 99 && !(plainButton && Regex.IsMatch(o.FunctionId, "^(radar_lock|view_snap_|view_center$|zoom|fov_toggle_china_hat_fwd$)"))) ||
                                         (nearest && (EssentialRank(o.FunctionId) <= EssentialRank("cms_") || o.DirKey == "snapview" || o.FunctionId == "view_center"))))
                         continue;
                     double c = others.Sum(o => o.Importance * (EssentialRank(o.FunctionId) < 99 ? 4 : 1)) + (slot.Grip ? 0 : 2) - 0.01 * score;
-                    if (c < cost)
+                    // (fix 2.7.6: the F/A-18's kept weapon release left its button "free of others" but taken - the rescue chose it
+                    // and placed nothing) only an input that is free once the others gave way
+                    if (c < cost && !SetupPhases.SlewTmsClash(essential.FunctionId, essential.Function.Group, slot.RuleControl) && FreeIgnoring(run, slot, essential, others))
                     {
                         cost = c;
                         best = slot;
@@ -1435,6 +1988,87 @@ namespace JoyPro.Setup
                     Place(run, essential, best, "survival-critical: the gun, the release and the nearest hostile get an input before anything else");
                     essential.Fixed = true;
                     any = true;
+                }
+            }
+            return any;
+        }
+
+        // Switches set once per flight: on a small stick they never hold an unshifted button an essential needs.
+        private const int SmallButtons = 16;
+        private static readonly Regex LowSwitch = new Regex("^(parkbreak|parking_brake|antiskid)", RegexOptions.IgnoreCase);
+
+        // An aircraft of the priority list (any tier).
+        private static bool Picked(Run run, Demand demand)
+        {
+            return run.Options.Priorities == null || run.Options.Priorities.Count == 0 ? IsTop(run, demand)
+                : demand.Aircraft.Any(a => run.Options.Priorities.Any(t => t.Contains(a, StringComparer.OrdinalIgnoreCase)));
+        }
+
+        // (fix 2.7.6, walkthrough 3: parking brake and anti-skid held 4 of the Extreme 3D's 12 buttons while the F/A-18 had no
+        // countermeasures) An essential of a picked aircraft with no input takes an unshifted input that holds only such
+        // switches; they go behind a shift or stay out. Returns whether anything moved.
+        private static bool LowSwitchesGiveWay(Run run)
+        {
+            bool any = false;
+            // (on a small device - one stick of a dozen buttons - the switch may stay out; with more buttons it only moves to
+            // another free input, else the separate flaps / gear buttons would hold inputs while it has none: setup check E1 / E3)
+            bool small = run.Slots.Where(s => s.Layer == 0 && s.Phase.Length == 0 && !s.Input.IsAxis && !HatControl.IsMatch(s.RuleControl)).Select(s => s.Device.Device + "|" + s.Input.Input).Distinct().Count() <= SmallButtons;
+            // (only the unshifted buttons that hold such a switch now: cheap in a hangar of many modules)
+            List<Slot> held = run.Slots.Where(s => s.Layer == 0 && s.Phase.Length == 0 && !s.Input.IsAxis && !HatControl.IsMatch(s.RuleControl) &&
+                                                  run.Occupants[s.Index].Any(o => LowSwitch.IsMatch(o.FunctionId))).ToList();
+            if (held.Count == 0)
+                return false;
+            foreach (Demand essential in run.Demands.Where(d => !d.Kept && !d.Redundant && !d.IsAxis && (d.DirKey.Length == 0 || d.FunctionId == FlareFunction || d.FunctionId == "cms_aft_panic_or_just_chaff") && d.StyleDevice.Length == 0 && d.Function != null &&
+                                                                d.Function.PairGroup.Length == 0 && !run.Placed.ContainsKey(d) && !LowSwitch.IsMatch(d.FunctionId) && Picked(run, d) && !LayerOnly(run, d) &&
+                                                                (SurvivalOrder(run, d) < 99 || EssentialRank(d.FunctionId) < 99 || SetupImportance.Essential(d.Category, d.Frequency)))
+                                                    .OrderBy(d => SurvivalOrder(run, d)).ThenBy(d => EssentialRank(d.FunctionId)).ThenByDescending(d => d.Importance).ToList())
+            {
+                foreach (Slot slot in held.Where(s => run.Occupants[s.Index].Any(o => LowSwitch.IsMatch(o.FunctionId)) && S(run, essential, s) > Forbidden &&
+                                                           !run.NotHere.Contains(essential.Index.ToString(CultureInfo.InvariantCulture) + "|" + s.Index.ToString(CultureInfo.InvariantCulture)))
+                             .OrderByDescending(s => S(run, essential, s)).ToList())
+                {
+                    List<Demand> others = GivingWay(run, slot, essential);
+                    if (others.Count == 0 || others.Any(o => !LowSwitch.IsMatch(o.FunctionId) || o.Kept || HasWish(o) || o.StyleDevice.Length > 0))
+                        continue;
+                    Dictionary<Demand, Slot> was = others.Where(run.Placed.ContainsKey).ToDictionary(o => o, o => run.Placed[o]);
+                    foreach (Demand other in others)
+                        Unplace(run, other);
+                    if (!Free(run, slot, essential, null))
+                    {
+                        foreach (KeyValuePair<Demand, Slot> back in was)
+                            Place(run, back.Key, back.Value, back.Key.Reason);
+                        continue;
+                    }
+                    Place(run, essential, slot, "an essential takes the input of a switch set once per flight");
+                    if (!small)
+                    {
+                        Dictionary<Demand, Slot> moved = new Dictionary<Demand, Slot>();
+                        foreach (Demand gone in was.Keys)
+                        {
+                            Slot to = BestFree(run, gone, null);
+                            if (to == null)
+                                break;
+                            Place(run, gone, to, gone.Reason);
+                            moved[gone] = to;
+                        }
+                        if (moved.Count < was.Count)
+                        {
+                            foreach (Demand gone in moved.Keys)
+                                Unplace(run, gone);
+                            Unplace(run, essential);
+                            foreach (KeyValuePair<Demand, Slot> back in was)
+                                Place(run, back.Key, back.Value, back.Key.Reason);
+                            continue;
+                        }
+                    }
+                    foreach (KeyValuePair<Demand, Slot> gone in was)
+                    {
+                        run.NotHere.Add(gone.Key.Index.ToString(CultureInfo.InvariantCulture) + "|" + gone.Value.Index.ToString(CultureInfo.InvariantCulture));
+                        if (!run.Placed.ContainsKey(gone.Key))
+                            gone.Key.Reason = "an essential of a picked aircraft needed its input more (a switch set once per flight)";
+                    }
+                    any = true;
+                    break;
                 }
             }
             return any;
@@ -1624,8 +2258,74 @@ namespace JoyPro.Setup
                 list.Add(demand);
             }
 
+            // (fix 2.7.6) A kept member of a directional set on the opposite direction (the user's own "TRIM NOSE UP" on hat up):
+            // the set is built the same way round around it - nose down on hat down - for every aircraft of the plan.
+            Dictionary<string, Slot> slotByKey = run.Slots.GroupBy(s => s.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+            Dictionary<string, string> flips = SetupPhases.KeptOrientation(run.Demands.Where(d => d.Kept && d.DirKey.Length > 0 && slotByKey.ContainsKey(d.KeptKey))
+                .Select(d => new KeyValuePair<string, string>(d.Function.Group, slotByKey[d.KeptKey].RuleControl)), run.Directional);
+            foreach (Demand demand in run.Demands.Where(d => !d.Kept && d.DirKey.Length > 0 && flips.ContainsKey(d.DirKey)))
+            {
+                string role = SetupPhases.Flipped(demand.DirRole, flips[demand.DirKey]);
+                if (role == demand.DirRole)
+                    continue;
+                // (its positions too: "stick.hat.trim.up" of nose down becomes "stick.hat.trim.down")
+                SetupFunction flipped = demand.Function.CloneShallow();
+                flipped.Prefs = flipped.Prefs.Select(p => Regex.Replace(p, @"\.(up|down|left|right)$", m => "." + SetupPhases.Flipped(m.Groups[1].Value, flips[demand.DirKey]))).ToList();
+                flipped.Group = demand.DirKey + ":" + role;
+                demand.Function = flipped;
+                demand.DirRole = role;
+            }
+            // (fix 2.7.6, walkthrough 2: the F-16's own CMS forward kept on the left of a VPC hat left its CMS left without a
+            // place) A kept member a quarter turn off its direction swaps with the member of that direction for its aircraft.
+            foreach (Demand kept in run.Demands.Where(d => d.Kept && d.DirKey.Length > 0 && d.DirRole.Length > 0 && d.DirRole != "press" && slotByKey.ContainsKey(d.KeptKey)))
+            {
+                Slot at = slotByKey[kept.KeptKey];
+                string dir = SetupPhases.IsHatDirection(at.RuleControl) ? LastSegment(at.RuleControl) : string.Empty;
+                if (dir.Length == 0 || dir == kept.DirRole || dir == SetupPhases.Opposite(kept.DirRole))
+                    continue;
+                foreach (Demand mate in run.Demands.Where(d => !d.Kept && d.DirKey == kept.DirKey && d.DirRole == dir && Overlaps(d.DirectBits ?? d.Bits, kept.DirectBits ?? kept.Bits)).ToList())
+                {
+                    SetupFunction turned = mate.Function.CloneShallow();
+                    turned.Prefs = turned.Prefs.Select(p => Regex.Replace(p, @"\.(up|down|left|right)$", m => m.Groups[1].Value == dir ? "." + kept.DirRole : m.Value)).ToList();
+                    turned.Group = mate.DirKey + ":" + kept.DirRole;
+                    mate.Function = turned;
+                    mate.DirRole = kept.DirRole;
+                }
+            }
+            foreach (Demand kept in run.Demands.Where(d => d.Kept && d.DirKey.Length > 0 && slotByKey.ContainsKey(d.KeptKey)))
+            {
+                Slot at = slotByKey[kept.KeptKey];
+                if (!GroupRoles.Contains(LastSegment(at.RuleControl)))
+                    continue;
+                // (fix 2.7.6, walkthrough 2: the F-16's own CMS forward kept on the Warthog's two-way SPEED BRAKE switch anchored
+                // the whole CMS set of every aircraft there - CMS left / right found no place for the F-16 and the A-10C II) Only
+                // a hat with a direction for every direction of the set anchors it.
+                string hatKey = SetHatKey(at);
+                List<Slot> hat = run.Slots.Where(x => SetHatKey(x) == hatKey && GroupRoles.Contains(LastSegment(x.RuleControl))).ToList();
+                List<string> roles = run.Demands.Where(d => d.DirKey == kept.DirKey && d.DirRole.Length > 0 && d.DirRole != "press").Select(d => d.DirRole).Distinct(StringComparer.Ordinal).ToList();
+                if (!roles.All(role => hat.Any(x => SetupPhases.MatchesDirection(role, x.RuleControl))))
+                    continue;
+                HashSet<string> hats;
+                if (!run.KeptSetHats.TryGetValue(kept.DirKey, out hats))
+                    run.KeptSetHats[kept.DirKey] = hats = new HashSet<string>(StringComparer.Ordinal);
+                hats.Add(SetHatKey(at));
+                // (fix 2.7.6, walkthrough 2: the user's own "Trim nose up" on the only hat of a Logitech stick, the F-16 got no
+                // nose down / left / right - Intercom and the dogfight switch took them) The other directions of that hat are
+                // the set's for the kept aircraft.
+                foreach (Slot other in hat.Where(x => x.Key != at.Key && roles.Any(role => SetupPhases.MatchesDirection(role, x.RuleControl))))
+                {
+                    List<KeyValuePair<string, ulong[]>> reserve;
+                    if (!run.KeptHatReserve.TryGetValue(other.Index, out reserve))
+                        run.KeptHatReserve[other.Index] = reserve = new List<KeyValuePair<string, ulong[]>>();
+                    reserve.Add(new KeyValuePair<string, ulong[]>(kept.DirKey, kept.DirectBits ?? kept.Bits));
+                }
+            }
+
             List<Demand> open = run.Demands.Where(d => !d.Kept).ToList();
             AssignStyle(run, open);
+            // (the sets whose hat holds a kept member of the user's own go there first: no other function takes its directions)
+            if (run.KeptSetHats.Count > 0)
+                AssignGroups(run, open.Where(d => d.DirKey.Length > 0 && run.KeptSetHats.ContainsKey(d.DirKey)).ToList(), 1);
             PadThrottleButtons(run, open);
             // Round 1 places only strong matches (a panel label naming the function, its exact position, the real
             // aircraft's position, the left stick's translation axes), so a labelled switch goes to its own function
@@ -1672,6 +2372,22 @@ namespace JoyPro.Setup
                 List<Demand> rest = open.Where(d => !d.Redundant && !run.Placed.ContainsKey(d)).ToList();
                 AssignGroups(run, rest, 0);
                 AssignSingles(run, rest, 0);
+            }
+
+            // An essential with no input whose own position holds a function that does not belong there takes it back.
+            if (PreferredBack(run))
+            {
+                List<Demand> rest = open.Where(d => !d.Redundant && !run.Placed.ContainsKey(d)).ToList();
+                AssignGroups(run, rest, 0);
+                AssignSingles(run, rest, 0);
+                RejoinPairs(run);
+                // (what gave way may have gone onto the hat that was free for a game's own look-around: it stays free)
+                if (ReserveGameLookHat(run))
+                {
+                    rest = open.Where(d => !d.Redundant && !run.Placed.ContainsKey(d)).ToList();
+                    AssignGroups(run, rest, 0);
+                    AssignSingles(run, rest, 0);
+                }
             }
 
             // The weapon release and the wheel brake button are time-critical: off the grips or behind a shift (a real position
@@ -1729,10 +2445,212 @@ namespace JoyPro.Setup
                 AssignSingles(run, rest, 0);
             }
 
+            // (fix 2.7.6, walkthrough 3) A switch set once per flight - parking brake, anti-skid - gives its unshifted input to an
+            // essential of a picked aircraft that found none.
+            if (LowSwitchesGiveWay(run))
+            {
+                List<Demand> rest = open.Where(d => !d.Redundant && !run.Placed.ContainsKey(d)).ToList();
+                AssignSingles(run, rest, 0);
+            }
+
+            // (owner 2026-11-28) One half of a pair alone is no use (speed brake retract without extend, lights on without off):
+            // its mate gets an input, else the half gives its input back.
+            if (HalfPairs(run))
+            {
+                List<Demand> rest = open.Where(d => !d.Redundant && !run.Placed.ContainsKey(d)).ToList();
+                AssignSingles(run, rest, 0);
+                HalfPairs(run);
+            }
+
+            // (owner list 2026-11-28, item 18) One function, one input: where it is placed for one aircraft, every other aircraft
+            // of the plan that has it gets the same input (the A-10C's TDC slew where the F-16's is), unless its real HOTAS has
+            // it elsewhere ("Where should functions go?" toward the real aircraft) or the input cannot take it.
+            if (UnifyParts(run))
+            {
+                List<Demand> rest = open.Where(d => !d.Redundant && !run.Placed.ContainsKey(d)).ToList();
+                AssignGroups(run, rest, 0);
+                AssignSingles(run, rest, 0);
+            }
+            // (and once more at the end: a pass above may have placed one half alone)
+            for (int pass = 0; pass < 2 && HalfPairs(run); pass++)
+            {
+                List<Demand> rest = open.Where(d => !d.Redundant && !run.Placed.ContainsKey(d) && !d.Reason.StartsWith("its other half", StringComparison.Ordinal)).ToList();
+                AssignSingles(run, rest, 0);
+            }
+
+            // (and the switches set once per flight once more: a pass above may have put one back on an essential's input)
+            if (LowSwitchesGiveWay(run))
+            {
+                List<Demand> rest = open.Where(d => !d.Redundant && !run.Placed.ContainsKey(d) && !d.Reason.StartsWith("its other half", StringComparison.Ordinal)).ToList();
+                AssignSingles(run, rest, 0);
+                HalfPairs(run);
+            }
+
             // Modifier layers nobody uses are not created.
             HashSet<SetupPlanModifier> usedModifiers = new HashSet<SetupPlanModifier>(run.Placed.Values.Where(s => s.Modifier != null).Select(s => s.Modifier));
             run.Modifiers = run.Modifiers.Where(usedModifiers.Contains).ToList();
             return run;
+        }
+
+        // Parts of one function (split by aircraft class, real position or per-aircraft functions such as the gear) on
+        // different inputs move onto one of their inputs: the one with the best summed score over the parts that can take
+        // it; an unplaced part takes it too. A part whose real HOTAS has it elsewhere keeps its place while the slider
+        // points toward the real aircraft; a part the user wished for stays.
+        // The two buttons of a separate pair (function-variants.json: extend / retract, on / off) of one aircraft: both or none.
+        private static bool HalfPairs(Run run)
+        {
+            SetupVariantTable table = run.Request.Variants ?? new SetupVariantTable();
+            bool any = false;
+            foreach (Demand half in run.Placed.Keys.Where(d => !d.Kept && !d.IsAxis && d.FunctionId.Length > 0 && !HasWish(d)).ToList())
+            {
+                // (a separate pair of a family, or an on / off pair of the catalog: lights on / off, anti-skid on / off)
+                SetupVariantFamily family;
+                // (flaps up without flaps down, parking brake on without off: the pair of a family with positions too)
+                bool inFamily = table.BySlot.TryGetValue(half.FunctionId, out family) && family.Separate.Contains(half.FunctionId, StringComparer.OrdinalIgnoreCase);
+                string pairGroup = half.Function != null ? half.Function.PairGroup : string.Empty;
+                if (!inFamily && pairGroup.Length == 0)
+                    continue;
+                List<Demand> mates = run.Demands.Where(m => m != half && !m.Kept && !m.Redundant && m.FunctionId.Length > 0 && !string.Equals(m.FunctionId, half.FunctionId, StringComparison.OrdinalIgnoreCase) && m.Function != null &&
+                                                            (inFamily ? family.Separate.Contains(m.FunctionId, StringComparer.OrdinalIgnoreCase) : m.Function.PairGroup == pairGroup && m.Function.PairRole != half.Function.PairRole) &&
+                                                            m.Aircraft.Intersect(half.Aircraft, StringComparer.OrdinalIgnoreCase).Any()).ToList();
+                if (mates.Count == 0)
+                    continue;
+                if (mates.Any(m => run.Placed.ContainsKey(m)))
+                {
+                    // (both halves placed, but on two devices - speed brake extend on the throttle, retract on the stick base:
+                    // the mate moves next to this half when a free input of that device takes it)
+                    Slot here = run.Placed[half];
+                    foreach (Demand mate in mates.Where(m => run.Placed.ContainsKey(m) && run.Placed[m].Device != here.Device && !HasWish(m) && m.StyleDevice.Length == 0).ToList())
+                    {
+                        Slot target = run.Slots.Where(s => s.Device == here.Device && s.Layer == run.Placed[mate].Layer && !s.Input.IsAxis && S(run, mate, s) > Forbidden && Free(run, s, mate, null))
+                            .OrderByDescending(s => S(run, mate, s)).FirstOrDefault();
+                        if (target != null)
+                        {
+                            Place(run, mate, target, "next to the other half of its pair");
+                            any = true;
+                            continue;
+                        }
+                        // (or this half moves next to the mate)
+                        Slot there = run.Placed[mate];
+                        Slot back = run.Slots.Where(s => s.Device == there.Device && s.Layer == here.Layer && !s.Input.IsAxis && S(run, half, s) > Forbidden && Free(run, s, half, null))
+                            .OrderByDescending(s => S(run, half, s)).FirstOrDefault();
+                        if (back != null && half.StyleDevice.Length == 0)
+                        {
+                            Place(run, half, back, "next to the other half of its pair");
+                            any = true;
+                        }
+                    }
+                    continue;
+                }
+                foreach (Demand mate in mates)
+                {
+                    Slot slot = BestFree(run, mate, null);
+                    if (slot != null)
+                        Place(run, mate, slot, "the other half of its pair");
+                }
+                if (mates.Any(m => run.Placed.ContainsKey(m)))
+                    continue;
+                Slot at = run.Placed[half];
+                Unplace(run, half);
+                run.NotHere.Add(half.Index.ToString(CultureInfo.InvariantCulture) + "|" + at.Index.ToString(CultureInfo.InvariantCulture));
+                half.Reason = "its other half (" + string.Join(", ", mates.Select(m => BareName(m.Name)).Distinct()) + ") found no input, and one half of a pair alone is no use";
+                any = true;
+            }
+            return any;
+        }
+
+        // Free for the demand once the given demands (the other parts of its function) left the input.
+        private static bool FreeIgnoring(Run run, Slot slot, Demand demand, List<Demand> ignore)
+        {
+            Slot at;
+            if (run.Placed.TryGetValue(demand, out at) && at == slot)
+                return true;
+            List<KeyValuePair<Demand, Slot>> moved = run.Occupants[slot.Index].Where(o => o != demand && ignore.Contains(o)).Select(o => new KeyValuePair<Demand, Slot>(o, run.Placed[o])).ToList();
+            foreach (KeyValuePair<Demand, Slot> o in moved)
+                Unplace(run, o.Key);
+            bool free = Free(run, slot, demand, null);
+            foreach (KeyValuePair<Demand, Slot> o in moved)
+                Place(run, o.Key, o.Value, o.Key.Reason);
+            return free;
+        }
+
+        private static bool UnifyParts(Run run)
+        {
+            bool any = false;
+            foreach (IGrouping<string, Demand> parts in run.Demands.Where(d => !d.Kept && !d.Redundant && d.FunctionId.Length > 0 && d.DirKey.Length == 0 && d.StyleDevice.Length == 0)
+                         .GroupBy(d => (d.IsAxis ? "a|" : "b|") + BareName(d.Name), StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                List<Demand> all = parts.OrderByDescending(d => d.Importance).ThenBy(d => d.Index).ToList();
+                List<Slot> candidates = all.Where(d => run.Placed.ContainsKey(d)).Select(d => run.Placed[d]).GroupBy(s => s.Key, StringComparer.Ordinal).Select(g => g.First()).ToList();
+                if (candidates.Count == 0 || (candidates.Count == 1 && all.All(d => run.Placed.ContainsKey(d))))
+                    continue;
+                Func<Demand, bool> stays = d =>
+                {
+                    Slot at;
+                    return run.Placed.TryGetValue(d, out at) && (HasWish(d) || (d.RealKey.Length > 0 && RealOn(run, d.Function) && RealMatch(run, d, at) >= 0.5));
+                };
+                Func<Demand, Slot, bool> fits = (d, s) => d.Reachable.Contains(s.Device.Device) && S(run, d, s) > Forbidden && !Veto(run, d, s);
+                Slot target = null;
+                double best = double.MinValue;
+                foreach (Slot candidate in candidates)
+                {
+                    double sum = 0;
+                    foreach (Demand d in all.Where(x => !stays(x)))
+                    {
+                        if (fits(d, candidate))
+                            sum += S(run, d, candidate) + (run.Placed.ContainsKey(d) ? 0 : d.Importance);
+                    }
+                    if (sum > best + Eps)
+                    {
+                        best = sum;
+                        target = candidate;
+                    }
+                }
+                if (target == null)
+                    continue;
+                // (none of their inputs takes all of them - another function of one aircraft sits there: one free input that
+                // takes every part, if it is about as good)
+                List<Demand> movers = all.Where(x => !stays(x)).ToList();
+                if (movers.Count > 1 && movers.Any(d => !run.Placed.ContainsKey(d) || run.Placed[d].Key != target.Key) &&
+                    movers.Any(d => run.Placed.ContainsKey(d) && run.Placed[d].Key != target.Key && !FreeIgnoring(run, target, d, movers)))
+                {
+                    double now = movers.Where(d => run.Placed.ContainsKey(d)).Sum(d => S(run, d, run.Placed[d]));
+                    Slot shared = null;
+                    double sharedSum = double.MinValue;
+                    foreach (Slot slot in run.Slots.Where(s => s.Input.IsAxis == movers[0].IsAxis && s.Layer == target.Layer))
+                    {
+                        if (!movers.All(d => fits(d, slot) && FreeIgnoring(run, slot, d, movers)))
+                            continue;
+                        double sum = movers.Sum(d => S(run, d, slot));
+                        if (sum > sharedSum + Eps)
+                        {
+                            sharedSum = sum;
+                            shared = slot;
+                        }
+                    }
+                    if (shared != null && sharedSum >= 0.7 * now)
+                        target = shared;
+                }
+                foreach (Demand part in all.Where(x => !stays(x)))
+                {
+                    Slot now;
+                    bool isPlaced = run.Placed.TryGetValue(part, out now);
+                    if ((isPlaced && now.Key == target.Key) || !fits(part, target))
+                        continue;
+                    if (isPlaced)
+                        Unplace(run, part);
+                    if (Free(run, target, part, null))
+                    {
+                        Place(run, part, target, "the same input as for the other aircraft that have it");
+                        any = true;
+                    }
+                    else if (isPlaced)
+                    {
+                        Place(run, part, now, part.Reason);
+                    }
+                }
+            }
+            return any;
         }
 
         // ---- demands ----
@@ -1779,6 +2697,11 @@ namespace JoyPro.Setup
             Dictionary<string, SetupExistingRelation> owner = new Dictionary<string, SetupExistingRelation>(StringComparer.OrdinalIgnoreCase);
             foreach (SetupExistingRelation relation in request.Existing)
             {
+                // (fix 2.7.6, walkthrough 3: the F/A-18's dispense switch kept on a Warthog throttle that is not connected left
+                // the Hornet without countermeasures) a bind on a missing device stays as it is but places nothing here: its
+                // commands are planned as if unbound
+                if (relation.Missing && !relation.OnSetup)
+                    continue;
                 foreach (SetupNode node in relation.Nodes)
                 {
                     string key = CommandKey(node.Game, node.Action, NodeKey(node));
@@ -1793,7 +2716,10 @@ namespace JoyPro.Setup
             HashSet<string> scopeAircraft = new HashSet<string>(request.Commands.Where(c => games.Contains(c.Game)).Select(c => c.Aircraft), StringComparer.OrdinalIgnoreCase);
             // (a hangar of many modules: the wheel brake button per module - one for 20 modules found no button free of every
             // module's flares and release; a plan for one or a few aircraft keeps one)
-            bool hangar = scopeAircraft.Where(a => request.Aircraft.ContainsKey(a) && !request.Aircraft[a].SharedLayer).Select(a => SeatBase.Replace(a, string.Empty)).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 3;
+            // (per game: DCS F-16, A-10C and Mi-24 with Elite Dangerous is no hangar)
+            bool hangar = scopeAircraft.Where(a => request.Aircraft.ContainsKey(a) && !request.Aircraft[a].SharedLayer)
+                .GroupBy(a => request.Aircraft[a].Game, StringComparer.OrdinalIgnoreCase)
+                .Any(g => g.Select(a => AircraftGrouping.ParentOf(SeatBase.Replace(a, string.Empty))).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 3);
 
             // 1. The profile's relations.
             foreach (SetupExistingRelation relation in request.Existing.OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase))
@@ -1832,7 +2758,7 @@ namespace JoyPro.Setup
             // 2. New relations from the knowledge map.
             Dictionary<string, List<SetupCommand>> clusters = new Dictionary<string, List<SetupCommand>>(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, string[]> clusterInfo = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
-            int skippedDisplays = 0;
+            int skippedDisplays = 0, skippedKeys = 0;
             HashSet<string> displayChecked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             HashSet<string> displayUsable = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             // One relation per game command: a command the catalog lists under several functions (Elite's yaw axis as
@@ -1893,6 +2819,44 @@ namespace JoyPro.Setup
                 }
                 return twin ? role : string.Empty;
             };
+            // (fix 2.7.6, walkthrough 2: the F/A-18's own bind kept on the Warthog's SPEED BRAKE switch pushed the speed brake of
+            // the F-16 and the A-10C II - one demand with it - off the switch to a shift layer, the switch went to unpicked
+            // aircraft) The printed labels of the inputs a kept bind of the user's own holds, per aircraft: an aircraft whose
+            // kept bind sits on an input labelled for a function gets that function as a demand of its own, so a kept bind
+            // occupies its input only for its own aircraft and the others still get the labelled hardware.
+            Dictionary<string, HashSet<string>> keptLabels = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (Demand kept in demands.Where(d => d.Kept && d.Source != null))
+            {
+                SetupInput at = request.Inputs.FirstOrDefault(i => i.Device == kept.Source.Device && string.Equals(i.Input, kept.Source.Input, StringComparison.OrdinalIgnoreCase));
+                string label = at != null ? (at.Label ?? string.Empty).Trim() : string.Empty;
+                if (label.Length < 3 || !SetupPhases.IsFunctionLabel(label))
+                    continue;
+                foreach (string plane in kept.Aircraft)
+                {
+                    HashSet<string> labels;
+                    if (!keptLabels.TryGetValue(plane, out labels))
+                        keptLabels[plane] = labels = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    labels.Add(label);
+                }
+            }
+            // (and the same for a kept member of a directional set: the set's other members of that aircraft are a demand of
+            // their own - on a hat anchored there around the kept one; elsewhere, the F/A-18's own dispense switch, free of the
+            // other aircraft's set, which then keeps its hat)
+            Dictionary<string, HashSet<string>> keptSets = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (Demand kept in demands.Where(d => d.Kept && d.Source != null))
+            {
+                SetupFunction keptFunction;
+                SetupInput at = request.Inputs.FirstOrDefault(i => i.Device == kept.Source.Device && string.Equals(i.Input, kept.Source.Input, StringComparison.OrdinalIgnoreCase));
+                if (at == null || at.IsAxis || !request.Functions.TryGetValue(kept.FunctionId, out keptFunction) || keptFunction.Group.Length == 0)
+                    continue;
+                foreach (string plane in kept.Aircraft)
+                {
+                    HashSet<string> sets;
+                    if (!keptSets.TryGetValue(plane, out sets))
+                        keptSets[plane] = sets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    sets.Add(keptFunction.Group.Split(':')[0] + (SetupPhases.IsHatDirection(at.Control) ? "@hat" : string.Empty));
+                }
+            }
             // (Lay out with AI without "add missing": only the profile's own relations.)
             foreach (SetupCommand command in request.Commands.Where(c => games.Contains(c.Game) && !options.ExistingOnly).OrderBy(c => c.Function, StringComparer.Ordinal).ThenBy(c => c.Aircraft, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Action, StringComparer.Ordinal))
             {
@@ -1920,11 +2884,17 @@ namespace JoyPro.Setup
                 {
                     // its own position (an MFD key, a keypad key) must exist; a plain panel button does not make a keypad
                     if (displayChecked.Add(function.Id) && function.Prefs.Count > 0 &&
-                        request.Inputs.Any(i => PatternMatch(run, function.Prefs[0], i.Control) || (!IsGrip(i.Control) && SetupPhases.LabelNames(function, i.Label))))
+                        (request.Inputs.Any(i => binding.Contains(i.Device) && (PatternMatch(run, function.Prefs[0], i.Control) || (!IsGrip(i.Control) && SetupPhases.LabelNames(function, i.Label)) ||
+                                                                                 PatternMatch(run, function.Prefs[0], SetupKeyboard.Alias(i.Control)))) ||
+                         // (a keypad panel / MFD bezel panel role: its buttons stand for the keys in order)
+                         request.Devices.Any(d => binding.Contains(d.Device) && (function.Kind == "ufc-key" ? d.Role == SetupRoles.KeypadPanel : d.Role == SetupRoles.MfdPanel))))
                         displayUsable.Add(function.Id);
                     if (!displayUsable.Contains(function.Id))
                     {
-                        skippedDisplays++;
+                        if (function.Kind == "ufc-key")
+                            skippedKeys++;
+                        else
+                            skippedDisplays++;
                         continue;
                     }
                 }
@@ -1961,13 +2931,27 @@ namespace JoyPro.Setup
                 // glued the DCS warbirds' and helicopters' throttles to the jets' lever, where none of them fitted)
                 if (function.IsAxis && ThrottleFunction.IsMatch(function.Id) && !string.Equals(command.Game, "DCS", StringComparison.OrdinalIgnoreCase) && games.Count > 2)
                     role += "|" + command.Game;
+                HashSet<string> ownLabels;
+                if (keptLabels.Count > 0 && function.Labels.Count > 0 && keptLabels.TryGetValue(command.Aircraft, out ownLabels) && ownLabels.Any(l => SetupPhases.LabelNames(function, l)))
+                    kindKey += "kept:" + AircraftGrouping.ParentOf(command.Aircraft);
+                HashSet<string> ownSets;
+                if (keptSets.Count > 0 && function.Group.Length > 0 && keptSets.TryGetValue(command.Aircraft, out ownSets))
+                {
+                    string setKey = function.Group.Split(':')[0];
+                    if (ownSets.Contains(setKey + "@hat"))
+                        kindKey += "keptset:" + AircraftGrouping.ParentOf(command.Aircraft);
+                    else if (ownSets.Contains(setKey))
+                        kindKey += "keptmate:" + AircraftGrouping.ParentOf(command.Aircraft);
+                }
                 string cluster = function.Id + "|" + handKey + "|" + realKey + "|" + (function.Id == "trigger1ststage" && cameraDetent(command.Aircraft) ? "cam" : string.Empty) + "|" + role + "|" + kindKey +
                                  // (snap views, countermeasures, gear and flaps per aircraft at every slider position: each finds an
                                  // input free for it, in a hangar of many modules too - one shared set for 20 modules found no input
                                  // free in all of them; free inputs alike still give them the same one)
                                  (function.Id.StartsWith("view_snap_", StringComparison.Ordinal) || PerAircraftFunction.IsMatch(function.Id) ? "|" + command.Game + "|" +
                                   // (the wheel brake button per module: both seats and the easy variant of one aircraft share it)
-                                  (function.Id == "wheelbrakes_button" ? (plane.SharedLayer || !hangar ? "all" : SeatBase.Replace(command.Aircraft ?? string.Empty, string.Empty)) : command.Aircraft) : string.Empty);
+                                  // (owner list 2026-11-28, item 18: a plan for a few aircraft keeps one demand per function - the same
+                                  // input in every aircraft that has it; a hangar splits per module, its seats together)
+                                  (function.Id == "wheelbrakes_button" || !hangar ? (plane.SharedLayer || !hangar ? "all" : SeatBase.Replace(command.Aircraft ?? string.Empty, string.Empty)) : command.Aircraft) : string.Empty);
                 List<SetupCommand> list;
                 if (!clusters.TryGetValue(cluster, out list))
                 {
@@ -1976,8 +2960,18 @@ namespace JoyPro.Setup
                 }
                 list.Add(command);
             }
-            if (skippedDisplays > 0)
-                request.Warnings.Add(skippedDisplays.ToString(CultureInfo.InvariantCulture) + " display / keypad commands left out: no MFD or keypad device in this setup.");
+            // (fix 2.7.6: with a keypad panel the MFD keys alone were reported as "no MFD or keypad device", and the hint
+            // below stood in every plan)
+            if (skippedDisplays > 0 || skippedKeys > 0)
+            {
+                if (skippedDisplays > 0 && skippedKeys > 0)
+                    request.Warnings.Add((skippedDisplays + skippedKeys).ToString(CultureInfo.InvariantCulture) + " display / keypad commands left out: no MFD or keypad device in this setup.");
+                else if (skippedDisplays > 0)
+                    request.Warnings.Add(skippedDisplays.ToString(CultureInfo.InvariantCulture) + " display key commands left out: no MFD device in this setup.");
+                else
+                    request.Warnings.Add(skippedKeys.ToString(CultureInfo.InvariantCulture) + " keypad commands left out: no keypad device in this setup.");
+                request.Warnings.Add("A panel with the role \"UFC / keypad panel\" or \"MFD bezel panel\", or the keyboard as \"Numpad (for cockpit keypads)\", lays them out.");
+            }
 
             foreach (IGrouping<string, KeyValuePair<string, List<SetupCommand>>> byFunction in clusters.GroupBy(c => clusterInfo[c.Key][0], StringComparer.OrdinalIgnoreCase).OrderBy(g => g.Key, StringComparer.Ordinal))
             {
@@ -1999,6 +2993,7 @@ namespace JoyPro.Setup
                     };
                     if (function.Id == "trigger2ndstage")
                         demand.ReleaseStage = part.Value.Any(c => Regex.IsMatch(c.Control ?? string.Empty, @"bomb|rocket|release|missile|launch|ffar|hvar", RegexOptions.IgnoreCase));
+                    demand.KeptAnchor = part.Key.Contains("keptset:");
                     if (demand.ThrottleRole.Length > 0)
                     {
                         // (review 7 M15: a civil sim's one configuration serves every aircraft, most of them single-engine -
@@ -2015,9 +3010,13 @@ namespace JoyPro.Setup
                     // the function catalog gives them, whatever one aircraft's row says.
                     if (FlyFight(function.Id) && SetupImportance.FrequencyRank(function.Frequency) > SetupImportance.FrequencyRank(demand.Frequency))
                         demand.Frequency = function.Frequency;
-                    demand.Name = function.Name + (parts.Count > 1 ? " [" + PartLabel(request, part.Value, parts.Select(p => p.Value).ToList()) + "]" : string.Empty);
+                    string label = parts.Count > 1 ? " [" + PartLabel(request, part.Value, parts.Select(p => p.Value).ToList()) + "]" : string.Empty;
+                    demand.Name = ReadableName(request, function, part.Value) + label;
                     SetupExistingRelation same;
-                    if (existingByName.TryGetValue(demand.Name, out same))
+                    // (a relation an earlier JoyPro named with the catalog's spelling: "GearIn [A-10C II]")
+                    if (!existingByName.TryGetValue(demand.Name, out same) && function.CatalogName.Length > 0 && existingByName.TryGetValue(function.CatalogName + label, out same))
+                        demand.Name = function.CatalogName + label;
+                    if (same != null)
                     {
                         if (same.IsAxis != demand.IsAxis)
                         {
@@ -2210,6 +3209,14 @@ namespace JoyPro.Setup
         private static Dictionary<string, string> OneFunctionPerCommand(SetupRequest request, HashSet<string> games)
         {
             Dictionary<string, string> chosen = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            // (fix 2.7.6, walkthrough 3: the A-10C II's anti-skid on and off - one toggle command - took two of the Extreme 3D's
+            // twelve buttons) Both positions of a latched pair stay only when a switch of the setup can flip it both ways; on
+            // buttons alone one input does it.
+            HashSet<string> binding = new HashSet<string>(request.Devices.Where(d => SetupRoles.Binds(d.Role)).Select(d => d.Device), StringComparer.Ordinal);
+            // (only on a small device - a dozen buttons; with more, both forms keep their place: setup eval, a T.16000M's A-10C II
+            // lost its PTT to the single anti-skid / canopy / lights forms)
+            bool switches = request.Inputs.Any(i => binding.Contains(i.Device) && string.Equals(i.Type, "latched", StringComparison.OrdinalIgnoreCase)) ||
+                            request.Inputs.Where(i => binding.Contains(i.Device) && !i.IsAxis && !HatControl.IsMatch(i.Control ?? string.Empty)).Select(i => i.Device + "|" + i.Input).Distinct().Count() > SmallButtons;
             Func<string, int> rank = status =>
             {
                 switch ((status ?? string.Empty).ToLowerInvariant())
@@ -2228,13 +3235,15 @@ namespace JoyPro.Setup
                 if (list.Count < 2)
                     continue;
                 List<SetupFunction> functions = list.Select(c => request.Functions[c.Function]).ToList();
-                if (functions.All(f => !f.IsAxis && f.PairGroup.Length > 0) && functions.Select(f => f.PairGroup).Distinct(StringComparer.Ordinal).Count() == 1)
+                bool latchedPair = functions.All(f => !f.IsAxis && f.PairGroup.Length > 0) && functions.Select(f => f.PairGroup).Distinct(StringComparer.Ordinal).Count() == 1;
+                if (latchedPair && switches)
                     continue;
                 SetupAircraft plane;
                 bool space = request.Aircraft.TryGetValue(list[0].Aircraft, out plane) && plane.Class == SetupClasses.Space;
                 SetupCommand best = list.OrderBy(c => rank(c.Status))
                     .ThenBy(c => space && c.Function.StartsWith("space_", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
                     .ThenBy(c => string.Equals(c.Function, "trigger1ststage", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                    .ThenBy(c => latchedPair && Regex.IsMatch(c.Function, "(off|stow|retract|close|disarm|safe)$", RegexOptions.IgnoreCase) ? 1 : 0)
                     .ThenBy(c => c.Function, StringComparer.Ordinal).First();
                 chosen[group.Key] = best.Function;
             }
@@ -2245,6 +3254,35 @@ namespace JoyPro.Setup
         {
             SetupAircraft plane;
             return games.Contains(node.Game) && request.Aircraft.TryGetValue(NodeKey(node), out plane) && plane.SharedLayer;
+        }
+
+        // The readable name of a new relation (owner list 2026-11-28, item 14): the function catalog's name, never a profile's.
+        // A helicopter's ThrottleLeftNonAB is its collective.
+        private static string ReadableName(SetupRequest request, SetupFunction function, List<SetupCommand> commands)
+        {
+            if (function.IsAxis && Regex.IsMatch(function.Id, "^throttle(left|right)nonab$") && commands.Count > 0 && commands.All(c =>
+                {
+                    SetupAircraft plane;
+                    return request.Aircraft.TryGetValue(c.Aircraft, out plane) && ClassOf(request, plane) == SetupClasses.Rotary;
+                }))
+                return "Collective";
+            // (fix 2.7.6, walkthrough 2: "Trimmer (helicopter) [Fixed wing]" for the A-10C II) A class word in the catalog's name
+            // stays only when every aircraft of the part is of that class.
+            return ClassWordFor(request, function.Name, commands.Select(c => c.Aircraft));
+        }
+
+        internal static string ClassWordFor(SetupRequest request, string name, IEnumerable<string> aircraft)
+        {
+            Match cls = Regex.Match(name ?? string.Empty, @"\s*\((helicopter|fixed wing|jet)s?\)", RegexOptions.IgnoreCase);
+            List<string> planes = aircraft.ToList();
+            if (!cls.Success || planes.Count == 0)
+                return name ?? string.Empty;
+            string want = cls.Groups[1].Value.ToLowerInvariant() == "helicopter" ? SetupClasses.Rotary : SetupClasses.Fixed;
+            return planes.All(a =>
+            {
+                SetupAircraft plane;
+                return !request.Aircraft.TryGetValue(a, out plane) || plane.SharedLayer || ClassOf(request, plane) == want;
+            }) ? name : name.Remove(cls.Index, cls.Length).Trim();
         }
 
         private static string PartLabel(SetupRequest request, List<SetupCommand> part, List<List<SetupCommand>> all)
@@ -2264,10 +3302,10 @@ namespace JoyPro.Setup
             HashSet<string> mine = classes(part);
             if (disjoint)
                 return string.Join(", ", new[] { SetupClasses.Fixed, SetupClasses.Rotary, SetupClasses.Space }.Where(mine.Contains).Select(SetupClasses.Title));
-            List<string> planes = part.Select(c =>
+            List<string> planes = part.Where(c => { SetupAircraft layer; return !(request.Aircraft.TryGetValue(c.Aircraft, out layer) && layer.SharedLayer) && !AircraftGrouping.IsPseudoSeat(c.Aircraft); }).DefaultIfEmpty(part.First()).Select(c =>
             {
                 SetupAircraft plane;
-                return request.Aircraft.TryGetValue(c.Aircraft, out plane) && plane.VariantOf.Length > 0 ? plane.VariantOf : c.Aircraft;
+                return AircraftGrouping.DisplayName(c.Game, request.Aircraft.TryGetValue(c.Aircraft, out plane) && plane.VariantOf.Length > 0 ? plane.VariantOf : c.Aircraft);
             }).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase).ToList();
             return SetupText.Join(planes, 3);
         }
@@ -2472,6 +3510,7 @@ namespace JoyPro.Setup
                     slot.Replica = replica;
                 }
             }
+            KeypadAndMfdPanels(slots);
 
             // Phase layers first (the positions of the mode switch); the whole switch stays unbound (its centre is the
             // normal layer).
@@ -2543,7 +3582,7 @@ namespace JoyPro.Setup
                         Device = slot.Device.Device,
                         Input = slot.Input.Input,
                         Control = slot.Control,
-                        Reason = slot.Control.IndexOf("pinky", StringComparison.Ordinal) >= 0 ? "the pinky lever / button, the classic shift" : "a grip button JoyPro reserved as shift"
+                        Reason = slot.Control.IndexOf("pinky", StringComparison.Ordinal) >= 0 ? "the pinky lever / button, the classic shift" : slot.Grip ? "a grip button JoyPro reserved as shift" : "a base button JoyPro reserved as shift"
                     });
                 }
             }
@@ -2580,6 +3619,16 @@ namespace JoyPro.Setup
             }
             run.Slots = slots;
             run.Modifiers = modifiers;
+            // (panel sweep 2026-11-28) the two turns of one knob or encoder: they hold one function's pair or nothing else
+            foreach (IGrouping<string, Slot> knob in slots.Where(s => !s.Input.IsAxis && KnobTurn.IsMatch(s.Control))
+                         .GroupBy(s => s.Device.Device + "|" + Prefix(s.Control) + "|" + s.Layer.ToString(CultureInfo.InvariantCulture) + "|" + s.Phase, StringComparer.Ordinal))
+            {
+                List<Slot> turns = knob.ToList();
+                if (turns.Count != 2)
+                    continue;
+                run.KnobMate[turns[0].Index] = turns[1];
+                run.KnobMate[turns[1].Index] = turns[0];
+            }
             foreach (Slot slot in slots.Where(s => s.Layer == 0))
             {
                 if (slot.Control == "stick.trigger.stage2" || slot.Control == "yoke.trigger.stage2")
@@ -2602,12 +3651,12 @@ namespace JoyPro.Setup
             // No panel and (almost) no base buttons (a gamepad, a small HOTAS): the cockpit's switch functions (gear, flaps
             // ...) may use the grips, else they would have no place at all.
             HashSet<string> modifierInputs = new HashSet<string>(modifiers.Where(m => !m.Switch).Select(m => m.Device + "|" + m.Input), StringComparer.OrdinalIgnoreCase);
-            run.GripsForPanel = slots.Count(s => s.Layer == 0 && !s.Grip && !s.Input.IsAxis && s.Device.Role != SetupRoles.Pedals &&
+            run.GripsForPanel = slots.Count(s => s.Layer == 0 && !s.Grip && !s.Input.IsAxis && s.Device.Role != SetupRoles.Pedals && !s.KeysOnly && !s.MfdDevice &&
                                                  !modifierInputs.Contains(s.Device.Device + "|" + s.Input.Input)) < 4;
             // Gear and flaps (a pilot must be able to work them) may use the grips when the base buttons free for any function
             // are almost none: a latched switch, a lever detent, a switch with a cockpit label of its own - the Warthog
             // throttle's FUEL FLOW, EAC ARM, APU START - and an MFD key take no gear toggle.
-            run.GripsForGearFlaps = run.GripsForPanel || slots.Count(s => s.Layer == 0 && !s.Grip && !s.Input.IsAxis && s.Device.Role != SetupRoles.Pedals &&
+            run.GripsForGearFlaps = run.GripsForPanel || slots.Count(s => s.Layer == 0 && !s.Grip && !s.Input.IsAxis && s.Device.Role != SetupRoles.Pedals && !s.KeysOnly &&
                                                  !modifierInputs.Contains(s.Device.Device + "|" + s.Input.Input) &&
                                                  !string.Equals(s.Input.Type, "latched", StringComparison.OrdinalIgnoreCase) &&
                                                  !string.Equals(s.Input.Type, "detent", StringComparison.OrdinalIgnoreCase) &&
@@ -2640,12 +3689,66 @@ namespace JoyPro.Setup
             return 0;
         }
 
+        // The order of a keypad's keys on a keypad panel whose buttons carry no key names (a button box the user made the
+        // keypad): digits 1-9, 0, then ENTER, CLEAR, the point and the sign keys.
+        private static readonly string[] KeypadOrder = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "ENTER", "CLEAR", "DOT", "MINUS", "PLUS" };
+        // A key's label: a digit, a letter, ENT / ENTR / ENTER, CLR / CLEAR or the point, first word ("1 T-ILS", "2 N", "ENTR").
+        private static readonly Regex KeyLabel = new Regex(@"^\s*([0-9]|[A-Z]|ENTR?|ENTER|CLR|CLEAR|\.)(\s|/|$)", RegexOptions.Compiled);
+        // The display keys of an MFD bezel in the order of a Cougar MFD's buttons: top, right, bottom, left, 5 each.
+        private static readonly string[] OsbOrder = { "T1", "T2", "T3", "T4", "T5", "R1", "R2", "R3", "R4", "R5", "B1", "B2", "B3", "B4", "B5", "L1", "L2", "L3", "L4", "L5" };
+
+        // (owner list 2026-11-28) A keypad panel takes only keypad functions, an MFD bezel panel only display keys. Their
+        // buttons without key names of their own (a button box the user gave that role) stand for the keypad's keys or the
+        // display's keys in order; labelled keys (a WinWing UFC's "1", "2 N", "ENT") keep their label.
+        private static void KeypadAndMfdPanels(List<Slot> slots)
+        {
+            int mfdIndex = 0;
+            foreach (IGrouping<string, Slot> device in slots.Where(s => s.Layer == 0 && !s.Input.IsAxis).GroupBy(s => s.Device.Device))
+            {
+                string role = device.First().Device.Role;
+                if (role == SetupRoles.KeypadPanel)
+                {
+                    int next = 0;
+                    foreach (Slot slot in device.OrderBy(s => InputOrder(s.Input.Input)))
+                    {
+                        // (only its keys: the keypad's digits, letters, ENTER, CLEAR; its other buttons - COM1, IFF, LIST, a button
+                        // box's buttons after the keypad - stay panel buttons for any function)
+                        bool aliased = false;
+                        if (!slot.Control.StartsWith("panel.key.", StringComparison.Ordinal) && !SetupPhases.IsFunctionLabel(slot.Input.Label) && next < KeypadOrder.Length)
+                        {
+                            slot.Names.Add("panel.key." + KeypadOrder[next++]);
+                            aliased = true;
+                        }
+                        slot.KeysOnly = aliased || slot.Control.StartsWith("panel.key.", StringComparison.Ordinal) || KeyLabel.IsMatch(slot.Input.Label ?? string.Empty);
+                    }
+                }
+                else if (role == SetupRoles.MfdPanel)
+                {
+                    string side = mfdIndex == 0 ? "left" : mfdIndex == 1 ? "right" : "center";
+                    mfdIndex++;
+                    int next = 0;
+                    foreach (Slot slot in device.OrderBy(s => InputOrder(s.Input.Input)))
+                    {
+                        slot.MfdDevice = true;
+                        if (!SetupPhases.IsMfdControl(slot.Control) && next < OsbOrder.Length)
+                            slot.Names.Add("mfd." + side + ".osb." + OsbOrder[next++]);
+                    }
+                }
+            }
+        }
+
         private static Slot MakeSlot(SetupInput input, SetupDevice device, int layer, SetupPlanModifier modifier)
         {
             Slot slot = new Slot { Input = input, Device = device, Role = device.Role, Layer = layer, Modifier = modifier, Control = input.Control ?? string.Empty };
             slot.Key = device.Device + "|" + input.Input + "|" + (modifier == null ? string.Empty : modifier.Name);
             slot.Names.Add(slot.Control);
             slot.RuleControl = slot.Control;
+            // (the keyboard as a keypad: Num1 is the keypad's key 1, A the keypad's letter A)
+            if (SetupKeyboard.IsKeyboard(device.Device) && SetupKeyboard.IsKeyboardRole(device.Role) && SetupKeyboard.Alias(slot.Control).Length > 0)
+            {
+                slot.Names.Add(SetupKeyboard.Alias(slot.Control));
+                slot.KeysOnly = slot.KeyboardKey = true;
+            }
             if (device.Role == SetupRoles.LeftStick && slot.Control.StartsWith("stick.", StringComparison.Ordinal))
             {
                 // A left-hand stick works as the throttle side (dual-stick setups, like Auto Assign): its hats, buttons and
@@ -2784,6 +3887,25 @@ namespace JoyPro.Setup
             if (double.IsNaN(value))
             {
                 value = Score(run, demand, slot);
+                // (a keypad panel the user has before the keyboard: the keyboard's keys only where no panel key fits)
+                if (slot.KeyboardKey && value > Forbidden)
+                    value *= 0.5;
+                // (panel sweep 2026-11-28: a guarded switch is for master arm, jettison, eject and the like; other functions
+                // take it last - lifting a cover for the lights is no fun)
+                // (the yaw of every game - a spaceship's yaw axis too - goes on the rudder pedals when there are pedals, at every
+                // slider position: "group by function" put Elite's yaw on the twist next to connected pedals)
+                if (value > 0 && demand.IsAxis && demand.Function != null && demand.Function.MapFunction == "yaw" && slot.Role == SetupRoles.Pedals && slot.Control == "pedals.axis.rudder")
+                    value *= 2;
+                if (slot.Input.Guarded && value > 0)
+                    value *= GuardedFunction.IsMatch(demand.FunctionId) ? 1.5 : 0.4;
+                // (a knob turned clockwise raises: increase / next / brighter / + / up on cw, the other way on ccw)
+                if (value > 0 && demand.Function != null && KnobTurn.IsMatch(slot.Control))
+                {
+                    int way = KnobWay(demand.Function);
+                    bool cw = slot.Control.EndsWith(".cw", StringComparison.Ordinal);
+                    if (way != 0 && (way > 0) != cw)
+                        value *= 0.85;
+                }
                 row[slot.Index] = value;
             }
             return value;
@@ -2815,15 +3937,7 @@ namespace JoyPro.Setup
                 double m = 0;
                 if (group.Controls != null)
                 {
-                    foreach (string control in group.Controls)
-                    {
-                        if (slot.RealNames.Any(n => SamePosition(n, control)))
-                            m = Math.Max(m, 1);
-                        else if (slot.RealNames.Any(n => string.Equals(Prefix(n), Prefix(control), StringComparison.OrdinalIgnoreCase)))
-                            m = Math.Max(m, 0.5);
-                        else if (Hand(Family(control)) == slotHand)
-                            m = Math.Max(m, 0.2);
-                    }
+                    m = ControlsMatch(slot, group.Controls);
                 }
                 else
                 {
@@ -2841,6 +3955,24 @@ namespace JoyPro.Setup
                 total += group.Weight * m;
             }
             return total / demand.RealWeight;
+        }
+
+        // How close a slot is to one aircraft's real positions of a function (cockpit database): 1 the position, 0.5 the
+        // same hat / switch, 0.2 the same hand.
+        internal static double ControlsMatch(Slot slot, List<string> controls)
+        {
+            double m = 0;
+            string slotHand = Hand(slot.Family);
+            foreach (string control in controls)
+            {
+                if (slot.RealNames.Any(n => SamePosition(n, control)))
+                    m = Math.Max(m, 1);
+                else if (slot.RealNames.Any(n => string.Equals(Prefix(n), Prefix(control), StringComparison.OrdinalIgnoreCase)))
+                    m = Math.Max(m, 0.5);
+                else if (Hand(Family(control)) == slotHand)
+                    m = Math.Max(m, 0.2);
+            }
+            return m;
         }
 
         // One position in both vocabularies: the cockpit database writes a single button with ".press" (the Hornet's
@@ -2874,9 +4006,25 @@ namespace JoyPro.Setup
             return dot >= 0 ? control.Substring(dot + 1) : control ?? string.Empty;
         }
 
+        private static bool HandRoleOf(string role)
+        {
+            return role == SetupRoles.MainStick || role == SetupRoles.HeliStick || role == SetupRoles.LeftStick || role == SetupRoles.Throttle || role == SetupRoles.Collective;
+        }
+
         internal static double Score(Run run, Demand demand, Slot slot)
         {
             if (demand.IsAxis != slot.Input.IsAxis)
+                return Forbidden;
+            // (a keypad panel and the keyboard as a keypad: keypad functions only; a keyboard key only its own key, and only
+            // for DCS - the keys go into DCS's keyboard column)
+            if (slot.KeysOnly && (demand.Function == null || demand.Function.Kind != "ufc-key"))
+                return Forbidden;
+            // (fix 2.7.6, walkthrough 2: keypad A-D and UFC EDIT on the throttle next to a WinWing ICP) With a keypad or MFD
+            // panel in the setup its keys go there or stay unplaced, never on a stick, throttle or collective.
+            if (demand.Function != null && (demand.Function.Kind == "ufc-key" || demand.Function.Kind == "mfd-osb") && HandRoleOf(slot.Device.Role) &&
+                run.Request.Devices.Any(d => SetupRoles.Binds(d.Role) && (demand.Function.Kind == "ufc-key" ? d.Role == SetupRoles.KeypadPanel || SetupKeyboard.IsKeyboardRole(d.Role) : d.Role == SetupRoles.MfdPanel)))
+                return Forbidden;
+            if (slot.KeyboardKey && (PrefIndex(run, demand.Function, slot) != 0 || demand.Nodes.Any(n => !string.IsNullOrWhiteSpace(n.Game) && !string.Equals(n.Game, "DCS", StringComparison.OrdinalIgnoreCase))))
                 return Forbidden;
             if (!demand.Reachable.Contains(slot.Device.Device))
                 return Forbidden;
@@ -2902,7 +4050,7 @@ namespace JoyPro.Setup
             // or a plain button as a last resort).
             if (demand.DirRole.Length > 0 && !style && !SetupPhases.MatchesDirection(demand.DirRole, slot.RuleControl) && !SetupPhases.MatchesDirection(demand.DirRole, slot.Control) &&
                 !((NoLayer.Contains(demand.FunctionId) || demand.Lone) && slot.Grip && !slot.Input.IsAxis && !HatControl.IsMatch(control) && Regex.IsMatch(control, @"\.button\.")) &&
-                !(demand.AnyDirection && slot.Grip && !slot.Input.IsAxis))
+                !(demand.AnyDirection && !slot.Input.IsAxis && (slot.Grip || (slot.Role == SetupRoles.Throttle && string.Equals(slot.Input.Type, "momentary", StringComparison.OrdinalIgnoreCase) && !HatControl.IsMatch(control)))))
                 return Forbidden;
 
             if (!style && Veto(run, demand, slot))
@@ -2951,12 +4099,19 @@ namespace JoyPro.Setup
                 }
             }
 
+            // (fix 2.7.6, setup check C3) The trigger, the weapon release and the pinky take only the functions made for
+            // them, also where a real cockpit position or the space rule points there (Elite's target ahead, a dogfight
+            // switch position, Flight Assist on a VPC / Warthog pinky); only the user's own wish or bind overrides it.
+            if (!style && !wanted && pref < 0 && HandDedicated.IsMatch(control))
+                return Forbidden;
             if (!style && !wanted && pref < 0 && space <= 0 && !realExact)
             {
                 if (SetupPhases.SlewTmsClash(demand.FunctionId, function.Group, control))
                     return Forbidden;
                 // Dedicated controls only for their functions, MFD keys only on MFD keys, cockpit panel functions off the grips.
-                if ((Dedicated.IsMatch(control) && !demand.IgnorePanelLabels) || (demand.IsAxis && DedicatedAxis.IsMatch(control)))
+                // (the flares' grip rescue ignores catalog labels, never the trigger, the weapon release or the pinky: they
+                // take only their own functions - fix 2.7.6, the DCS input layer's flares on a Warthog's pinky)
+                if ((Dedicated.IsMatch(control) && (!demand.IgnorePanelLabels || demand.FunctionId == FlareFunction)) || (demand.IsAxis && DedicatedAxis.IsMatch(control)))
                     return Forbidden;
                 // Pitch, roll and yaw spring back to the middle: never on a lever, slider, wheel or knob that stays where
                 // it is left (rudder on a quadrant lever or the flaps lever).
@@ -3363,7 +4518,7 @@ namespace JoyPro.Setup
         // Fly-and-fight functions planned per aircraft (see BuildDemands): countermeasures, gear, flaps, the wheel brake button
         // (review 7 B13: one for 20 modules found no button free of every module's flares and release).
         private static readonly Regex SeatBase = new Regex(@"_(CPG|PLT|RIO|WSO|operator|pilot|Pilot|Copilot|LoadMaster|GUN|easy)$", RegexOptions.Compiled);
-        private static readonly Regex PerAircraftFunction = new Regex(@"^(cms_|gear_toggle$|gearin$|gearout$|flaps_toggle$|flapsup$|flapsdown$|wheelbrakes_button$)", RegexOptions.Compiled);
+        private static readonly Regex PerAircraftFunction = new Regex(@"^(cms_|gear_toggle$|gearin$|gearout$|flaps_toggle$|flapsup$|flapsdown$|wheelbrakes_button$|radar_lock$|easycomms$|tdc_slew_(up|down|left|right)$)", RegexOptions.Compiled);
 
         // How much the snap views (looking around) weigh above their view category (docs/auto-setup-eval.md#in-flight-essentials).
         internal static double SnapViewBoost = 8.0;
@@ -3432,6 +4587,12 @@ namespace JoyPro.Setup
                               EssentialRank(member.FunctionId) < 99 && !(at != null && RealHeld(run, other, at));
             if (other.Kept || HasWish(other) || (other.Function.PairGroup.Length > 0 && !laterPair) || (other.Fixed && other.DirKey.Length == 0 && !looseGroup))
                 return false;
+            // (fix 2.7.6, walkthrough 3: the F/A-18's CMS set - priority 2 - took the Extreme 3D's only hat from the trim of the
+            // A-10C II - priority 1 - and 35 more aircraft) A set of lower-priority aircraft never takes the only grip hat
+            // from an essential set of the first priority; its dispense goes to buttons instead.
+            if (member.DirKey.Length > 0 && other.DirKey.Length > 0 && member.DirKey != other.DirKey && member.DirKey != "snapview" && EssentialRank(other.FunctionId) < 99 &&
+                other.WeightMax >= 0.999 && member.WeightMax < 0.999 && OnlyGripHat(run))
+                return false;
             // (a nearest hostile the grip rescue placed stays: only the snap views and the survival functions before it - gun,
             // release, countermeasures - may move it; the target cycle and energy sets do not take that hat back)
             if (NearestHostile(other) && other.Fixed && member.DirKey != "snapview" && EssentialRank(member.FunctionId) > EssentialRank("cms_"))
@@ -3456,6 +4617,15 @@ namespace JoyPro.Setup
             if (mine < theirs)
                 return true;
             return other.Importance < floor && theirs >= mine;
+        }
+
+        // One hat on the grips (an Extreme 3D Pro): what goes there is decided by the first priority.
+        private static bool OnlyGripHat(Run run)
+        {
+            if (run.GripHats < 0)
+                run.GripHats = run.Slots.Where(s => s.Layer == 0 && s.Grip && !s.Input.IsAxis && HatControl.IsMatch(s.RuleControl))
+                    .Select(s => s.Device.Device + "|" + Prefix(s.RuleControl)).Distinct(StringComparer.Ordinal).Count();
+            return run.GripHats == 1;
         }
 
         private static bool SplitRemainder(Run run, Demand demand)
@@ -3899,7 +5069,7 @@ namespace JoyPro.Setup
                 return false;
             // (a set member never on another hat than its placed mates: CMS forward on one hat, CMS left on another)
             // (a thumb stick's directions count as a hat: CMS forward on the hat, CMS left on the ministick is a split too)
-            if (demand.DirKey.Length > 0 && !demand.IsAxis && !slot.Input.IsAxis && GroupRoles.Contains(LastSegment(slot.RuleControl)))
+            if (demand.DirKey.Length > 0 && !demand.IsAxis && !slot.Input.IsAxis && GroupRoles.Contains(LastSegment(slot.RuleControl)) && !PressOfPlacedAxes(run, slot, demand))
             {
                 List<Demand> mates;
                 if (run.SetMates.TryGetValue(demand.DirKey, out mates))
@@ -3914,6 +5084,13 @@ namespace JoyPro.Setup
                     }
                 }
             }
+            // (panel sweep 2026-11-28: one knob, one function - the other turn holds this function's pair mate (brighter /
+            // dimmer, next / previous page) or nothing of these aircraft; never the kneeboard on one turn, the flood lights on
+            // the other)
+            Slot mateTurn;
+            if (!demand.IsAxis && run.KnobMate.TryGetValue(slot.Index, out mateTurn) &&
+                run.Occupants[mateTurn.Index].Any(o => o != except && o != demand && Overlaps(o.Bits, demand.Bits) && !KnobPair(o, demand)))
+                return false;
             // (B5, L18: a one-way engine start / stop and another function never share one switch for an aircraft - flipping
             // the switch to "turn off" the other function would stop the engine)
             if (!demand.IsAxis && !SwitchMixFree(run, slot, demand, except))
@@ -3930,6 +5107,10 @@ namespace JoyPro.Setup
                 if (other != except && other != demand && Conflict(other, demand) && !SharedBrakeLever(other, demand, slot) && !SharedGunTrigger(run, other, demand, slot))
                     return false;
             }
+            List<KeyValuePair<string, ulong[]>> reserved;
+            if (!demand.Existing && demand.StyleDevice.Length == 0 && run.KeptHatReserve.Count > 0 && run.KeptHatReserve.TryGetValue(slot.Index, out reserved) &&
+                reserved.Any(r => r.Key != demand.DirKey && Overlaps(r.Value, demand.DirectBits ?? demand.Bits)))
+                return false;
             List<Demand> kept;
             if (run.KeptAt.TryGetValue(slot.Key, out kept))
             {
@@ -4034,10 +5215,21 @@ namespace JoyPro.Setup
         // A strong match: the function's own label on a panel, its exact position, where the real aircraft has it, the
         // left stick's translation axes.
         // strength 2: only where the real aircraft has it (cockpit database); 1: any strong match.
+        // A hat of a device and layer, as AssignGroups keys its sets.
+        private static string SetHatKey(Slot s)
+        {
+            return s.Device.Device + "|" + s.Layer.ToString(CultureInfo.InvariantCulture) + "|" + s.Input.IsAxis + "|" + Prefix(s.RuleControl);
+        }
+
         private static bool IsStrong(Run run, Demand demand, Slot slot, int strength = 1)
         {
             if (demand.IsAxis != slot.Input.IsAxis)
                 return false;
+            // (a set member on the hat where the user's own member of the set is kept, on its direction: first of all)
+            HashSet<string> keptHats;
+            if (demand.DirKey.Length > 0 && run.KeptSetHats.TryGetValue(demand.DirKey, out keptHats) && keptHats.Contains(SetHatKey(slot)) &&
+                SetupPhases.MatchesDirection(demand.DirRole, slot.RuleControl))
+                return true;
             // (the first round only for functions used often: an occasional function on its real position never takes a grip
             // button before the gun, the weapon release or the countermeasures are placed)
             if (strength >= 2)
@@ -4058,7 +5250,7 @@ namespace JoyPro.Setup
 
         private static bool HasWish(Demand demand)
         {
-            return demand.Rules.Any(r => r.Bonus > 0 && r.Controls.Length > 0);
+            return demand.KeptAnchor || demand.Rules.Any(r => r.Bonus > 0 && r.Controls.Length > 0);
         }
 
         private static void AssignPairs(Run run, List<Demand> open, int strength)
@@ -4150,6 +5342,10 @@ namespace JoyPro.Setup
                 List<Tuple<Demand, Slot>> best = null;
                 List<Demand> members = group.Where(d => !run.Placed.ContainsKey(d)).ToList();
                 HashSet<string> anchors = new HashSet<string>(group.Where(d => run.Placed.ContainsKey(d)).Select(d => setKey(run.Placed[d])), StringComparer.Ordinal);
+                // (a kept member of the user's own anchors its set too)
+                HashSet<string> keptHats;
+                if (anchors.Count == 0 && group[0].DirKey.Length > 0 && run.KeptSetHats.TryGetValue(group[0].DirKey, out keptHats))
+                    anchors.UnionWith(keptHats);
                 // A directional set with one member (TMS up alone) still goes on its direction of a fitting hat.
                 if (members.Count == 0 || (members.Count < 2 && anchors.Count == 0 && members[0].DirRole.Length == 0))
                     continue;
@@ -4219,15 +5415,61 @@ namespace JoyPro.Setup
                 if (best != null)
                     Place(run, demand, best, null);
             }
+            // (fix 2.7.6, walkthrough 2: the F-16's TDC press found no place once its demand was the F-16's own - the slew
+            // directions are on the thumb stick's axes, no hat holds the set) A slew press whose aircraft slew on a thumb
+            // stick's axes goes on that stick's press.
+            if (strength > 0)
+                return;
+            foreach (Demand demand in open.Where(d => !run.Placed.ContainsKey(d) && !d.Redundant && d.DirKey == "slew" && d.DirRole == "press").OrderByDescending(d => d.Importance).ToList())
+            {
+                Slot best = null;
+                double top = Forbidden;
+                foreach (Slot slot in run.Slots.Where(x => PressOfPlacedAxes(run, x, demand)))
+                {
+                    double value = S(run, demand, slot);
+                    if (value > top + Eps && Free(run, slot, demand, null))
+                    {
+                        top = value;
+                        best = slot;
+                    }
+                }
+                if (best != null)
+                    Place(run, demand, best, "its own position: the press of the slew control");
+            }
+        }
+
+        // The other parts of a demand's function (the same readable name, other aircraft).
+        private static List<Demand> PartsOf(Run run, Demand demand)
+        {
+            if (run.Parts == null)
+            {
+                run.Parts = new Dictionary<string, List<Demand>>(StringComparer.OrdinalIgnoreCase);
+                foreach (Demand d in run.Demands.Where(x => !x.Kept && x.FunctionId.Length > 0 && x.DirKey.Length == 0))
+                {
+                    string key = (d.IsAxis ? "a|" : "b|") + BareName(d.Name);
+                    List<Demand> list;
+                    if (!run.Parts.TryGetValue(key, out list))
+                        run.Parts[key] = list = new List<Demand>();
+                    list.Add(d);
+                }
+            }
+            List<Demand> all;
+            if (demand.Kept || demand.FunctionId.Length == 0 || demand.DirKey.Length > 0 || !run.Parts.TryGetValue((demand.IsAxis ? "a|" : "b|") + BareName(demand.Name), out all) || all.Count < 2)
+                return new List<Demand>();
+            return all.Where(d => d != demand).ToList();
         }
 
         private static Slot BestFree(Run run, Demand demand, Demand except, int strength = 0)
         {
             Slot best = null;
             double top = Forbidden;
+            List<Demand> parts = PartsOf(run, demand);
             foreach (Slot slot in run.Slots)
             {
                 double value = S(run, demand, slot);
+                // (owner list 2026-11-28, item 18: the input another aircraft has this function on comes first)
+                if (value > Forbidden && parts.Count > 0 && run.Occupants[slot.Index].Any(parts.Contains))
+                    value += demand.Importance * 1.5;
                 if (value <= Forbidden || value <= top + Eps)
                     continue;
                 if (strength > 0 && !IsStrong(run, demand, slot, strength))
@@ -4364,6 +5606,101 @@ namespace JoyPro.Setup
 
         // ---- the plan ----
 
+        // Is an unplaced function worth listing (owner list 2026-11-28, item 18)? Not when its aircraft have it another way (the
+        // gear toggle next to gear up / down, slew buttons next to the slew axes, the toe brakes' button), when it is an axis
+        // whose function is placed in another form for each of its aircraft (the A-10C's both-engines throttle next to its two
+        // levers), when only DCS input layers (Default, ground_unit) or pseudo seats (an AI menu) have it, or when it is a
+        // "last" row (it joins shared relations only).
+        private static bool Meaningful(Run run, SetupRequest request, Demand demand)
+        {
+            if (demand.Redundant || demand.Frequency == "last")
+                return false;
+            List<string> real = demand.Aircraft.Where(a =>
+            {
+                SetupAircraft plane;
+                return !(request.Aircraft.TryGetValue(a, out plane) && plane.SharedLayer) && !AircraftGrouping.IsPseudoSeat(a);
+            }).ToList();
+            if (real.Count == 0 && demand.Aircraft.Count > 0)
+                return false;
+            // (a priority list names the picked aircraft: the list holds their gaps, not those of every other module)
+            if (run.Options.Priorities != null && run.Options.Priorities.Count > 0)
+            {
+                HashSet<string> listed = new HashSet<string>(run.Options.Priorities.SelectMany(t => t).Select(a => AircraftGrouping.ParentOf(a)), StringComparer.OrdinalIgnoreCase);
+                Func<string, bool> picked = a =>
+                {
+                    SetupAircraft plane;
+                    return listed.Contains(AircraftGrouping.ParentOf(a)) ||
+                           (request.Aircraft.TryGetValue(a, out plane) && (listed.Contains(plane.Game) || (plane.VariantOf.Length > 0 && listed.Contains(AircraftGrouping.ParentOf(plane.VariantOf)))));
+                };
+                // (a list that names nothing of this request - an unknown key - filters nothing)
+                if (request.Aircraft.Keys.Any(picked))
+                {
+                    real = real.Where(picked).ToList();
+                    if (real.Count == 0)
+                        return false;
+                }
+            }
+            // (the camera / first detent of a trigger next to a placed gun: there is no second stage on the stick for it)
+            if (demand.FunctionId == "trigger1ststage" && real.All(plane => run.Placed.Keys.Any(o => o.FunctionId == "trigger2ndstage" && o.Aircraft.Contains(plane, StringComparer.OrdinalIgnoreCase))))
+                return false;
+            if (demand.Function == null)
+                return true;
+            string map = demand.Function.MapFunction;
+            if (map.Length > 0 && real.Count > 0 && real.All(plane => run.Placed.Keys.Any(o => o != demand && o.Function != null && o.IsAxis == demand.IsAxis &&
+                                                                                       string.Equals(o.Function.MapFunction, map, StringComparison.OrdinalIgnoreCase) &&
+                                                                                       (demand.IsAxis ? o.Function.MapDir.IndexOf('@') < 0 : o.FunctionId == demand.FunctionId || BareName(o.Name) == BareName(demand.Name)) &&
+                                                                                       (o.Aircraft.Contains(plane, StringComparer.OrdinalIgnoreCase) || SharedLayer(run, o, plane)))))
+                return false;
+            // (a throttle axis next to the levers JoyPro placed for the same aircraft: the combined axis is that throttle in one piece)
+            if (demand.IsAxis && ThrottleFunction.IsMatch(demand.FunctionId) && real.Count > 0 &&
+                real.All(plane => run.Placed.Keys.Any(o => o.IsAxis && ThrottleFunction.IsMatch(o.FunctionId) && o.Aircraft.Contains(plane, StringComparer.OrdinalIgnoreCase))))
+                return false;
+            return true;
+        }
+
+        // The plan JSON's items: per game command of an entry the game, the aircraft (seats folded), the seat, the slot, the
+        // readable relation name, the game's own command name and what the catalog says it does.
+        private static List<SetupPlanItem> Items(Run run, SetupRequest request, string relationName, IEnumerable<SetupNode> nodes, string function)
+        {
+            List<SetupPlanItem> items = new List<SetupPlanItem>();
+            foreach (SetupNode node in nodes)
+            {
+                string game = string.IsNullOrWhiteSpace(node.Game) ? "DCS" : node.Game;
+                SetupCommand command = request.Commands.FirstOrDefault(c => string.Equals(c.Action, node.Action, StringComparison.OrdinalIgnoreCase) &&
+                                                                          string.Equals(c.Aircraft, node.Aircraft, StringComparison.OrdinalIgnoreCase) &&
+                                                                          string.Equals(c.Game, game, StringComparison.OrdinalIgnoreCase));
+                string plane = AircraftGrouping.PlaneOf(game, node.Aircraft);
+                items.Add(new SetupPlanItem
+                {
+                    Game = game,
+                    Plane = plane,
+                    Seat = string.Equals(plane, node.Aircraft, StringComparison.OrdinalIgnoreCase) ? string.Empty : node.Aircraft,
+                    Function = command != null ? command.Function : function,
+                    RelationName = relationName,
+                    Action = node.Action,
+                    GameTitle = command != null ? command.Title : string.Empty,
+                    GameDescription = command != null ? Describe(command.Control) : string.Empty
+                });
+            }
+            return items;
+        }
+
+        // The catalog's note on a command ("throttle: SPD BRK switch aft (momentary)") as a plain description; profile-style
+        // notes ("profile style 2026-11-04") are no description.
+        private static string Describe(string control)
+        {
+            string text = (control ?? string.Empty).Trim();
+            if (text.Length == 0 || Regex.IsMatch(text, @"^(profile|style|learned|map)\b", RegexOptions.IgnoreCase))
+                return string.Empty;
+            return char.ToUpperInvariant(text[0]) + text.Substring(1);
+        }
+
+        // "Landing gear (toggle) [A-10C II, F-16C_50]" -> "Landing gear (toggle)".
+        internal static string BareName(string name)
+        {
+            return Regex.Replace(name ?? string.Empty, @"\s*\[[^\]]*\]$", string.Empty).Trim();
+        }
+
         private static SetupPlan Build(Run run, SetupRequest request, SetupOptions options)
         {
             SetupPlan plan = new SetupPlan
@@ -4406,7 +5743,11 @@ namespace JoyPro.Setup
             HashSet<string> taken = new HashSet<string>(request.Existing.Select(e => e.Name), StringComparer.OrdinalIgnoreCase);
             foreach (Demand demand in run.Demands.Where(d => d.Kept || d.Existing || d.FunctionId.Length == 0))
                 taken.Add(demand.Name);
-            foreach (IGrouping<string, Demand> byFunction in run.Demands.Where(d => !d.Kept && !d.Existing && d.FunctionId.Length > 0).GroupBy(d => d.FunctionId, StringComparer.OrdinalIgnoreCase).OrderBy(g => g.Key, StringComparer.Ordinal))
+            // (by readable name: the MiG-29's ThrottleLeft29 and the F-15's ThrottleLeft on one lever are one "Throttle left")
+            // (and the flight axes of several games on one input - DCS's rudder and Elite's yaw axis on the pedals - are one)
+            foreach (IGrouping<string, Demand> byFunction in run.Demands.Where(d => !d.Kept && !d.Existing && d.FunctionId.Length > 0)
+                         .GroupBy(d => d.IsAxis && d.Function != null && Regex.IsMatch(d.Function.MapFunction, "^(pitch|roll|yaw)$") ? "m|" + d.Function.MapFunction : (d.IsAxis ? "a|" : "b|") + BareName(d.Name), StringComparer.OrdinalIgnoreCase)
+                         .OrderBy(g => g.Key, StringComparer.Ordinal))
             {
                 List<Demand> parts = byFunction.ToList();
                 List<List<Demand>> groups = parts.Where(d => run.Placed.ContainsKey(d)).GroupBy(d => run.Placed[d].Key, StringComparer.Ordinal)
@@ -4420,17 +5761,27 @@ namespace JoyPro.Setup
                         merged[leader] = group;
                         absorbed.UnionWith(group.Skip(1));
                     }
+                    // (a DCS input layer or an AI menu is no aircraft a name lists)
+                    Func<string> aircraftLabel = () => " [" + SetupText.Join(group.SelectMany(d => d.Aircraft).Where(a =>
+                    {
+                        SetupAircraft layer;
+                        return !(request.Aircraft.TryGetValue(a, out layer) && layer.SharedLayer) && !AircraftGrouping.IsPseudoSeat(a);
+                    }).DefaultIfEmpty(group.SelectMany(d => d.Aircraft).First()).Select(a =>
+                    {
+                        SetupAircraft plane;
+                        return AircraftGrouping.DisplayName(request.Aircraft.TryGetValue(a, out plane) ? plane.Game : "DCS", request.Aircraft.TryGetValue(a, out plane) && plane.VariantOf.Length > 0 ? plane.VariantOf : a);
+                    }).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase), 3) + "]";
                     string name = leader.Name;
                     if (pieces == 1)
-                        name = leader.Function.Name;
+                        name = BareName(leader.Name);
                     else if (group.Count > 1)
-                        name = leader.Function.Name + " [" + SetupText.Join(group.SelectMany(d => d.Aircraft).Select(a =>
-                        {
-                            SetupAircraft plane;
-                            return request.Aircraft.TryGetValue(a, out plane) && plane.VariantOf.Length > 0 ? plane.VariantOf : a;
-                        }).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase), 3) + "]";
+                        name = BareName(leader.Name) + aircraftLabel();
                     if (name != leader.Name && taken.Contains(name))
                         name = leader.Name;
+                    // (fix 2.7.6, walkthrough 2: "Navigation lights on (2)" - two catalog functions of one readable name) A name
+                    // taken already says whose it is: its aircraft, a number only when that is taken too.
+                    if (taken.Contains(name) && name != leader.Name && !taken.Contains(name + aircraftLabel()))
+                        name = name + aircraftLabel();
                     string unique = name;
                     for (int i = 2; taken.Contains(unique) && unique != leader.Name; i++)
                         unique = name + " (" + i.ToString(CultureInfo.InvariantCulture) + ")";
@@ -4459,7 +5810,7 @@ namespace JoyPro.Setup
                 {
                     Name = names.TryGetValue(demand, out relationName) ? relationName : demand.Name,
                     Function = demand.FunctionId,
-                    FunctionName = demand.Function != null && demand.FunctionId.Length > 0 ? demand.Function.Name : string.Empty,
+                    FunctionName = demand.Function != null && demand.FunctionId.Length > 0 ? ClassWordFor(request, demand.Function.Name, members.SelectMany(m => m.Aircraft)) : string.Empty,
                     Category = demand.Category,
                     IsAxis = demand.IsAxis,
                     Existing = demand.Existing,
@@ -4479,6 +5830,7 @@ namespace JoyPro.Setup
                     relation.Control = input != null ? input.Control : string.Empty;
                     relation.Label = input != null ? input.Label : string.Empty;
                     relation.Reason = "your bind, kept";
+                    relation.OwnBinds = Math.Max(1, demand.Source.Nodes.Select(n => (n.Game ?? string.Empty) + "|" + n.Action + "|" + n.Aircraft).Distinct(StringComparer.OrdinalIgnoreCase).Count());
                 }
                 else if (slot != null)
                 {
@@ -4490,6 +5842,18 @@ namespace JoyPro.Setup
                     relation.Score = Math.Round(members.Sum(m => S(run, m, slot)), 3);
                     relation.RealMatch = Math.Round(members.Average(m => RealMatch(run, m, slot)), 3);
                     relation.RealKnown = members.Any(m => m.RealWeight > 0 && m.Real.Any(g => g.Controls != null));
+                    // (per aircraft: how close it is to that aircraft's own real position - the relation's average mixes
+                    // in the other aircraft that share the input, fix 2.7.6)
+                    foreach (Demand m in members.Where(x => x.FunctionId.Length > 0))
+                    {
+                        foreach (string plane in m.Aircraft)
+                        {
+                            SetupAircraft known;
+                            List<string> real;
+                            if (!relation.RealByAircraft.ContainsKey(plane) && request.Aircraft.TryGetValue(plane, out known) && TryReal(request, known, m.FunctionId, out real) && real != null && real.Count > 0)
+                                relation.RealByAircraft[plane] = ControlsMatch(slot, real);
+                        }
+                    }
                     relation.Phase = demand.Exclusive;
                     relation.Reason = demand.Reason.Length > 0 ? demand.Reason : Why(run, demand, slot);
                     if (slot.Phase.Length > 0)
@@ -4497,11 +5861,13 @@ namespace JoyPro.Setup
                     else if (demand.Rules.Any(r => r.Bonus > 0 && RuleHits(run, r, slot)))
                         relation.Reason += "; your preference";
                 }
+                relation.Items = Items(run, request, relation.Name, members.SelectMany(m => m.Nodes), members.Select(m => m.FunctionId).FirstOrDefault(f => f.Length > 0) ?? string.Empty);
                 plan.Relations.Add(relation);
-                if (!demand.Kept && slot == null)
+                if (!demand.Kept && slot == null && Meaningful(run, request, demand))
                 {
                     plan.NotPlaced.Add(new SetupNotPlaced
                     {
+                        Items = Items(run, request, BareName(demand.Name), demand.Nodes, demand.FunctionId),
                         Relation = demand.Name,
                         Function = demand.FunctionId,
                         Category = demand.Category,
@@ -4513,6 +5879,23 @@ namespace JoyPro.Setup
                     });
                 }
             }
+
+            // (owner list 2026-11-28, item 18) Each unplaced function once: its parts (aircraft classes, real positions) are one
+            // line with all their aircraft.
+            plan.NotPlaced = plan.NotPlaced.GroupBy(n => (n.Function.Length > 0 ? n.Function : n.Relation) + "|" + BareName(n.Relation), StringComparer.OrdinalIgnoreCase)
+                .Select(g =>
+                {
+                    SetupNotPlaced first = g.OrderByDescending(n => n.Importance).First();
+                    if (g.Count() == 1)
+                        return first;
+                    return new SetupNotPlaced
+                    {
+                        Relation = BareName(first.Relation), Function = first.Function, Category = first.Category, Importance = g.Max(n => n.Importance),
+                        Aircraft = g.SelectMany(n => n.Aircraft).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase).ToList(),
+                        Reason = first.Reason, Essential = g.Any(n => n.Essential), Items = g.SelectMany(n => n.Items).ToList()
+                    };
+                }).OrderByDescending(n => n.Importance).ThenBy(n => n.Relation, StringComparer.OrdinalIgnoreCase).ToList();
+            plan.NotPlaced = OneEntryPerFunction(plan, request);
 
             // Quality per aircraft: how close each function is to its best position, weighted by importance.
             Dictionary<string, int> tierOf;
@@ -4569,6 +5952,28 @@ namespace JoyPro.Setup
                 }
                 SetupAircraft plane = request.Aircraft[key];
                 int tier;
+                // (owner list 2026-11-28) The cockpit keypads and display keys count in "all functions" too, the ones left out
+                // for want of a keypad or MFD device included, with a line of their own: how many and where.
+                Func<string, bool> keyFunction = f =>
+                {
+                    SetupFunction known;
+                    return request.Functions.TryGetValue(f ?? string.Empty, out known) && (known.Kind == "ufc-key" || known.Kind == "mfd-osb");
+                };
+                HashSet<string> keypadAll = new HashSet<string>(request.Commands.Where(c => string.Equals(c.Aircraft, key, StringComparison.OrdinalIgnoreCase) && keyFunction(c.Function)).Select(c => c.Function), StringComparer.OrdinalIgnoreCase);
+                List<Demand> keypadMine = mine.Where(d => keyFunction(d.FunctionId)).ToList();
+                List<Slot> keypadAt = keypadMine.Where(d => run.Placed.ContainsKey(d)).Select(d => run.Placed[d]).ToList();
+                int keypadPlaced = keypadMine.Where(d => d.Kept || run.Placed.ContainsKey(d)).Select(d => d.FunctionId).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+                foreach (Demand d in keypadMine)
+                    keypadAll.Add(d.FunctionId);
+                List<string> where = new List<string>();
+                if (keypadAt.Any(s => s.Device.Role == SetupRoles.KeypadPanel || (s.Device.Role == SetupRoles.Panel && s.Control.StartsWith("panel.key.", StringComparison.Ordinal))))
+                    where.Add("a keypad panel");
+                if (keypadAt.Any(s => s.Device.Role == SetupRoles.MfdPanel || s.MfdDevice))
+                    where.Add("an MFD bezel panel");
+                if (keypadAt.Any(s => s.KeyboardKey))
+                    where.Add(keypadAt.Any(s => s.KeyboardKey && SetupKeyboard.IsLetterKey(s.Control)) ? "your numpad + keyboard" : "your numpad");
+                if (keypadAt.Any(s => !s.KeyboardKey && !s.MfdDevice && s.Device.Role != SetupRoles.KeypadPanel && s.Device.Role != SetupRoles.MfdPanel && !s.Control.StartsWith("panel.key.", StringComparison.Ordinal)))
+                    where.Add("other panel buttons");
                 plan.Quality.Add(new SetupQuality
                 {
                     Aircraft = key,
@@ -4577,9 +5982,12 @@ namespace JoyPro.Setup
                     Weight = Math.Round(weights.ContainsKey(key) ? weights[key] : 0, 3),
                     Score = Math.Round(total <= 0 ? 100 : 100 * sum / total, 1),
                     Placed = placed,
-                    Total = mine.Count,
+                    Total = mine.Count + Math.Max(0, keypadAll.Count - keypadMine.Select(d => d.FunctionId).Distinct(StringComparer.OrdinalIgnoreCase).Count()),
                     EssentialPlaced = essentialPlaced,
-                    EssentialTotal = essential
+                    EssentialTotal = essential,
+                    KeypadPlaced = keypadPlaced,
+                    KeypadTotal = keypadAll.Count,
+                    KeypadWhere = string.Join(", ", where)
                 });
             }
             plan.Quality = plan.Quality.OrderBy(q => q.Tier < 0 ? int.MaxValue : q.Tier).ThenBy(q => q.Game, StringComparer.OrdinalIgnoreCase).ThenBy(q => q.Aircraft, StringComparer.OrdinalIgnoreCase).ToList();
@@ -4588,14 +5996,14 @@ namespace JoyPro.Setup
             int placedNew = plan.Relations.Count(r => !r.Kept && r.Device.Length > 0);
             plan.Notes.Add(created.ToString(CultureInfo.InvariantCulture) + " new relations for " + plan.Quality.Count.ToString(CultureInfo.InvariantCulture) + " aircraft / games; " +
                            placedNew.ToString(CultureInfo.InvariantCulture) + " functions placed, " + plan.NotPlaced.Count.ToString(CultureInfo.InvariantCulture) + " not placed, " +
-                           run.Demands.Count(d => d.Kept).ToString(CultureInfo.InvariantCulture) + " of your binds kept.");
+                           plan.Relations.Where(r => r.Kept).Sum(r => Math.Max(1, r.OwnBinds)).ToString(CultureInfo.InvariantCulture) + " of your binds kept.");
             plan.Notes.AddRange(request.Notes);
             // (review 6 M5: without head tracking a snap-view set that found no hat and no shift button is said too)
             if (!options.HeadTracking && run.Modifiers.Count(m => !m.Switch) == 0)
             {
                 List<string> noLook = run.Demands.Where(d => d.DirKey == "snapview" && !d.Kept && !d.Redundant && !run.Placed.ContainsKey(d) && IsTop(run, d))
                     .Where(d => !run.Placed.Keys.Any(o => (o.FunctionId == "view_look_horizontal" || o.FunctionId == "view_look_vertical") && Overlaps(o.Bits, d.Bits)))
-                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer))
+                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer && !AircraftGrouping.IsPseudoSeat(p)))
                     .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
                 if (noLook.Count > 0)
                     plan.Notes.Insert(0, "Looking around: no free hat and no button for a shift on your devices (" + (noLook.Count <= 3 ? string.Join(", ", noLook) : string.Join(", ", noLook.Take(2)) + " +" + (noLook.Count - 2).ToString(CultureInfo.InvariantCulture) + " more") +
@@ -4617,7 +6025,7 @@ namespace JoyPro.Setup
             // (review 7 B13: flares behind a shift are said too - the user holds the shift button first)
             {
                 List<string> shiftedFlares = run.Demands.Where(d => d.FunctionId == FlareFunction && !d.Kept && !d.Redundant && IsTop(run, d) && !DispenseOnGrip(run, d) && FlareOnShiftedGrip(run, d))
-                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer))
+                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer && !AircraftGrouping.IsPseudoSeat(p)))
                     .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
                 if (shiftedFlares.Count > 0)
                     plan.Notes.Insert(0, "Countermeasures behind a shift (" + (shiftedFlares.Count <= 3 ? string.Join(", ", shiftedFlares) : string.Join(", ", shiftedFlares.Take(2)) + " +" + (shiftedFlares.Count - 2).ToString(CultureInfo.InvariantCulture)) +
@@ -4629,7 +6037,7 @@ namespace JoyPro.Setup
                 bool throttlePlace = request.Inputs.Any(i => i.IsAxis && run.Slots.Any(s => s.Device.Device == i.Device && SetupRoles.Binds(s.Role)) &&
                                                              (LeverAxis.IsMatch(i.Control) || SliderAxis.IsMatch(i.Control) || i.Control.StartsWith("collective.axis.", StringComparison.Ordinal)));
                 List<string> noThrottle = throttlePlace ? new List<string>() : run.Demands.Where(d => d.IsAxis && ThrottleFunction.IsMatch(d.FunctionId) && !d.Kept && !d.Redundant && IsTop(run, d) && !run.Placed.ContainsKey(d))
-                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer))
+                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer && !AircraftGrouping.IsPseudoSeat(p)))
                     .Where(p => !run.Placed.Keys.Any(o => (o.IsAxis && ThrottleFunction.IsMatch(o.FunctionId) || o.FunctionId == "throttle_up_button") && o.Aircraft.Contains(p, StringComparer.OrdinalIgnoreCase)))
                     .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
                 if (noThrottle.Count > 0)
@@ -4640,14 +6048,14 @@ namespace JoyPro.Setup
             {
                 Func<Demand, bool> lookTop = d => !d.Kept && !d.Redundant && IsTop(run, d);
                 List<string> noRecenter = options.HeadTracking ? new List<string>() : run.Demands.Where(d => d.FunctionId == "view_center" && lookTop(d) && !run.Placed.ContainsKey(d))
-                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer))
+                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer && !AircraftGrouping.IsPseudoSeat(p)))
                     .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
                 if (noRecenter.Count > 0)
                     plan.Notes.Insert(0, "Looking around: no input is left for the view recenter (" + (noRecenter.Count <= 3 ? string.Join(", ", noRecenter) : string.Join(", ", noRecenter.Take(2)) + " +" + (noRecenter.Count - 2).ToString(CultureInfo.InvariantCulture)) +
                                          "): use the game's own recenter key.");
                 HashSet<string> zoomed = new HashSet<string>(run.Placed.Keys.Where(d => d.FunctionId == "zoom" || d.FunctionId == "fov_toggle_china_hat_fwd").SelectMany(d => d.Aircraft), StringComparer.OrdinalIgnoreCase);
                 List<string> noZoom = run.Demands.Where(d => (d.FunctionId == "zoom" || d.FunctionId == "fov_toggle_china_hat_fwd") && lookTop(d))
-                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer && !zoomed.Contains(p)))
+                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer && !AircraftGrouping.IsPseudoSeat(p) && !zoomed.Contains(p)))
                     .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
                 if (noZoom.Count > 0)
                     plan.Notes.Insert(0, "Zoom: no input is left for zooming (" + (noZoom.Count <= 3 ? string.Join(", ", noZoom) : string.Join(", ", noZoom.Take(2)) + " +" + (noZoom.Count - 2).ToString(CultureInfo.InvariantCulture)) +
@@ -4656,7 +6064,7 @@ namespace JoyPro.Setup
             // (owner 2026-11-16: the flares are never missing without a word either)
             {
                 List<string> noFlares = run.Demands.Where(d => d.FunctionId == FlareFunction && !d.Kept && !d.Redundant && IsTop(run, d) && !FlareOnShiftedGrip(run, d))
-                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer))
+                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer && !AircraftGrouping.IsPseudoSeat(p)))
                     .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
                 if (noFlares.Count > 0)
                     plan.Notes.Insert(0, "Countermeasures: no grip button is left for the flares, not even behind a shift (" + (noFlares.Count <= 3 ? string.Join(", ", noFlares) : string.Join(", ", noFlares.Take(2)) + " +" + (noFlares.Count - 2).ToString(CultureInfo.InvariantCulture) + " more") +
@@ -4667,7 +6075,7 @@ namespace JoyPro.Setup
             if (options.HeadTracking)
             {
                 List<string> noRecenter = run.Demands.Where(d => d.FunctionId == "view_center" && !d.Kept && !d.Redundant && !run.Placed.ContainsKey(d) && d.Nodes.Any(n => HeadTrackingGame(n.Game)))
-                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer))
+                    .SelectMany(d => d.Aircraft.Where(p => request.Aircraft.ContainsKey(p) && !request.Aircraft[p].SharedLayer && !AircraftGrouping.IsPseudoSeat(p)))
                     .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
                 if (noRecenter.Count > 0)
                     plan.Notes.Insert(0, "Head tracking: no input is left for the view recenter (" + (noRecenter.Count <= 3 ? string.Join(", ", noRecenter) : string.Join(", ", noRecenter.Take(2)) + " +" + (noRecenter.Count - 2).ToString(CultureInfo.InvariantCulture) + " more") +
@@ -4720,10 +6128,129 @@ namespace JoyPro.Setup
             return slot.Layer > 0 ? "a free grip button behind " + slot.Modifier.Name : "the best free input left";
         }
 
+        // (walkthrough 2.7.6, item 18) The not-placed list names a function once, in one of its forms: the forms of a variant
+        // family (master arm toggle / on / off) or of one knowledge-map function with binary directions (parking brake on /
+        // off / turn left / right, anti-skid on / off) are one entry; an aircraft that has the function placed in another
+        // form is no gap of it. The entry keeps the most important form's relation (the review moves it from there).
+        private static readonly HashSet<string> BinaryDirs = new HashSet<string>(new[] { "on", "off", "toggle", "cw", "ccw", "open", "close", "arm", "safe", "extend", "retract", "lock", "unlock", "in", "out", "set", "release" }, StringComparer.OrdinalIgnoreCase);
+
+        private static List<SetupNotPlaced> OneEntryPerFunction(SetupPlan plan, SetupRequest request)
+        {
+            SetupVariantTable table = request.Variants ?? new SetupVariantTable();
+            Func<string, string> concept = id =>
+            {
+                string slot;
+                string target;
+                slot = table.Aliases.TryGetValue(id ?? string.Empty, out target) ? target : id ?? string.Empty;
+                SetupVariantFamily family;
+                if (slot.Length > 0 && table.BySlot.TryGetValue(slot, out family))
+                    return "family|" + family.Id;
+                SetupFunction f;
+                if (slot.Length == 0 || !request.Functions.TryGetValue(slot, out f) || f.MapFunction.Length == 0 || f.Group.Length > 0 || f.IsAxis)
+                    return string.Empty;
+                string dir = (f.MapDir ?? string.Empty).Split('@')[0];
+                return BinaryDirs.Contains(dir) ? "map|" + f.MapFunction : string.Empty;
+            };
+            Dictionary<string, HashSet<string>> placedFor = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (SetupPlanRelation r in plan.Placed)
+            {
+                string key = concept(r.Function);
+                if (key.Length == 0)
+                    continue;
+                HashSet<string> set;
+                if (!placedFor.TryGetValue(key, out set))
+                    placedFor[key] = set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                set.UnionWith(r.Aircraft);
+            }
+            List<SetupNotPlaced> result = new List<SetupNotPlaced>();
+            foreach (IGrouping<string, SetupNotPlaced> group in plan.NotPlaced.GroupBy(n => { string k = concept(n.Function); return k.Length > 0 ? k : "own|" + n.Function + "|" + n.Relation; }, StringComparer.OrdinalIgnoreCase))
+            {
+                HashSet<string> done;
+                placedFor.TryGetValue(group.Key, out done);
+                // (what is left for a DCS input layer or an AI seat alone is no gap of an aircraft)
+                Func<List<string>, List<string>> real = list => list.Any(a => !AircraftGrouping.IsPseudoSeat(a) && !(request.Aircraft.ContainsKey(a) && request.Aircraft[a].SharedLayer)) ? list : new List<string>();
+                List<SetupNotPlaced> open = group.Select(n => done == null ? n : Narrowed(n, real(n.Aircraft.Where(a => !done.Contains(a)).ToList()))).Where(n => n != null).ToList();
+                if (open.Count == 0)
+                    continue;
+                if (open.Count == 1 || group.Key.StartsWith("own|", StringComparison.Ordinal))
+                {
+                    result.AddRange(open);
+                    continue;
+                }
+                SetupNotPlaced top = open.OrderByDescending(n => n.Importance).ThenBy(n => n.Relation, StringComparer.OrdinalIgnoreCase).First();
+                result.Add(new SetupNotPlaced
+                {
+                    Relation = top.Relation, Function = top.Function, Category = top.Category, Importance = top.Importance, Reason = top.Reason,
+                    Aircraft = open.SelectMany(n => n.Aircraft).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase).ToList(),
+                    Essential = open.Any(n => n.Essential), Items = open.SelectMany(n => n.Items).ToList()
+                });
+            }
+            return result.OrderByDescending(n => n.Importance).ThenBy(n => n.Relation, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        // The entry for fewer aircraft (its items too); null when none is left.
+        private static SetupNotPlaced Narrowed(SetupNotPlaced n, List<string> aircraft)
+        {
+            if (aircraft.Count == n.Aircraft.Count)
+                return n;
+            if (aircraft.Count == 0)
+                return null;
+            return new SetupNotPlaced
+            {
+                Relation = n.Relation, Function = n.Function, Category = n.Category, Importance = n.Importance, Reason = n.Reason, Aircraft = aircraft, Essential = n.Essential,
+                Items = n.Items.Where(i => aircraft.Contains(i.Plane, StringComparer.OrdinalIgnoreCase) || aircraft.Contains(i.Seat, StringComparer.OrdinalIgnoreCase)).ToList()
+            };
+        }
+
+        // The aircraft to name: the user's picked ones in priority order first (an aircraft by its seats and variants too),
+        // never a DCS input layer or an AI seat when another is there.
+        private static string PickedFirst(Run run, IEnumerable<string> aircraft)
+        {
+            return aircraft.OrderBy(a => PickedTier(run, a)).ThenBy(a => a, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
+        }
+
+        // The tier of an aircraft in the user's priority list (its seats, variants and its game count); int.MaxValue - 1 for
+        // an aircraft the user did not pick, int.MaxValue for an input layer or an AI seat.
+        internal static int PickedTier(Run run, string aircraft)
+        {
+            List<List<string>> tiers = run.Options.Priorities ?? new List<List<string>>();
+            Func<string, int> tierOf = a =>
+            {
+                string parent = AircraftGrouping.ParentOf(a);
+                SetupAircraft known;
+                string variant = run.Request.Aircraft.TryGetValue(a, out known) && known.VariantOf.Length > 0 ? AircraftGrouping.ParentOf(known.VariantOf) : string.Empty;
+                for (int i = 0; i < tiers.Count; i++)
+                {
+                    if (tiers[i].Any(t => string.Equals(t, a, StringComparison.OrdinalIgnoreCase) || string.Equals(AircraftGrouping.ParentOf(t), parent, StringComparison.OrdinalIgnoreCase) ||
+                                          (variant.Length > 0 && string.Equals(AircraftGrouping.ParentOf(t), variant, StringComparison.OrdinalIgnoreCase)) ||
+                                          (known != null && string.Equals(t, known.Game, StringComparison.OrdinalIgnoreCase))))
+                        return i;
+                }
+                SetupAircraft plane;
+                return run.Request.Aircraft.TryGetValue(a, out plane) && plane.SharedLayer || AircraftGrouping.IsPseudoSeat(a) ? int.MaxValue : int.MaxValue - 1;
+            };
+            return tierOf(aircraft);
+        }
+
+        // (fix 2.7.6, walkthrough: "the other WEAPON_SELECT functions") A directional set by a readable name: the hat names
+        // of the cockpits in capitals (TMS, DMS, CMS), the others in words ("weapon select", "trim", "look-around").
+        internal static string SetName(string key)
+        {
+            string k = (key ?? string.Empty).Trim();
+            switch (k.ToLowerInvariant())
+            {
+                case "snapview": return "look-around";
+                case "slew": return "TDC slew";
+            }
+            if (k.Length <= 3 && k.IndexOf('_') < 0)
+                return k.ToUpperInvariant();
+            return Regex.Replace(k, "[_-]+", " ").ToLowerInvariant().Trim();
+        }
+
         private static string WhyNot(Run run, Demand demand)
         {
             if (demand.DirRole.Length > 0)
-                return "no hat with the free " + demand.DirRole + " direction for its set (" + demand.DirKey.ToUpperInvariant() + "): a set goes together on one hat or not at all";
+                return "no hat with the free " + demand.DirRole + " direction for its set (" + SetName(demand.DirKey) + "): a set goes together on one hat or not at all";
             List<Slot> possible = run.Slots.Where(s => S(run, demand, s) > Forbidden).ToList();
             if (possible.Count == 0)
             {
@@ -4741,9 +6268,20 @@ namespace JoyPro.Setup
                 blocker = kept.FirstOrDefault(o => Conflict(o, demand));
             if (blocker != null)
             {
-                string shared = demand.Aircraft.Intersect(blocker.Aircraft, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
-                return "every fitting input is taken by more important functions of " + (shared ?? "the same aircraft") + " (best: " + best.Device.Model + " " + JoyPro.DeviceReference.DeviceVocabulary.InputName(best.Input.Input) +
-                       (best.Modifier != null ? " + " + best.Modifier.Name : string.Empty) + " = " + blocker.Name + ")";
+                // (fix 2.7.6, walkthrough: the reason named an aircraft the user did not pick - "La-7", "C-130J" - and said "the
+                // same aircraft" where the input was another aircraft's through a DCS input layer) The aircraft named is one
+                // both share, the user's picked one first; else the blocker's own (picked first).
+                List<string> both = demand.Aircraft.Intersect(blocker.Aircraft, StringComparer.OrdinalIgnoreCase).ToList();
+                string shared = PickedFirst(run, both.Count > 0 ? both : blocker.Aircraft);
+                SetupAircraft sharedPlane;
+                // (fix 2.7.6, walkthrough 2: ~40 reasons named "AV-8B" and "Flaps middle [AV-8B ...]" in a plan for the F-16 and
+                // the A-10C II) An aircraft the user did not pick is not named; the blocker by its plain function name.
+                bool picked = shared != null && (run.Options.Priorities == null || run.Options.Priorities.Count == 0 || PickedTier(run, shared) < int.MaxValue - 1);
+                if (shared != null)
+                    shared = AircraftGrouping.DisplayName(run.Request.Aircraft.TryGetValue(shared, out sharedPlane) ? sharedPlane.Game : "DCS", shared);
+                string what = (blocker.Function != null && blocker.Function.Name.Length > 0 && !blocker.Kept && !blocker.Existing ? blocker.Function.Name : Regex.Replace(blocker.Name, @"\s*\[[^\]]*\]$", string.Empty));
+                return "every fitting " + (demand.IsAxis ? "axis" : "input") + " is taken by " + (picked ? "more important functions of " + shared : "a function of another aircraft you didn't pick") + " (best: " + best.Device.Model + " " + JoyPro.DeviceReference.DeviceVocabulary.InputName(best.Input.Input) +
+                       (best.Modifier != null ? " + " + best.Modifier.Name : string.Empty) + " = " + what + ")";
             }
             return "every fitting input is taken";
         }

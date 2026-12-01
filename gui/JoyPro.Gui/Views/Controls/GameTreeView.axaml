@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:JoyPro.Gui.Localization"
+             xmlns:models="using:JoyPro.Gui.Models"
+             xmlns:controls="using:JoyPro.Gui.Views.Controls"
+             x:Class="JoyPro.Gui.Views.Controls.GameTreeView"
+             x:DataType="models:GameTreeModel">
+    <!-- The one tree of games -> aircraft / ships -> seats (Models/GameTreeItems.cs): open and close a game or an aircraft,
+         search (the branches with a match open), tick a game or aircraft as a whole (half ticked when only some of it is),
+         a chip per entry (its priority, "not laid out") and the coverage bars of the plan. -->
+    <UserControl.Styles>
+        <Style Selector="TreeViewItem" x:DataType="models:GameTreeNode">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            <Setter Property="IsVisible" Value="{Binding IsVisible}" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="2,3" />
+        </Style>
+        <Style Selector="TextBlock.treeTitle.match">
+            <Setter Property="TextDecorations" Value="Underline" />
+        </Style>
+        <Style Selector="TextBlock.treeTitle.game">
+            <Setter Property="FontSize" Value="{DynamicResource JP.FontSize.15}" />
+        </Style>
+        <!-- The fill in the accent colour on a visible track in both themes (Controls/CoverageBar.cs: the theme's
+             ProgressBar stayed empty inside the tree); low coverage of the important functions in the warning colour. -->
+        <Style Selector="controls|CoverageBar.coverage">
+            <Setter Property="MinWidth" Value="60" />
+            <Setter Property="Height" Value="6" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource JP.AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource JP.BorderBrush}" />
+        </Style>
+        <Style Selector="controls|CoverageBar.coverage.low">
+            <Setter Property="Foreground" Value="{DynamicResource JP.WarnTextBrush}" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,6" IsVisible="{Binding ShowsSearch}">
+            <TextBox x:Name="TreeSearchBox" Text="{Binding SearchText}" Watermark="{Binding SearchWatermark}" />
+            <Button Grid.Column="1" Classes="small" Content="{l:T 'Open all'}" Command="{Binding ExpandAllCommand}" ToolTip.Tip="{l:T 'Shows every aircraft and seat'}" />
+            <Button Grid.Column="2" Classes="small" Content="{l:T 'Close all'}" Command="{Binding CollapseAllCommand}" ToolTip.Tip="{l:T 'Shows only the games'}" />
+        </Grid>
+        <TreeView x:Name="Tree" ItemsSource="{Binding Roots}" SelectionMode="Single" SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <TreeView.ItemTemplate>
+                <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="models:GameTreeNode">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                        <CheckBox IsChecked="{Binding IsChecked}" IsVisible="{Binding ShowsCheck}" VerticalAlignment="Center" Padding="0" MinWidth="0" AutomationProperties.Name="{Binding Title}" />
+                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                            <TextBlock Classes="treeTitle" Classes.match="{Binding IsMatch}" Classes.game="{Binding IsGame}" Text="{Binding Title}"
+                                       FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding !IsLine}" />
+                            <TextBlock Classes="caption" Text="{Binding Subtitle}" IsVisible="{Binding HasSubtitle}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" IsVisible="{Binding IsLine}" Classes.warnText="{Binding LineIsWarning}" />
+                            <ItemsControl ItemsSource="{Binding Lines}" IsVisible="{Binding HasLines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:GameTreeLine">
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,2,0,0" Classes.warnText="{Binding IsWarning}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <Border Grid.Column="2" Classes="chip" Classes.warn="{Binding BadgeIsWarning}" IsVisible="{Binding HasBadge}" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Badge}" />
+                        </Border>
+                        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowsRank}" VerticalAlignment="Center">
+                            <TextBlock Classes="caption" Text="{l:T 'Priority'}" VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{x:Static models:GameTreeNode.RankChoices}" SelectedIndex="{Binding Rank}" MinWidth="64"
+                                      AutomationProperties.Name="{l:T 'Priority'}"
+                                      ToolTip.Tip="{l:T '1 = your favourite, it gets the best spots. The same number = equally important. No number = comes last.'}" />
+                        </StackPanel>
+                        <Grid Grid.Column="3" IsVisible="{Binding HasCoverage}" ColumnDefinitions="90,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="6" Width="250" VerticalAlignment="Center">
+                            <controls:CoverageBar Classes="coverage" Classes.low="{Binding CoverageIsLow}" Value="{Binding EssentialsValue}" />
+                            <TextBlock Grid.Column="1" Text="{Binding EssentialsText}" FontWeight="SemiBold" Classes.warnText="{Binding CoverageIsLow}" />
+                            <controls:CoverageBar Grid.Row="1" Classes="coverage" Value="{Binding AllValue}" Opacity="0.6" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AllText}" Classes="caption" />
+                        </Grid>
+                    </Grid>
+                </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+    </DockPanel>
+</UserControl>

@@ -111,7 +111,7 @@ internal static class LayoutTexts
         N("{0}: the left-hand stick."),
         N("No modifier buttons."),
         N("As few modifier buttons as possible."),
-        N("At most {0} modifier button(s)."),
+        N("At most {0} modifier button."), N("At most {0} modifier buttons."),
         N("No mode switch (no phase layers)."),
         N("A latched switch becomes a mode switch: up = air to air, down = air to ground."),
         N("No pedals: rudder / yaw on the stick's twist axis."),

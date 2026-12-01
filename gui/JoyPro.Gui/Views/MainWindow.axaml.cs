@@ -56,6 +56,7 @@ public partial class MainWindow : Window
         UpdateEngineOutputCompactLayout();
         FitProfileHeader();
         KeepListScrollingInLists();
+        InitLayoutDeviceCard();
         VirtualListGrowth.Attach(RelationsListBox);
         VirtualListGrowth.Attach(RelationNodeList, followSelected: false);
         RelationNodeList.AddHandler(DragDrop.DragOverEvent, RelationNodeListDragOver);
@@ -248,12 +249,26 @@ public partial class MainWindow : Window
         return files.Count == 0 ? null : GetLocalPath(files[0]);
     }
 
-    // "New profile": no dialog, the profile gets a name in Documents\JoyPro2\profiles (More > Rename... gives it yours).
-    private async void NewProfileClicked(object? sender, RoutedEventArgs e)
+    // "New profile": asks where to save it (a suggestion in Documents\JoyPro2\profiles the user can change).
+    private void NewProfileClicked(object? sender, RoutedEventArgs e)
+    {
+        (DataContext as MainWindowViewModel)?.OpenProfilePrompt();
+    }
+
+    // The Start page's "Open a profile" (no profile open): the same file picker as the header's Open profile...
+    private void OnOpenProfileRequested() => OpenProfileClicked(this, new RoutedEventArgs());
+
+    // "Browse..." of the new-profile prompt: a Windows save dialog in the folder of the suggestion.
+    private async void OnProfilePromptBrowseRequested()
     {
         if (DataContext is not MainWindowViewModel vm)
             return;
-        await vm.NewProfileAutoCommand.ExecuteAsync(null);
+        string current = vm.ProfilePromptPath ?? string.Empty;
+        string name = Path.GetFileName(current.Trim());
+        string? path = await PickProfileTargetAsync(T("Create a new profile"), name.Length > 0 ? name : T("My profile") + ".pr0file",
+            current.Length > 0 ? current : MainWindowViewModel.SuggestProfilePath());
+        if (!string.IsNullOrWhiteSpace(path))
+            vm.ProfilePromptPath = path;
     }
 
     // Settings > Games: the user's installation folder of a game.
@@ -594,6 +609,8 @@ public partial class MainWindow : Window
             observedViewModel.GameSetupRequested -= OnGameSetupRequested;
             observedViewModel.ReplaceDeviceDialogRequested -= OnReplaceDeviceDialogRequested;
             observedViewModel.SetupWizardRequested -= OnSetupWizardRequested;
+            observedViewModel.OpenProfileRequested -= OnOpenProfileRequested;
+            observedViewModel.ProfilePromptBrowseRequested -= OnProfilePromptBrowseRequested;
             HelpLayer.Detach();
             observedViewModel.LayoutWindowRequested -= OnLayoutWindowRequested;
             observedViewModel.NewRelationFormRequested -= OnNewRelationFormRequested;
@@ -640,6 +657,8 @@ public partial class MainWindow : Window
             observedViewModel.GameSetupRequested += OnGameSetupRequested;
             observedViewModel.ReplaceDeviceDialogRequested += OnReplaceDeviceDialogRequested;
             observedViewModel.SetupWizardRequested += OnSetupWizardRequested;
+            observedViewModel.OpenProfileRequested += OnOpenProfileRequested;
+            observedViewModel.ProfilePromptBrowseRequested += OnProfilePromptBrowseRequested;
             AttachHelpLayer(observedViewModel);
             observedViewModel.LayoutWindowRequested += OnLayoutWindowRequested;
             observedViewModel.NewRelationFormRequested += OnNewRelationFormRequested;

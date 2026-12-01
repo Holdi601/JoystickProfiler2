@@ -38,8 +38,13 @@ public sealed class AutoSetupRenderTests
         new("IL2Game", "IL-2 Sturmovik: Great Battles", "profile", 0, 57)
     ];
 
+    // A profile is open: without one, the Start page's three big choices stand in the card's place.
     private static MainWindowViewModel Vm() =>
-        new(new NoviceGuiTests.NoviceFakeEngine(), new AxisTuningFakeCapture(), loadPersistedUiSettings: false) { EnginePath = typeof(MainWindowViewModel).Assembly.Location };
+        new(new NoviceGuiTests.NoviceFakeEngine(), new AxisTuningFakeCapture(), loadPersistedUiSettings: false)
+        {
+            EnginePath = typeof(MainWindowViewModel).Assembly.Location,
+            ProfilePath = Path.Combine(Path.GetTempPath(), "JoyPro2.Gui.Tests", "autosetup-render.pr0file")
+        };
 
     [Fact]
     public void StartCard_SaysWhatEachGameNeeds()
@@ -48,6 +53,10 @@ public sealed class AutoSetupRenderTests
         Assert.False(vm.ShowAutoSetupCard);
         vm.ApplyAutoSetupStatus(SampleGames());
         Assert.True(vm.ShowAutoSetupCard);
+        vm.ProfilePath = string.Empty;
+        Assert.False(vm.ShowAutoSetupCard);
+        Assert.True(vm.ShowsNoProfileChoice);
+        vm.ProfilePath = Path.Combine(Path.GetTempPath(), "JoyPro2.Gui.Tests", "autosetup-render.pr0file");
         Assert.Equal("Set up your devices for Microsoft Flight Simulator 2024, Star Citizen and War Thunder", vm.AutoSetupHeadline);
         Assert.Equal(["DCS"], vm.AutoSetupOwnGames.Select(g => g.GameId));
         Assert.Equal("214 binds in the game", vm.AutoSetupOwnGames[0].Detail);

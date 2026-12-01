@@ -157,6 +157,30 @@ line says "<picture> is kept for this device.", and the line above the device li
 ("Picture: VPC MongoosT-50CM3 · Photo 4 · Virpil"); the engine's template guess ("Placeholder ... (match 30%)") shows
 only while no model is known.
 
+### Your choice of picture
+
+Wherever JoyPro shows a device, the picture bar (`Views/Controls/DevicePictureBar`, `Models/DevicePictureItem`,
+`Services/DevicePictures`) is right there: the setup wizard (plan page and review), the Layout page and Bind on the
+picture (above the canvas), the device cards (Start page, Settings > Devices), the HUD designer (the selected device
+widget) and the "Where is what?" window (each device).
+- **Download the original picture**: only the photos the catalog records for exactly the shown model id (a grip on a
+  base: the grip; a photo recorded for another model and the button map sheet never), `DevicePictures.ExactPhotos`.
+  The click is the yes for that model (DevicePhotoConsent); with Settings > Privacy *Never* there is no button and
+  nothing is downloaded. Progress and a result in plain words; JoyPro's drawing stays when it fails.
+- **No original picture known**: a disabled button says it where the model has no photo, next to the way out.
+- **Use my own picture...**: a PNG, JPG or WebP file, checked to be a picture (Skia), copied to
+  `<data>\DeviceReference\Photos\<model>.<ext>` (the model's "Your photo"; a new one replaces it).
+- **JoyPro's drawing / Original picture / My own picture**: kept per model id in
+  `<data>\DeviceReference\picture-mode.json` (`DevicePictureChoice`, never in the profile, nothing to undo). A pick in
+  the Layout page's picture strip sets it too (your photo = own, the maker's photo = photo, anything else = drawing).
+  Every place follows it: the Layout canvas shows the first picture of that kind (the one picked for the device in
+  `pictures.json` first); a card shows it as its picture; the HUD shows the own or the original picture, with the
+  drawing no photo (its button grid); the layout window shows the photo instead of the sheet. The cheat sheets keep
+  using the picture last shown on the Layout page (its callout sheet).
+
+Tests: `DevicePictureBarTests` (persistence, exact-model guard, Privacy *Never*, own picture copy, the Layout page
+following the choice), `DevicePictureBarRenderTests` (opt-in renders of every place, `JOYPRO_PICTURE_BAR_OUT`).
+
 ![Class outlines](device-reference/class-stick.png)
 
 More: `docs/device-reference/class-*.png`. JoyPro's schematic drawings and class outlines are drawn from the catalog's

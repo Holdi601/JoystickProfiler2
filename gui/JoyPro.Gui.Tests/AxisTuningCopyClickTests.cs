@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Versioning;
@@ -49,9 +50,18 @@ public sealed class AxisTuningCopyClickTests
 
             fake.Calls.Clear();
             Press(copy);
-            main.Settle();
-            Dispatcher.UIThread.RunJobs();
-            IReadOnlyList<string> set = Assert.Single(fake.Calls, c => AxisTuningTests.Seq(c, "binds", "tuning", "set", "Roll"));
+            // (fix 2.7.6, flaky in the whole suite) The command goes through the engine gate and posts its continuations to
+            // the dispatcher: pump (with Pump's retry - a raw RunJobs throws "dispatcher processing is suspended" right after
+            // another test's dispatcher work) until the copy's engine call and its status are through, at most 10 s.
+            Stopwatch watch = Stopwatch.StartNew();
+            do
+            {
+                main.Settle();
+                AvaloniaRenderThread.Pump();
+            }
+            while (watch.ElapsedMilliseconds < 10000 &&
+                   !(fake.Calls.ToList().Any(c => AxisTuningTests.Seq(c, "binds", "tuning", "set", "Roll")) && (vm.StatusText ?? string.Empty).Contains("'Roll'")));
+            IReadOnlyList<string> set = Assert.Single(fake.Calls.ToList(), c => AxisTuningTests.Seq(c, "binds", "tuning", "set", "Roll"));
             Assert.True(AxisTuningTests.Seq(set, "binds", "tuning", "set", "Roll", "--scope", "plane:DCS:F-16C_50"));
             Assert.False(flyout.IsOpen, "the flyout stayed open");
             Assert.Contains("'Roll'", vm.StatusText);

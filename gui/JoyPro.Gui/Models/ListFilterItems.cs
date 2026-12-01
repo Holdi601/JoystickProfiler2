@@ -133,6 +133,64 @@ public sealed partial class FilterOptionItem : ObservableObject
     private bool isVisible = true;
 }
 
+// An aircraft of the filter's game tree with its seats: one tick for all of them (half ticked when only some are), opened
+// for single seats. An aircraft with one seat is a plain tick (Single).
+public sealed partial class FilterPlaneGroup : ObservableObject
+{
+    private readonly Action<FilterPlaneGroup, bool> changed;
+
+    public FilterPlaneGroup(string label, IReadOnlyList<FilterOptionItem> seats, IReadOnlyList<FilterOptionItem> hidden, Action<FilterPlaneGroup, bool> changed)
+    {
+        Label = label;
+        Seats = seats;
+        Hidden = hidden;
+        this.changed = changed;
+    }
+
+    public string Label { get; }
+
+    public IReadOnlyList<FilterOptionItem> Seats { get; }
+
+    // The menus of this aircraft that are never shown (the AI menu): ticked with the aircraft.
+    public IReadOnlyList<FilterOptionItem> Hidden { get; }
+
+    public IEnumerable<FilterOptionItem> All => Seats.Concat(Hidden);
+
+    public bool HasSeats => Seats.Count > 1;
+
+    public FilterOptionItem? Single => Seats.Count == 1 ? Seats[0] : null;
+
+    public bool IsSingle => Seats.Count == 1;
+
+    public bool? IsChecked
+    {
+        get
+        {
+            List<FilterOptionItem> all = All.ToList();
+            return all.All(s => s.IsChecked) ? true : all.Any(s => s.IsChecked) ? null : false;
+        }
+        set => changed(this, value != false);
+    }
+
+    [ObservableProperty]
+    private bool isExpanded;
+
+    public bool IsVisible => Seats.Any(s => s.IsVisible);
+
+    public string CountText => Seats.Sum(s => s.Count).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public void Refresh()
+    {
+        OnPropertyChanged(nameof(IsChecked));
+        OnPropertyChanged(nameof(CountText));
+    }
+
+    public void RefreshVisible() => OnPropertyChanged(nameof(IsVisible));
+
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void ToggleExpanded() => IsExpanded = !IsExpanded;
+}
+
 // A game of the filter's game tree: tick the whole game, or open it and tick some of its aircraft.
 public sealed partial class FilterGameItem : ObservableObject
 {
@@ -177,6 +235,10 @@ public sealed partial class FilterGameItem : ObservableObject
 
     public ObservableCollection<FilterOptionItem> Planes { get; } = [];
 
+    // The aircraft as the tree shows them (docs/setup-wizard.md#seats): an aircraft with several seats is one entry with
+    // its seats below it; menus that are no seat (the AI menu) go with their aircraft's tick, never shown on their own.
+    public ObservableCollection<FilterPlaneGroup> PlaneGroups { get; } = [];
+
     // Games with one list per game have no aircraft to pick.
     public bool HasPlanes => Planes.Count > 0;
 
@@ -200,7 +262,17 @@ public sealed partial class FilterGameItem : ObservableObject
     {
         string filter = (value ?? string.Empty).Trim();
         foreach (FilterOptionItem plane in Planes)
-            plane.IsVisible = filter.Length == 0 || plane.Label.Contains(filter, StringComparison.OrdinalIgnoreCase);
+            plane.IsVisible = filter.Length == 0 || plane.Label.Contains(filter, StringComparison.OrdinalIgnoreCase) || plane.Key.Contains(filter, StringComparison.OrdinalIgnoreCase);
+        foreach (FilterPlaneGroup group in PlaneGroups)
+        {
+            // An aircraft whose name matches shows all its seats.
+            if (filter.Length > 0 && group.Label.Contains(filter, StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (FilterOptionItem seat in group.All)
+                    seat.IsVisible = true;
+            }
+            group.RefreshVisible();
+        }
     }
 
     [ObservableProperty]

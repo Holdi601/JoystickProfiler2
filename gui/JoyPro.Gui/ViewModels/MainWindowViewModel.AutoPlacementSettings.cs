@@ -52,7 +52,9 @@ public sealed partial class MainWindowViewModel
             WizardPreferFewer = settings.WizardPreferFewer,
             WizardRealism = settings.WizardRealism is >= 0 and <= 100 ? settings.WizardRealism : 50,
             WizardPhaseLayers = PhaseLayerChoice.ToArgument(PhaseLayerChoice.FromArgument(settings.WizardPhaseLayers)),
-            WizardHeadTracking = HeadTrackingChoice.Normalize(settings.WizardHeadTracking)
+            WizardHeadTracking = HeadTrackingChoice.Normalize(settings.WizardHeadTracking),
+            WizardActionStyle = string.IsNullOrWhiteSpace(settings.WizardActionStyle) ? "auto" : settings.WizardActionStyle,
+            WizardActionStyleFor = settings.WizardActionStyleFor ?? string.Empty
         };
         loadingHeadTracking = true;
         HeadTrackingAnswer = wizardSettings.WizardHeadTracking;
@@ -74,7 +76,9 @@ public sealed partial class MainWindowViewModel
             WizardPreferFewer = wizardSettings.WizardPreferFewer,
             WizardRealism = wizardSettings.WizardRealism,
             WizardPhaseLayers = wizardSettings.WizardPhaseLayers,
-            WizardHeadTracking = wizardSettings.WizardHeadTracking
+            WizardHeadTracking = wizardSettings.WizardHeadTracking,
+            WizardActionStyle = wizardSettings.WizardActionStyle,
+            WizardActionStyleFor = wizardSettings.WizardActionStyleFor
         };
         LayoutSettingsForSave(settings);
         return settings;
@@ -87,6 +91,8 @@ public sealed partial class MainWindowViewModel
         wizardSettings.WizardPreferFewer = wizard.PreferFewer;
         wizardSettings.WizardRealism = wizard.Realism;
         wizardSettings.WizardPhaseLayers = PhaseLayerChoice.ToArgument(wizard.PhaseLayers);
+        wizardSettings.WizardActionStyle = wizard.ActionStyleSetting;
+        wizardSettings.WizardActionStyleFor = wizard.ActionStyleForSetting;
         if (wizardSettings.WizardHeadTracking != wizard.HeadTrackingAnswer)
         {
             wizardSettings.WizardHeadTracking = wizard.HeadTrackingAnswer;

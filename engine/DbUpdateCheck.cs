@@ -23,6 +23,9 @@ namespace JoyPro.Engine
         // Why a game-updated list may lack commands: "game" (a new version or modules), "mods" (DCS: the mods' input
         // files changed), "binds" (DCS: the user's bind files use commands the list lacks); empty otherwise.
         public string Reason { get; set; }
+        // "list" (game-updated without a new build) and "game": how many commands the installed game has that JoyPro's
+        // list lacks (0: none or unknown).
+        public int NewCommands { get; set; }
         public string RefreshCommand { get; set; }
         public List<string> Details { get; set; }
 
@@ -69,6 +72,7 @@ namespace JoyPro.Engine
             public string DbFolder;
             public string RefreshCommand;
             public Func<List<string>, Dictionary<string, string>> Read;
+            // The ids of the commands the installed game has and JoyPro's command list lacks (empty: none or unknown).
             public Func<Dictionary<string, string>, List<string>> NewCommands;
             // True when JoyPro has a command list of the game. Release packages ship none (docs/licensing-audit.md):
             // the list is built on the user's PC from the installed game by the refresh command.
@@ -129,10 +133,48 @@ namespace JoyPro.Engine
                 state.DbVersion = recorded.Count == 0 ? string.Empty : Describe(recorded);
                 bool accept = acceptAll || (acceptGames != null && acceptGames.Any(g => string.Equals(g, probe.Game, StringComparison.OrdinalIgnoreCase)));
 
+                // The commands the installed game has and the list lacks, whatever the builds say: the list JoyPro ships
+                // can be older than the game on a first start (walkthrough 2026-11-29: Falcon BMS 4.38.1 with 298
+                // callbacks more than the shipped list was taken as the baseline, the next check said "updated (4.38.1 ->
+                // 4.38.1)"). The ones the user kept ("Keep DB") are not asked about again.
+                List<string> fresh = new List<string>();
+                if (probe.NewCommands != null)
+                {
+                    try
+                    {
+                        fresh = probe.NewCommands(current) ?? new List<string>();
+                    }
+                    catch (Exception ex)
+                    {
+                        report.Warnings.Add(probe.DisplayName + ": could not compare the command list with the game: " + ex.Message);
+                    }
+                }
+                string freshKey = NewCommandsKey(fresh);
+                string keptKey;
+                if (fresh.Count > 0 && recorded.TryGetValue(KnownNewKey, out keptKey) && string.Equals(keptKey, freshKey, StringComparison.Ordinal))
+                    fresh = new List<string>();
+
                 if (recorded.Count == 0 && !record)
                 {
+                    if (fresh.Count > 0)
+                    {
+                        state.State = "game-updated";
+                        DescribeNewCommands(state, probe, fresh);
+                        report.Outdated++;
+                        continue;
+                    }
                     state.State = "no-baseline";
                     state.Message = "No build recorded for the " + probe.DisplayName + " DB yet.";
+                    continue;
+                }
+
+                // A first check: the list counts as current unless the game has commands it lacks (then it is outdated
+                // now; the build is recorded when the list is read again).
+                if (recorded.Count == 0 && !accept && fresh.Count > 0)
+                {
+                    state.State = "game-updated";
+                    DescribeNewCommands(state, probe, fresh);
+                    report.Outdated++;
                     continue;
                 }
 
@@ -140,7 +182,10 @@ namespace JoyPro.Engine
                 {
                     if (record)
                     {
-                        WriteStamp(probe.DbFolder, current);
+                        Dictionary<string, string> stamp = new Dictionary<string, string>(current, StringComparer.Ordinal);
+                        if (accept && freshKey.Length > 0)
+                            stamp[KnownNewKey] = freshKey;
+                        WriteStamp(probe.DbFolder, stamp);
                         // "Keep DB" also stops asking about the commands found in the user's DCS bind files.
                         if (accept && probe.Game == "DCS")
                             DcsFoundCommands.KeepAll();
@@ -155,12 +200,10 @@ namespace JoyPro.Engine
                 // Why the list may lack commands: the game changed (version, new modules), its mods changed (DCS: the
                 // mod input files, also when a list built before JoyPro knew them has no fingerprint yet), or the
                 // user's own bind files use commands the list does not have (DCS: DcsFoundCommands).
-                List<string> changes = Compare(Without(recorded, ModInputsKey), Without(current, ModInputsKey));
-                if (probe.NewCommands != null)
-                    changes.AddRange(probe.NewCommands(current));
+                List<string> changes = Compare(Without(Without(recorded, ModInputsKey), KnownNewKey), Without(current, ModInputsKey));
                 List<string> modChanges = CompareModInputs(recorded, current);
                 List<string> found = probe.Game == "DCS" ? FoundInBindFiles() : new List<string>();
-                if (changes.Count == 0 && modChanges.Count == 0 && found.Count == 0)
+                if (changes.Count == 0 && modChanges.Count == 0 && found.Count == 0 && fresh.Count == 0)
                 {
                     state.State = "up-to-date";
                     continue;
@@ -171,9 +214,17 @@ namespace JoyPro.Engine
                 string refresh = probe.RefreshCommand.Length > 0 ? " (" + probe.RefreshCommand + ")" : string.Empty;
                 if (changes.Count > 0)
                 {
+                    // (only when a build really changed; the same build with commands the list lacks is said as that)
                     state.Reason = "game";
-                    state.Message = probe.DisplayName + " was updated since its DB was built (" + state.DbVersion + " -> " + state.InstalledVersion +
-                                    "). New key commands may be missing; refresh the " + probe.DisplayName + " DB" + refresh + ".";
+                    state.NewCommands = fresh.Count;
+                    if (fresh.Count > 0)
+                        state.Details.Add(NewCommandsDetail(fresh));
+                    state.Message = probe.DisplayName + " was updated since JoyPro read its controls (" + state.DbVersion + " -> " + state.InstalledVersion +
+                                    "). New controls may be missing; read the " + probe.DisplayName + " controls again" + refresh + ".";
+                }
+                else if (fresh.Count > 0)
+                {
+                    DescribeNewCommands(state, probe, fresh);
                 }
                 else if (modChanges.Count > 0)
                 {
@@ -192,6 +243,33 @@ namespace JoyPro.Engine
                                                            (string.IsNullOrEmpty(state.InstalledVersion) ? string.Empty : " | installed " + state.InstalledVersion) +
                                                            (string.IsNullOrEmpty(state.DbVersion) ? string.Empty : " | db " + state.DbVersion));
             return report;
+        }
+
+        // The stamp field with the missing commands the user kept ("Keep DB"): a hash of their ids.
+        private const string KnownNewKey = "kept-new-commands";
+
+        private static string NewCommandsKey(List<string> ids)
+        {
+            if (ids == null || ids.Count == 0)
+                return string.Empty;
+            using (SHA256 sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(string.Join("\n", ids.OrderBy(i => i, StringComparer.Ordinal))))).Replace("-", string.Empty).Substring(0, 16);
+        }
+
+        private static string NewCommandsDetail(List<string> ids)
+        {
+            return ids.Count.ToString(CultureInfo.InvariantCulture) + " command(s) missing from the list, e.g. " + string.Join(", ", ids.Take(5));
+        }
+
+        // The same build as the list (or a first start): the list lacks commands the installed game has.
+        private static void DescribeNewCommands(DbUpdateState state, Probe probe, List<string> ids)
+        {
+            state.Reason = "list";
+            state.NewCommands = ids.Count;
+            state.Details = new List<string> { NewCommandsDetail(ids) };
+            string refresh = probe.RefreshCommand.Length > 0 ? " (" + probe.RefreshCommand + ")" : string.Empty;
+            state.Message = "Your " + probe.DisplayName + " has " + ids.Count.ToString(CultureInfo.InvariantCulture) + " controls JoyPro's list does not have yet; read the " +
+                            probe.DisplayName + " controls again" + refresh + ".";
         }
 
         // A successful DB refresh stores the build it was made from.
@@ -264,7 +342,7 @@ namespace JoyPro.Engine
                         DbFolder = game.DbFolder,
                         RefreshCommand = command,
                         Read = w => ReadXPlane(xplane),
-                        NewCommands = current => NewCatalogActions(xplane, xplane.CommandsFile(), "command")
+                        NewCommands = current => NewCatalogActions(xplane, xplane.CommandsFile())
                     });
                     continue;
                 }
@@ -278,7 +356,7 @@ namespace JoyPro.Engine
                         DbFolder = game.DbFolder,
                         RefreshCommand = command,
                         Read = ReadBms,
-                        NewCommands = current => NewCatalogActions(bms, FalconBmsIntegration.FindFullKeyFile(), "callback")
+                        NewCommands = current => NewCatalogActions(bms, FalconBmsIntegration.FindFullKeyFile())
                     });
                     continue;
                 }
@@ -389,20 +467,17 @@ namespace JoyPro.Engine
         }
 
         // Actions a refresh from the game's own list would add to the shipped catalog.
-        private static List<string> NewCatalogActions(IGameIntegration game, string source, string noun)
+        private static List<string> NewCatalogActions(IGameIntegration game, string source)
         {
-            List<string> changes = new List<string>();
+            List<string> added = new List<string>();
             if (source == null)
-                return changes;
+                return added;
             GameIoResult scratch = new GameIoResult();
             GameCatalog fresh = game.RefreshCatalog(source, null, scratch);
             GameCatalog known = GameCatalogStore.Load(game, new List<string>());
             if (fresh == null || known.Actions.Count == 0)
-                return changes;
-            List<string> added = fresh.Actions.Where(a => !known.Contains(a.Id)).Select(a => a.Id).ToList();
-            if (added.Count > 0)
-                changes.Add(added.Count.ToString(CultureInfo.InvariantCulture) + " new flight " + noun + "(s), e.g. " + string.Join(", ", added.Take(5)));
-            return changes;
+                return added;
+            return fresh.Actions.Where(a => !known.Contains(a.Id)).Select(a => a.Id).ToList();
         }
 
         // BMS patches update Falcon BMS.exe and the reference key file that lists the callbacks.
@@ -527,7 +602,7 @@ namespace JoyPro.Engine
             {
                 if (entry.Key == "modules")
                     parts.Add(entry.Value.Split(',').Length.ToString(CultureInfo.InvariantCulture) + " modules");
-                else if (entry.Key == ModInputsKey)
+                else if (entry.Key == ModInputsKey || entry.Key == KnownNewKey)
                     continue;
                 else
                     parts.Add(entry.Key == "version" ? entry.Value : entry.Key + " " + entry.Value);

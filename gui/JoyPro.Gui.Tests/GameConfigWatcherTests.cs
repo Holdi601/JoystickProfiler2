@@ -76,12 +76,16 @@ public sealed class GameConfigWatcherTests : IDisposable
 
     private static (int Handles, long Managed, long WorkingSet) Measure()
     {
-        GC.Collect();
+        // The live managed bytes after a compacting full collection (the large object heap too): the heap size of a plain
+        // collection counts the free gaps between live objects, which file events leave and the heap reuses (fix 2.7.6,
+        // TrayHostResourceTests: 1.9 MB of gaps, 9 KB of live growth).
+        System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
         GC.WaitForPendingFinalizers();
-        GC.Collect();
+        GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+        GCMemoryInfo info = GC.GetGCMemoryInfo(GCKind.FullBlocking);
         using Process self = Process.GetCurrentProcess();
-        // The live managed heap after a full blocking collection.
-        return (self.HandleCount, GC.GetGCMemoryInfo(GCKind.FullBlocking).HeapSizeBytes, self.WorkingSet64);
+        return (self.HandleCount, info.HeapSizeBytes - info.FragmentedBytes, self.WorkingSet64);
     }
 
     [Fact]

@@ -189,8 +189,10 @@ public sealed class PhotoConsentAndModTests : IDisposable
         List<(DeviceCardItem, DevicePicturePlan)> plans = [(card, new DevicePicturePlan { ModelId = Model, VendorPhoto = url })];
 
         await vm.LoadDeviceCardPicturesAsync(plans);
-        Assert.True(card.AsksPhotoConsent);
-        Assert.Contains(DevicePhotoConsent.SiteOf(url), card.PhotoConsentText);
+        // The card's picture bar asks by its button "Download the original picture" (the click is the yes), so the card
+        // shows no Yes / No question of its own; nothing is loaded before that click.
+        Assert.False(card.AsksPhotoConsent);
+        Assert.True(card.PictureChoice is { CanDownload: true }, card.PictureChoice?.StateText);
         Assert.Empty(loads);
 
         await vm.CardPhotoNoCommand.ExecuteAsync(card);

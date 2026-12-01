@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using JoyPro.DeviceReference;
+using JoyPro.Setup;
 
 namespace JoyPro.Engine
 {
@@ -187,6 +188,9 @@ namespace JoyPro.Engine
                     found.Add(gate.Gate + ":" + row.Target);
                 if (row.Destructive.Count > 0)
                     found.Add("destructive:" + row.Target);
+                // (owner 2026-11-28: the input economy and sanity findings - two forms of one function, brakes, unplaced, names ...)
+                foreach (string kind in row.Economy.Select(e => e.Substring(0, Math.Max(0, e.IndexOf(':')))).Where(k => SetupEconomy.GateKinds.Contains(k)).Distinct())
+                    found.Add("economy-" + kind + ":" + row.Target);
             }
             foreach (EvalRow row in result.PipelineRows.Concat(result.PipelinePlanRows).Concat(result.TypicalRows).Where(r => r.Setup == setupId && r.Destructive.Count > 0))
                 found.Add("destructive-" + row.Stage + ":" + row.Target);

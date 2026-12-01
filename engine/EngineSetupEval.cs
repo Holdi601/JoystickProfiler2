@@ -128,6 +128,9 @@ namespace JoyPro.Engine
             // In-flight essentials (EngineSetupEvalEssentials.cs): the game class and per essential ok / fail / n/a.
             public string EssentialClass = string.Empty;
             public List<EvalEssential> Essentials = new List<EvalEssential>();   // where the plan's shift buttons and mode switch positions are
+            // Input economy and sanity (SetupEconomy, docs/auto-setup-eval.md#economy): "kind: text"; consistency is a measure.
+            public List<string> Economy = new List<string>();
+            public int Buttons;           // momentary buttons of the setup's binding devices (small / medium setups: up to EconomySetupButtons)
             public bool HardPass { get { return Error.Length == 0 && Destructive.Count == 0 && Gates.All(g => g.Status != "fail"); } }
         }
 
@@ -254,7 +257,7 @@ namespace JoyPro.Engine
                 foreach (string file in Directory.GetFiles(folder, "*.tsv").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
                 {
                     string game = Path.GetFileNameWithoutExtension(file);
-                    if (game.IndexOf('.') >= 0 || game.IndexOf('_') >= 0 || string.Equals(game, "DCS", StringComparison.OrdinalIgnoreCase) ||
+                    if (game.IndexOf('.') >= 0 || game.IndexOf('_') >= 0 || game.IndexOf('-') >= 0 || string.Equals(game, "DCS", StringComparison.OrdinalIgnoreCase) ||
                         PadGames.Contains(game, StringComparer.OrdinalIgnoreCase))
                         continue;
                     bool derived;
@@ -447,7 +450,7 @@ namespace JoyPro.Engine
             Op("gear", "Landing gear", All, "gear_toggle", "gearin+gearout", "space_gear_up+space_gear_down"),
             Op("flaps", "Flaps", Air, "flaps_toggle", "flapsup+flapsdown"),
             Op("airbrake", "Airbrake / speed brake", Air, "airbrake_toggle", "airbakeextend+airbrakeretract"),
-            Op("wheel_brakes", "Wheel brakes", Air, "wheelbrakeleftanalog", "wheelbrakerightanalog", "wheelbrakeleftanaloginv", "wheelbrakerightanaloginv", "wheelbrakes_button"),
+            Op("wheel_brakes", "Wheel brakes", Air, "wheelbrakeleftanalog", "wheelbrakerightanalog", "wheelbrakeleftanaloginv", "wheelbrakerightanaloginv", "wheelbrakes_button", "wheelbrakesanalog"),
             Op("trim", "Trim (pitch both ways, or force trim)", Air, "trimnoseup+trim_nosedown", "trimmerset"),
             Op("view", "View / zoom / look around", All, "zoom", "space_cycle_camera_view", "space_look_ahead_toggle",
                "view_snap_forward+view_snap_back+view_snap_left+view_snap_right", "view_look_horizontal+view_look_vertical"),
@@ -497,6 +500,9 @@ namespace JoyPro.Engine
             public List<EvalRow> PipelinePlanRows = new List<EvalRow>();   // the all-games plan before Auto Group / Fill all
             // The typical DCS player: one DCS plan for a hangar of 20 popular modules, every module scored on its own.
             public List<EvalRow> TypicalRows = new List<EvalRow>();
+            // Fill the gaps (owner 2026-11-28): half of the setup's plan kept as the user's own binds, the plan made again
+            // around them ("Your profile first"), scored like the setup rows.
+            public List<EvalRow> FillRows = new List<EvalRow>();
             // ACE COMBAT 8 alone: the quick path for a pad game (setup, Auto Group), scored with engine vjoy pad-check.
             public List<EvalRow> PadRows = new List<EvalRow>();
             // Every suggestion "Fill all" took that names another function than its relation's ("setup: ...").
@@ -586,6 +592,8 @@ namespace JoyPro.Engine
                                 foreach (SetupPlanModifier modifier in plan.Modifiers)
                                     usedInputs.Add(modifier.Device + "|" + modifier.Input);
                                 Score(row, target, request, TruthPlan(plan, setup.Truth));
+                                if (FillGaps && setup.Kind != "persona" && target.Game == "DCS" && !target.Stress)
+                                    RunFill(setup, target, devices, inputs, options, plan, result);
                             }
                         }
                         catch (Exception ex)
@@ -812,6 +820,7 @@ namespace JoyPro.Engine
             // R9 lever detents only for the lever's own functions (idle / cut-off, reverse, afterburner, engine start / stop)
             Rule(row, mine.Count > 0, DetentMisuse(mine, at), "Lever detents only for the lever's own functions");
             HardGates(row, target, request, plan, mine, cls, available);
+            EconomyCheck(row, request, plan, plane);
             if (wrong != null)
             {
                 row.Wrong.AddRange(wrong);
@@ -839,6 +848,76 @@ namespace JoyPro.Engine
                                                          (relation.Label.Length > 0 ? " \"" + relation.Label + "\"" : string.Empty) + ")" +
                                                          (relation.Modifier.Length > 0 ? " + " + relation.Modifier : string.Empty);
             }
+        }
+
+        internal static string EconomySummary(IEnumerable<EvalRow> set)
+        {
+            List<EvalRow> list = set.Where(r => r.Error.Length == 0).ToList();
+            List<EvalRow> small = list.Where(r => r.Buttons <= EconomySetupButtons).ToList();
+            Func<IEnumerable<EvalRow>, string, int> kind = (rows, k) => rows.Sum(r => r.Economy.Count(e => e.StartsWith(k + ":", StringComparison.Ordinal)));
+            return list.Sum(EconomyViolations).ToString(CultureInfo.InvariantCulture) + " violations in " + list.Count(r => EconomyViolations(r) > 0).ToString(CultureInfo.InvariantCulture) + " of " +
+                   list.Count.ToString(CultureInfo.InvariantCulture) + " rows (small / medium setups: " + small.Sum(EconomyViolations).ToString(CultureInfo.InvariantCulture) + " in " +
+                   small.Count.ToString(CultureInfo.InvariantCulture) + " rows; " + string.Join(", ", SetupEconomy.GateKinds.Select(k => k + " " + kind(list, k).ToString(CultureInfo.InvariantCulture))) +
+                   "), consistency " + kind(list, "consistency").ToString(CultureInfo.InvariantCulture);
+        }
+
+        // Setups with up to this many momentary buttons count as small / medium for the economy gate.
+        internal const int EconomySetupButtons = 80;
+        internal static bool FillGaps = true;
+
+        private static void EconomyCheck(EvalRow row, SetupRequest request, SetupPlan plan, string plane)
+        {
+            HashSet<string> binding = new HashSet<string>(plan.Devices.Where(d => SetupRoles.Binds(d.Role)).Select(d => d.Device), StringComparer.Ordinal);
+            row.Buttons = plan.Inputs.Count(i => !i.IsAxis && binding.Contains(i.Device) && !string.Equals(i.Type, "latched", StringComparison.OrdinalIgnoreCase));
+            List<SetupEconomyFinding> findings = SetupEconomy.Check(plan, request.Functions, request.Commands, request.Variants, plane);
+            findings.AddRange(SetupEconomy.Check(plan, request.Functions, request.Commands, request.Variants).Where(f => f.Kind == "names" || f.Kind == "consistency" || (f.Kind == "unplaced" && f.Plane.Length == 0)));
+            foreach (SetupEconomyFinding finding in findings)
+            {
+                string line = finding.Kind + ": " + finding.Text;
+                if (!row.Economy.Contains(line))
+                    row.Economy.Add(line);
+            }
+        }
+
+        // The economy findings that gate (every kind but the consistency measure).
+        internal static int EconomyViolations(EvalRow row)
+        {
+            return row.Economy.Count(e => !e.StartsWith("consistency:", StringComparison.Ordinal));
+        }
+
+        // Fill the gaps: every other placed relation of the setup's plan (by importance) becomes a bind of the user's, the
+        // plan is made again around them and scored.
+        private static void RunFill(EvalSetup setup, EvalTarget target, List<SetupDevice> devices, List<SetupInput> inputs, SetupOptions options, SetupPlan first, EvalResult result)
+        {
+            EvalRow row = new EvalRow { Setup = setup.Id, SetupKind = setup.Kind, Target = target.Id, Stage = "fill", Weight = WeightOf(target.Game == "DCS" ? target.Id : target.Game) * target.Share };
+            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                List<SetupDevice> copies = devices.Select(Copy).ToList();
+                SetupRequest request = EngineSetupWizard.Request(copies, inputs, options, null, new List<string>());
+                // (a user who bound the main stick himself and left the rest: the stick's relations stay, the plan fills the
+                // throttle, pedals and panels around them; without a main stick, the flight controls stay)
+                string stick = devices.Where(d => d.Role == SetupRoles.MainStick).Select(d => d.Device).FirstOrDefault() ?? string.Empty;
+                List<SetupPlanRelation> keep = first.Placed.Where(r => !r.Kept && r.Nodes.Count > 0 && (stick.Length > 0 ? r.Device == stick : r.Category == SetupImportance.Flight)).ToList();
+                foreach (SetupPlanRelation relation in keep)
+                {
+                    request.Existing.Add(new SetupExistingRelation
+                    {
+                        Name = relation.Name, IsAxis = relation.IsAxis, Function = relation.Function, Nodes = relation.Nodes.ToList(),
+                        Device = relation.Device, Input = relation.Input, Modifier = relation.Modifier, OnSetup = true
+                    });
+                }
+                foreach (SetupPlanModifier modifier in first.Modifiers.Where(m => !m.Switch && keep.Any(r => r.Modifier == m.Name)))
+                    request.ExistingModifiers.Add(new SetupModifierChoice { Name = modifier.Name, Device = modifier.Device, Input = modifier.Input, Uses = keep.Count(r => r.Modifier == modifier.Name) });
+                SetupPlan plan = SetupPlanner.Plan(request);
+                Score(row, target, request, TruthPlan(plan, setup.Truth));
+            }
+            catch (Exception ex)
+            {
+                row.Error = ex.GetType().Name + ": " + ex.Message;
+            }
+            row.Millis = watch.ElapsedMilliseconds;
+            result.FillRows.Add(row);
         }
 
         // ---- the whole path: setup, Auto Group, Suggest missing ----
@@ -1517,6 +1596,7 @@ namespace JoyPro.Engine
                 { "Essentials", r.Essentials.Select(e => (object)new Dictionary<string, object> { { "Id", e.Id }, { "Status", e.Status }, { "Critical", e.Critical }, { "Detail", e.Detail } }).ToList() },
                 { "Gates", r.Gates.Select(g => (object)new Dictionary<string, object> { { "Gate", g.Gate }, { "Status", g.Status }, { "Detail", g.Detail } }).ToList() },
                 { "Destructive", r.Destructive.Cast<object>().ToList() },
+                { "Economy", r.Economy.Cast<object>().ToList() }, { "Buttons", r.Buttons },
                 { "Shifts", r.Shifts.Cast<object>().ToList() }
             };
         }
@@ -1539,6 +1619,7 @@ namespace JoyPro.Engine
                 { "PipelineRows", result.PipelineRows.Select(RowJson).ToList() },
                 { "PipelinePlanRows", result.PipelinePlanRows.Select(RowJson).ToList() },
                 { "TypicalRows", result.TypicalRows.Select(RowJson).ToList() },
+                { "FillRows", result.FillRows.Select(RowJson).ToList() },
                 { "PadRows", result.PadRows.Select(RowJson).ToList() },
                 { "PipelineNotes", result.PipelineNotes.ToDictionary(p => p.Key, p => (object)p.Value) },
                 { "WrongSuggestions", result.WrongSuggestions.Cast<object>().ToList() },
@@ -1622,6 +1703,19 @@ namespace JoyPro.Engine
                     sb.AppendLine("- " + failure);
                 sb.AppendLine();
             }
+
+            sb.AppendLine("## Input economy (owner 2026-11-28)");
+            sb.AppendLine();
+            sb.AppendLine("Per row the findings of `SetupEconomy` (docs/auto-setup-eval.md#economy): a = separate buttons while a more important function found no input, " +
+                          "b = two forms of one function, c = one button per selector position while inputs are short, d = an essential without an input while a lesser " +
+                          "function holds a hand button, brakes, pedals, unplaced, names; consistency is a measure. Small / medium setups: up to " +
+                          EconomySetupButtons.ToString(CultureInfo.InvariantCulture) + " buttons.");
+            sb.AppendLine();
+            sb.AppendLine("- Setup alone: " + EconomySummary(rows));
+            sb.AppendLine("- Fill the gaps (half of the plan kept as the user's binds, planned again): " + EconomySummary(result.FillRows));
+            foreach (EvalRow row in rows.Concat(result.FillRows).Where(r => EconomyViolations(r) > 0).Take(30))
+                sb.AppendLine("  - " + Who(result, row.Setup) + " x " + row.Target + " (" + row.Stage + "): " + string.Join("; ", row.Economy.Where(e => !e.StartsWith("consistency:", StringComparison.Ordinal)).Take(3)));
+            sb.AppendLine();
 
             sb.AppendLine("## How the score is made");
             sb.AppendLine();
@@ -2169,6 +2263,11 @@ namespace JoyPro.Engine
             double minHard = PopOptionDouble(args, "--min-hard-pass");
             double minPopularHard = PopOptionDouble(args, "--min-popular-hard-pass");
             string maxDestructiveText = PopOptionValue(args, "--max-destructive");
+            // (owner 2026-11-28, input economy: separate buttons while more important functions found no input, two forms of
+            // one function, per-position selector buttons while inputs are short, an essential without an input while a lesser
+            // function holds a hand button, the wheel brake / pedals / not-placed / names checks - on small and medium setups)
+            string maxEconomyText = PopOptionValue(args, "--max-economy");
+            bool noFill = PopFlag(args, "--no-fill");
             string zeroGatesText = PopOptionValue(args, "--popular-zero-gates");
             // (review 7 L35 / L36: zero tolerance on EVERY row - popular, random, regression, typical, pad - for the survival
             // gates: a regression setup that never got fixed fails the run too)
@@ -2216,6 +2315,7 @@ namespace JoyPro.Engine
             string gateBaselineText = PopOptionValue(args, "--gate-baseline");
             string writeGateBaselineText = PopOptionValue(args, "--write-gate-baseline");
             EngineSetupEval.Typical = !PopFlag(args, "--no-typical");
+            EngineSetupEval.FillGaps = !noFill;
             EngineSetupEval.PadAlone = !PopFlag(args, "--no-pad-alone");
             if (args.Count > 0)
                 return Fail("Unknown setup eval argument(s): " + string.Join(" ", args));
@@ -2287,6 +2387,22 @@ namespace JoyPro.Engine
                              string.Join("; ", rows.Where(r => r.Destructive.Count > 0).Take(5).Select(r => EngineSetupEval.Who(result, r.Setup) + " x " + r.Target + ": " + r.Destructive[0])));
             foreach (EngineSetupEval.EvalRow row in result.Rows.Where(r => r.Error.Length > 0))
                 failures.Add(EngineSetupEval.Who(result, row.Setup) + " x " + row.Target + ": " + row.Error);
+            // (fix 2.7.6: a plan note on toggle / separate buttons that does not say what was placed for an aircraft fails
+            // every run - "Speed brake: one toggle button" over the F-16's extend / retract)
+            List<EngineSetupEval.EvalRow> wrongNotes = result.Rows.Concat(result.FillRows).Where(r => r.Error.Length == 0 && r.Economy.Any(e => e.StartsWith("notes:", StringComparison.Ordinal))).ToList();
+            if (wrongNotes.Count > 0)
+                failures.Add("plan notes that do not match the placement in " + wrongNotes.Count.ToString(CultureInfo.InvariantCulture) + " rows: " +
+                             string.Join("; ", wrongNotes.Take(5).Select(r => EngineSetupEval.Who(result, r.Setup) + " x " + r.Target + " (" + r.Stage + "): " + r.Economy.First(e => e.StartsWith("notes:", StringComparison.Ordinal)))));
+            int maxEconomy;
+            if (maxEconomyText != null && int.TryParse(maxEconomyText, NumberStyles.Integer, CultureInfo.InvariantCulture, out maxEconomy))
+            {
+                List<EngineSetupEval.EvalRow> small = result.Rows.Concat(result.FillRows).Where(r => r.Buttons <= EngineSetupEval.EconomySetupButtons && r.Error.Length == 0).ToList();
+                int violations = small.Sum(EngineSetupEval.EconomyViolations);
+                if (violations > maxEconomy)
+                    failures.Add("economy violations on small / medium setups " + violations.ToString(CultureInfo.InvariantCulture) + " > " + maxEconomy.ToString(CultureInfo.InvariantCulture) + ": " +
+                                 string.Join("; ", small.Where(r => EngineSetupEval.EconomyViolations(r) > 0).Take(5).Select(r => EngineSetupEval.Who(result, r.Setup) + " x " + r.Target + " (" + r.Stage + "): " +
+                                                                                                                                 r.Economy.First(e => !e.StartsWith("consistency:", StringComparison.Ordinal)))));
+            }
             if (minRow > 0)
             {
                 foreach (EngineSetupEval.EvalRow row in rows.Where(r => r.Error.Length == 0 && r.Coverage < minRow))
@@ -2459,6 +2575,8 @@ namespace JoyPro.Engine
                 if (piped.Count > 0)
                     sb.AppendLine("In-flight essentials after Auto Group + Fill all: " + EngineSetupEval.EssentialsSummary(piped));
                 sb.AppendLine("All: " + summary(rows));
+                sb.AppendLine("Economy: " + EngineSetupEval.EconomySummary(result.Rows) + "; fill the gaps: " + EngineSetupEval.EconomySummary(result.FillRows) +
+                              (result.FillRows.Count > 0 ? ", " + summary(result.FillRows) : string.Empty));
                 sb.AppendLine("Popular: " + summary(rows.Where(r => r.SetupKind == "popular")));
                 sb.AppendLine("Random (seed " + seed.ToString(CultureInfo.InvariantCulture) + ", repeat with --seed " + seed.ToString(CultureInfo.InvariantCulture) + "): " + summary(rows.Where(r => r.SetupKind == "random")));
                 if (regressionRows.Count > 0)

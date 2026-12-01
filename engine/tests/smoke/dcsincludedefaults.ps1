@@ -78,15 +78,18 @@ try {
     $idList = Run-Engine @("--profile", $idProfile, "--remap-missing-devices", "false", "relations", "list")
     Assert-True ($idList.ExitCode -eq 0) ("relations list failed: " + $idList.Output)
     $idRelations = ($idList.Output | ConvertFrom-Json).Relations
-    $idGear = @($idRelations | Where-Object { $_.Name -like "Gear__Keyboard__G__default__button" })
+    # (imported relations carry the readable title, "Gear", "Gear (2)": found by title, device and key)
+    $idByInput = { param($title, $device, $key) @($idRelations | Where-Object { ($_.Name -eq $title -or $_.Name -like ($title + " (*)")) -and $_.Bind.Joystick -like $device -and $_.Bind.JButton -eq $key }) }
+    Assert-True (@($idRelations | Where-Object { $_.Name -like "*__*" }).Count -eq 0) "imported relations get readable names, never the machine key."
+    $idGear = @(& $idByInput "Gear" "Keyboard*" "G")
     Assert-True ($idGear.Count -eq 1) "the keyboard Gear default must be one relation."
     $idGearPlanes = @($idGear[0].Nodes | ForEach-Object { $_.Aircraft.PSObject.Properties | Where-Object { $_.Value } | ForEach-Object { $_.Name } })
     Assert-SetEquivalent $idGearPlanes @("SmokeDefB") "the keyboard Gear default of SmokeDefA is left out (the box's generic Gear default has the action), SmokeDefC has no file."
-    $idFlaps = @($idRelations | Where-Object { $_.Name -like "Flaps__Keyboard__LCtrl_F__default__button" })
+    $idFlaps = @(& $idByInput "Flaps" "Keyboard*" "F" | Where-Object { @($_.Bind.AllReformers).Count -eq 1 })
     Assert-True ($idFlaps.Count -eq 1 -and @($idFlaps[0].Bind.AllReformers).Count -eq 1) "a keyboard default keeps its modifier (LCtrl+F)."
-    Assert-True (@($idRelations | Where-Object { $_.Name -like "Brake__Keyboard__F__default__button" }).Count -eq 1) "F and LCtrl+F are two inputs."
+    Assert-True (@(& $idByInput "Brake" "Keyboard*" "F" | Where-Object { @($_.Bind.AllReformers).Count -eq 0 }).Count -eq 1) "F and LCtrl+F are two inputs."
     Assert-True (@($idRelations | Where-Object { $_.Bind.Joystick -like "Smoke Box*" }).Count -eq 3) "the button box has the user's own bind and DCS's generic Gear (SmokeDefA) and Fire (SmokeDefB); the generic Fire on its own input is left out."
-    Assert-True (@($idRelations | Where-Object { $_.Name -like "View*" -or $_.Name -like "Own_Key_Default*" -or $_.Name -like "Lights_Other*" }).Count -eq 0) "removed, own-input and shared-input defaults must not be imported."
+    Assert-True (@($idRelations | Where-Object { $_.Name -like "View*" -or $_.Name -like "Own*Key*Default*" -or $_.Name -like "Lights*Other*" }).Count -eq 0) "removed, own-input and shared-input defaults must not be imported."
 
     $idValidate = Run-Engine @("--profile", $idProfile, "--remap-missing-devices", "false", "profile", "validate", "--text")
     Assert-True ($idValidate.ExitCode -eq 0) ("the defaults must not give check errors: " + $idValidate.Output)

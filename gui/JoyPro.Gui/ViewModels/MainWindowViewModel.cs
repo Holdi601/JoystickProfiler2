@@ -1067,6 +1067,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         LayoutEditorConnectors.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanSaveLayoutEditorTemplate));
         InitializeLayoutWorkspace();
         InitializeSettingsPage();
+        InitializeDevicePictures();
         InitializeSheetStyle(loadPersistedUiSettings);
         LayoutEditorTables.CollectionChanged += (_, e) => ApplySheetStyleToNewItems(e.NewItems);
         LayoutEditorConnectors.CollectionChanged += (_, e) => ApplySheetStyleToNewItems(e.NewItems);
@@ -2561,7 +2562,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     {
         if (string.IsNullOrWhiteSpace(ProfilePath))
         {
-            StatusText = T("Set profile path before saving.");
+            StatusText = T("No profile is open yet. On the Start page: open a profile, create a new one, or let JoyPro lay it out for you.");
             return;
         }
 
@@ -5604,14 +5605,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         if (removeByRelation.Count == 0)
         {
             StatusText = removedTemporary > 0
-                ? T("Removed {0} temporary modifier(s).", removedTemporary.ToString(CultureInfo.InvariantCulture))
-                : T("Selected modifier(s) are not attached to any relation.");
+                ? Plural("Removed {0} temporary modifier.", "Removed {0} temporary modifiers.", removedTemporary)
+                : Plural("The selected modifier is not used by any relation.", "The selected modifiers are not used by any relation.", selectedModifiers.Count);
             RefreshModifierValidationState();
             return;
         }
 
         if (!await ConfirmAsync(T("Delete {0} everywhere?", string.Join(", ", selectedModifiers)),
-                T("The modifier comes off {0} bind(s); the binds stay. Undo (Ctrl+Z) puts it back.", removeByRelation.Count.ToString(CultureInfo.InvariantCulture)),
+                Plural("The modifier comes off {0} bind; the bind stays. Undo (Ctrl+Z) puts it back.", "The modifier comes off {0} binds; the binds stay. Undo (Ctrl+Z) puts it back.", removeByRelation.Count),
                 T("Delete"), isDanger: true))
             return;
 
@@ -5625,7 +5626,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 args,
                 includeProfile: true,
                 mutatesProfile: true,
-                busyLabel: "Removing modifier(s) from " + relation + "...");
+                busyLabel: (modifiers.Count == 1 ? "Removing a modifier from " : "Removing modifiers from ") + relation + "...");
             if (result?.ExitCode == 0)
                 successCount++;
             else
@@ -5638,7 +5639,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         {
             StatusText = T("Removed selected modifier(s) from {0} relation(s).", successCount.ToString(CultureInfo.InvariantCulture));
             if (removedTemporary > 0)
-                StatusText += T(" Also removed {0} temporary modifier(s).", removedTemporary.ToString(CultureInfo.InvariantCulture));
+                StatusText += Plural(" Also removed {0} temporary modifier.", " Also removed {0} temporary modifiers.", removedTemporary);
         }
         else
         {
@@ -8189,7 +8190,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             }
             else
             {
-                StatusText = T("Profile path required for this command.");
+                // Never a dead end: what to do, not what is missing (the Start page shows the three big choices).
+                StatusText = T("No profile is open yet. On the Start page: open a profile, create a new one, or let JoyPro lay it out for you.");
                 // The tests check that no page runs a profile command while no profile is open.
                 ProfileCommandsWithoutProfile.Add(string.Join(" ", commandList));
                 return null;
@@ -8508,8 +8510,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             : string.Join(",", normalized);
     }
 
+    // The setup's import of only some aircraft (its answers per aircraft): these folders, whatever the import page says.
+    private List<string>? dcsImportPlanesOverride;
+
     private List<string> BuildEffectiveDcsPlaneFilter()
     {
+        if (dcsImportPlanesOverride != null)
+            return dcsImportPlanesOverride.OrderBy(v => v, StringComparer.OrdinalIgnoreCase).ToList();
         if (ImportAllDcsPlanes)
             return [];
 

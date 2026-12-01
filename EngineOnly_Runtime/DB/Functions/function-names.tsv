@@ -1,0 +1,695 @@
+# JoyPro readable function names: slot id -> the name a new relation gets (Setup wizard, Auto Group). Written for JoyPro.
+# Source: tools/function_names.py, reviewed by hand. Columns: id, name.
+a10_dms_down	DMS down
+a10_dms_left	DMS left
+a10_dms_right	DMS right
+a10_dms_up	DMS up
+afterburner	Afterburner
+ah64_cpg_iat	CPG: IAT (auto track)
+ah64_cpg_lmc	CPG: LMC (linear motion compensation)
+ah64_cpg_ofs	CPG: IAT offset
+ah64_cpg_store	CPG: store target
+ah64_cpg_update	CPG: update
+ah64_track_controller_x	Sight track controller left/right
+ah64_track_controller_y	Sight track controller up/down
+ai_give_consent	AI crew: give consent
+ai_menu_down	AI crew menu down
+ai_menu_left	AI crew menu left
+ai_menu_right	AI crew menu right
+ai_menu_up	AI crew menu up
+airbakeextend	Speed brake extend
+airbrake_toggle	Speed brake (toggle)
+airbrakeretract	Speed brake retract
+ajs_a2	Trigger safety (A2)
+ajs_t1	Target switch (T1)
+antiskidoff	Anti-skid off
+antiskidon	Anti-skid on
+apu_start	APU start
+atc_engage	Autothrottle engage
+autopilot_altitude_hold	Autopilot: altitude hold
+autopilot_heading_hold	Autopilot: heading hold
+autopilot_attitude_hold	Autopilot: attitude hold
+autopilot_auto_hover	Autopilot: hover hold
+autopilot_off	Autopilot off
+autopilot_on	Autopilot on
+autopilot_pitch_off	Autopilot pitch channel off
+autopilot_pitch_on	Autopilot pitch channel on
+autopilot_roll_off	Autopilot roll channel off
+autopilot_roll_on	Autopilot roll channel on
+autopilot_route	Autopilot: route
+autopilot_yaw_off	Autopilot yaw channel off
+autopilot_yaw_on	Autopilot yaw channel on
+canopy_close	Canopy close
+canopy_open	Canopy open
+clearradiation	Clear radiation
+cms_aft_panic_or_just_chaff	Chaff (CMS back)
+cms_depress_ecm	Jammer (CMS press)
+cms_fwd_start_program_or_just_flare	Flares and chaff program (CMS forward)
+cms_left	CMS left
+cms_right	CMS right
+comm1_up	Radio 1: talk
+comm2_down	Radio 2: talk
+comm3_aft_ics	Intercom: talk
+comm4_fwd_iff	IFF check
+dragchute	Drag chute
+dummyunbindrelation	Unbind placeholder
+easycomms	Command menu
+f14_dlc_aft	Direct lift control aft
+f14_dlc_fwd	Direct lift control forward
+f14_lantirn_agc_mgc	Targeting pod: gain mode
+f14_lantirn_mode_toggle	Targeting pod: mode
+f14_lantirn_pitch	Targeting pod slew up/down
+f14_lantirn_yaw	Targeting pod slew left/right
+f14_wing_sweep_aft	Wing sweep aft
+f14_wing_sweep_auto	Wing sweep auto
+f14_wing_sweep_bomb	Wing sweep bomb
+f14_wing_sweep_fwd	Wing sweep forward
+f_16_df_center_jf_nav_m2k_cmd_centerdepress	Dogfight switch: middle
+f_16_df_df_m2k_cqb_nav_mode_next	Dogfight switch: dogfight
+f_16_jf_df_m_m2k_cqa_mode_prev	Dogfight switch: missile override
+fbw_disconnect	Autopilot disconnect (paddle)
+flaps_toggle	Flaps (toggle)
+flapsdown	Flaps down
+flapsneutral	Flaps middle
+flapsup	Flaps up
+flir_bhot_boat_fwd	Boat switch forward
+flir_ccd_boat_center_eo_on_off	Boat switch middle
+flir_whot_boat_aft	Boat switch back
+formlightsaxis	Formation lights (axis)
+fov_toggle_china_hat_fwd	China hat forward
+gear_toggle	Landing gear (toggle)
+gearin	Landing gear up
+gearout	Landing gear down
+gun_safety_lever_toggle	Gun safety (toggle)
+gunarm	Gun armed
+gunsafe	Gun safe
+hcu_x	Hand control unit left/right
+hcu_y	Hand control unit up/down
+hideaimingarrow	Hide aiming arrow
+hmd_axis	Helmet display brightness
+instrumentlightsaxis1	Instrument lights (axis 1)
+instrumentlightsaxis2	Instrument lights (axis 2)
+instrumentlightsaxis3	Instrument lights (axis 3)
+jettison_cover_weapons	Jettison cover
+jettison_fuel	Fuel dump
+jettison_weapons	Jettison stores
+jettisonlfus	Jettison left fuselage station
+jettisonrack	Jettison racks
+jettisonrfus	Jettison right fuselage station
+jettisonsafe	Jettison safe
+jettisonstores	Jettison stores (all)
+jettiston_selective	Jettison selected
+kneeboard_next_pg	Kneeboard: next page
+kneeboard_previous_pg	Kneeboard: previous page
+kneeboard_toggle	Kneeboard (show / hide)
+laser_1nd_detent	Laser (first detent)
+launchbarextend	Launch bar extend
+launchbarretract	Launch bar retract
+launchweapon	Weapon release
+left_engine_start	Left engine start
+left_engine_stop	Left engine stop
+lights_ext_aar	Refuelling lights dimmer
+lights_ext_aar_2	Refuelling lights brighter
+lights_ext_collision_off	Anti-collision lights off
+lights_ext_collision_on	Anti-collision lights on
+lights_ext_landing_taxi_off	Landing / taxi lights off
+lights_ext_landing_taxi_off1	Landing / taxi lights off (second switch)
+lights_ext_landing_taxi_on	Landing / taxi lights on
+lights_ext_landing_taxi_on1	Landing / taxi lights: second setting (taxi / land)
+lights_ext_navigation_off	Navigation lights off
+lights_ext_navigation_off1	Navigation lights off (second switch)
+lights_ext_navigation_on	Navigation lights on
+lights_ext_navigation_on1	Navigation lights: second setting (dim / flash)
+lights_ext_off	Exterior lights off
+lights_ext_on	Exterior lights on
+lights_ext_formation	Formation lights dimmer
+lights_ext_formation_2	Formation lights brighter
+lights_in_flashlight	Flashlight
+lights_in_flood	Flood lights dimmer
+lights_in_flood_2	Flood lights brighter
+lights_in_flood1	Flood lights 1 dimmer
+lights_in_flood1_2	Flood lights 1 brighter
+lights_in_flood2	Flood lights 2 dimmer
+lights_in_flood2_2	Flood lights 2 brighter
+lights_in_instrument	Instrument lights dimmer
+lights_in_instrument_2	Instrument lights brighter
+lights_in_instrument1	Instrument lights 1 dimmer
+lights_in_instrument1_2	Instrument lights 1 brighter
+lights_in_instrument2	Instrument lights 2 dimmer
+lights_in_instrument2_2	Instrument lights 2 brighter
+lights_in_instrument3	Instrument lights 3 dimmer
+lights_in_instrument3_2	Instrument lights 3 brighter
+master_arm_off	Master arm off
+master_arm_on	Master arm on
+master_arm_toggle	Master arm (toggle)
+mfd_center_b1	Centre display button B1
+mfd_center_b2	Centre display button B2
+mfd_center_b3	Centre display button B3
+mfd_center_b4	Centre display button B4
+mfd_center_b5	Centre display button B5
+mfd_center_l1	Centre display button L1
+mfd_center_l2	Centre display button L2
+mfd_center_l3	Centre display button L3
+mfd_center_l4	Centre display button L4
+mfd_center_l5	Centre display button L5
+mfd_center_l6	Centre display button L6
+mfd_center_l7	Centre display button L7
+mfd_center_l8	Centre display button L8
+mfd_center_r1	Centre display button R1
+mfd_center_r2	Centre display button R2
+mfd_center_r3	Centre display button R3
+mfd_center_r4	Centre display button R4
+mfd_center_r5	Centre display button R5
+mfd_center_r6	Centre display button R6
+mfd_center_r7	Centre display button R7
+mfd_center_r8	Centre display button R8
+mfd_center_right_b1	Centre right display button B1
+mfd_center_right_b2	Centre right display button B2
+mfd_center_right_b3	Centre right display button B3
+mfd_center_right_b4	Centre right display button B4
+mfd_center_right_b5	Centre right display button B5
+mfd_center_right_l1	Centre right display button L1
+mfd_center_right_l2	Centre right display button L2
+mfd_center_right_l3	Centre right display button L3
+mfd_center_right_l4	Centre right display button L4
+mfd_center_right_l5	Centre right display button L5
+mfd_center_right_r1	Centre right display button R1
+mfd_center_right_r2	Centre right display button R2
+mfd_center_right_r3	Centre right display button R3
+mfd_center_right_r4	Centre right display button R4
+mfd_center_right_r5	Centre right display button R5
+mfd_center_right_t1	Centre right display button T1
+mfd_center_right_t2	Centre right display button T2
+mfd_center_right_t3	Centre right display button T3
+mfd_center_right_t4	Centre right display button T4
+mfd_center_right_t5	Centre right display button T5
+mfd_center_t1	Centre display button T1
+mfd_center_t2	Centre display button T2
+mfd_center_t3	Centre display button T3
+mfd_center_t4	Centre display button T4
+mfd_center_t5	Centre display button T5
+mfd_left_b1	Left display button B1
+mfd_left_b2	Left display button B2
+mfd_left_b3	Left display button B3
+mfd_left_b4	Left display button B4
+mfd_left_b5	Left display button B5
+mfd_left_b6	Left display button B6
+mfd_left_l1	Left display button L1
+mfd_left_l2	Left display button L2
+mfd_left_l3	Left display button L3
+mfd_left_l4	Left display button L4
+mfd_left_l5	Left display button L5
+mfd_left_l6	Left display button L6
+mfd_left_l7	Left display button L7
+mfd_left_l8	Left display button L8
+mfd_left_r1	Left display button R1
+mfd_left_r2	Left display button R2
+mfd_left_r3	Left display button R3
+mfd_left_r4	Left display button R4
+mfd_left_r5	Left display button R5
+mfd_left_r6	Left display button R6
+mfd_left_r7	Left display button R7
+mfd_left_r8	Left display button R8
+mfd_left_t1	Left display button T1
+mfd_left_t2	Left display button T2
+mfd_left_t3	Left display button T3
+mfd_left_t4	Left display button T4
+mfd_left_t5	Left display button T5
+mfd_left_t6	Left display button T6
+mfd_right_b1	Right display button B1
+mfd_right_b2	Right display button B2
+mfd_right_b3	Right display button B3
+mfd_right_b4	Right display button B4
+mfd_right_b5	Right display button B5
+mfd_right_b6	Right display button B6
+mfd_right_l1	Right display button L1
+mfd_right_l2	Right display button L2
+mfd_right_l3	Right display button L3
+mfd_right_l4	Right display button L4
+mfd_right_l5	Right display button L5
+mfd_right_l6	Right display button L6
+mfd_right_l7	Right display button L7
+mfd_right_l8	Right display button L8
+mfd_right_r1	Right display button R1
+mfd_right_r2	Right display button R2
+mfd_right_r3	Right display button R3
+mfd_right_r4	Right display button R4
+mfd_right_r5	Right display button R5
+mfd_right_r6	Right display button R6
+mfd_right_r7	Right display button R7
+mfd_right_r8	Right display button R8
+mfd_right_t1	Right display button T1
+mfd_right_t2	Right display button T2
+mfd_right_t3	Right display button T3
+mfd_right_t4	Right display button T4
+mfd_right_t5	Right display button T5
+mfd_right_t6	Right display button T6
+mi24gointoaiming	Operator: aiming station
+mig_21_radar_locked_beam_off	Radar: locked beam off
+mig_21_radar_locked_beam_on	Radar: locked beam on
+mig_21_radar_low_alt_filter	Radar: low altitude filter
+mig_21_radar_low_speed_target	Radar: low speed target
+mig_21_radar_passive	Radar: passive
+mig_21_radar_weather	Radar: weather
+mode_a2a_bvr	Master mode: air to air
+mode_a2a_cas	Master mode: dogfight
+mode_a2g	Master mode: air to ground
+mode_hmd	Helmet display (toggle)
+mode_ldg	Master mode: landing
+mode_nav	Master mode: navigation
+mode_to	Master mode: take-off
+nosewheel_steering_lasing_2nd_detent	Nosewheel steering
+nozzle_angle_mixture_control	Mixture / nozzle angle
+nvg	Night vision goggles
+nvg_bright	Night vision dimmer
+nvg_bright_2	Night vision brighter
+nvg_mode_1	Night vision mode 1
+nvg_mode_2	Night vision mode 2
+parkbreakccw	Parking brake (turn left)
+parkbreakcw	Parking brake (turn right)
+parkbreakpull	Parking brake on
+parkbreakstow	Parking brake off
+pitch	Pitch
+positionlightaxis	Position lights (axis)
+radar_gunsight_rng	Gunsight range -
+radar_gunsight_rng_2	Gunsight range +
+radar_azimuth_left	Radar azimuth left
+radar_azimuth_right	Radar azimuth right
+radar_bars_decrease	Radar bars fewer
+radar_bars_increase	Radar bars more
+radar_cone_change	Radar range -
+radar_cone_change_2	Radar range +
+radar_elevation_auto	Radar elevation auto
+radar_elevation_down	Radar elevation down
+radar_elevation_up	Radar elevation up
+radar_elint	Radar: ELINT
+radar_eo_on	Radar: electro-optical
+radar_frequency_down	Radar frequency down
+radar_frequency_up	Radar frequency up
+radar_lock	Radar lock
+radar_next_mode_f1	Radar mode: next
+radar_on	Radar on
+radar_prev_mode_f1	Radar mode: previous
+radar_silent	Radar silent
+radar_tws_rws_toggle	Radar TWS / RWS (toggle)
+radar_unlock	Radar unlock
+radiator_close	Radiator close
+radiator_open	Radiator open
+refuel_probe_in	Refuelling probe in
+refuel_probe_out	Refuelling probe out
+reset_curser_fov_out_lss_china_aft	China hat back
+reverse_thrust	Thrust reverser
+right_engine_start	Right engine start
+right_engine_stop	Right engine stop
+roll	Roll
+rpm_control	Propeller RPM
+rpm_decrease	Propeller RPM -
+rpm_increase	Propeller RPM +
+throttle_up_button	Throttle up (button)
+throttle_down_button	Throttle down (button)
+rudder	Rudder
+salute	Salute
+select_gun	Select gun
+select_heater	Select heat-seeking missile
+select_mrm	Select radar missile
+select_mrm_2	Select radar missile (second switch)
+select_off	Weapon select off
+sensor_select_aft	Sensor select back
+sensor_select_depress_fov_zoom_out	Sensor select press
+sensor_select_fwd_ins_mis_uncage	Sensor select forward
+sensor_select_left	Sensor select left
+sensor_select_right	Sensor select right
+set3rdseat	Seat 3
+set4thseat	Seat 4
+setpilotseat	Pilot seat
+setwsorioseat	Back seat
+space_speed_limiter	Speed limiter
+space_strafe_fwdaft	Forward / back thrust
+space_strafe_hor	Strafe left / right
+space_strafe_ver	Strafe up / down
+space_yaw	Yaw axis
+tailhook_down	Tail hook down
+tailhook_toggle	Tail hook (toggle)
+tailhook_up	Tail hook up
+tailwheel_lock	Tailwheel lock
+target_management_system_down	Target switch (TMS) down
+target_management_system_left	Target switch (TMS) left
+target_management_system_press	Target switch (TMS) press
+target_management_system_right	Target switch (TMS) right
+target_management_system_up	Target switch (TMS) up
+tdc_horizontal	TDC slew left/right
+tdc_vertical	TDC slew up/down
+tdc_vertical_inv	TDC slew up/down
+tgpcameraon	Targeting pod camera on
+throttlef1	Throttle (one lever)
+throttlejeffmirage21	Throttle (one lever)
+throttleleft	Throttle left
+throttleleft29	Throttle left
+throttleleftj11	Throttle left
+throttleleftnonab	Throttle left (no afterburner)
+throttleright	Throttle right
+throttleright29	Throttle right
+throttlerightj11	Throttle right
+throttlerightnonab	Throttle right (no afterburner)
+toggle_crew_ai	AI crew (toggle)
+toggle_units	Units (toggle)
+trigger1ststage	Trigger: first stage
+trigger2ndstage	Fire gun
+trim_nosedown	Trim nose down
+trimleft	Trim left wing down
+trimmerset	Trimmer (helicopter)
+trimnoseup	Trim nose up
+trimreset	Trim reset
+trimright	Trim right wing down
+tws_man	Radar TWS manual
+ufc	Keypad -
+ufc_2	Keypad +
+ufc_0	Keypad 0
+ufc_1	Keypad 1
+ufc_2_2	Keypad 2
+ufc_3	Keypad 3
+ufc_4	Keypad 4
+ufc_5	Keypad 5
+ufc_6	Keypad 6
+ufc_7	Keypad 7
+ufc_8	Keypad 8
+ufc_9	Keypad 9
+ufc_a	Keypad A
+ufc_aa	UFC AA
+ufc_ag	UFC AG
+ufc_b	Keypad B
+ufc_c	Keypad C
+ufc_clear	Keypad CLEAR
+ufc_comm1	UFC comm1
+ufc_comm2	UFC comm2
+ufc_d	Keypad D
+ufc_datalink	UFC datalink
+ufc_divide	Keypad /
+ufc_dot	Keypad point
+ufc_dp1	UFC DP1
+ufc_dp2	UFC DP2
+ufc_dp3	UFC DP3
+ufc_dp4	UFC DP4
+ufc_dp5	UFC DP5
+ufc_dp6	UFC DP6
+ufc_e	Keypad E
+ufc_edit	UFC EDIT
+ufc_enter	Keypad ENTER
+ufc_f	Keypad F
+ufc_func	UFC FUNC
+ufc_g	Keypad G
+ufc_h	Keypad H
+ufc_i	Keypad I
+ufc_iff	UFC IFF
+ufc_ils	UFC ILS
+ufc_j	Keypad J
+ufc_k	Keypad K
+ufc_l	Keypad L
+ufc_m	Keypad M
+ufc_mastercaution	UFC master caution
+ufc_modedown	UFC mode down
+ufc_modeleft	UFC mode left
+ufc_moderight	UFC mode right
+ufc_modeup	UFC mode up
+ufc_multiply	Keypad *
+ufc_n	Keypad N
+ufc_o	Keypad O
+ufc_onoff	UFC ON/OFF
+ufc_p	Keypad P
+ufc_q	Keypad Q
+ufc_r	Keypad R
+ufc_s	Keypad S
+ufc_space	Keypad space
+ufc_t	Keypad T
+ufc_tcn	UFC TCN
+ufc_u	Keypad U
+ufc_v	Keypad V
+ufc_w	Keypad W
+ufc_x	Keypad X
+ufc_y	Keypad Y
+ufc_z	Keypad Z
+uncage	Missile seeker uncage
+weaponselector1	Weapon select 1
+weaponselector2	Weapon select 2
+weaponselector3	Weapon select 3
+weaponselector4	Weapon select 4
+weaponselector5_ground_gun	Weapon select 5 (ground gun)
+wheelbrakeleftanalog	Wheel brake left
+wheelbrakeleftanaloginv	Wheel brake left
+wheelbrakerightanalog	Wheel brake right
+wheelbrakerightanaloginv	Wheel brake right
+wingfoldcenter	Wing fold middle
+wingfoldfold	Wing fold
+wingfoldspread	Wing spread
+wingfoldstow	Wing fold stow
+wingspan_decr_target_size_decrease	Gunsight target size -
+wingspan_incr_target_size_increase	Gunsight target size +
+wp_decrease	Previous waypoint
+wp_increment	Next waypoint
+zoom	Zoom
+ns430_cdi	NS430 CDI
+ns430_clr	NS430 CLR
+ns430_com	NS430 COM
+ns430_com_2	NS430 COM+
+ns430_directto	NS430 Direct-to
+ns430_ent	NS430 ENT
+ns430_fpl	NS430 FPL
+ns430_lbd	NS430 LBD
+ns430_lbi	NS430 LBI
+ns430_lsd	NS430 LSD
+ns430_lsi	NS430 LSI
+ns430_lsp	NS430 LSP
+ns430_menu	NS430 MENU
+ns430_msg	NS430 MSG
+ns430_obs	NS430 OBS
+ns430_proc	NS430 PROC
+ns430_rbd	NS430 RBD
+ns430_rbi	NS430 RBI
+ns430_rngdown	NS430 RNGDOWN
+ns430_rngup	NS430 RNGUP
+ns430_rsd	NS430 RSD
+ns430_rsi	NS430 RSI
+ns430_rsp	NS430 RSP
+ns430_toggle	NS430 TOGGLE
+space_activate_radar	Activate radar
+space_boost	Boost
+space_cruise_control	Cruise control
+throttle_zero	Throttle to zero (full stop)
+space_cycle_camera_view	Camera view (cycle)
+space_cycle_gimbal	Gimbal mode (cycle)
+space_decouple	Decoupled mode (toggle)
+space_docking_camera	Docking camera
+space_docking_mode	Docking mode
+space_fire_mining_laser	Fire mining laser
+space_flight_ready	Flight ready
+space_gear_down	Landing gear down
+space_gear_up	Landing gear up
+space_g_safety	G-safety (toggle)
+space_invoke_docking	Invoke docking
+space_lead_lag_cycle	Lead / lag reticle (cycle)
+space_light	Ship lights (toggle)
+space_lock_doors	Doors lock
+space_lock_under_reticle	Lock under reticle
+space_look_ahead_toggle	Look-ahead (toggle)
+space_mining_laser_decrease	Mining laser decrease
+space_mining_laser_increase	Mining laser increase
+space_mining_laser_switch	Mining laser switch
+space_mining_mode	Mining mode
+space_missile_cycle	Next missile
+space_missile_decrease	Missiles: arm one less
+space_missile_increase	Missiles: arm one more
+space_missile_mode	Missile mode
+space_pin_selected	Pin selected
+space_power_off	Power off
+space_power_on	Power on
+space_power_triangle_max_engine	Power to engines
+space_power_triangle_max_shield	Power to shields
+space_power_triangle_max_weapons	Power to weapons
+space_power_triangle_reset	Power distribution reset
+space_quantum_engage	Quantum drive engage
+space_quantum_travel_system	Quantum travel mode
+space_salvage_mode	Salvage mode
+space_scanning_mode	Scanning mode
+space_shield_back	Shields to back
+space_shield_front	Shields to front
+space_shield_left	Shields to left
+space_shield_right	Shields to right
+space_shields_off	Shields off
+space_shields_on	Shields on
+space_shields_reset	Shields reset
+space_target_closest_hostile	Nearest hostile target
+space_target_hostile_next	Next hostile target
+space_target_subsystem	Target subsystem
+space_target_subsystem_reset	Target subsystem reset
+space_thrusters_off	Thrusters off
+space_thrusters_on	Thrusters on
+space_unlock_doors	Doors unlock
+space_unpin_selected	Unpin selected
+space_vtol	VTOL
+space_weapons_off	Weapons off
+space_weapons_on	Weapons on
+tdc_slew_up	TDC slew up
+tdc_slew_down	TDC slew down
+tdc_slew_left	TDC slew left
+tdc_slew_right	TDC slew right
+tdc_depress	TDC press (designate)
+view_snap_forward	Look forward
+view_snap_back	Look back
+view_snap_left	Look left
+view_snap_right	Look right
+view_look_horizontal	Look left/right (axis)
+view_look_vertical	Look up/down (axis)
+wheelbrakes_button	Wheel brake
+wheelbrakesanalog	Wheel brake
+wheelbrakeleft_button	Wheel brake left (button)
+wheelbrakeright_button	Wheel brake right (button)
+apu_stop	APU stop
+airbrake_axis	Speed brake (axis)
+altimeter_baro_local	Altimeter: local pressure
+altimeter_baro_std	Altimeter: standard pressure
+altimeter_baro	Altimeter pressure +
+altimeter_baro_2	Altimeter pressure -
+anti_ice_engine	Anti-ice: engine
+anti_ice_propeller	Anti-ice: propeller
+anti_ice_windshield	Anti-ice: windshield
+anti_ice_wing	Anti-ice: wing
+autobrake	Autobrake +
+autobrake_2	Autobrake -
+autopilot_airspeed_hold	Autopilot: airspeed hold
+autopilot_approach	Autopilot: approach
+autopilot_back_course	Autopilot: back course
+autopilot_course_down	Autopilot: course down
+autopilot_course_up	Autopilot: course up
+autopilot_flight_director	Autopilot: flight director
+autopilot_flight_level_change	Autopilot: flight level change
+autopilot_localizer	Autopilot: localizer
+autopilot_mach_hold	Autopilot: mach hold
+autopilot_master	Autopilot: master
+autopilot_speed_down	Autopilot: speed down
+autopilot_speed_up	Autopilot: speed up
+autopilot_vs_down	Autopilot: VS down
+autopilot_vs_up	Autopilot: VS up
+autopilot_vertical_speed	Autopilot: vertical speed
+autopilot_yaw_damper	Autopilot: yaw damper
+autothrottle_disconnect	Autothrottle disconnect
+autothrottle_toga	Autothrottle TOGA
+bomb_bay_doors	Bomb bay doors
+com1_swap	COM1 frequency swap
+canopy_toggle	Canopy (toggle)
+cargo_drop_sling	Cargo drop / sling
+cockpit_interaction_decrease	Cockpit interaction: decrease
+cockpit_interaction_increase	Cockpit interaction: increase
+cockpit_interaction_secondary	Cockpit interaction: secondary
+condition_lever_axis	Condition lever
+eject	Eject
+electrics_alternator	Electrics: alternator
+electrics_avionics_master	Electrics: avionics master
+electrics_battery	Electrics: battery
+electrics_avionics2_off	Electrics: avionics bus 2 off
+electrics_avionics2_on	Electrics: avionics bus 2 on
+electrics_avionics_off	Electrics: avionics off
+electrics_avionics_on	Electrics: avionics on
+electrics_alternator_off	Electrics: alternator off
+electrics_alternator_on	Electrics: alternator on
+electrics_battery_off	Electrics: battery off
+electrics_battery_on	Electrics: battery on
+electrics_battery_alternator	Battery and alternator
+engine_auto_start	Engine auto start
+engine_auto_stop	Engine auto stop
+engine_primer	Engine primer
+fire_extinguisher	Fire extinguisher
+fire_special_weapon	Fire special weapon
+firefighting_drop_door	Firefighting: drop door
+firefighting_scoop	Firefighting: scoop
+flaps_notch_down	Flaps one step down
+flaps_notch_up	Flaps one step up
+flaps_axis	Flaps (axis)
+fuel_pump	Fuel pump
+fuel_valves	Fuel valves
+g1000_mfd_clr	G1000 MFD CLR
+g1000_mfd_directto	G1000 MFD DIRECTTO
+g1000_mfd_ent	G1000 MFD ENT
+g1000_mfd_fpl	G1000 MFD FPL
+g1000_mfd_menu	G1000 MFD MENU
+g1000_mfd_proc	G1000 MFD PROC
+g1000_mfd_rbd	G1000 MFD RBD
+g1000_mfd_rbi	G1000 MFD RBI
+g1000_mfd_rngdown	G1000 MFD RNGDOWN
+g1000_mfd_rngup	G1000 MFD RNGUP
+g1000_mfd_rsd	G1000 MFD RSD
+g1000_mfd_rsi	G1000 MFD RSI
+g1000_mfd_rsp	G1000 MFD RSP
+g1000_mfd_sk1	G1000 MFD SK1
+g1000_mfd_sk10	G1000 MFD SK10
+g1000_mfd_sk11	G1000 MFD SK11
+g1000_mfd_sk12	G1000 MFD SK12
+g1000_mfd_sk2	G1000 MFD SK2
+g1000_mfd_sk3	G1000 MFD SK3
+g1000_mfd_sk4	G1000 MFD SK4
+g1000_mfd_sk5	G1000 MFD SK5
+g1000_mfd_sk6	G1000 MFD SK6
+g1000_mfd_sk7	G1000 MFD SK7
+g1000_mfd_sk8	G1000 MFD SK8
+g1000_mfd_sk9	G1000 MFD SK9
+g1000_pfd_sk1	G1000 PFD SK1
+g1000_pfd_sk10	G1000 PFD SK10
+g1000_pfd_sk11	G1000 PFD SK11
+g1000_pfd_sk12	G1000 PFD SK12
+g1000_pfd_sk2	G1000 PFD SK2
+g1000_pfd_sk3	G1000 PFD SK3
+g1000_pfd_sk4	G1000 PFD SK4
+g1000_pfd_sk5	G1000 PFD SK5
+g1000_pfd_sk6	G1000 PFD SK6
+g1000_pfd_sk7	G1000 PFD SK7
+g1000_pfd_sk8	G1000 PFD SK8
+g1000_pfd_sk9	G1000 PFD SK9
+gear_emergency_extend	Gear emergency extend
+gear_hand_pump	Gear hand pump
+hoist_extend	Hoist extend
+hoist_retract	Hoist retract
+lights_all_toggle	All lights (toggle)
+magnetos	Magnetos +
+magnetos_2	Magnetos -
+magnetos_both	Magnetos both
+magnetos_l	Magnetos left
+magnetos_off	Magnetos off
+magnetos_r	Magnetos right
+magnetos_start	Magnetos start
+nav1_swap	NAV1 frequency swap
+nosewheel_steering_axis	Nosewheel steering (axis)
+pitch_down_button	Pitch down (button)
+pitch_up_button	Pitch up (button)
+pitot_heat	Pitot heat
+radar_elevation_axis	Radar elevation (axis)
+radiator_axis	Radiator (axis)
+reload	Reload
+roll_left_button	Roll left (button)
+roll_right_button	Roll right (button)
+rotor_brake	Rotor brake
+rotor_clutch	Rotor clutch
+rotor_governor	Rotor governor
+space_cargo_scoop	Cargo scoop
+space_panel_comms	Comms panel
+space_panel_left	Left panel
+space_panel_right	Right panel
+space_panel_role	Role panel
+space_panel_tab_next	Panel: next tab
+space_panel_tab_prev	Panel: previous tab
+space_shield_cell	Shield cell
+space_system_map	System map
+spoilers_arm	Spoilers arm
+tow_release	Tow release
+trim_axis_aileron	Aileron trim (axis)
+trim_axis_elevator	Elevator trim (axis)
+trim_axis_rudder	Rudder trim (axis)
+trimrudderleft	Rudder trim left
+trimrudderright	Rudder trim right
+twist_yaw	Yaw (twist)
+view_center	View recenter
+view_cockpit	Cockpit view
+view_external	Outside view
+view_padlock	Padlock view
+water_ballast	Water ballast
+water_rudder	Water rudder
+yaw_left_button	Yaw left (button)
+yaw_right_button	Yaw right (button)

@@ -2,73 +2,56 @@
 title: First start
 status: full
 order: 3
-summary: The "Your games" window of the first start and its three buttons, the welcome that follows, linking portable installs, and the command lists.
+summary: The welcome of the first start and its three answers, the command lists JoyPro reads meanwhile, the Start page without a profile, and linking a game in another folder.
 ---
-The first time JoyPro starts, it looks for your games. Then it shows them in a window, "Your games". After that, a
-welcome asks what you want to do.
+The first time JoyPro starts, it looks for your games and asks one question: what do you want to do? Meanwhile it
+reads the controls of your games in the background.
 
 :::steps
-1. **Your games**<br>check the list
-2. **Done, and set everything up for me**<br>or **Done**
-3. **Quick setup**<br>or the welcome
+1. **The welcome**<br>pick one of three answers
+2. **Get me going as quickly as possible**<br>or the tour, or just open JoyPro
+3. **Write to my game**<br>your stick works in the game
 :::
 
-:::video first-start "The first start: your games"
+:::video first-start "The first start"
 :::
 
 :::layer beginner
-## The window "Your games"
-
-JoyPro looks for your games for a few seconds. Then a window shows one row per game.
-
-![The first-start window: found, linked and missing games](shot:first-start)
-
-| You see | What it means | What you can do |
-|---|---|---|
-| A ticked row with a folder | JoyPro found the game. | Nothing. Untick it if you do not want it in JoyPro. |
-| An unticked row | JoyPro did not find the game. | Nothing, if you do not have it. Have it elsewhere? Tick it and press **Browse...**. |
-| **Controls saved in** | Where the game keeps its controls. | Press **Browse...** there if yours are elsewhere, for example `Saved Games\DCS.openbeta`. |
-
-An unticked game is not hidden. Once you install it, JoyPro finds it.
-
-## The three buttons
-
-| Button | What happens next |
-|---|---|
-| **Done, and set everything up for me** | JoyPro saves your games. Then it sets up your stick, throttle and pedals by itself. |
-| **Done** | JoyPro saves your games. Then the welcome asks what you want to do. |
-| **Later** | Nothing changes. The welcome comes next. |
-
-New to JoyPro? Press **Done, and set everything up for me**. Then follow
-[[page:getting-started/quick-start.html|Quick start: make my stick work]].
-
-Want big text and short sentences? Tick **Easy words: big text, short sentences** in this window.
-
-You can open the window again any time: Settings > Games > **Run setup again**.
-
 ## The welcome
 
-After **Done** or **Later**, JoyPro asks once: what do you want to do? It marks the answer that fits your games as
-**suggested**.
-
-![The welcome: what do you want to do?](shot:welcome)
+![The welcome: three answers](shot:welcome)
 
 | Answer | What starts |
 |---|---|
-| **Play ACE COMBAT with my flight stick** | The quick setup and the pretend controller (virtual Xbox pad). |
-| **DCS World or Falcon BMS** | A tour of the DCS way: import, relations, curves, export, check. |
-| **Just make my stick work** | The quick setup. |
-| **Show me around** | A calm tour of JoyPro, step by step. |
-| **I used JoyPro 1** | Where each JoyPro 1 function sits now. It can open your old profile. |
-| **No tour** | Nothing. |
+| **Take the tour** | The tour that fits your games: the DCS way, the ACE COMBAT way, the JoyPro 1 way, or a calm tour of JoyPro. |
+| **Get me going as quickly as possible** | JoyPro lays out your stick, throttle and pedals for your games by itself. First it asks where to save your profile. You look at the result, say yes, and it writes it into your games. |
+| **I know JoyPro: just open it** | Nothing. JoyPro opens. |
 
-Press **Start**. **Not now** closes the welcome. It does not come back by itself; see
-[[page:how-do-i/easy-words-and-help.html|Easy words, tours and F1]] to get it back.
+JoyPro marks the answer that fits your games as **suggested**: with games and a stick on this PC that is **Get me
+going as quickly as possible**, the same as **Lay it out for me** on the Start page. The tour stays one click away.
+Press **Start**.
 
+**A game is missing?** opens the list of games JoyPro found. There you can link a game that is installed somewhere
+else (a portable copy, another drive). The same list: Settings > Games > **Run setup again**.
+
+## JoyPro reads the controls of your games
+
+JoyPro needs to know the controls of each game. At the first start it reads them from your installation, in the
+background. The welcome and the Start page show a progress bar and say which game it reads. You can go on meanwhile;
+the setup waits for it where it needs it.
+
+## No profile yet: the Start page
+
+A profile keeps your controls for all your games. Without one, the Start page shows three big cards on top:
+
+| Card | What happens |
+|---|---|
+| **Open a profile** | Pick your .pr0file. |
+| **Create a new profile** | JoyPro asks where to save it. A name is enough: it goes into Documents\JoyPro2\profiles. |
+| **Lay it out for me** (recommended for new users) | The same as **Get me going as quickly as possible**. |
 ## There is no Save button
 
-You do not need to make a profile first. JoyPro makes one for you. It saves after every change ("Saved" in the top
-bar). **Undo** and **Redo** work, even after a restart.
+JoyPro saves your profile after every change ("Saved" in the top bar). **Undo** and **Redo** work, even after a restart.
 :::
 
 :::layer advanced
@@ -82,8 +65,6 @@ bar). **Undo** and **Redo** work, even after a restart.
   BYOJoystick) show the location read-only; registry games (Nuclear Option) too.
 - A hidden game counts as not installed everywhere (export cards, watcher, filters, the HUD ...); your relations for it
   stay in the profile. Settings > Games lists hidden games with **Show again**.
-- **Done, and set everything up for me** answers the welcome with the quick way: the setup opens, and the welcome does
-  not open next to it.
 
 ## The command lists
 

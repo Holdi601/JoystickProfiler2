@@ -696,6 +696,8 @@ namespace JoyPro.Engine
                 : new Dictionary<string, Bind>(StringComparer.OrdinalIgnoreCase);
 
             Dictionary<string, string> signatureToRelation = BuildSignatureIndex(relations, binds);
+            // The names JoyPro's metadata gives rebinds of this import: a readable name never takes one of them.
+            HashSet<string> ownNames = new HashSet<string>(candidates.Where(c => c != null && !c.NameGenerated && !string.IsNullOrWhiteSpace(c.RelationName)).Select(c => c.RelationName.Trim()), StringComparer.OrdinalIgnoreCase);
             Dictionary<Bind, KeyValuePair<string, ScAxisValues>> appliedAxisValues = new Dictionary<Bind, KeyValuePair<string, ScAxisValues>>();
 
             for (int i = 0; i < candidates.Count; i++)
@@ -737,7 +739,14 @@ namespace JoyPro.Engine
                 string relationName = string.IsNullOrWhiteSpace(candidate.RelationName)
                     ? BuildGeneratedRelationName(candidate)
                     : candidate.RelationName.Trim();
-                if (relations.ContainsKey(relationName))
+                if (candidate.NameGenerated || string.IsNullOrWhiteSpace(candidate.RelationName))
+                {
+                    string readable = string.IsNullOrWhiteSpace(candidate.Title) || string.Equals(candidate.Title, candidate.ActionId, StringComparison.Ordinal)
+                        ? EngineReadableNames.FromStarCitizenId(candidate.ActionId)
+                        : candidate.Title;
+                    relationName = JoyPro.Engine.Games.GameProfileBridge.ReadableImportName(readable, candidate.ActionId, StarCitizenGame, "Star Citizen", relations, ownNames);
+                }
+                else if (relations.ContainsKey(relationName))
                     relationName = BuildUniqueRelationName(relationName, relations);
 
                 relation = new Relation();
@@ -1026,7 +1035,10 @@ namespace JoyPro.Engine
                     }
 
                     if (string.IsNullOrWhiteSpace(candidate.RelationName))
+                    {
                         candidate.RelationName = BuildGeneratedRelationName(candidate);
+                        candidate.NameGenerated = true;
+                    }
 
                     output.Add(candidate);
                     result.CandidatesParsed++;
@@ -3655,6 +3667,8 @@ namespace JoyPro.Engine
             public string Input;
             public List<string> Groups;
             public string RelationName;
+            // RelationName is the machine key of BuildGeneratedRelationName: a new relation gets the readable title.
+            public bool NameGenerated;
             public ScAxisValues AxisValues;
         }
 

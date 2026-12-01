@@ -82,16 +82,29 @@ each control. **Device** shows all devices or one alone (bigger, readable from a
 ## The five steps
 
 1. **Games.** The games ticked for watching on the Start page (`Watch for changes`, `watchedGames` in
-   ui-settings.json) are ticked. Change them here for this setup; the watching itself stays as it is.
+   ui-settings.json) are ticked. Change them here for this setup; the watching itself stays as it is. A ticked game with
+   binds of the user's own ("DCS World already has 57 binds of yours") asks: keep them (imported before the plan, the
+   plan fills the gaps), ignore the game, or JoyPro's own layout. DCS keeps binds per aircraft: `engine setup games`
+   gives `GameBindsByAircraft` (stick binds per aircraft folder), the wizard folds seats into their aircraft
+   (`AircraftGrouping`) and *Change it per aircraft* (closed) lets each aircraft override the game's answer. Keep =
+   `engine dcs import --plane <folders>` of only those aircraft; ignore = the aircraft's keys are left out of
+   `--only-aircraft` and the write unticks it (and does not clean all aircraft); JoyPro's layout = planned fresh.
 2. **Devices and roles.** JoyPro recognises your devices with the device catalog (model, kind, hand, grip; see
    [device-reference.md](device-reference.md#1-identification)) and proposes a role for each one. Change a role in its
-   list; pick the grip of a base that takes several grips. The box on the right says in words what the plan will do.
+   list; pick the grip of a base that takes several grips. Each row shows the device's picture (the user's own, the
+   original, else JoyPro's drawing: the same as everywhere). The box on the right says in words what the plan will do.
 3. **Priorities.**
-   - *Your aircraft*: the aircraft of your games that the local game lists know (DCS: the modules of your DCS
-     database; other games count as one aircraft). Put them into the priority list: `Add as next priority` makes a new
-     row, `Add as equal` puts it into the selected row. Rows can be dragged up and down, aircraft can be dragged onto a
-     row; `Up`, `Down`, `Equal with above`, `Own row`, `Remove` do the same with buttons. Aircraft in one row count the
-     same; aircraft you do not list count least.
+   - *What do you fly?*: a tree of the chosen games, their aircraft and the aircraft's seats ([seats](#seats)), with a
+     search and `Open all` / `Close all`. It opens closed (DCS alone has 60+ aircraft); a game with a single aircraft
+     or seat ticked opens the way to it. A tick puts a
+     game, an aircraft or one seat into the priority list as its next row; what is ticked first counts most. A game or
+     an aircraft ticked as a whole keeps the rows its children already have (F-16C at priority 1, Mi-24P pilot at
+     priority 2, "DCS World (all aircraft)" at priority 3 = the rest of DCS); unticking one seat inside a ticked game
+     leaves only that seat out. A half-ticked game or aircraft ticks all of it on a click. Each entry shows its
+     priority ("Priority 2", "Priority 1, 3" when its seats differ).
+   - *Priority*: the rows. Rows can be dragged up and down, entries can be dragged onto a row; `Up`, `Down`,
+     `Equal with above`, `Own row`, `Remove` do the same with buttons. Entries in one row count the same; what is not
+     ticked counts least. `engine setup plan --priorities` gets the seats' keys (never the AI menu).
    - *Modifiers*: none, 1, 2, 3 or 4, and `As few as possible`.
    - *Mode switch (phase layers)*: Automatic, Always or Off ([auto-assign.md](auto-assign.md#phase-layers)).
    - *Where should functions go?*: a slider from *Same button for the same job in every aircraft* (0 %) to *Where the
@@ -103,15 +116,68 @@ each control. **Device** shows all devices or one alone (bigger, readable from a
      it.
 
    The choices of this step are kept in the settings, and the next wizard starts with them.
-4. **Plan.** JoyPro makes the plan (`engine setup plan`): how many functions it placed, what it could not place, the
-   modifiers it made, the rules it followed and a quality score per aircraft (100 % = every function on its best
-   place).
-5. **Review.** Per device JoyPro's drawing with a table per control group showing what is bound where (`engine setup
-   render`), for one aircraft or all of them (relation names), and the list of the device's inputs. Select a function
+4. **Plan.** JoyPro makes the plan (`engine setup plan`). The page shows:
+   - *How much of each game is covered*: a tree of **every** chosen game -> aircraft -> seats with the important
+     functions (flight controls, weapons, countermeasures, sensors used often) and all functions covered in %; a game,
+     an aircraft with seats and "Other aircraft" add up their seats. The priority list comes first; in a big game the
+     aircraft not listed sit in "Other aircraft" (closed). A chosen game the plan has nothing for (its command list is
+     not on this PC yet: it is read from the installed game) is listed with "nothing laid out" and why; the engine says
+     it too (`<game>: nothing laid out - ...`).
+   - *Cover more*: what 0, 1, 2 and 3 modifiers would cover of the priority list (`engine setup coverage --plan
+     <plan.json> --modifiers 0,1,2,3 --json`; an engine without it: `Compare` makes the plan once per number).
+     `Use this` makes the plan again with the number the shown plan used (`PlanWith`; as many as help, at most that
+     many: `--use-all-modifiers` never adds a modifier beyond `--modifiers`), so the numbers shown are what the plan then
+     gives and more modifiers never show less. The plan you have is the row of the modifiers it really uses (a plan that
+     asked for none but needed two is the "2 modifiers" row); the comparison stays on the page while it is measured again.
+   - *Cover more* says plainly when more modifiers add less than 2 points of the important functions ("Your devices
+     already fit almost everything; modifiers add little." from 95 %, else "More modifiers would add little here.").
+   - *One button or several per function?*: every function a game offers in several forms (toggle, next / previous,
+     one button per position or mode). Automatic (one button when the buttons run short, one per position when there
+     is room, never both), One button (toggle or next), Several buttons (one per position); for every such function and,
+     under *Per function* (closed), for each family of `DB/Functions/function-variants.json` on its own (`--action-style`,
+     `--action-style-for gear=toggle,...`; only a choice other than Automatic is passed). Kept in the settings.
+   - *How JoyPro did it*: the plan's "One way per function; <function>; <form>; <reason>" notes as one plain sentence
+     per function, its forms together ("Speed brake: separate buttons for each way where the aircraft has them, else one
+     toggle button, because your devices have room for it (148 buttons for 71 functions)."; the GUI formats them, the
+     engine's note stays as it is). Only what helps to decide, by game and aircraft (a tree): what did not fit per aircraft of
+     the priority list and what to do about it (a button in the review, or a modifier), the countermeasures, looking
+     around, the throttle, the devices' rules. Left out: counts, internal sources (function map, cockpit database),
+     the placement percentage, "no pitch / roll" for a seat that flies nothing (an operator, a gunner, the AI menu).
+   - *Modifiers created* and *Pictures of your devices* ([pictures](#pictures)).
+5. **Review.** Per device JoyPro's drawing with a numbered mark on every control group that has a function, and the
+   list of the device's inputs carrying the same numbers, in the order of the marks (`engine setup render --spots`;
+   the marks are drawn by the app at a fixed 13 px, so they stay readable at 1280 x 800; the full sheet with its tables
+   opens with **Open the sheet**), for one aircraft or all of them. The aircraft are picked in a tree
+   (game -> aircraft -> seats; an aircraft with seats picks its pilot's seat). *All aircraft* lists the relation names;
+   one aircraft lists at each input the game's own name of the command and what it does (plan JSON `GameTitle`,
+   `GameDescription`; without them the function's name). The first device shown is the one that holds most of the
+   shown aircraft. Above the drawing: the device's original picture ([pictures](#pictures)). Select a function
    to move it to a free input, swap it with another one or take it out of the plan; select a function under `Not
    placed` to put it on a free input. `Apply to my profile` writes the relations, binds and modifiers in one step: one
    version in the profile history named "Setup wizard: N relations, M binds" (Undo takes all of it back). `Export to my
    games` opens the Export page.
+
+## Seats
+
+An aircraft with several seats is one aircraft with its seats as children, in every list of the app that shows games
+and aircraft (the wizard's priorities, the plan's coverage, "How JoyPro did it", the review's and the layout window's
+aircraft, the filters of the Relations and Binds pages, the import's and the DCS refresh's aircraft, the Layout page's
+aircraft): Mi-24P (pilot, operator, aiming station, gunner), AH-64D (PLT, CPG), F-15E and F-4E (pilot, WSO), F-14
+(pilot, RIO), OH-58D, SA342, the door gunners, the C-130J loadmaster. Menus that are no seat (the AI menus, the C-130J's
+interface layer) are never shown as an aircraft: their binds stay, a filter or a pick of the aircraft takes them along.
+One implementation: `engine/SetupWizard/AircraftGrouping.cs` (engine: `setup aircraft` lists `Parent`, `SeatName`,
+`PseudoSeat` and `Groups`), the GUI reads it through `Models/SeatGroups.cs`; the trees are `Views/Controls/GameTreeView`
+and `GameTreePicker` (`Models/GameTreeItems.cs`, `Models/SelectableTagTree.cs`).
+
+## Pictures
+
+The plan page (*Pictures of your devices*) and the review (above the drawing) offer, per device, **Download the
+original picture**: the maker's photo of exactly this model from the device catalog (`DB\Devices`, `DB\DevicePhotos`;
+never a picture of a look-alike model), with the progress and a result in plain words. The click is the yes for that
+model's photos (Settings > Privacy keeps the answer); `Download all pictures` takes every device that has none yet. A
+picture downloaded before shows at once. The review then switches between *JoyPro's drawing with the functions* and
+*Original picture*; `Open the picture` shows it full size. Where JoyPro knows no photo of the exact model (or the
+download fails), the drawing stays and the row says so.
 
 ## Roles
 
@@ -123,7 +189,11 @@ each control. **Device** shows all devices or one alone (bigger, readable from a
 | `throttle` | a throttle or quadrant | the left hand in aircraft (and in helicopters without a collective) |
 | `collective` | a collective | the left hand in helicopters |
 | `pedals` | rudder pedals | yaw / rudder and toe brakes |
-| `panel` | panels, MFDs, button boxes, DIY boards, unknown devices | system switches where their type and label fit |
+| `panel` | panels, button boxes, DIY boards, unknown devices | system switches where their type and label fit |
+| `keypad-panel` (UFC / keypad panel) | a panel whose keys are a keypad (ten digit labels or keypad positions; WinWing UFC / ICP, MCDU) | only the cockpit keypads' keys: digits on digits, ENTER, CLEAR ([Keypads](#keypads-and-display-keys)) |
+| `mfd-panel` (MFD bezel panel) | MFDs (Cougar MFD, WinWing MFD) | only the displays' keys (OSB) and rockers |
+| `numpad` (Numpad for cockpit keypads) | never proposed; `--role Keyboard=numpad` | the keyboard's number block for the cockpit keypads (DCS) |
+| `cockpit-keyboard` (Keyboard for cockpit keyboards) | never proposed; `--role Keyboard=cockpit-keyboard` | the number block plus A-Z and the space bar, the letters with `--keyboard-modifier` (DCS) |
 | `keyboard-joystick` | Wooting and other keyboards with a joystick mode | nothing: an extra, kept for your keyboard binds |
 | `virtual` | vJoy, ViGEm | nothing: its binds stay |
 | `unused` | a second stick, throttle or pedals of the same hand (one device per hand), wheels, gamepads | nothing |
@@ -143,6 +213,48 @@ The hands per aircraft class:
 - **Pedals**: rudder / yaw and the toe brakes.
 - **Panels**: a function goes on a panel switch whose printed label names it ("LDG GEAR UP", "ANTI SKID ON"); on/off
   pairs (gear up/down, master arm on/off, lights on/off ...) go on both positions of one toggle switch.
+
+## Keypads and display keys
+
+The cockpit keypads (A-10C UFC / CDU, F-16 ICP, F/A-18 UFC, AV-8B UFC, AH-64 KU, F-15E UFC,
+Ka-50 PVI, Mirage PCN, CH-47 CDU ...) and the displays' keys are laid out too, not left out:
+
+- A **UFC / keypad panel** takes only keypad functions. Labelled keys keep their label (a WinWing ICP's "1 T-ILS" is key
+  1, "ENTR" is ENTER); a button box without key names given that role stands for the keys in order: 1-9, 0, ENTER,
+  CLEAR, point, minus, plus.
+- An **MFD bezel panel** takes only display keys; a Cougar MFD's OSB positions are its own, an unlabelled box stands for
+  the OSBs in order: top 1-5, right 1-5, bottom 1-5, left 1-5 (the first MFD panel is the left display, the second the
+  right).
+- **Numpad (for cockpit keypads)**: DCS cannot tell keyboards apart, so this role binds the keypads' digits, ENTER
+  (Num Enter), CLEAR (Delete), the point and the sign keys to the number block, per aircraft, in DCS's keyboard column -
+  only when the user picks it (`--role Keyboard=numpad`). **Keyboard for cockpit keyboards** adds the letters and the
+  space bar on the letter keys with the modifier the user chooses (`--keyboard-modifier none|RCtrl|RAlt|LCtrl|LAlt|RShift|LShift`,
+  default RCtrl). A keypad panel goes first: the keyboard only takes the keys no panel key fits. The plan says which
+  aircraft got their keypads on the keyboard and how they get into DCS: export with "DCS: keep keyboard defaults" off;
+  the export keeps every other DCS default key and removes only the defaults on the keys JoyPro binds (the numpad
+  views), for those aircraft only, after its backup.
+- **Coverage**: the keypad and display commands count in "all functions" (also the ones left out for want of a keypad or
+  MFD device), and each aircraft's quality row says how many of them got a key and where (`KeypadPlaced`,
+  `KeypadTotal`, `KeypadWhere`: "a keypad panel", "an MFD bezel panel", "your numpad", "your numpad + keyboard").
+- `setup check` / the economy gate: kind `keys` flags a keypad key on an input that names another key.
+
+Panel controls (panel sweep 2026-11-28):
+
+- **Knobs and encoders**: the two turns of one knob hold one function - a pair (brighter / dimmer, next / previous,
+  + / -) or one direction alone, never two unrelated functions of one aircraft; increase / next / brighter / + / up go on
+  clockwise. Economy / check kind `knob`.
+- **Guarded switches** (catalog `"guarded": true`, or a label saying "guard" / "cover"): master arm, jettison, eject,
+  emergency functions and fuel dump prefer them; other functions take them last.
+- **Flaps lever** with positions: position 1 = flaps up, the last = flaps down, a middle one the middle setting (the
+  catalog's `panel.lever.flaps.up / mid / down`); further detents stay free while the games have no more flap settings
+  in the catalog. **Gear lever**: up / down (`panel.lever.gear.up / down`), a neutral position stays free.
+- **Selectors whose positions are functions** (fuel LEFT / BOTH / RIGHT, a magneto switch) and **spring-loaded ends** of a
+  toggle (a momentary position next to latched ones) are matched per position by label and by the position's own type
+  (latched / momentary); a toggle's centre position is an input of its own (`panel.toggle3.N.center`).
+- **Semantic panel axes**: a trim wheel / "ELEVATOR TRIM" axis takes the elevator trim axis, a flaps lever axis the flaps
+  axis (where the game has them: Falcon BMS, IL-2, MSFS, X-Plane ...), rudder / aileron trim knobs theirs.
+- Not covered yet (no catalog data or no functions): dual concentric knobs (coarse / fine pairs), push vs pull of a knob,
+  more than three flap settings per game; display / LED outputs (lamps, MCDU screens) are out of scope of the layout.
 
 ## How the plan is made
 
@@ -211,6 +323,96 @@ function dropped as redundant (the gear toggle next to gear up and gear down), a
 another form (the wheel brake axes next to the "Wheel brakes" button, the second engine's throttle next to IL-2's one
 lever), and an axis named N next to two placed buttons named "N: ..." (the trim axis "Elevator trim" next to "Elevator
 trim: nose up / down"). The quick path's calm line ("All important buttons are set ...") reads this count.
+
+## One way per function
+
+Many functions can be mapped several ways: the gear as one toggle or as separate up and down buttons, the flaps as a
+toggle, up / down or one button per position (up, manoeuvre, down), the speed brake as a toggle or extend / retract, the
+master mode or a radar mode as one button per position or a cycle (next / previous). The catalog of these families is
+`DB/Functions/function-variants.json` (built by `tools/function_variants.py` from the function map and the slot ids; per
+family `toggle`, `separate`, `cycle`, `positions` and a `rank`: gear 1, flaps 2, speed brake 3 ...). Its `aliases` name
+slots that are the same function (the A-10C's "TDC Vertical_inv" is its TDC slew up / down, the F-16's inverted toe
+brakes are its toe brakes), so all aircraft share one relation and one input. `tools/function_variants.py --audit
+<file>` writes the coverage per game (how many catalog commands are in a family, by form, and which aircraft have a
+family only as separate or position buttons; the result: [function-variants-audit.md](function-variants-audit.md)).
+
+Before the demands are made (`SetupVariants.Apply`), every aircraft keeps exactly **one** form per family:
+
+- **Input economy** (the default, `--action-style auto`): every input must earn its place. JoyPro counts the momentary
+  buttons and hat directions of the devices that bind and the button functions of the busiest top aircraft (used at
+  least occasionally, each family once). Short of buttons, a family takes **one** input: its toggle, else its cycle, else
+  the up / down pair (one rocker), else its most important position only. Separate buttons (extend / retract, one per
+  position) only when there is room after that count, on a switch printed for the function (a take-off panel's LDG
+  GEAR) or on a latched two-way switch (both positions of a pair on one switch), families in rank order: the gear never
+  loses its place to forms of the flaps or the speed brake.
+- `--action-style toggle | separate`: that form wherever the game has it; `--action-style-for gear=separate,flaps=toggle`
+  per family (its id, a slot id or a function of the knowledge map).
+- A DCS input layer (Default, ground_unit) gives no gear, flaps or speed brake buttons where the plan's aircraft have
+  them themselves.
+- The count is an estimate: when the finished plan shows a more important function of an aircraft without an input
+  that one of its separate buttons could have had (the economy check, below), the plan is made once more with that
+  family on one input for that aircraft (its seats and variants with it; the other aircraft keep their buttons), up
+  to three rounds ("Landing gear: one toggle button for F-14; separate buttons would have taken an input a more
+  important function needs"). The second plan is kept when it has fewer such findings and leaves no more essentials
+  of the picked aircraft without an input (the gaps are compared: a toggle in place of a pair has one essential less
+  to place).
+- One half of a pair alone is no use: a speed brake retract without extend, lights on without off. The other half gets
+  an input, else the half gives its input back; both halves sit on one device.
+- The landing gear counts as an essential for the modifier budget: a small stick without a free button for it gets a
+  modifier ("No free button for the landing gear of ...").
+- The plan names its choices (`Variants`: family, form, style, reason, aircraft, the slots left out) and says them in
+  its notes ("Landing gear: one toggle button; inputs are short (16 buttons for 71 functions of
+  F-16C_50)").
+
+## Wheel brakes
+
+The wheel brake fits the brake axes of the setup:
+
+- **Two brake axes** (toe brakes on pedals): wheel brake left and right on them. An aircraft with one brake lever only
+  (Spitfire, Mi-8: one side in the catalog) keeps that one.
+- **One brake axis** (a stick's brake lever): ONE relation "Wheel brake" that brakes both wheels: each aircraft's
+  both-brakes axis (`wheelbrakesanalog`: "Wheel Brake", "Wheel Brakes Both (analog)"), else its left and right brake
+  axes together in one relation. Never two relations for one lever.
+- **No brake axis**: the "Wheel brake" button (held).
+- Aircraft that steer on the ground by braking one wheel (taildraggers without nosewheel steering: P-51D, TF-51D,
+  Bf 109, Fw 190, F4U, I-16, La-7, P-47 ...; from the data: no nosewheel steering command, left and right brakes) also get
+  **left / right brake buttons** (`wheelbrakeleft_button`, `wheelbrakeright_button`, a hat's left / right) next to the
+  one brake input when there is room under the input economy.
+
+`tools/brake_catalog.py` added the both-brakes axes and the left / right brake buttons to `DB/Functions/DCS.tsv` from the
+DCS command lists.
+
+## One function, one input
+
+Where a function is placed for one aircraft, every other picked aircraft with that function gets the same input
+(the A-10C's TDC slew where the F-16's is), unless its real HOTAS has it elsewhere and **Where should functions go?**
+points toward the real aircraft. A plan of a few aircraft per game keeps one demand per function (a hangar of four or
+more aircraft of one game is split per aircraft, so each finds a free input); the input another part of the function
+sits on gets a bonus while placing; a last pass (`UnifyParts`) moves the parts onto one input where it takes all of them.
+
+## Relation names
+
+New relations are named with JoyPro's readable function names (`DB/Functions/function-names.tsv`, `tools/function_names.py`):
+"Wheel brake", "Landing gear (toggle)", "TDC slew up/down", "Dogfight switch: middle" - never with the catalog's old
+spelling (slot ids, names taken from a user's profile). A relation the profile has under the old spelling ("GearIn
+[A-10C II]") still receives its commands. A helicopter's collective is "Collective". Auto Group names new relations the
+same way.
+
+## Not placed
+
+The list holds only real gaps of the picked aircraft, each function once (its parts' aircraft together): not what the
+aircraft have another way (the gear toggle next to gear up / down, slew buttons next to the slew axes, the brake button
+next to toe brakes, a both-engines throttle next to the two levers), not functions only a DCS input layer or an AI menu
+has.
+
+## Seats and variants
+
+`engine/SetupWizard/AircraftGrouping.cs` folds an aircraft's seats and variants into one entry: Mi-24P (pilot, operator,
+aiming station, gunner, AI menu), AH-64D (PLT, CPG, AI menu), F-15E and F-4E (WSO), F-14 (RIO), OH-58D, SA342, the UH-1H
+and Mi-8 door gunners, the C-130J's loadmaster and UI, the `_easy` game flight models. AI menus and UI layers are pseudo
+seats: listed under their aircraft, never shown as an aircraft. `engine setup aircraft` gives each entry `Parent`,
+`SeatName`, `PseudoSeat` and a list `Groups` (`Parent`, `Game`, `Primary`, `Seats` with `Key`, `Seat`, `Primary`, `Pseudo`,
+`Variant`); the plan's items carry `Plane` (the folded id) and `Seat`.
 
 ## Cockpit database
 
@@ -300,15 +502,30 @@ All print JSON without `--text`. Device and role options are shared by `devices`
   `Modifiers` (name, input, `Forced`, reason), `Relations` (name, function, category, nodes to add, aircraft,
   `Overlap` = the aircraft it occupies, device, input, control, label, modifier, score, `RealMatch`, reason, `Kept`,
   `Existing`, `Removed`), `NotPlaced` (with the reason), `Quality`, `Notes`, `Warnings`.
-- `engine setup check --plan <plan.json> [--modifiers N]`: the rules every plan keeps (C1-C10 of the
-  [combination matrix](auto-assign.md#combination-matrix)) and its measures; prints JSON, or text with `--text`.
+  One way per function: `--action-style auto|toggle|separate` and `--action-style-for <family>=toggle|separate[,...]`
+  ([above](#one-way-per-function)). The plan file also has `ActionStyle`, `ActionStyleFor`, `OnlyAircraft`, `Variants`, and
+  every relation and not-placed entry has `Items`: per game command `Game`, `Plane` (seats folded), `Seat`, `Function`,
+  `RelationName` (readable), `Action`, `GameTitle` (the game's own command name) and `GameDescription` (what it does, where
+  JoyPro knows it: the catalog's note on the real control, JoyPro's action texts).
+- `engine setup coverage --plan <plan.json> [--modifiers 0,1,2,3] [--json|--text]`: the plan made again with 0, 1, 2 or 3
+  JoyPro modifier buttons on the same devices, games, aircraft and choices: per game and aircraft (seats folded) the share
+  of the essentials and of all functions placed (`Rows[].Coverage[]`: `Modifiers`, `Essentials`, `All`, the counts and
+  `PlanWith`). Per number N the plan with at most N modifiers that reaches most of the picked aircraft's important (then
+  all) functions is taken (`PlanWith`, `Overall[]`: `Count`, `PlanWith`, `EssentialsPercent`, `AllPercent`, `Uses`); every
+  row shows that plan's numbers. The plan page offers "with 1 modifier: 94 %"; choosing one makes the plan again with
+  `--modifiers <PlanWith> --use-all-modifiers`, the same plan.
+- `engine setup check --plan <plan.json> [--modifiers N]`: the rules every plan keeps (C1-C11 of the
+  [combination matrix](auto-assign.md#combination-matrix)), the input economy and sanity checks E1-E8
+  ([auto-setup-eval.md](auto-setup-eval.md#economy)) and its measures; prints JSON, or text with `--text`.
 - `engine setup apply --plan <plan.json> [--dry-run] [--force]`: creates or extends the relations (group `Setup`), sets
   the binds and modifiers. Refused when two relations with an aircraft in common share an input (the review's edits are
   checked the same way) unless `--force`. A command that another relation got in the meantime stays there. One
   profile save = one history version "Setup wizard: N relations, M binds".
-- `engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>]`: a callout
-  sheet (JoyPro's drawing, tables per control group, the layout code of the Layout page) per device with a role that
-  binds; with `--aircraft` the function names of that aircraft, else the relation names.
+- `engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--spots]`: a
+  callout sheet (JoyPro's drawing, tables per control group, the layout code of the Layout page) per device with a role
+  that binds; with `--aircraft` the function names of that aircraft, else the relation names. `--spots`: per sheet also
+  `Numbered` = the picture alone (`<sheet>.spots.png`, up to 2400 px wide), its `Aspect` and `Spots` (`Number`, `Title`,
+  `X` / `Y` from 0 to 1 on the picture, `Inputs`): one per control group with a function, top to bottom, left to right.
 
 ## Example: a large pit
 

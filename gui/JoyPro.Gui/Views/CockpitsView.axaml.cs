@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Avalonia;
 using Avalonia.Controls;
 using JoyPro.Gui.ViewModels;
@@ -36,15 +36,27 @@ public partial class CockpitsView : UserControl
                 GuideList.ScrollIntoView(row);
             }
         };
-        DataContextChanged += (_, _) =>
+        // (2.7.6) The view listens to its view model only while it shows it: the view model outlives a closed window
+        // (the tray), and its event kept every page that ever showed it alive (the GUI tests' host grew by GBs).
+        DataContextChanged += (_, _) => Listen(VisualRoot != null ? DataContext as CockpitsViewModel : null);
+        AttachedToVisualTree += (_, _) => Listen(DataContext as CockpitsViewModel);
+        DetachedFromVisualTree += (_, _) => Listen(null);
+    }
+
+    private CockpitsViewModel? listened;
+
+    private void Listen(CockpitsViewModel? vm)
+    {
+        if (ReferenceEquals(vm, listened))
+            return;
+        if (listened != null)
+            listened.GuideRowRevealRequested -= Reveal;
+        listened = vm;
+        if (vm != null)
         {
-            if (DataContext is CockpitsViewModel vm)
-            {
-                vm.GuideRowRevealRequested -= Reveal;
-                vm.GuideRowRevealRequested += Reveal;
-                Reveal(vm, vm.SelectedGuideRow);
-            }
-        };
+            vm.GuideRowRevealRequested += Reveal;
+            Reveal(vm, vm.SelectedGuideRow);
+        }
     }
 
     private CockpitGuideRow? pendingReveal;

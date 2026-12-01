@@ -1066,7 +1066,7 @@
     "names": [
      "DSD Flight Series"
     ],
-    "note": "DIY/generic board: no fixed layout, every function depends on the builder's wiring. Commercial replica-style panels; layout per product, not researched."
+    "note": "DIY/generic board: no fixed layout, every function depends on the builder's wiring. Commercial replica-style panels; layout per product, not researched. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
    },
    "productUrl": "https://www.dsdflightseries.com/",
    "sources": [
@@ -1564,18 +1564,34 @@
    "identify": {
     "vidPids": [
      "0FD9:0060",
-     "0FD9:006C"
+     "0FD9:0063",
+     "0FD9:006C",
+     "0FD9:006D",
+     "0FD9:0080",
+     "0FD9:0084",
+     "0FD9:0086",
+     "0FD9:008F",
+     "0FD9:0090",
+     "0FD9:009A",
+     "0FD9:00A5",
+     "0FD9:00AA",
+     "0FD9:00B3",
+     "0FD9:00B8",
+     "0FD9:00B9",
+     "0FD9:00BA",
+     "0FD9:00C6"
     ],
     "names": [
      "Stream Deck"
     ],
-    "note": "Not a game controller (HID raw, no DirectInput). PIDs vary by model; the listed ones are unverified."
+    "note": "Not a game controller (HID raw, no DirectInput): keys, the dials of the Stream Deck + (push encoders, touch strip) and the Pedal reach games only through the Stream Deck app (key presses or plug-in actions). USB ids of Original, v2, MK.2, Mini, Mini MK.2, XL, XL v2, Plus, Plus XL, Neo, Pedal, Studio and modules from python-elgato-streamdeck (ProductIDs.py)."
    },
    "productUrl": "https://www.elgato.com/stream-deck",
    "sources": [
-    "https://www.elgato.com/stream-deck"
+    "https://www.elgato.com/stream-deck",
+    "https://github.com/abcminiuser/python-elgato-streamdeck/blob/master/src/StreamDeck/ProductIDs.py"
    ],
-   "confidence": "low",
+   "confidence": "medium",
    "axes": [],
    "controls": []
   },
@@ -2729,6 +2745,268 @@
      "type": "momentary"
     }
    ]
+  },
+  {
+   "id": "freejoy-controller",
+   "name": "FreeJoy (STM32 DIY game controller firmware)",
+   "kind": "controller",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "0483:5757"
+    ],
+    "names": [
+     "FreeJoy"
+    ],
+    "note": "DIY/generic board: no fixed layout, every function depends on the builder's wiring. Open firmware for STM32 'Blue Pill' boards used in many home-built button boxes, throttles and panels: up to 128 buttons (incl. encoders, which send button presses), 8 axes, 4 hats. 0483:5757 is the firmware's default USB id (MobiFlight's FreeJoy definition); the configurator can change the device name and PID, so a renamed board is found by its name or the marker assistant."
+   },
+   "productUrl": "https://github.com/FreeJoy-Team/FreeJoy",
+   "sources": [
+    "https://github.com/FreeJoy-Team/FreeJoy",
+    "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/freejoy/freejoy.joystick.json"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "control": "panel.axis.1"
+    },
+    {
+     "control": "panel.axis.2"
+    },
+    {
+     "control": "panel.axis.3"
+    },
+    {
+     "control": "panel.axis.4"
+    },
+    {
+     "control": "panel.axis.5"
+    },
+    {
+     "control": "panel.axis.6"
+    },
+    {
+     "control": "panel.axis.7"
+    },
+    {
+     "control": "panel.axis.8"
+    }
+   ],
+   "controls": [
+    {
+     "control": "panel.button.1",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.2",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.3",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.4",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.5",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.6",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.7",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.8",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.9",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.10",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.11",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.12",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.13",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.14",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.15",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.16",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.17",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.18",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.19",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.20",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.21",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.22",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.23",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.24",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.25",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.26",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.27",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.28",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.29",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.30",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.31",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.32",
+     "type": "momentary"
+    }
+   ],
+   "vendor": "DIY / Generic"
+  },
+  {
+   "id": "leobodnar-authentikit",
+   "name": "AuthentiKit replica controls (Leo Bodnar interface)",
+   "kind": "controller",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "1DD2:272E"
+    ],
+    "names": [
+     "AuthentiKit"
+    ],
+    "note": "DIY/generic board: no fixed layout, every function depends on the builder's wiring. AuthentiKit is a free 3D-printed replica controls project (warbird throttle quadrants and trim wheels, PA-24 TPM ...) on a Leo Bodnar interface; the trim wheels send encoder steps as button presses. 1DD2:272E and 12 buttons per MobiFlight's AuthentiKit definition; which button is which lever or switch depends on the kit."
+   },
+   "productUrl": "https://www.authentikit.org/",
+   "sources": [
+    "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/bodnar/authentikit.joystick.json"
+   ],
+   "confidence": "low",
+   "axes": [],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "panel.button.1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "panel.button.3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "panel.button.4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "panel.button.5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "panel.button.6",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "panel.button.7",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "panel.button.8",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "panel.button.9",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "panel.button.10",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "panel.button.11",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "panel.button.12",
+     "type": "momentary"
+    }
+   ],
+   "vendor": "DIY / Generic"
   }
  ]
 }

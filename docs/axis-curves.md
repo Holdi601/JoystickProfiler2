@@ -25,8 +25,20 @@ from the media index with the seat: "AH-64D BLK.II CPG"; two rows with one name 
 applies (two of its games in the relation, or a `family:` tuning stored). Only DCS has aircraft rows: it is the only game
 whose export resolves per aircraft (`EngineSync`: `plane` only for `Kind == "dcs"`; MSFS 2024's per-aircraft input
 records share the device's Sensitivity page, written per device axis). Next to each row: "own curve", "same as A, B"
-(aircraft of the game with an identical own curve, compared as `AxisTuning.Parse(..).Format()`), "uses DCS" / "uses Default
-curve" ("..., bent at the detent" when detent mode bends it), from `binds tuning show`'s `Uses`.
+(aircraft of the game with an identical own curve, compared as `AxisTuning.Parse(..).Format()`), "uses DCS" / "uses the
+default curve", from `binds tuning show`'s `Uses`.
+
+Where it comes from (2.7.5, `AxisTuningScopeItem.StatusKind`): a mark before the text tells set from inherited at a
+glance: **set by you** (blue, an own curve), **detent mode** (green, "bends the default curve": `Uses.Detent`),
+**blocks detent mode** (orange: an own curve, the row's or its game's, keeps detent mode off, `Uses.Blocked`; the game
+row then says "own curve, wins over detent mode for the aircraft below"); an inherited curve has no mark and is in
+italics. One line above the list sums up the relation ("Now: F-5E Tiger II: detent mode (bends the default curve)";
+grouped by what they get, at most three names then "and N more"); with the section closed it is the header's second
+line. When Save is off or detent mode is kept off for the ticked rows, an orange notice above the buttons says why in
+one line with the one click out: **Edit the default curve instead** (ticks the **Default curve**: the curve detent mode
+bends; no save plan line is shown next to the greyed Save then) or **Hand <aircraft> to detent mode** (`binds tuning
+clear` of the blocking scopes, one run, one Ctrl+Z). "Use the game's curve again" only shows while a ticked row has an
+own curve to remove.
 
 Ticking (`MainWindowViewModel.AxisTuningAppliesTo.cs`): aircraft of one game can be ticked together; the game row ticks
 its **default set**, the aircraft without an own curve (on a fresh relation all of them); any other row is ticked alone.
@@ -228,6 +240,41 @@ working; it has none of the new parameters, so it writes no curve. The GUI no lo
   settings and leaves the binds in the game file alone.- Registry games: the bridge passes the resolved tuning (`GameInputBinding.Tuning`); imported axis values (dead zones
   etc.) become that game's tuning instead of the base, so one game's settings no longer leak into DCS.
 
+## Direction per game
+
+**JoyPro's direction is DCS's.** A bind's Invert is DCS's `invert` of that device axis. For a throttle, Invert off means
+the device's raw low end (DirectInput) is full thrust: a Warthog-type lever that reads low when pushed forward needs
+none, a lever that reads high when pushed forward (Virpil, VKB) needs Invert - in DCS and in every other game. Each game
+model writes its own flag from it: `game flag = Invert XOR (the game's raw high end is full thrust)`, and the import
+reads it back the same way. So one relation shared by several games (Auto Group) gives forward = more thrust in all of
+them, and every throttle relation on one physical lever should have the same Invert.
+
+**Lever check** (`engine/Games/LeverDirection.cs`, since 2.7.6): the throttle relations on a device axis (DCS thrust
+axes `a2004..a2006cdnil`, other games' throttle actions) give the lever's direction when at least two of them agree
+(DCS's own tuning for DCS relations, else the base). A registry game's export and import name a throttle of that game
+whose base Invert is the other way round ("... is not inverted, your 7 other throttle relations on this lever (...) are
+... pushing this lever forward gives less thrust"), unless the relation has its own tuning for that game. Nothing is
+changed. Case: a FotG preset made in the game with a VPC throttle as plain `AXIS` ran backwards, was imported as such,
+and its relation had Invert off while all DCS throttles on that lever had it on.
+
+Per game, throttle axes (audit 2026-11-28; evidence tags as in the game docs):
+
+| Game | Throttle in the game's file | Evidence | Status |
+|---|---|---|---|
+| DCS | 1:1 (reference) | ED's Warthog diffs without invert, VPC diffs `invert=true` [SRC] | reference |
+| Fate of the Galaxy (FSO) | absolute 1:1, relative XOR 1 | `playercontrol.cpp` speed = (1 - raw) [SRC] | right |
+| Elite Dangerous | `ThrottleAxis`, `AheadThrust*`, `VerticalThrust*` XOR 1 | 14/14 shipped presets [SRC] | right |
+| X4 | `invertThrottle` XOR 1 (game-wide) | 9/10 shipped HOTAS maps [SRC] | right |
+| Arma 2/3 | the half written decides (raw low = throttle up) | game's merge rule [OBS] | right |
+| Arma Reforger | collective: raw low = increase | wiki example [SRC] | right (other axes open) |
+| X-Plane 11/12 | 1:1 | throttles 4, 20-23, 53-56, 67 reversed by X-Plane itself [measured] | right; 38, 65, 66 not reversed by the sim [measured]: open |
+| MSFS 2020/2024 | 1:1 | `THROTTLE_AXIS_SET_EX1` full at the raw minimum [measured] | right for that event; others open |
+| IL-2 GB, IL-2 Korea, IL-2 CoD, Falcon BMS, FSX/P3D, Star Citizen, G-Rebels, Wardogs, ACE COMBAT 7 | 1:1 | none in the repo | open |
+| IL-2 1946, War Thunder, Battlefield, Project Wingman, VTOL VR (BYOJ), Nuclear Option, Tiny Combat Arena | 1:1 | game docs point to raw high = full thrust [INF / SRC without an in-game check] | suspect: check in the game before changing (an XOR would turn over every existing export) |
+| ACE COMBAT 8, HLL Vietnam (virtual pad) | DCS invert not used, pad default | `XboxPadAutoSetup` | by design |
+
+The smoke part `engine\tests\smoke\throttledirection.ps1` checks the coded rows against this table.
+
 ## Detent mode (one throttle for all aircraft)
 A throttle with an afterburner detent used to need one relation per afterburner start (each with its own curve). In
 detent mode one throttle relation serves every aircraft: per aircraft JoyPro bends the relation's curve so that the
@@ -313,8 +360,16 @@ into the GUI; `engine\EngineAxisDetents*.cs`).
 - **Without a calibration** `EngineAxisDetents.Resolve` answers nothing: detent mode changes no curve, every aircraft keeps
   the relation's. The calibration is part of the profile and of every history version, so Undo or a restored version can
   bring back the state before it; the panel's state line says plainly whether this axis is calibrated, with its values.
-- **GUI**: Binds page, axis relation, "Detent mode": what it does and whose the calibration is in two lines, why full power
-  at the detent is the default, on/off, no-afterburner rule, "Calibrate detent..." (idle, detent,
+- **GUI** (2.7.5: a short flow, `MainWindowViewModel.DetentFlow.cs`): the header says in a few words whether detent mode
+  works and for which aircraft ("Active for F-5E Tiger II", "Off", "On, not calibrated yet", "blocked: 1 (own curve)"; while
+  the section is closed from `binds tuning show`'s `Uses`). Under the one-line explanation a result line: "Active on this axis: N (names) · blocked: M (own curve) · the relation's curve: K" from `binds detent show`'s
+  per-aircraft `Applies` (`detent` / `blocked` with `OwnScope` / `normal`), with **Hand them to detent mode** (`binds
+  tuning clear` of those scopes, one run) and, for a left / right pair of levers (`PairedAxisRelation`: Left/Right, L/R,
+  ...), **Same for <other lever>** while the other has no working detent mode (`binds detent copy <relation> --to
+  <other> --calibration`, one run), else "<other lever>: detent mode is on there too"; and that every change is stored
+  at once (Ctrl+Z) and reaches the game at the next export. Then **Step 1: calibrate the detent** (the calibration line
+  green or orange, the button blue while there is none, the wizard opens right there) and **Step 2: switch detent mode
+  on** (on/off, no-afterburner rule). Further: "Calibrate detent..." (idle, detent,
   full and cut-off with Confirm/Skip/Back on the live axis), "Merge my throttle relations..." (plan, Merge, Undo merge),
   and the aircraft groups ("F-16C, F/A-18C: afterburner at 77 %") with a travel/throttle preview (detent line, afterburner
   band; the curve graph also shows the detent band as a yellow strip, `Resolved.Detent.BandEnd` of `binds tuning show`), the source, per game the method and error, and the afterburner start editable per group; **No afterburner**
@@ -341,7 +396,8 @@ into the GUI; `engine\EngineAxisDetents*.cs`).
 `binds tuning set --scope A --scope B ...` stores the same options for every scope in one run (each starts from its own
 values; nothing is stored unless the options are valid for all), `--clear-scope C` removes C's own tuning in that run;
 `binds tuning clear --scope A --scope B` clears several; `binds tuning show` lists `Uses` (per game / DCS aircraft of the
-relation: the scope its curve comes from, fitted, detent). Smoke: `engine\tests\smoke\axisscopes.ps1`; GUI:
+relation: the scope its curve comes from, fitted, detent, blocked: an own scope keeps detent mode off,
+`EngineAxisDetents.BlockingScope`); `binds detent show` gives each aircraft `Applies` and `OwnScope`. Smoke: `engine\tests\smoke\axisscopes.ps1`; GUI:
 `gui\JoyPro.Gui.Tests\AxisTuningAppliesToTests.cs` (real engine, a user's helicopter collective).
 `engine binds tuning models | show | set | clear | preview` and `engine binds detent show | set | calibrate |
 uncalibrate | gates | merge` (see the CLI wiki).

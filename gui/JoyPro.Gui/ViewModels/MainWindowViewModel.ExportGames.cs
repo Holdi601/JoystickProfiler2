@@ -154,7 +154,12 @@ public sealed partial class MainWindowViewModel
         foreach (ExportPlaneItem plane in games.SelectMany(g => g.Planes))
         {
             plane.Image ??= await LoadAircraftPictureAsync(plane.Plane);
-            plane.DisplayName = await AircraftDisplayNameAsync(plane.Plane);
+            // A seat says which one (docs/setup-wizard.md#seats): "Mi-24P: Operator", "AH-64D Block II: AI menu".
+            string name = await AircraftDisplayNameAsync(plane.Plane);
+            string seat = JoyPro.Gui.Models.SeatGroups.SeatTitle(plane.Plane);
+            if (seat.Length > 0 && seat != "Pilot" && !name.Contains(GameTree.SeatName(seat), StringComparison.OrdinalIgnoreCase))
+                name = JoyPro.Gui.Models.SeatGroups.WithoutSeat(name) + ": " + GameTree.SeatName(seat);
+            plane.DisplayName = name;
         }
     }
 
@@ -246,9 +251,13 @@ public sealed partial class MainWindowViewModel
             case "dcs":
                 {
                     List<string> planes = game.Planes.Where(p => p.IsSelected).Select(p => p.Plane).ToList();
+                    // The setup's write leaves out the aircraft whose binds the user ignores: only the others, by name.
+                    bool leavesOut = exportPlaneFilter != null && (!game.HasPlanes || planes.Any(p => !exportPlaneFilter(game.GameId, p)));
+                    if (exportPlaneFilter != null)
+                        planes = planes.Where(p => exportPlaneFilter(game.GameId, p)).ToList();
                     if (game.HasPlanes && planes.Count == 0)
                         return MarkExport(game, null, T("No aircraft ticked."));
-                    result = await RunDcsExportAsync(game.AllPlanesSelected ? null : planes);
+                    result = await RunDcsExportAsync(game.AllPlanesSelected && !leavesOut ? null : planes);
                     break;
                 }
             case "il2":

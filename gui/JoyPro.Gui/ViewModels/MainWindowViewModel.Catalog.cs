@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -217,7 +217,11 @@ public sealed partial class MainWindowViewModel
     private string catalogMeaningText = string.Empty;
 
     // The text the engine's answer is for (the tests wait for it).
-    internal string CatalogAnsweredText => catalogMeaningText;
+    // The text whose answer the list shows (set after the list was rebuilt with it: a reader on another thread - a test -
+    // never sees the answer before its rows).
+    private volatile string catalogAnsweredText = string.Empty;
+
+    internal string CatalogAnsweredText => catalogAnsweredText;
 
     internal async Task RefreshCatalogMeaningAsync(string text)
     {
@@ -275,6 +279,7 @@ public sealed partial class MainWindowViewModel
         catalogQueryRows = found;
         catalogMeaningText = wanted;
         ApplyCatalogFilter();
+        catalogAnsweredText = wanted;
     }
 
     internal static int CatalogMeaningDelayMs = 300;

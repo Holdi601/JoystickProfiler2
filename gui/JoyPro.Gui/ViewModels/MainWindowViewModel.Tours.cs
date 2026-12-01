@@ -117,7 +117,8 @@ public sealed partial class MainWindowViewModel
     // The welcome's main button follows the answer: "Close" for "No tour" (nothing starts), "Start" otherwise.
     public bool IsWelcomeNoTourPicked => (WelcomeOptions.FirstOrDefault(o => o.IsSelected)?.Id ?? TourCatalog.NoTour) == TourCatalog.NoTour;
 
-    public bool IsWelcomeTourPicked => !IsWelcomeNoTourPicked;
+    // A tour is picked (not "Get me going" and not "No tour"): only then the welcome asks how long a tour.
+    public bool IsWelcomeTourPicked => (WelcomeOptions.FirstOrDefault(o => o.IsSelected)?.Id ?? TourCatalog.NoTour) is { } id && id != TourCatalog.NoTour && id != TourCatalog.Quick;
 
     public string WelcomeStartLabel => IsWelcomeNoTourPicked ? T("Close") : T("Start");
 
@@ -253,12 +254,24 @@ public sealed partial class MainWindowViewModel
             selected = string.Empty;
         welcomeSuggested = suggested;
         WelcomeOptions.Clear();
-        // The flight-stick way to pad games only when a flight stick is connected (or the devices are not known yet).
-        foreach (TourDefinition path in TourCatalog.Paths.Where(p => p.Id != TourCatalog.Pad || stick != false))
-            WelcomeOptions.Add(new WelcomeOption(path.Id, T(EasyWords && path.EasyTitle.Length > 0 ? path.EasyTitle : path.Title),
-                T(EasyWords && path.EasyDescription.Length > 0 ? path.EasyDescription : path.Description)));
-        WelcomeOptions.Add(new WelcomeOption(TourCatalog.NoTour, T("No tour"),
-            EasyWords ? T("Maybe later. The Help button has the tours.") : T("Start any tour later: the Help button > Tours, or Settings > Tours.")));
+        // Three answers (owner list 2026-11-28 item 2): the tour that fits this PC (the pad way, the DCS way, the JoyPro 1
+        // way, else the newcomer's tour), the quick way (the setup lays everything out), or no tour at all. The other
+        // tours stay in Help > Tours.
+        string tourId = TourCatalog.TourFor(games, HasJoyPro1Profile, stick);
+        TourDefinition tour = TourCatalog.Find(tourId) ?? TourCatalog.Find(TourCatalog.Newcomer)!;
+        // (what the tour does for the user, not a list of JoyPro's features - walkthrough 2026-11-29; a tour for a kind of
+        // user, the pad way or the JoyPro 1 way, keeps the line that says whom it is for)
+        bool general = tour.Id == TourCatalog.Dcs || tour.Id == TourCatalog.Newcomer;
+        WelcomeOptions.Add(new WelcomeOption(tour.Id, EasyWords ? T("Show me around") : T("Take the tour"),
+            !general ? T(EasyWords && tour.EasyDescription.Length > 0 ? tour.EasyDescription : tour.Description)
+                : EasyWords ? T("JoyPro shows you each part, one step at a time.")
+                            : T("JoyPro shows you around, one step at a time: where your binds are, how to change them and how they get into your games.")));
+        WelcomeOptions.Add(new WelcomeOption(TourCatalog.Quick, EasyWords ? T("Set it up for me, quickly") : T("Get me going as quickly as possible"),
+            EasyWords
+                ? T("JoyPro puts the game controls on your stick. You look and click yes.")
+                : T("JoyPro lays out your stick, throttle and pedals for your games by itself. You look at the result, say yes, and it writes it into your games.")));
+        WelcomeOptions.Add(new WelcomeOption(TourCatalog.NoTour, EasyWords ? T("I know JoyPro") : T("I know JoyPro: just open it"),
+            EasyWords ? T("No tour. The Help button has the tours.") : T("No tour, no setup. The Help button > Tours has the tours any time.")));
         foreach (WelcomeOption option in WelcomeOptions)
         {
             option.IsSuggested = option.Id == suggested;
@@ -270,7 +283,8 @@ public sealed partial class MainWindowViewModel
                 RaiseWelcomeChoiceChanged();
             };
         }
-        string pick = selected.Length > 0 ? selected : suggested;
+        string pick = selected.Length > 0 && WelcomeOptions.Any(o => o.Id == selected) ? selected
+            : WelcomeOptions.Any(o => o.Id == suggested) ? suggested : tourId;
         foreach (WelcomeOption option in WelcomeOptions)
             option.IsSelected = option.Id == pick;
         RaiseWelcomeChoiceChanged();
@@ -294,7 +308,8 @@ public sealed partial class MainWindowViewModel
             return EasyWords
                 ? T("JoyPro found no game yet. So it picked the quick way for you.")
                 : T("JoyPro has not found a game yet, so the quick way is picked. Pick another answer if it fits you better.");
-        string found = string.Join(", ", names) + (games.Count > names.Count ? ", ..." : string.Empty);
+        // (fix 2.7.6, walkthrough 2: "found DCS World, Elite Dangerous" - the list joined with the language's "and")
+        string found = games.Count > names.Count ? string.Join(", ", names) + ", ..." : JoinAnd(names);
         return EasyWords
             ? T("JoyPro found {0}. So it picked an answer for you.", found)
             : T("JoyPro found {0} on this PC, so the answer marked \"suggested\" is picked. Pick another if it fits you better.", found);
@@ -303,7 +318,7 @@ public sealed partial class MainWindowViewModel
     private string GameNameOf(string gameId) =>
         GameInstalls.FirstOrDefault(g => string.Equals(g.GameId, gameId, StringComparison.OrdinalIgnoreCase))?.Name
         ?? GameCards.FirstOrDefault(c => string.Equals(c.GameId, gameId, StringComparison.OrdinalIgnoreCase))?.Name
-        ?? gameId;
+        ?? DisplayText.Game(gameId);
 
     [RelayCommand]
     private async Task StartWelcomeChoiceAsync()
@@ -361,6 +376,9 @@ public sealed partial class MainWindowViewModel
 
     private void MarkWelcomeDone(string choice)
     {
+        // The welcome took the place of the first-start game setup (its games are in the setup's first step; a game in
+        // another folder: "A game is missing?" here, or Settings > Games).
+        gameSetupDone = true;
         toursState.WelcomeDone = true;
         toursState.WelcomeVersion = AppInfo.Version;
         toursState.Choice = choice;
@@ -711,6 +729,7 @@ public sealed partial class MainWindowViewModel
         TourConditions.PadGamesOnly => TourGameIds.Count > 0 && TourGameIds.All(g => TourCatalog.PadGames.Contains(g)),
         TourConditions.NotJustWritten => !tourJustWritten,
         TourConditions.FromTheStart => tourFirstIndex == 0,
+        TourConditions.ProfileOpen => HasProfile,
         _ => false
     };
 

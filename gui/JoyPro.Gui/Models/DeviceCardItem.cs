@@ -141,6 +141,11 @@ public sealed partial class DeviceCardItem : ObservableObject
     [ObservableProperty]
     private bool usesAxes;
 
+    // The card's picture bar (download the original picture, use an own picture, back to JoyPro's drawing); null for a
+    // device without a catalog model.
+    [ObservableProperty]
+    private DevicePictureItem? pictureChoice;
+
     public bool HasPicture => Picture != null || Schematic != null;
 
     public bool HasNoPicture => !HasPicture;

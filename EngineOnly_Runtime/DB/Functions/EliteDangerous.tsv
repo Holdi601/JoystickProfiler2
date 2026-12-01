@@ -1,18 +1,16 @@
 # plane	slot	action	status	hotas	frequency	control
 EliteDangerous	afterburner	UseBoostJuice	new	stick	frequent	stick/throttle: engine boost = afterburner
-EliteDangerous	airbakeextend	SetSpeedZero	new	throttle	frequent	throttle: set speed 0% (stop)
-EliteDangerous	cms_aft_panic_or_just_chaff	FireChaffLauncher	new	stick	frequent	stick: deploy heat sink
+EliteDangerous	throttle_zero	SetSpeedZero	new	throttle	frequent	throttle: set speed 0% (full stop; Elite has no speed brake)
+EliteDangerous	cms_aft_panic_or_just_chaff	FireChaffLauncher	new	stick	frequent	stick: deploy chaff
 EliteDangerous	cms_depress_ecm	ChargeECM	new	stick	occasional	stick: activate ECM
-EliteDangerous	cms_fwd_start_program_or_just_flare	DeployHeatSink	new	stick	frequent	stick: deploy chaff
+EliteDangerous	cms_fwd_start_program_or_just_flare	DeployHeatSink	new	stick	frequent	stick: deploy heat sink (the decoy against heat-seekers, like flares)
 EliteDangerous	easycomms	QuickCommsPanel	new	panel	occasional	panel: quick comms
 EliteDangerous	gear_toggle	LandingGearToggle	new	panel	frequent	panel: landing gear
 EliteDangerous	jettiston_selective	EjectAllCargo	new	panel	rare	panel: jettison all cargo
 EliteDangerous	kneeboard_toggle	GalaxyMapOpen	substitute	panel	frequent	panel: open galaxy map
 EliteDangerous	launchweapon	SecondaryFire	new	stick	frequent	stick: secondary fire (missiles/torpedoes)
-EliteDangerous	lights_ext_landing_taxi_on	ShipSpotLightToggle	new	panel	occasional	panel: ship lights (spotlight)
 EliteDangerous	master_arm_toggle	DeployHardpointToggle	new	stick	frequent	stick: deploy/retract hardpoints
 EliteDangerous	mode_a2a_cas	PlayerHUDModeToggle	new	panel	frequent	panel: HUD mode (combat/analysis)
-EliteDangerous	mode_nav	PlayerHUDModeToggle	new	panel	frequent	panel: HUD mode (combat/analysis)
 EliteDangerous	nvg	NightVisionToggle	new	panel	occasional	panel: night vision
 EliteDangerous	pitch	PitchAxisRaw	new	stick	constant	stick: pitch axis
 EliteDangerous	radar_gunsight_rng	RadarDecreaseRange	substitute	panel	occasional	panel: sensor range decrease
@@ -28,7 +26,6 @@ EliteDangerous	rudder	YawAxisRaw	new	pedals	constant	stick twist / pedals: yaw a
 EliteDangerous	select_heater	CycleFireGroupNext	new	stick	frequent	stick: next fire group
 EliteDangerous	select_mrm	CycleFireGroupPrevious	new	stick	frequent	stick: previous fire group
 EliteDangerous	space_boost	UseBoostJuice	new	stick	frequent	stick/throttle: engine boost
-EliteDangerous	space_cruise_control	Supercruise	new	throttle	frequent	throttle: enter/exit supercruise
 EliteDangerous	space_decouple	ToggleFlightAssist	new	throttle	frequent	throttle: flight assist toggle
 EliteDangerous	space_light	ShipSpotLightToggle	new	panel	occasional	panel: ship lights
 EliteDangerous	space_lock_under_reticle	SelectTarget	new	stick	constant	stick: select target ahead

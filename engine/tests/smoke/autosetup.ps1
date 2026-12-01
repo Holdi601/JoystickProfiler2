@@ -91,8 +91,8 @@ try {
         }
         $asChPro = Run-Engine @("--load-corrections", "false", "--text", "setup", "plan", "--games", "DCS", "--only-aircraft", "F-16C_50", "--add-device", "ch-flightstick-pro")
         Assert-True ($asChPro.ExitCode -eq 0) ("setup plan with the CH Flightstick Pro failed: " + $asChPro.Output)
-        Assert-True (-not ($asChPro.Output -match "position button`"\) => Lights")) ("the CH Flightstick Pro's position buttons got lights (description taken for a label): " + $asChPro.Output)
-        Assert-Match $asChPro.Output "stick\.button\.thumb\.\d `"[A-Za-z]+ position button`"\) => LaunchWeapon" "the CH Flightstick Pro's weapon release is not on a thumb button."
+        Assert-True (-not ($asChPro.Output -match "position button`"\) => [^|]*[Ll]ights")) ("the CH Flightstick Pro's position buttons got lights (description taken for a label): " + $asChPro.Output)
+        Assert-Match $asChPro.Output "stick\.button\.thumb\.\d `"[A-Za-z]+ position button`"\) => Weapon release" "the CH Flightstick Pro's weapon release is not on a thumb button."
     }
     finally {
         $env:JOYPRO_FAKE_DEVICES = $asLabelPrevious

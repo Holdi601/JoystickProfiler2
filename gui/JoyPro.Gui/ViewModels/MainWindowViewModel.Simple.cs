@@ -24,11 +24,15 @@ public sealed partial class MainWindowViewModel
 
     public string ProfileDisplayHint => HasProfile
         ? ProfilePath.Trim()
-        : T("Open a profile, start a new one, or import your binds from a game below (a profile is made for you).");
+        : T("Pick one of the three ways on the Start page: open a profile, create one, or let JoyPro lay it out.");
 
     private void OnProfileDisplayChanged()
     {
         OnPropertyChanged(nameof(HasProfile));
+        OnPropertyChanged(nameof(ShowsNoProfileChoice));
+        OnPropertyChanged(nameof(ShowAutoSetupCard));
+        OnPropertyChanged(nameof(ShowsSetupWizardButton));
+        OnPropertyChanged(nameof(AutoSetupOnlySecondary));
         OnPropertyChanged(nameof(ProfileDisplayName));
         OnPropertyChanged(nameof(ProfileDisplayHint));
     }

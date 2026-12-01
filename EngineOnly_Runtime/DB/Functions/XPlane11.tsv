@@ -101,7 +101,7 @@ XPlane11	trimleft	sim/flight_controls/aileron_trim_left	new	stick	frequent	trim 
 XPlane11	trimnoseup	sim/flight_controls/pitch_trim_up	new	stick	frequent	trim hat: nose up
 XPlane11	trimreset	sim/flight_controls/pitch_trim_takeoff	new	stick	occasional	pitch trim to take-off position
 XPlane11	trimright	sim/flight_controls/aileron_trim_right	new	stick	frequent	trim hat: roll right
-XPlane11	ufc_iff	sim/transponder/transponder_ident	new	panel	occasional	transponder IDENT
+XPlane11	ufc_iff	sim/transponder/transponder_ident	substitute	panel	occasional	transponder IDENT
 XPlane11	ufc_mastercaution	sim/annunciator/clear_master_caution	new	panel	occasional	clear master caution
 XPlane11	wheelbrakeleftanalog	axis/left_toe_brake	new	pedals	constant	pedals: left toe brake axis
 XPlane11	wheelbrakerightanalog	axis/right_toe_brake	new	pedals	constant	pedals: right toe brake axis

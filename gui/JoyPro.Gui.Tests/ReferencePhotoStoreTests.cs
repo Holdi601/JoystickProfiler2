@@ -476,7 +476,7 @@ public sealed class ReferencePhotoStoreTests : IDisposable
                         // No profile is open: nothing on the Layout or Start page ran a profile command
                         // ("Profile path required" in the status line).
                         Assert.Empty(vm.ProfileCommandsWithoutProfile);
-                        Assert.NotEqual("Profile path required for this command.", vm.StatusText);
+                        Assert.DoesNotContain("No profile is open yet", vm.StatusText);
                         vm.StopGameConfigWatcher();
                     }
                 }

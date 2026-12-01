@@ -1444,6 +1444,8 @@ namespace JoyPro.Engine
             // relation of the same function and input of another aircraft (the user's or another default's), like the
             // user's own relations hold one function across aircraft, instead of one relation per aircraft's action id.
             Dictionary<string, Relation> byTitle = new Dictionary<string, Relation>(StringComparer.OrdinalIgnoreCase);
+            // The names JoyPro's .jp metadata gives binds of this import: a readable name never takes one of them.
+            HashSet<string> ownNames = new HashSet<string>(parsed.Where(p => p != null && !string.IsNullOrWhiteSpace(p.RelationName)).Select(p => p.RelationName.Trim()), StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < parsed.Count; i++)
             {
                 ParsedBind parsedBind = parsed[i];
@@ -1531,7 +1533,11 @@ namespace JoyPro.Engine
                     }
                 }
 
-                if (relations.ContainsKey(relationName))
+                // A bind without JoyPro's own name (.jp / JPK): the readable title as DCS shows it, like JoyPro's own
+                // relations ("Weapon release"); the machine key above stays the family key of this import only.
+                if (string.IsNullOrWhiteSpace(parsedBind.RelationName))
+                    relationName = Games.GameProfileBridge.ReadableImportName(EngineReadableNames.DcsTitle(parsedBind.Name), parsedBind.Id, "DCS", "DCS World", relations, ownNames);
+                else if (relations.ContainsKey(relationName))
                     relationName = BuildUniqueRelationNameFromBase(preferredName, relations, nextSuffix);
 
                 Relation relation = CreateRelation(parsedBind, relationName);

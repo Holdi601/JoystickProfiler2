@@ -179,7 +179,9 @@ public sealed partial class MainWindowViewModel
         allRegistryGames.AddRange(ParseRegistryGames(result.StandardOutput));
         RebuildVisibleRegistryGames();
         RebuildGameCards();
-        StatusText = T("Game integrations: {0}{1}", RegistryGames.Count, (allRegistryGames.Count > RegistryGames.Count ? T(" ({0} hidden).", (allRegistryGames.Count - RegistryGames.Count)) : "."));
+        // (no status line: "Game integrations: 34" meant nothing to a user - walkthrough 2026-11-29; the log keeps it)
+        JoyPro.Logging.JoyProLog.Debug("RegistryGames", "Game integrations: " + RegistryGames.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + // nonloc
+            (allRegistryGames.Count > RegistryGames.Count ? " (" + (allRegistryGames.Count - RegistryGames.Count).ToString(System.Globalization.CultureInfo.InvariantCulture) + " hidden)" : string.Empty)); // nonloc
     }
 
     // Every integration the engine has; RegistryGames leaves out the games the user does not have.
@@ -327,6 +329,7 @@ public sealed partial class MainWindowViewModel
             DbUpdateMessages.Remove(item.Message);
         }
         HasDbUpdates = DbUpdateMessages.Count > 0;
+        OnPropertyChanged(nameof(HasSeveralDbUpdates));
         HasMissingCommandLists = DbUpdateItems.Any(u => u.MissingList && u.CanRefresh);
         foreach (GameCardItem card in GameCards.Where(c => string.Equals(c.GameId, game, StringComparison.OrdinalIgnoreCase)))
         {

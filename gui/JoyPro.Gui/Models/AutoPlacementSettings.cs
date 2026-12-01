@@ -21,6 +21,10 @@ public sealed class AutoPlacementSettings
     // The answer to "Do you use head tracking or VR?" (yes, no; empty = not asked yet): the sims that support it get no
     // buttons for looking around with yes (docs/setup-wizard.md#head-tracking).
     public string WizardHeadTracking { get; set; } = string.Empty;
+    // Toggle or separate buttons for gear, flaps, airbrake (engine setup plan --action-style / --action-style-for):
+    // "auto", "toggle", "separate" and "gear=toggle,flaps=separate".
+    public string WizardActionStyle { get; set; } = "auto";
+    public string WizardActionStyleFor { get; set; } = string.Empty;
 
 
     public bool LayoutAddMissing { get; set; }

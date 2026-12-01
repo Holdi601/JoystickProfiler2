@@ -361,11 +361,11 @@ trimnoseup	stick	stick.hat.trim.down,stick.ministick.down,yoke.hat.1.down,stick.
 trimreset	stick	stick.hat.trim.press,stick.ministick.press,stick.button.thumb.*,stick.base.button.*		TRIM;TRIMMER	occasional	button	trim:press	pilot	seconds
 trimright	stick	stick.hat.trim.right,stick.ministick.right,yoke.hat.1.right,stick.hat.*.right		TRIM;TRIMMER	constant	button	trim:right	pilot	seconds
 tws_man	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*			frequent	button		a2a	seconds
-ufc	panel	panel.key.UFC,panel.button.*			occasional	button		nav	minutes
-ufc_2	panel	panel.key.2,panel.button.*		^2	occasional	button		nav	minutes
+ufc	panel	panel.key.MINUS,panel.button.*		=-	occasional	button		nav	minutes
+ufc_2	panel	panel.key.PLUS,panel.button.*		=+	occasional	button		nav	minutes
 ufc_0	panel	panel.key.0,panel.button.*		^0	occasional	button		nav	minutes
 ufc_1	panel	panel.key.1,panel.button.*		^1	occasional	button		nav	minutes
-ufc_2_2	panel	panel.key.2_2,panel.button.*		^2	occasional	button		nav	minutes
+ufc_2_2	panel	panel.key.2,panel.button.*		^2	occasional	button		nav	minutes
 ufc_3	panel	panel.key.3,panel.button.*		^3	occasional	button		nav	minutes
 ufc_4	panel	panel.key.4,panel.button.*		^4	occasional	button		nav	minutes
 ufc_5	panel	panel.key.5,panel.button.*		^5	occasional	button		nav	minutes
@@ -473,6 +473,7 @@ ns430_toggle	panel	panel.button.*,panel.encoder.*.cw,panel.encoder.*.ccw			occas
 space_activate_radar	stick	stick.button.thumb.*,stick.button.index.*,stick.hat.*.press,stick.ministick.press			frequent	button		a2a	seconds
 space_boost	throttle	throttle.pinky.button,throttle.button.*,stick.button.thumb.*			frequent	button		pilot|a2a	instant
 space_cruise_control	throttle	throttle.button.*,throttle.base.button.*			frequent	button		nav	minutes
+throttle_zero	throttle	throttle.button.*,throttle.base.button.*,stick.button.thumb.*			frequent	button		pilot	seconds
 space_cycle_camera_view	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*			occasional	button		view	minutes
 space_cycle_gimbal	stick	stick.button.thumb.*,stick.button.index.*,stick.hat.*.press,stick.ministick.press			occasional	button		a2a	seconds
 space_decouple	throttle	throttle.button.*,throttle.base.button.*			frequent	button		pilot	seconds
@@ -538,6 +539,9 @@ view_snap_right	throttle	throttle.hat.*.right,throttle.ministick.right,stick.hat
 view_look_horizontal	throttle	throttle.axis.ministick.x,stick.axis.ministick.x			occasional	axis	look_axes:x	view	seconds
 view_look_vertical	throttle	throttle.axis.ministick.y,stick.axis.ministick.y			occasional	axis	look_axes:y	view	seconds
 wheelbrakes_button	stick	stick.button.pinky.*,stick.button.thumb.*,stick.button.index.*,yoke.button.*,throttle.button.*			constant	button		tol	instant
+wheelbrakesanalog	pedals	stick.axis.brake_lever,pedals.axis.brake_left,pedals.axis.brake_right			frequent	axis		tol	instant
+wheelbrakeleft_button	stick	stick.hat.*.left,throttle.hat.*.left			occasional	button	diffbrake:left	tol	seconds
+wheelbrakeright_button	stick	stick.hat.*.right,throttle.hat.*.right			occasional	button	diffbrake:right	tol	seconds
 eject	panel	panel.button.*,throttle.base.button.*,stick.base.button.*		EJECT;EJECTION	rare	button		systems	idle
 fire_extinguisher	panel	panel.button.*,throttle.base.button.*,stick.base.button.*		ENG FIRE;FIRE FAULT;FIRE EXT;FIRE PULL;EXTINGUISH	rare	button		systems	idle
 autothrottle_toga	throttle	throttle.button.*,quadrant.button.*,panel.button.*,throttle.base.button.*,stick.base.button.*		TOGA	occasional	button		tol	seconds
@@ -557,3 +561,69 @@ magnetos_start	panel	panel.selector.*,panel.button.*		IGNITION START;MAG START;M
 autopilot_heading_hold	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=HDG;HDG HOLD;HEADING HOLD	occasional	button		nav	minutes
 throttle_up_button	throttle	throttle.hat.*.up,throttle.ministick.up,throttle.button.*,stick.hat.*.up			frequent	button	throttle_button:up		seconds
 throttle_down_button	throttle	throttle.hat.*.down,throttle.ministick.down,throttle.button.*,stick.hat.*.down			frequent	button	throttle_button:down		seconds
+autopilot_master	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=AP;=A/P;AP MASTER;=AUTOPILOT;=AP1;=AP 1	occasional	button		nav	minutes
+autopilot_approach	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=APR;=APPR;=APP;APPROACH	occasional	button		nav	minutes
+autopilot_back_course	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=BC;=B/C;=REV;BACK COURSE	occasional	button		nav	minutes
+autopilot_localizer	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=LOC;LOCALIZER	occasional	button		nav	minutes
+autopilot_airspeed_hold	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=IAS;=SPD;IAS HOLD;SPD HOLD;AIRSPEED HOLD	occasional	button		nav	minutes
+autopilot_vertical_speed	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=VS;=V/S;VERT SPEED;VERTICAL SPEED	occasional	button		nav	minutes
+autopilot_flight_director	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=FD;=F/D;FLT DIR;FLIGHT DIRECTOR	occasional	button		nav	minutes
+autopilot_yaw_damper	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=YD;=YAW DAMPER;=YAW DMP	occasional	button		nav	minutes
+autopilot_flight_level_change	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=FLC;=LVL CHG;=FL CH	occasional	button		nav	minutes
+autopilot_mach_hold	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=MACH;MACH HOLD	occasional	button		nav	minutes
+autopilot_vs_up	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=NOSE UP;VS UP;V/S UP	occasional	button		nav	minutes
+autopilot_vs_down	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		=NOSE DN;=NOSE DOWN;VS DN;VS DOWN;V/S DN	occasional	button		nav	minutes
+autopilot_course_up	panel	panel.encoder.*.cw,panel.rotary.*.cw,throttle.base.rotary.*.cw,throttle.base.encoder.*.cw,panel.button.*		CRS +;CRS RIGHT;CRS CAPT +;CRS knob;COURSE knob	occasional	button		nav	minutes
+autopilot_course_down	panel	panel.encoder.*.ccw,panel.rotary.*.ccw,throttle.base.rotary.*.ccw,throttle.base.encoder.*.ccw,panel.button.*		CRS -;CRS LEFT;CRS CAPT -;CRS knob;COURSE knob	occasional	button		nav	minutes
+com1_swap	panel	panel.key.com_swap,panel.button.*		=COM SWAP;COM1 SWAP;COM 1 SWAP;COM XFER;COM1 XFER	occasional	button		systems	minutes
+nav1_swap	panel	panel.key.nav_swap,panel.button.*		=NAV SWAP;NAV1 SWAP;NAV 1 SWAP;NAV XFER;NAV1 XFER	occasional	button		systems	minutes
+altimeter_baro	panel	panel.encoder.*.cw,panel.rotary.*.cw,throttle.base.rotary.*.cw,throttle.base.encoder.*.cw,panel.button.*		BARO +;BARO RIGHT;BARO knob;QNH	occasional	button		systems	minutes
+altimeter_baro_2	panel	panel.encoder.*.ccw,panel.rotary.*.ccw,throttle.base.rotary.*.ccw,throttle.base.encoder.*.ccw,panel.button.*		BARO -;BARO LEFT;BARO knob;QNH	occasional	button		systems	minutes
+altimeter_baro_std	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		BARO STD;PULL STD;=STD	occasional	button		systems	minutes
+pitot_heat	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		PITOT HEAT;PITOT HT;PITOT	occasional	button		systems	minutes
+fuel_pump	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		FUEL PUMP;FUEL PMP;AUX PUMP;BOOST PUMP	occasional	button		systems	minutes
+fuel_valves	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		FUEL VALVE;FUEL VALVES;FUEL SHUTOFF;FUEL CUT-OFF;FUEL CUTOFF	occasional	button		systems	minutes
+engine_primer	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		PRIMER;=PRIME	occasional	button		systems	minutes
+anti_ice_wing	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		DE-ICE;DEICE;WING ANTI ICE;WING A/I;STRUCT DEICE	occasional	button		systems	minutes
+anti_ice_propeller	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		PROP DE-ICE;PROP DEICE;PROP HEAT;PROP ANTI ICE	occasional	button		systems	minutes
+anti_ice_engine	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		ENG ANTI ICE;ENG ANTI-ICE;ENGINE ANTI ICE;ENG A/I	occasional	button		systems	minutes
+anti_ice_windshield	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		WINDSHIELD HEAT;WSHLD HEAT;WINDOW HEAT;WINDSHIELD	occasional	button		systems	minutes
+electrics_battery	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		MASTER BAT;BATTERY;BATT	occasional	button		systems	minutes
+electrics_alternator	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		MASTER ALT;ALTERNATOR;GENERATOR;GEN	occasional	button		systems	minutes
+electrics_avionics_master	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		AVIONICS MASTER;=AVIONICS;AVIONICS BUS 1	occasional	button		systems	minutes
+canopy_toggle	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		CANOPY	occasional	button		systems	minutes
+spoilers_arm	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		SPOILERS ARM;SPOILER ARM;SPLR ARM;GND SPLR;ARM SPLR	occasional	button		systems	minutes
+rotor_brake	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		ROTOR BRAKE;ROTOR BRK;RTR BRK	occasional	button		systems	minutes
+apu_stop	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		APU STOP;APU OFF	occasional	button		systems	minutes
+gear_emergency_extend	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*		EMERG GEAR;GEAR EMERG;EMER GEAR;EMERGENCY GEAR;ALT GEAR	occasional	button		tol	seconds
+autobrake	panel	panel.encoder.*.cw,panel.rotary.*.cw,throttle.base.rotary.*.cw,throttle.base.encoder.*.cw,panel.button.*			occasional	button		systems	minutes
+autobrake_2	panel	panel.encoder.*.ccw,panel.rotary.*.ccw,throttle.base.rotary.*.ccw,throttle.base.encoder.*.ccw,panel.button.*			occasional	button		systems	minutes
+g1000_mfd_clr	panel	panel.key.clr,panel.button.*		=CLR	occasional	button		systems	minutes
+g1000_mfd_ent	panel	panel.key.ent,panel.button.*		=ENT	occasional	button		systems	minutes
+g1000_mfd_fpl	panel	panel.key.fpl,panel.button.*		=FPL	occasional	button		systems	minutes
+g1000_mfd_menu	panel	panel.key.menu,panel.button.*		=MENU	occasional	button		systems	minutes
+g1000_mfd_proc	panel	panel.key.proc,panel.button.*		=PROC	occasional	button		systems	minutes
+g1000_mfd_directto	panel	panel.key.direct_to,panel.button.*		=DIRECT TO;=DTO;=D->	occasional	button		systems	minutes
+g1000_mfd_rngup	panel	panel.encoder.*.cw,panel.rotary.*.cw,throttle.base.rotary.*.cw,throttle.base.encoder.*.cw,panel.button.*		RANGE +;RNG +;RANGE knob	occasional	button		systems	minutes
+g1000_mfd_rngdown	panel	panel.encoder.*.ccw,panel.rotary.*.ccw,throttle.base.rotary.*.ccw,throttle.base.encoder.*.ccw,panel.button.*		RANGE -;RNG -;RANGE knob	occasional	button		systems	minutes
+g1000_mfd_rbi	panel	panel.encoder.*.cw,panel.rotary.*.cw,throttle.base.rotary.*.cw,throttle.base.encoder.*.cw,panel.button.*		FMS outer	occasional	button		systems	minutes
+g1000_mfd_rbd	panel	panel.encoder.*.ccw,panel.rotary.*.ccw,throttle.base.rotary.*.ccw,throttle.base.encoder.*.ccw,panel.button.*		FMS outer	occasional	button		systems	minutes
+g1000_mfd_rsi	panel	panel.encoder.*.cw,panel.rotary.*.cw,throttle.base.rotary.*.cw,throttle.base.encoder.*.cw,panel.button.*		FMS inner	occasional	button		systems	minutes
+g1000_mfd_rsd	panel	panel.encoder.*.ccw,panel.rotary.*.ccw,throttle.base.rotary.*.ccw,throttle.base.encoder.*.ccw,panel.button.*		FMS inner	occasional	button		systems	minutes
+g1000_mfd_rsp	panel	panel.encoder.*.press,panel.button.*		FMS PUSH;PUSH CRSR	occasional	button		systems	minutes
+g1000_mfd_sk1	panel	panel.key.softkey_1,panel.button.*		=SOFTKEY 1	occasional	button		systems	minutes
+g1000_mfd_sk2	panel	panel.key.softkey_2,panel.button.*		=SOFTKEY 2	occasional	button		systems	minutes
+g1000_mfd_sk3	panel	panel.key.softkey_3,panel.button.*		=SOFTKEY 3	occasional	button		systems	minutes
+g1000_mfd_sk4	panel	panel.key.softkey_4,panel.button.*		=SOFTKEY 4	occasional	button		systems	minutes
+g1000_mfd_sk5	panel	panel.key.softkey_5,panel.button.*		=SOFTKEY 5	occasional	button		systems	minutes
+g1000_mfd_sk6	panel	panel.key.softkey_6,panel.button.*		=SOFTKEY 6	occasional	button		systems	minutes
+g1000_mfd_sk7	panel	panel.key.softkey_7,panel.button.*		=SOFTKEY 7	occasional	button		systems	minutes
+g1000_mfd_sk8	panel	panel.key.softkey_8,panel.button.*		=SOFTKEY 8	occasional	button		systems	minutes
+g1000_mfd_sk9	panel	panel.key.softkey_9,panel.button.*		=SOFTKEY 9	occasional	button		systems	minutes
+g1000_mfd_sk10	panel	panel.key.softkey_10,panel.button.*		=SOFTKEY 10	occasional	button		systems	minutes
+g1000_mfd_sk11	panel	panel.key.softkey_11,panel.button.*		=SOFTKEY 11	occasional	button		systems	minutes
+g1000_mfd_sk12	panel	panel.key.softkey_12,panel.button.*		=SOFTKEY 12	occasional	button		systems	minutes
+flaps_axis	panel	panel.axis.flaps,quadrant.axis.flaps,panel.axis.*		FLAP;FLAPS	occasional	axis		tol	seconds
+trim_axis_elevator	panel	panel.axis.trim,panel.axis.*		ELEVATOR TRIM;PITCH TRIM;TRIM WHEEL	occasional	axis		pilot	seconds
+trim_axis_rudder	panel	panel.axis.*		RUDDER TRIM	occasional	axis		pilot	seconds
+trim_axis_aileron	panel	panel.axis.*		AILERON TRIM	occasional	axis		pilot	seconds

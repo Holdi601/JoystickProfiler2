@@ -1,9 +1,9 @@
 ---
 title: First-start setup
 status: full
-summary: The "Your games" window: which games you have, linked folders for portable installs, other config locations. Shown at the first start and from Settings > Games > Run setup again.
+summary: The "Your games" window: which games you have, linked folders for portable installs, other config locations. Opened from the welcome (A game is missing?) and from Settings > Games > Run setup again.
 ---
-The window "Welcome to JoyPro2: your games" opens once at the first start, after JoyPro has looked for your games. It
+The window "Your games" opens from the welcome's **A game is missing?** and from Settings > Games > **Run setup again**. It
 lists every game JoyPro supports, found ones first. Here you say which games you have, link a game installed somewhere
 JoyPro did not look, and point JoyPro to another folder for a game's controls. The same window opens again from
 Settings > Games > **Run setup again**. The walk-through for a new user is on

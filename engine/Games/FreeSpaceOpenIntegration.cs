@@ -478,20 +478,24 @@ namespace JoyPro.Engine.Games
             return GameInputTokens.PovToken(0, direction);
         }
 
-        // The direction FSO's file needs for an axis to work as JoyPro's (DCS's) direction. The absolute throttle needs
-        // none: FSO 26 takes the raw axis 0..1 (controlsconfig.cpp joy_get_unscaled_reading, INVERTED = 1 - value) and
-        // sets the speed to (1 - (value * 1.2 - 0.1)) * 100 % (playercontrol.cpp), so the low end of the raw axis is full
-        // throttle - as in DCS, where a lever that reads low when pushed forward (most HOTAS throttles in DirectInput)
-        // works without invert. Checked with a tester's own preset (VPC throttle, "AXIS") and JoyPro's export ("INVERTED,
-        // AXIS" ran backwards in the game, 2.7.3). The relative throttle adds the centred reading, so the low end (pushed
-        // forward) would slow down: it gets INVERTED. Stick axes work as they are.
+        // The direction FSO's file needs for an axis to work as JoyPro's (DCS's) direction (LeverDirection). The absolute
+        // throttle needs none: FSO 26.0.1 reads SDL's axis + 32768 (joy-sdl.cpp joystick_read_raw_axis), scales it to 0..1
+        // (controlsconfig.cpp joy_get_unscaled_reading, INVERTED = 1 - value) and sets the speed to
+        // (1 - (value * 1.2 - 0.1)) * 100 % (playercontrol.cpp), so the raw low end is full throttle - as in DCS. A lever
+        // that reads high when pushed forward (Virpil, VKB: Invert in DCS) needs INVERTED here too. Seen with a tester's
+        // VPC throttle: his own preset with plain "AXIS" ran backwards in the game, his DCS binds of that lever are all
+        // inverted. The relative throttle adds the centred reading, so the low end (pushed forward) would slow down: it
+        // gets INVERTED. Stick axes work as they are.
         internal static bool HotasInvert(string control)
         {
             return control == "JOY_REL_THROTTLE_AXIS";
         }
 
-        // JoyPro up to 2.7.3 read and wrote the absolute throttle with INVERTED flipped; the stored "how the file read
-        // back" of such a bind is flipped likewise, so a file still as exported keeps the relation's own direction.
+        // JoyPro up to 2.7.3 read and wrote the absolute throttle with INVERTED flipped. Its stored "how the file read
+        // back" is flipped likewise, so a file still as exported keeps the relation's own direction - unless the lever's
+        // other throttle relations (LeverDirection) say the file's direction is the right one and the relation's is not
+        // (2.7.3 wrote the right flag for a relation set the wrong way round): then the file counts as the game's own
+        // change and the re-import keeps it as the game's tuning.
         public void UpgradeLegacyMetadata(string key, BindMetadata meta)
         {
             if (meta == null || string.IsNullOrEmpty(meta.FileTuning) || key == null ||
@@ -500,7 +504,18 @@ namespace JoyPro.Engine.Games
             AxisTuning tuning = AxisTuning.Parse(meta.FileTuning);
             if (tuning == null)
                 return;
-            tuning.Inverted = !tuning.Inverted;
+            bool fileInverted = !tuning.Inverted;
+            AxisTuning relation = string.IsNullOrEmpty(meta.BaseTuning) ? null : AxisTuning.Parse(meta.BaseTuning);
+            string[] signature = key.Substring(key.IndexOf('\u001E') + 1).Split('\u001F');
+            if (relation != null && relation.Inverted != fileInverted && signature.Length >= 3)
+            {
+                int count;
+                List<string> sample;
+                bool? lever = LeverDirection.Consensus(signature[0], signature[2], meta.RelationName, out count, out sample);
+                if (lever.HasValue && lever.Value == fileInverted)
+                    return;
+            }
+            tuning.Inverted = fileInverted;
             meta.FileTuning = tuning.Format();
         }
 

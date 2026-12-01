@@ -1,8 +1,9 @@
-<Window xmlns="https://github.com/avaloniaui"
+﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="using:JoyPro.Gui.Localization"
         xmlns:vm="using:JoyPro.Gui.ViewModels"
         xmlns:models="using:JoyPro.Gui.Models"
+        xmlns:controls="using:JoyPro.Gui.Views.Controls"
         x:Class="JoyPro.Gui.Views.SetupWizardWindow"
         x:DataType="vm:SetupWizardViewModel"
         Title="{l:T 'JoyPro2 - Set up my controls'}"
@@ -32,6 +33,83 @@
             <Setter Property="Padding" Value="10" />
         </Style>
     </Window.Styles>
+    <Window.Resources>
+        <!-- A device and its pictures (plan page and review): the picture bar (Views/Controls/DevicePictureBar), the same in
+             every place that shows a device: download the maker's photo of exactly this model, use an own picture, or keep
+             JoyPro's drawing; the choice is the model's everywhere. -->
+        <DataTemplate x:Key="DevicePictureRow" x:DataType="models:DevicePictureItem">
+            <controls:DevicePictureBar ShowName="True" Margin="0,4" />
+        </DataTemplate>
+    </Window.Resources>
+
+    <Window.Resources>
+        <!-- No profile open yet: where JoyPro saves it (the games step and the quick path's first card). -->
+        <DataTemplate x:Key="ProfileTargetCard" x:DataType="vm:SetupWizardViewModel">
+            <Border Classes="card" IsVisible="{Binding AsksProfileTarget}">
+                <StackPanel Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource Icon.File}" Width="16" Height="16" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T 'Where should JoyPro save your profile?'}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Classes="muted" TextWrapping="Wrap"
+                               Text="{l:T 'Your layout goes into a profile: one file that keeps your controls for all your games. Keep the suggestion or change the name or the folder.'}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox x:Name="ProfileTargetBox" Text="{Binding ProfileTarget}" TextWrapping="Wrap" AcceptsReturn="False" IsEnabled="{Binding !IsWorking}" AutomationProperties.Name="{l:T 'Profile file'}" />
+                        <Button Grid.Column="1" Content="{l:T 'Browse...'}" Click="BrowseProfileTargetClicked" IsEnabled="{Binding !IsWorking}"
+                                ToolTip.Tip="{l:T 'Pick the folder and the file name in a Windows dialog'}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+        <!-- A game with binds of the user's own: keep them, ignore the game, or JoyPro's own layout. -->
+        <DataTemplate x:Key="BindsQuestion" x:DataType="models:SetupGameChoice">
+            <StackPanel Spacing="2" IsVisible="{Binding AsksAboutBinds}">
+                <TextBlock Text="{Binding OwnBindsText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                <RadioButton IsChecked="{Binding KeepsBinds}">
+                    <StackPanel>
+                        <TextBlock Text="{l:T 'Keep my binds'}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T 'They come into JoyPro as they are; the layout only fills the gaps.'}" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton IsChecked="{Binding IgnoresGame}">
+                    <StackPanel>
+                        <TextBlock Text="{l:T 'Ignore this game for the layout'}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T 'The game and its binds stay as they are.'}" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton IsChecked="{Binding ProposesLayout}">
+                    <StackPanel>
+                        <TextBlock Text="{l:T 'Let JoyPro propose its own layout for it'}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T 'When you write it into the game, it replaces your binds there; JoyPro keeps a backup.'}" />
+                    </StackPanel>
+                </RadioButton>
+                <!-- Binds in several aircraft (DCS): the answer above holds for all of them; each aircraft can have its own
+                     (closed at first, calm with many modules). -->
+                <Expander x:Name="AircraftBindsExpander" IsVisible="{Binding HasAircraftBinds}" Margin="0,6,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <Expander.Header>
+                        <TextBlock Text="{Binding AircraftBindsHeader}" TextWrapping="Wrap" />
+                    </Expander.Header>
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{l:T 'The answer above holds for every aircraft. Give an aircraft an answer of its own here.'}" />
+                        <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding AircraftBinds}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:SetupAircraftBinds">
+                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" Margin="0,2">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Row="1" Text="{Binding BindsText}" Classes="caption" />
+                                            <ComboBox Grid.Column="1" Grid.RowSpan="2" Width="190" VerticalAlignment="Center" ItemsSource="{Binding ChoiceList}" SelectedItem="{Binding Choice}"
+                                                      AutomationProperties.Name="{Binding Name}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
 
     <Grid x:Name="WizardRoot" RowDefinitions="Auto,*,Auto" Margin="16">
         <!-- Header: the step and the five steps -->
@@ -83,20 +161,6 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <!-- The quick review asks the head-tracking question too (one yes / no; Easy words with "du"); the plan is
-                         made again with it. The answers wrap (long in German). -->
-                    <StackPanel x:Name="QuickHeadTrackingPanel" Spacing="4" IsVisible="{Binding ShowsQuickHeadTracking}" Margin="0,6,0,0">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <PathIcon Data="{StaticResource Icon.Eye}" Width="16" Height="16" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding HeadTrackingQuestion}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <RadioButton x:Name="QuickHeadTrackingYesRadio" GroupName="QuickHeadTracking" IsChecked="{Binding HeadTrackingYes}" IsEnabled="{Binding !IsWorking}">
-                            <TextBlock Text="{Binding HeadTrackingYesText}" TextWrapping="Wrap" />
-                        </RadioButton>
-                        <RadioButton x:Name="QuickHeadTrackingNoRadio" GroupName="QuickHeadTracking" IsChecked="{Binding HeadTrackingNo}" IsEnabled="{Binding !IsWorking}">
-                            <TextBlock Text="{Binding HeadTrackingNoText}" TextWrapping="Wrap" />
-                        </RadioButton>
-                    </StackPanel>
                     <!-- Only an Xbox controller and only pad games: it already works. Play is the one blue button; the pad remap is
                          an optional extra. -->
                     <WrapPanel ItemSpacing="8" LineSpacing="6" IsVisible="{Binding QuickPadWorks}">
@@ -118,37 +182,84 @@
         </StackPanel>
 
         <Panel Grid.Row="1">
-            <!-- The quick path's question: which aircraft do you fly (DCS), by the names a person reads, the ones on this PC
-                 first and ticked. -->
-            <ScrollViewer x:Name="QuickAircraftPanel" IsVisible="{Binding QuickAsksAircraft}" VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding QuickAircraft}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel ItemSpacing="8" LineSpacing="6" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="models:SetupAircraftPick">
-                            <Border Classes="card" Width="270">
-                                <CheckBox IsChecked="{Binding IsChosen}">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding Hint}" Classes="muted" IsVisible="{Binding HasHint}" />
-                                    </StackPanel>
-                                </CheckBox>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+            <!-- The quick path's first card (SetupWizardViewModel.Onboarding.cs): where the profile is saved (no profile open)
+                 and what to do with the binds a game already has. -->
+            <ScrollViewer x:Name="QuickStartPanel" IsVisible="{Binding QuickAsksStart}" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="10" MaxWidth="760" HorizontalAlignment="Left">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProfileTargetCard}" IsVisible="{Binding AsksProfileTarget}" />
+                    <ItemsControl ItemsSource="{Binding GamesWithBindsQuestion}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:SetupGameChoice">
+                                <Border Classes="card" Margin="0,0,0,10">
+                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource BindsQuestion}" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- The last screen after Apply: saved where, write to the games now, pictures, Done. -->
+            <ScrollViewer x:Name="FinishPanel" IsVisible="{Binding ShowsFinishPanel}" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12" MaxWidth="900" HorizontalAlignment="Left">
+                    <Border Classes="card">
+                        <StackPanel Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource Icon.Ok}" Width="18" Height="18" Classes="ok" VerticalAlignment="Center" />
+                                <TextBlock Classes="h3" Text="{l:T 'Your profile'}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock x:Name="FinishProfileText" Text="{Binding ProfileSavedText}" TextWrapping="Wrap" />
+                            <Button x:Name="FinishSaveCopyButton" Content="{l:T 'Save a copy as...'}" Click="SaveCopyClicked" IsEnabled="{Binding !IsWorking}"
+                                    ToolTip.Tip="{l:T 'Saves the profile under another name or in another folder; JoyPro then works on the copy'}" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="FinishWriteCard" Classes="card" IsVisible="{Binding ShowsWriteGames}">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="h3" Text="{l:T 'Write it into your games now'}" />
+                            <TextBlock Classes="muted" TextWrapping="Wrap"
+                                       Text="{l:T 'Your games use the new layout only after this. JoyPro backs up each game\'s control files first; Undo export on the game\'s card (Start page) puts them back.'}" />
+                            <ItemsControl ItemsSource="{Binding WriteGames}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:SetupWriteGameItem">
+                                        <Grid ColumnDefinitions="220,Auto,*" ColumnSpacing="10" Margin="0,3">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                            <Button Grid.Column="1" Classes="icon" Tag="{StaticResource Icon.Export}" Content="{Binding WriteText}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:SetupWizardViewModel)DataContext).WriteOneGameCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}"
+                                                    IsEnabled="{Binding !IsWriting}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Result}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                                       Classes.warnText="{Binding Failed}" IsVisible="{Binding HasResult}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="FinishPicturesCard" Classes="card">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="h3" Text="{l:T 'Pictures of your layout'}" />
+                            <TextBlock Classes="muted" TextWrapping="Wrap"
+                                       Text="{l:T 'A picture of each device with what every button does, and one per device for your main aircraft: to print, or for a second screen.'}" />
+                            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                <Button x:Name="FinishPngButton" Classes="icon" Tag="{StaticResource Icon.Image}" Content="{l:T 'PNG pictures'}" Command="{Binding MakePicturesCommand}" CommandParameter="png"
+                                        IsEnabled="{Binding !IsWorking}" ToolTip.Tip="{l:T 'One picture file per device and aircraft, next to your profile'}" />
+                                <Button x:Name="FinishPdfButton" Classes="icon" Tag="{StaticResource Icon.File}" Content="{l:T 'One PDF'}" Command="{Binding MakePicturesCommand}" CommandParameter="pdf"
+                                        IsEnabled="{Binding !IsWorking}" ToolTip.Tip="{l:T 'The same pictures in one PDF file, one per page, next to your profile'}" />
+                                <Button Classes="icon" Tag="{StaticResource Icon.FolderOpen}" Content="{l:T 'Open the folder'}" Command="{Binding OpenPicturesFolderCommand}" IsVisible="{Binding HasPictures}" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding PicturesResult}" TextWrapping="Wrap" IsVisible="{Binding PicturesResult, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </ScrollViewer>
 
             <!-- 1 Games -->
             <ScrollViewer IsVisible="{Binding ShowsGamesStep}" VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="10">
                     <TextBlock TextWrapping="Wrap" Opacity="0.85"
-                               Text="{l:T 'JoyPro makes relations for the important functions of these games, binds them to your devices and groups them. The games you watch on the Start page are ticked; change it here for this setup (the watching stays as it is).'}" />
+                               Text="{l:T 'Tick the games JoyPro should set up. It puts their important functions on your stick, throttle and pedals. The games on your Start page are ticked.'}" />
                     <TextBlock IsVisible="{Binding !HasGames}" TextWrapping="Wrap" Classes="warnText"
                                Text="{l:T 'JoyPro found no installed game. Run Settings &gt; Games &gt; Run setup again first.'}" />
+                    <ContentControl x:Name="GamesStepProfileTarget" Content="{Binding}" ContentTemplate="{StaticResource ProfileTargetCard}" IsVisible="{Binding AsksProfileTarget}" />
                     <ItemsControl ItemsSource="{Binding Games}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -157,12 +268,13 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="models:SetupGameChoice">
-                                <Border Classes="card" MinWidth="260">
+                                <Border Classes="card" MinWidth="260" MaxWidth="480">
                                     <StackPanel Spacing="2">
                                         <CheckBox IsChecked="{Binding IsChosen}">
                                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                                         </CheckBox>
-                                        <TextBlock Text="{Binding Hint}" Classes="muted" Margin="28,0,0,0" />
+                                        <TextBlock Text="{Binding Hint}" Classes="muted" Margin="28,0,0,0" IsVisible="{Binding HasHint}" />
+                                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource BindsQuestion}" Margin="28,6,0,0" IsVisible="{Binding AsksAboutBinds}" />
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -184,19 +296,29 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:SetupDeviceItem">
                                     <Border Classes="card" Margin="0,0,0,8">
-                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto">
-                                            <StackPanel Spacing="2">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto,Auto">
+                                            <!-- The device's picture (its own, the original, else JoyPro's drawing): the same in every place. -->
+                                            <Border Grid.RowSpan="4" Classes="sunken" Width="64" Height="64" CornerRadius="6" VerticalAlignment="Top"
+                                                    ToolTip.Tip="{l:T 'The picture JoyPro shows for this device everywhere. Download the original or use your own picture below.'}">
+                                                <controls:DeviceThumbnail Picture="{Binding Picture.ShownPicture, FallbackValue={x:Null}}" Schematic="{Binding Drawing}" Margin="3" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="2">
                                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                 <TextBlock Text="{Binding Details}" Classes="muted" />
                                             </StackPanel>
-                                            <ComboBox Grid.Column="1" Width="240" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" VerticalAlignment="Top"
+                                            <ComboBox Grid.Column="2" Width="240" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" VerticalAlignment="Top"
                                                       ToolTip.Tip="{l:T 'What this device is for'}" />
-                                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Reason}" TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0" />
-                                            <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding HasGrips}">
+                                            <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Reason}" TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0" />
+                                            <WrapPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" ItemSpacing="8" LineSpacing="4" Margin="0,6,0,0" IsVisible="{Binding HasGrips}">
                                                 <TextBlock Text="{l:T 'Grip:'}" VerticalAlignment="Center" />
-                                                <ComboBox Width="420" ItemsSource="{Binding Grips}" SelectedItem="{Binding SelectedGrip}" PlaceholderText="{l:T 'Pick the grip on this base'}" />
+                                                <ComboBox Width="380" ItemsSource="{Binding Grips}" SelectedItem="{Binding SelectedGrip}" PlaceholderText="{l:T 'Pick the grip on this base'}" />
                                                 <TextBlock Text="{l:T 'pick the grip to use this device'}" Classes="warnText" VerticalAlignment="Center" IsVisible="{Binding NeedsGrip}" />
-                                            </StackPanel>
+                                            </WrapPanel>
+                                            <!-- The picture choice right here (walkthrough 2026-11-29: only a small drawing, no way to get the
+                                                 maker's photo or an own picture on this step). -->
+                                            <Panel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,6,0,0" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <controls:DevicePictureBar DataContext="{Binding Picture}" ShowName="False" />
+                                            </Panel>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -218,31 +340,21 @@
                 </Border>
             </Grid>
 
-            <!-- 3 Priorities, modifiers, where functions go (realism) -->
-            <Grid IsVisible="{Binding ShowsPrioritiesStep}" ColumnDefinitions="*,*,*" ColumnSpacing="16">
+            <!-- 3 Priorities, modifiers, where functions go (realism). What the user flies is a tree (games -> aircraft -> seats):
+                 a tick puts it into the priority list as its next row; a game or aircraft ticked as a whole keeps the rows its
+                 children have already. -->
+            <Grid IsVisible="{Binding ShowsPrioritiesStep}" ColumnDefinitions="5*,4*,4*" ColumnSpacing="16">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{l:T 'Your aircraft'}" Margin="0,0,0,6" />
-                    <TextBox DockPanel.Dock="Top" Text="{Binding AircraftFilter}" Watermark="{l:T 'Search, e.g. F-16, helicopter, Star Citizen'}" Margin="0,0,0,6" />
-                    <WrapPanel DockPanel.Dock="Bottom" ItemSpacing="8" LineSpacing="6" Margin="0,8,0,0">
-                        <Button Content="{l:T 'Add as next priority'}" Command="{Binding AddAsNewPriorityCommand}" ToolTip.Tip="{l:T 'A new row at the end of the priority list'}" />
-                        <Button Content="{l:T 'Add as equal'}" Command="{Binding AddToSelectedPriorityCommand}" ToolTip.Tip="{l:T 'Into the selected row: counts the same as the aircraft there'}" />
-                    </WrapPanel>
-                    <ListBox x:Name="AircraftList" ItemsSource="{Binding Aircraft}" SelectedItem="{Binding SelectedAircraft}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="models:SetupAircraftItem">
-                                <StackPanel Spacing="0" Background="Transparent" PointerPressed="AircraftPointerPressed">
-                                    <TextBlock Text="{Binding Display}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding Details}" Classes="muted" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                    <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{l:T 'What do you fly?'}" Margin="0,0,0,4" />
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Opacity="0.85" Margin="0,0,0,6"
+                               Text="{l:T 'Tick a game, an aircraft or one seat. What you tick first counts most. Open a game for its aircraft, an aircraft for its seats.'}" />
+                    <controls:GameTreeView x:Name="PriorityTreeView" DataContext="{Binding PriorityTree}" />
                 </DockPanel>
 
                 <DockPanel Grid.Column="1">
                     <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{l:T 'Priority (top = most important)'}" Margin="0,0,0,6" />
                     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,6"
-                               Text="{l:T 'The higher an aircraft, the more its binds get the best places. Aircraft in one row count the same; aircraft you do not list count least. Drag aircraft onto a row or drag rows to reorder.'}" />
+                               Text="{l:T 'The higher a row, the better the places its functions get. Entries in one row count the same; what you do not tick counts least. Drag an entry onto another row, or drag rows to reorder.'}" />
                     <!-- "Use this layout" on the Cockpits page: that variant's layout for its aircraft -->
                     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,6"
                                Text="{Binding CockpitLayoutText}" IsVisible="{Binding HasCockpitLayout}" />
@@ -289,31 +401,6 @@
 
                 <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="14">
-                        <Border Classes="surface">
-                            <StackPanel Spacing="8">
-                                <TextBlock Classes="h2" Text="{l:T 'Modifiers'}" />
-                                <TextBlock TextWrapping="Wrap" Opacity="0.85" Text="{l:T 'A modifier is a button you hold (like Shift) so every other button does a second thing. How many do you want?'}" />
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <ComboBox ItemsSource="{Binding ModifierChoices}" SelectedItem="{Binding Modifiers}" Width="90" />
-                                    <CheckBox Content="{l:T 'As few as possible'}" IsChecked="{Binding PreferFewer}" />
-                                </StackPanel>
-                                <TextBlock Text="{Binding ModifierText}" TextWrapping="Wrap" Opacity="0.8" />
-                            </StackPanel>
-                        </Border>
-                        <Border Classes="surface">
-                            <StackPanel Spacing="8">
-                                <TextBlock Classes="h2" Text="{l:T 'Mode switch (phase layers)'}" />
-                                <TextBlock TextWrapping="Wrap" Opacity="0.85" Text="{l:T 'A latched switch can change what your buttons do per combat phase, like the master mode of a real fighter.'}" />
-                                <ComboBox ItemsSource="{Binding PhaseLayerChoices}" SelectedItem="{Binding PhaseLayers}" MinWidth="160">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="x:String">
-                                            <TextBlock Text="{Binding Converter={x:Static l:TConverter.Instance}}" />
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                                <TextBlock Text="{Binding PhaseLayersText}" TextWrapping="Wrap" Opacity="0.8" />
-                            </StackPanel>
-                        </Border>
                         <!-- Head tracking / VR (docs/setup-wizard.md#head-tracking): yes = no buttons for looking around in the sims. -->
                         <Border x:Name="HeadTrackingCard" Classes="surface" IsVisible="{Binding AsksHeadTracking}">
                             <StackPanel Spacing="8">
@@ -342,56 +429,141 @@
                                 </Grid>
                                 <TextBlock Text="{Binding Realism, StringFormat='{}{0:0} %'}" FontWeight="SemiBold" />
                                 <TextBlock Text="{Binding RealismText}" TextWrapping="Wrap" Opacity="0.85" />
-                                <TextBlock Text="{l:T 'It follows the real HOTAS only on devices whose buttons JoyPro knows by their real role; on other devices it changes little.'}" TextWrapping="Wrap" Opacity="0.7" Classes="caption" />
+                                <TextBlock Text="{l:T 'It follows the real HOTAS only on devices whose buttons JoyPro knows by their real role; on other devices it changes little.'}" TextWrapping="Wrap" Classes="caption" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="surface">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="h2" Text="{l:T 'Modifiers'}" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.85" Text="{l:T 'A modifier is a button you hold (like Shift) so every other button does a second thing. How many do you want?'}" />
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <ComboBox ItemsSource="{Binding ModifierChoices}" SelectedItem="{Binding Modifiers}" Width="90" />
+                                    <CheckBox Content="{l:T 'As few as possible'}" IsChecked="{Binding PreferFewer}" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding ModifierText}" TextWrapping="Wrap" Opacity="0.8" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="surface">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="h2" Text="{l:T 'Mode switch (phase layers)'}" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.85" Text="{l:T 'A latched switch can change what your buttons do per combat phase, like the master mode of a real fighter.'}" />
+                                <ComboBox ItemsSource="{Binding PhaseLayerChoices}" SelectedItem="{Binding PhaseLayers}" MinWidth="160">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock Text="{Binding Converter={x:Static l:TConverter.Instance}}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock Text="{Binding PhaseLayersText}" TextWrapping="Wrap" Opacity="0.8" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
 
-            <!-- 4 Plan -->
+            <!-- 4 Plan: how much of every picked game is covered (a tree: game -> aircraft -> seats), what more modifiers would
+                 cover, toggle or separate buttons, how JoyPro did it (only what helps to decide, by game and aircraft) and the
+                 original pictures of the devices. -->
             <Grid IsVisible="{Binding ShowsPlanStep}" ColumnDefinitions="3*,2*" ColumnSpacing="16">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
                         <TextBlock Text="{Binding PlanHeadline}" FontSize="{DynamicResource JP.FontSize.16}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <Button Content="{l:T 'Make the plan again'}" Command="{Binding MakePlanCommand}" IsEnabled="{Binding !IsWorking}" />
+                        <!-- The original pictures in reach at once (1280 x 800: the pictures card is further down on the right). -->
+                        <WrapPanel ItemSpacing="8" LineSpacing="6">
+                            <Button Content="{l:T 'Make the plan again'}" Command="{Binding MakePlanCommand}" IsEnabled="{Binding !IsWorking}" />
+                            <Button x:Name="PlanDownloadPicturesButton" Classes="icon" Tag="{StaticResource Icon.Import}" Content="{l:T 'Download the original pictures of your devices'}"
+                                    Command="{Binding DownloadAllPicturesCommand}" IsVisible="{Binding CanDownloadSomePicture}"
+                                    ToolTip.Tip="{l:T 'Downloads the maker\'s photo of exactly your models; the review then shows your devices as they really look'}" />
+                        </WrapPanel>
                     </StackPanel>
-                    <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{l:T 'Quality per aircraft'}" Margin="0,0,0,6" />
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding Quality}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="models:SetupQualityRow">
-                                    <Grid ColumnDefinitions="2*,*,3*,*,2*" ColumnSpacing="8" Margin="0,0,0,4">
-                                        <TextBlock Text="{Binding Aircraft}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Priority}" Classes="muted" />
-                                        <ProgressBar Grid.Column="2" Minimum="0" Maximum="100" Value="{Binding ScoreValue}" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="3" Text="{Binding Score}" />
-                                        <TextBlock Grid.Column="4" Text="{Binding Essential}" Classes="muted" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                    <!-- A picked game the plan has nothing for: said on top, not only at the end of a long tree. -->
+                    <Border x:Name="GamesNotLaidOutNote" DockPanel.Dock="Top" Classes="callout warn" Margin="0,0,0,8" Padding="10,6" IsVisible="{Binding HasGamesNotLaidOut}">
+                        <TextBlock Text="{Binding GamesNotLaidOutText}" TextWrapping="Wrap" />
+                    </Border>
+                    <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{l:T 'How much of each game is covered'}" Margin="0,0,0,2" />
+                    <TextBlock DockPanel.Dock="Top" Classes="caption" TextWrapping="Wrap" Margin="0,0,0,6"
+                               Text="{l:T 'Important = flight controls, weapons, countermeasures and sensors you use often. Open a game for its aircraft, an aircraft for its seats.'}" />
+                    <controls:GameTreeView x:Name="CoverageTreeView" DataContext="{Binding CoverageTree}" />
                 </DockPanel>
                 <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="12">
-                        <Border Classes="surface">
+                        <!-- "Cover more": what 0 to 3 modifiers would cover; a choice makes the plan again with it. -->
+                        <Border x:Name="CoverMoreCard" Classes="surface">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="h2" Text="{l:T 'Cover more'}" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.85"
+                                           Text="{l:T 'A modifier is a button you hold (like Shift) so the other buttons do a second job. Each one fits more functions on your devices; you hold it for them.'}" />
+                                <!-- Modifiers that would add almost nothing: said plainly above the bars. -->
+                                <TextBlock x:Name="CoverageVerdictText" Text="{Binding CoverageVerdict}" FontWeight="SemiBold" TextWrapping="Wrap" Classes="okText"
+                                           IsVisible="{Binding HasCoverageVerdict}" />
+                                <ItemsControl ItemsSource="{Binding CoverageChoices}" IsVisible="{Binding HasCoverageChoices}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="models:SetupCoverageChoice">
+                                            <Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="8" Margin="0,3">
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                    <!-- (2.7.6: the theme's ProgressBar drew 73 % and 84 % nearly alike in the renders; the bar of the coverage tree) -->
+                                                    <controls:CoverageBar Value="{Binding EssentialsValue}" Height="6" MinWidth="60" Foreground="{DynamicResource JP.AccentBrush}"
+                                                                          Background="{DynamicResource JP.BorderBrush}" />
+                                                    <TextBlock Text="{Binding Text}" Classes="caption" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <Button Grid.Column="2" Content="{Binding UseText}" IsEnabled="{Binding CanUse}" VerticalAlignment="Center"
+                                                        Command="{Binding UseCommand}"
+                                                        ToolTip.Tip="{l:T 'Makes the plan again with this many modifiers'}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{Binding CoverageNote}" TextWrapping="Wrap" Opacity="0.85" IsVisible="{Binding CoverageNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <WrapPanel ItemSpacing="8" LineSpacing="6" IsVisible="{Binding !HasCoverageChoices}">
+                                    <Button x:Name="CompareCoverageButton" Content="{l:T 'Compare'}" Command="{Binding CompareCoverageCommand}" IsEnabled="{Binding !IsMeasuringCoverage}"
+                                            ToolTip.Tip="{l:T 'Shows what 0, 1, 2 and 3 modifiers would cover'}" />
+                                </WrapPanel>
+                                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsMeasuringCoverage}" Height="6" MinHeight="6" />
+                            </StackPanel>
+                        </Border>
+                        <!-- The original pictures of the devices (the review shows them next to JoyPro's drawing). -->
+                        <Border x:Name="PlanPicturesCard" Classes="surface" IsVisible="{Binding HasDevicePictures}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="h2" Text="{l:T 'Pictures of your devices'}" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.85"
+                                           Text="{l:T 'The review shows JoyPro\'s drawing of each device. Download the original picture to see your device as it really looks: only the photo of exactly your model, kept on this PC.'}" />
+                                <Button Classes="accent" Content="{l:T 'Download all pictures'}" Command="{Binding DownloadAllPicturesCommand}" IsVisible="{Binding CanDownloadSomePicture}" />
+                                <ItemsControl ItemsSource="{Binding DevicePictures}" ItemTemplate="{StaticResource DevicePictureRow}" />
+                            </StackPanel>
+                        </Border>
+                        <!-- One button or several per function (toggle, next / previous, one per position or mode): automatic by
+                             default, every function the same or each one its own way. -->
+                        <Border x:Name="ActionStyleCard" Classes="surface">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="h2" Text="{l:T 'One button or several per function?'}" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.85" Text="{Binding ActionStyleText}" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBlock Text="{l:T 'Every function like this'}" VerticalAlignment="Center" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                    <ComboBox Grid.Column="1" Width="260" ItemsSource="{Binding ActionStyleChoices}" SelectedItem="{Binding ActionStyle}" />
+                                </Grid>
+                                <Expander x:Name="ActionStyleRowsExpander" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                    <Expander.Header>
+                                        <TextBlock Text="{Binding ActionStyleRowsHeader}" TextWrapping="Wrap" />
+                                    </Expander.Header>
+                                    <ItemsControl ItemsSource="{Binding ActionStyleRows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="models:SetupActionStyleRow">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,2">
+                                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                                    <ComboBox Grid.Column="1" Width="260" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Expander>
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{l:T 'A change takes effect with Make the plan again.'}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="surface" IsVisible="{Binding HasNotes}">
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="h2" Text="{l:T 'How JoyPro did it'}" />
-                                <ItemsControl ItemsSource="{Binding PlanNotes}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="x:String">
-                                            <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <ItemsControl ItemsSource="{Binding PlanRules}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="x:String">
-                                            <TextBlock Text="{Binding}" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,4" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <controls:GameTreeView x:Name="NotesTreeView" DataContext="{Binding NotesTree}" />
                             </StackPanel>
                         </Border>
                         <Border Classes="surface">
@@ -412,30 +584,66 @@
             </Grid>
 
             <!-- 5 Review -->
-            <Grid IsVisible="{Binding IsReviewStep}" RowDefinitions="Auto,*" ColumnDefinitions="3*,2*" ColumnSpacing="16" RowSpacing="8">
+            <Grid IsVisible="{Binding ShowsReviewPanel}" RowDefinitions="Auto,Auto,*" ColumnDefinitions="3*,2*" ColumnSpacing="16" RowSpacing="8">
                 <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="10">
                     <TextBlock Text="{l:T 'Device:'}" VerticalAlignment="Center" />
                     <ComboBox MinWidth="380" MaxWidth="620" ItemsSource="{Binding ReviewDevices}" SelectedItem="{Binding SelectedReviewDevice}" />
                     <TextBlock Text="{l:T 'Aircraft:'}" VerticalAlignment="Center" IsVisible="{Binding ShowsAircraftChoice}" />
-                    <ComboBox Width="300" ItemsSource="{Binding ReviewAircraft}" SelectedItem="{Binding SelectedReviewAircraft}" IsVisible="{Binding ShowsAircraftChoice}" />
+                    <ComboBox Width="300" ItemsSource="{Binding ReviewAircraft}" SelectedItem="{Binding SelectedReviewAircraft}" IsVisible="{Binding ShowsAircraftCombo}" />
+                    <controls:GameTreePicker x:Name="ReviewAircraftPicker" Width="320" DataContext="{Binding ReviewAircraftTree}" IsVisible="{Binding $parent[Window].((vm:SetupWizardViewModel)DataContext).ShowsAircraftTree, FallbackValue=False}"
+                                             ToolTip.Tip="{l:T 'All aircraft shows the relation names; one aircraft shows the game\'s own name of each command and what it does'}" />
                     <Button x:Name="OpenSheetButton" Content="{Binding OpenSheetText}" Command="{Binding OpenSheetCommand}" IsEnabled="{Binding HasSheet}" ToolTip.Tip="{l:T 'The sheet full size in your picture viewer (to print it)'}" />
                     <Button x:Name="ChangeSomethingButton" Content="{Binding ChangeSomethingText}" Command="{Binding ToggleChangeSomethingCommand}" IsVisible="{Binding QuickMode}"
                             ToolTip.Tip="{l:T 'Shows the tools to move, swap or leave out a function, and why each one sits where it is'}" />
                 </StackPanel>
-                <Border Grid.Row="1" Classes="sunken" IsVisible="{Binding ShowsSheetPanel}">
-                    <Panel>
-                        <Image Source="{Binding SheetImage}" Stretch="Uniform" IsVisible="{Binding HasSheet}" Margin="4" />
-                        <TextBlock Text="{Binding SheetNote}" Margin="12" TextWrapping="Wrap" IsVisible="{Binding !HasSheet}" />
-                    </Panel>
+                <!-- The shown device's pictures (very visible): download the original, use an own picture, switch back to the drawing. -->
+                <Border x:Name="ReviewPictureBar" Grid.Row="1" Grid.ColumnSpan="2" Classes="callout info" Padding="10,6" IsVisible="{Binding SelectedDevicePicture, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <controls:DevicePictureBar DataContext="{Binding SelectedDevicePicture}" ShowName="True" />
                 </Border>
-                <Grid Grid.Row="1" Grid.Column="{Binding ReviewListColumn}" Grid.ColumnSpan="{Binding ReviewListSpan}" RowDefinitions="2*,Auto,*">
+                <Border Grid.Row="2" Classes="sunken" IsVisible="{Binding ShowsSheetPanel}">
+                    <!-- The zoom bar has a strip of its own above the drawing: it never covers a label. At 100 % the drawing
+                         fits the panel by layout (no scroll bars, Stretch keeps its proportions), whole device and every
+                         label in view; - / + (or Ctrl + mouse wheel) make it larger to read the labels, the scroll bars move
+                         it, the percentage button puts it back; "Open the sheet" shows it full size. A new device, aircraft
+                         or plan starts fitted again. -->
+                    <Grid RowDefinitions="Auto,*">
+                        <TextBlock Classes="muted" Text="{l:T 'Each number on the picture is a control; the list beside it says what it does.'}" Margin="8,8,150,0"
+                                   TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding HasSheetSpots}" />
+                        <StackPanel x:Name="SheetZoomBar" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" Margin="4,4,4,0"
+                                    IsVisible="{Binding HasSheet}">
+                            <Button Classes="small" Content="-" Command="{Binding ZoomSheetOutCommand}" IsEnabled="{Binding SheetZoomed}" MinWidth="30"
+                                    ToolTip.Tip="{l:T 'Smaller (Ctrl + mouse wheel)'}" AutomationProperties.Name="{l:T 'Smaller'}" />
+                            <Button Classes="small" Content="{Binding SheetZoomText}" Command="{Binding ZoomSheetFitCommand}" MinWidth="56"
+                                    ToolTip.Tip="{l:T 'Fit the drawing into the panel'}" />
+                            <Button Classes="small" Content="+" Command="{Binding ZoomSheetInCommand}" MinWidth="30"
+                                    ToolTip.Tip="{l:T 'Larger, to read the labels (Ctrl + mouse wheel)'}" AutomationProperties.Name="{l:T 'Larger'}" />
+                        </StackPanel>
+                        <ScrollViewer x:Name="SheetScroll" Grid.Row="1" IsVisible="{Binding HasSheet}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
+                            <controls:SpotPicture x:Name="SheetPicture" Source="{Binding SheetImage}" Spots="{Binding SheetSpots}" Aspect="{Binding SheetAspect}"
+                                                  SelectedNumber="{Binding SelectedRow.Spot, FallbackValue=0}" Margin="4" />
+                        </ScrollViewer>
+                        <TextBlock Grid.Row="1" Text="{Binding SheetNote}" Margin="12" TextWrapping="Wrap" IsVisible="{Binding !HasSheet}" />
+                        <Border Grid.RowSpan="2" Background="{DynamicResource JP.SurfaceBrush}" IsVisible="{Binding ShowsReviewPicture}">
+                            <Image x:Name="ReviewOriginalPicture" Source="{Binding SelectedDevicePicture.ShownPicture, FallbackValue={x:Null}}" Stretch="Uniform" Margin="4" />
+                        </Border>
+                    </Grid>
+                </Border>
+                <Grid Grid.Row="2" Grid.Column="{Binding ReviewListColumn}" Grid.ColumnSpan="{Binding ReviewListSpan}" RowDefinitions="2*,Auto,*">
                     <ListBox x:Name="ReviewList" ItemsSource="{Binding ReviewRows}" SelectedItem="{Binding SelectedRow}" Grid.RowSpan="{Binding ReviewListRowSpan}">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="models:SetupReviewRow">
-                                <Grid ColumnDefinitions="140,*" ColumnSpacing="8">
-                                    <TextBlock Text="{Binding Input}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <StackPanel Grid.Column="1">
+                                <Grid ColumnDefinitions="26,130,*" ColumnSpacing="8">
+                                    <!-- The number of its control on the picture beside the list. -->
+                                    <Border Width="24" Height="22" CornerRadius="11" Background="{DynamicResource JP.AccentBrush}" VerticalAlignment="Top" IsVisible="{Binding HasSpot}">
+                                        <TextBlock Text="{Binding SpotText}" Foreground="{DynamicResource JP.OnAccentTextBrush}" FontWeight="Bold" FontSize="13"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="{Binding Input}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <StackPanel Grid.Column="2">
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <!-- Several relations on one input (All aircraft): whom this one is for. -->
+                                        <TextBlock Text="{Binding Scope}" Foreground="{DynamicResource JP.AccentTextBrush}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding HasScope}" />
+                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" IsVisible="{Binding HasDescription}" />
                                         <TextBlock Text="{Binding Control}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding Control, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                         <TextBlock Text="{Binding Reason}" Opacity="0.75" TextWrapping="Wrap"
                                                    IsVisible="{Binding $parent[ListBox].((vm:SetupWizardViewModel)DataContext).ShowsChangeTools, FallbackValue=True}" />
@@ -444,7 +652,7 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <Border Grid.Row="1" Classes="surface tight" Margin="0,8" IsVisible="{Binding ShowsChangeTools}">
+                    <Border Grid.Row="1" Classes="surface tight" Margin="0,8" IsVisible="{Binding ShowsChangeBox}">
                         <StackPanel Spacing="6">
                             <TextBlock Text="{l:T 'Change the selected function'}" FontWeight="SemiBold" />
                             <StackPanel Orientation="Horizontal" Spacing="6">
@@ -461,7 +669,7 @@
                             </StackPanel>
                         </StackPanel>
                     </Border>
-                    <DockPanel Grid.Row="2" IsVisible="{Binding ShowsChangeTools}">
+                    <DockPanel Grid.Row="2" Margin="0,8,0,0" IsVisible="{Binding ShowsChangeTools}">
                         <TextBlock DockPanel.Dock="Top" Classes="h3" Text="{l:T 'Not placed (most important first)'}" Margin="0,0,0,4" />
                         <ListBox ItemsSource="{Binding NotPlaced}" SelectedItem="{Binding SelectedNotPlaced}">
                             <ListBox.ItemTemplate>
@@ -484,15 +692,18 @@
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                 <Button Content="{l:T 'Back'}" Command="{Binding BackCommand}" IsEnabled="{Binding CanGoBack}" IsVisible="{Binding ShowsBack}" />
                 <Button Content="{Binding NextText}" Command="{Binding NextCommand}" IsEnabled="{Binding CanGoNext}" IsVisible="{Binding ShowsNext}" Classes="accent" />
-                <Button x:Name="QuickAircraftNextButton" Content="{l:T 'Next'}" Command="{Binding QuickAircraftNextCommand}" IsEnabled="{Binding !IsWorking}"
-                        IsVisible="{Binding QuickAsksAircraft}" Classes="accent" ToolTip.Tip="{l:T 'JoyPro sets up the buttons of the ticked aircraft'}" />
+                <Button x:Name="QuickStartNextButton" Content="{l:T 'Go on'}" Command="{Binding QuickStartNextCommand}" IsEnabled="{Binding !IsWorking}"
+                        IsVisible="{Binding QuickAsksStart}" Classes="accent" ToolTip.Tip="{l:T 'Makes your profile and goes on with the setup'}" />
+                <Button x:Name="ReviewAgainButton" Content="{Binding ReviewAgainText}" Command="{Binding ToggleReviewAgainCommand}" IsVisible="{Binding ShowsFinish}" />
                 <Button Content="{l:T 'Where is what?'}" Command="{Binding ShowLayoutPreviewCommand}" IsVisible="{Binding IsReviewStep}" IsEnabled="{Binding !IsWorking}"
                         ToolTip.Tip="{l:T 'Shows your stick and throttle with the function on each control, per game and aircraft'}" />
-                <Button x:Name="WizardApplyButton" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" IsVisible="{Binding IsReviewStep}" IsEnabled="{Binding CanApply}"
-                        Classes.accent="{Binding !Applied}" ToolTip.Tip="{Binding ApplyTip}" />
-                <Button x:Name="WizardExportButton" Content="{Binding ExportText}" Command="{Binding ExportCommand}" IsVisible="{Binding Applied}" Classes="accent"
+                <Button x:Name="WizardApplyButton" Content="{Binding ApplyText}" Command="{Binding ApplyCommand}" IsVisible="{Binding ShowsApply}" IsEnabled="{Binding CanApply}"
+                        Classes="accent" ToolTip.Tip="{Binding ApplyTip}" />
+                <Button x:Name="WizardExportButton" Content="{Binding ExportText}" Command="{Binding ExportCommand}" IsVisible="{Binding Applied}" Classes.accent="{Binding QuickMode}"
                         ToolTip.Tip="{Binding ExportTip}" />
-                <Button Content="{l:T 'Close'}" Click="CloseClicked" />
+                <Button x:Name="WizardDoneButton" Content="{l:T 'Done'}" Command="{Binding FinishCommand}" IsVisible="{Binding ShowsFinish}" Classes.accent="{Binding !QuickMode}"
+                        ToolTip.Tip="{l:T 'Closes this window; everything is saved in your profile'}" />
+                <Button Content="{l:T 'Close'}" Click="CloseClicked" IsVisible="{Binding !ShowsFinish}" />
             </StackPanel>
         </Grid>
     </Grid>

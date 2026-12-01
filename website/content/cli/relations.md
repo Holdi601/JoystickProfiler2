@@ -1799,6 +1799,18 @@ engine setup plan --games DCS --priorities "F-16C_50>FA-18C_hornet|A-10C_2" --mo
 - `--realism 0..1` or `0..100%` (default 0.5): from 50 % aircraft whose real HOTAS has a function elsewhere get their
   own relation; `--cockpit-file <json>` (repeatable) adds cockpit layouts from [[cli:cockpits]] `get --json`.
 - `--phase-layers auto|on|off`, `--seed <n>` (default 1), `--replace-existing` (lays your bound relations out again).
+- `--action-style auto|toggle|separate` (default auto): one way per function. Functions a game offers as a toggle, as
+  separate buttons (gear up / down, speed brake extend / retract) or as one button per position (flaps, master modes)
+  get exactly one of them per aircraft: short of buttons the one-button form (toggle, else next / previous), separate
+  buttons only with room, on a switch printed for it or a two-way switch. `--action-style-for gear=separate,flaps=toggle`
+  sets it per function.
+- Keypads and display keys: `--role <device>=keypad-panel` (a UFC / ICP / CDU panel: digits on digits, ENTER, CLEAR) and
+  `--role <device>=mfd-panel` (an MFD bezel: the display keys). `--role Keyboard=numpad` puts the cockpit keypads on the
+  keyboard's number block, `--role Keyboard=cockpit-keyboard` also the letters (A-10C CDU, AH-64 KU ...) with
+  `--keyboard-modifier none|RCtrl|RAlt|LCtrl|LAlt|RShift|LShift` (default RCtrl) - DCS only, written with the export option
+  "DCS: keep keyboard defaults" off (only the default keys on these keys go, for these aircraft).
+- The wheel brake fits your brake axes: toe brakes = left and right, one brake lever = one "Wheel brake" for both
+  wheels, none = the button (taildraggers also get left / right brake buttons when there is room).
 - The device options of [[cli:setup devices]]: `--role`, `--grip`, `--add-device`.
 - `--out-plan <file>` (or `--plan-file`) writes the plan file for [[cli:setup check]], [[cli:setup render]] and
   [[cli:setup apply]].
@@ -1806,10 +1818,14 @@ engine setup plan --games DCS --priorities "F-16C_50>FA-18C_hornet|A-10C_2" --mo
 :::
 
 :::layer technical
-- Output: the plan as JSON, or `--text` (a summary); the plan file is written indented.
+- Output: the plan as JSON, or `--text` (a summary); the plan file is written indented. Relations are named with
+  JoyPro's readable function names ("Wheel brake", "Landing gear (toggle)"). Every relation and not-placed entry has
+  `Items` (`Game`, `Plane` with the seats folded, `Seat`, `Function`, `RelationName`, `Action`, `GameTitle`,
+  `GameDescription`); the plan has `Variants` (the form each function got and why), `ActionStyle`, `OnlyAircraft`.
 - Exit code `1` with `setup plan needs --games <game ids> ...`, `No device to plan with: connect your devices (or give
   them a role with --role).`, `--modifiers takes 0 to 8.`, `--prefer-fewer and --use-all-modifiers exclude each
-  other.`, `--realism takes 0..1 (or 0..100 %).` or `--phase-layers takes on, off or auto.`
+  other.`, `--realism takes 0..1 (or 0..100 %).`, `--phase-layers takes on, off or auto.`, `--action-style takes auto,
+  toggle or separate.` or `--action-style-for expects <function>=toggle|separate[,...] ...`
 - Reference: [[doc:setup-wizard]].
 :::
 
@@ -1832,6 +1848,10 @@ engine setup check --plan "C:\Users\Pilot\Documents\JoyPro\plan.json" --text
   functions, in OSB order; printed panel labels only the functions they name; slew on slew controls and TMS on its
   hat; CMS forward dispenses and left / right change the program; one device per hand; phase layers only functions of
   their phase; modifier layers only for games that handle them; directional sets together on one hat.
+- The input economy, E1 to E8: separate buttons only while every more important function has an input; one form per
+  function (never toggle and extend / retract together); no button per selector position while inputs are short; no
+  essential without an input while a lesser function holds a hand button; the wheel brake fitted to the brake axes;
+  rudder and toe brakes on the pedals; the not-placed list names only real gaps, once; readable relation names.
 - Also measured: relations placed and not placed, essential functions of the top aircraft placed, time-critical
   functions on the grips.
 - Read-only.
@@ -1845,6 +1865,33 @@ engine setup check --plan "C:\Users\Pilot\Documents\JoyPro\plan.json" --text
   check argument(s): ...`; a non-number for `--modifiers` ends with `engine error: Invalid value for option
   --modifiers ...` (no crash report).
 - Reference: [[doc:setup-wizard]]. Related: [[cli:setup apply]], [[cli:setup render]].
+:::
+
+<!-- entry: setup coverage -->
+:::layer beginner
+"I want higher coverage": makes a saved plan again with 0, 1, 2 or 3 modifier buttons and says for each game and
+aircraft how much of the important functions and of all functions would then fit ("with 1 modifier: 94 %"). It
+changes nothing; choose a number and make the plan again with [[cli:setup plan]] `--modifiers`.
+
+```powershell
+engine setup coverage --plan "C:\Users\Pilot\Documents\JoyPro\plan.json" --modifiers 0,1,2,3 --text
+```
+:::
+
+:::layer advanced
+- `--plan <file>` (needed): a plan of [[cli:setup plan]] `--out-plan`; its games, aircraft, devices, priorities and
+  choices are used again.
+- `--modifiers <list>` (default `0,1,2,3`): the numbers of modifier buttons to try (0 to 3).
+- Seats are folded: the Mi-24P's pilot and operator are one row. A plan that may use N modifiers may also use fewer:
+  each number shows the best of up to N and which number reaches it (`PlanWith`). Read-only.
+:::
+
+:::layer technical
+- Output: JSON (`Rows` with `Game`, `Plane`, `Seats`, `Coverage` per number: `Modifiers`, `Essentials`, `All`, `PlanWith`,
+  the counts; `Warnings`), or `--text` (one line per game and aircraft).
+- Exit code `1` with `setup coverage needs --plan <plan.json> ...`, `--modifiers takes a list of 0 to 3 ...`, `The plan
+  could not be read: ...` or `Unknown setup coverage argument(s): ...`.
+- Reference: [[doc:setup-wizard]].
 :::
 
 <!-- entry: setup render -->

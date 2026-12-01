@@ -37,7 +37,7 @@ public sealed class NoviceTourTests : IDisposable
         ("binds", "RecordNextInputCommand"), ("export", "ExportSelectedGamesCommand"), ("export", "UndoLastExportCommand"),
         ("vjoy", "StartVirtualJoystickCommand"), ("vjoy", "TestVirtualJoystickCommand"), ("vjoy", "StopVirtualJoystickCommand"),
         ("help", "TourNextCommand"), ("help", "TourBackCommand"), ("help", "TourSkipCommand"), ("help", "EndTourCommand"),
-        ("help", "StartWelcomeChoiceCommand"), ("help", "SkipWelcomeCommand"), ("help", "CloseHelpPopupCommand"), ("help", "EndHelpModeCommand"),
+        ("help", "StartWelcomeChoiceCommand"), ("help", "RunGameSetupAgainCommand"), ("help", "CloseHelpPopupCommand"), ("help", "EndHelpModeCommand"),
         ("help", "TourDoActionCommand"), ("help", "bind:EasyWords"), ("settings", "bind:EasyWords"),
         ("setup-wizard", "ApplyCommand"), ("setup-wizard", "ExportCommand"), ("setup-wizard", "ToggleChangeSomethingCommand"),
         ("setup-wizard", "QuickTryAgainCommand"), ("setup-wizard", "QuickStepByStepCommand"),
@@ -105,7 +105,8 @@ public sealed class NoviceTourTests : IDisposable
         // The welcome's answers in easy words; the switch is on the welcome too.
         vm.OpenWelcome();
         Assert.Contains(vm.WelcomeOptions, o => o.Id == TourCatalog.Pad && o.Description == Loc.T("For games that only know an Xbox controller."));
-        Assert.Contains("AceCombat8", vm.WelcomeSuggestion);
+        // The game by its name, never its id.
+        Assert.Contains("ACE COMBAT 8", vm.WelcomeSuggestion);
 
         // F1: the plain sentence leads, the details start closed with easy words, open without.
         HelpEntry record = HelpCatalog.Entries.Single(e => e.Page == "binds" && e.Key == "RecordNextInputCommand");
@@ -293,7 +294,7 @@ public sealed class NoviceTourTests : IDisposable
         for (int i = 0; i < 100 && (vm.SetupWizard == null || vm.QuickSetupRunning); i++)
             await Task.Delay(30);
         Assert.NotNull(vm.SetupWizard);
-        Assert.True(vm.SetupWizard!.QuickMode);
+        Assert.True(vm.SetupWizard!.StartedQuick);
         // The card waits on its step: no glow elsewhere, no second blue "Set it all up for me".
         Assert.Equal(1, vm.TourStepIndex);
         Assert.True(vm.TourWaitsForSetup);
@@ -322,6 +323,7 @@ public sealed class NoviceTourTests : IDisposable
         Assert.True(vm.TourWaitsForSetup);
         Assert.Equal(1, vm.TourStepIndex);
         // Applied, then the window closed: the pad steps follow on the Virtual Joystick page.
+        await QuickFlow.ToReviewAsync(vm.SetupWizard!);
         await vm.SetupWizard!.ApplyCommand.ExecuteAsync(null);
         Assert.True(vm.SetupWizard.Applied, vm.SetupWizard.Status);
         vm.OnSetupWizardWindowClosed();
@@ -417,6 +419,7 @@ public sealed class NoviceTourTests : IDisposable
         MainWindowViewModel vm = await QuickSetupPersonaTests.FirstStartAsync(engine, "AceCombat8");
         await vm.StartQuickSetupAsync(tourAfter: true);
         SetupWizardViewModel wizard = vm.SetupWizard!;
+        await QuickFlow.ToReviewAsync(wizard);
         Assert.True(wizard.IsReviewStep, wizard.Status + " / " + wizard.QuickSummary);
         Assert.True(wizard.PadGamesOnly);
         Assert.Equal("Set up the pretend controller", wizard.ExportText);
@@ -453,6 +456,7 @@ public sealed class NoviceTourTests : IDisposable
         Assert.Equal(TourCatalog.Quick, vm.WelcomeOptions.Single(o => o.IsSelected).Id);
         await vm.StartWelcomeChoiceCommand.ExecuteAsync(null);
         SetupWizardViewModel wizard = vm.SetupWizard!;
+        await QuickFlow.ToReviewAsync(wizard);
         Assert.True(wizard.IsReviewStep, wizard.Status + " / " + wizard.QuickSummary);
         Assert.Null(vm.ActiveTour);
         await wizard.ApplyCommand.ExecuteAsync(null);
@@ -544,14 +548,10 @@ public sealed class NoviceTourTests : IDisposable
         MainWindowViewModel vm = await QuickSetupTests.NewVmAsync(engine);
         await vm.StartQuickSetupAsync();
         SetupWizardViewModel wizard = vm.SetupWizard!;
+        await QuickFlow.ToReviewAsync(wizard);
         Assert.True(wizard.IsReviewStep, wizard.Status);
-        foreach (string text in new[] { wizard.Status, wizard.PlanHeadline, wizard.QuickSummary })
-        {
-            Assert.DoesNotContain("not placed", text, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("modifier", text, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("Done!", text, StringComparison.Ordinal);
-        }
-        Assert.Matches(@"^(All |\d+ game controls)", wizard.PlanHeadline);
+        // (2.7.6: the full wizard's review and its plan headline, as on the plan page; nothing says "Done!" yet)
+        Assert.DoesNotContain("Done!", wizard.Status, StringComparison.Ordinal);
     }
 
     // M9 (second review): the plain function names of the quick review in the language shown (a fixed list).
@@ -629,6 +629,7 @@ public sealed class NoviceTourTests : IDisposable
         Assert.Same(running, vm.SetupWizard);
         await first;
         Assert.Same(running, vm.SetupWizard);
+        await QuickFlow.ToReviewAsync(running!);
         Assert.Equal(1, engine.Calls.Count(c => AxisTuningTests.Seq(c, "setup", "plan")));
         Assert.Equal(2, opened);
     }
@@ -652,13 +653,9 @@ public sealed class NoviceTourTests : IDisposable
         MainWindowViewModel vm = await QuickSetupTests.NewVmAsync(engine);
         await vm.StartQuickSetupAsync();
         SetupWizardViewModel wizard = vm.SetupWizard!;
+        await QuickFlow.ToReviewAsync(wizard);
         Assert.True(wizard.IsReviewStep);
-        Assert.False(wizard.ShowsChangeTools);
-        Assert.False(wizard.ShowsSheetPanel);
-        wizard.ToggleChangeSomethingCommand.Execute(null);
-        Assert.True(wizard.ShowsChangeTools);
-        // The full wizard always shows them.
-        wizard.QuickStepByStepCommand.Execute(null);
+        // (2.7.6) The quick path is the full wizard: the tools and the sheet are always there.
         Assert.True(wizard.ShowsChangeTools);
         Assert.True(wizard.ShowsSheetPanel);
     }

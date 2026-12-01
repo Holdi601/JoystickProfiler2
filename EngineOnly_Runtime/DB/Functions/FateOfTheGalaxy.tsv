@@ -19,7 +19,7 @@ FateOfTheGalaxy	target_management_system_left	TARGET_PREV	new	stick	frequent	sti
 FateOfTheGalaxy	target_management_system_down	TARGET_CLOSEST_SHIP_ATTACKING_SELF	new	stick	frequent	stick hat: closest ship attacking me
 FateOfTheGalaxy	space_target_subsystem	TARGET_NEXT_SUBOBJECT	new	stick	occasional	stick: next subsystem
 FateOfTheGalaxy	space_cruise_control	MATCH_TARGET_SPEED	new	throttle	frequent	throttle: match target speed
-FateOfTheGalaxy	airbakeextend	ZERO_THROTTLE	new	throttle	frequent	throttle: throttle to zero
+FateOfTheGalaxy	throttle_zero	ZERO_THROTTLE	new	throttle	frequent	throttle: throttle to zero
 FateOfTheGalaxy	throttle_up_button	PLUS_5_PERCENT_THROTTLE	new	throttle	occasional	throttle: +5 % throttle (key / button)
 FateOfTheGalaxy	throttle_down_button	MINUS_5_PERCENT_THROTTLE	new	throttle	occasional	throttle: -5 % throttle (key / button)
 FateOfTheGalaxy	space_power_triangle_max_weapons	INCREASE_WEAPON	new	throttle	frequent	hat: more energy to lasers

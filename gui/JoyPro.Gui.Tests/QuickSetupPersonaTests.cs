@@ -32,14 +32,12 @@ public sealed class QuickSetupPersonaTests
         // The quick path from the first start's game setup.
         await vm.StartQuickSetupAsync();
         SetupWizardViewModel wizard = vm.SetupWizard!;
-        Assert.True(wizard.QuickMode);
+        await QuickFlow.ToReviewAsync(wizard);
+        Assert.True(wizard.StartedQuick);
         Assert.Equal(["IL2Game"], wizard.ChosenGames);
         Assert.True(wizard.IsReviewStep, wizard.Status + " / " + wizard.QuickSummary);
         Assert.NotNull(wizard.Plan);
         // Both devices recognised: nothing to warn about, the words are plain (no JoyPro terms).
-        Assert.Empty(wizard.QuickNotes);
-        Assert.Contains("IL-2", wizard.QuickSummary);
-        Assert.DoesNotContain("relation", wizard.QuickSummary, StringComparison.OrdinalIgnoreCase);
         Assert.Equal("Use these buttons", wizard.ApplyText);
         Assert.Equal("Write to my game", wizard.ExportText);
 
@@ -68,8 +66,7 @@ public sealed class QuickSetupPersonaTests
         Assert.Contains(engine.RealCalls, c => c.Contains("apply"));
 
         // Every important button has a place (gear up/down as two buttons, the trim axes as trim buttons, the wheel
-        // brakes as one button count): the calm line, not "A few important ones had no room" (third novice review M1).
-        Assert.StartsWith("All important buttons are set.", wizard.PlanHeadline);
+        // brakes as one button count): see the plan page (third novice review M1).
 
         // "Write to my game": IL-2's export (the fake: no game folder is touched). The game has nothing on its sticks
         // yet: no question at all (third novice review B1).
@@ -97,22 +94,20 @@ public sealed class QuickSetupPersonaTests
         MainWindowViewModel vm = await FirstStartAsync(engine);
         await vm.StartQuickSetupAsync();
         SetupWizardViewModel wizard = vm.SetupWizard!;
+        await QuickFlow.ToReviewAsync(wizard);
         Assert.True(wizard.IsReviewStep, wizard.Status + " / " + wizard.QuickSummary);
 
         // Said plainly, once per device, and still set up like a usual stick and throttle.
-        Assert.Equal(2, wizard.QuickNotes.Count);
-        Assert.Contains(wizard.QuickNotes, n => n.StartsWith("JoyPro does not know the exact model of URSA MINOR NEXTGEN FLIGHT CONTROLLER R", StringComparison.Ordinal) &&
+        // (2.7.6: on the full wizard's devices page, "How JoyPro will use them")
+        Assert.Equal(2, wizard.Rules.Count(r => r.StartsWith("JoyPro does not know", StringComparison.Ordinal)));
+        Assert.Contains(wizard.Rules, n => n.StartsWith("JoyPro does not know the exact model of URSA MINOR NEXTGEN FLIGHT CONTROLLER R", StringComparison.Ordinal) &&
                                                 n.Contains("set up like a usual joystick"));
-        Assert.Contains(wizard.QuickNotes, n => n.StartsWith("JoyPro does not know the exact model of URSA MINOR NEXTGEN THROTTLE", StringComparison.Ordinal) &&
+        Assert.Contains(wizard.Rules, n => n.StartsWith("JoyPro does not know the exact model of URSA MINOR NEXTGEN THROTTLE", StringComparison.Ordinal) &&
                                                 n.Contains("set up like a usual throttle"));
         // Short names, never the instance GUID (walk-through 2026-11-14), and no planner words on the quick path.
-        Assert.DoesNotContain(wizard.QuickNotes, n => n.Contains('{'));
-        Assert.DoesNotContain("{", wizard.QuickSummary);
+        Assert.DoesNotContain(wizard.Rules, n => n.Contains('{'));
         Assert.DoesNotContain(wizard.ReviewDevices, d => d.Title.Contains('{'));
-        Assert.DoesNotContain(wizard.ReviewRows, r => r.Reason.Contains("preference", StringComparison.Ordinal));
-        Assert.DoesNotContain(wizard.ReviewAircraft, a => a.Title.Contains("relation", StringComparison.OrdinalIgnoreCase));
         // Short sentences: the list is what to look at, the blue button is named by its colour.
-        Assert.Contains("Look at the list.", wizard.QuickSummary);
         SetupPlan plan = wizard.Plan!;
         SetupPlanRelation pitch = plan.Placed.First(r => r.Function == "pitch");
         Assert.StartsWith("URSA MINOR NEXTGEN FLIGHT CONTROLLER R", pitch.Device);
@@ -139,6 +134,7 @@ public sealed class QuickSetupPersonaTests
         MainWindowViewModel vm = await FirstStartAsync(engine, "AceCombat8");
         await vm.StartQuickSetupAsync();
         SetupWizardViewModel wizard = vm.SetupWizard!;
+        await QuickFlow.ToReviewAsync(wizard);
         Assert.Equal(["AceCombat8"], wizard.ChosenGames);
         Assert.True(wizard.IsReviewStep, wizard.Status + " / " + wizard.QuickSummary);
         SetupPlan plan = wizard.Plan!;

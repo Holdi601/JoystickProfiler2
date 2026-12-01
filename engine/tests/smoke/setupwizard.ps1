@@ -48,13 +48,13 @@ try {
     Assert-True ($swPlan.ExitCode -eq 0) ("setup plan failed: " + $swPlan.Output)
     Assert-True (Test-Path $swPlanFile) "setup plan --out-plan wrote no plan."
     Assert-Match $swPlan.Output "(?m)^Priorities: F-16C_50 > FA-18C_hornet = A-10C II > StarCitizen" "the priority list was not read with the equal tier."
-    Assert-Match $swPlan.Output "JOY_X \(stick\.axis\.roll( [^)]*)?\) => SPACE_STRAFE_HOR .*translation on the left stick" "space strafe left/right is not on the left stick's X."
-    Assert-Match $swPlan.Output "JOY_Y \(stick\.axis\.pitch( [^)]*)?\) => SPACE_STRAFE_FWDAFT" "space strafe forward/back is not on the left stick's Y."
-    Assert-Match $swPlan.Output "JOY_Z \(stick\.axis\.twist( [^)]*)?\) => SPACE_STRAFE_VER" "space strafe up/down is not on the left stick's twist."
+    Assert-Match $swPlan.Output "JOY_X \(stick\.axis\.roll( [^)]*)?\) => Strafe left / right .*translation on the left stick" "space strafe left/right is not on the left stick's X."
+    Assert-Match $swPlan.Output "JOY_Y \(stick\.axis\.pitch( [^)]*)?\) => Forward / back thrust" "space strafe forward/back is not on the left stick's Y."
+    Assert-Match $swPlan.Output "JOY_Z \(stick\.axis\.twist( [^)]*)?\) => Strafe up / down" "space strafe up/down is not on the left stick's twist."
     Assert-Match $swPlan.Output "JOY_Y \(stick\.axis\.pitch( [^)]*)?\) => Pitch \|" "Pitch is not on a stick's pitch axis."
     Assert-Match $swPlan.Output "\(pedals\.axis\.rudder( [^)]*)?\) => Rudder" "Rudder is not on the pedals."
-    Assert-Match $swPlan.Output "`"LDG GEAR UP`"\) => GearIn" "gear up did not follow the panel label."
-    Assert-Match $swPlan.Output "`"ANTI SKID ON`"\) => AntiSkidOn" "anti skid did not follow the panel label."
+    Assert-Match $swPlan.Output "`"LDG GEAR UP`"\) => Landing gear up" "gear up did not follow the panel label."
+    Assert-Match $swPlan.Output "`"ANTI SKID ON`"\) => Anti-skid on" "anti skid did not follow the panel label."
     Assert-Match $swPlan.Output "(?m)^  - F-16C_50 \[priority 1\]: \d" "the F-16's quality line is missing."
     Assert-NotMatch $swPlan.Output "vJoy Device \{[^}]+\}:|Wooting Two HE \(ARM\) \{[^}]+\}:" "the plan bound a virtual or keyboard device."
     $swPlanJson = [IO.File]::ReadAllText($swPlanFile) | ConvertFrom-Json
@@ -75,7 +75,7 @@ try {
     $swRealFile = Join-Path $swDir "plan-real.json"
     $swReal = Run-Engine @("setup", "plan", "--games", "DCS", "--priorities", "F-16C_50", "--realism", "1", "--cockpit-file", $swCockpit, "--out-plan", $swRealFile, "--text")
     Assert-True ($swReal.ExitCode -eq 0) ("setup plan with a cockpit entry failed: " + $swReal.Output)
-    Assert-Match $swReal.Output "Cockpit positions: cockpit database: cockpit-f16, DB\\Cockpits" "the cockpit entry and the cockpit database were not used."
+    Assert-Match $swReal.Output "Cockpit positions: cockpit database: f16, DB\\Cockpits" "the cockpit entry and the cockpit database were not used."
     $swRealJson = [IO.File]::ReadAllText($swRealFile) | ConvertFrom-Json
     $swTms = @($swRealJson.Relations | Where-Object { $_.Function -eq "target_management_system_up" -and ($_.Aircraft -contains "F-16C_50") })
     Assert-True ($swTms.Count -eq 1 -and $swTms[0].Control -eq "stick.hat.tms.up" -and $swTms[0].Reason -match "real aircraft|its group") "the F-16's TMS up is not on its real position."
@@ -84,7 +84,7 @@ try {
     $swLayout = Join-Path $swDir "cockpit-get-f16.json"
     (Run-Engine @("cockpits", "get", "F-16C_50", "--json")).Output | Set-Content -Path $swLayout -Encoding UTF8
     $swGet = Run-Engine @("setup", "plan", "--games", "DCS", "--priorities", "F-16C_50", "--realism", "1", "--cockpit-file", $swLayout, "--text")
-    Assert-Match $swGet.Output "Cockpit positions: cockpit database: cockpit-get-f16, DB\\Cockpits" "the answer of cockpits get was not read."
+    Assert-Match $swGet.Output "Cockpit positions: cockpit database: get-f16, DB\\Cockpits" "the answer of cockpits get was not read."
     $swGrouped = @([IO.File]::ReadAllText($swPlanFile) | ConvertFrom-Json | ForEach-Object { $_.Relations } | Where-Object { $_.Function -eq "laser_1nd_detent" -and $_.Device -ne "" })
     Assert-True ($swGrouped.Count -eq 1) "at realism 30 % the laser (1st detent) is not one relation for all aircraft."
 
@@ -98,7 +98,7 @@ try {
     Assert-True ($swApply.ExitCode -eq 0) ("setup apply failed: " + $swApply.Output)
     Assert-Match $swApply.Output "(?m)^Binds Set: [1-9]\d+" "setup apply set no binds."
     $swBinds = Run-Engine @("--profile", $swProfile, "binds", "list", "--text")
-    Assert-Match $swBinds.Output "(?m)^SPACE_STRAFE_HOR \| type=axis \| device=L-VPC Stick WarBRD \{[^}]+\} \| input=JOY_X" "the applied plan lacks the left stick's strafe bind."
+    Assert-Match $swBinds.Output "(?m)^Strafe left / right \| type=axis \| device=L-VPC Stick WarBRD \{[^}]+\} \| input=JOY_X" "the applied plan lacks the left stick's strafe bind."
     $swHistory = Run-Engine @("--profile", $swProfile, "profile", "history", "list", "--text")
     Assert-Match $swHistory.Output "Setup wizard: \d+ relations, \d+ binds" "the apply is not one named history version."
     $swAgain = Run-Engine (@("--profile", $swProfile) + $swPlanArgs + @("--text"))

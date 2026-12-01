@@ -274,6 +274,9 @@ namespace JoyPro.Engine
             public string Confidence;
             public double? GameData;
             public string GameDataSource;
+            // What the aircraft gets now: detent (bent), blocked (its own curve, OwnScope, wins), normal (the relation's curve).
+            public string Applies;
+            public string OwnScope;
         }
 
         private static string DetentPlaneTitle(string game, string plane, ThrottleGate gate)
@@ -325,6 +328,9 @@ namespace JoyPro.Engine
                     groups.Add(group);
                 }
                 DetentTarget data = gate == null ? null : gate.Target(effective);
+                string plane = EngineAxisDetents.HasPlaneCurves(t.Key) ? t.Value : null;
+                string blocking = EngineAxisDetents.BlockingScope(bind, t.Key, plane);
+                string applies = BindTuning.Resolve(bind, t.Key, plane).Source == BindTuning.DetentSource ? "detent" : blocking != null ? "blocked" : "normal";
                 group.Aircraft.Add(new DetentAircraftView
                 {
                     Game = t.Key,
@@ -333,7 +339,9 @@ namespace JoyPro.Engine
                     Source = source,
                     Confidence = gate == null ? string.Empty : gate.Confidence,
                     GameData = gate == null || gate.NoAfterburner || double.IsNaN(gate.Afterburner) ? (double?)null : gate.Afterburner,
-                    GameDataSource = gate == null ? string.Empty : gate.Source
+                    GameDataSource = gate == null ? string.Empty : gate.Source,
+                    Applies = applies,
+                    OwnScope = blocking ?? string.Empty
                 });
             }
             groups = groups.OrderBy(g => g.Target.Kind == DetentTargetKind.Afterburner ? 0 : g.Target.Kind == DetentTargetKind.FullAtDetent ? 1 : 2)
@@ -386,7 +394,7 @@ namespace JoyPro.Engine
                     IdleGate = Math.Round(group.Target.IdleGate, 4),
                     Describe = group.Target.Describe(),
                     Label = string.Join(", ", group.Aircraft.Select(a => a.Title).Distinct(StringComparer.OrdinalIgnoreCase)),
-                    Aircraft = group.Aircraft.Select(a => new { a.Game, a.Plane, a.Title, a.Source, a.Confidence, a.GameData, a.GameDataSource }).ToList(),
+                    Aircraft = group.Aircraft.Select(a => new { a.Game, a.Plane, a.Title, a.Source, a.Confidence, a.GameData, a.GameDataSource, a.Applies, a.OwnScope }).ToList(),
                     Games = games
                 });
             }

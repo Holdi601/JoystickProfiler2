@@ -83,6 +83,48 @@ public sealed class AxisTuningScopeItem : ObservableObject
 
     private string usesTip = string.Empty;
 
+    // What the row gets now and where it comes from (2.7.5 report: "difficult to tell if something is set from default or
+    // not"): "own" (set by you), "inherited" (its game's or the default curve), "detent" (detent mode bends the default
+    // curve), "blocked" (an own curve, its own or its game's, keeps detent mode off), "base" (the default curve row).
+    public string StatusKind
+    {
+        get => statusKind;
+        set
+        {
+            if (!SetProperty(ref statusKind, value))
+                return;
+            OnPropertyChanged(nameof(IsChipOwn));
+            OnPropertyChanged(nameof(IsChipDetent));
+            OnPropertyChanged(nameof(IsChipBlocked));
+            OnPropertyChanged(nameof(IsInherited));
+        }
+    }
+
+    private string statusKind = "base";
+
+    // The short mark before the text: "set by you", "detent mode", "blocks detent mode"; empty for an inherited curve.
+    public string ChipText
+    {
+        get => chipText;
+        set
+        {
+            if (SetProperty(ref chipText, value))
+                OnPropertyChanged(nameof(HasChip));
+        }
+    }
+
+    private string chipText = string.Empty;
+
+    public bool HasChip => ChipText.Length > 0;
+
+    public bool IsChipOwn => StatusKind == "own";
+
+    public bool IsChipDetent => StatusKind == "detent";
+
+    public bool IsChipBlocked => StatusKind == "blocked";
+
+    public bool IsInherited => StatusKind == "inherited";
+
     // The row has a curve of its own (the base always has).
     public bool IsOwn
     {

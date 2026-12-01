@@ -19,6 +19,8 @@ namespace JoyPro.Engine
         public string Label = string.Empty;
         public string Type = "momentary";
         public string Finger = string.Empty;
+        // A switch under a guard / cover (catalog "guarded": true, or a label saying so): master arm, jettison, eject.
+        public bool Guarded;
         // The real-HOTAS position this control stands in for by convention (DB\Devices "hotas": the game's own default
         // profile of the device, the vendor's map): the setup planner's real-position match, not its name.
         public List<string> Hotas = new List<string>();
@@ -529,6 +531,8 @@ namespace JoyPro.Engine
                 Label = Text(item, "label"),
                 Type = Text(item, "type").Length > 0 ? Text(item, "type") : "momentary",
                 Finger = Text(item, "finger"),
+                Guarded = Text(item, "guarded").Equals("true", StringComparison.OrdinalIgnoreCase) ||
+                          System.Text.RegularExpressions.Regex.IsMatch(Text(item, "label"), @"\b(guard(ed)?|covered|under (a |the )?cover)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase),
                 Hotas = Strings(item, "hotas").Select(s => s.Trim()).Where(s => s.Length > 0).ToList()
             };
         }

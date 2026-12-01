@@ -159,8 +159,8 @@ try {
     $fgB = Get-FgBind $fgPreset "JOY_HEADING_AXIS"
     Assert-True ($fgB.primary.cid -eq "CID_JOY1" -and $fgB.primary.input -eq "Z_AXIS" -and $fgB.primary.flags -eq "AXIS") "yaw on the pedals' third present axis (RZ = SDL axis 2 = Z_AXIS). $($fgB | ConvertTo-Json -Compress)"
     $fgB = Get-FgBind $fgPreset "JOY_ABS_THROTTLE_AXIS"
-    # FSO's absolute throttle: the low end of the raw axis is full throttle, as in DCS, so no INVERTED (2.7.3 wrote it and
-    # the throttle ran backwards in the game).
+    # FSO's absolute throttle: the low end of the raw axis is full throttle, as in DCS, so a relation without Invert gets
+    # no INVERTED (2.7.3 flipped it).
     Assert-True ($fgB.primary.cid -eq "CID_JOY2" -and $fgB.primary.input -eq "U_AXIS" -and $fgB.primary.flags -eq "AXIS") "the throttle on vJoy Slider 1 (SDL axis 6), not inverted. $($fgB | ConvertTo-Json -Compress)"
     $fgB = Get-FgBind $fgPreset "FIRE_SECONDARY"
     Assert-True ($fgB.primary.input -eq "KEY_TAB" -and $fgB.secondary.cid -eq "CID_JOY0" -and $fgB.secondary.input -eq "129") "hat up = button 129, the key stays. $($fgB | ConvertTo-Json -Compress)"
@@ -220,7 +220,9 @@ try {
 
     # ---- a tester's real files (FSO 26.0.1 SDL3, Fate of the Galaxy, 2026-11-23; tests\fixtures\fotg\tester): pilot
     # JPTEST with its preset "mine", a campaign save and the mod's settings with four devices. 2.7.3 wrote
-    # players\JPTEST.json.joypro-meta.json, which FSO read as a pilot and stopped at start, and the throttle INVERTED. ----
+    # players\JPTEST.json.joypro-meta.json, which FSO read as a pilot and stopped at start. His preset "mine" has the VPC
+    # throttle (a lever that reads high when pushed forward: all his DCS binds of it are inverted) as plain "AXIS": it ran
+    # backwards in the game, and JoyPro's export of a relation without Invert writes the same. ----
     $env:JOYPRO_FAKE_DEVICES = Join-Path $fgDir "tester-devices.tsv"
     [System.IO.File]::WriteAllText($env:JOYPRO_FAKE_DEVICES, ("# JoyPro device`tVID`tPID`tHID product string`taxes`tbuttons`thats`n" +
         "MOZA AB9 FFB Base {534f0e90-8d0c-11f1-8001-444553540000}`t346E`t1000`tMOZA AB9 FFB Base`tX,Y`t64`t1`n" +
@@ -296,6 +298,72 @@ try {
     Assert-True ($fgB.primary.flags -eq "AXIS") "2.7.3's inverted throttle comes out right after import + export (the relation was not inverted). $($fgB | ConvertTo-Json -Compress)"
     Assert-True (-not (Test-Path ($fgTPilot + ".joypro-meta.json")) -and (Test-Path ($fgTPilot + ".joypro-meta"))) "the export moves 2.7.3's metadata to JPTEST.json.joypro-meta."
     Assert-FgFsoFolders $fgTester.Root
+
+    # ---- his lever in DCS: inverted (a VPC throttle reads high when pushed forward). JoyPro's Invert is DCS's direction
+    # in every game, FSO's raw low end is full throttle as in DCS: the same Invert gives forward = more thrust in both. --
+    if ($script:HasDevGameData) {
+        $fgVpc = "VPC MongoosT-50CM3 {072c2740-0d8d-11f1-8021-444553540000}"
+        $fgTLever = Join-Path $fgDir "tester-lever.pr0file"
+        Copy-Item -Force $fgTProfile $fgTLever
+        foreach ($fgDcs in @(@("THROTTLE - THRUST RIGHT AXIS - F-15", "DCS:a2006cdnil:F-15C"), @("THROTTLE - THRUST RIGHT AXIS - F-5E", "DCS:a2006cdnil:F-5E-3"))) {
+            $fgR = Run-Engine @("--profile", $fgTLever, "relations", "add", $fgDcs[0], "--axis", "--node", $fgDcs[1], "--device", $fgVpc, "--input", "JOY_RY", "--text")
+            Assert-True ($fgR.ExitCode -eq 0) "relations add $($fgDcs[0]) failed. Output: $($fgR.Output)"
+            $fgR = Run-Engine @("--profile", $fgTLever, "binds", "tuning", "set", $fgDcs[0], "--scope", "base", "--inverted", "true", "--text")
+            Assert-True ($fgR.ExitCode -eq 0) "binds tuning set --inverted on $($fgDcs[0]) failed. Output: $($fgR.Output)"
+        }
+        # His state on 2026-11-23: a relation of its own for the FotG throttle, Invert off -> plain AXIS (runs backwards for
+        # him, as his preset did), and the export says why.
+        $fgL = Run-Engine @("--profile", $fgTLever, "fotg", "export", $fgTPilot, "--mode", "clean", "--text")
+        Assert-True ($fgL.ExitCode -eq 0) "fotg export with his DCS throttles failed. Output: $($fgL.Output)"
+        $fgB = Get-FgBind ([System.IO.File]::ReadAllText($fgTPreset) | ConvertFrom-Json) "JOY_ABS_THROTTLE_AXIS"
+        Assert-True ($fgB.primary.flags -eq "AXIS") "the export changes nothing on its own. $($fgB | ConvertTo-Json -Compress)"
+        Assert-Match $fgL.Output "Fate of the Galaxy: the throttle 'THROTTLE FOTG' \(VPC MongoosT-50CM3 RY\) is not inverted, your 2 other throttle relations on this lever \('THROTTLE - THRUST RIGHT AXIS - F-15', 'THROTTLE - THRUST RIGHT AXIS - F-5E'\) are\..*forward gives less thrust" "the export names the throttle that runs the other way than his other throttles. Output: $($fgL.Output)"
+        # Invert set as in DCS: INVERTED (forward = full thrust in the game), nothing to say.
+        Run-Engine @("--profile", $fgTLever, "binds", "tuning", "set", "THROTTLE FOTG", "--scope", "base", "--inverted", "true", "--text") | Out-Null
+        $fgL = Run-Engine @("--profile", $fgTLever, "fotg", "export", $fgTPilot, "--mode", "clean", "--text")
+        $fgB = Get-FgBind ([System.IO.File]::ReadAllText($fgTPreset) | ConvertFrom-Json) "JOY_ABS_THROTTLE_AXIS"
+        Assert-True ($fgB.primary.cid -eq "CID_JOY1" -and $fgB.primary.input -eq "RY_AXIS" -and $fgB.primary.flags -eq "INVERTED, AXIS") "his throttle with Invert as in DCS is INVERTED in FotG (the opposite of his backwards preset 'mine'). $($fgB | ConvertTo-Json -Compress)"
+        Assert-NotMatch $fgL.Output "other throttle relations on this lever" "a throttle in the lever's direction gets no note."
+
+        # One relation for DCS and FotG with Invert on (Auto Group shares relations across games): DCS keeps invert = true
+        # as before, FotG gets INVERTED.
+        $fgTShared = Join-Path $fgDir "tester-shared.pr0file"
+        $fgR = Run-Engine @("--profile", $fgTShared, "relations", "add", "THROTTLE - THRUST SINGLE ENGINE - F-16", "--axis", "--node", "DCS:a2004cdnil:F-16C_50", "--node", "FateOfTheGalaxy:JOY_ABS_THROTTLE_AXIS", "--device", $fgVpc, "--input", "JOY_RY", "--text")
+        Assert-True ($fgR.ExitCode -eq 0) "relations add of a shared DCS + FotG throttle failed. Output: $($fgR.Output)"
+        Run-Engine @("--profile", $fgTShared, "binds", "tuning", "set", "THROTTLE - THRUST SINGLE ENGINE - F-16", "--scope", "base", "--inverted", "true", "--text") | Out-Null
+        $fgS = Run-Engine @("--profile", $fgTShared, "fotg", "export", $fgTPilot, "--mode", "clean", "--text")
+        Assert-True ($fgS.ExitCode -eq 0) "fotg export of the shared throttle failed. Output: $($fgS.Output)"
+        $fgB = Get-FgBind ([System.IO.File]::ReadAllText($fgTPreset) | ConvertFrom-Json) "JOY_ABS_THROTTLE_AXIS"
+        Assert-True ($fgB.primary.cid -eq "CID_JOY1" -and $fgB.primary.input -eq "RY_AXIS" -and $fgB.primary.flags -eq "INVERTED, AXIS") "a DCS throttle inverted for DCS is INVERTED in FotG. $($fgB | ConvertTo-Json -Compress)"
+        $fgSaved = Join-Path $fgDir "tester-shared-saved-games"
+        New-Item -ItemType Directory -Force -Path $fgSaved | Out-Null
+        $fgD = Run-Engine @("--profile", $fgTShared, "dcs", "export", $fgSaved, "--planes", "F-16C_50", "--text")
+        Assert-True ($fgD.ExitCode -eq 0) "dcs export of the shared throttle failed. Output: $($fgD.Output)"
+        $fgDiff = @(Get-ChildItem -Path (Join-Path $fgSaved "Config\Input\F-16C_50\joystick") -Filter "VPC MongoosT-50CM3*.diff.lua")[0]
+        Assert-True ($null -ne $fgDiff) "dcs export wrote no diff.lua for the VPC throttle."
+        Assert-Match ([System.IO.File]::ReadAllText($fgDiff.FullName)) '(?s)\["key"\] = "JOY_RY".*?\["invert"\] = true' "DCS keeps invert = true for the shared throttle."
+
+        # 2.7.3's file of a relation set the wrong way round (Invert off; 2.7.3 wrote INVERTED, which is right for the VPC):
+        # re-imported into a profile whose other throttles on the lever are inverted, the file's direction stays (as the
+        # game's tuning) and the export keeps INVERTED.
+        $fgTOldText = [regex]::Replace([System.IO.File]::ReadAllText($fgTPreset), '("bind": "JOY_ABS_THROTTLE_AXIS",\s*"primary": \{\s*"cid": "CID_JOY1",\s*"flags": )"[A-Z, ]+"', '$1"INVERTED, AXIS"')
+        [System.IO.File]::WriteAllText($fgTPreset, $fgTOldText)
+        Remove-Item -Force ($fgTPilot + ".joypro-meta")
+        [System.IO.File]::WriteAllText($fgTPilot + ".joypro-meta.json", '{"Game":"FateOfTheGalaxy","UpdatedUtc":"2026-11-23T11:25:57.7760539Z","Binds":{"joy_abs_throttle_axis\u001evpc mongoost-50cm3 {072c2740-0d8d-11f1-8021-444553540000}\u001f1\u001fjoy_ry\u001f":{"RelationName":"THROTTLE FOTG","Groups":[],"Alias":"THROTTLE","Reformers":[],"BaseTuning":"inv=0;sl=0;dz=0;sx=1;sy=1;cv=0","Overrides":{},"FileTuning":"inv=0;sl=1;dz=0;sx=1;sy=1;cv=0","HasTuning":true}}}')
+        $fgTLever2 = Join-Path $fgDir "tester-lever2.pr0file"
+        foreach ($fgDcs in @(@("THROTTLE - THRUST RIGHT AXIS - F-15", "DCS:a2006cdnil:F-15C"), @("THROTTLE - THRUST RIGHT AXIS - F-5E", "DCS:a2006cdnil:F-5E-3"))) {
+            Run-Engine @("--profile", $fgTLever2, "relations", "add", $fgDcs[0], "--axis", "--node", $fgDcs[1], "--device", $fgVpc, "--input", "JOY_RY", "--text") | Out-Null
+            Run-Engine @("--profile", $fgTLever2, "binds", "tuning", "set", $fgDcs[0], "--scope", "base", "--inverted", "true", "--text") | Out-Null
+        }
+        $fgI = Run-Engine @("--profile", $fgTLever2, "fotg", "import", $fgTPilot, "--text")
+        Assert-True ($fgI.ExitCode -eq 0) "fotg import of 2.7.3's file next to his DCS throttles failed. Output: $($fgI.Output)"
+        $fgI = Run-Engine @("--profile", $fgTLever2, "fotg", "export", $fgTPilot, "--mode", "clean", "--text")
+        Assert-True ($fgI.ExitCode -eq 0) "fotg export after that import failed. Output: $($fgI.Output)"
+        $fgB = Get-FgBind ([System.IO.File]::ReadAllText($fgTPreset) | ConvertFrom-Json) "JOY_ABS_THROTTLE_AXIS"
+        Assert-True ($fgB.primary.flags -eq "INVERTED, AXIS") "2.7.3's INVERTED throttle of a VPC lever stays INVERTED after import + export. $($fgB | ConvertTo-Json -Compress)"
+        Assert-NotMatch $fgI.Output "other throttle relations on this lever" "the re-imported throttle is in the lever's direction."
+        Assert-FgFsoFolders $fgTester.Root
+    }
 }
 finally {
     $env:JOYPRO_FAKE_DEVICES = $fgPreviousFakeDevices
