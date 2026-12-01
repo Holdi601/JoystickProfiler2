@@ -1,24 +1,25 @@
 {
  "gui": {
-  "controls": 1102,
-  "full": 1102,
+  "controls": 1134,
+  "full": 1134,
   "basic": 0,
   "missing": 0,
-  "missing_list": []
+  "missing_list": [],
+  "basic_list": []
  },
  "cli": {
-  "commands": 458,
-  "full": 458,
+  "commands": 459,
+  "full": 459,
   "basic": 0,
   "missing": 0,
   "missing_list": []
  },
- "vm_commands": 785,
- "vm_commands_not_in_axaml": 85,
+ "vm_commands": 804,
+ "vm_commands_not_in_axaml": 88,
  "pages": {
   "full": 73,
   "skeleton": 0,
-  "generated": 173
+  "generated": 177
  },
  "pages_full": [
   "cli/index.html",

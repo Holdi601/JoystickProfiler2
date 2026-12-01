@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function variants: classification coverage per game · JoyPro</title>
+<meta name="description" content="JoyPro 2: one profile for all your devices, in every flight and space game.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+
+<script>(function(){var d=document.documentElement,l='beginner';try{var p=new URLSearchParams(location.search),q=p.get('theme');var t=q||localStorage.getItem('jp-theme');if(t==='light'||t==='dark')d.dataset.theme=t;l=p.get('show')||localStorage.getItem('jp-layer')||'beginner';}catch(e){}if(l!=='all')d.dataset.show=l;})();</script>
+</head>
+<body data-root="../" data-lang="en" data-page="reference/function-variants-audit.html" data-i18n="">
+<header class="topbar">
+  <button class="menu-btn" aria-label="Menu" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="28" height="28"><span>JoyPro<sup>2</sup></span></a>
+  <div class="search"><input type="search" id="q" placeholder="Search buttons, commands, games..." autocomplete="off" aria-label="Search"><div id="results" class="results" hidden></div></div>
+  <a class="top-link" href="https://discord.gg/yK4gQA9xgk">Discord</a>
+  <a class="top-link" href="https://github.com/Holdi601/JoystickProfiler2">GitHub</a>
+  <span class="lang-slot"></span>
+  <button class="theme-btn" aria-label="Light or dark">&#9680;</button>
+</header>
+<div class="layout">
+<nav class="sidenav" aria-label="Site"><details open class="nav-start"><summary>Start</summary><ul><li><a href="../index.html" title="JoyPro 2">JoyPro 2</a></li></ul></details><details open class="nav-getting-started"><summary>Getting started</summary><ul><li><a href="../getting-started/quick-start.html" title="Quick start: make my stick work">Quick start: make my stick work</a></li><li><a href="../getting-started/install.html" title="Download and install">Download and install</a></li><li><a href="../getting-started/first-start.html" title="First start">First start</a></li><li><a href="../getting-started/first-steps.html" title="Your first profile in 10 minutes">Your first profile in 10 minutes</a></li><li><a href="../getting-started/supported-devices.html" title="Supported devices">Supported devices</a></li></ul></details><details open class="nav-how-do-i"><summary>How do I</summary><ul><li><a href="../how-do-i/index.html" title="How do I ...">How do I ...</a></li><li><a href="../how-do-i/xbox-only-games.html" title="Play an Xbox-only game with a HOTAS">Play an Xbox-only game with a HOTAS</a></li><li><a href="../how-do-i/dcs-kneeboard.html" title="See my binds on the DCS kneeboard">See my binds on the DCS kneeboard</a></li><li><a href="../how-do-i/where-is-what.html" title="Where is what? See what each button does">Where is what? See what each button does</a></li><li><a href="../how-do-i/several-inputs.html" title="Several buttons for one function, several actions at once">Several buttons for one function, several actions at once</a></li><li><a href="../how-do-i/change-one-button.html" title="Change one button later">Change one button later</a></li><li><a href="../how-do-i/undo-quick-setup.html" title="Undo what the quick setup did">Undo what the quick setup did</a></li><li><a href="../how-do-i/easy-words-and-help.html" title="Easy words, tours and F1 help">Easy words, tours and F1 help</a></li><li><a href="../how-do-i/where-functions-go.html" title="Where should functions go?">Where should functions go?</a></li><li><a href="../how-do-i/head-tracking.html" title="Head tracking and looking around">Head tracking and looking around</a></li></ul></details><details class="nav-games"><summary>Games</summary><ul><li><a href="../games/index.html" title="Games">All games</a></li><li><a href="../games/support.html" title="Game support">Game support</a></li><li><a href="../games/msfs2024.html" title="Microsoft Flight Simulator 2024">Microsoft Flight Simulator 2024</a></li><li><a href="../games/msfs2020.html" title="Microsoft Flight Simulator 2020">Microsoft Flight Simulator 2020</a></li><li><a href="../games/xplane.html" title="X-Plane 12 / 11">X-Plane 12 / 11</a></li><li><a href="../games/fsx-p3d.html" title="FSX and Prepar3D">FSX and Prepar3D</a></li><li><a href="../games/dcs.html" title="DCS World">DCS World</a></li><li><a href="../games/il2-great-battles.html" title="IL-2 Sturmovik: Great Battles">IL-2 Sturmovik: Great Battles</a></li><li><a href="../games/il2-korea.html" title="IL-2 Series: Korea">IL-2 Series: Korea</a></li><li><a href="../games/il2-1946.html" title="IL-2 Sturmovik: 1946">IL-2 Sturmovik: 1946</a></li><li><a href="../games/il2-cliffs-of-dover.html" title="IL-2 Sturmovik: Cliffs of Dover">IL-2 Sturmovik: Cliffs of Dover</a></li><li><a href="../games/falcon-bms.html" title="Falcon BMS">Falcon BMS</a></li><li><a href="../games/vtol-vr.html" title="VTOL VR">VTOL VR</a></li><li><a href="../games/nuclear-option.html" title="Nuclear Option">Nuclear Option</a></li><li><a href="../games/war-thunder.html" title="War Thunder">War Thunder</a></li><li><a href="../games/tiny-combat-arena.html" title="Tiny Combat Arena">Tiny Combat Arena</a></li><li><a href="../games/wardogs.html" title="WARDOGS">WARDOGS</a></li><li><a href="../games/g-rebels.html" title="G-Rebels">G-Rebels</a></li><li><a href="../games/starcitizen.html" title="Star Citizen">Star Citizen</a></li><li><a href="../games/elite-dangerous.html" title="Elite Dangerous">Elite Dangerous</a></li><li><a href="../games/x4.html" title="X4: Foundations">X4: Foundations</a></li><li><a href="../games/fate-of-the-galaxy.html" title="Fate of the Galaxy">Fate of the Galaxy</a></li><li><a href="../games/arma3.html" title="Arma 3">Arma 3</a></li><li><a href="../games/arma2.html" title="Arma 2 and Operation Arrowhead">Arma 2 and Operation Arrowhead</a></li><li><a href="../games/arma-reforger.html" title="Arma Reforger">Arma Reforger</a></li><li><a href="../games/ace-combat.html" title="ACE COMBAT">ACE COMBAT</a></li><li><a href="../games/project-wingman.html" title="Project Wingman">Project Wingman</a></li><li><a href="../games/hll-vietnam.html" title="Hell Let Loose: Vietnam">Hell Let Loose: Vietnam</a></li><li><a href="../games/battlefield.html" title="Battlefield">Battlefield</a></li><li><a href="../games/other-games.html" title="Other games (documented only)">Other games (documented only)</a></li></ul></details><details open class="nav-help"><summary>Help</summary><ul><li><a href="../faq.html" title="Help and troubleshooting">Help and troubleshooting</a></li><li><a href="../gui/help.html">F1 help, tours and Easy words</a></li></ul></details><details class="nav-main-flows"><summary>Main flows</summary><ul><li><a href="../flows/import.html" title="Import a game">Import a game</a></li><li><a href="../flows/relations.html" title="Build relations">Build relations</a></li><li><a href="../flows/export.html" title="Export to your games">Export to your games</a></li><li><a href="../flows/check.html" title="The Check">The Check</a></li></ul></details><details class="nav-gui-pages"><summary>GUI pages</summary><ul><li><a href="../gui/header.html" title="Profile bar">Profile bar</a></li><li><a href="../gui/start.html" title="Start">Start</a></li><li><a href="../gui/relations.html" title="Relations">Relations</a></li><li><a href="../gui/binds.html" title="Binds">Binds</a></li><li><a href="../gui/modifiers.html" title="Modifiers">Modifiers</a></li><li><a href="../gui/layout.html" title="Layout">Layout</a></li><li><a href="../gui/export.html" title="Export">Export</a></li><li><a href="../gui/check.html" title="Check">Check</a></li><li><a href="../gui/hud.html" title="HUD">HUD</a></li><li><a href="../gui/ffb.html" title="Force Feedback">Force Feedback</a></li><li><a href="../gui/vjoy.html" title="Virtual Joystick">Virtual Joystick</a></li><li><a href="../gui/cockpits.html" title="Cockpits">Cockpits</a></li><li><a href="../gui/statistics.html" title="Statistics">Statistics</a></li><li><a href="../gui/settings.html" title="Settings">Settings</a></li><li><a href="../gui/advanced.html" title="Advanced">Advanced</a></li><li><a href="../gui/output.html" title="Output">Output</a></li><li><a href="../gui/overlays.html" title="Dialogs and notices">Dialogs and notices</a></li><li><a href="../gui/first-start.html" title="First-start setup">First-start setup</a></li><li><a href="../gui/setup-wizard.html" title="Setup wizard">Setup wizard</a></li><li><a href="../gui/help.html" title="Help mode and tours">Help mode and tours</a></li></ul></details><div class="nav-power"><div class="nav-sep">For power users</div><details class="nav-engine-cli"><summary>Engine (CLI)</summary><ul><li><a href="../cli/index.html" title="Engine command line">Engine command line</a></li><li><a href="../cli/ac7.html" title="engine ac7 (ACE COMBAT 7: Skies Unknown)">engine ac7 (ACE COMBAT 7: Skies Unknown)</a></li><li><a href="../cli/ac8.html" title="engine ac8 (ACE COMBAT 8: Wings of Theve)">engine ac8 (ACE COMBAT 8: Wings of Theve)</a></li><li><a href="../cli/arma2.html" title="engine arma2 (Arma 2)">engine arma2 (Arma 2)</a></li><li><a href="../cli/arma2oa.html" title="engine arma2oa (Arma 2: Operation Arrowhead)">engine arma2oa (Arma 2: Operation Arrowhead)</a></li><li><a href="../cli/arma3.html" title="engine arma3 (Arma 3)">engine arma3 (Arma 3)</a></li><li><a href="../cli/arrange.html" title="engine arrange">engine arrange</a></li><li><a href="../cli/backups.html" title="engine backups">engine backups</a></li><li><a href="../cli/bf2042.html" title="engine bf2042 (Battlefield 2042)">engine bf2042 (Battlefield 2042)</a></li><li><a href="../cli/bf6.html" title="engine bf6 (Battlefield 6)">engine bf6 (Battlefield 6)</a></li><li><a href="../cli/binds.html" title="engine binds">engine binds</a></li><li><a href="../cli/bms.html" title="engine bms (Falcon BMS)">engine bms (Falcon BMS)</a></li><li><a href="../cli/cockpits.html" title="engine cockpits">engine cockpits</a></li><li><a href="../cli/db.html" title="engine db">engine db</a></li><li><a href="../cli/dcs.html" title="engine dcs (DCS World)">engine dcs (DCS World)</a></li><li><a href="../cli/devices.html" title="engine devices">engine devices</a></li><li><a href="../cli/elite.html" title="engine elite (Elite Dangerous)">engine elite (Elite Dangerous)</a></li><li><a href="../cli/export-marks.html" title="engine export-marks">engine export-marks</a></li><li><a href="../cli/ffb.html" title="engine ffb">engine ffb</a></li><li><a href="../cli/fotg.html" title="engine fotg (Fate of the Galaxy)">engine fotg (Fate of the Galaxy)</a></li><li><a href="../cli/fsx.html" title="engine fsx (Microsoft Flight Simulator X)">engine fsx (Microsoft Flight Simulator X)</a></li><li><a href="../cli/fsxse.html" title="engine fsxse (Microsoft Flight Simulator X: Steam Edition)">engine fsxse (Microsoft Flight Simulator X: Steam Edition)</a></li><li><a href="../cli/games.html" title="engine games">engine games</a></li><li><a href="../cli/grebels.html" title="engine grebels (G-Rebels)">engine grebels (G-Rebels)</a></li><li><a href="../cli/hllv.html" title="engine hllv (Hell Let Loose: Vietnam)">engine hllv (Hell Let Loose: Vietnam)</a></li><li><a href="../cli/hud.html" title="engine hud">engine hud</a></li><li><a href="../cli/il2.html" title="engine il2 (IL-2 Sturmovik: Great Battles)">engine il2 (IL-2 Sturmovik: Great Battles)</a></li><li><a href="../cli/il21946.html" title="engine il21946 (IL-2 Sturmovik: 1946)">engine il21946 (IL-2 Sturmovik: 1946)</a></li><li><a href="../cli/il2cod.html" title="engine il2cod (IL-2 Sturmovik: Cliffs of Dover)">engine il2cod (IL-2 Sturmovik: Cliffs of Dover)</a></li><li><a href="../cli/il2codblitz.html" title="engine il2codblitz (IL-2 Sturmovik: Cliffs of Dover Blitz)">engine il2codblitz (IL-2 Sturmovik: Cliffs of Dover Blitz)</a></li><li><a href="../cli/il2korea.html" title="engine il2korea (IL-2 Series: Korea)">engine il2korea (IL-2 Series: Korea)</a></li><li><a href="../cli/layout.html" title="engine layout">engine layout</a></li><li><a href="../cli/llm.html" title="engine llm">engine llm</a></li><li><a href="../cli/media.html" title="engine media">engine media</a></li><li><a href="../cli/msfs2020.html" title="engine msfs2020 (Microsoft Flight Simulator 2020)">engine msfs2020 (Microsoft Flight Simulator 2020)</a></li><li><a href="../cli/msfs2024.html" title="engine msfs2024 (Microsoft Flight Simulator 2024)">engine msfs2024 (Microsoft Flight Simulator 2024)</a></li><li><a href="../cli/nuclearoption.html" title="engine nuclearoption (Nuclear Option)">engine nuclearoption (Nuclear Option)</a></li><li><a href="../cli/overlay.html" title="engine overlay">engine overlay</a></li><li><a href="../cli/p3d4.html" title="engine p3d4 (Prepar3D v4)">engine p3d4 (Prepar3D v4)</a></li><li><a href="../cli/p3d5.html" title="engine p3d5 (Prepar3D v5)">engine p3d5 (Prepar3D v5)</a></li><li><a href="../cli/p3d6.html" title="engine p3d6 (Prepar3D v6)">engine p3d6 (Prepar3D v6)</a></li><li><a href="../cli/profile.html" title="engine profile">engine profile</a></li><li><a href="../cli/pw.html" title="engine pw (Project Wingman)">engine pw (Project Wingman)</a></li><li><a href="../cli/reforger.html" title="engine reforger (Arma Reforger)">engine reforger (Arma Reforger)</a></li><li><a href="../cli/relations.html" title="engine relations">engine relations</a></li><li><a href="../cli/setup.html" title="engine setup">engine setup</a></li><li><a href="../cli/starcitizen.html" title="engine starcitizen (Star Citizen)">engine starcitizen (Star Citizen)</a></li><li><a href="../cli/summary.html" title="engine summary">engine summary</a></li><li><a href="../cli/support.html" title="engine support">engine support</a></li><li><a href="../cli/sync.html" title="engine sync">engine sync</a></li><li><a href="../cli/telemetry.html" title="engine telemetry">engine telemetry</a></li><li><a href="../cli/tinycombatarena.html" title="engine tinycombatarena (Tiny Combat Arena)">engine tinycombatarena (Tiny Combat Arena)</a></li><li><a href="../cli/usage.html" title="engine usage">engine usage</a></li><li><a href="../cli/version.html" title="engine version">engine version</a></li><li><a href="../cli/vjoy.html" title="engine vjoy">engine vjoy</a></li><li><a href="../cli/vtolvr.html" title="engine vtolvr (VTOL VR (BYOJoystick mod))">engine vtolvr (VTOL VR (BYOJoystick mod))</a></li><li><a href="../cli/vtolvr-native.html" title="engine vtolvr-native (VTOL VR (native: rudder and brakes))">engine vtolvr-native (VTOL VR (native: rudder and brakes))</a></li><li><a href="../cli/wardogs.html" title="engine wardogs (WARDOGS)">engine wardogs (WARDOGS)</a></li><li><a href="../cli/warthunder.html" title="engine warthunder (War Thunder)">engine warthunder (War Thunder)</a></li><li><a href="../cli/x4.html" title="engine x4 (X4: Foundations)">engine x4 (X4: Foundations)</a></li><li><a href="../cli/xplane11.html" title="engine xplane11 (X-Plane 11)">engine xplane11 (X-Plane 11)</a></li><li><a href="../cli/xplane12.html" title="engine xplane12 (X-Plane 12)">engine xplane12 (X-Plane 12)</a></li></ul></details><details open class="nav-reference"><summary>Reference</summary><ul><li><a href="../reference/ui-themes.html" title="Appearance: themes, text size, UI scale, fonts">Appearance: themes, text size, UI scale, fonts</a></li><li><a href="../reference/auto-assign.html" title="Auto Assign">Auto Assign</a></li><li><a href="../reference/auto-group.html" title="Auto Group">Auto Group</a></li><li><a href="../reference/profile-history.html" title="Autosave, profile history and the last profile at start">Autosave, profile history and the last profile at start</a></li><li><a href="../reference/axis-curves.html" title="Axis curve manager">Axis curve manager</a></li><li><a href="../reference/logging.html" title="Background logs and problem reports">Background logs and problem reports</a></li><li><a href="../reference/cockpits.html" title="Cockpit database">Cockpit database</a></li><li><a href="../reference/devices.html" title="Device catalog (DB/Devices)">Device catalog</a></li><li><a href="../reference/device-reference.html" title="Device reference pictures">Device reference pictures</a></li><li><a href="../reference/export.html" title="Export">Export</a></li><li><a href="../reference/ui-first-start.html" title="First start and the way in without a profile">First start and the way in without a profile</a></li><li><a class="current" href="../reference/function-variants-audit.html" title="Function variants: classification coverage per game">Function variants: classification coverage per game</a></li><li><a href="../reference/backups.html" title="Game config backups">Game config backups</a></li><li><a href="../reference/sync-watcher.html" title="Game config watcher">Game config watcher</a></li><li><a href="../reference/natural-language-grouping.html" title="Group by description">Group by description</a></li><li><a href="../reference/ui-help-and-tours.html" title="Help mode, tours and the welcome">Help mode, tours and the welcome</a></li><li><a href="../reference/hud.html" title="HUD">HUD</a></li><li><a href="../reference/installs.html" title="Installed games">Installed games</a></li><li><a href="../reference/layout-with-ai.html" title="Lay out with AI">Lay out with AI</a></li><li><a href="../reference/ui-live-input.html" title="Live input: Record, Follow input, live highlight">Live input: Record, Follow input, live highlight</a></li><li><a href="../reference/ai-plans.html" title="Manage with AI / Edit with AI">Manage with AI / Edit with AI</a></li><li><a href="../reference/components.html" title="Optional components (one-click install)">Optional components</a></li><li><a href="../reference/privacy.html" title="Privacy">Privacy</a></li><li><a href="../reference/reimport.html" title="Re-import: JoyPro&#x27;s own data next to the game files">Re-import: JoyPro&#x27;s own data next to the game files</a></li><li><a href="../reference/relation-builder.html" title="Relations page: search, tick, add (and the JoyPro assistant)">Relations page: search, tick, add</a></li><li><a href="../reference/setup-wizard.html" title="Setup wizard">Setup wizard</a></li><li><a href="../reference/relation-multi-select.html" title="Several actions at once (2.7.0)">Several actions at once</a></li><li><a href="../reference/multi-bind.html" title="Several inputs per relation (experimental in 2.6.5, a normal feature since 2.7.0)">Several inputs per relation</a></li><li><a href="../reference/suggest-additions.html" title="Suggest additions">Suggest additions</a></li><li><a href="../reference/ffb-telemetry.html" title="Telemetry force feedback (JoyPro.Ffb)">Telemetry force feedback</a></li><li><a href="../reference/telemetry-recording.html" title="Telemetry recording">Telemetry recording</a></li><li><a href="../reference/ui-check.html" title="The Check: &quot;Problems found by the check&quot;">The Check: &quot;Problems found by the check&quot;</a></li><li><a href="../reference/usage-statistics.html" title="Usage statistics, ranking and the Statistics page">Usage statistics, ranking and the Statistics page</a></li><li><a href="../reference/updates.html" title="Version and updates">Version and updates</a></li><li><a href="../reference/virtual-joystick.html" title="Virtual joystick mode (vJoy + HidHide)">Virtual joystick mode</a></li></ul></details><details class="nav-game-reference"><summary>Game reference</summary><ul><li><a href="../games/ref/README.html" title="Game integration reference">Game integration reference</a></li><li><a href="../games/ref/ace-combat.html" title="ACE COMBAT on PC">ACE COMBAT on PC</a></li><li><a href="../games/ref/arma2.html" title="Arma 2 and Arma 2: Operation Arrowhead (experimental; verified in game by tools\e2e\games\Arma2Settings.ps1: Arma 2 17/17 on 2026-10-10, Operation Arrowhead 17/17 on 2026-10-05)">Arma 2 and Arma 2: Operation Arrowhead</a></li><li><a href="../games/ref/arma3.html" title="Arma 3 (experimental; verified in game 2026-10-10 by tools\e2e\games\Arma3Settings.ps1: 25/25, settings and binds; config watcher run 2026-10-11: 29/30, all watcher steps pass)">Arma 3</a></li><li><a href="../games/ref/arma-reforger.html" title="Arma Reforger (experimental; first started and checked in game 2026-10-05, 1.9.0.13 Steam, settings menu only)">Arma Reforger</a></li><li><a href="../games/ref/battlefield.html" title="Battlefield (Frostbite): one-device games">Battlefield: one-device games</a></li><li><a href="../games/ref/dcs.html" title="DCS World">DCS World</a></li><li><a href="../games/ref/elite-dangerous.html" title="Elite Dangerous (live 4.x client: Odyssey and Horizons-live)">Elite Dangerous</a></li><li><a href="../games/ref/falcon-bms.html" title="Falcon BMS 4.38, Falcon 4.0 / Allied Force, Tiny Combat Arena">Falcon BMS 4.38, Falcon 4.0 / Allied Force, Tiny Combat Arena</a></li><li><a href="../games/ref/fate-of-the-galaxy.html" title="Fate of the Galaxy (FreeSpace Open)">Fate of the Galaxy</a></li><li><a href="../games/ref/flyout.html" title="Flyout (Stonext Games, Unity, Early Access)">Flyout</a></li><li><a href="../games/ref/fsx-p3d.html" title="FSX, FSX: Steam Edition and Prepar3D v4 / v5 / v6">FSX, FSX: Steam Edition and Prepar3D v4 / v5 / v6</a></li><li><a href="../games/ref/g-rebels.html" title="G-Rebels (Reakktor Studios / Senatis, Unreal Engine 5.8, Early Access since 2026-07-20)">G-Rebels</a></li><li><a href="../games/ref/hll-vietnam.html" title="Hell Let Loose: Vietnam (virtual Xbox pad game)">Hell Let Loose: Vietnam</a></li><li><a href="../games/ref/integration-architecture.html" title="How games plug into the engine">How games plug into the engine</a></li><li><a href="../games/ref/il2-korea.html" title="IL-2 Series: Korea">IL-2 Series: Korea</a></li><li><a href="../games/ref/il2-1946.html" title="IL-2 Sturmovik: 1946">IL-2 Sturmovik: 1946</a></li><li><a href="../games/ref/il2-cliffs-of-dover.html" title="IL-2 Sturmovik: Cliffs of Dover and Cliffs of Dover Blitz">IL-2 Sturmovik: Cliffs of Dover and Cliffs of Dover Blitz</a></li><li><a href="../games/ref/kerbal-space-program.html" title="Kerbal Space Program 1 and 2">Kerbal Space Program 1 and 2</a></li><li><a href="../games/ref/msfs.html" title="Microsoft Flight Simulator 2020 / 2024 (experimental; 2020 verified in game 2026-10-10 by tools\e2e\games\MsfsCurves.ps1: binds, Sensitivity page, buttons and axis curves in a flight; 2024 verified in the sim 2026-10-10 by tools\e2e\games\Msfs2024Settings.ps1: presets as a Community2024 package, random vJoy axes and buttons and the per-action curve override show in Controls)">Microsoft Flight Simulator 2020 / 2024</a></li><li><a href="../games/ref/no-mans-sky.html" title="No Man&#x27;s Sky (Hello Games)">No Man&#x27;s Sky</a></li><li><a href="../games/ref/nuclear-option.html" title="Nuclear Option (Shockfront Studios, Steam app 2168680, early access)">Nuclear Option</a></li><li><a href="../games/ref/one-device-games.html" title="One-device and XInput-only games (virtual-only class)">One-device and XInput-only games</a></li><li><a href="../games/ref/project-wingman.html" title="Project Wingman (Sector D2, Unreal Engine 4.27)">Project Wingman</a></li><li><a href="../games/ref/rising-storm-2.html" title="Rising Storm 2: Vietnam (Tripwire / Antimatter, Unreal Engine 3)">Rising Storm 2: Vietnam</a></li><li><a href="../games/ref/starcitizen.html" title="Star Citizen">Star Citizen</a></li><li><a href="../games/ref/star-wars-squadrons.html" title="STAR WARS: Squadrons (EA / Motive, Frostbite, 2020)">STAR WARS: Squadrons</a></li><li><a href="../games/ref/tiny-combat-arena.html" title="Tiny Combat Arena (Why485 / MicroProse, Unity)">Tiny Combat Arena</a></li><li><a href="../games/ref/hawx.html" title="Tom Clancy&#x27;s H.A.W.X (2009) and H.A.W.X 2 (2010), Ubisoft">Tom Clancy&#x27;s H.A.W.X and H.A.W.X 2, Ubisoft</a></li><li><a href="../games/ref/vtol-vr.html" title="VTOL VR (Boundless Dynamics, Steam app 667970) (experimental, not tested in game)">VTOL VR</a></li><li><a href="../games/ref/war-thunder.html" title="War Thunder (experimental; verified in game 2026-10-10 by tools\e2e\games\WarThunderSettings.ps1: 29/29, settings and binds; config watcher runs 2026-10-11: 32/34 and 31/32)">War Thunder</a></li><li><a href="../games/ref/wardogs.html" title="WARDOGS">WARDOGS</a></li><li><a href="../games/ref/xplane.html" title="X-Plane 11 / 12 (experimental; X-Plane 12.4.3 checked in game, X-Plane 11 from its installed files)">X-Plane 11 / 12</a></li><li><a href="../games/ref/x4.html" title="X4: Foundations, X Rebirth, X3">X4: Foundations, X Rebirth, X3</a></li></ul></details><details class="nav-release-notes"><summary>Release notes</summary><ul><li><a href="../releases/v2.7.6.html" title="JoyPro 2.7.6">JoyPro 2.7.6</a></li><li><a href="../releases/v2.7.5.html" title="JoyPro 2.7.5">JoyPro 2.7.5</a></li><li><a href="../releases/v2.7.4.html" title="JoyPro 2.7.4">JoyPro 2.7.4</a></li><li><a href="../releases/v2.7.3.html" title="JoyPro 2.7.3">JoyPro 2.7.3</a></li><li><a href="../releases/v2.7.2.html" title="JoyPro 2.7.2">JoyPro 2.7.2</a></li><li><a href="../releases/v2.7.1.html" title="JoyPro 2.7.1">JoyPro 2.7.1</a></li><li><a href="../releases/v2.7.0.html" title="JoyPro 2.7.0">JoyPro 2.7.0</a></li><li><a href="../releases/v2.6.5.html" title="JoyPro 2.6.5">JoyPro 2.6.5</a></li><li><a href="../releases/v2.6.4.html" title="JoyPro 2.6.4">JoyPro 2.6.4</a></li><li><a href="../releases/v2.6.3.html" title="JoyPro 2.6.3">JoyPro 2.6.3</a></li><li><a href="../releases/v2.6.2.html" title="JoyPro 2.6.2">JoyPro 2.6.2</a></li><li><a href="../releases/v2.6.1.html" title="JoyPro 2.6.1">JoyPro 2.6.1</a></li><li><a href="../releases/v2.6.0.html" title="JoyPro 2.6.0">JoyPro 2.6.0</a></li><li><a href="../releases/v2.5.0.html" title="JoyPro 2.5.0">JoyPro 2.5.0</a></li><li><a href="../releases/v2.4.3.html" title="JoyPro 2.4.3">JoyPro 2.4.3</a></li><li><a href="../releases/v2.4.2.html" title="JoyPro 2.4.2">JoyPro 2.4.2</a></li><li><a href="../releases/v2.4.1.html" title="JoyPro 2.4.1">JoyPro 2.4.1</a></li><li><a href="../releases/v2.4.0.html" title="JoyPro 2.4.0">JoyPro 2.4.0</a></li><li><a href="../releases/v2.3.1.html" title="JoyPro 2.3.1">JoyPro 2.3.1</a></li><li><a href="../releases/v2.3.0.html" title="JoyPro 2.3.0">JoyPro 2.3.0</a></li><li><a href="../releases/v2.2.17.html" title="JoyPro 2.2.17">JoyPro 2.2.17</a></li><li><a href="../releases/v2.2.16.html" title="JoyPro 2.2.16">JoyPro 2.2.16</a></li><li><a href="../releases/v2.2.15.html" title="JoyPro 2.2.15">JoyPro 2.2.15</a></li><li><a href="../releases/v2.2.14.html" title="JoyPro 2.2.14">JoyPro 2.2.14</a></li><li><a href="../releases/v2.2.13.html" title="JoyPro 2.2.13">JoyPro 2.2.13</a></li><li><a href="../releases/v2.2.12.html" title="JoyPro 2.2.12">JoyPro 2.2.12</a></li><li><a href="../releases/v2.2.11.html" title="JoyPro 2.2.11">JoyPro 2.2.11</a></li><li><a href="../releases/v2.2.10.html" title="JoyPro 2.2.10">JoyPro 2.2.10</a></li><li><a href="../releases/v2.2.9.html" title="JoyPro 2.2.9">JoyPro 2.2.9</a></li><li><a href="../releases/v2.2.8.html" title="JoyPro 2.2.8">JoyPro 2.2.8</a></li><li><a href="../releases/v2.2.7.html" title="JoyPro 2.2.7">JoyPro 2.2.7</a></li><li><a href="../releases/v2.2.6.html" title="JoyPro 2.2.6">JoyPro 2.2.6</a></li><li><a href="../releases/v2.2.5.html" title="JoyPro 2.2.5">JoyPro 2.2.5</a></li><li><a href="../releases/v2.2.4.html" title="JoyPro 2.2.4">JoyPro 2.2.4</a></li><li><a href="../releases/v2.2.3.html" title="JoyPro 2.2.3">JoyPro 2.2.3</a></li><li><a href="../releases/v2.2.2.html" title="JoyPro 2.2.2">JoyPro 2.2.2</a></li><li><a href="../releases/v2.2.1.html" title="JoyPro 2.2.1">JoyPro 2.2.1</a></li><li><a href="../releases/v2.2.0.html" title="JoyPro 2.2.0">JoyPro 2.2.0</a></li><li><a href="../releases/v2.1.1.html" title="JoyPro 2.1.1">JoyPro 2.1.1</a></li><li><a href="../releases/v2.1.0.html" title="JoyPro 2.1.0">JoyPro 2.1.0</a></li><li><a href="../releases/v2.0.0.html" title="JoyPro 2.0.0">JoyPro 2.0.0</a></li></ul></details><details class="nav-project"><summary>Project</summary><ul><li><a href="../project/jp1-vs-jp2.html" title="From JoyPro 1 to JoyPro 2">From JoyPro 1 to JoyPro 2</a></li><li><a href="../project/about.html" title="About, licence and community">About, licence and community</a></li><li><a href="../project/wiki-status.html" title="Wiki status">Wiki status</a></li></ul></details><details class="nav-developers"><summary>Developers</summary><ul><li><a href="../reference/ui-navigation.html" title="Back and Forward">Back and Forward</a></li><li><a href="../reference/gui-cli-parity.html" title="GUI / CLI parity">GUI / CLI parity</a></li><li><a href="../reference/ui-layout-redesign.html" title="Layout pages">Layout pages</a></li><li><a href="../reference/localization.html" title="Localization">Localization</a></li><li><a href="../reference/ui-pages.html" title="Pages in the bottom bar">Pages in the bottom bar</a></li></ul></details></div></nav>
+<main>
+<div class="page-head"><div class="crumb">Reference</div><h1>Function variants: classification coverage per game </h1><div class="layer-switch" role="group" aria-label="Detail level"><span>Show:</span><button data-show="beginner">Beginner</button><button data-show="advanced">Advanced</button><button data-show="technical">Technical</button><button data-show="all">Everything</button></div></div>
+<div class="content">
+<p class="source-note">From <a href="https://github.com/Holdi601/JoystickProfiler2/blob/main/docs/function-variants-audit.md">docs/function-variants-audit.md</a> in the repository (generated, always the current text).</p><p>Families: 16 (single-input form in 13). Commands per game: in a family with several forms / of them by form; families an aircraft has only as separate or position buttons (no single-input form there).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Game</th>
+<th>Catalog commands</th>
+<th>In a variant family</th>
+<th>toggle</th>
+<th>separate</th>
+<th>cycle</th>
+<th>positions</th>
+<th>Aircraft-families without a single-input form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AceCombat7</td>
+<td>18</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>AceCombat8</td>
+<td>19</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Arma2</td>
+<td>45</td>
+<td>5</td>
+<td>1</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>2 (Arma2/flaps, Arma2/gear)</td>
+</tr>
+<tr>
+<td>Arma2OA</td>
+<td>48</td>
+<td>5</td>
+<td>1</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>2 (Arma2OA/flaps, Arma2OA/gear)</td>
+</tr>
+<tr>
+<td>Arma3</td>
+<td>42</td>
+<td>6</td>
+<td>0</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>4 (Arma3/airbrake, Arma3/flaps, Arma3/gear, Arma3/tailhook)</td>
+</tr>
+<tr>
+<td>ArmaReforger</td>
+<td>17</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Battlefield2042</td>
+<td>24</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+<td>1 (Battlefield2042/weapon_select)</td>
+</tr>
+<tr>
+<td>Battlefield6</td>
+<td>24</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+<td>1 (Battlefield6/weapon_select)</td>
+</tr>
+<tr>
+<td>DCS</td>
+<td>11057</td>
+<td>1439</td>
+<td>292</td>
+<td>819</td>
+<td>18</td>
+<td>310</td>
+<td>310 (A-10C II/airbrake, A-10C II/flaps, A-10C II/gun_arm, A-10C II/id:canopy, A-10C II/lights_exterior, A-10C II/master_arm +304)</td>
+</tr>
+<tr>
+<td>EliteDangerous</td>
+<td>75</td>
+<td>7</td>
+<td>4</td>
+<td>1</td>
+<td>0</td>
+<td>2</td>
+<td>2 (EliteDangerous/airbrake, EliteDangerous/master_mode)</td>
+</tr>
+<tr>
+<td>FSX</td>
+<td>99</td>
+<td>12</td>
+<td>4</td>
+<td>7</td>
+<td>0</td>
+<td>1</td>
+<td>2 (FSX/flaps, FSX/lights_exterior)</td>
+</tr>
+<tr>
+<td>FSXSE</td>
+<td>99</td>
+<td>12</td>
+<td>4</td>
+<td>7</td>
+<td>0</td>
+<td>1</td>
+<td>2 (FSXSE/flaps, FSXSE/lights_exterior)</td>
+</tr>
+<tr>
+<td>FalconBMS</td>
+<td>283</td>
+<td>27</td>
+<td>7</td>
+<td>16</td>
+<td>1</td>
+<td>3</td>
+<td>3 (FalconBMS/lights_exterior, FalconBMS/master_mode, FalconBMS/wing_fold)</td>
+</tr>
+<tr>
+<td>FateOfTheGalaxy</td>
+<td>47</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1 (FateOfTheGalaxy/airbrake)</td>
+</tr>
+<tr>
+<td>GRebels</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>HLLVietnam</td>
+<td>15</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>IL21946</td>
+<td>63</td>
+<td>5</td>
+<td>3</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>2 (IL21946/id:canopy, IL21946/weapon_select)</td>
+</tr>
+<tr>
+<td>IL2CoD</td>
+<td>65</td>
+<td>8</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>2</td>
+<td>3 (IL2CoD/flaps, IL2CoD/id:canopy, IL2CoD/weapon_select)</td>
+</tr>
+<tr>
+<td>IL2CoDBlitz</td>
+<td>65</td>
+<td>8</td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>2</td>
+<td>3 (IL2CoDBlitz/flaps, IL2CoDBlitz/id:canopy, IL2CoDBlitz/weapon_select)</td>
+</tr>
+<tr>
+<td>IL2Game</td>
+<td>82</td>
+<td>11</td>
+<td>3</td>
+<td>7</td>
+<td>0</td>
+<td>1</td>
+<td>3 (IL2Game/flaps, IL2Game/id:canopy, IL2Game/weapon_select)</td>
+</tr>
+<tr>
+<td>IL2Korea</td>
+<td>84</td>
+<td>17</td>
+<td>5</td>
+<td>10</td>
+<td>0</td>
+<td>2</td>
+<td>1 (IL2Korea/weapon_select)</td>
+</tr>
+<tr>
+<td>MSFS2020</td>
+<td>212</td>
+<td>22</td>
+<td>7</td>
+<td>14</td>
+<td>0</td>
+<td>1</td>
+<td>2 (MSFS2020/lights_exterior, MSFS2020/wing_fold)</td>
+</tr>
+<tr>
+<td>MSFS2024</td>
+<td>301</td>
+<td>22</td>
+<td>7</td>
+<td>14</td>
+<td>0</td>
+<td>1</td>
+<td>2 (MSFS2024/lights_exterior, MSFS2024/wing_fold)</td>
+</tr>
+<tr>
+<td>NuclearOption</td>
+<td>55</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P3D4</td>
+<td>99</td>
+<td>12</td>
+<td>4</td>
+<td>7</td>
+<td>0</td>
+<td>1</td>
+<td>2 (P3D4/flaps, P3D4/lights_exterior)</td>
+</tr>
+<tr>
+<td>P3D5</td>
+<td>100</td>
+<td>12</td>
+<td>4</td>
+<td>7</td>
+<td>0</td>
+<td>1</td>
+<td>2 (P3D5/flaps, P3D5/lights_exterior)</td>
+</tr>
+<tr>
+<td>P3D6</td>
+<td>100</td>
+<td>12</td>
+<td>4</td>
+<td>7</td>
+<td>0</td>
+<td>1</td>
+<td>2 (P3D6/flaps, P3D6/lights_exterior)</td>
+</tr>
+<tr>
+<td>ProjectWingman</td>
+<td>18</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+<td>1 (ProjectWingman/weapon_select)</td>
+</tr>
+<tr>
+<td>StarCitizen</td>
+<td>125</td>
+<td>25</td>
+<td>4</td>
+<td>13</td>
+<td>2</td>
+<td>6</td>
+<td>5 (StarCitizen/airbrake, StarCitizen/id:canopy, StarCitizen/master_arm, StarCitizen/master_mode, StarCitizen/wing_fold)</td>
+</tr>
+<tr>
+<td>TinyCombatArena</td>
+<td>38</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>VTOLVR</td>
+<td>173</td>
+<td>22</td>
+<td>7</td>
+<td>12</td>
+<td>0</td>
+<td>3</td>
+<td>3 (VTOLVR/airbrake, VTOLVR/master_mode, VTOLVR/wing_fold)</td>
+</tr>
+<tr>
+<td>VTOLVRNative</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>WarThunder</td>
+<td>159</td>
+<td>32</td>
+<td>10</td>
+<td>9</td>
+<td>2</td>
+<td>11</td>
+<td>3 (WarThunder/id:canopy, WarThunder/weapon_select, WarThunder/wing_fold)</td>
+</tr>
+<tr>
+<td>Wardogs</td>
+<td>26</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>X4</td>
+<td>60</td>
+<td>6</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>4</td>
+<td>1 (X4/airbrake)</td>
+</tr>
+<tr>
+<td>XPlane11</td>
+<td>222</td>
+<td>24</td>
+<td>6</td>
+<td>18</td>
+<td>0</td>
+<td>0</td>
+<td>3 (XPlane11/flaps, XPlane11/lights_exterior, XPlane11/master_arm)</td>
+</tr>
+<tr>
+<td>XPlane12</td>
+<td>236</td>
+<td>27</td>
+<td>6</td>
+<td>20</td>
+<td>0</td>
+<td>1</td>
+<td>4 (XPlane12/flaps, XPlane12/lights_exterior, XPlane12/master_arm, XPlane12/wing_fold)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="families-without-a-single-input-form-per-game"><a class="anchor" href="#families-without-a-single-input-form-per-game">#</a>Families without a single-input form, per game</h2>
+<p>Short of inputs the planner places the up / down pair (one rocker), else the most important position only.</p>
+<ul>
+<li><strong>Arma2</strong>: flaps (Arma2); gear (Arma2)</li>
+<li><strong>Arma2OA</strong>: flaps (Arma2OA); gear (Arma2OA)</li>
+<li><strong>Arma3</strong>: airbrake (Arma3); flaps (Arma3); gear (Arma3); tailhook (Arma3)</li>
+<li><strong>Battlefield2042</strong>: weapon_select (Battlefield2042)</li>
+<li><strong>Battlefield6</strong>: weapon_select (Battlefield6)</li>
+<li><strong>DCS</strong>: airbrake (A-10C, A-10C II, A-10C II_easy, A-10C_easy, F-16C_50, F-86F, F-86F Sabre, F-86F_easy, FA-18C_hornet, MiG-15bis_easy, MiG-29-Fulcrum, MosquitoFBMkVI, MosquitoFBMkVI_easy, P-47D-30, P-47D-30_easy); crew_position (AH-64D_BLK_II_CPG, AH-64D_BLK_II_PLT, C-101CC, C-101EB, C-130J, C-130J_LoadMaster, CH-47F, CH-47F_GUN, Christen Eagle II, F-14, F-14_RIO, F-15E, F-15E_WSO, F-4E-45MC, F-4E-45MC_WSO, L-39C, L-39ZA, MB-339A, MB-339APAN, Mi-24P_operator, Mi-24P_pilot, Mirage-F1BE, MosquitoFBMkVI, MosquitoFBMkVI_easy, SA342, SA342 Copilot, SA342 Gunner, SA342 Pilot, UH-1H, Yak-52, Yak-52_easy, mi-8mt); flaps (A-10C, A-10C II, A-10C II_easy, A-10C_easy, AV8BNA, Bf-109K-4, Bf-109K-4_easy, C-130J, Default, F-14, F4U-1D, FW-190A8, FW-190A8_easy, FW-190D9, FW-190D9_easy, I-16, L-39C, L-39ZA, La-7, MB-339A, MB-339APAN, MiG-19P, MiG-21Bis, MosquitoFBMkVI, MosquitoFBMkVI_easy, P-47D-30, P-47D-30_easy, P-51D, P-51D-30-NA, P-51D-30-NA_easy, TF-51D, TF-51D_easy); gear (Bf-109K-4, Bf-109K-4_easy, La-7, MiG-21Bis, MosquitoFBMkVI, MosquitoFBMkVI_easy, P-47D-30, P-47D-30_easy); gun_arm (A-10C, A-10C II, C-101CC, C-101EB, F-5E-3, MiG-19P, Mirage-F1BE, Mirage-F1CE, Mirage-F1EE, SA342, SA342 Copilot, SA342 Pilot, UH-1H, UH-1H_easy); id:canopy (A-10C, A-10C II, A-10C II_easy, A-10C_easy, AH-64D_BLK_II_CPG, AH-64D_BLK_II_PLT, AJS37, AV8BNA, Bf-109K-4, Bf-109K-4_easy, C-101CC, C-101EB, C-130J_LoadMaster, Christen Eagle II, F-14, F-14_RIO, F-15C, F-15E, F-15E_WSO, F-16C_50, F-4E-45MC, F-4E-45MC_WSO, F-5E-3, F-5E-3_easy, F-86F, F-86F Sabre, F4U-1D, FA-18C_hornet, FW-190A8, FW-190A8_easy, FW-190D9, FW-190D9_easy, I-16, J-11A, JF-17, Ka-50 III, L-39C, L-39ZA, La-7, M-2000C, MB-339A, MB-339APAN, Mi-24P_operator, Mi-24P_pilot, MiG-15bis, MiG-15bis_easy, MiG-19P, MiG-21Bis, MiG-29-Fulcrum, Mirage-F1BE, Mirage-F1CE, Mirage-F1EE, Mirage-F1M-EE, MosquitoFBMkVI, MosquitoFBMkVI_easy, OH-58D Copilot, OH-58D Pilot, P-47D-30, P-47D-30_easy, P-51D, P-51D-30-NA, P-51D-30-NA_easy, SA342, SA342 Copilot, SA342 Gunner, SA342 Pilot, SpitfireLFMkIX, SpitfireLFMkIXCW, SpitfireLFMkIXCW_easy, SpitfireLFMkIX_easy, TF-51D, UH-1H, Yak-52, Yak-52_easy, a-10a, ka-50, ka-50_easy, mi-8mt, mig-29, mig-29c, mig-29g, su-25, su-25T, su-27, su-33); lights_exterior (A-10C, A-10C II, A-10C II_easy, A-10C_easy, AJS37, AV8BNA, C-130J, F-14, F-16C_50, F-5E-3, F-5E-3_easy, F-86F, F-86F Sabre, F4U-1D, FA-18C_hornet, JF-17, Ka-50 III, MiG-19P, Mirage-F1BE, Mirage-F1CE, Mirage-F1EE, Mirage-F1M-EE, SA342, SA342 Copilot, SA342 Gunner, SA342 Pilot, ka-50, ka-50_easy, mi-8mt, mig-29, mig-29c, mig-29g); master_arm (A-10C, A-10C II, Bf-109K-4, Bf-109K-4_easy, C-101CC, F-14, F-5E-3, I-16, La-7, Mirage-F1BE, Mirage-F1CE, Mirage-F1EE, Mirage-F1M-EE, P-51D, P-51D-30-NA, P-51D-30-NA_easy, UH-1H, UH-1H_easy); master_mode (AH-64D_BLK_II_CPG, AH-64D_BLK_II_PLT, AJS37, AV8BNA, C-101CC, Default, F-14, F-14_RIO, F-15C, F-15E, F-16C_50, FA-18C_hornet, J-11A, JF-17, Ka-50 III, M-2000C, MiG-21Bis, MiG-29-Fulcrum, Mirage-F1BE, Mirage-F1CE, Mirage-F1EE, Mirage-F1M-EE, a-10a, ka-50, ka-50_easy, mig-29, mig-29c, mig-29g, su-25, su-25T, su-27, su-33); radar_mode (MiG-21Bis); tailhook (CH-47F, F-15E_WSO, F4U-1D, Mi-24P_pilot, SA342, SA342 Copilot, SA342 Gunner, SA342 Pilot, UH-1H); weapon_select (AJS37, AV8BNA, F-4E-45MC, F-5E-3, FW-190A8, FW-190A8_easy, FW-190D9, FW-190D9_easy, Ka-50 III, L-39C, L-39ZA, M-2000C, Mi-24P_operator, Mi-24P_pilot, MiG-21Bis, MiG-29-Fulcrum, Mirage-F1BE, Mirage-F1CE, Mirage-F1EE, Mirage-F1M-EE, SA342, SA342 Copilot, SA342 Pilot, UH-1H, UH-1H_easy, a-10a, ka-50, ka-50_easy); wing_fold (F-14, F4U-1D, FA-18C_hornet, su-33)</li>
+<li><strong>EliteDangerous</strong>: airbrake (EliteDangerous); master_mode (EliteDangerous)</li>
+<li><strong>FSX</strong>: flaps (FSX); lights_exterior (FSX)</li>
+<li><strong>FSXSE</strong>: flaps (FSXSE); lights_exterior (FSXSE)</li>
+<li><strong>FalconBMS</strong>: lights_exterior (FalconBMS); master_mode (FalconBMS); wing_fold (FalconBMS)</li>
+<li><strong>FateOfTheGalaxy</strong>: airbrake (FateOfTheGalaxy)</li>
+<li><strong>IL21946</strong>: id:canopy (IL21946); weapon_select (IL21946)</li>
+<li><strong>IL2CoD</strong>: flaps (IL2CoD); id:canopy (IL2CoD); weapon_select (IL2CoD)</li>
+<li><strong>IL2CoDBlitz</strong>: flaps (IL2CoDBlitz); id:canopy (IL2CoDBlitz); weapon_select (IL2CoDBlitz)</li>
+<li><strong>IL2Game</strong>: flaps (IL2Game); id:canopy (IL2Game); weapon_select (IL2Game)</li>
+<li><strong>IL2Korea</strong>: weapon_select (IL2Korea)</li>
+<li><strong>MSFS2020</strong>: lights_exterior (MSFS2020); wing_fold (MSFS2020)</li>
+<li><strong>MSFS2024</strong>: lights_exterior (MSFS2024); wing_fold (MSFS2024)</li>
+<li><strong>P3D4</strong>: flaps (P3D4); lights_exterior (P3D4)</li>
+<li><strong>P3D5</strong>: flaps (P3D5); lights_exterior (P3D5)</li>
+<li><strong>P3D6</strong>: flaps (P3D6); lights_exterior (P3D6)</li>
+<li><strong>ProjectWingman</strong>: weapon_select (ProjectWingman)</li>
+<li><strong>StarCitizen</strong>: airbrake (StarCitizen); id:canopy (StarCitizen); master_arm (StarCitizen); master_mode (StarCitizen); wing_fold (StarCitizen)</li>
+<li><strong>VTOLVR</strong>: airbrake (VTOLVR); master_mode (VTOLVR); wing_fold (VTOLVR)</li>
+<li><strong>WarThunder</strong>: id:canopy (WarThunder); weapon_select (WarThunder); wing_fold (WarThunder)</li>
+<li><strong>X4</strong>: airbrake (X4)</li>
+<li><strong>XPlane11</strong>: flaps (XPlane11); lights_exterior (XPlane11); master_arm (XPlane11)</li>
+<li><strong>XPlane12</strong>: flaps (XPlane12); lights_exterior (XPlane12); master_arm (XPlane12); wing_fold (XPlane12)</li>
+</ul>
+<h2 id="every-function-with-several-forms-per-game"><a class="anchor" href="#every-function-with-several-forms-per-game">#</a>Every function with several forms, per game</h2>
+<p>Per game: the (aircraft, function) cases where the catalog has the function in several forms, by how JoyPro treats them - family (one form per aircraft, above), set (the positions of one physical switch or hat), handled (an axis and its buttons), distinct (different commands under one map entry). Unclassified must be 0.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Game</th>
+<th>Multi-form cases</th>
+<th>family</th>
+<th>set</th>
+<th>handled</th>
+<th>distinct</th>
+<th>unclassified</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AceCombat7</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Arma2</td>
+<td>5</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Arma2OA</td>
+<td>5</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Arma3</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Battlefield2042</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Battlefield6</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>DCS</td>
+<td>848</td>
+<td>499</td>
+<td>53</td>
+<td>182</td>
+<td>114</td>
+<td>0</td>
+</tr>
+<tr>
+<td>EliteDangerous</td>
+<td>4</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>FSX</td>
+<td>5</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>FSXSE</td>
+<td>5</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>FalconBMS</td>
+<td>14</td>
+<td>9</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>FateOfTheGalaxy</td>
+<td>3</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>IL21946</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>IL2CoD</td>
+<td>3</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>IL2CoDBlitz</td>
+<td>3</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>IL2Game</td>
+<td>6</td>
+<td>4</td>
+<td>0</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>IL2Korea</td>
+<td>7</td>
+<td>6</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>MSFS2020</td>
+<td>10</td>
+<td>7</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>MSFS2024</td>
+<td>12</td>
+<td>7</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>NuclearOption</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P3D4</td>
+<td>5</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P3D5</td>
+<td>5</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P3D6</td>
+<td>5</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>ProjectWingman</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>StarCitizen</td>
+<td>14</td>
+<td>7</td>
+<td>2</td>
+<td>1</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>TinyCombatArena</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>VTOLVR</td>
+<td>7</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>WarThunder</td>
+<td>7</td>
+<td>5</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Wardogs</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>X4</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>XPlane11</td>
+<td>11</td>
+<td>9</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>XPlane12</td>
+<td>12</td>
+<td>10</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Classes: <strong>set</strong>: one physical multi-position switch / hat: placed together on it (ai_menu, boat_switch, china_hat, cms_switch, comm_switch, dms, dogfight_switch, power_distribution, sensor_select, shields, tms); <strong>handled</strong>: an axis and its buttons: the button form only where no axis takes it (pitch, roll, tdc, throttle, trim_pitch, trim_roll, view_look, wheel_brakes, yaw); <strong>distinct</strong>: different commands that share a map entry (apu, cm_select, comm_ptt, crew_ai, docking, engine_start, gunsight, hmd, jettison, kneeboard, lights_flood, lights_instrument, master_power, mining, prop_pitch, radar_azimuth, radar_elevation, radar_range, sas, select_gun, select_mrm, select_srm, speed_control, target_cycle, target_hostile, target_subsystem, tgp, trigger, waypoint, weapon_release, wing_sweep)</p>
+
+</div>
+<footer class="foot">JoyPro is free software: <a href="https://github.com/Holdi601/JoystickProfiler2/blob/main/LICENSE">GPL-3.0</a> · <a href="https://discord.gg/yK4gQA9xgk">Discord</a> · <a href="https://github.com/Holdi601/JoystickProfiler2">Source</a> · <a href="../project/wiki-status.html">Wiki status</a></footer>
+</main>
+
+</div>
+
+<script src="../assets/i18n.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
