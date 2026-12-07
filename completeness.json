@@ -1,25 +1,25 @@
 {
  "gui": {
-  "controls": 1134,
-  "full": 1134,
+  "controls": 1185,
+  "full": 1185,
   "basic": 0,
   "missing": 0,
   "missing_list": [],
   "basic_list": []
  },
  "cli": {
-  "commands": 459,
-  "full": 459,
+  "commands": 465,
+  "full": 465,
   "basic": 0,
   "missing": 0,
   "missing_list": []
  },
- "vm_commands": 804,
- "vm_commands_not_in_axaml": 88,
+ "vm_commands": 834,
+ "vm_commands_not_in_axaml": 93,
  "pages": {
-  "full": 73,
+  "full": 75,
   "skeleton": 0,
-  "generated": 177
+  "generated": 178
  },
  "pages_full": [
   "cli/index.html",
@@ -85,6 +85,8 @@
   "how-do-i/change-one-button.html",
   "how-do-i/dcs-kneeboard.html",
   "how-do-i/easy-words-and-help.html",
+  "how-do-i/expand-to-new-aircraft.html",
+  "how-do-i/grip-per-aircraft.html",
   "how-do-i/head-tracking.html",
   "how-do-i/index.html",
   "how-do-i/several-inputs.html",

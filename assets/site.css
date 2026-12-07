@@ -89,7 +89,7 @@ h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { opacity: 1; text-decorati
 .lead { font-size: 18px; color: var(--muted); }
 .muted { color: var(--muted); }
 .content { max-width: 920px; }
-.content p, .content li { overflow-wrap: break-word; }
+.content p, .content li, .content h1, .content h2, .content h3, .content h4 { overflow-wrap: break-word; }
 .source-note { font-size: 13px; color: var(--muted); }
 .foot { margin-top: 50px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
 
