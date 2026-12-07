@@ -1029,7 +1029,7 @@ namespace JoyPro.Engine
                     }
                     catch (Exception ex)
                     {
-                        return Fail("The preview could not be read: " + ex.Message);
+                        return Fail("The preview could not be read: " + WriteProblems.Text(ex));
                     }
                     if (proposal == null || proposal.Format != EngineLayout.ProposalFormat)
                         return Fail("That file is no preview of engine arrange ask.");

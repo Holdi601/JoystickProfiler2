@@ -1,0 +1,12 @@
+{
+  "name": "joypro-report-relay",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Turns JoyPro's automatic problem reports into GitHub issues (Cloudflare Worker).",
+  "type": "module",
+  "main": "src/worker.js",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "deploy": "wrangler deploy"
+  }
+}

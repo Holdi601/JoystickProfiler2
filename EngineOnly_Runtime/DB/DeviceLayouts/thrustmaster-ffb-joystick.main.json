@@ -140,14 +140,34 @@
   "note": "The three \"Head button\" parts are interchangeable in the catalog (no input numbers); the two visible head buttons are assigned left to right (thumb.1 centre, thumb.2 right wedge) by JoyPro's convention only. The third head button and the four base buttons are not identifiable on this photo.",
   "callouts": {
     "version": 1,
-    "width": 832,
-    "height": 632,
-    "picture": [16, 16, 800, 600],
+    "width": 1480,
+    "height": 880,
+    "picture": [340, 154, 800, 600],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 770,
+    "tables": [
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "other", "x": 16, "y": 790, "width": 300, "modifier": true, "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "left", "x": 16, "y": 310, "width": 300, "modifier": true, "spot": [0.5, 0.3], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.twist", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 16, "y": 490, "width": 300, "modifier": true, "spot": [0.5, 0.6], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "stick.gimbal", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "stick.gimbal", "noNumber": true}]},
+      {"id": "stick.axis.slider", "title": "Throttle slider", "parts": ["stick.axis.slider"], "side": "left", "x": 16, "y": 553, "width": 300, "modifier": true, "spot": [0.355, 0.705], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.slider", "noNumber": true}]},
+      {"id": "stick.hat.1", "title": "POV hat", "parts": ["stick.hat.1"], "side": "top", "x": 415.8, "y": 16, "width": 300, "modifier": true, "spot": [0.445, 0.065], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.1", "title": "Head button", "parts": ["stick.button.thumb.1"], "side": "top", "x": 721.8, "y": 96, "width": 300, "modifier": true, "spot": [0.502, 0.075], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.2", "title": "Head button", "parts": ["stick.button.thumb.2"], "side": "right", "x": 1164, "y": 187, "width": 300, "modifier": true, "spot": [0.555, 0.095], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.2", "noNumber": true}]},
+      {"id": "stick.button.thumb.3", "title": "Head button", "parts": ["stick.button.thumb.3"], "side": "other", "x": 322, "y": 790, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.3", "noNumber": true}]},
+      {"id": "stick.base.button.1", "title": "Base button", "parts": ["stick.base.button.1"], "side": "other", "x": 628, "y": 790, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.base.button.1", "noNumber": true}]},
+      {"id": "stick.base.button.2", "title": "Base button", "parts": ["stick.base.button.2"], "side": "other", "x": 934, "y": 790, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.base.button.2", "noNumber": true}]},
+      {"id": "stick.base.button.3", "title": "Base button", "parts": ["stick.base.button.3"], "side": "other", "x": 16, "y": 830, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.base.button.3", "noNumber": true}]},
+      {"id": "stick.base.button.4", "title": "Base button", "parts": ["stick.base.button.4"], "side": "other", "x": 322, "y": 830, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.base.button.4", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "stick.axis.twist", "points": [[740, 334], [316, 334]]},
+      {"table": "stick.gimbal", "points": [[740, 514], [316, 514]]},
+      {"table": "stick.axis.slider", "points": [[624, 577], [316, 577]]},
+      {"table": "stick.button.thumb.2", "points": [[784, 211], [1164, 211]]},
+      {"table": "stick.hat.1", "points": [[696, 193], [696, 142], [565.8, 142], [565.8, 130]]},
+      {"table": "stick.button.thumb.1", "points": [[741.6, 199], [741.6, 142], [871.8, 142], [871.8, 130]]}
+    ]
   }
 }

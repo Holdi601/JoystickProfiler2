@@ -517,7 +517,7 @@ namespace JoyPro.Engine.Games.FreeSpaceOpen
             }
             catch (Exception ex)
             {
-                errors.Add("Could not read the preset " + path + ": " + ex.Message);
+                errors.Add("Could not read the preset " + path + ": " + WriteProblems.Text(ex));
                 return null;
             }
             return Parse(text, path, errors);
@@ -532,7 +532,7 @@ namespace JoyPro.Engine.Games.FreeSpaceOpen
             }
             catch (Exception ex)
             {
-                errors.Add("The preset " + path + " is no valid JSON: " + ex.Message);
+                errors.Add("The preset " + path + " is no valid JSON: " + WriteProblems.Text(ex));
                 return null;
             }
             object signature;
@@ -645,7 +645,7 @@ namespace JoyPro.Engine.Games.FreeSpaceOpen
             }
             catch (Exception ex)
             {
-                errors?.Add("Could not read the pilot " + path + ": " + ex.Message);
+                errors?.Add("Could not read the pilot " + path + ": " + WriteProblems.Text(ex));
                 return null;
             }
             Dictionary<string, object> root;

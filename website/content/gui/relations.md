@@ -772,3 +772,77 @@ JoyPro assistant: a relation name in an answer opens that relation in the editor
 relation's actions for other games and aircraft than the filter's. They stay in the relation; a click shows or hides
 them (another relation starts with them folded). The filter's own actions stand above it with a blue edge and
 **Filter: F-100D** on their aircraft line. Clearing the filter brings the plain list back.
+
+<!-- entry: OpenExpandRelationsCommand -->
+<!-- easy: Gives a new aircraft or game your buttons. -->
+**Expand to a new aircraft or game...** (under the relation list): opens the Expand window. Tick what you start
+playing (a DCS aircraft or some of its seats, or a whole game) and press **Make the plan**. Your relations get the
+new aircraft's command where they do the same; the rest goes on inputs that are free there, the way you lay out
+yours. Nothing changes before **Apply**. See [[page:how-do-i/expand-to-new-aircraft.html|Give a new aircraft my buttons]].
+
+<!-- entry: bind:AutoExpandNew -->
+<!-- easy: New aircraft get your buttons by themselves. -->
+**Automatically expand new aircraft and new commands**: off until you switch it on (the same tick as in the Expand
+window; kept for the next start). When a new aircraft, module or game is installed, or a game update gives one of your
+aircraft new commands, JoyPro makes the [[page:how-do-i/expand-to-new-aircraft.html|Expand]] plan by itself: the sure
+lines go on your devices in your style, the rest waits in a plan for you to check. A notice says what was done, with
+**Review**, **Undo** and **Export now**. Switching it on makes what is installed now the start. In the game: nothing
+changes before you export.
+
+<!-- entry: MakeExpandPlanCommand -->
+<!-- easy: Shows what would change. Nothing changes yet. -->
+**Make the plan** (Expand window): JoyPro looks at every relation of yours for the ticked aircraft or games and shows
+the plan on the right: **Joins your relation** (your relation gets the command that does the same; its name, groups,
+modifiers and input stay), **New relation** (a function none of your relations has, on an input that is free there)
+and **Not placed** (no free input, with the reason). Above it: how many of the new aircraft's important functions are
+on an input, before and with your ticks. Nothing changes yet. Engine: [[cli:relations expand]].
+
+<!-- entry: ReadExpandControlsCommand -->
+<!-- easy: Finds aircraft and games you installed later. -->
+**Read the controls again** (Expand window, under the list, below "Missing an aircraft or game?"): for an aircraft, module or
+game installed or updated since JoyPro last read it. JoyPro reads the controls of every game that needs it from the
+installed game (DCS is not started; the same as **Read again** in the Start page's update notice), then the new
+aircraft is in the list. A module JoyPro sees installed but has not read yet is named above the button. Aircraft newer
+than JoyPro's function catalog are matched by the names of their commands, so the plan works for them too.
+
+<!-- entry: label:Always this grip -->
+**Always this grip** (Expand window, under "Which grip do you fly the ... with?"): the question is shown for a
+connected base whose **I swap grips on this base between aircraft** is ticked. The button uses the picked grip for
+every aircraft on this base and stops asking. Your binds go to the target's grip by what they do and by the control
+they are on, never by the button number; what that grip has no control for is listed as not placed.
+
+<!-- entry: bind:ExpandAskAi -->
+**Also ask the local AI** (Expand window, only when the local AI is set up): the model looks at each relation too, as
+a second opinion next to JoyPro's function catalog and suggestions. An action only the model found is shown unticked.
+Off by default.
+
+<!-- entry: bind:ExpandShowJoins -->
+**Show: Joins your relation** (Expand window): shows or hides the lines where one of your relations gets the new
+aircraft's command. Hidden lines keep their tick.
+
+<!-- entry: bind:ExpandShowNew -->
+**Show: New relation** (Expand window): shows or hides the new relations JoyPro would make on free inputs. Hidden lines
+keep their tick.
+
+<!-- entry: bind:ExpandShowUnplaced -->
+**Show: Not placed** (Expand window): shows or hides the functions that found no free input, each with the reason.
+Bind the ones you need yourself on the Binds page.
+
+<!-- entry: TickAllExpandLinesCommand -->
+**Tick all shown** (Expand window): ticks every line that is shown (the Show buttons decide which).
+
+<!-- entry: TickNoExpandLinesCommand -->
+**Untick all shown** (Expand window): unticks every line that is shown; unticked lines are left out when you apply.
+
+<!-- entry: click:ApplyClicked -->
+**Apply** (Expand window): writes the ticked lines into your profile as one change: the actions go into your relations,
+the new relations get their inputs. Ctrl+Z (or Undo in the top bar) takes all of it back. Then the window offers the
+export of the game. Engine: [[cli:relations expand]] `--apply`. In the game: after the export your buttons work in the
+new aircraft or game.
+
+<!-- entry: label:Export to {0} now -->
+**Export to ... now** (Expand window, after Apply): writes your profile into that game's controls, as the Export
+page's button for one game does (a backup is made first).
+
+<!-- entry: click:CloseClicked -->
+**Close** (Expand window): closes the window. Before Apply nothing has changed.

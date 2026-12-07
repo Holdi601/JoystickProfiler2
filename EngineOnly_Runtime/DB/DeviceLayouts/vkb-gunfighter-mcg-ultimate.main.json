@@ -220,20 +220,49 @@
   "note": "catalog parts hat.tms, hat.cms, button.thumb.1, button.thumb.2 duplicate MASTER MODE ministick, DC hat, LVLNG and GUN (the template has only 11 controls); left unplaced. DC hat sits on the right (outer) side of the head, hidden here (visible on gallery-4). The flat paddle at the back bottom is a rest, not a control.",
   "callouts": {
     "version": 1,
-    "width": 956,
-    "height": 710,
-    "picture": [16, 16, 600, 600],
+    "width": 1280,
+    "height": 938,
+    "picture": [340, 114, 600, 600],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": -1,
+    "otherY": 808,
     "tables": [
-      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "right", "x": 640, "y": 364, "width": 300, "modifier": true, "spot": [0.62, 0.62], "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "stick.axis.twist"}]},
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "bottom", "x": 205, "y": 640, "width": 300, "modifier": true, "spot": [0.565, 0.92], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.weapon_release", "title": "Red fire button (top left)", "parts": ["stick.weapon_release"], "side": "left", "x": 16, "y": 150, "width": 300, "modifier": true, "spot": [0.415, 0.1], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.weapon_release", "noNumber": true}]},
+      {"id": "stick.trigger.flip", "title": "Flip trigger (click / stage 1 / stage 2; safe and armed positions also report buttons)", "parts": ["stick.trigger.flip"], "side": "left", "x": 16, "y": 370.5, "width": 300, "modifier": true, "spot": [0.44, 0.44], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.trigger.flip", "noNumber": true}]},
+      {"id": "stick.hat.tms", "title": "TM HAT (top middle)", "parts": ["stick.hat.tms"], "side": "other", "x": 16, "y": 828, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.tms"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.tms", "noNumber": true}]},
+      {"id": "stick.hat.cms", "title": "Side 5-way HAT", "parts": ["stick.hat.cms"], "side": "other", "x": 322, "y": 828, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.cms"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.cms", "noNumber": true}]},
+      {"id": "stick.ministick", "title": "MASTER MODE ministick", "parts": ["stick.ministick"], "side": "top", "x": 490, "y": 16, "width": 300, "modifier": true, "spot": [0.5, 0.1], "rows": [{"input": "", "label": "X", "icon": "axis", "part": "stick.ministick", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "stick.ministick", "noNumber": true}, {"input": "", "label": "Y", "icon": "axis", "part": "stick.ministick", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "left", "x": 16, "y": 310.5, "width": 300, "modifier": true, "spot": [0.455, 0.395], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}, {"input": "", "label": "Second stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.pinky.button", "title": "Ring finger button", "parts": ["stick.pinky.button"], "side": "right", "x": 964, "y": 405, "width": 300, "modifier": true, "spot": [0.54, 0.525], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.pinky.button", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "right", "x": 964, "y": 462, "width": 300, "modifier": true, "spot": [0.62, 0.62], "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "stick.axis.twist"}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "bottom", "x": 529, "y": 738, "width": 300, "modifier": true, "spot": [0.565, 0.92], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.axis.brake_lever", "title": "Brake lever axis", "parts": ["stick.axis.brake_lever"], "side": "left", "x": 16, "y": 449.5, "width": 300, "modifier": true, "spot": [0.4, 0.6], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.brake_lever", "noNumber": true}]},
+      {"id": "stick.hat.1", "title": "DC hat", "parts": ["stick.hat.1"], "side": "other", "x": 628, "y": 828, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.1", "noNumber": true}]},
+      {"id": "stick.hat.2", "title": "MANVR hat", "parts": ["stick.hat.2"], "side": "right", "x": 964, "y": 236, "width": 300, "modifier": true, "spot": [0.545, 0.215], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.2"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.2", "noNumber": true}]},
+      {"id": "stick.hat.3", "title": "RESET hat", "parts": ["stick.hat.3"], "side": "right", "x": 964, "y": 318, "width": 300, "modifier": true, "spot": [0.525, 0.38], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.3"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.3", "noNumber": true}]},
+      {"id": "stick.ministick2", "title": "GATE CONT ministick", "parts": ["stick.ministick2"], "side": "left", "x": 16, "y": 210, "width": 300, "modifier": true, "spot": [0.44, 0.2], "rows": [{"input": "", "label": "X", "icon": "axis", "part": "stick.ministick2", "noNumber": true}, {"input": "", "label": "Y", "icon": "axis", "part": "stick.ministick2", "noNumber": true}]},
+      {"id": "stick.button.thumb.1", "title": "Grey button 1", "parts": ["stick.button.thumb.1"], "side": "other", "x": 934, "y": 828, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.2", "title": "Grey button 2", "parts": ["stick.button.thumb.2"], "side": "other", "x": 16, "y": 888, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.2", "noNumber": true}]},
+      {"id": "stick.button.thumb.3", "title": "LVLNG button", "parts": ["stick.button.thumb.3"], "side": "right", "x": 964, "y": 156, "width": 300, "modifier": true, "spot": [0.585, 0.11], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.3", "noNumber": true}]},
+      {"id": "stick.button.thumb.4", "title": "GUN button (lower white button)", "parts": ["stick.button.thumb.4"], "side": "right", "x": 964, "y": 196, "width": 300, "modifier": true, "spot": [0.595, 0.205], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.4", "noNumber": true}]},
+      {"id": "stick.button.index.1", "title": "Brake lever (reports as button)", "parts": ["stick.button.index.1"], "side": "left", "x": 16, "y": 489.5, "width": 300, "modifier": true, "spot": [0.425, 0.665], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.index.1", "noNumber": true}]}
     ],
     "lines": [
-      {"table": "stick.axis.twist", "points": [[388, 388], [640, 388]]},
-      {"table": "stick.gimbal", "points": [[355, 568], [355, 640]]}
+      {"table": "stick.weapon_release", "points": [[589, 174], [316, 174]]},
+      {"table": "stick.ministick2", "points": [[604, 234], [316, 234]]},
+      {"table": "stick.trigger", "points": [[613, 351], [328, 351], [328, 334.5], [316, 334.5]]},
+      {"table": "stick.trigger.flip", "points": [[604, 378], [328, 378], [328, 394.5], [316, 394.5]]},
+      {"table": "stick.axis.brake_lever", "points": [[580, 474], [328, 474], [328, 473.5], [316, 473.5]]},
+      {"table": "stick.button.index.1", "points": [[595, 513], [328, 513], [328, 513.5], [316, 513.5]]},
+      {"table": "stick.button.thumb.3", "points": [[691, 180], [964, 180]]},
+      {"table": "stick.button.thumb.4", "points": [[697, 237], [697, 220], [964, 220]]},
+      {"table": "stick.hat.2", "points": [[667, 243], [667, 260], [964, 260]]},
+      {"table": "stick.hat.3", "points": [[655, 342], [964, 342]]},
+      {"table": "stick.pinky.button", "points": [[664, 429], [964, 429]]},
+      {"table": "stick.axis.twist", "points": [[712, 486], [964, 486]]},
+      {"table": "stick.ministick", "points": [[640, 174], [640, 90]]},
+      {"table": "stick.gimbal", "points": [[679, 666], [679, 738]]}
     ]
   }
 }

@@ -1,0 +1,4 @@
+{
+  "_about": "The address of JoyPro's report relay (tools/report-relay/SETUP.md, step 10). Empty: automatic problem reports stay on the user's PC.",
+  "url": "https://joypro-report-relay.joypro-report-relay.workers.dev/report"
+}

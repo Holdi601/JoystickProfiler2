@@ -1,0 +1,303 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "moza-fmp18-ddi",
+  "photo": {"kind": "vendor", "url": "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/FMP18-1.png", "sha256": "a542196b8ca63007cdf52a9a2aa16573e638ef23e719fa19fdce95ec0b3962f0", "view": "front"},
+  "markers": {
+    "mfd.left.osb.t1": [0.19, 0.292],
+    "mfd.left.osb.t2": [0.218, 0.292],
+    "mfd.left.osb.t3": [0.246, 0.292],
+    "mfd.left.osb.t4": [0.275, 0.292],
+    "mfd.left.osb.t5": [0.302, 0.292],
+    "mfd.left.osb.b1": [0.19, 0.498],
+    "mfd.left.osb.b2": [0.218, 0.498],
+    "mfd.left.osb.b3": [0.246, 0.498],
+    "mfd.left.osb.b4": [0.275, 0.498],
+    "mfd.left.osb.b5": [0.302, 0.498],
+    "mfd.left.osb.l1": [0.142, 0.344],
+    "mfd.left.osb.l2": [0.142, 0.372],
+    "mfd.left.osb.l3": [0.142, 0.4],
+    "mfd.left.osb.l4": [0.142, 0.428],
+    "mfd.left.osb.l5": [0.142, 0.456],
+    "mfd.left.osb.r1": [0.351, 0.344],
+    "mfd.left.osb.r2": [0.351, 0.372],
+    "mfd.left.osb.r3": [0.351, 0.4],
+    "mfd.left.osb.r4": [0.351, 0.428],
+    "mfd.left.osb.r5": [0.351, 0.456],
+    "panel.selector.1": [0.246, 0.27],
+    "panel.encoder.1": [0.143, 0.492],
+    "panel.encoder.2": [0.35, 0.492]
+  },
+  "parts": {
+    "mfd.left.osb.t1": {
+      "type": "osb",
+      "name": "Left OSB T1",
+      "inputs": [
+        {"input": "JOY_BTN20", "control": "mfd.left.osb.T1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "top row, 1. from the left (20)"
+    },
+    "mfd.left.osb.t2": {
+      "type": "osb",
+      "name": "Left OSB T2",
+      "inputs": [
+        {"input": "JOY_BTN19", "control": "mfd.left.osb.T2"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "top row, 2. from the left (19)"
+    },
+    "mfd.left.osb.t3": {
+      "type": "osb",
+      "name": "Left OSB T3",
+      "inputs": [
+        {"input": "JOY_BTN18", "control": "mfd.left.osb.T3"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "top row, 3. from the left (18)"
+    },
+    "mfd.left.osb.t4": {
+      "type": "osb",
+      "name": "Left OSB T4",
+      "inputs": [
+        {"input": "JOY_BTN17", "control": "mfd.left.osb.T4"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "top row, 4. from the left (17)"
+    },
+    "mfd.left.osb.t5": {
+      "type": "osb",
+      "name": "Left OSB T5",
+      "inputs": [
+        {"input": "JOY_BTN16", "control": "mfd.left.osb.T5"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "top row, 5. from the left (16)"
+    },
+    "mfd.left.osb.b1": {
+      "type": "osb",
+      "name": "Left OSB B1",
+      "inputs": [
+        {"input": "JOY_BTN6", "control": "mfd.left.osb.B1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "bottom row, 1. from the left (6)"
+    },
+    "mfd.left.osb.b2": {
+      "type": "osb",
+      "name": "Left OSB B2",
+      "inputs": [
+        {"input": "JOY_BTN7", "control": "mfd.left.osb.B2"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "bottom row, 2. from the left (7)"
+    },
+    "mfd.left.osb.b3": {
+      "type": "osb",
+      "name": "Left OSB B3",
+      "inputs": [
+        {"input": "JOY_BTN8", "control": "mfd.left.osb.B3"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "bottom row, 3. from the left (8)"
+    },
+    "mfd.left.osb.b4": {
+      "type": "osb",
+      "name": "Left OSB B4",
+      "inputs": [
+        {"input": "JOY_BTN9", "control": "mfd.left.osb.B4"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "bottom row, 4. from the left (9)"
+    },
+    "mfd.left.osb.b5": {
+      "type": "osb",
+      "name": "Left OSB B5",
+      "inputs": [
+        {"input": "JOY_BTN10", "control": "mfd.left.osb.B5"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "bottom row, 5. from the left (10)"
+    },
+    "mfd.left.osb.l1": {
+      "type": "osb",
+      "name": "Left OSB L1",
+      "inputs": [
+        {"input": "JOY_BTN1", "control": "mfd.left.osb.L1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "left column, 1. from the top (1)"
+    },
+    "mfd.left.osb.l2": {
+      "type": "osb",
+      "name": "Left OSB L2",
+      "inputs": [
+        {"input": "JOY_BTN2", "control": "mfd.left.osb.L2"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "left column, 2. from the top (2)"
+    },
+    "mfd.left.osb.l3": {
+      "type": "osb",
+      "name": "Left OSB L3",
+      "inputs": [
+        {"input": "JOY_BTN3", "control": "mfd.left.osb.L3"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "left column, 3. from the top (3)"
+    },
+    "mfd.left.osb.l4": {
+      "type": "osb",
+      "name": "Left OSB L4",
+      "inputs": [
+        {"input": "JOY_BTN4", "control": "mfd.left.osb.L4"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "left column, 4. from the top (4)"
+    },
+    "mfd.left.osb.l5": {
+      "type": "osb",
+      "name": "Left OSB L5",
+      "inputs": [
+        {"input": "JOY_BTN5", "control": "mfd.left.osb.L5"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "left column, 5. from the top (5)"
+    },
+    "mfd.left.osb.r1": {
+      "type": "osb",
+      "name": "Left OSB R1",
+      "inputs": [
+        {"input": "JOY_BTN15", "control": "mfd.left.osb.R1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "right column, 1. from the top (15)"
+    },
+    "mfd.left.osb.r2": {
+      "type": "osb",
+      "name": "Left OSB R2",
+      "inputs": [
+        {"input": "JOY_BTN14", "control": "mfd.left.osb.R2"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "right column, 2. from the top (14)"
+    },
+    "mfd.left.osb.r3": {
+      "type": "osb",
+      "name": "Left OSB R3",
+      "inputs": [
+        {"input": "JOY_BTN13", "control": "mfd.left.osb.R3"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "right column, 3. from the top (13)"
+    },
+    "mfd.left.osb.r4": {
+      "type": "osb",
+      "name": "Left OSB R4",
+      "inputs": [
+        {"input": "JOY_BTN12", "control": "mfd.left.osb.R4"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "right column, 4. from the top (12)"
+    },
+    "mfd.left.osb.r5": {
+      "type": "osb",
+      "name": "Left OSB R5",
+      "inputs": [
+        {"input": "JOY_BTN11", "control": "mfd.left.osb.R5"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "right column, 5. from the top (11)"
+    },
+    "panel.selector.1": {
+      "type": "selector",
+      "name": "NIGHT / DAY / OFF knob",
+      "inputs": [
+        {"input": "JOY_BTN21", "control": "panel.selector.1.pos.1"},
+        {"input": "JOY_BTN22", "control": "panel.selector.1.pos.2"},
+        {"input": "JOY_BTN23", "control": "panel.selector.1.pos.3"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "mode knob at the top centre: OFF, NIGHT, DAY (21, 22, 23)"
+    },
+    "panel.encoder.1": {
+      "type": "encoder",
+      "name": "BRT knob",
+      "inputs": [
+        {"input": "JOY_BTN24", "control": "panel.encoder.1.ccw"},
+        {"input": "JOY_BTN25", "control": "panel.encoder.1.cw"},
+        {"input": "", "control": "panel.encoder.1.press"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "knob at the lower left corner, BRT; turns left / right (its press has no number in the binds) (24, 25)"
+    },
+    "panel.encoder.2": {
+      "type": "encoder",
+      "name": "CONT knob",
+      "inputs": [
+        {"input": "JOY_BTN26", "control": "panel.encoder.2.ccw"},
+        {"input": "JOY_BTN27", "control": "panel.encoder.2.cw"},
+        {"input": "JOY_BTN29", "control": "panel.encoder.2.press"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "knob at the lower right corner, CONT; turns left / right (26, 27); its push is 29 by one unit's binds, not confirmed"
+    }
+  },
+  "unplaced": {},
+  "candidates": {},
+  "source": "JoyPro curated on the maker's FMP18 bundle photo seen from the front (2026-12-06). The photo shows the whole set: left DDI, FPP front panel in the centre, right DDI, AMPCD below. The markers are on the left DDI only.",
+  "mappingSource": "Numbers from one user's DCS F/A-18C and Falcon BMS binds of one unit (not the maker), 2026-12-06: the push buttons run clockwise from the lower left, 1-5 left column bottom to top as buttons 5-1, 6-10 top row as buttons 20-16, 11-15 right column as buttons 15-11, 16-20 bottom row as buttons 10-6 (DCS PB numbers; the Falcon BMS OSB binds of the same unit agree); 21-23 knob OFF/NIGHT/DAY, 24/25 BRT left/right, 26/27 CONT left/right",
+  "confidence": "medium",
+  "note": "Both DDIs are the same unit and number their buttons the same way. Catalog names: T1-T5 and B1-B5 run left to right, L1-L5 and R1-R5 top to bottom (T1 = 20, B1 = 6, L1 = 1, R1 = 15). The presses of the BRT and CONT knobs gave no number in the binds.",
+  "callouts": {
+    "version": 1,
+    "width": 3239,
+    "height": 2076,
+    "picture": [1201, 38, 2000, 2000],
+    "rowHeight": 48,
+    "mainWidth": 408,
+    "modWidth": 264,
+    "otherY": -1,
+    "tables": [
+      {"id": "grid:mfd.left.osb.t1", "title": "Buttons Left OSB t1 - t5", "parts": ["mfd.left.osb.t1", "mfd.left.osb.t2", "mfd.left.osb.t3", "mfd.left.osb.t4", "mfd.left.osb.t5"], "side": "left", "x": 38, "y": 628, "width": 1105, "grid": true, "columns": 5, "modifier": false, "pinned": true, "spot": [0.19, 0.292], "rows": [{"input": "JOY_BTN20", "label": "T1", "icon": "button", "part": "mfd.left.osb.t1", "cell": [0, 0, 0]}, {"input": "JOY_BTN19", "label": "T2", "icon": "button", "part": "mfd.left.osb.t2", "cell": [0, 1, 0]}, {"input": "JOY_BTN18", "label": "T3", "icon": "button", "part": "mfd.left.osb.t3", "cell": [0, 2, 0]}, {"input": "JOY_BTN17", "label": "T4", "icon": "button", "part": "mfd.left.osb.t4", "cell": [0, 3, 0]}, {"input": "JOY_BTN16", "label": "T5", "icon": "button", "part": "mfd.left.osb.t5", "cell": [0, 4, 0]}]},
+      {"id": "grid:mfd.left.osb.l1", "title": "Buttons Left OSB l1 - l5", "parts": ["mfd.left.osb.l1", "mfd.left.osb.l2", "mfd.left.osb.l3", "mfd.left.osb.l4", "mfd.left.osb.l5"], "side": "left", "x": 681, "y": 723, "width": 462, "grid": true, "modifier": false, "pinned": true, "spot": [0.142, 0.4], "rows": [{"input": "JOY_BTN1", "label": "L1", "icon": "button", "part": "mfd.left.osb.l1", "cell": [0, 0, 0]}, {"input": "JOY_BTN2", "label": "L2", "icon": "button", "part": "mfd.left.osb.l2", "cell": [1, 0, 0]}, {"input": "JOY_BTN3", "label": "L3", "icon": "button", "part": "mfd.left.osb.l3", "cell": [2, 0, 0]}, {"input": "JOY_BTN4", "label": "L4", "icon": "button", "part": "mfd.left.osb.l4", "cell": [3, 0, 0]}, {"input": "JOY_BTN5", "label": "L5", "icon": "button", "part": "mfd.left.osb.l5", "cell": [4, 0, 0]}]},
+      {"id": "grid:mfd.left.osb.r1", "title": "Buttons Left OSB r1 - r5", "parts": ["mfd.left.osb.r1", "mfd.left.osb.r2", "mfd.left.osb.r3", "mfd.left.osb.r4", "mfd.left.osb.r5"], "side": "left", "x": 681, "y": 150, "width": 462, "grid": true, "modifier": false, "pinned": true, "spot": [0.351, 0.344], "rows": [{"input": "JOY_BTN15", "label": "R1", "icon": "button", "part": "mfd.left.osb.r1", "cell": [0, 0, 0]}, {"input": "JOY_BTN14", "label": "R2", "icon": "button", "part": "mfd.left.osb.r2", "cell": [1, 0, 0]}, {"input": "JOY_BTN13", "label": "R3", "icon": "button", "part": "mfd.left.osb.r3", "cell": [2, 0, 0]}, {"input": "JOY_BTN12", "label": "R4", "icon": "button", "part": "mfd.left.osb.r4", "cell": [3, 0, 0]}, {"input": "JOY_BTN11", "label": "R5", "icon": "button", "part": "mfd.left.osb.r5", "cell": [4, 0, 0]}]},
+      {"id": "grid:mfd.left.osb.b1", "title": "Buttons Left OSB b1 - b5", "parts": ["mfd.left.osb.b1", "mfd.left.osb.b2", "mfd.left.osb.b3", "mfd.left.osb.b4", "mfd.left.osb.b5"], "side": "left", "x": 38, "y": 1153, "width": 1105, "grid": true, "columns": 5, "modifier": false, "pinned": true, "spot": [0.2462, 0.498], "rows": [{"input": "JOY_BTN6", "label": "B1", "icon": "button", "part": "mfd.left.osb.b1", "cell": [0, 0, 0]}, {"input": "JOY_BTN7", "label": "B2", "icon": "button", "part": "mfd.left.osb.b2", "cell": [0, 1, 0]}, {"input": "JOY_BTN8", "label": "B3", "icon": "button", "part": "mfd.left.osb.b3", "cell": [0, 2, 0]}, {"input": "JOY_BTN9", "label": "B4", "icon": "button", "part": "mfd.left.osb.b4", "cell": [0, 3, 0]}, {"input": "JOY_BTN10", "label": "B5", "icon": "button", "part": "mfd.left.osb.b5", "cell": [0, 4, 0]}]},
+      {"id": "panel.selector.1", "title": "Mode", "parts": ["panel.selector.1"], "side": "left", "x": 423, "y": 437, "width": 720, "modifier": true, "pinned": true, "spot": [0.246, 0.27], "rows": [{"input": "JOY_BTN21", "label": "1", "icon": "pos", "part": "panel.selector.1"}, {"input": "JOY_BTN22", "label": "2", "icon": "pos", "part": "panel.selector.1"}, {"input": "JOY_BTN23", "label": "3", "icon": "pos", "part": "panel.selector.1"}]},
+      {"id": "panel.encoder.1", "title": "BRT", "parts": ["panel.encoder.1"], "side": "left", "x": 423, "y": 1250, "width": 720, "modifier": true, "spot": [0.143, 0.492], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.encoder.1", "noNumber": true}, {"input": "JOY_BTN25", "label": "Clockwise", "icon": "right", "part": "panel.encoder.1"}, {"input": "JOY_BTN24", "label": "Counter-clockwise", "icon": "left", "part": "panel.encoder.1"}]},
+      {"id": "panel.encoder.2", "title": "CONT", "parts": ["panel.encoder.2"], "side": "left", "x": 423, "y": 1443, "width": 720, "modifier": true, "spot": [0.35, 0.492], "rows": [{"input": "JOY_BTN29", "label": "Press", "icon": "button", "part": "panel.encoder.2", "unsure": true}, {"input": "JOY_BTN27", "label": "Clockwise", "icon": "right", "part": "panel.encoder.2"}, {"input": "JOY_BTN26", "label": "Counter-clockwise", "icon": "left", "part": "panel.encoder.2"}]}
+    ],
+    "lines": [
+      {"table": "panel.encoder.1", "points": [[1487, 1022], [1487, 1309], [1143, 1309]]},
+      {"table": "panel.encoder.2", "points": [[1901, 1022], [1901, 1502], [1143, 1502]]},
+      {"table": "grid:mfd.left.osb.t1", "points": [[1581, 622], [1158, 622], [1158, 660], [1143, 660]], "manual": true},
+      {"table": "grid:mfd.left.osb.l1", "points": [[1485, 838], [1172, 838], [1172, 850], [1143, 850]], "manual": true},
+      {"table": "grid:mfd.left.osb.r1", "points": [[1903, 726], [1903, 470], [1186, 470], [1186, 400], [1143, 400]], "manual": true},
+      {"table": "grid:mfd.left.osb.b1", "points": [[1693.4, 1034], [1693.4, 1120], [1158, 1120], [1158, 1190], [1143, 1190]], "manual": true},
+      {"table": "panel.selector.1", "points": [[1693, 578], [1693, 510], [1172, 510], [1172, 540], [1143, 540]], "manual": true}
+    ]
+  }
+}

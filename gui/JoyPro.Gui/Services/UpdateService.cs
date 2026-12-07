@@ -253,7 +253,7 @@ public sealed class UpdateService
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException)
         {
-            return new UpdateCheckResult(UpdateCheckOutcome.Failed, null, T("Could not reach the update server (no internet?): {0}", ex.Message));
+            return new UpdateCheckResult(UpdateCheckOutcome.Failed, null, T("Could not reach the update server (no internet?): {0}", UiErrors.Text(ex)));
         }
 
         if (status == HttpStatusCode.NotFound)
@@ -437,8 +437,9 @@ public sealed class UpdateService
         {
             ZipFile.ExtractToDirectory(zipPath, extracted);
         }
-        catch (InvalidDataException)
+        catch (InvalidDataException writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             TryDelete(folder);
             throw new UpdateVerificationException(T("The package is no readable zip file; the update was not installed."));
         }
@@ -460,6 +461,7 @@ public sealed class UpdateService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            JoyPro.Gui.Services.UiErrors.Note(ex);
         }
     }
 
@@ -506,8 +508,9 @@ public sealed class UpdateService
             File.Delete(probe);
             return true;
         }
-        catch
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             return false;
         }
     }

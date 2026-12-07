@@ -505,7 +505,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add("Local model answer is not valid JSON (" + ex.Message + "); using the offline rules.");
+                result.Warnings.Add("Local model answer is not valid JSON (" + WriteProblems.Text(ex) + "); using the offline rules.");
                 return false;
             }
             if (answer == null)

@@ -83,14 +83,27 @@
   "note": "The catalog part \"throttle.axis\" (type button, inputs left/right) stands for the two base levers; it is marked on L1 (left, throttle scale); L2 (right, UP/DOWN scale) is at about 0.620 0.590. The photo shows many controls the catalog has no part for: H1 hat (NAV), FIRE B25, B23/B24, the eight green base buttons B1-B4 / B27-B30, the ALTITUDE/SPEED dual encoder (B10-17), START/STOP and B31-B33.",
   "callouts": {
     "version": 1,
-    "width": 2490,
-    "height": 1440,
-    "picture": [45, 45, 2400, 1350],
+    "width": 3398,
+    "height": 2078,
+    "picture": [953, 265, 2400, 1350],
     "rowHeight": 56,
     "mainWidth": 476,
     "modWidth": 308,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 1880,
+    "tables": [
+      {"id": "stick.ministick", "title": "Thumbstick", "parts": ["stick.ministick"], "side": "top", "x": 1276.9, "y": 45, "width": 840, "modifier": true, "spot": [0.477, 0.155], "rows": [{"input": "", "label": "X", "icon": "axis", "part": "stick.ministick", "noNumber": true}, {"input": "", "label": "Y", "icon": "axis", "part": "stick.ministick", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "other", "x": 45, "y": 1937, "width": 840, "modifier": true, "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "left", "x": 45, "y": 804.5, "width": 840, "modifier": true, "spot": [0.5, 0.45], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.twist", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "bottom", "x": 1733, "y": 1683, "width": 840, "modifier": true, "spot": [0.5, 0.71], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "stick.gimbal", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "stick.gimbal", "noNumber": true}]},
+      {"id": "stick.axis.rotary.1", "title": "Multi-function wheel", "parts": ["stick.axis.rotary.1"], "side": "top", "x": 2133.9, "y": 101, "width": 840, "modifier": true, "spot": [0.5, 0.26], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.rotary.1", "noNumber": true}]},
+      {"id": "throttle.axis", "title": "Throttle axis", "parts": ["throttle.axis"], "side": "left", "x": 45, "y": 1000.2, "width": 840, "modifier": true, "spot": [0.375, 0.595], "rows": [{"input": "", "label": "Right", "icon": "axis", "part": "throttle.axis", "noNumber": true}, {"input": "", "label": "Left", "icon": "axis", "part": "throttle.axis", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "stick.axis.twist", "points": [[2153, 872.5], [885, 872.5]]},
+      {"table": "throttle.axis", "points": [[1853, 1068.2], [885, 1068.2]]},
+      {"table": "stick.ministick", "points": [[2097.8, 474.2], [2097.8, 231], [1696.9, 231], [1696.9, 197]]},
+      {"table": "stick.axis.rotary.1", "points": [[2153, 616], [2153, 231], [2553.9, 231], [2553.9, 197]]},
+      {"table": "stick.gimbal", "points": [[2153, 1223.5], [2153, 1683]]}
+    ]
   }
 }

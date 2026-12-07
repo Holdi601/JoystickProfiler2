@@ -9,7 +9,8 @@ using System.Threading.Tasks;
 namespace JoyPro.Gui.Services;
 
 // Writes a report for every unhandled exception of the GUI (UI thread, tasks, other threads) and for engine crashes
-// (the engine writes "engine-*.txt" into the same folder). On the next start the GUI offers to report them.
+// (the engine writes "engine-*.txt" into the same folder). On the next start the GUI offers to report them. Each one is
+// also queued as an automatic problem report (AutoReports; sent only with the user's yes, AutoReportSender).
 public static class CrashReporter
 {
     private const string SeenMarker = ".seen";
@@ -19,15 +20,23 @@ public static class CrashReporter
 
     public static void Install()
     {
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => Write(e.ExceptionObject as Exception, "unhandled exception (terminating: " + e.IsTerminating + ")");
+        // A crash that ends the process: the report is written now and sent at the next start (a send cut off halfway
+        // would come twice).
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Write(e.ExceptionObject as Exception, "unhandled exception (terminating: " + e.IsTerminating + ")", sendNow: !e.IsTerminating);
         TaskScheduler.UnobservedTaskException += (_, e) =>
         {
-            Write(e.Exception, "unobserved task exception");
             e.SetObserved();
+            // A refused write in a background task (a cache, a settings file): the folder question, no crash report.
+            if (UiErrors.IsWriteFailure(e.Exception))
+            {
+                UiErrors.Text(e.Exception);
+                return;
+            }
+            Write(e.Exception, "unobserved task exception");
         };
     }
 
-    public static string Write(Exception? exception, string context)
+    public static string Write(Exception? exception, string context, bool sendNow = true)
     {
         JoyPro.Logging.JoyProLog.Error("Crash", "Crash (" + context + ")", exception);
         JoyPro.Logging.JoyProLog.Flush();
@@ -52,12 +61,22 @@ public static class CrashReporter
                 sb.AppendLine(recent);
             }
             File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
+            Queue(exception, context, sendNow);
             return path;
         }
-        catch
+        catch (Exception writeError)
         {
+            Queue(exception, context, sendNow);
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             return string.Empty;
         }
+    }
+
+    // The automatic problem report (synchronous: the process may be about to end).
+    private static void Queue(Exception? exception, string context, bool sendNow)
+    {
+        if (AutoReports.QueueCrash(exception, context).Length > 0 && sendNow)
+            AutoReportSender.Kick();
     }
 
     private static string SafeContext()

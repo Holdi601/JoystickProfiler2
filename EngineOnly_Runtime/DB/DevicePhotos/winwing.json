@@ -1275,6 +1275,15 @@
       "confidence": "medium"
     },
     {
+      "model": "winwing-orion-combat-rudder-pedals-metal",
+      "url": "https://eu.winctrl.com/static/ipfs/QmYdPyER29hTnkxBteo5cEYZV6fTdQZ6CuiG9jZ9TJ3b4z",
+      "view": "three-quarter",
+      "page": "https://eu.winctrl.com/view/goods-details.html?id=785",
+      "sha256": "6ed20afd02ed7c9db492afce4ac83faf57e25a4b3b633cee10b136cb97bcff2d",
+      "confidence": "medium",
+      "shows": ["pedals.axis.rudder", "pedals.axis.brake_left", "pedals.axis.brake_right"]
+    },
+    {
       "model": "winwing-orion2-joystick-base",
       "url": "https://eu.winctrl.com/static/ipfs/QmS9V3kkyMTnkixRarEd3F5h3hKDah7LkqKpadBnD8bFeM",
       "view": "three-quarter",
@@ -2417,6 +2426,102 @@
       "view": "right",
       "page": "https://eu.winctrl.com/view/goods-details.html?id=1765",
       "confidence": "high"
+    },
+    {
+      "model": "winwing-fcu-efis-lr",
+      "url": "https://eu.winctrl.com/static/ipfs/QmSdrruR8WUrvaV6zdgjpKy8CQkKdyKNLWJ6fUJeB14XCY",
+      "view": "three-quarter",
+      "page": "https://eu.winctrl.com/view/goods-details.html?id=925",
+      "sha256": "60a45f97e909bb77c6e9cb866d92a321a5af1b4eca425846abca5ffe6a38219b",
+      "confidence": "high",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "model": "winwing-fcu-efis-lr",
+      "url": "https://eu.winctrl.com/static/ipfs/QmP1utj7c9y9j5uESCPTRFCK5FgXSLxJgLdetRLnjoA6co",
+      "view": "three-quarter",
+      "page": "https://eu.winctrl.com/view/goods-details.html?id=925",
+      "sha256": "671d51a381d3283634ca7e603c153113d8ca50637793c4f33b6310f3291bcd18",
+      "confidence": "high",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "model": "winwing-strikeace-ex-throttle-grip-pair",
+      "url": "https://eu.winctrl.com/static/ipfs/QmQYEJKNSVeeVUB52nzK3htknFXrzDq7HQVtZCqCAdN2vm",
+      "view": "three-quarter",
+      "page": "https://eu.winctrl.com/view/goods-details.html?id=471",
+      "sha256": "b054c5fb74d31234d30b17f63af8f2e57115de368d02f3e5a2e8b5471b31cbca",
+      "confidence": "high",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "model": "winwing-strikeace-ex-throttle-grip-pair",
+      "url": "https://eu.winctrl.com/static/ipfs/QmTCYpZJFZF8na2dfeDgV5BeUZsDfT3ShvEEuMUrxsjNqg",
+      "view": "three-quarter",
+      "page": "https://eu.winctrl.com/view/goods-details.html?id=471",
+      "sha256": "6466a47fa1a9e081d39eb495ee83435e4d4ffcbed510af838a5850ae9e7eb863",
+      "confidence": "high",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "model": "winwing-strikeace-ex-throttle-grip-pair",
+      "url": "https://eu.winctrl.com/static/ipfs/QmNvbg1qMCAihms3nLWxiERXWAZrk1iPpRZHocuDYrhpCB",
+      "view": "side",
+      "page": "https://eu.winctrl.com/view/goods-details.html?id=471",
+      "sha256": "7e77513e1c8184febb77c56714a1f30ba2a657242eb40caf6bde0429f78ed5a4",
+      "confidence": "high",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "model": "winwing-carrierace-ufc-hud",
+      "url": "https://eu.winctrl.com/static/ipfs/QmackeqAZtWn1y6z6iLEXc3iHMHCdSp4UZoJ8MePQ34VA2",
+      "view": "three-quarter",
+      "page": "https://eu.winctrl.com/view/goods-details.html?id=6205",
+      "sha256": "dbd128785de473559d96bf4ca6415995f4ca6956bc0c626c42ad8be59a45f545",
+      "confidence": "medium",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "model": "winwing-carrierace-ufc-hud",
+      "url": "https://eu.winctrl.com/static/ipfs/QmZ1jzZr8La12oVBnaHGQquk2qjc8NCVhwTxX47sawwN3i",
+      "view": "three-quarter",
+      "page": "https://eu.winctrl.com/view/goods-details.html?id=6205",
+      "sha256": "80a89481480f0db3ac97a9948314269f418e360f8875397fdb5005530924bc67",
+      "confidence": "medium",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "model": "winwing-orion-throttle-base",
+      "url": "https://winctrl.com/upload/picture/2021-08-19/upload_d278989e7b72fcc464a7a0dac9135d12.jpg",
+      "view": "top",
+      "page": "https://web.archive.org/web/20211128001527/https://wwsimstore.com/p/334.html",
+      "sha256": "368e8912c7b9ec97ac51497897fba8fd2bbf8f59c53fd42204ee125ab2faf52d",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20211128001527id_/https://wwsimstore.com/upload/picture/2021-08-19/upload_d278989e7b72fcc464a7a0dac9135d12.jpg",
+      "site": "wwsimstore.com (archived) / winctrl.com",
+      "width": 1600,
+      "height": 1600,
+      "shows": "WinWing Orion (1) throttle base: the only image on the Nov-2021 wwsimstore product page titled 'Orion Throttle Base' (SKU text 'T2-BASE'), uploaded 2021-08-19, before the Orion 2 (2022). Note: the same URL p/334.html was later reused for 'Orion 2 Throttle Base' (2022 captures) - use the 2021-11-28 capture only. Not visually verified whether grips are mounted in the photo."
+    },
+    {
+      "model": "winwing-orion-throttle-base",
+      "url": "https://winctrl.com/upload/picture/2021-08-19/upload_05b15403f8d4d75eae1abf8d5cf7f599.jpg",
+      "view": "three-quarter",
+      "page": "https://web.archive.org/web/20211016152913/https://wwsimstore.com/p/331.html",
+      "sha256": "39e0d9360e6214c96a9c66fbd19ff68343aa6de57ae8a666facc6604f6ba37eb",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20211221030315id_/https://www.wwsimstore.com/upload/picture/2021-08-19/upload_05b15403f8d4d75eae1abf8d5cf7f599.jpg",
+      "site": "wwsimstore.com (archived) / winctrl.com",
+      "width": 1600,
+      "height": 1600,
+      "shows": "Orion (1) throttle base WITH F/A-18 throttle grips mounted, from the Oct-2021 wwsimstore page 'Orion Throttle FA-18' (other gallery images on that page: upload_56c2f4d6..., upload_69727189..., upload_7311571a..., upload_753ddca0... in the same 2021-08-19 folder). Fallback only; prefer the bare-base entry above."
     }
   ]
 }

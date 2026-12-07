@@ -78,13 +78,13 @@ namespace JoyPro.Engine.Games
         public static string LocalAppData()
         {
             string home = TestHome();
-            return home != null ? Path.Combine(home, "Local") : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            return home != null ? Path.Combine(home, "Local") : KnownFolders.LocalAppData();
         }
 
         public static string RoamingAppData()
         {
             string home = TestHome();
-            return home != null ? Path.Combine(home, "Roaming") : Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            return home != null ? Path.Combine(home, "Roaming") : KnownFolders.RoamingAppData();
         }
 
         public static List<string> SteamRoots(List<string> warnings)
@@ -322,7 +322,7 @@ namespace JoyPro.Engine.Games
                     {
                         if (ex is OutOfMemoryException)
                             throw;
-                        warnings?.Add("Could not read the Microsoft Store save index " + index + " (" + ex.Message + "); every saved file there is checked instead.");
+                        warnings?.Add("Could not read the Microsoft Store save index " + index + " (" + WriteProblems.Text(ex) + "); every saved file there is checked instead.");
                         listed = null;
                     }
                 }

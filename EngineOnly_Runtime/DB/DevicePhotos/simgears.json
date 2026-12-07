@@ -1,0 +1,54 @@
+{
+  "photos": [
+    {
+      "model": "simgears-f16-icp-pro",
+      "url": "https://www.simgears.com/wp-content/uploads/2022/06/Simgears-F16-ICP-LT-Product-001-2023.jpg",
+      "view": "front",
+      "page": "https://www.simgears.com/products/f16-icp-pro-usb-controller/",
+      "sha256": "8ffe01becd1b4889f54445635711d845100a2497af8057ba33a579d491470c11",
+      "confidence": "medium",
+      "width": 960,
+      "height": 960
+    },
+    {
+      "model": "simgears-f16-icp-pro",
+      "url": "https://www.simgears.com/wp-content/uploads/2022/06/Simgears-F16-ICP-LT-Product-002-2023.jpg",
+      "view": "three-quarter",
+      "page": "https://www.simgears.com/products/f16-icp-pro-usb-controller/",
+      "sha256": "7b1b2e96e5afc66936909d3659421cfbfc0fefef38bbd3ac5aa8f513f82819cb",
+      "confidence": "medium",
+      "width": 960,
+      "height": 960
+    },
+    {
+      "model": "simgears-f16-icp-lt",
+      "url": "https://www.simgears.com/wp-content/uploads/2020/11/simgears-f16icp-lt-replica-for-flight-simulations-600x400-no-sh-lite.png",
+      "view": "three-quarter",
+      "page": "https://www.simgears.com/simgears-products/f16-icp-replica/",
+      "sha256": "d5269d3e4e4dd4286147dfeb469ab2be4a84bf4dc2fdc957b94da26f1b36001d",
+      "confidence": "high",
+      "width": 600,
+      "height": 400
+    },
+    {
+      "model": "simgears-f16-icp-lt",
+      "url": "https://www.simgears.com/wp-content/uploads/2022/06/Simgears-F16-ICP-LT-Product-001-2023.jpg",
+      "view": "front",
+      "page": "https://www.simgears.com/products/f16-icp-pro-usb-controller/",
+      "sha256": "8ffe01becd1b4889f54445635711d845100a2497af8057ba33a579d491470c11",
+      "confidence": "high",
+      "width": 960,
+      "height": 960
+    },
+    {
+      "model": "simgears-f16-icp-se",
+      "url": "https://www.simgears.com/wp-content/uploads/2022/06/Simgears-F16-ICP-LT-Product-001-2023.jpg",
+      "view": "front",
+      "page": "https://www.simgears.com/products/f16-icp-se-usb-controller/",
+      "sha256": "8ffe01becd1b4889f54445635711d845100a2497af8057ba33a579d491470c11",
+      "confidence": "medium",
+      "width": 960,
+      "height": 960
+    }
+  ]
+}

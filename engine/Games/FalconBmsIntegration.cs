@@ -128,7 +128,7 @@ namespace JoyPro.Engine.Games
         private static List<string> DetectInstallRoots()
         {
             List<string> roots = new List<string>();
-            foreach (RegistryView view in new[] { RegistryView.Registry32, RegistryView.Registry64 })
+            foreach (RegistryView view in GameInstalls.RegistryOff() ? new RegistryView[0] : new[] { RegistryView.Registry32, RegistryView.Registry64 })
             {
                 try
                 {
@@ -152,17 +152,20 @@ namespace JoyPro.Engine.Games
                 {
                 }
             }
-            foreach (DriveInfo drive in DriveInfo.GetDrives())
+            foreach (string drive in GameInstalls.FixedDriveRoots())
             {
                 try
                 {
-                    if (drive.DriveType == DriveType.Fixed && drive.IsReady)
-                        roots.AddRange(Directory.GetDirectories(drive.RootDirectory.FullName, "Falcon BMS*"));
+                    roots.AddRange(Directory.GetDirectories(drive, "Falcon BMS*"));
                 }
                 catch (Exception)
                 {
                 }
             }
+            // What the install detection found (a "Falcon BMS 4.xx" folder in D:\Games, the Windows apps list).
+            GameInstall found = GameInstalls.Find("FalconBMS", null);
+            if (found.Installed && !string.IsNullOrWhiteSpace(found.InstallPath))
+                roots.Add(found.InstallPath.TrimEnd('\\'));
             return roots
                 .Where(Directory.Exists)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -218,7 +221,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (XmlException ex)
                 {
-                    errors.Add("Unreadable BMS device file '" + file + "': " + ex.Message);
+                    errors.Add("Unreadable BMS device file '" + file + "': " + WriteProblems.Text(ex));
                     continue;
                 }
                 XElement root = document.Root;
@@ -766,7 +769,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
-                    result.Errors.Add("Could not write '" + file.Path + "': " + ex.Message);
+                    result.Errors.Add("Could not write '" + file.Path + "': " + WriteProblems.Text(ex));
                 }
             }
             result.Steps.Add(changed == 0
@@ -1050,7 +1053,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                result.Errors.Add("Could not write '" + path + "': " + ex.Message);
+                result.Errors.Add("Could not write '" + path + "': " + WriteProblems.Text(ex));
             }
             finally
             {

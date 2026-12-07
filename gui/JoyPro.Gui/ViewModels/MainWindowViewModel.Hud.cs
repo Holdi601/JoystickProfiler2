@@ -33,6 +33,9 @@ public sealed partial class MainWindowViewModel
     private readonly Dictionary<string, HudDevice?> hudDeviceByInputName = new(StringComparer.OrdinalIgnoreCase);
     private int hudSaveVersion;
     private bool hudLoaded;
+
+    // The aircraft the HUD's devices were read for (their grips per aircraft).
+    private string hudDevicesUnit = string.Empty;
     // hud.json was read (or there was none): only then is the HUD saved. Before, the HUD page's controls (bound from the
     // window's start, also while the page is hidden) could write a value back and the never-read defaults went over
     // the user's hud.json (2.5.1 bug: the page for OBS and the stream window came up off).
@@ -227,6 +230,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception copyError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(copyError);
             JoyPro.Logging.JoyProLog.Warn("Hud", "hud.json could not be read and not be kept (" + copyError.Message + "); it is not overwritten", ex);
             return false;
         }
@@ -241,8 +245,9 @@ public sealed partial class MainWindowViewModel
             Directory.CreateDirectory(Path.GetDirectoryName(HudLayoutPath)!);
             File.WriteAllText(HudLayoutPath, JsonSerializer.Serialize(hudLayout, HudJsonOptions));
         }
-        catch (Exception)
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             // The layout is kept in memory; the next change tries again.
         }
     }
@@ -255,7 +260,28 @@ public sealed partial class MainWindowViewModel
         List<string> args = HudDevicesArguments();
         foreach (HudWidgetConfig config in hudLayout.Widgets.Where(w => w.Kind == "device" && w.Grip.Length > 0))
             args.AddRange(["--grip", config.Device + "=" + config.Grip]);
+        // (2.7.7) What the user said a device is (Layout page, Setup wizard, Wrong device?), per device for devices of one
+        // name: the HUD shows the same model as the other pages (a widget's own grip above comes first).
+        foreach (string device in ConnectedDevices.Where(d => d.Contains('{') && !IsPseudoDevice(d)))
+        {
+            if (hudLayout.Widgets.Any(w => w.Kind == "device" && w.Grip.Length > 0 && SameDevice(w.Device, device)))
+                continue;
+            string? picked = null;
+            try
+            {
+                picked = DeviceReferenceService.GripOf(device);
+            }
+            catch (Exception)
+            {
+            }
+            if (picked is { Length: > 0 } && !picked.StartsWith(DeviceReferenceService.ClassChoicePrefix, StringComparison.OrdinalIgnoreCase))
+                args.AddRange(["--grip", device + "=" + picked]);
+        }
         bool withProfile = !string.IsNullOrWhiteSpace(ProfilePath) && File.Exists(ProfilePath);
+        // (2.7.7) the grips of the aircraft flown now (a grip per aircraft, kept in the profile)
+        if (withProfile && overlayUnit.Length > 0)
+            args.AddRange(["--plane", "DCS:" + overlayUnit]);
+        hudDevicesUnit = overlayUnit;
         EngineCommandResult? result = await RunEngineAsync(args, includeProfile: withProfile, mutatesProfile: false, busyLabel: N("Reading your devices for the HUD..."), forceText: false);
         List<(HudDevice Device, string Image, string LayoutPicture, List<(string, double, double)> Markers)> found = [];
         if (result != null && result.ExitCode == 0)

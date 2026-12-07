@@ -106,6 +106,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CoreInternalDataManagement.cs" />
+    <Compile Include="EngineAircraftGrips.cs" />
+    <Compile Include="EngineSetupPerGrip.cs" />
+    <Compile Include="EngineExpandGrips.cs" />
     <Compile Include="CoreLoadCorrectionGuard.cs" />
     <Compile Include="EngineMoveToInput.cs" />
     <Compile Include="EngineRelationItemTransfer.cs" />
@@ -183,6 +186,9 @@
     <Compile Include="EngineRelationChat.cs" />
     <Compile Include="EngineRelationAssistant.cs" />
     <Compile Include="EngineRelationPlan.cs" />
+    <Compile Include="EngineAutoExpand.cs" />
+    <Compile Include="EngineRelationExpand.cs" />
+    <Compile Include="EngineCatalogFallback.cs" />
     <Compile Include="EngineRelationFill.cs" />
     <Compile Include="EngineAiMatrix.cs" />
     <Compile Include="EngineAiExplain.cs" />
@@ -236,13 +242,18 @@
     <Compile Include="DeviceReference\CockpitGuideTree.cs" />
     <Compile Include="DeviceReference\DeviceCatalog.cs" />
     <Compile Include="DeviceReference\DeviceIdentifier.cs" />
+    <Compile Include="DeviceReference\DeviceMatchRules.cs" />
+    <Compile Include="DeviceReference\PhotoBackdrop.cs" />
+    <Compile Include="EngineLayoutSweep.cs" />
     <Compile Include="DeviceReference\DeviceVocabulary.cs" />
     <Compile Include="DeviceReference\DeviceSchematic.cs" />
     <Compile Include="DeviceReference\DeviceGeneric.cs" />
     <Compile Include="DeviceReference\DevicePhotos.cs" />
+    <Compile Include="DeviceReference\DeviceBindHints.cs" />
     <Compile Include="DeviceReference\DeviceChoices.cs" />
     <Compile Include="DeviceReference\DeviceClasses.cs" />
     <Compile Include="DeviceReference\CalloutLayout.cs" />
+    <Compile Include="DeviceReference\CalloutBeside.cs" />
     <Compile Include="DeviceReference\CockpitCatalog.cs" />
     <Compile Include="DeviceReference\CockpitSchematic.cs" />
     <Compile Include="DeviceReference\CockpitManualPages.cs" />
@@ -422,9 +433,12 @@
     <Compile Include="TestSandbox.cs" />
     <Compile Include="JoyProLog.cs" />
     <Compile Include="JoyProDataFolder.cs" />
+    <Compile Include="JoyProLocations.cs" />
     <Compile Include="EngineLogging.cs" />
     <Compile Include="EngineProgress.cs" />
     <Compile Include="GamePathDiscovery.cs" />
+    <Compile Include="KnownFolders.cs" />
+    <Compile Include="WriteProblems.cs" />
     <Compile Include="EngineSerialization.cs" />
     <Compile Include="EngineState.cs" />
     <Compile Include="Program.cs" />

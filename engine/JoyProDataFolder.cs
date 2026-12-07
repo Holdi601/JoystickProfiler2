@@ -13,7 +13,7 @@ using System.Threading;
 namespace JoyPro.Logging
 {
     // <data> = JOYPRO_DATA_DIR when set (tests, portable setups: nothing under %LOCALAPPDATA% is read, written or
-    // moved then), else %LOCALAPPDATA%\JoyPro2.
+    // moved then), else the folder the user picked (location.json, JoyProLocations), else %LOCALAPPDATA%\JoyPro2.
     //
     // Up to 2.3.x JoyPro2 used two folders: %LOCALAPPDATA%\JoyPro (game data, DB, profile history, backups, usage, ...)
     // and %LOCALAPPDATA%\JoyPro2 (logs, crash reports, pictures, updates). The first process of a newer JoyPro2 that
@@ -90,6 +90,10 @@ namespace JoyPro.Logging
             string custom = Environment.GetEnvironmentVariable(Variable);
             if (!string.IsNullOrWhiteSpace(custom))
                 return custom.Trim();
+            // A data folder the user picked because JoyPro could not write the default one (JoyProLocations).
+            string chosen = JoyProLocations.DataOverride;
+            if (chosen != null)
+                return chosen;
             EnsureMigrated();
             return DefaultRoot;
         }
@@ -221,6 +225,40 @@ namespace JoyPro.Logging
                     mutex.ReleaseMutex();
                 }
             }
+        }
+
+        // Moves everything of one folder into another (the user picked another folder for JoyPro's files): renames on one
+        // drive, checked copies across drives, a file in use or in both places stays (Left / Conflicts, as Migrate);
+        // the old folder goes when nothing is left in it. Never throws.
+        public static DataMigrationResult MoveFolderContents(string from, string to)
+        {
+            DataMigrationResult result = new DataMigrationResult { From = from ?? string.Empty, To = to ?? string.Empty };
+            try
+            {
+                if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to) || !Directory.Exists(from))
+                    return result;
+                string a = Path.GetFullPath(from).TrimEnd('\\', '/');
+                string b = Path.GetFullPath(to).TrimEnd('\\', '/');
+                // The same folder, or the new one inside the old one (it would move into itself): nothing moves.
+                if (a.Equals(b, StringComparison.OrdinalIgnoreCase) || b.StartsWith(a + "\\", StringComparison.OrdinalIgnoreCase))
+                {
+                    result.Status = "same";
+                    return result;
+                }
+                Directory.CreateDirectory(b);
+                MoveContents(a, b, b, string.Empty, result);
+                result.OldFolderRemoved = DeleteEmptyTree(a);
+                result.Status = result.Left.Count > 0 ? "partial" : "done";
+            }
+            catch (IOException)
+            {
+                result.Status = "partial";
+            }
+            catch (UnauthorizedAccessException)
+            {
+                result.Status = "partial";
+            }
+            return result;
         }
 
         private static void MoveContents(string from, string to, string targetRoot, string relative, DataMigrationResult result)

@@ -59,12 +59,37 @@ namespace JoyPro.Setup
                     }).ToList() },
                 { "Notes", plan.Notes.Cast<object>().ToList() },
                 { "Warnings", plan.Warnings.Cast<object>().ToList() },
-                { "Inputs", plan.Inputs.Select(i => (object)new Dictionary<string, object>
-                    {
-                        { "Device", i.Device }, { "Input", i.Input }, { "Control", i.Control }, { "Label", i.Label }, { "Type", i.Type }, { "IsAxis", i.IsAxis }
-                    }).ToList() }
+                { "Inputs", plan.Inputs.Select(InputObject).ToList() }
             };
+            // (2.7.7) a grip per aircraft: only when the plan has one (older readers and plans stay the same)
+            if (plan.AircraftGrips.Count > 0)
+            {
+                root["AircraftGrips"] = plan.AircraftGrips.Select(g => (object)new Dictionary<string, object>
+                {
+                    { "Device", g.Device }, { "Grip", g.Grip }, { "Model", g.Model }, { "Aircraft", g.Aircraft.Cast<object>().ToList() },
+                    { "Inputs", g.Inputs.Select(InputObject).ToList() }
+                }).ToList();
+            }
+            if (plan.GripAnswers.Count > 0)
+                root["GripAnswers"] = plan.GripAnswers.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(p => p.Key, p => (object)p.Value);
             return MiniJson.Write(root, indented);
+        }
+
+        private static object InputObject(SetupInput i)
+        {
+            return new Dictionary<string, object>
+            {
+                { "Device", i.Device }, { "Input", i.Input }, { "Control", i.Control }, { "Label", i.Label }, { "Type", i.Type }, { "IsAxis", i.IsAxis }
+            };
+        }
+
+        private static SetupInput ReadInput(IDictionary<string, object> i)
+        {
+            return new SetupInput
+            {
+                Device = Text(i, "Device"), Input = Text(i, "Input"), Control = Text(i, "Control"), Label = Text(i, "Label"),
+                Type = Text(i, "Type").Length > 0 ? Text(i, "Type") : "momentary", IsAxis = Bool(i, "IsAxis")
+            };
         }
 
         public static Dictionary<string, object> DeviceObject(SetupDevice d)
@@ -73,7 +98,7 @@ namespace JoyPro.Setup
             {
                 { "Device", d.Device }, { "Model", d.Model }, { "ModelId", d.ModelId }, { "Kind", d.Kind }, { "Hand", d.Hand }, { "Connected", d.Connected },
                 { "Generic", d.Generic }, { "ForceFeedback", d.ForceFeedback }, { "NeedsGrip", d.NeedsGrip }, { "VidPid", d.VidPid }, { "Buttons", d.Buttons },
-                { "Hats", d.Hats }, { "Axes", d.Axes }, { "ProfileUses", d.ProfileUses }, { "Role", d.Role }, { "ProposedRole", d.ProposedRole }, { "Reason", d.Reason },
+                { "Hats", d.Hats }, { "Axes", d.Axes }, { "KnownInputs", d.KnownInputs }, { "ProfileUses", d.ProfileUses }, { "Role", d.Role }, { "ProposedRole", d.ProposedRole }, { "Reason", d.Reason },
                 { "Grip", d.Grip }, { "Assumed", d.Assumed },
                 { "Grips", d.Grips.Select(g => (object)new Dictionary<string, object> { { "Id", g.Id }, { "Name", g.Name }, { "Image", g.Image } }).ToList() }
             };
@@ -148,7 +173,7 @@ namespace JoyPro.Setup
                     Device = Text(d, "Device"), Model = Text(d, "Model"), ModelId = Text(d, "ModelId"), Kind = Text(d, "Kind"), Hand = Text(d, "Hand"),
                     Connected = Bool(d, "Connected"), Generic = Bool(d, "Generic"), ForceFeedback = Bool(d, "ForceFeedback"), NeedsGrip = Bool(d, "NeedsGrip"),
                     VidPid = Text(d, "VidPid"), Buttons = (int)Number(d, "Buttons", 0), Hats = (int)Number(d, "Hats", 0), Axes = (int)Number(d, "Axes", 0),
-                    ProfileUses = (int)Number(d, "ProfileUses", 0), Role = Text(d, "Role"), ProposedRole = Text(d, "ProposedRole"), Reason = Text(d, "Reason"), Grip = Text(d, "Grip"),
+                    KnownInputs = (int)Number(d, "KnownInputs", 0), ProfileUses = (int)Number(d, "ProfileUses", 0), Role = Text(d, "Role"), ProposedRole = Text(d, "ProposedRole"), Reason = Text(d, "Reason"), Grip = Text(d, "Grip"),
                     Assumed = Bool(d, "Assumed")
                 };
                 foreach (IDictionary<string, object> g in Objects(d, "Grips"))
@@ -213,12 +238,20 @@ namespace JoyPro.Setup
                 });
             }
             foreach (IDictionary<string, object> i in Objects(root, "Inputs"))
+                plan.Inputs.Add(ReadInput(i));
+            foreach (IDictionary<string, object> g in Objects(root, "AircraftGrips"))
             {
-                plan.Inputs.Add(new SetupInput
+                plan.AircraftGrips.Add(new SetupAircraftGrip
                 {
-                    Device = Text(i, "Device"), Input = Text(i, "Input"), Control = Text(i, "Control"), Label = Text(i, "Label"),
-                    Type = Text(i, "Type").Length > 0 ? Text(i, "Type") : "momentary", IsAxis = Bool(i, "IsAxis")
+                    Device = Text(g, "Device"), Grip = Text(g, "Grip"), Model = Text(g, "Model"), Aircraft = Strings(g, "Aircraft"),
+                    Inputs = Objects(g, "Inputs").Select(ReadInput).ToList()
                 });
+            }
+            IDictionary<string, object> answers = Get(root, "GripAnswers") as IDictionary<string, object>;
+            if (answers != null)
+            {
+                foreach (KeyValuePair<string, object> answer in answers)
+                    plan.GripAnswers[answer.Key] = Str(answer.Value);
             }
             return plan;
         }

@@ -750,7 +750,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = "Not JSON (" + ex.Message + ").";
+                error = "Not JSON (" + WriteProblems.Text(ex) + ").";
                 return null;
             }
             if (json == null)
@@ -930,7 +930,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    answer = "ERROR " + ex.Message;
+                    answer = "ERROR " + WriteProblems.Text(ex);
                 }
                 step.Ok = !answer.StartsWith("ERROR", StringComparison.Ordinal);
                 if (!step.Ok)
@@ -1439,7 +1439,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("The function map could not resolve \"" + query + "\" (" + ex.Message + ").");
+                warnings.Add("The function map could not resolve \"" + query + "\" (" + WriteProblems.Text(ex) + ").");
                 return hits;
             }
             warnings.AddRange(resolved.Warnings);

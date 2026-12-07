@@ -16,15 +16,17 @@
    "identify": {
     "vidPids": [
      "4098:BEA8",
-     "4098:BE48"
+     "4098:BE48",
+     "4098:BEA9"
     ],
     "names": [
      "ORION JOYSTICK BASE II",
      "WINWING Orion2 Joystick Base",
      "JOYSTICK BASE2 + JGRIP-F16",
-     "Orion Joystick Base 2 + JGRIP-F16"
+     "Orion Joystick Base 2 + JGRIP-F16",
+     "Orion Joystick Base 2 + ZAXIS + JGRIP-F16"
     ],
-    "note": "VID:PID 4098:BEA8 per WinCtrl udev list (X-Plane plugin). The HID device is base+grip; the user picks the grip. Orion 1 base (J2) reports 4098:BEA1. Twist axis (Z-axis module) assumed JOY_Z (not confirmed)."
+    "note": "VID:PID 4098:BEA8 per WinCtrl udev list (X-Plane plugin). The HID device is base+grip; the user picks the grip. Orion 1 base (J2) reports 4098:BEA1. The twist exists only with WinWing's Z-axis module under the grip (the HID name then says \"ZAXIS\"; without it the base reports X / Y only); its slot JOY_Z is assumed (not confirmed). JoyPro plans only the axes the device reports. With the Z-axis module the id becomes 4098:BEA9, HID name 'Orion Joystick Base 2 + ZAXIS + JGRIP-F16' (linux-hardware.org USB probe, https://linux-hardware.org/?id=usb:4098-bea9)."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmdG1Beco7VDEbcN8HPV8HaAqNaqG1gWWBuPnbLukqNbsB",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=333",
@@ -46,7 +48,8 @@
     },
     {
      "input": "JOY_Z",
-     "control": "stick.axis.twist"
+     "control": "stick.axis.twist",
+     "label": "Twist (only with the Z-axis module)"
     }
    ],
    "controls": []
@@ -483,7 +486,7 @@
      "SUPER TAURUS THROTTLE BASE",
      "WINWING THROTTLE BASE1 + F18 HANDLE"
     ],
-    "note": "Discontinued base with F/A-18 handles and factory-installed F18 Startup side panel. PID not found."
+    "note": "Discontinued base with F/A-18 handles and factory-installed F18 Startup side panel. USB 4098:BE22 with name 'WINWING THROTTLE BASE1 + F18 HANDLE' per linux-hardware.org (market check 2026-11); other handles may change the id."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmUrjLoRv2JmtteEYfQc45C24po9e6xaYtAcGrkFYScyPX",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=308",
@@ -609,13 +612,17 @@
    "kind": "stick",
    "hand": "right",
    "base": "winwing-orion2-joystick-base",
+   "fitsBases": [
+    "moza-ab9"
+   ],
    "identify": {
     "vidPids": [
      "4098:BEA8"
     ],
     "names": [
      "F18 JOYSTICK GRIP",
-     "NavyAce"
+     "NavyAce",
+     "WINWING JOYSTICK BASE2 + F18 GRIP"
     ],
     "note": "Same VID:PID as the Orion 2 base (user picks the grip). Numbering identical on Orion 1/2 and Super Libra bases (manual). Numbers are from the manual; hat names are inferred from drawing positions: 2-6 = top castle hat, 11-15 = front-left hat, 8/18-21 = hat under the thumb pad, 1 = 8-way POV trim hat, 16 = side button, 17 = pinky paddle."
    },
@@ -811,6 +818,7 @@
    "kind": "stick",
    "hand": "right",
    "base": "winwing-orion2-joystick-base",
+   "fitsBases": ["moza-ab9"],
    "identify": {
     "vidPids": [
      "4098:BEA8"
@@ -1014,18 +1022,27 @@
    "kind": "stick",
    "hand": "right",
    "base": "winwing-orion2-joystick-base",
+   "fitsBases": [
+    "moza-ab9"
+   ],
    "identify": {
     "vidPids": [
      "4098:BEA8",
-     "4098:BE48"
+     "4098:BE48",
+     "4098:BEA9"
     ],
     "names": [
      "F16 JOYSTICK GRIP",
      "ViperAce",
      "JOYSTICK BASE2 + JGRIP-F16",
-     "Orion Joystick Base 2 + JGRIP-F16"
+     "Orion Joystick Base 2 + JGRIP-F16",
+     "WINWING JOYSTICK BASE2 + JGRIP-F16",
+     "WINWING Orion Joystick Base 2 + JGRIP-F16",
+     "WINWING Orion Joystick Base 2 + JGRIP-F16 + MFSSB",
+     "WINWING Orion Joystick Base 2 + ZAXIS + JGRIP-F16 + MFSSB",
+     "Orion Joystick Base 2 + ZAXIS + JGRIP-F16"
     ],
-    "note": "Orion 1/2 and Super Libra. Numbers from the manual. Axis Slider = pinky paddle (buttons 7/8 at its ends). POV hat 19. Hat names inferred from drawing: 9-13 and 14-18 = hats on front/side, 31-35 = flat rocker key, 36-40 = cross on left. Weapon release = 20 (round button)."
+    "note": "Orion 1/2 and Super Libra. Numbers from the manual. Axis Slider = pinky paddle (buttons 7/8 at its ends). POV hat 19. Hat names inferred from drawing: 9-13 and 14-18 = hats on front/side, 31-35 = flat rocker key, 36-40 = cross on left. Weapon release = 20 (round button). The trim hat has a centre press (19; the manual numbers every hat's press at its centre). On a MOZA AB9 base the pinky paddle axis is reported as the second slider (JOY_SLIDER2, a user's correction); the grip has no twist, that needs WinWing's Z-axis module on an Orion 2 base."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmV3Q65tLgmFdRGVpmNMUKnQc3uR5Du72gj1pxYnv1J5S6",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=377",
@@ -1039,7 +1056,13 @@
    "axes": [
     {
      "input": "JOY_SLIDER1",
-     "control": "stick.axis.slider"
+     "control": "stick.axis.slider",
+     "label": "Pinky paddle axis (Slider)"
+    },
+    {
+     "input": "JOY_SLIDER2",
+     "control": "stick.axis.slider",
+     "label": "Pinky paddle axis on a MOZA AB9 base (reported there as the second slider)"
     }
    ],
    "controls": [
@@ -1275,6 +1298,7 @@
    "kind": "stick",
    "hand": "right",
    "base": "winwing-orion2-joystick-base",
+   "fitsBases": ["moza-ab9"],
    "identify": {
     "vidPids": [
      "4098:BEA8"
@@ -1283,7 +1307,7 @@
      "F16EX JOYSTICK GRIP",
      "ViperAce EX"
     ],
-    "note": "EX adds: analog ministick (Rx/Ry, press = 26, optional digital 27-30), extra cross hat 21-25, and a top-rear lever (axis Rz, with end/detent buttons 1,2,41,42,3). Other controls as ViperAce. Lever buttons are listed as index.N but the lever sits on the back of the head (finger approximate)."
+    "note": "EX adds: analog ministick (Rx/Ry, press = 26, optional digital 27-30), extra cross hat 21-25, and a top-rear lever (axis Rz, with end/detent buttons 1,2,41,42,3). Other controls as ViperAce. Lever buttons are listed as index.N but the lever sits on the back of the head (finger approximate). The trim hat has a centre press (19; the manual numbers every hat's press at its centre). On a MOZA AB9 base the pinky paddle axis is reported as the second slider (JOY_SLIDER2, a user's correction); the grip has no twist, that needs WinWing's Z-axis module on an Orion 2 base."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmSXddA3pBz88J8JzUEpukr5gTYNYvc1AjcBooYKA1xm51",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=338",
@@ -1297,7 +1321,13 @@
    "axes": [
     {
      "input": "JOY_SLIDER1",
-     "control": "stick.axis.slider"
+     "control": "stick.axis.slider",
+     "label": "Pinky paddle axis (Slider)"
+    },
+    {
+     "input": "JOY_SLIDER2",
+     "control": "stick.axis.slider",
+     "label": "Pinky paddle axis on a MOZA AB9 base (reported there as the second slider)"
     },
     {
      "input": "JOY_RX",
@@ -1635,6 +1665,7 @@
    "kind": "stick",
    "hand": "right",
    "base": "winwing-orion2-joystick-base",
+   "fitsBases": ["moza-ab9"],
    "identify": {
     "vidPids": [
      "4098:BEA8"
@@ -2368,9 +2399,10 @@
     ],
     "names": [
      "URSA MINOR AIRLINE L",
-     "WINCTRL URSA MINOR 32 Joystick L"
+     "WINCTRL URSA MINOR 32 Joystick L",
+     "WINCTRL Ursa Minor Civil Flight Stick L"
     ],
-    "note": "Numbers from the WinWing user manual key map (grip keys 20-22, base keys 1-14, axes X/Y/Z/Slider); manual numbers taken as 1-based DirectInput buttons. 20 = press of the 5-way HAT hidden under the magnetic top cover; HAT directions are drawn without numbers -> POV1 (4-way). 23-25 = Z twist in button mode (no vocabulary control, left out). BC27 = L per X-Plane plugin udev list, ursa-minor-ffb, msfs-linux-companion and groundfeel (PID_JOYSTICK = 0xBC27 for the 'URSA MINOR 32 Joystick L'). HID product string 'WINCTRL URSA MINOR 32 Joystick L' from an MSFS 2024 controls profile (DeviceName with ProductID 48167 = 0xBC27) and aerodeck's VID:PID list (from SPAD.neXt usbdevices + Linux evdev)."
+    "note": "Numbers from the WinWing user manual key map (grip keys 20-22, base keys 1-14, axes X/Y/Z/Slider); manual numbers taken as 1-based DirectInput buttons. 20 = press of the 5-way HAT hidden under the magnetic top cover; HAT directions are drawn without numbers -> POV1 (4-way). 23-25 = Z twist in button mode (no vocabulary control, left out). BC27 = L per X-Plane plugin udev list, ursa-minor-ffb, msfs-linux-companion and groundfeel (PID_JOYSTICK = 0xBC27 for the 'URSA MINOR 32 Joystick L'). HID product string 'WINCTRL URSA MINOR 32 Joystick L' from an MSFS 2024 controls profile (DeviceName with ProductID 48167 = 0xBC27) and aerodeck's VID:PID list (from SPAD.neXt usbdevices + Linux evdev). MobiFlight's definition winwing_ursa_minor_civil_stick_left matches InstanceName 'WINCTRL Ursa Minor Civil Flight Stick L' with ProductId 0xBC27 (another firmware's string; SimAppPro firmware id JGRIP_C1_L = civil grip, low PID byte 0x27 - 0x20 = 0x07)."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmeQFa4TKJhuv9eVSRhyQNA4qwHjKafm4bj5U9rey2bQFM",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=2105",
@@ -3485,13 +3517,14 @@
    "hand": "left",
    "identify": {
     "vidPids": [
-     "4098:B970"
+     "4098:B970",
+     "4098:B940"
     ],
     "names": [
      "WINCTRL URSA MINOR Combat Throttle Metal.EX",
-     "WINCTRL URSA MINOR Combat Throttle"
+     "WINCTRL URSA MINOR Combat Throttle Metal"
     ],
-    "note": "Numbers and axes from the WinWing user manual key layout (U.COMBAT.T.MET.1, axis mode 0: Rx = left lever, Ry = right lever; modes 1-3 split/remap the levers). Manual numbers taken as 1-based DirectInput buttons. Grip: Z = self-centering thumbwheel (57-59 in button mode, left out), Rz = potentiometer knob, Slider/Dial = thumb mini stick (52-55 = its button mode). 30-32 = 3-position slide switch, 33-35 = 3-position toggle, 60/61 = on-off-on auto-reset switch; vocabulary names for these chosen by shape. Encoder rotation direction of 12/13 and 14/15 not stated (cw/ccw assumed). 24/25 drawn at the levers between IDLE and OFF without a stated function (left out). USB id 4098:B970 with HID product string 'WINCTRL URSA MINOR Combat Throttle Metal.EX' (manufacturer 'WINCTRL') from a Windows HID dump (joystick-mapper issue 25) and a Star Citizen actionmaps file (DirectInput GUID B9704098-...); msfs-linux-companion verified B970 on hardware. Whether the plain Combat Throttle Metal without the EX side module reports the same PID and name is unknown (not found; detection of that one goes by name/partial name only), and what the firmware files' _R variant (URSA_MINOR_Combat_Throttle_R) is remains unexplained. Market check 2026-11-14: 'WINCTRL URSA MINOR Combat Throttle' (without Metal.EX) added as a name so a unit without the EX module is found by its name too; its own USB id was not found. The EX module's inputs 62-81 (START, SW1-SW12, RUD TRIM, thumb wheels; owner's SimAppPro screenshots in joystick-mapper issue #25) are not mapped yet."
+    "note": "Numbers and axes from the WinWing user manual key layout (U.COMBAT.T.MET.1, axis mode 0: Rx = left lever, Ry = right lever; modes 1-3 split/remap the levers). Manual numbers taken as 1-based DirectInput buttons. Grip: Z = self-centering thumbwheel (57-59 in button mode, left out), Rz = potentiometer knob, Slider/Dial = thumb mini stick (52-55 = its button mode). 30-32 = 3-position slide switch, 33-35 = 3-position toggle, 60/61 = on-off-on auto-reset switch; vocabulary names for these chosen by shape. Encoder rotation direction of 12/13 and 14/15 not stated (cw/ccw assumed). 24/25 drawn at the levers between IDLE and OFF without a stated function (left out). USB id 4098:B970 with HID product string 'WINCTRL URSA MINOR Combat Throttle Metal.EX' (manufacturer 'WINCTRL') from a Windows HID dump (joystick-mapper issue 25) and a Star Citizen actionmaps file (DirectInput GUID B9704098-...); msfs-linux-companion verified B970 on hardware. The plain Combat Throttle Metal (U.COMBAT.T.MET.1, without the EX side module) reports 4098:B940 with HID product string 'WINCTRL URSA MINOR Combat Throttle Metal' (manufacturer 'WINCTRL'; Windows device-info dump of an owner who drove its lever vibration motors on hardware, joystick-mapper issue 62, 2026); the EX module changes the id to B970 and the name to '...Metal.EX'. What the firmware files' _R variant (URSA_MINOR_Combat_Throttle_R) is remains unexplained. The EX module's inputs 62-81 (START, SW1-SW12, RUD TRIM, thumb wheels; owner's SimAppPro screenshots in joystick-mapper issue #25) are not mapped yet."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmXs8APeYw91UWCFrX3kZuqGuYRypY3tnbaGdxfWUhdta3",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=1965",
@@ -3852,13 +3885,18 @@
    "kind": "throttle",
    "hand": "left",
    "base": "winwing-orion2-throttle-base",
+   "fitsBases": [
+    "winwing-orion-throttle-base"
+   ],
    "identify": {
     "vidPids": [
      "4098:BE62"
     ],
     "names": [
      "TGRIP-18",
-     "F18 THROTTLE GRIP"
+     "F18 THROTTLE GRIP",
+     "WINWING Orion Throttle Base II + F18 HANDLE",
+     "WINWING THROTTLE BASE2 + F18 HANDLE"
     ],
     "note": "Orion 2 throttle with F/A-18 handles reports 4098:BE62. Manual numbering (F18-TGRIP-L/R): hat1 = 8 press/9 up/10 right/11 down/12 left, hat2 = 13 press/14 up/15 right/16 down/17 left, 18-20 = three buttons of switch 3, 21 = button 4, 22 = ministick press, 3/4/5 = long toggle (assumed speed brake), 6 and 7 = push buttons. Z axis = rotary wheel, X/Y = ministick. Numbers are from the manual; the F/A-18 function names are inferred."
    },
@@ -3907,7 +3945,10 @@
      "control": "throttle.hat.1.right",
      "finger": "thumb",
      "type": "momentary",
-     "hotas": ["throttle.dogfight.in", "throttle.coolie.right"]
+     "hotas": [
+      "throttle.dogfight.in",
+      "throttle.coolie.right"
+     ]
     },
     {
      "input": "JOY_BTN11",
@@ -3921,7 +3962,10 @@
      "control": "throttle.hat.1.left",
      "finger": "thumb",
      "type": "momentary",
-     "hotas": ["throttle.dogfight.out", "throttle.coolie.left"]
+     "hotas": [
+      "throttle.dogfight.out",
+      "throttle.coolie.left"
+     ]
     },
     {
      "input": "JOY_BTN13",
@@ -4015,7 +4059,10 @@
      "control": "throttle.button.5",
      "finger": "index",
      "type": "momentary",
-     "hotas": ["throttle.knob.man_rng.ccw", "throttle.button.laap"]
+     "hotas": [
+      "throttle.knob.man_rng.ccw",
+      "throttle.button.laap"
+     ]
     },
     {
      "input": "JOY_BTN7",
@@ -4032,6 +4079,7 @@
    "kind": "throttle",
    "hand": "left",
    "base": "winwing-orion2-throttle-base",
+   "fitsBases": ["winwing-orion-throttle-base"],
    "identify": {
     "vidPids": [
      "4098:BE62"
@@ -4062,7 +4110,9 @@
     "names": [
      "TGRIP-16EX",
      "F16 THROTTLE GRIP",
-     "Orion Throttle Base II + TGRIP-F16"
+     "Orion Throttle Base II + TGRIP-F16",
+     "WINWING Orion Throttle Base II + TGRIP-F16",
+     "WINWING THROTTLE BASE2 + TGRIP-F16"
     ],
     "note": "Orion 2 throttle with F-16EX handle reports 4098:BE68. Numbers from the F-16 throttle handle manual: 3/4 under-side buttons, 5 = analog ministick press (X/Y axes) with optional digital 6 left/7 up/8 right/9 down, 10-12 and 13-15 = two 3-position switches, 16/17 = ends of the Rz wheel, 18-22 = diagonal 4-way+press hat, 23-27 = cross hat. Z axis = range wheel, Rz = antenna elevation wheel. Names speed brake / dogfight for 10-12 / 13-15 are inferred from drawing position."
    },
@@ -4708,9 +4758,12 @@
     "vidPids": [],
     "names": [
      "ORION RUDDER PEDALS",
-     "Skywalker Metal Rudder Pedals"
+     "WINWING ORION RUDDER PEDALS",
+     "WINCTRL ORION RUDDER PEDALS",
+     "Skywalker Metal Rudder Pedals",
+     "WINWING SKYWALKER Metal Rudder Pedals"
     ],
-    "note": "Formerly sold as Skywalker; firmware name R1. Three axes (rudder + two toe brakes); axis tokens not verified (the WinWing R1 + DAMPER1 manual names no axis letters; the newer Orion 32 pedal manual uses Rx/Ry for the toe brakes). PID not found."
+    "note": "Formerly sold as Skywalker; firmware/SimAppPro name R1. Same hardware and USB device as winwing-orion-combat-rudder-pedals-metal: the shop sells 'WINCTRL Orion Combat Rudder Pedals Metal 1.0' (id 785) as goods number R1X1 and the With Damper edition (ids 546/765) as R1+DAMPER1, and SimAppPro's R1 answers as part 0xBEF0 on USB PID 0xBEF0 (dcs-signal-converter, hardware-verified 2026-09-18). Old WinWing firmware HID name 'WINWING SKYWALKER Metal Rudder Pedals' from DCS Scripts/Input/DefaultAssignments.lua, whose default binding for it is rudder = JOY_RZ, left_wheel_brake = JOY_RY, right_wheel_brake = JOY_RX (matches the tester binds of the BEF0 entry). No buttons. That the old WinWing-branded firmware already reported 4098:BEF0 is inferred (same R1 firmware, the WinWing->WinCtrl rename kept every other device id), not seen in a dump. The USB id 4098:BEF0 stays on winwing-orion-combat-rudder-pedals-metal only (one entry per USB id); this entry matches the old firmware names."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmYdPyER29hTnkxBteo5cEYZV6fTdQZ6CuiG9jZ9TJ3b4z",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=785",
@@ -4725,11 +4778,11 @@
      "control": "pedals.axis.rudder"
     },
     {
-     "input": "JOY_X",
+     "input": "JOY_RY",
      "control": "pedals.axis.brake_left"
     },
     {
-     "input": "JOY_Y",
+     "input": "JOY_RX",
      "control": "pedals.axis.brake_right"
     }
    ],
@@ -4744,8 +4797,10 @@
     "vidPids": [
      "4098:B980"
     ],
-    "names": [],
-    "note": "WinWing manual axis drawing: left toe brake = Ry, right toe brake = Rx (0-65535). The rudder axis is drawn without an axis letter, so it has no input here. No buttons. USB PID 4098:B980 per the X-Plane plugin device list (Orion Combat Rudder Pedals Metal = 4098:BEF0, not in this catalog)."
+    "names": [
+     "WINCTRL Orion 32 Rudder Pedals Metal"
+    ],
+    "note": "WinWing manual axis drawing: left toe brake = Ry, right toe brake = Rx (0-65535). The rudder axis is drawn without an axis letter, so it has no input here. No buttons. USB PID 4098:B980 and the name 'WINCTRL Orion 32 Rudder Pedals Metal' only from a code comment in the X-Plane plugin (usbdevice.cpp, 'Not yet implemented devices: // 0xB980 = WINCTRL Orion 32 Rudder Pedals Metal'); the plugin's README udev list does not have it and no dump or second source was found (single source). The With Damper edition (O.32.R.MET.DAM.1, shop id 1845) is the same pedal set plus damper (Orion Combat Rudder Pedals Metal = 4098:BEF0 is winwing-orion-combat-rudder-pedals-metal)."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmdtSn9qg55eGsr9DkE7SL7B39RDJxyHVadWkaUivLag4k",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=1705",
@@ -4757,6 +4812,43 @@
    "confidence": "medium",
    "axes": [
     {
+     "control": "pedals.axis.rudder"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "pedals.axis.brake_left"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "pedals.axis.brake_right"
+    }
+   ],
+   "controls": []
+  },
+  {
+   "id": "winwing-orion-combat-rudder-pedals-metal",
+   "name": "WinCtrl Orion Combat Rudder Pedals Metal",
+   "kind": "pedals",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "4098:BEF0"
+    ],
+    "names": [
+     "WINCTRL Orion Combat Rudder Pedals Metal"
+    ],
+    "note": "The centre-pivot metal combat pedals sold as Orion Metal Flight Rudder Pedals (product page id 785) with the current WinCtrl firmware: USB 4098:BEF0 and the HID name from a tester's support file (2026-12) and the X-Plane plugin device list. Axes from the same tester's DCS binds over several aircraft: Rz = rudder, Rx = right toe brake, Ry = left toe brake. No buttons (two stray button binds in that profile are leftovers; the maker's manual shows none). The older firmware (Skywalker / R1 names) stays winwing-orion-metal-rudder-pedals. The With Damper edition ('WINCTRL Orion Combat Rudder Pedals Metal.With Damper 1.0', goods number R1+DAMPER1, shop ids 546/765) is the same pedal set with the DAMPER1 accessory, so the same USB device; SimAppPro calls it R1 (part and PID 0xBEF0, dcs-signal-converter)."
+   },
+   "image": "https://eu.winctrl.com/static/ipfs/QmYdPyER29hTnkxBteo5cEYZV6fTdQZ6CuiG9jZ9TJ3b4z",
+   "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=785",
+   "sources": [
+    "https://github.com/rswilem/winctrl-xplane-plugin/blob/HEAD/src/include/utils/usbdevice/usbdevice.cpp",
+    "https://eu.winctrl.com/view/goods-details.html?id=785"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_RZ",
      "control": "pedals.axis.rudder"
     },
     {
@@ -5298,7 +5390,8 @@
      "WINCTRL CarrierAce PTO 2",
      "PTO 2",
      "WINWING PTO2",
-     "F18 TAKEOFF PANEL 2"
+     "F18 TAKEOFF PANEL 2",
+     "WINWING F18 TAKEOFF PANEL 2"
     ],
     "note": "Successor of PTO with extra PROBE switch, MASTER CAUTION and annunciator buttons CTR/LI/RI/LO/RO. 41 buttons per EDCD map; every switch position is its own button, so they are listed as panel.button with the printed label."
    },
@@ -5571,7 +5664,7 @@
      "WINWING F18 COMBAT READY PANEL",
      "F18 COMBAT READY PANEL"
     ],
-    "note": "PID not found. Numbering (56 buttons) from the official manual drawing PCR-COMBAT READY PANEL V1.0; 3-position toggle numbers are top/side/bottom in the drawing, mapped here to up/center/down (inferred). HDG/CRS (38-43) are spring toggles / push knobs, positions inferred from drawing arrows."
+    "note": "USB 4098:BE05 per linux-hardware.org (market check 2026-11); HID name 'WINWING F18 COMBAT READY PANEL' also in DCS Scripts/Input/DefaultAssignments.lua. Numbering (56 buttons) from the official manual drawing PCR-COMBAT READY PANEL V1.0; 3-position toggle numbers are top/side/bottom in the drawing, mapped here to up/center/down (inferred). HDG/CRS (38-43) are spring toggles / push knobs, positions inferred from drawing arrows."
    },
    "image": "https://eu.winctrl.com/upload/picture/2022-07-06/upload_2f87d52134c987516dfb276886b596a6.jpg",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=322",
@@ -5940,7 +6033,8 @@
      "WINCTRL CarrierAce MFD C",
      "MFD1-L",
      "MFD1-C",
-     "MFD1-R"
+     "MFD1-R",
+     "WINWING MFD1-C"
     ],
     "note": "BEE0 = MFD1-C, BEE1 = MFD1-L, BEE2 = MFD1-R (USB strings on linux-hardware.org, checked 2026-11-14); controls are named for the left MFD. OSB numbers from the WinWing MFD1 manual key-position drawing: left column 1/3/5/7/9 (top to bottom), bottom row 12/14/16/18/20 (left to right), right column 31/29/27/25/23 (top to bottom), top row 42/40/38/36/34 (left to right); the narrow keys between the OSBs (2/4/6/8, 13/15/17/19, 24/26/28/30, 35/37/39/41) have no vocabulary name and are left out. Rockers: GAIN 10/11, CONT 22/21, SYM 33/32, DAY/NGT 43/44; brightness knob = Z axis (0-4095), 48 at the knob. Possible contradiction: the manual drawing lists the side switch as 45 (top) / 46 / 47 (bottom), while the existing EDCD-based entry names 47 SIDE UP and 45 SIDE DOWN (kept unchanged). 49/50 (knob left/right) come from the EDCD map only."
    },
@@ -6148,8 +6242,11 @@
    "hand": "none",
    "identify": {
     "vidPids": [],
-    "names": [],
-    "note": "Numbers 1-41 from the WinWing UFC1 manual key-position drawing (manual numbers taken as 1-based DirectInput buttons); labels as printed on the panel. 33/34, 35/36 and 37/38 are the three switches on the top edge, drawn without labels or direction. Five knobs are shown as 0-4095 axes but the manual gives no axis letters, so they have no input. USB PID not found."
+    "names": [
+     "WINWING UFC1",
+     "WINWING UFC1 + HUD1"
+    ],
+    "note": "Numbers 1-41 from the WinWing UFC1 manual key-position drawing (manual numbers taken as 1-based DirectInput buttons); labels as printed on the panel. 33/34, 35/36 and 37/38 are the three switches on the top edge, drawn without labels or direction. Five knobs are shown as 0-4095 axes but the manual gives no axis letters, so they have no input. HID names 'WINWING UFC1' and, with the HUD1 panel cabled to it, 'WINWING UFC1 + HUD1' from DCS Scripts/Input/DefaultAssignments.lua (panel defaults, no binds). USB PID not found (SimAppPro part id of the UFC is 0xBED0, but a part id is not the USB id - dcs-signal-converter PROTOCOL-WINCTRL.md)."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmUXrwgfuvjrnVnp12eudoju2Rcjk7cWkt4B3mCR1PxS9b",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=397",
@@ -6654,9 +6751,11 @@
      "4098:BF06"
     ],
     "names": [
-     "ICP"
+     "ICP",
+     "WINWING ICP",
+     "WINCTRL ViperAce ICP"
     ],
-    "note": "Numbers 1-34 and the four thumbwheel axes (Y = SYM, X = RET/DEPR, Ry = BRT, Rx = CONT, 0-4095) from the WinWing ICP manual drawing; manual numbers taken as 1-based DirectInput buttons. Printed panel labels (DRIFT C/O, NORM, WARN RESET, RTN, SEQ, FLIR, GAIN/LVL/AUTO) are visible in the drawing; keypad and top-row labels follow the F-16 ICP layout the panel replicates (drawing shows only numbers). 19/20 (lower-left rocker) and 29 (button next to RET/DEPR) are unlabeled in the drawing. Can be cascaded through MP1. USB PID not found."
+    "note": "Numbers 1-34 and the four thumbwheel axes (Y = SYM, X = RET/DEPR, Ry = BRT, Rx = CONT, 0-4095) from the WinWing ICP manual drawing; manual numbers taken as 1-based DirectInput buttons. Printed panel labels (DRIFT C/O, NORM, WARN RESET, RTN, SEQ, FLIR, GAIN/LVL/AUTO) are visible in the drawing; keypad and top-row labels follow the F-16 ICP layout the panel replicates (drawing shows only numbers). 19/20 (lower-left rocker) and 29 (button next to RET/DEPR) are unlabeled in the drawing. Can be cascaded through MP1. USB 4098:BF06: linux-hardware.org (name 'ICP') and dcs-signal-converter (product_name 'WINCTRL ViperAce ICP', usb_pid 48902 = 0xBF06, hardware-verified 2026-09-18). Old WinWing firmware name 'WINWING ICP' from DCS Scripts/Input/DefaultAssignments.lua."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmZLCq6pvPsVLQx8HUpCJta2RpcWnRCbXhx6eKXjRfxgtu",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=544",
@@ -7152,16 +7251,10 @@
    "hand": "none",
    "identify": {
     "vidPids": [
-     "4098:BB10",
-     "4098:BC1D",
-     "4098:BC1E",
-     "4098:BA01"
+     "4098:BB10"
     ],
     "names": [
-     "WINWING FCU",
-     "WINWING FCU-320 + EFIS-320L",
-     "WINWING FCU-320 + EFIS-320R",
-     "WINWING FCU-320 + EFIS-320L + EFIS-320R"
+     "WINWING FCU"
     ],
     "note": "Numbers from the WinWing FCU manual (V2.1) button drawing, confirmed by the X-Plane plugin button table (HID button index + 1). 1 = SPD/MACH, push buttons 2-9 (LOC, HDG-TRK/V/S-FPA, AP1, AP2, A/THR, EXPED, METRIC ALT, APPR). Knobs SPD/HDG/ALT/V/S in button mode: 10-13 / 14-17 / 18-21 / 22-25 = decrease, increase, push, pull; in axis mode X/Y/Z/Rx. 26/27 = ALT step 100/1000. With EFIS units attached the same device reports 4098:BC1D / BC1E / BA01 and adds EFIS buttons 33-62 (L) and 65-94 (R)."
    },
@@ -7367,15 +7460,11 @@
    "hand": "none",
    "identify": {
     "vidPids": [
-     "4098:BC1D",
-     "4098:BA01"
     ],
     "names": [
-     "FCU-EFIS Left",
-     "WINWING FCU-320 + EFIS-320L",
-     "WINWING FCU-320 + EFIS-320L + EFIS-320R"
+     "FCU-EFIS Left"
     ],
-    "note": "Cascaded to the FCU: the FCU then reports FCU + EFIS-L as 4098:BC1D (FCU + both EFIS = 4098:BA01, per X-Plane plugin). EFIS-L keys are buttons 33-62 of that device (WinWing EFIS-32L manual drawing; the X-Plane plugin reads EFIS-L as HID buttons 32-63, 0-based, with the same order). 42/43 = baro knob rotation, 40/41 = baro push/pull (STD), 44/45 = in Hg / h Pa."
+    "note": "No USB id of its own (not one USB device of its own: it reports through the FCU, see winwing-fcu-efis-l / -r / -lr). Cascaded to the FCU: the FCU then reports FCU + EFIS-L as 4098:BC1D (FCU + both EFIS = 4098:BA01, per X-Plane plugin). EFIS-L keys are buttons 33-62 of that device (WinWing EFIS-32L manual drawing; the X-Plane plugin reads EFIS-L as HID buttons 32-63, 0-based, with the same order). 42/43 = baro knob rotation, 40/41 = baro push/pull (STD), 44/45 = in Hg / h Pa."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmfE4CRrcVoer3T4Lo1FRrDo2bTCD7MenMRSGp8vcoKEwq",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=845",
@@ -7575,15 +7664,11 @@
    "hand": "none",
    "identify": {
     "vidPids": [
-     "4098:BC1E",
-     "4098:BA01"
     ],
     "names": [
-     "FCU-EFIS Right",
-     "WINWING FCU-320 + EFIS-320R",
-     "WINWING FCU-320 + EFIS-320L + EFIS-320R"
+     "FCU-EFIS Right"
     ],
-    "note": "Cascaded to the FCU: the FCU then reports FCU + EFIS-R as 4098:BC1E (FCU + both EFIS = 4098:BA01, per X-Plane plugin). EFIS-R keys are buttons 65-94 of that device (WinWing EFIS-32R manual drawing; the X-Plane plugin reads EFIS-R as HID buttons 64-95, 0-based, same order). Selector order on the right unit is VOR / OFF / ADF."
+    "note": "No USB id of its own (not one USB device of its own: it reports through the FCU, see winwing-fcu-efis-l / -r / -lr). Cascaded to the FCU: the FCU then reports FCU + EFIS-R as 4098:BC1E (FCU + both EFIS = 4098:BA01, per X-Plane plugin). EFIS-R keys are buttons 65-94 of that device (WinWing EFIS-32R manual drawing; the X-Plane plugin reads EFIS-R as HID buttons 64-95, 0-based, same order). Selector order on the right unit is VOR / OFF / ADF."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmeT8JXsvyggkPD4yjEh9za2nVPzKvXLiMm4sC1347GDC2",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=865",
@@ -9115,7 +9200,7 @@
      "WINWING PFP-3N-CO-PILOT",
      "WINWING PFP-3N-OBSERVER"
     ],
-    "note": "Boeing 737NG CDU. Numbers 1-71 from the WinWing PFP-3N manual drawing (LSK 1-12, BRT 18/19, EXEC 25, digits 30-41, letters 42-67, SP/DEL/'/'/CLR 68-71); key labels from the X-Plane plugin FMC hardware key table (HID button index + 1). BB35 = captain, BB39 = first officer, BB3D = observer."
+    "note": "Boeing 737NG CDU. Numbers 1-71 from the WinWing PFP-3N manual drawing (LSK 1-12, BRT 18/19, EXEC 25, digits 30-41, letters 42-67, SP/DEL/'/'/CLR 68-71); key labels from the X-Plane plugin FMC hardware key table (HID button index + 1). BB35 = captain, BB3D = first officer (co-pilot), BB39 = observer: MobiFlight definitions (WINWING PFP-3N-CO-PILOT = 0xBB3D, WINWING PFP-3N-OBSERVER = 0xBB39) and dcs-signal-converter (PFP3N_CoPilot 47933 = 0xBB3D, PFP3N_Observer 47929 = 0xBB39) agree and match the MCDU/PFP-4/PFP-7 pattern; only the X-Plane plugin comments swap them."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmaDjxSD91a5FxstVwcf957svzhZuAWR1NbdMPoHGkz8K8",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=965",
@@ -11269,11 +11354,13 @@
     {
      "input": "JOY_Z",
      "control": "throttle.axis.rotary.1",
+     "hotas": "throttle.wheel.ant_elev",
      "label": "ANT ELEV"
     },
     {
      "input": "JOY_RZ",
      "control": "throttle.axis.rotary.2",
+     "hotas": "throttle.knob.man_rng",
      "label": "MAN RNG"
     }
    ],
@@ -11384,6 +11471,7 @@
     {
      "input": "JOY_BTN18",
      "control": "throttle.button.5",
+     "hotas": "throttle.knob.man_rng.press",
      "label": "UNCAGE",
      "finger": "thumb",
      "type": "momentary"
@@ -11398,6 +11486,7 @@
     {
      "input": "JOY_BTN23",
      "control": "throttle.hat.1.press",
+     "hotas": "throttle.hat.mic.press",
      "label": "COMM",
      "finger": "thumb",
      "type": "momentary"
@@ -11405,6 +11494,7 @@
     {
      "input": "JOY_BTN24",
      "control": "throttle.hat.1.up",
+     "hotas": "throttle.hat.mic.up",
      "label": "VHF",
      "finger": "thumb",
      "type": "momentary"
@@ -11412,6 +11502,7 @@
     {
      "input": "JOY_BTN25",
      "control": "throttle.hat.1.right",
+     "hotas": "throttle.hat.mic.right",
      "label": "IFF IN",
      "finger": "thumb",
      "type": "momentary"
@@ -11419,6 +11510,7 @@
     {
      "input": "JOY_BTN26",
      "control": "throttle.hat.1.down",
+     "hotas": "throttle.hat.mic.down",
      "label": "UHF",
      "finger": "thumb",
      "type": "momentary"
@@ -11426,6 +11518,7 @@
     {
      "input": "JOY_BTN27",
      "control": "throttle.hat.1.left",
+     "hotas": "throttle.hat.mic.left",
      "label": "IFF OUT",
      "finger": "thumb",
      "type": "momentary"
@@ -11622,7 +11715,7 @@
     "names": [
      "WINWING F18 STARTUP PANEL"
     ],
-    "note": "Backlit F/A-18C left-console style side panel that is factory-mounted on the Super Taurus (T1) throttle base but has its own USB port (and a backup power port), so it is its own USB device (SimAppPro firmware names 18C_STARTUP_PANEL / F18_STARTUP_PANEL). Numbers 1-57 and the two knobs (Rx, Ry, 0-4095) from the WinWing '18 HANDLE + T1 Super Taurus Throttle Base' manual V1.1 section 3 drawing, read as: number above a switch = up, beside = center, below = down; 40/41/42 = ENG CRANK left/center/right (drawn with arrows next to the APU switch 38/39 and the APU READY LED); 54-57 = 4-position rotary. The drawing prints no other switch names, so the remaining switches carry no label. USB id not found."
+    "note": "Backlit F/A-18C left-console style side panel that is factory-mounted on the Super Taurus (T1) throttle base but has its own USB port (and a backup power port), so it is its own USB device (SimAppPro firmware names 18C_STARTUP_PANEL / F18_STARTUP_PANEL). Numbers 1-57 and the two knobs (Rx, Ry, 0-4095) from the WinWing '18 HANDLE + T1 Super Taurus Throttle Base' manual V1.1 section 3 drawing, read as: number above a switch = up, beside = center, below = down; 40/41/42 = ENG CRANK left/center/right (drawn with arrows next to the APU switch 38/39 and the APU READY LED); 54-57 = 4-position rotary. The drawing prints no other switch names, so the remaining switches carry no label. USB 4098:BE03 with name 'WINWING F18 STARTUP PANEL' per linux-hardware.org (market check 2026-11)."
    },
    "image": "https://eu.winctrl.com/static/ipfs/Qme8tA2Cn9ZTmRv6RvXkLdicZALDTNuEvFkfNdZjqK4mpM",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=308",
@@ -11933,6 +12026,2151 @@
     {
      "input": "JOY_BTN57",
      "control": "panel.selector.2.pos.4",
+     "type": "latched"
+    }
+   ]
+  },
+  {
+   "id": "winwing-strikeace-ex-throttle-grip-pair",
+   "name": "WinCtrl StrikeAce EX F-15EX Throttle, both handles (left + right)",
+   "kind": "throttle",
+   "hand": "left",
+   "base": "winwing-orion2-throttle-base",
+   "combines": [
+    "winwing-strikeace-throttle-grip-l",
+    "winwing-strikeace-ex-throttle-grip-r"
+   ],
+   "identify": {
+    "vidPids": [
+     "4098:BD64"
+    ],
+    "names": [
+     "WINCTRL Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R",
+     "Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R",
+     "WINWING Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R",
+     "F15EX HANDLE L + F15EX HANDLE R",
+     "WINWING THROTTLE BASE2 + F15EX HANDLE L + F15EX HANDLE R"
+    ],
+    "note": "Both F-15EX handles on the Orion 2 throttle base report as one USB device (4098:BD64; HID name seen in a tester report 2026-12-01: \"WINCTRL Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R\"). Controls = the right handle (3-44, X/Y/Z) and the left handle (50-62, Rz) together; the base buttons 65-111 come from the base."
+   },
+   "image": "https://eu.winctrl.com/static/ipfs/QmQYEJKNSVeeVUB52nzK3htknFXrzDq7HQVtZCqCAdN2vm",
+   "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=471",
+   "sources": [
+    "https://raw.githubusercontent.com/EDCD/EliteCustomButtonNames/main/files/INTO%20Bindings/DeviceButtonMaps/4098BD64.buttonMap",
+    "https://ratatoskr.run/linux-input/2026/04/8938200/t",
+    "https://github.com/torvalds/linux/blob/master/drivers/hid/hid-winwing.c"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "throttle.axis.ministick.x"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "throttle.axis.ministick.y"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "throttle.axis.rotary.1"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "throttle.axis.rotary.2"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN3",
+     "control": "throttle.button.1",
+     "finger": "thumb",
+     "label": "BOTTOM SWITCH PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "throttle.button.2",
+     "finger": "thumb",
+     "label": "BOTTOM SWITCH MID",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "throttle.button.3",
+     "finger": "thumb",
+     "label": "BOTTOM SWITCH PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "throttle.hat.1.up",
+     "finger": "thumb",
+     "label": "LOWER HAT UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "throttle.hat.1.fwd",
+     "finger": "thumb",
+     "label": "LOWER HAT PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "throttle.hat.1.down",
+     "finger": "thumb",
+     "label": "LOWER HAT DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "throttle.hat.1.aft",
+     "finger": "thumb",
+     "label": "LOWER HAT PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "throttle.hat.1.press",
+     "finger": "thumb",
+     "label": "LOWER HAT PRESS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "throttle.button.4",
+     "finger": "thumb",
+     "label": "SIDE BUTTON",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "throttle.hat.2.up",
+     "finger": "thumb",
+     "label": "MIDDLE BACK HAT UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "throttle.hat.2.fwd",
+     "finger": "thumb",
+     "label": "MIDDLE BACK HAT PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "throttle.hat.2.down",
+     "finger": "thumb",
+     "label": "MIDDLE BACK HAT DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "throttle.hat.2.aft",
+     "finger": "thumb",
+     "label": "MIDDLE BACK HAT PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "throttle.hat.2.press",
+     "finger": "thumb",
+     "label": "MIDDLE BACK HAT PRESS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "throttle.hat.3.up",
+     "finger": "thumb",
+     "label": "MIDDLE FRONT HAT UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "throttle.hat.3.fwd",
+     "finger": "thumb",
+     "label": "MIDDLE FRONT HAT PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "throttle.hat.3.down",
+     "finger": "thumb",
+     "label": "MIDDLE FRONT HAT DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "throttle.hat.3.aft",
+     "finger": "thumb",
+     "label": "MIDDLE FRONT HAT PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "throttle.hat.3.press",
+     "finger": "thumb",
+     "label": "MIDDLE FRONT HAT PRESS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "throttle.button.5",
+     "finger": "thumb",
+     "label": "TOP SWITCH PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "throttle.button.6",
+     "finger": "thumb",
+     "label": "TOP SWITCH MID",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "throttle.button.7",
+     "finger": "thumb",
+     "label": "TOP SWITCH PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "throttle.button.8",
+     "finger": "thumb",
+     "label": "BACK SMALL ROTARY UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "throttle.button.9",
+     "finger": "thumb",
+     "label": "BACK SMALL ROTARY MID",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "throttle.button.10",
+     "finger": "thumb",
+     "label": "BACK SMALL ROTARY DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN43",
+     "control": "throttle.button.11",
+     "finger": "thumb",
+     "label": "BACK SMALL ROTARY FULL UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN44",
+     "control": "throttle.button.12",
+     "finger": "thumb",
+     "label": "BACK SMALL ROTARY FULL DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "throttle.hat.4.up",
+     "finger": "thumb",
+     "label": "BACK HAT UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "throttle.hat.4.fwd",
+     "finger": "thumb",
+     "label": "BACK HAT PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "throttle.hat.4.down",
+     "finger": "thumb",
+     "label": "BACK HAT DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "throttle.hat.4.aft",
+     "finger": "thumb",
+     "label": "BACK HAT PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "throttle.hat.4.press",
+     "finger": "thumb",
+     "label": "BACK HAT PRESS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "throttle.ministick.press",
+     "finger": "thumb",
+     "label": "ANALOG STICK PRESS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "throttle.ministick.up",
+     "finger": "thumb",
+     "label": "ANALOG STICK UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "throttle.ministick.right",
+     "finger": "thumb",
+     "label": "ANALOG STICK RIGHT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "throttle.ministick.down",
+     "finger": "thumb",
+     "label": "ANALOG STICK DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "throttle.ministick.left",
+     "finger": "thumb",
+     "label": "ANALOG STICK LEFT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "throttle.button.13",
+     "finger": "thumb",
+     "label": "BACK ROTARY UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "throttle.button.14",
+     "finger": "thumb",
+     "label": "BACK ROTARY MID",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN42",
+     "control": "throttle.button.15",
+     "finger": "thumb",
+     "label": "BACK ROTARY DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN50",
+     "control": "throttle.button.1",
+     "finger": "thumb",
+     "label": "SMALL BUTTON RIGHT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN51",
+     "control": "throttle.hat.1.up",
+     "finger": "thumb",
+     "label": "BACK HAT UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN52",
+     "control": "throttle.hat.1.right",
+     "finger": "thumb",
+     "label": "BACK HAT RIGHT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN53",
+     "control": "throttle.hat.1.down",
+     "finger": "thumb",
+     "label": "BACK HAT DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN54",
+     "control": "throttle.hat.1.left",
+     "finger": "thumb",
+     "label": "BACK HAT LEFT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN55",
+     "control": "throttle.hat.1.press",
+     "finger": "thumb",
+     "label": "BACK HAT PRESS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN56",
+     "control": "throttle.button.2",
+     "finger": "thumb",
+     "label": "SMALL BUTTON LEFT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN57",
+     "control": "throttle.button.3",
+     "finger": "thumb",
+     "label": "SIDE LEVER UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN58",
+     "control": "throttle.button.4",
+     "finger": "thumb",
+     "label": "SIDE LEVER MID",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN59",
+     "control": "throttle.button.5",
+     "finger": "thumb",
+     "label": "SIDE LEVER DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN60",
+     "control": "throttle.button.6",
+     "finger": "thumb",
+     "label": "ROTARY UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN61",
+     "control": "throttle.button.7",
+     "finger": "thumb",
+     "label": "ROTARY MID",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN62",
+     "control": "throttle.button.8",
+     "finger": "thumb",
+     "label": "ROTARY DOWN",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "winwing-carrierace-ufc-hud",
+   "name": "WinCtrl CarrierAce F/A-18 UFC 2.0 + HUD panel",
+   "kind": "panel",
+   "hand": "none",
+   "combines": [
+    "winwing-carrierace-ufc",
+    "winwing-hud1"
+   ],
+   "identify": {
+    "vidPids": [
+     "4098:BEDE"
+    ],
+    "names": [
+     "WINCTRL CarrierAce UFC + CarrierAce HUD",
+     "WINWING CarrierAce UFC + CarrierAce HUD",
+     "CarrierAce UFC + CarrierAce HUD"
+    ],
+    "note": "The CarrierAce UFC with the HUD control panel cabled to it reports as one USB device (4098:BEDE, HID name \"WINCTRL CarrierAce UFC + CarrierAce HUD\", 8 axes, 128 buttons; tester report 2026-12-02). UFC keys keep the UFC numbers; the HUD panel's button numbers on this device are not published, so its switches have no input yet."
+   },
+   "image": "https://eu.winctrl.com/static/ipfs/QmRcJSzB6RoMNWUSCRkJz1MFqUXFLwLvTKCr8GdxwZLwnK",
+   "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=2085",
+   "sources": [
+    "https://en.winwing.cn/en/download",
+    "https://eu.winctrl.com/static/ipfs/QmNjs6oJuxhJ5KPNn5qAh84VkD6mMPkt6FLx4xwP6YDhfS"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "input": "JOY_RX",
+     "control": "panel.axis.1",
+     "label": "COMM 1 VOL"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "panel.axis.2",
+     "label": "COMM 2 VOL"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "panel.axis.3",
+     "label": "BRT"
+    },
+    {
+     "input": "JOY_SLIDER1",
+     "control": "panel.axis.4",
+     "label": "COMM 1 channel knob (axis mode)"
+    },
+    {
+     "input": "JOY_SLIDER2",
+     "control": "panel.axis.5",
+     "label": "COMM 2 channel knob (axis mode)"
+    },
+    {
+     "control": "panel.axis.1",
+     "label": "BRT"
+    },
+    {
+     "control": "panel.axis.2",
+     "label": "AOA"
+    },
+    {
+     "control": "panel.axis.3",
+     "label": "BLK LVL"
+    },
+    {
+     "control": "panel.axis.4",
+     "label": "BAL"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "panel.button.1",
+     "label": "I/P",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.2",
+     "label": "1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "panel.button.3",
+     "label": "2 N",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "panel.button.4",
+     "label": "3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "panel.button.5",
+     "label": "4 W",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "panel.button.6",
+     "label": "5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "panel.button.7",
+     "label": "6 E",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "panel.button.8",
+     "label": "7",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "panel.button.9",
+     "label": "8 S",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "panel.button.10",
+     "label": "9",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "panel.button.11",
+     "label": "CLR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "panel.button.12",
+     "label": "0 -",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "panel.button.13",
+     "label": "ENT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "panel.button.14",
+     "label": "OPTION SELECT 1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "panel.button.15",
+     "label": "OPTION SELECT 2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "panel.button.16",
+     "label": "OPTION SELECT 3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "panel.button.17",
+     "label": "OPTION SELECT 4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "panel.button.18",
+     "label": "OPTION SELECT 5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "panel.button.19",
+     "label": "EMCON",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "panel.button.20",
+     "label": "A/P",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.button.21",
+     "label": "IFF",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.button.22",
+     "label": "TCN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.button.23",
+     "label": "ILS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.button.24",
+     "label": "D/L",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.button.25",
+     "label": "BCN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.button.26",
+     "label": "ON/OFF",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "panel.selector.1.pos.1",
+     "label": "ADF 1",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "panel.selector.1.pos.2",
+     "label": "ADF OFF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "panel.selector.1.pos.3",
+     "label": "ADF 2",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "panel.encoder.1.ccw",
+     "label": "COMM 1 CHAN -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "panel.encoder.1.cw",
+     "label": "COMM 1 CHAN +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "panel.encoder.1.press",
+     "label": "COMM 1 CHAN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "panel.encoder.2.ccw",
+     "label": "COMM 2 CHAN -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "panel.encoder.2.cw",
+     "label": "COMM 2 CHAN +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "panel.encoder.2.press",
+     "label": "COMM 2 CHAN",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.selector.1.pos.1",
+     "label": "NORM",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.2",
+     "label": "REJ 1",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.3",
+     "label": "REJ 2",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.1.up",
+     "label": "DAY",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.1.down",
+     "label": "NIGHT",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.2.up",
+     "label": "ALT BARO",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.2.down",
+     "label": "ALT RDR",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.1.up",
+     "label": "ATT INS",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.1.center",
+     "label": "ATT AUTO",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.1.down",
+     "label": "ATT STBY",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.2.up",
+     "label": "VIDEO W/B",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.2.center",
+     "label": "VIDEO VID",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.2.down",
+     "label": "VIDEO OFF",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.3.up",
+     "label": "HDG",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.toggle3.4.up",
+     "label": "CRS",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "winwing-fcu-efis-l",
+   "name": "WinCtrl A320 FCU + EFIS L",
+   "kind": "panel",
+   "hand": "none",
+   "combines": [
+    "winwing-fcu",
+    "winwing-efis-l"
+   ],
+   "identify": {
+    "vidPids": [
+     "4098:BC1D"
+    ],
+    "names": [
+     "WINWING FCU-320 + EFIS-320L",
+     "WINCTRL FCU-320 + EFIS-320L"
+    ],
+    "note": "FCU with the EFIS unit(s) cascaded to it: one USB device (per the X-Plane plugin). Controls = the parts' (their numbers do not overlap)."
+   },
+   "image": "https://eu.winctrl.com/static/ipfs/QmdUtYTBr9WyssgZ32KpyKbhq3NpFZWcrr9uSZ8B7HUYzA",
+   "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=550",
+   "sources": [
+    "https://github.com/rswilem/winctrl-xplane-plugin",
+    "https://eu.winctrl.com/static/ipfs/QmaNia5yLCgSvvnhtU6n1k1bwDHfYV5K8CSdnLEk2K7MCx",
+    "https://github.com/rswilem/winctrl-xplane-plugin/blob/HEAD/src/include/products/fcu-efis/profiles/toliss-fcu-efis-profile.cpp"
+   ],
+   "confidence": "high",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "panel.axis.1",
+     "label": "SPD knob (axis mode)"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "panel.axis.2",
+     "label": "HDG knob (axis mode)"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "panel.axis.3",
+     "label": "ALT knob (axis mode)"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "panel.axis.4",
+     "label": "V/S knob (axis mode)"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.2",
+     "label": "LOC",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "panel.button.3",
+     "label": "HDG-TRK / V/S-FPA",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "panel.button.4",
+     "label": "AP1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "panel.button.5",
+     "label": "AP2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "panel.button.6",
+     "label": "A/THR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "panel.button.7",
+     "label": "EXPED",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "panel.button.8",
+     "label": "METRIC ALT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "panel.button.9",
+     "label": "APPR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "panel.encoder.1.ccw",
+     "label": "SPD -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "panel.encoder.1.cw",
+     "label": "SPD +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "panel.encoder.1.press",
+     "label": "SPD PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "panel.button.11",
+     "label": "SPD PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "panel.encoder.2.ccw",
+     "label": "HDG -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "panel.encoder.2.cw",
+     "label": "HDG +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "panel.encoder.2.press",
+     "label": "HDG PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "panel.button.12",
+     "label": "HDG PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "panel.encoder.3.ccw",
+     "label": "ALT -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "panel.encoder.3.cw",
+     "label": "ALT +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "panel.encoder.3.press",
+     "label": "ALT PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.button.13",
+     "label": "ALT PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.encoder.4.ccw",
+     "label": "V/S -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.encoder.4.cw",
+     "label": "V/S +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.encoder.4.press",
+     "label": "V/S PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.button.14",
+     "label": "V/S PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.selector.1.pos.1",
+     "label": "ALT 100",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "panel.selector.1.pos.2",
+     "label": "ALT 1000",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN1",
+     "control": "panel.button.1",
+     "label": "SPD/MACH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "panel.button.1",
+     "label": "FD",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "panel.button.2",
+     "label": "LS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "panel.button.3",
+     "label": "CSTR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "panel.button.4",
+     "label": "WPT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "panel.button.5",
+     "label": "VOR.D",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "panel.button.6",
+     "label": "NDB",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "panel.button.7",
+     "label": "ARPT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "panel.encoder.1.press",
+     "label": "BARO STD PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "panel.button.8",
+     "label": "BARO STD PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN42",
+     "control": "panel.encoder.1.ccw",
+     "label": "BARO -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN43",
+     "control": "panel.encoder.1.cw",
+     "label": "BARO +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN44",
+     "control": "panel.selector.1.pos.1",
+     "label": "in Hg",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN45",
+     "control": "panel.selector.1.pos.2",
+     "label": "h Pa",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN46",
+     "control": "panel.selector.2.pos.1",
+     "label": "ND MODE LS",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN47",
+     "control": "panel.selector.2.pos.2",
+     "label": "ND MODE VOR",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN48",
+     "control": "panel.selector.2.pos.3",
+     "label": "ND MODE NAV",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN49",
+     "control": "panel.selector.2.pos.4",
+     "label": "ND MODE ARC",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN50",
+     "control": "panel.selector.2.pos.5",
+     "label": "ND MODE PLAN",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN51",
+     "control": "panel.selector.3.pos.1",
+     "label": "ND RANGE 10",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN52",
+     "control": "panel.selector.3.pos.2",
+     "label": "ND RANGE 20",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN53",
+     "control": "panel.selector.3.pos.3",
+     "label": "ND RANGE 40",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN54",
+     "control": "panel.selector.3.pos.4",
+     "label": "ND RANGE 80",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN55",
+     "control": "panel.selector.3.pos.5",
+     "label": "ND RANGE 160",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN56",
+     "control": "panel.selector.3.pos.6",
+     "label": "ND RANGE 320",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN57",
+     "control": "panel.selector.4.pos.1",
+     "label": "NAV 1 ADF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN58",
+     "control": "panel.selector.4.pos.2",
+     "label": "NAV 1 OFF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN59",
+     "control": "panel.selector.4.pos.3",
+     "label": "NAV 1 VOR",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN60",
+     "control": "panel.selector.5.pos.1",
+     "label": "NAV 2 ADF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN61",
+     "control": "panel.selector.5.pos.2",
+     "label": "NAV 2 OFF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN62",
+     "control": "panel.selector.5.pos.3",
+     "label": "NAV 2 VOR",
+     "type": "latched"
+    }
+   ]
+  },
+  {
+   "id": "winwing-fcu-efis-r",
+   "name": "WinCtrl A320 FCU + EFIS R",
+   "kind": "panel",
+   "hand": "none",
+   "combines": [
+    "winwing-fcu",
+    "winwing-efis-r"
+   ],
+   "identify": {
+    "vidPids": [
+     "4098:BC1E"
+    ],
+    "names": [
+     "WINWING FCU-320 + EFIS-320R",
+     "WINCTRL FCU-320 + EFIS-320R"
+    ],
+    "note": "FCU with the EFIS unit(s) cascaded to it: one USB device (per the X-Plane plugin). Controls = the parts' (their numbers do not overlap)."
+   },
+   "image": "https://eu.winctrl.com/static/ipfs/QmdUtYTBr9WyssgZ32KpyKbhq3NpFZWcrr9uSZ8B7HUYzA",
+   "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=550",
+   "sources": [
+    "https://github.com/rswilem/winctrl-xplane-plugin",
+    "https://eu.winctrl.com/static/ipfs/QmaNia5yLCgSvvnhtU6n1k1bwDHfYV5K8CSdnLEk2K7MCx",
+    "https://github.com/rswilem/winctrl-xplane-plugin/blob/HEAD/src/include/products/fcu-efis/profiles/toliss-fcu-efis-profile.cpp"
+   ],
+   "confidence": "high",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "panel.axis.1",
+     "label": "SPD knob (axis mode)"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "panel.axis.2",
+     "label": "HDG knob (axis mode)"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "panel.axis.3",
+     "label": "ALT knob (axis mode)"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "panel.axis.4",
+     "label": "V/S knob (axis mode)"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.2",
+     "label": "LOC",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "panel.button.3",
+     "label": "HDG-TRK / V/S-FPA",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "panel.button.4",
+     "label": "AP1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "panel.button.5",
+     "label": "AP2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "panel.button.6",
+     "label": "A/THR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "panel.button.7",
+     "label": "EXPED",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "panel.button.8",
+     "label": "METRIC ALT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "panel.button.9",
+     "label": "APPR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "panel.encoder.1.ccw",
+     "label": "SPD -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "panel.encoder.1.cw",
+     "label": "SPD +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "panel.encoder.1.press",
+     "label": "SPD PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "panel.button.11",
+     "label": "SPD PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "panel.encoder.2.ccw",
+     "label": "HDG -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "panel.encoder.2.cw",
+     "label": "HDG +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "panel.encoder.2.press",
+     "label": "HDG PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "panel.button.12",
+     "label": "HDG PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "panel.encoder.3.ccw",
+     "label": "ALT -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "panel.encoder.3.cw",
+     "label": "ALT +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "panel.encoder.3.press",
+     "label": "ALT PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.button.13",
+     "label": "ALT PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.encoder.4.ccw",
+     "label": "V/S -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.encoder.4.cw",
+     "label": "V/S +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.encoder.4.press",
+     "label": "V/S PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.button.14",
+     "label": "V/S PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.selector.1.pos.1",
+     "label": "ALT 100",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "panel.selector.1.pos.2",
+     "label": "ALT 1000",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN1",
+     "control": "panel.button.1",
+     "label": "SPD/MACH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN65",
+     "control": "panel.button.1",
+     "label": "FD",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN66",
+     "control": "panel.button.2",
+     "label": "LS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN67",
+     "control": "panel.button.3",
+     "label": "CSTR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN68",
+     "control": "panel.button.4",
+     "label": "WPT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN69",
+     "control": "panel.button.5",
+     "label": "VOR.D",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN70",
+     "control": "panel.button.6",
+     "label": "NDB",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN71",
+     "control": "panel.button.7",
+     "label": "ARPT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN72",
+     "control": "panel.encoder.1.press",
+     "label": "BARO STD PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN73",
+     "control": "panel.button.8",
+     "label": "BARO STD PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN74",
+     "control": "panel.encoder.1.ccw",
+     "label": "BARO -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN75",
+     "control": "panel.encoder.1.cw",
+     "label": "BARO +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN76",
+     "control": "panel.selector.1.pos.1",
+     "label": "in Hg",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN77",
+     "control": "panel.selector.1.pos.2",
+     "label": "h Pa",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN78",
+     "control": "panel.selector.2.pos.1",
+     "label": "ND MODE LS",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN79",
+     "control": "panel.selector.2.pos.2",
+     "label": "ND MODE VOR",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN80",
+     "control": "panel.selector.2.pos.3",
+     "label": "ND MODE NAV",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN81",
+     "control": "panel.selector.2.pos.4",
+     "label": "ND MODE ARC",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN82",
+     "control": "panel.selector.2.pos.5",
+     "label": "ND MODE PLAN",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN83",
+     "control": "panel.selector.3.pos.1",
+     "label": "ND RANGE 10",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN84",
+     "control": "panel.selector.3.pos.2",
+     "label": "ND RANGE 20",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN85",
+     "control": "panel.selector.3.pos.3",
+     "label": "ND RANGE 40",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN86",
+     "control": "panel.selector.3.pos.4",
+     "label": "ND RANGE 80",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN87",
+     "control": "panel.selector.3.pos.5",
+     "label": "ND RANGE 160",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN88",
+     "control": "panel.selector.3.pos.6",
+     "label": "ND RANGE 320",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN89",
+     "control": "panel.selector.4.pos.1",
+     "label": "NAV 1 VOR",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN90",
+     "control": "panel.selector.4.pos.2",
+     "label": "NAV 1 OFF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN91",
+     "control": "panel.selector.4.pos.3",
+     "label": "NAV 1 ADF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN92",
+     "control": "panel.selector.5.pos.1",
+     "label": "NAV 2 VOR",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN93",
+     "control": "panel.selector.5.pos.2",
+     "label": "NAV 2 OFF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN94",
+     "control": "panel.selector.5.pos.3",
+     "label": "NAV 2 ADF",
+     "type": "latched"
+    }
+   ]
+  },
+  {
+   "id": "winwing-fcu-efis-lr",
+   "name": "WinCtrl A320 FCU + EFIS L + EFIS R",
+   "kind": "panel",
+   "hand": "none",
+   "combines": [
+    "winwing-fcu",
+    "winwing-efis-l",
+    "winwing-efis-r"
+   ],
+   "identify": {
+    "vidPids": [
+     "4098:BA01"
+    ],
+    "names": [
+     "WINWING FCU-320 + EFIS-320L + EFIS-320R",
+     "WINCTRL FCU-320 + EFIS-320L + EFIS-320R"
+    ],
+    "note": "FCU with the EFIS unit(s) cascaded to it: one USB device (per the X-Plane plugin). Controls = the parts' (their numbers do not overlap)."
+   },
+   "image": "https://eu.winctrl.com/static/ipfs/QmdUtYTBr9WyssgZ32KpyKbhq3NpFZWcrr9uSZ8B7HUYzA",
+   "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=550",
+   "sources": [
+    "https://github.com/rswilem/winctrl-xplane-plugin",
+    "https://eu.winctrl.com/static/ipfs/QmaNia5yLCgSvvnhtU6n1k1bwDHfYV5K8CSdnLEk2K7MCx",
+    "https://github.com/rswilem/winctrl-xplane-plugin/blob/HEAD/src/include/products/fcu-efis/profiles/toliss-fcu-efis-profile.cpp"
+   ],
+   "confidence": "high",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "panel.axis.1",
+     "label": "SPD knob (axis mode)"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "panel.axis.2",
+     "label": "HDG knob (axis mode)"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "panel.axis.3",
+     "label": "ALT knob (axis mode)"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "panel.axis.4",
+     "label": "V/S knob (axis mode)"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.2",
+     "label": "LOC",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "panel.button.3",
+     "label": "HDG-TRK / V/S-FPA",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "panel.button.4",
+     "label": "AP1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "panel.button.5",
+     "label": "AP2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "panel.button.6",
+     "label": "A/THR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "panel.button.7",
+     "label": "EXPED",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "panel.button.8",
+     "label": "METRIC ALT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "panel.button.9",
+     "label": "APPR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "panel.encoder.1.ccw",
+     "label": "SPD -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "panel.encoder.1.cw",
+     "label": "SPD +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "panel.encoder.1.press",
+     "label": "SPD PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "panel.button.11",
+     "label": "SPD PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "panel.encoder.2.ccw",
+     "label": "HDG -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "panel.encoder.2.cw",
+     "label": "HDG +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "panel.encoder.2.press",
+     "label": "HDG PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "panel.button.12",
+     "label": "HDG PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "panel.encoder.3.ccw",
+     "label": "ALT -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "panel.encoder.3.cw",
+     "label": "ALT +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "panel.encoder.3.press",
+     "label": "ALT PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.button.13",
+     "label": "ALT PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.encoder.4.ccw",
+     "label": "V/S -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.encoder.4.cw",
+     "label": "V/S +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.encoder.4.press",
+     "label": "V/S PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.button.14",
+     "label": "V/S PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.selector.1.pos.1",
+     "label": "ALT 100",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "panel.selector.1.pos.2",
+     "label": "ALT 1000",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN1",
+     "control": "panel.button.1",
+     "label": "SPD/MACH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "panel.button.1",
+     "label": "FD",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "panel.button.2",
+     "label": "LS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "panel.button.3",
+     "label": "CSTR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "panel.button.4",
+     "label": "WPT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "panel.button.5",
+     "label": "VOR.D",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "panel.button.6",
+     "label": "NDB",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "panel.button.7",
+     "label": "ARPT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "panel.encoder.1.press",
+     "label": "BARO STD PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "panel.button.8",
+     "label": "BARO STD PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN42",
+     "control": "panel.encoder.1.ccw",
+     "label": "BARO -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN43",
+     "control": "panel.encoder.1.cw",
+     "label": "BARO +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN44",
+     "control": "panel.selector.1.pos.1",
+     "label": "in Hg",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN45",
+     "control": "panel.selector.1.pos.2",
+     "label": "h Pa",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN46",
+     "control": "panel.selector.2.pos.1",
+     "label": "ND MODE LS",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN47",
+     "control": "panel.selector.2.pos.2",
+     "label": "ND MODE VOR",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN48",
+     "control": "panel.selector.2.pos.3",
+     "label": "ND MODE NAV",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN49",
+     "control": "panel.selector.2.pos.4",
+     "label": "ND MODE ARC",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN50",
+     "control": "panel.selector.2.pos.5",
+     "label": "ND MODE PLAN",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN51",
+     "control": "panel.selector.3.pos.1",
+     "label": "ND RANGE 10",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN52",
+     "control": "panel.selector.3.pos.2",
+     "label": "ND RANGE 20",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN53",
+     "control": "panel.selector.3.pos.3",
+     "label": "ND RANGE 40",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN54",
+     "control": "panel.selector.3.pos.4",
+     "label": "ND RANGE 80",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN55",
+     "control": "panel.selector.3.pos.5",
+     "label": "ND RANGE 160",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN56",
+     "control": "panel.selector.3.pos.6",
+     "label": "ND RANGE 320",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN57",
+     "control": "panel.selector.4.pos.1",
+     "label": "NAV 1 ADF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN58",
+     "control": "panel.selector.4.pos.2",
+     "label": "NAV 1 OFF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN59",
+     "control": "panel.selector.4.pos.3",
+     "label": "NAV 1 VOR",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN60",
+     "control": "panel.selector.5.pos.1",
+     "label": "NAV 2 ADF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN61",
+     "control": "panel.selector.5.pos.2",
+     "label": "NAV 2 OFF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN62",
+     "control": "panel.selector.5.pos.3",
+     "label": "NAV 2 VOR",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN65",
+     "control": "panel.button.1",
+     "label": "FD",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN66",
+     "control": "panel.button.2",
+     "label": "LS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN67",
+     "control": "panel.button.3",
+     "label": "CSTR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN68",
+     "control": "panel.button.4",
+     "label": "WPT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN69",
+     "control": "panel.button.5",
+     "label": "VOR.D",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN70",
+     "control": "panel.button.6",
+     "label": "NDB",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN71",
+     "control": "panel.button.7",
+     "label": "ARPT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN72",
+     "control": "panel.encoder.1.press",
+     "label": "BARO STD PUSH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN73",
+     "control": "panel.button.8",
+     "label": "BARO STD PULL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN74",
+     "control": "panel.encoder.1.ccw",
+     "label": "BARO -",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN75",
+     "control": "panel.encoder.1.cw",
+     "label": "BARO +",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN76",
+     "control": "panel.selector.1.pos.1",
+     "label": "in Hg",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN77",
+     "control": "panel.selector.1.pos.2",
+     "label": "h Pa",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN78",
+     "control": "panel.selector.2.pos.1",
+     "label": "ND MODE LS",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN79",
+     "control": "panel.selector.2.pos.2",
+     "label": "ND MODE VOR",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN80",
+     "control": "panel.selector.2.pos.3",
+     "label": "ND MODE NAV",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN81",
+     "control": "panel.selector.2.pos.4",
+     "label": "ND MODE ARC",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN82",
+     "control": "panel.selector.2.pos.5",
+     "label": "ND MODE PLAN",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN83",
+     "control": "panel.selector.3.pos.1",
+     "label": "ND RANGE 10",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN84",
+     "control": "panel.selector.3.pos.2",
+     "label": "ND RANGE 20",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN85",
+     "control": "panel.selector.3.pos.3",
+     "label": "ND RANGE 40",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN86",
+     "control": "panel.selector.3.pos.4",
+     "label": "ND RANGE 80",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN87",
+     "control": "panel.selector.3.pos.5",
+     "label": "ND RANGE 160",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN88",
+     "control": "panel.selector.3.pos.6",
+     "label": "ND RANGE 320",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN89",
+     "control": "panel.selector.4.pos.1",
+     "label": "NAV 1 VOR",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN90",
+     "control": "panel.selector.4.pos.2",
+     "label": "NAV 1 OFF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN91",
+     "control": "panel.selector.4.pos.3",
+     "label": "NAV 1 ADF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN92",
+     "control": "panel.selector.5.pos.1",
+     "label": "NAV 2 VOR",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN93",
+     "control": "panel.selector.5.pos.2",
+     "label": "NAV 2 OFF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN94",
+     "control": "panel.selector.5.pos.3",
+     "label": "NAV 2 ADF",
      "type": "latched"
     }
    ]

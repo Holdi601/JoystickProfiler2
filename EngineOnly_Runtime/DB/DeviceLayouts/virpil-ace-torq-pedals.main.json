@@ -46,14 +46,16 @@
   "callouts": {
     "version": 1,
     "width": 1426,
-    "height": 1038,
+    "height": 1122,
     "picture": [407, 19, 1000, 1000],
     "rowHeight": 24,
     "mainWidth": 204,
     "modWidth": 132,
-    "otherY": -1,
+    "otherY": 1038,
     "tables": [
-      {"id": "pedals.axis.rudder", "title": "Rudder (Z)", "parts": ["pedals.axis.rudder"], "side": "left", "x": 19, "y": 420, "width": 360, "modifier": true, "spot": [0.5, 0.43], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "pedals.axis.rudder"}]}
+      {"id": "pedals.axis.rudder", "title": "Rudder (Z)", "parts": ["pedals.axis.rudder"], "side": "left", "x": 19, "y": 420, "width": 360, "modifier": true, "spot": [0.5, 0.43], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "pedals.axis.rudder"}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "other", "x": 19, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "other", "x": 386, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
     ],
     "lines": [
       {"table": "pedals.axis.rudder", "points": [[907, 449], [379, 449]]}

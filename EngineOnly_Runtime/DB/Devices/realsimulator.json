@@ -1,7 +1,9 @@
 {
  "vendor": "RealSimulator",
  "officialHosts": [
-  "realsimulator.com"
+  "realsimulator.com",
+  "www.thrustmaster.com",
+  "support.thrustmaster.com"
  ],
  "devices": [
   {
@@ -10,10 +12,18 @@
    "kind": "base",
    "hand": "none",
    "identify": {
+    "vidPids": [
+     "12E0:2001"
+    ],
     "names": [
+     "RS Keyboard",
+     "FSSB R3L MJF SGRH",
+     "FSSB R3 MJF SGRH",
+     "FSSB R3 MJF J+B",
+     "FSSB R3L MJF J+B",
      "Real Simulator FSSB-R3"
     ],
-    "note": "Up to 64 DX buttons with F16SGRH: buttons 0-31 on the first HID device, 32-63 on a second HID device (two devices appear in Windows). Mini-USB config port; firmware has 8 memory slots. VID:PID not published."
+    "note": "Up to 64 DX buttons. USB 12E0:2001 (vendor 12E0 = Electronica Mecanica y Control S.A. / EMYCSA, RealSimulator's company), the same id for every FSSB-R3 generation (FSSB R3 Warthog in Falcon BMS DeviceSorting dumps, FSSB-R3L MkII Ultra in a Windows support file). Composite USB device: HID game controller on interface 0 (mi_00), plus a keyboard (programmable keystrokes), a mouse and a comms port. The HID product string read from mi_00 is 'RS Keyboard'; the joystick name Windows/games show is 'FSSB R3 MJF SGRH' after RS_HID_DEV_TOOL ran ('FSSB R3 MJF J+B' / 'FSSB R3L MJF J+B' before; Falcon BMS key files show 'FSSB R3L MJF SGRH'); users can rename it. Firmware MJF_FW_F16-18_5 (R3 Lighting) / MK2 MJF_FW_F16-18_5_02_0 (MkII Ultra): one HID game device with X (roll), Y (pitch), 64 buttons and one POV hat; older firmwares had 2 or 3 HID game devices. Grip numbering: see the grip entries (RealSimulator grips use 64 buttons; Thrustmaster compatible grips DX0-18 plus trim DX27-30). No twist axis. Mini-USB config port; 8 memory slots with RS grips, 4 with TM compatible grips."
    },
    "image": "https://realsimulator.com/wp-content/uploads/2020/01/FSSB_R3_2021.jpg",
    "productUrl": "https://realsimulator.com/fssb-r3-lighting/",
@@ -30,10 +40,6 @@
     {
      "input": "JOY_Y",
      "control": "stick.axis.pitch"
-    },
-    {
-     "input": "JOY_RZ",
-     "control": "stick.axis.twist"
     }
    ],
    "controls": []
@@ -44,16 +50,25 @@
    "kind": "base",
    "hand": "none",
    "identify": {
+    "vidPids": [
+     "12E0:2001"
+    ],
     "names": [
+     "RS Keyboard",
+     "FSSB R3L MJF SGRH",
+     "FSSB R3 MJF SGRH",
+     "FSSB R3 MJF J+B",
+     "FSSB R3L MJF J+B",
      "Real Simulator FSSB-R3"
     ],
-    "note": "Second version of the R3 Lighting with new sensor board; same firmware/numbering."
+    "note": "Second version of the R3 Lighting with a new sensor board; firmware MK2 MJF_FW_F16-18_5_02_0. USB 12E0:2001 (vendor 12E0 = Electronica Mecanica y Control S.A. / EMYCSA, RealSimulator's company), the same id for every FSSB-R3 generation (FSSB R3 Warthog in Falcon BMS DeviceSorting dumps, FSSB-R3L MkII Ultra in a Windows support file). Composite USB device: HID game controller on interface 0 (mi_00), plus a keyboard (programmable keystrokes), a mouse and a comms port. The HID product string read from mi_00 is 'RS Keyboard'; the joystick name Windows/games show is 'FSSB R3 MJF SGRH' after RS_HID_DEV_TOOL ran ('FSSB R3 MJF J+B' / 'FSSB R3L MJF J+B' before; Falcon BMS key files show 'FSSB R3L MJF SGRH'); users can rename it. Firmware MJF_FW_F16-18_5 (R3 Lighting) / MK2 MJF_FW_F16-18_5_02_0 (MkII Ultra): one HID game device with X (roll), Y (pitch), 64 buttons and one POV hat; older firmwares had 2 or 3 HID game devices. Grip numbering: see the grip entries (RealSimulator grips use 64 buttons; Thrustmaster compatible grips DX0-18 plus trim DX27-30). No twist axis. A tester's unit (2026-12-06): 12E0:2001, mi_00, 'RS Keyboard', axes Y,X, 64 buttons, 1 hat. Takes all RealSimulator and Thrustmaster compatible grips (product page)."
    },
    "productUrl": "https://realsimulator.com/fssb-r3-ultra/",
    "sources": [
     "https://www.realsimulator.com/download/FSSB-R3_User_Guide.pdf"
    ],
    "confidence": "medium",
+   "image": "https://realsimulator.com/wp-content/uploads/2022/12/FSSB-R3L_ULTRA.png",
    "axes": [
     {
      "input": "JOY_X",
@@ -62,10 +77,6 @@
     {
      "input": "JOY_Y",
      "control": "stick.axis.pitch"
-    },
-    {
-     "input": "JOY_RZ",
-     "control": "stick.axis.twist"
     }
    ],
    "controls": []
@@ -87,6 +98,10 @@
     "https://www.realsimulator.com/download/F16SGRH_User_Guide_EN.pdf"
    ],
    "confidence": "high",
+   "fitsBases": [
+    "realsim-fssb-r3-ultra",
+    "realsim-fssb-r3-warthog"
+   ],
    "axes": [
     {
      "input": "JOY_X",
@@ -95,10 +110,6 @@
     {
      "input": "JOY_Y",
      "control": "stick.axis.pitch"
-    },
-    {
-     "input": "JOY_RZ",
-     "control": "stick.axis.twist"
     }
    ],
    "controls": [
@@ -133,6 +144,7 @@
     {
      "control": "stick.button.thumb.1",
      "input": "JOY_BTN5",
+     "hotas": "stick.button.index_lower",
      "label": "NWS Nosewheel Steering",
      "finger": "thumb",
      "type": "momentary"
@@ -373,6 +385,9 @@
     "https://www.realsimulator.com/download/F18CGRH_User_Guide_EN.pdf"
    ],
    "confidence": "high",
+   "fitsBases": [
+    "realsim-fssb-r3-ultra"
+   ],
    "axes": [
     {
      "input": "JOY_X",
@@ -381,10 +396,6 @@
     {
      "input": "JOY_Y",
      "control": "stick.axis.pitch"
-    },
-    {
-     "input": "JOY_RZ",
-     "control": "stick.axis.twist"
     }
    ],
    "controls": [
@@ -405,6 +416,7 @@
     {
      "control": "stick.button.thumb.1",
      "input": "JOY_BTN5",
+     "hotas": "stick.button.index_lower",
      "label": "NWS Nosewheel Steering",
      "finger": "thumb",
      "type": "momentary"
@@ -475,6 +487,10 @@
     {
      "control": "stick.hat.cms.up",
      "input": "JOY_BTN15",
+     "hotas": [
+      "stick.hat.weapon_select.up",
+      "stick.hat.cms.up"
+     ],
      "label": "CMS (Weapon Select) up",
      "finger": "thumb",
      "type": "momentary"
@@ -482,6 +498,10 @@
     {
      "control": "stick.hat.cms.right",
      "input": "JOY_BTN16",
+     "hotas": [
+      "stick.hat.weapon_select.right",
+      "stick.hat.cms.right"
+     ],
      "label": "CMS (Weapon Select) right",
      "finger": "thumb",
      "type": "momentary"
@@ -489,6 +509,10 @@
     {
      "control": "stick.hat.cms.down",
      "input": "JOY_BTN17",
+     "hotas": [
+      "stick.hat.weapon_select.down",
+      "stick.hat.cms.down"
+     ],
      "label": "CMS (Weapon Select) down",
      "finger": "thumb",
      "type": "momentary"
@@ -496,6 +520,10 @@
     {
      "control": "stick.hat.cms.left",
      "input": "JOY_BTN18",
+     "hotas": [
+      "stick.hat.weapon_select.left",
+      "stick.hat.cms.left"
+     ],
      "label": "CMS (Weapon Select) left",
      "finger": "thumb",
      "type": "momentary"
@@ -503,6 +531,10 @@
     {
      "control": "stick.hat.cms.press",
      "input": "JOY_BTN19",
+     "hotas": [
+      "stick.hat.weapon_select.press",
+      "stick.hat.cms.press"
+     ],
      "label": "CMS (Weapon Select) center",
      "finger": "thumb",
      "type": "momentary"
@@ -1693,6 +1725,922 @@
      "control": "throttle.cage",
      "label": "Range push (S2)",
      "finger": "index",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "realsim-fssb-r3-warthog",
+   "name": "RealSimulator FSSB R3 Warthog (force sensor base for the HOTAS Warthog, first R3 generation)",
+   "kind": "base",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "12E0:2001"
+    ],
+    "names": [
+     "FSSB R3 Warthog"
+    ],
+    "note": "First FSSB-R3 (replaces the HOTAS Warthog gimbal; own RealSimulator electronics, mini-USB; the older FSSB R1/R2 had no own electronics and report as the Thrustmaster base). Maker page: Windows shows it as 'FSSB R3 Warthog'. Falcon BMS DeviceSorting.txt dumps list {200112E0-0000-0000-0000-504944564944} 'FSSB R3 Warthog' three times (MJF firmware with 3 DX button sets = 3 HID game devices, same VID:PID and name). USB vendor 12E0 = Electronica Mecanica y Control S.A. (EMYCSA, RealSimulator's company). Axes X (roll) and Y (pitch) only. Takes Thrustmaster compatible grips (Cougar, Warthog) with firmware MJF_FW_1_xx and the RealSimulator F16SGRH with MJF_FW_F16_SG. Trim-as-buttons numbers of this classic firmware differ from the R3 Lighting (not documented here)."
+   },
+   "productUrl": "http://www.realsimulator.com/html/fssb_r3_warthog.html",
+   "sources": [
+    "https://web.archive.org/web/20131018061508/http://www.realsimulator.com/html/fssb_r3_warthog.html",
+    "https://forum.falcon-bms.com/post/184102",
+    "https://github.com/chihirobelmo/FalconBMS-Alternative-Launcher/blob/master/Falcon%20BMS%20Alternative%20Launcher/Stock/Setup.v100.FSSB%20R3%20Warthog%20%7BStock%7D.xml",
+    "https://www.realsimulator.com/download/FSSB-R3_User_Guide.pdf",
+    "https://www.the-sz.com/products/usbid/index.php?v=0x12E0"
+   ],
+   "confidence": "high",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": []
+  },
+  {
+   "id": "realsim-fssb-tm-warthog-grip",
+   "name": "Thrustmaster HOTAS Warthog grip on a RealSimulator FSSB-R3",
+   "kind": "stick",
+   "hand": "right",
+   "base": "realsim-fssb-r3-lighting",
+   "fitsBases": [
+    "realsim-fssb-r3-ultra",
+    "realsim-fssb-r3-warthog"
+   ],
+   "identify": {
+    "note": "The A-10C Warthog stick grip on an FSSB-R3 base (5-pin mini-DIN). Numbers from the FSSB-R3 User Guide v3.01 table for TM compatible grips (firmware MJF_FW_F16-18_5, one HID game device with X/Y and 64 buttons; DX n = JOY_BTN n+1): DX0 trigger 1, DX1 weapon release, DX2 pinky (TM S3), DX3 paddle (S4), DX4 NWS / missile step (S1), DX5 trigger 2, DX6-9 TMS up/right/down/left, DX10-13 DMS, DX14-17 CMS, DX18 CMS centre, DX19-26 spare, DX27-30 trim up/right/down/left (always sent), DX31-63 spare. The trim hat is also POV 1 while the firmware's HAT option is POV (default); in TRIM mode only DX27-30 remain, so the catalog keeps the trim on POV 1. Same order in a Falcon BMS key file of an FSSB-R3L MkII Ultra with a TM F-16 grip (DX0-17, trim on DX27-30) and in the Alternative Launcher stock profile of the FSSB R3 Warthog (DX0-17, trim on POV). Grip buttons appear on the base's USB device (12E0:2001). Warthog switch names: S3 = nosewheel steering button (FSSB calls it pinky), S1 = master mode control button (FSSB: NWS / missile step). The grip reports through its base (no USB id or name of its own): the base is identified and the grip is picked."
+   },
+   "image": "https://www.thrustmaster.com/wp-content/uploads/2023/03/HotasWarthoFlightStick-pichi-768x768-2.webp",
+   "productUrl": "https://realsimulator.com/fssb-r3-lighting/",
+   "sources": [
+    "https://www.realsimulator.com/download/FSSB-R3_User_Guide.pdf",
+    "https://forum.falcon-bms.com/post/382320",
+    "https://github.com/chihirobelmo/FalconBMS-Alternative-Launcher/blob/master/Falcon%20BMS%20Alternative%20Launcher/Stock/Setup.v100.FSSB%20R3%20Warthog%20%7BStock%7D.xml"
+   ],
+   "confidence": "high",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "stick.trigger.stage1",
+     "label": "TG1 trigger first stage",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "stick.weapon_release",
+     "label": "S2 weapon release",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "stick.pinky.button",
+     "label": "S3 nosewheel steering button (lower front)",
+     "finger": "pinky",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "stick.pinky.lever",
+     "label": "S4 paddle switch",
+     "finger": "pinky",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "stick.button.thumb.1",
+     "label": "S1 master mode control button",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "stick.trigger.stage2",
+     "label": "TG2 trigger second stage",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "stick.hat.tms.up",
+     "label": "H2 TMS up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "stick.hat.tms.right",
+     "label": "H2 TMS right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "stick.hat.tms.down",
+     "label": "H2 TMS down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "stick.hat.tms.left",
+     "label": "H2 TMS left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "stick.hat.dms.up",
+     "label": "H3 DMS up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "stick.hat.dms.right",
+     "label": "H3 DMS right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "stick.hat.dms.down",
+     "label": "H3 DMS down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "stick.hat.dms.left",
+     "label": "H3 DMS left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "stick.hat.cms.up",
+     "label": "H4 CMS up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "stick.hat.cms.right",
+     "label": "H4 CMS right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "stick.hat.cms.down",
+     "label": "H4 CMS down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "stick.hat.cms.left",
+     "label": "H4 CMS left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "stick.hat.cms.press",
+     "label": "H4 CMS press",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_U",
+     "control": "stick.hat.trim.up",
+     "label": "H1 trim hat up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_R",
+     "control": "stick.hat.trim.right",
+     "label": "H1 trim hat right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_D",
+     "control": "stick.hat.trim.down",
+     "label": "H1 trim hat down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_L",
+     "control": "stick.hat.trim.left",
+     "label": "H1 trim hat left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "stick.base.button.20",
+     "label": "spare input 20 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "stick.base.button.21",
+     "label": "spare input 21 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "stick.base.button.22",
+     "label": "spare input 22 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "stick.base.button.23",
+     "label": "spare input 23 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "stick.base.button.24",
+     "label": "spare input 24 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "stick.base.button.25",
+     "label": "spare input 25 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "stick.base.button.26",
+     "label": "spare input 26 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "stick.base.button.27",
+     "label": "spare input 27 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "stick.base.button.32",
+     "label": "spare input 32 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "stick.base.button.33",
+     "label": "spare input 33 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "stick.base.button.34",
+     "label": "spare input 34 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "stick.base.button.35",
+     "label": "spare input 35 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "stick.base.button.36",
+     "label": "spare input 36 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "stick.base.button.37",
+     "label": "spare input 37 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "stick.base.button.38",
+     "label": "spare input 38 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "stick.base.button.39",
+     "label": "spare input 39 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "stick.base.button.40",
+     "label": "spare input 40 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "stick.base.button.41",
+     "label": "spare input 41 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN42",
+     "control": "stick.base.button.42",
+     "label": "spare input 42 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN43",
+     "control": "stick.base.button.43",
+     "label": "spare input 43 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN44",
+     "control": "stick.base.button.44",
+     "label": "spare input 44 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN45",
+     "control": "stick.base.button.45",
+     "label": "spare input 45 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN46",
+     "control": "stick.base.button.46",
+     "label": "spare input 46 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN47",
+     "control": "stick.base.button.47",
+     "label": "spare input 47 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN48",
+     "control": "stick.base.button.48",
+     "label": "spare input 48 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN49",
+     "control": "stick.base.button.49",
+     "label": "spare input 49 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN50",
+     "control": "stick.base.button.50",
+     "label": "spare input 50 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN51",
+     "control": "stick.base.button.51",
+     "label": "spare input 51 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN52",
+     "control": "stick.base.button.52",
+     "label": "spare input 52 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN53",
+     "control": "stick.base.button.53",
+     "label": "spare input 53 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN54",
+     "control": "stick.base.button.54",
+     "label": "spare input 54 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN55",
+     "control": "stick.base.button.55",
+     "label": "spare input 55 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN56",
+     "control": "stick.base.button.56",
+     "label": "spare input 56 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN57",
+     "control": "stick.base.button.57",
+     "label": "spare input 57 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN58",
+     "control": "stick.base.button.58",
+     "label": "spare input 58 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN59",
+     "control": "stick.base.button.59",
+     "label": "spare input 59 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN60",
+     "control": "stick.base.button.60",
+     "label": "spare input 60 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN61",
+     "control": "stick.base.button.61",
+     "label": "spare input 61 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN62",
+     "control": "stick.base.button.62",
+     "label": "spare input 62 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN63",
+     "control": "stick.base.button.63",
+     "label": "spare input 63 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN64",
+     "control": "stick.base.button.64",
+     "label": "spare input 64 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "realsim-fssb-tm-cougar-grip",
+   "name": "Thrustmaster HOTAS Cougar grip on a RealSimulator FSSB-R3",
+   "kind": "stick",
+   "hand": "right",
+   "base": "realsim-fssb-r3-lighting",
+   "fitsBases": [
+    "realsim-fssb-r3-ultra",
+    "realsim-fssb-r3-warthog"
+   ],
+   "identify": {
+    "note": "The F-16 Cougar stick grip on an FSSB-R3 base (the guide suggests renovating a Cougar this way, with TUSBA for the throttle). Numbers from the FSSB-R3 User Guide v3.01 table for TM compatible grips (firmware MJF_FW_F16-18_5, one HID game device with X/Y and 64 buttons; DX n = JOY_BTN n+1): DX0 trigger 1, DX1 weapon release, DX2 pinky (TM S3), DX3 paddle (S4), DX4 NWS / missile step (S1), DX5 trigger 2, DX6-9 TMS up/right/down/left, DX10-13 DMS, DX14-17 CMS, DX18 CMS centre, DX19-26 spare, DX27-30 trim up/right/down/left (always sent), DX31-63 spare. The trim hat is also POV 1 while the firmware's HAT option is POV (default); in TRIM mode only DX27-30 remain, so the catalog keeps the trim on POV 1. Same order in a Falcon BMS key file of an FSSB-R3L MkII Ultra with a TM F-16 grip (DX0-17, trim on DX27-30) and in the Alternative Launcher stock profile of the FSSB R3 Warthog (DX0-17, trim on POV). Grip buttons appear on the base's USB device (12E0:2001). The Cougar grip has no CMS centre switch (guide), so DX18 is absent. The grip reports through its base (no USB id or name of its own): the base is identified and the grip is picked."
+   },
+   "image": "https://support.thrustmaster.com/wp-content/uploads/HotasCougar.jpg",
+   "productUrl": "https://realsimulator.com/fssb-r3-lighting/",
+   "sources": [
+    "https://www.realsimulator.com/download/FSSB-R3_User_Guide.pdf",
+    "https://forum.falcon-bms.com/post/382320",
+    "https://github.com/chihirobelmo/FalconBMS-Alternative-Launcher/blob/master/Falcon%20BMS%20Alternative%20Launcher/Stock/Setup.v100.FSSB%20R3%20Warthog%20%7BStock%7D.xml"
+   ],
+   "confidence": "high",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "stick.trigger.stage1",
+     "label": "TG1 trigger first stage",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "stick.weapon_release",
+     "label": "S2 weapon release (pickle)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "stick.pinky.button",
+     "label": "S3 pinky switch",
+     "finger": "pinky",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "stick.pinky.lever",
+     "label": "S4 paddle switch",
+     "finger": "pinky",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "stick.button.index_lower",
+     "label": "S1 nosewheel steering / missile step button",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "stick.trigger.stage2",
+     "label": "TG2 trigger second stage",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "stick.hat.tms.up",
+     "label": "H2 TMS up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "stick.hat.tms.right",
+     "label": "H2 TMS right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "stick.hat.tms.down",
+     "label": "H2 TMS down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "stick.hat.tms.left",
+     "label": "H2 TMS left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "stick.hat.dms.up",
+     "label": "H3 DMS up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "stick.hat.dms.right",
+     "label": "H3 DMS right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "stick.hat.dms.down",
+     "label": "H3 DMS down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "stick.hat.dms.left",
+     "label": "H3 DMS left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "stick.hat.cms.up",
+     "label": "H4 CMS up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "stick.hat.cms.right",
+     "label": "H4 CMS right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "stick.hat.cms.down",
+     "label": "H4 CMS down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "stick.hat.cms.left",
+     "label": "H4 CMS left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_U",
+     "control": "stick.hat.trim.up",
+     "label": "H1 trim hat up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_R",
+     "control": "stick.hat.trim.right",
+     "label": "H1 trim hat right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_D",
+     "control": "stick.hat.trim.down",
+     "label": "H1 trim hat down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_L",
+     "control": "stick.hat.trim.left",
+     "label": "H1 trim hat left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "stick.base.button.19",
+     "label": "spare input 19 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "stick.base.button.20",
+     "label": "spare input 20 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "stick.base.button.21",
+     "label": "spare input 21 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "stick.base.button.22",
+     "label": "spare input 22 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "stick.base.button.23",
+     "label": "spare input 23 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "stick.base.button.24",
+     "label": "spare input 24 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "stick.base.button.25",
+     "label": "spare input 25 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "stick.base.button.26",
+     "label": "spare input 26 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "stick.base.button.27",
+     "label": "spare input 27 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "stick.base.button.32",
+     "label": "spare input 32 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "stick.base.button.33",
+     "label": "spare input 33 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "stick.base.button.34",
+     "label": "spare input 34 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "stick.base.button.35",
+     "label": "spare input 35 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "stick.base.button.36",
+     "label": "spare input 36 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "stick.base.button.37",
+     "label": "spare input 37 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "stick.base.button.38",
+     "label": "spare input 38 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "stick.base.button.39",
+     "label": "spare input 39 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "stick.base.button.40",
+     "label": "spare input 40 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "stick.base.button.41",
+     "label": "spare input 41 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN42",
+     "control": "stick.base.button.42",
+     "label": "spare input 42 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN43",
+     "control": "stick.base.button.43",
+     "label": "spare input 43 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN44",
+     "control": "stick.base.button.44",
+     "label": "spare input 44 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN45",
+     "control": "stick.base.button.45",
+     "label": "spare input 45 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN46",
+     "control": "stick.base.button.46",
+     "label": "spare input 46 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN47",
+     "control": "stick.base.button.47",
+     "label": "spare input 47 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN48",
+     "control": "stick.base.button.48",
+     "label": "spare input 48 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN49",
+     "control": "stick.base.button.49",
+     "label": "spare input 49 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN50",
+     "control": "stick.base.button.50",
+     "label": "spare input 50 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN51",
+     "control": "stick.base.button.51",
+     "label": "spare input 51 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN52",
+     "control": "stick.base.button.52",
+     "label": "spare input 52 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN53",
+     "control": "stick.base.button.53",
+     "label": "spare input 53 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN54",
+     "control": "stick.base.button.54",
+     "label": "spare input 54 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN55",
+     "control": "stick.base.button.55",
+     "label": "spare input 55 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN56",
+     "control": "stick.base.button.56",
+     "label": "spare input 56 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN57",
+     "control": "stick.base.button.57",
+     "label": "spare input 57 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN58",
+     "control": "stick.base.button.58",
+     "label": "spare input 58 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN59",
+     "control": "stick.base.button.59",
+     "label": "spare input 59 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN60",
+     "control": "stick.base.button.60",
+     "label": "spare input 60 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN61",
+     "control": "stick.base.button.61",
+     "label": "spare input 61 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN62",
+     "control": "stick.base.button.62",
+     "label": "spare input 62 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN63",
+     "control": "stick.base.button.63",
+     "label": "spare input 63 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN64",
+     "control": "stick.base.button.64",
+     "label": "spare input 64 (the FSSB reports it, no switch of this grip)",
      "type": "momentary"
     }
    ]

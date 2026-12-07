@@ -1,0 +1,54 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "virpil-rotor-tcs-base",
+  "photo": {"kind": "vendor", "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-111-200_01.jpg", "sha256": "9f3a5a7222f75a83f55801199e5454c39ce1e463f6f6213c74ade37a188e8eb1", "view": "main"},
+  "markers": {
+    "collective.axis.main": [0.27, 0.37]
+  },
+  "parts": {
+    "collective.axis.main": {
+      "type": "lever",
+      "name": "Collective",
+      "inputs": [
+        {"input": "", "control": "collective.axis.main"}
+      ],
+      "mapping": "high",
+      "confidence": "medium",
+      "note": "collective tube (lever), grip attaches at its threaded end"
+    },
+    "collective.axis.throttle_twist": {
+      "type": "twist",
+      "name": "Throttle twist",
+      "inputs": [
+        {"input": "", "control": "collective.axis.throttle_twist"}
+      ],
+      "mapping": "high"
+    }
+  },
+  "unplaced": {
+    "collective.axis.throttle_twist": "no twist section on this base (plain tube); manual mentions no throttle twist"
+  },
+  "candidates": {},
+  "source": "JoyPro curated on the maker's photo (2026-10-11), collective base seen from above and the side: plain collective tube to the upper left (grip thread at its end), axis housing centre, desk clamp plate to the right; no grip mounted Positions carried over from the same picture on the old shop (virpil-controls.eu), re-published by the new shop.",
+  "mappingSource": "catalog (sources: product page https://virpil-controls.eu/vpc-rotor-tcs-base-upgraded.html, user manual https://support.virpil.com/en/support/solutions/articles/47001258804-rotor-tcs-base-upgraded-user-manual); the catalog sets no DirectInput axis for either part, so only the control is identified",
+  "confidence": "high",
+  "note": "the catalog lists a throttle twist on this base, but the photo shows a plain tube and the user manual and product page mention only the collective axis (the twist belongs to the Rotor TCS PLUS base). Reported, catalog unchanged.",
+  "callouts": {
+    "version": 1,
+    "width": 1426,
+    "height": 1122,
+    "picture": [407, 19, 1000, 1000],
+    "rowHeight": 24,
+    "mainWidth": 204,
+    "modWidth": 132,
+    "otherY": 1038,
+    "tables": [
+      {"id": "collective.axis.main", "title": "Collective", "parts": ["collective.axis.main"], "side": "left", "x": 19, "y": 360, "width": 360, "modifier": true, "spot": [0.27, 0.37], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "collective.axis.main", "noNumber": true}]},
+      {"id": "collective.axis.throttle_twist", "title": "Throttle twist", "parts": ["collective.axis.throttle_twist"], "side": "other", "x": 19, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "collective.axis.throttle_twist", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "collective.axis.main", "points": [[677, 389], [379, 389]]}
+    ]
+  }
+}

@@ -63,7 +63,15 @@ public static class AppInfo
         get
         {
             string folder = JoyPro.Logging.JoyProDataFolder.Root();
-            Directory.CreateDirectory(folder);
+            try
+            {
+                Directory.CreateDirectory(folder);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                JoyPro.Gui.Services.UiErrors.Note(ex);
+                // Windows does not let JoyPro write there: the start's folder check asks where to go instead.
+            }
             return folder;
         }
     }

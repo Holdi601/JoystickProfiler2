@@ -193,14 +193,39 @@
   "note": "The catalog gives no input numbers; control identity follows the maker's labeled figure (F-35_grip_map.jpg), which is a different photo at a similar angle. H8 and T1 are on the far (right) side behind H2, hidden here. On the figure P4 sits between H5 and H6; on this photo that spot is not clearly a wheel, so P4, H6 and H7 are hidden candidates. This photo may show a pre-production grip (the product page says the RS-35-TG had not started production); the arrow plate between H5 and the right-hand hats does not appear on the figure.",
   "callouts": {
     "version": 1,
-    "width": 532,
-    "height": 698,
-    "picture": [16, 16, 500, 666],
+    "width": 1180,
+    "height": 888,
+    "picture": [340, 16, 500, 666],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 698,
+    "tables": [
+      {"id": "throttle.hat.mic", "title": "H5 comm", "parts": ["throttle.hat.mic"], "side": "right", "x": 864, "y": 414.9, "width": 300, "modifier": true, "spot": [0.565, 0.635], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.mic", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "throttle.hat.mic", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "throttle.hat.mic", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "throttle.hat.mic", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "throttle.hat.mic", "noNumber": true}]},
+      {"id": "throttle.cage", "title": "Range push (S2)", "parts": ["throttle.cage"], "side": "left", "x": 16, "y": 370.2, "width": 300, "modifier": true, "spot": [0.412, 0.585], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.cage", "noNumber": true}]},
+      {"id": "throttle.ministick", "title": "Cursor", "parts": ["throttle.ministick"], "side": "left", "x": 16, "y": 210.2, "width": 300, "modifier": true, "spot": [0.18, 0.33], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.ministick", "noNumber": true}, {"input": "", "label": "X", "icon": "axis", "part": "throttle.ministick", "noNumber": true}, {"input": "", "label": "Y", "icon": "axis", "part": "throttle.ministick", "noNumber": true}]},
+      {"id": "throttle.axis.main", "title": "Throttle", "parts": ["throttle.axis.main"], "side": "left", "x": 16, "y": 290.2, "width": 300, "modifier": true, "spot": [0.36, 0.45], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.main", "noNumber": true}]},
+      {"id": "throttle.hat.1", "title": "H1 weapon master mode", "parts": ["throttle.hat.1"], "side": "left", "x": 16, "y": 90.2, "width": 300, "modifier": true, "spot": [0.29, 0.22], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.1", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "throttle.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "throttle.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "throttle.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "throttle.hat.1", "noNumber": true}]},
+      {"id": "throttle.hat.2", "title": "H2 uncage", "parts": ["throttle.hat.2"], "side": "right", "x": 864, "y": 158.5, "width": 300, "modifier": true, "spot": [0.6, 0.25], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.2", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "throttle.hat.2", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "throttle.hat.2", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "throttle.hat.2", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "throttle.hat.2", "noNumber": true}]},
+      {"id": "throttle.hat.3", "title": "H3 countermeasures", "parts": ["throttle.hat.3"], "side": "left", "x": 16, "y": 410.2, "width": 300, "modifier": true, "spot": [0.13, 0.62], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.3", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "throttle.hat.3", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "throttle.hat.3", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "throttle.hat.3", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "throttle.hat.3", "noNumber": true}]},
+      {"id": "throttle.hat.4", "title": "H4 speed brake", "parts": ["throttle.hat.4"], "side": "left", "x": 16, "y": 530.2, "width": 300, "modifier": true, "spot": [0.195, 0.66], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.4", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "throttle.hat.4", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "throttle.hat.4", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "throttle.hat.4", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "throttle.hat.4", "noNumber": true}]},
+      {"id": "throttle.hat.6", "title": "H6 speed hold", "parts": ["throttle.hat.6"], "side": "other", "x": 16, "y": 718, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.6", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "throttle.hat.6", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "throttle.hat.6", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "throttle.hat.6", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "throttle.hat.6", "noNumber": true}]},
+      {"id": "throttle.hat.7", "title": "H7 polarity", "parts": ["throttle.hat.7"], "side": "other", "x": 322, "y": 718, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.7", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "throttle.hat.7", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "throttle.hat.7", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "throttle.hat.7", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "throttle.hat.7", "noNumber": true}]},
+      {"id": "throttle.hat.8", "title": "Throttle hat 8", "parts": ["throttle.hat.8"], "side": "other", "x": 628, "y": 718, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.8", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "throttle.hat.8", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "throttle.hat.8", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "throttle.hat.8", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "throttle.hat.8", "noNumber": true}]},
+      {"id": "throttle.axis.rotary.1", "title": "Range (P3)", "parts": ["throttle.axis.rotary.1"], "side": "left", "x": 16, "y": 330.2, "width": 300, "modifier": true, "spot": [0.395, 0.57], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.rotary.1", "noNumber": true}]},
+      {"id": "throttle.axis.rotary.2", "title": "Antenna elevation / FLC (P4)", "parts": ["throttle.axis.rotary.2"], "side": "other", "x": 16, "y": 838, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.rotary.2", "noNumber": true}]},
+      {"id": "throttle.button.1", "title": "T1 lights (two-position toggle)", "parts": ["throttle.button.1"], "side": "other", "x": 322, "y": 838, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.button.1", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "throttle.hat.1", "points": [[485, 162.5], [328, 162.5], [328, 114.2], [316, 114.2]]},
+      {"table": "throttle.ministick", "points": [[430, 235.8], [328, 235.8], [328, 234.2], [316, 234.2]]},
+      {"table": "throttle.axis.main", "points": [[520, 315.7], [328, 315.7], [328, 314.2], [316, 314.2]]},
+      {"table": "throttle.axis.rotary.1", "points": [[537.5, 395.6], [537.5, 354.2], [316, 354.2]]},
+      {"table": "throttle.cage", "points": [[546, 405.6], [546, 399.6], [328, 399.6], [328, 394.2], [316, 394.2]]},
+      {"table": "throttle.hat.3", "points": [[405, 428.9], [328, 428.9], [328, 434.2], [316, 434.2]]},
+      {"table": "throttle.hat.4", "points": [[437.5, 455.6], [328, 455.6], [328, 554.2], [316, 554.2]]},
+      {"table": "throttle.hat.2", "points": [[640, 182.5], [864, 182.5]]},
+      {"table": "throttle.hat.mic", "points": [[622.5, 438.9], [864, 438.9]]}
+    ]
   }
 }

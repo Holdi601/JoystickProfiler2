@@ -86,14 +86,28 @@
   "note": "the catalog has no real input numbers for this panel; markers say only which control is which part. the rudder trim is a thin horizontal wheel under the RUDDER TRIM label, barely visible at this resolution.",
   "callouts": {
     "version": 1,
-    "width": 1064,
-    "height": 574,
-    "picture": [20, 20, 1024, 534],
+    "width": 1874,
+    "height": 770,
+    "picture": [425, 118, 1024, 534],
     "rowHeight": 25,
     "mainWidth": 212,
     "modWidth": 138,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "panel.lever.flaps", "title": "FLAP", "parts": ["panel.lever.flaps"], "side": "bottom", "x": 928.7, "y": 682, "width": 375, "modifier": true, "spot": [0.536, 0.695], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.lever.flaps", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.lever.flaps", "noNumber": true}]},
+      {"id": "panel.lever.gear", "title": "GEAR", "parts": ["panel.lever.gear"], "side": "bottom", "x": 545.7, "y": 682, "width": 375, "modifier": true, "spot": [0.44, 0.72], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.lever.gear", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.lever.gear", "noNumber": true}]},
+      {"id": "panel.rotary.1", "title": "ELEVATOR TRIM NOSE", "parts": ["panel.rotary.1"], "side": "top", "x": 589.8, "y": 20, "width": 375, "modifier": true, "spot": [0.344, 0.27], "rows": [{"input": "", "label": "Clockwise", "icon": "right", "part": "panel.rotary.1", "noNumber": true}, {"input": "", "label": "Counter-clockwise", "icon": "left", "part": "panel.rotary.1", "noNumber": true}]},
+      {"id": "panel.rotary.2", "title": "RUDDER TRIM", "parts": ["panel.rotary.2"], "side": "right", "x": 1479, "y": 434, "width": 375, "modifier": true, "spot": [0.626, 0.655], "rows": [{"input": "", "label": "Clockwise", "icon": "right", "part": "panel.rotary.2", "noNumber": true}, {"input": "", "label": "Counter-clockwise", "icon": "left", "part": "panel.rotary.2", "noNumber": true}]},
+      {"id": "panel.rotary.3", "title": "AILERON TRIM", "parts": ["panel.rotary.3"], "side": "right", "x": 1479, "y": 510, "width": 375, "modifier": true, "spot": [0.628, 0.785], "rows": [{"input": "", "label": "Clockwise", "icon": "right", "part": "panel.rotary.3", "noNumber": true}, {"input": "", "label": "Counter-clockwise", "icon": "left", "part": "panel.rotary.3", "noNumber": true}]},
+      {"id": "panel.button.1", "title": "P. BRAKE", "parts": ["panel.button.1"], "side": "left", "x": 20, "y": 496, "width": 375, "modifier": true, "spot": [0.34, 0.765], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.1", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "panel.button.1", "points": [[773.2, 526.5], [395, 526.5]]},
+      {"table": "panel.rotary.2", "points": [[1066, 467.8], [1464, 467.8], [1464, 464.5], [1479, 464.5]]},
+      {"table": "panel.rotary.3", "points": [[1068.1, 537.2], [1464, 537.2], [1464, 540.5], [1479, 540.5]]},
+      {"table": "panel.rotary.1", "points": [[777.3, 262.2], [777.3, 88]]},
+      {"table": "panel.lever.gear", "points": [[875.6, 502.5], [875.6, 667], [733.2, 667], [733.2, 682]]},
+      {"table": "panel.lever.flaps", "points": [[973.9, 489.1], [973.9, 667], [1116.2, 667], [1116.2, 682]]}
+    ]
   }
 }

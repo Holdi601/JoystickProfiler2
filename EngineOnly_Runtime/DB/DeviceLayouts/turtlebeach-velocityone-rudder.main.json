@@ -48,14 +48,22 @@
   "note": "Toe brakes are the hinged upper plates of the pedals; the rudder is marked at the central pivot between the pedals. Left/right follow from the viewing direction (heels lower right, toes upper left), so the front pedal is the left one.",
   "callouts": {
     "version": 1,
-    "width": 2490,
-    "height": 1440,
-    "picture": [45, 45, 2400, 1350],
+    "width": 3398,
+    "height": 1768,
+    "picture": [953, 209, 2400, 1350],
     "rowHeight": 56,
     "mainWidth": 476,
     "modWidth": 308,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "bottom", "x": 1733, "y": 1627, "width": 840, "modifier": true, "spot": [0.5, 0.615], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 45, "y": 708, "width": 840, "modifier": true, "spot": [0.275, 0.42], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "top", "x": 1853, "y": 45, "width": 840, "modifier": true, "spot": [0.55, 0.16], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.brake_left", "points": [[1613, 776], [885, 776]]},
+      {"table": "pedals.axis.brake_right", "points": [[2273, 425], [2273, 141]]},
+      {"table": "pedals.axis.rudder", "points": [[2153, 1039.2], [2153, 1627]]}
+    ]
   }
 }

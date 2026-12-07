@@ -363,7 +363,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex)
                 {
-                    errors.Add(path + " is no fake registry file (value name -> base64): " + ex.Message);
+                    errors.Add(path + " is no fake registry file (value name -> base64): " + WriteProblems.Text(ex));
                     return false;
                 }
                 return true;
@@ -478,7 +478,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                error = "Could not write the " + game + " bindings (" + location + "): " + ex.Message;
+                error = "Could not write the " + game + " bindings (" + location + "): " + WriteProblems.Text(ex);
                 return false;
             }
         }

@@ -139,7 +139,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
-                    result.Warnings.Add("Could not read " + file + ": " + ex.Message);
+                    result.Warnings.Add("Could not read " + file + ": " + WriteProblems.Text(ex));
                     continue;
                 }
                 foreach (EnfusionNode action in EnfusionNode.Parse(text).Descendants().Where(n => n.Children != null && n.Name == "Action" && n.Head.Count > 1))

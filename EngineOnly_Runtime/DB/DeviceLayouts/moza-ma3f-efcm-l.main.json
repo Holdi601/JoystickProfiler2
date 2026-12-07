@@ -185,14 +185,34 @@
   "note": "Baro knob: the encoder (turn/push) marker is on the PULL STD cap, BARO STD PULL just below it on the same cap, and the in Hg / hPa selector on the black outer ring (left edge). The ND MODE dial is printed ROSE LS / ROSE VOR / ROSE NAV, ARC, PLAN; the catalog positions LS/VOR/NAV/ARC/PLAN match that order.",
   "callouts": {
     "version": 1,
-    "width": 2076,
+    "width": 4152,
     "height": 2076,
-    "picture": [38, 38, 2000, 2000],
+    "picture": [816, 38, 2000, 2000],
     "rowHeight": 48,
     "mainWidth": 408,
     "modWidth": 264,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "grid:panel.button.3", "title": "Buttons CSTR - ARPT", "parts": ["panel.button.3", "panel.button.4", "panel.button.5", "panel.button.6", "panel.button.7"], "side": "right", "x": 2874, "y": 583.9, "width": 1240, "grid": true, "columns": 5, "modifier": false, "spot": [0.5808, 0.4155], "rows": [{"input": "", "label": "CSTR", "icon": "button", "part": "panel.button.3", "cell": [0, 0, 0], "noNumber": true}, {"input": "", "label": "WPT", "icon": "button", "part": "panel.button.4", "cell": [0, 1, 0], "noNumber": true}, {"input": "", "label": "VOR D", "icon": "button", "part": "panel.button.5", "cell": [0, 2, 0], "noNumber": true}, {"input": "", "label": "NDB", "icon": "button", "part": "panel.button.6", "cell": [0, 3, 0], "noNumber": true}, {"input": "", "label": "ARPT", "icon": "button", "part": "panel.button.7", "cell": [0, 4, 0], "noNumber": true}]},
+      {"id": "stack:panel.encoder.1", "title": "BARO / BARO STD PULL", "parts": ["panel.encoder.1", "panel.button.8"], "side": "left", "x": 38, "y": 985.8, "width": 720, "modifier": true, "spot": [0.3553, 0.5153], "rows": [{"input": "", "label": "BARO Press", "icon": "button", "part": "panel.encoder.1", "noNumber": true}, {"input": "", "label": "BARO Clockwise", "icon": "right", "part": "panel.encoder.1", "noNumber": true}, {"input": "", "label": "BARO Counter-clockwise", "icon": "left", "part": "panel.encoder.1", "noNumber": true}, {"input": "", "label": "BARO STD PULL Press", "icon": "button", "part": "panel.button.8", "noNumber": true}]},
+      {"id": "panel.selector.1", "title": "Selector 1", "parts": ["panel.selector.1"], "side": "left", "x": 38, "y": 840.8, "width": 720, "modifier": true, "spot": [0.3294, 0.5247], "rows": [{"input": "", "label": "1", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "2", "icon": "pos", "part": "panel.selector.1", "noNumber": true}]},
+      {"id": "panel.selector.2", "title": "ND MODE", "parts": ["panel.selector.2"], "side": "right", "x": 2874, "y": 1017.9, "width": 720, "modifier": true, "spot": [0.5059, 0.5059], "rows": [{"input": "", "label": "1", "icon": "pos", "part": "panel.selector.2", "noNumber": true}, {"input": "", "label": "2", "icon": "pos", "part": "panel.selector.2", "noNumber": true}, {"input": "", "label": "3", "icon": "pos", "part": "panel.selector.2", "noNumber": true}, {"input": "", "label": "4", "icon": "pos", "part": "panel.selector.2", "noNumber": true}, {"input": "", "label": "5", "icon": "pos", "part": "panel.selector.2", "noNumber": true}]},
+      {"id": "panel.selector.3", "title": "ND RANGE", "parts": ["panel.selector.3"], "side": "right", "x": 2874, "y": 680.9, "width": 720, "modifier": true, "spot": [0.6588, 0.5059], "rows": [{"input": "", "label": "1", "icon": "pos", "part": "panel.selector.3", "noNumber": true}, {"input": "", "label": "2", "icon": "pos", "part": "panel.selector.3", "noNumber": true}, {"input": "", "label": "3", "icon": "pos", "part": "panel.selector.3", "noNumber": true}, {"input": "", "label": "4", "icon": "pos", "part": "panel.selector.3", "noNumber": true}, {"input": "", "label": "5", "icon": "pos", "part": "panel.selector.3", "noNumber": true}, {"input": "", "label": "6", "icon": "pos", "part": "panel.selector.3", "noNumber": true}]},
+      {"id": "panel.selector.4", "title": "NAV 1", "parts": ["panel.selector.4"], "side": "right", "x": 2874, "y": 1499.9, "width": 720, "modifier": true, "spot": [0.5059, 0.585], "rows": [{"input": "", "label": "1", "icon": "pos", "part": "panel.selector.4", "noNumber": true}, {"input": "", "label": "2", "icon": "pos", "part": "panel.selector.4", "noNumber": true}, {"input": "", "label": "3", "icon": "pos", "part": "panel.selector.4", "noNumber": true}]},
+      {"id": "panel.selector.5", "title": "NAV 2", "parts": ["panel.selector.5"], "side": "right", "x": 2874, "y": 1306.9, "width": 720, "modifier": true, "spot": [0.6588, 0.585], "rows": [{"input": "", "label": "1", "icon": "pos", "part": "panel.selector.5", "noNumber": true}, {"input": "", "label": "2", "icon": "pos", "part": "panel.selector.5", "noNumber": true}, {"input": "", "label": "3", "icon": "pos", "part": "panel.selector.5", "noNumber": true}]},
+      {"id": "panel.button.1", "title": "FD", "parts": ["panel.button.1"], "side": "left", "x": 38, "y": 1226.8, "width": 720, "modifier": true, "spot": [0.327, 0.5953], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.1", "noNumber": true}]},
+      {"id": "panel.button.2", "title": "LS", "parts": ["panel.button.2"], "side": "left", "x": 38, "y": 1323.8, "width": 720, "modifier": true, "spot": [0.3859, 0.5953], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.2", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "panel.selector.1", "points": [[1474.8, 1087.4], [1474.8, 899.8], [758, 899.8]]},
+      {"table": "stack:panel.encoder.1", "points": [[1526.6, 1068.6], [1526.6, 1044.8], [758, 1044.8]]},
+      {"table": "panel.button.1", "points": [[1470, 1228.6], [1470, 1285.8], [758, 1285.8]]},
+      {"table": "panel.button.2", "points": [[1587.8, 1228.6], [1587.8, 1382.8], [758, 1382.8]]},
+      {"table": "grid:panel.button.3", "points": [[1977.6, 869], [2845, 869], [2845, 642.9], [2874, 642.9]]},
+      {"table": "panel.selector.3", "points": [[2133.6, 1049.8], [2133.6, 739.9], [2874, 739.9]]},
+      {"table": "panel.selector.2", "points": [[1827.8, 1049.8], [1827.8, 1076.9], [2874, 1076.9]]},
+      {"table": "panel.selector.5", "points": [[2133.6, 1208], [2133.6, 1365.9], [2874, 1365.9]]},
+      {"table": "panel.selector.4", "points": [[1827.8, 1208], [1827.8, 1558.9], [2874, 1558.9]]}
+    ]
   }
 }

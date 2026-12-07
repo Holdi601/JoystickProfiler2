@@ -77,7 +77,7 @@ namespace JoyPro.Setup
             catch (Exception ex)
             {
                 if (warnings != null)
-                    warnings.Add("function-variants.json could not be read: " + ex.Message);
+                    warnings.Add("function-variants.json could not be read: " + global::JoyPro.Logging.JoyProLocations.ErrorText(ex));
             }
             return table;
         }

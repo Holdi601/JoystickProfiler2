@@ -321,7 +321,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                found.Error = ex.GetType().Name + ": " + ex.Message;
+                found.Error = ex.GetType().Name + ": " + WriteProblems.Text(ex);
             }
             finally
             {

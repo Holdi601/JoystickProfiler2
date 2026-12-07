@@ -1,0 +1,9 @@
+# JoyPro device	VID	PID	HID product string	axes	buttons	hats
+# A tester's support file (2026-12): wheel base, car pedals, a shifter and three SimHub Controller Remapper Bridges (the flight
+# devices hidden by SimHub). Names and USB ids exactly; GUIDs replaced (only the instance suffix kept); inputs assumed.
+MOZA R9 Base {3c0d0000-0000-0000-0000-000000008001}	346E	0002	MOZA R9 Base	X,Y,Z,RX,RY,RZ,SLIDER1,SLIDER2	128	1
+MOZA CRP pedals {3c0d0000-0000-0000-0000-000000008002}	346E	0001	MOZA CRP pedals	X,Y,Z	0	0
+Shifter {3c0d0000-0000-0000-0000-000000008003}	0079	0006	Shifter	X,Y	12	0
+SimHub Controller Remapper Bridge {3c0d0000-0000-0000-0000-000000008011}	8888	9778	SimHub Controller Remapper Bridge	X,Y,Z,RX,RY,RZ,SLIDER1,SLIDER2	128	4
+SimHub Controller Remapper Bridge {3c0d0000-0000-0000-0000-000000008012}	8888	9778	SimHub Controller Remapper Bridge	X,Y,Z,RX,RY,RZ,SLIDER1,SLIDER2	128	4
+SimHub Controller Remapper Bridge {3c0d0000-0000-0000-0000-000000008013}	8888	9778	SimHub Controller Remapper Bridge	X,Y,Z,RX,RY,RZ,SLIDER1,SLIDER2	128	4

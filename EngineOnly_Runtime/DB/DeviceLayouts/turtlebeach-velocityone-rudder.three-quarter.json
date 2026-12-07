@@ -48,14 +48,22 @@
   "note": "Toe brakes are the hinged upper plates of the pedals (with the round bolt); the rudder is marked at the central pivot (Turtle Beach logo disc) between the pedals. Heels point to the bottom, toes to the top, so the lower-left pedal is the left one.",
   "callouts": {
     "version": 1,
-    "width": 2490,
-    "height": 1440,
-    "picture": [45, 45, 2400, 1350],
+    "width": 3398,
+    "height": 1604,
+    "picture": [953, 209, 2400, 1350],
     "rowHeight": 56,
     "mainWidth": 476,
     "modWidth": 308,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "left", "x": 45, "y": 769.2, "width": 840, "modifier": true, "spot": [0.472, 0.462], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 45, "y": 656.2, "width": 840, "modifier": true, "spot": [0.322, 0.385], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "top", "x": 1857.8, "y": 45, "width": 840, "modifier": true, "spot": [0.552, 0.165], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.brake_left", "points": [[1725.8, 728.8], [919, 728.8], [919, 724.2], [885, 724.2]]},
+      {"table": "pedals.axis.rudder", "points": [[2085.8, 832.7], [919, 832.7], [919, 837.2], [885, 837.2]]},
+      {"table": "pedals.axis.brake_right", "points": [[2277.8, 431.8], [2277.8, 141]]}
+    ]
   }
 }

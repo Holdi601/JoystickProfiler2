@@ -95,7 +95,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                result.Warnings.Add("Could not check the encryption of JoyPro's MSFS package " + packageFolder + ": " + ex.Message);
+                result.Warnings.Add("Could not check the encryption of JoyPro's MSFS package " + packageFolder + ": " + WriteProblems.Text(ex));
             }
             foreach (string line in done)
                 JoyPro.Logging.JoyProLog.Info("MSFS", "Package encryption: " + line);

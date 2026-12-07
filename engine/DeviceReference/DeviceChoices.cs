@@ -33,11 +33,19 @@ namespace JoyPro.DeviceReference
         public List<RankedCandidate> Candidates = new List<RankedCandidate>();
         // For "unknown": the device class guessed from the inputs (DeviceClasses).
         public string GuessedClass = string.Empty;
+        // (2.7.7) The question in other words: "Which MOZA device is this?" (one of several devices of the AB9's name),
+        // "Which real device does this stand for?" (a virtual device). Hint: what to do.
+        public string Ask = string.Empty;
+        public string Hint = string.Empty;
+        // A virtual device's question (SimHub bridge, vJoy): the answer is the real device it stands for.
+        public bool ForVirtual;
 
         public string Title
         {
             get
             {
+                if (Ask.Length > 0)
+                    return Ask;
                 switch (Kind)
                 {
                     case "grip": return "Which grip is on your " + (Base == null ? "base" : ShortName(Base)) + "?";
@@ -198,6 +206,22 @@ namespace JoyPro.DeviceReference
         {
             if (match == null || catalog == null)
                 return null;
+            // (2.7.7) A virtual device (SimHub Controller Remapper Bridge, vJoy): which real device it stands for.
+            if (match.Model != null && match.Model.Virtual)
+                return VirtualQuestion(probe, catalog);
+            // (2.7.7) An add-on on a base's port reporting under the base's name: suggested by its inputs, else asked.
+            if (match.Method == "addon")
+            {
+                if (match.Model != null)
+                    return null;
+                RefDevice reporting = match.Choices.LastOrDefault(c => c.AddOns.Count > 0);
+                return MakerQuestion(reporting, match.Choices, probe, catalog);
+            }
+            // (2.7.7) Several connected devices of a base's name whose add-ons report under it (two "MOZA AB9 FFB Base":
+            // the AB9 and the MTP on its RJ11 port): which one is this - never all of them the stick base.
+            RefDevice nameBase = match.Model != null && match.Model.Kind == "base" ? match.Model : match.BaseModel ?? (match.Model != null ? catalog.BaseOf(match.Model) : null);
+            if (probe != null && probe.Twins > 0 && nameBase != null && nameBase.AddOns.Count > 0)
+                return MakerQuestion(nameBase, new[] { nameBase }.Concat(nameBase.AddOns.Select(catalog.Find).Where(a => a != null)).ToList(), probe, catalog);
             if (match.Model == null && match.Choices.Count > 0)
             {
                 RefDevice baseModel = match.BaseModel ?? catalog.BaseOf(match.Choices[0]);
@@ -214,6 +238,13 @@ namespace JoyPro.DeviceReference
                 return new DeviceQuestion { Kind = "unknown", GuessedClass = DeviceClasses.Guess(probe), Candidates = Rank(new[] { match.Model }, probe, catalog, null) };
             }
             RefDevice model = match.Model;
+            // (2.7.7) The stock product of a base that takes other grips (the Warthog stick: its base also takes the
+            // F-16C and F/A-18C grips, same USB id and name): shown first, and the user is asked which grip it is.
+            if (!model.IsGrip && match.Choices.Count > 1 && match.Choices.Any(c => c.IsGrip))
+            {
+                RefDevice stockBase = match.BaseModel ?? catalog.BaseOf(match.Choices.First(c => c.IsGrip));
+                return new DeviceQuestion { Kind = "grip", Base = stockBase, Candidates = Rank(match.Choices, probe, catalog, model) };
+            }
             RefDevice basis = match.BaseModel ?? catalog.BaseOf(model);
             if (model.IsGrip && basis != null)
             {
@@ -224,15 +255,66 @@ namespace JoyPro.DeviceReference
                     return new DeviceQuestion { Kind = "grip", Base = basis, Candidates = Rank(grips, probe, catalog, model) };
                 return null;
             }
-            // One USB id, several products, and the name did not decide (V2 / V3 of pedals ...).
-            if (match.Method == "vidpid" && probe != null)
+            // One USB id, several products, and the name did not decide (V2 / V3 of pedals ...; the Warthog Throttle and
+            // Dual Throttle report the same id and the same name "Throttle - HOTAS Warthog").
+            // (2.7.7) Also several models of one name and no USB id (VKB BlackBox Mk2/Mk3, the PFC yokes), and an add-on
+            // that reports like its main unit (the TCA Quadrant Add-On).
+            Func<RefDevice, bool> answer = d => d.Kind != "base" && (!d.IsGrip || !string.Equals(catalog.Find(d.Base)?.Kind, "base", StringComparison.OrdinalIgnoreCase));
+            if (match.Method == "name" && probe != null)
+            {
+                string named = DeviceCatalog.Normalize(probe.Name);
+                List<RefDevice> alike = catalog.Devices.Where(d => answer(d) && named.Length > 0 && d.Names.Any(n => DeviceCatalog.Normalize(n) == named)).ToList();
+                if (alike.Count >= 2 && !(NameNamesAll(probe, alike) && SameInputs(alike)))
+                    return new DeviceQuestion { Kind = "model", Candidates = Rank(alike, probe, catalog, model) };
+            }
+            if ((match.Method == "vidpid" || match.Method == "exact") && probe != null)
             {
                 string vidPid = DeviceCatalog.NormalizeVidPid(probe.VidPid);
-                List<RefDevice> same = catalog.Devices.Where(d => d.Kind != "base" && !d.IsGrip && vidPid.Length > 0 && d.VidPids.Contains(vidPid)).ToList();
+                List<RefDevice> same = catalog.Devices.Where(d => answer(d) && vidPid.Length > 0 && d.VidPids.Contains(vidPid)).ToList();
+                if (match.Method == "exact")
+                {
+                    string named = DeviceCatalog.Normalize(probe.Name);
+                    same = same.Where(d => d.Names.Any(n => DeviceCatalog.Normalize(n) == named)).ToList();
+                }
                 if (same.Count >= 2 && !(NameNamesAll(probe, same) && SameInputs(same)))
                     return new DeviceQuestion { Kind = "model", Candidates = Rank(same, probe, catalog, model) };
             }
             return null;
+        }
+
+        // "Which MOZA device is this?": the base and the add-ons on its port, the binds (a lever bound to thrust: the MTP)
+        // first, else the inputs.
+        private static DeviceQuestion MakerQuestion(RefDevice basis, List<RefDevice> models, DeviceProbe probe, DeviceCatalog catalog)
+        {
+            string maker = basis != null && basis.Vendor.Length > 0 ? basis.Vendor : "this maker's";
+            List<RankedCandidate> ranked = Rank(models, probe, catalog, null);
+            ranked = DeviceBindHints.Rank(ranked, probe == null ? null : probe.Binds, catalog);
+            return new DeviceQuestion
+            {
+                Kind = "model",
+                Ask = "Which " + maker + " device is this?",
+                Hint = "Devices on the port of the " + (basis != null ? basis.Name : "base") + " report under its name. Pick which one this is; JoyPro remembers it for this device.",
+                Candidates = ranked
+            };
+        }
+
+        // "Which real device does this stand for?": the user's other devices (connected or in the profile), those the
+        // binds in the games point to first; none known: find it in the catalog.
+        public static DeviceQuestion VirtualQuestion(DeviceProbe probe, DeviceCatalog catalog)
+        {
+            List<RefDevice> related = (probe == null || probe.Related == null ? new List<RefDevice>() : probe.Related)
+                .Where(r => r != null && !r.Virtual).GroupBy(r => r.Id, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+            List<RankedCandidate> ranked = related.Select(r => new RankedCandidate { Model = r, Score = 0, Why = string.Empty }).ToList();
+            ranked = DeviceBindHints.Rank(ranked, probe == null ? null : probe.Binds, catalog);
+            return new DeviceQuestion
+            {
+                Kind = ranked.Count > 0 ? "model" : "unknown",
+                GuessedClass = "virtual",
+                ForVirtual = true,
+                Ask = "Which real device does this stand for?",
+                Hint = "A virtual device (SimHub, vJoy, Joystick Gremlin) passes on a real device's inputs. Pick that device; this one then uses its layout and picture.",
+                Candidates = ranked
+            };
         }
 
         // The device's own name lists every one of these models, and they have the same inputs: "MFG Crosswind V2/3" for

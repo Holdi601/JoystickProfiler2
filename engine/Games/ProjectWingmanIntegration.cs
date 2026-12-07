@@ -86,7 +86,7 @@ namespace JoyPro.Engine.Games
 
         public static string IniPath()
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ProjectWingman", "Saved", "Config", "WindowsNoEditor", "Input.ini");
+            return Path.Combine(KnownFolders.LocalAppData(), "ProjectWingman", "Saved", "Config", "WindowsNoEditor", "Input.ini");
         }
 
         // <Saved>\SaveGames\savegame.sav next to the Config folder of the Input.ini (JOYPRO_PW_SAVEGAME for tests).
@@ -106,7 +106,7 @@ namespace JoyPro.Engine.Games
             string path = IniPath();
             // %LOCALAPPDATA%\ProjectWingman exists after the first start (or a Steam Cloud download of the saves);
             // Input.ini only after the first change in the controls menu (the export then starts from the pak's defaults).
-            string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ProjectWingman");
+            string root = Path.Combine(KnownFolders.LocalAppData(), "ProjectWingman");
             return File.Exists(path) || Directory.Exists(root) ? new List<string> { path } : new List<string>();
         }
 
@@ -206,7 +206,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                errors.Add("Could not read " + PakDefaultInput + " from " + pak + ": " + ex.Message);
+                errors.Add("Could not read " + PakDefaultInput + " from " + pak + ": " + WriteProblems.Text(ex));
                 return null;
             }
         }
@@ -737,7 +737,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                errors.Add("Input.ini could not be read: " + ex.Message);
+                errors.Add("Input.ini could not be read: " + WriteProblems.Text(ex));
                 return false;
             }
             Encoding encoding = new UTF8Encoding(false);
@@ -898,7 +898,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                error = "Input.ini could not be written: " + ex.Message;
+                error = "Input.ini could not be written: " + WriteProblems.Text(ex);
                 return false;
             }
         }

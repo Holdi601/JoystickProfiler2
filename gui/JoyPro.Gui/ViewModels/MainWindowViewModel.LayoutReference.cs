@@ -334,6 +334,7 @@ public sealed partial class MainWindowViewModel
             case nameof(DeviceReferenceViewModel.HasGripChoices):
             case nameof(DeviceReferenceViewModel.SelectedGrip):
                 OnPropertyChanged(nameof(HasReferenceGripChoices));
+                NotifyLayoutAircraftGrip();
                 break;
             case nameof(DeviceReferenceViewModel.Assistant):
             case nameof(DeviceReferenceViewModel.HasAssistant):
@@ -398,6 +399,8 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(CanSaveWorkspace));
         OnPropertyChanged(nameof(SaveWorkspaceTip));
         OnPropertyChanged(nameof(HasReferenceGripChoices));
+        OnPropertyChanged(nameof(ShowLayoutGripSwap));
+        OnPropertyChanged(nameof(LayoutSwapsGrips));
         OnPropertyChanged(nameof(HasReferenceAssistant));
         OnPropertyChanged(nameof(ShowWorkspaceLabel));
         OnPropertyChanged(nameof(LayoutLegendSummary));

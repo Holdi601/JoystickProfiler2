@@ -93,16 +93,29 @@
   "note": "markers on the lever handles. Which lever of a pair reports as '1' is the usual left=engine 1 convention, not documented. The TOGA button's location is not shown/labelled on any maker photo; the end cap of the left power handle is only a guess (candidate).",
   "callouts": {
     "version": 1,
-    "width": 832,
-    "height": 902,
-    "picture": [16, 16, 800, 800],
+    "width": 1480,
+    "height": 960,
+    "picture": [340, 74, 800, 800],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": 832,
+    "otherY": 890,
     "tables": [
-      {"id": "quadrant.button.1", "title": "TOGA", "parts": ["quadrant.button.1"], "side": "other", "x": 16, "y": 852, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "Press", "icon": "button", "part": "quadrant.button.1"}]}
+      {"id": "quadrant.axis.lever.1", "title": "Power 1", "parts": ["quadrant.axis.lever.1"], "side": "left", "x": 16, "y": 199.2, "width": 300, "modifier": true, "spot": [0.118, 0.191], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.1", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.2", "title": "Power 2", "parts": ["quadrant.axis.lever.2"], "side": "top", "x": 379.8, "y": 16, "width": 300, "modifier": true, "spot": [0.273, 0.191], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.2", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.3", "title": "Prop 1", "parts": ["quadrant.axis.lever.3"], "side": "left", "x": 16, "y": 239.2, "width": 300, "modifier": true, "spot": [0.507, 0.232], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.3", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.4", "title": "Prop 2", "parts": ["quadrant.axis.lever.4"], "side": "top", "x": 685.8, "y": 16, "width": 300, "modifier": true, "spot": [0.584, 0.232], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.4", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.5", "title": "Condition/Mixture 1", "parts": ["quadrant.axis.lever.5"], "side": "right", "x": 1164, "y": 251.6, "width": 300, "modifier": true, "spot": [0.768, 0.227], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.5", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.6", "title": "Condition/Mixture 2", "parts": ["quadrant.axis.lever.6"], "side": "right", "x": 1164, "y": 211.6, "width": 300, "modifier": true, "spot": [0.853, 0.227], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.6", "noNumber": true}]},
+      {"id": "quadrant.button.1", "title": "TOGA", "parts": ["quadrant.button.1"], "side": "other", "x": 16, "y": 910, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "Press", "icon": "button", "part": "quadrant.button.1"}]}
     ],
-    "lines": []
+    "lines": [
+      {"table": "quadrant.axis.lever.1", "points": [[434.4, 226.8], [328, 226.8], [328, 223.2], [316, 223.2]]},
+      {"table": "quadrant.axis.lever.3", "points": [[745.6, 259.6], [328, 259.6], [328, 263.2], [316, 263.2]]},
+      {"table": "quadrant.axis.lever.6", "points": [[1022.4, 255.6], [1022.4, 235.6], [1164, 235.6]]},
+      {"table": "quadrant.axis.lever.5", "points": [[954.4, 255.6], [954.4, 275.6], [1164, 275.6]]},
+      {"table": "quadrant.axis.lever.2", "points": [[558.4, 226.8], [558.4, 62], [529.8, 62], [529.8, 50]]},
+      {"table": "quadrant.axis.lever.4", "points": [[807.2, 259.6], [807.2, 62], [835.8, 62], [835.8, 50]]}
+    ]
   }
 }

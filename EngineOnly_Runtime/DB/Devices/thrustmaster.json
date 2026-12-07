@@ -16,7 +16,8 @@
      "044F:0402"
     ],
     "names": [
-     "HOTAS Warthog Joystick"
+     "HOTAS Warthog Joystick",
+     "Joystick - HOTAS Warthog"
     ],
     "note": "Same VID:PID for the Warthog base with the Warthog grip, the F/A-18C Hornet add-on grip and the F-16C Viper add-on grip: the user must pick the grip."
    },
@@ -48,7 +49,8 @@
         "044F:0402"
       ],
       "names": [
-        "HOTAS Warthog Joystick"
+        "HOTAS Warthog Joystick",
+        "Joystick - HOTAS Warthog"
       ],
       "note": "Joystick is its own USB device; throttle is a separate USB device (044F:0404)."
     },
@@ -219,297 +221,319 @@
     ]
   },
   {
-    "id": "thrustmaster-hotas-warthog-throttle",
-    "name": "Thrustmaster HOTAS Warthog Throttle",
-    "kind": "throttle",
-    "hand": "left",
-    "identify": {
-      "vidPids": [
-        "044F:0404"
-      ],
-      "names": [
-        "HOTAS Warthog Throttle"
-      ],
-      "note": "Separate USB device from the Warthog joystick (044F:0402). 044F:0403 is the bootloader/bulk device."
+   "id": "thrustmaster-hotas-warthog-throttle",
+   "name": "Thrustmaster HOTAS Warthog Throttle",
+   "kind": "throttle",
+   "hand": "left",
+   "identify": {
+    "vidPids": [
+     "044F:0404"
+    ],
+    "names": [
+     "HOTAS Warthog Throttle",
+     "Throttle - HOTAS Warthog"
+    ],
+    "note": "Separate USB device from the Warthog joystick (044F:0402). 044F:0403 is the throttle's firmware / bulk device ('HOTAS WARTHOG Throttle Bulk' in a linux-hardware.org probe), no game controller, so it is not matched."
+   },
+   "image": "https://www.thrustmaster.com/wp-content/uploads/2023/03/list-Hotas-Warthog-US-Air-Force-pc-768x768-1.webp",
+   "productUrl": "https://www.thrustmaster.com/products/hotas-warthog/",
+   "sources": [
+    "https://ts.thrustmaster.com/download/accessories/pc/hotas/manual/hotas_warthog/HOTAS_Warthog_Manual.pdf",
+    "https://raw.githubusercontent.com/blob42/Warthog-Hotas-Scripts/master/StarCitizenMappings.tmh",
+    "DCS World Mods/aircraft/A-10C_2/Input/A-10C_2/joystick/Throttle - HOTAS Warthog.lua (HOTAS equivalence: pinky switch, LTB)",
+    "DCS World Mods/aircraft/F-16C/Input/F-16C/joystick/Throttle - HOTAS Warthog.diff.lua (HOTAS equivalence: F-16C positions on boat/china/coolie/mic press)"
+   ],
+   "confidence": "high",
+   "axes": [
+    {
+     "input": "JOY_RZ",
+     "control": "throttle.axis.left"
     },
-    "image": "https://www.thrustmaster.com/wp-content/uploads/2023/03/list-Hotas-Warthog-US-Air-Force-pc-768x768-1.webp",
-    "productUrl": "https://www.thrustmaster.com/products/hotas-warthog/",
-    "sources": [
-      "https://ts.thrustmaster.com/download/accessories/pc/hotas/manual/hotas_warthog/HOTAS_Warthog_Manual.pdf",
-      "https://raw.githubusercontent.com/blob42/Warthog-Hotas-Scripts/master/StarCitizenMappings.tmh",
-      "DCS World Mods/aircraft/A-10C_2/Input/A-10C_2/joystick/Throttle - HOTAS Warthog.lua (HOTAS equivalence: pinky switch, LTB)",
-      "DCS World Mods/aircraft/F-16C/Input/F-16C/joystick/Throttle - HOTAS Warthog.diff.lua (HOTAS equivalence: F-16C positions on boat/china/coolie/mic press)"
-    ],
-    "confidence": "high",
-    "axes": [
-      {
-        "input": "JOY_RZ",
-        "control": "throttle.axis.left"
-      },
-      {
-        "input": "JOY_Z",
-        "control": "throttle.axis.right"
-      },
-      {
-        "input": "JOY_X",
-        "control": "throttle.axis.ministick.x"
-      },
-      {
-        "input": "JOY_Y",
-        "control": "throttle.axis.ministick.y"
-      },
-      {
-        "input": "JOY_SLIDER1",
-        "control": "throttle.axis.slider.1"
-      }
-    ],
-    "controls": [
-      {
-        "input": "JOY_BTN1",
-        "control": "throttle.ministick.press",
-        "finger": "thumb",
-        "label": "SLEW CONTROL",
-        "type": "momentary"
-      },
-      {
-        "input": "JOY_BTN2",
-        "control": "throttle.hat.mic.press",
-        "finger": "thumb",
-        "label": "MIC SWITCH",
-        "type": "momentary",
-        "hotas": ["throttle.hat.mic.press", "throttle.knob.man_rng.press"]
-      },
-      {
-        "input": "JOY_BTN3",
-        "control": "throttle.hat.mic.up",
-        "finger": "thumb",
-        "label": "MIC SWITCH",
-        "type": "momentary"
-      },
-      {
-        "input": "JOY_BTN4",
-        "control": "throttle.hat.mic.right",
-        "finger": "thumb",
-        "label": "MIC SWITCH",
-        "type": "momentary"
-      },
-      {
-        "input": "JOY_BTN5",
-        "control": "throttle.hat.mic.down",
-        "finger": "thumb",
-        "label": "MIC SWITCH",
-        "type": "momentary"
-      },
-      {
-        "input": "JOY_BTN6",
-        "control": "throttle.hat.mic.left",
-        "finger": "thumb",
-        "label": "MIC SWITCH",
-        "type": "momentary"
-      },
-      {
-        "input": "JOY_BTN7",
-        "control": "throttle.speedbrake.fwd",
-        "finger": "thumb",
-        "label": "SPEED BRAKE",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN8",
-        "control": "throttle.speedbrake.aft",
-        "finger": "thumb",
-        "label": "SPEED BRAKE",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN9",
-        "control": "throttle.boat.fwd",
-        "finger": "thumb",
-        "label": "BOAT SWITCH",
-        "type": "latched",
-        "hotas": ["throttle.boat.fwd", "throttle.dogfight.in"]
-      },
-      {
-        "input": "JOY_BTN10",
-        "control": "throttle.boat.aft",
-        "finger": "thumb",
-        "label": "BOAT SWITCH",
-        "type": "latched",
-        "hotas": ["throttle.boat.aft", "throttle.dogfight.out"]
-      },
-      {
-        "input": "JOY_BTN11",
-        "control": "throttle.china.fwd",
-        "finger": "thumb",
-        "label": "CHINA HAT",
-        "type": "momentary",
-        "hotas": ["throttle.china.fwd", "throttle.knob.man_rng.cw"]
-      },
-      {
-        "input": "JOY_BTN12",
-        "control": "throttle.china.aft",
-        "finger": "thumb",
-        "label": "CHINA HAT",
-        "type": "momentary",
-        "hotas": ["throttle.china.aft", "throttle.knob.man_rng.ccw"]
-      },
-      {
-        "input": "JOY_BTN13",
-        "control": "throttle.pinky.fwd",
-        "finger": "pinky",
-        "label": "PINKY SWITCH",
-        "type": "latched",
-        "hotas": "throttle.pinky.lever.fwd"
-      },
-      {
-        "input": "JOY_BTN14",
-        "control": "throttle.pinky.aft",
-        "finger": "pinky",
-        "label": "PINKY SWITCH",
-        "type": "latched",
-        "hotas": "throttle.pinky.lever.aft"
-      },
-      {
-        "input": "JOY_BTN15",
-        "control": "throttle.button.1",
-        "finger": "index",
-        "label": "LTB (left throttle button)",
-        "type": "momentary",
-        "hotas": "throttle.button.laap"
-      },
-      {
-        "input": "JOY_BTN16",
-        "control": "throttle.base.toggle.1.up",
-        "label": "FUEL FLOW L (NORM)",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN17",
-        "control": "throttle.base.toggle.2.up",
-        "label": "FUEL FLOW R (NORM)",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN31",
-        "control": "throttle.base.toggle.3.up",
-        "label": "ENG OPER L (IGN)",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN18",
-        "control": "throttle.base.toggle.3.down",
-        "label": "ENG OPER L (MOTOR)",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN32",
-        "control": "throttle.base.toggle.4.up",
-        "label": "ENG OPER R (IGN)",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN19",
-        "control": "throttle.base.toggle.4.down",
-        "label": "ENG OPER R (MOTOR)",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN20",
-        "control": "throttle.base.toggle.5.up",
-        "label": "APU START",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN21",
-        "control": "throttle.base.button.1",
-        "label": "LDG GEAR WARN SILENCE",
-        "type": "momentary"
-      },
-      {
-        "input": "JOY_BTN22",
-        "control": "throttle.base.toggle.6.up",
-        "label": "FLAPS (UP)",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN23",
-        "control": "throttle.base.toggle.6.down",
-        "label": "FLAPS (DOWN)",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN24",
-        "control": "throttle.base.toggle.7.up",
-        "label": "EAC ARM",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN25",
-        "control": "throttle.base.toggle.8.up",
-        "label": "RDR ALTM NORM",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN26",
-        "control": "throttle.base.button.2",
-        "label": "AUTOPILOT ENGAGE",
-        "type": "momentary"
-      },
-      {
-        "input": "JOY_BTN27",
-        "control": "throttle.base.toggle.9.up",
-        "label": "AUTOPILOT PATH",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN28",
-        "control": "throttle.base.toggle.9.down",
-        "label": "AUTOPILOT ALT/HDG",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN29",
-        "control": "throttle.detent.idle",
-        "label": "IDLE DETENT RIGHT",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN30",
-        "control": "throttle.detent.idle",
-        "label": "IDLE DETENT LEFT",
-        "type": "latched"
-      },
-      {
-        "input": "JOY_BTN_POV1_U",
-        "control": "throttle.coolie.up",
-        "label": "COOLIE SWITCH",
-        "finger": "thumb",
-        "type": "momentary",
-        "hotas": ["throttle.coolie.up", "throttle.wheel.ant_elev.down"]
-      },
-      {
-        "input": "JOY_BTN_POV1_R",
-        "control": "throttle.coolie.right",
-        "label": "COOLIE SWITCH",
-        "finger": "thumb",
-        "type": "momentary"
-      },
-      {
-        "input": "JOY_BTN_POV1_D",
-        "control": "throttle.coolie.down",
-        "label": "COOLIE SWITCH",
-        "finger": "thumb",
-        "type": "momentary",
-        "hotas": ["throttle.coolie.down", "throttle.wheel.ant_elev.up"]
-      },
-      {
-        "input": "JOY_BTN_POV1_L",
-        "control": "throttle.coolie.left",
-        "label": "COOLIE SWITCH",
-        "finger": "thumb",
-        "type": "momentary"
-      }
-    ]
+    {
+     "input": "JOY_Z",
+     "control": "throttle.axis.right"
+    },
+    {
+     "input": "JOY_X",
+     "control": "throttle.axis.ministick.x"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "throttle.axis.ministick.y"
+    },
+    {
+     "input": "JOY_SLIDER1",
+     "control": "throttle.axis.slider.1"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "throttle.ministick.press",
+     "finger": "thumb",
+     "label": "SLEW CONTROL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "throttle.hat.mic.press",
+     "finger": "thumb",
+     "label": "MIC SWITCH",
+     "type": "momentary",
+     "hotas": [
+      "throttle.hat.mic.press",
+      "throttle.knob.man_rng.press"
+     ]
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "throttle.hat.mic.up",
+     "finger": "thumb",
+     "label": "MIC SWITCH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "throttle.hat.mic.right",
+     "finger": "thumb",
+     "label": "MIC SWITCH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "throttle.hat.mic.down",
+     "finger": "thumb",
+     "label": "MIC SWITCH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "throttle.hat.mic.left",
+     "finger": "thumb",
+     "label": "MIC SWITCH",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "throttle.speedbrake.fwd",
+     "finger": "thumb",
+     "label": "SPEED BRAKE",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "throttle.speedbrake.aft",
+     "finger": "thumb",
+     "label": "SPEED BRAKE",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "throttle.boat.fwd",
+     "finger": "thumb",
+     "label": "BOAT SWITCH",
+     "type": "latched",
+     "hotas": [
+      "throttle.boat.fwd",
+      "throttle.dogfight.in"
+     ]
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "throttle.boat.aft",
+     "finger": "thumb",
+     "label": "BOAT SWITCH",
+     "type": "latched",
+     "hotas": [
+      "throttle.boat.aft",
+      "throttle.dogfight.out"
+     ]
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "throttle.china.fwd",
+     "finger": "thumb",
+     "label": "CHINA HAT",
+     "type": "momentary",
+     "hotas": [
+      "throttle.china.fwd",
+      "throttle.knob.man_rng.cw"
+     ]
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "throttle.china.aft",
+     "finger": "thumb",
+     "label": "CHINA HAT",
+     "type": "momentary",
+     "hotas": [
+      "throttle.china.aft",
+      "throttle.knob.man_rng.ccw"
+     ]
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "throttle.pinky.fwd",
+     "finger": "pinky",
+     "label": "PINKY SWITCH",
+     "type": "latched",
+     "hotas": "throttle.pinky.lever.fwd"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "throttle.pinky.aft",
+     "finger": "pinky",
+     "label": "PINKY SWITCH",
+     "type": "latched",
+     "hotas": "throttle.pinky.lever.aft"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "throttle.button.1",
+     "finger": "index",
+     "label": "LTB (left throttle button)",
+     "type": "momentary",
+     "hotas": "throttle.button.laap"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "throttle.base.toggle.1.up",
+     "label": "FUEL FLOW L (NORM)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "throttle.base.toggle.2.up",
+     "label": "FUEL FLOW R (NORM)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "throttle.base.toggle.3.up",
+     "label": "ENG OPER L (IGN)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "throttle.base.toggle.3.down",
+     "label": "ENG OPER L (MOTOR)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "throttle.base.toggle.4.up",
+     "label": "ENG OPER R (IGN)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "throttle.base.toggle.4.down",
+     "label": "ENG OPER R (MOTOR)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "throttle.base.toggle.5.up",
+     "label": "APU START",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "throttle.base.button.1",
+     "label": "LDG GEAR WARN SILENCE",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "throttle.base.toggle.6.up",
+     "label": "FLAPS (UP)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "throttle.base.toggle.6.down",
+     "label": "FLAPS (DOWN)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "throttle.base.toggle.7.up",
+     "label": "EAC ARM",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "throttle.base.toggle.8.up",
+     "label": "RDR ALTM NORM",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "throttle.base.button.2",
+     "label": "AUTOPILOT ENGAGE",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "throttle.base.toggle.9.up",
+     "label": "AUTOPILOT PATH",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "throttle.base.toggle.9.down",
+     "label": "AUTOPILOT ALT/HDG",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "throttle.detent.idle",
+     "label": "IDLE DETENT RIGHT",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "throttle.detent.idle",
+     "label": "IDLE DETENT LEFT",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN_POV1_U",
+     "control": "throttle.coolie.up",
+     "label": "COOLIE SWITCH",
+     "finger": "thumb",
+     "type": "momentary",
+     "hotas": [
+      "throttle.coolie.up",
+      "throttle.wheel.ant_elev.down"
+     ]
+    },
+    {
+     "input": "JOY_BTN_POV1_R",
+     "control": "throttle.coolie.right",
+     "label": "COOLIE SWITCH",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_D",
+     "control": "throttle.coolie.down",
+     "label": "COOLIE SWITCH",
+     "finger": "thumb",
+     "type": "momentary",
+     "hotas": [
+      "throttle.coolie.down",
+      "throttle.wheel.ant_elev.up"
+     ]
+    },
+    {
+     "input": "JOY_BTN_POV1_L",
+     "control": "throttle.coolie.left",
+     "label": "COOLIE SWITCH",
+     "finger": "thumb",
+     "type": "momentary"
+    }
+   ]
   },
   {
    "id": "thrustmaster-hotas-warthog-dual-throttle",
@@ -521,7 +545,8 @@
      "044F:0404"
     ],
     "names": [
-     "HOTAS Warthog Throttle"
+     "HOTAS Warthog Throttle",
+     "Throttle - HOTAS Warthog"
     ],
     "note": "Throttle-only product, same control layout as the throttle of the HOTAS Warthog (assumed same USB id; manual shows identical button/axis mapping)."
    },
@@ -1243,6 +1268,12 @@
    "kind": "stick",
    "hand": "right",
    "base": "thrustmaster-warthog-base",
+   "fitsBases": [
+    "moza-ab9",
+    "realsim-fssb-r3-lighting",
+    "realsim-fssb-r3-ultra",
+    "realsim-fssb-r3-warthog"
+   ],
    "identify": {
     "vidPids": [
      "044F:0402"
@@ -1292,6 +1323,7 @@
     {
      "input": "JOY_BTN3",
      "control": "stick.button.thumb.1",
+     "hotas": "stick.button.index_lower",
      "finger": "pinky",
      "label": "UNDESIGNATE / NOSE WHEEL STEERING",
      "type": "momentary"
@@ -1306,6 +1338,7 @@
     {
      "input": "JOY_BTN5",
      "control": "stick.button.thumb.2",
+     "hotas": "stick.button.recce",
      "finger": "thumb",
      "label": "RECCE",
      "type": "momentary"
@@ -1369,6 +1402,10 @@
     {
      "input": "JOY_BTN15",
      "control": "stick.hat.dms.up",
+     "hotas": [
+      "stick.hat.weapon_select.up",
+      "stick.hat.dms.up"
+     ],
      "finger": "thumb",
      "label": "WEAPON SELECT",
      "type": "momentary"
@@ -1376,6 +1413,10 @@
     {
      "input": "JOY_BTN16",
      "control": "stick.hat.dms.right",
+     "hotas": [
+      "stick.hat.weapon_select.right",
+      "stick.hat.dms.right"
+     ],
      "finger": "thumb",
      "label": "WEAPON SELECT",
      "type": "momentary"
@@ -1383,6 +1424,10 @@
     {
      "input": "JOY_BTN17",
      "control": "stick.hat.dms.down",
+     "hotas": [
+      "stick.hat.weapon_select.down",
+      "stick.hat.dms.down"
+     ],
      "finger": "thumb",
      "label": "WEAPON SELECT",
      "type": "momentary"
@@ -1390,6 +1435,10 @@
     {
      "input": "JOY_BTN18",
      "control": "stick.hat.dms.left",
+     "hotas": [
+      "stick.hat.weapon_select.left",
+      "stick.hat.dms.left"
+     ],
      "finger": "thumb",
      "label": "WEAPON SELECT",
      "type": "momentary"
@@ -1397,6 +1446,10 @@
     {
      "input": "JOY_BTN19",
      "control": "stick.hat.dms.press",
+     "hotas": [
+      "stick.hat.weapon_select.press",
+      "stick.hat.dms.press"
+     ],
      "finger": "thumb",
      "label": "WEAPON SELECT",
      "type": "momentary"
@@ -1437,6 +1490,12 @@
    "kind": "stick",
    "hand": "right",
    "base": "thrustmaster-warthog-base",
+   "fitsBases": [
+    "moza-ab9",
+    "realsim-fssb-r3-lighting",
+    "realsim-fssb-r3-ultra",
+    "realsim-fssb-r3-warthog"
+   ],
    "identify": {
     "vidPids": [
      "044F:0402"
@@ -2250,105 +2309,131 @@
    "kind": "throttle",
    "hand": "left",
    "identify": {
-    "vidPids": [],
+    "vidPids": [
+     "044F:0412"
+    ],
     "names": [
      "VIPER TQS",
      "Viper TQS"
     ],
-    "note": "USB VID:PID not found in any public source (Thrustmaster VID 044F). Virtual buttons 20/21 exist in 'mode B' (virtual buttons enabled): the two-position items 7/8 and 9/10 gain 20 and 21."
+    "note": "USB 044F:0412 from a tester's Windows support file (2026-12-06; HID name 'Viper TQS', axes Z, Y, X, RY, RX, RZ, 64 buttons, no hat). Virtual buttons 20/21 exist in 'mode B' (virtual buttons enabled): the two-position items 7/8 and 9/10 gain 20 and 21. Inputs 22-64 are the VIPER Panel's switches when the panel is plugged into the TQS (mode B; numbers from DCS's own default profile 'Viper TQS' for the F-16C, the same tester's Falcon BMS binds agree): listed with their panel names, but the plan puts nothing there because a TQS without the panel reports the same 64 buttons. Buttons 13-16: DCS's default profile binds them to the ICP DCS switch (13 up, 14 SEQ, 15 down, 16 RTN), the manual's figure puts 16 on the rear lever; the speed brake is 9 / 10 (DCS default and user binds), not 13-15."
    },
    "image": "https://www.thrustmaster.com/wp-content/uploads/2023/07/ProductListing-ViperTQS-800x8002000x2000-768x768-1.webp",
    "productUrl": "https://www.thrustmaster.com/products/viper-tqs/",
    "sources": [
-    "https://ts.thrustmaster.com/download/accessories/Manuals/Viper/VIPER_TQS_User_Manual.pdf (p.8-9 mapping, mode A without virtual buttons)"
+    "https://ts.thrustmaster.com/download/accessories/Manuals/Viper/VIPER_TQS_User_Manual.pdf (p.8-9 mapping, mode A without virtual buttons)",
+    "DCS World Mods/aircraft/F-16C/Input/F-16C/joystick/Viper TQS.diff.lua (default profile by the game, mode B): 1-4 COMM, 6 UNCAGE, 7/8 DOGFIGHT, 9/10 SPD BRK, 12 ENABLE, 17 CHAFF/FLARE, 18 cut off, 22-64 VIPER Panel, RX / RY / X / Y",
+    "user binds, one unit: DCS F-16C and Falcon BMS bind files of a tester (support file 2026-12-06): throttle Z, MAN RNG RX, ANT ELEV RY, radar cursor X / Y, buttons 1-10, 12, 17, 18, 20, 21"
    ],
    "confidence": "medium",
    "axes": [
     {
      "input": "JOY_X",
-     "control": "throttle.axis.ministick.x"
+     "control": "throttle.axis.ministick.x",
+     "label": "radar cursor X"
     },
     {
      "input": "JOY_Y",
-     "control": "throttle.axis.ministick.y"
+     "control": "throttle.axis.ministick.y",
+     "label": "radar cursor Y"
     },
     {
      "input": "JOY_RX",
-     "control": "throttle.axis.rotary.1"
+     "control": "throttle.axis.rotary.1",
+     "hotas": "throttle.knob.man_rng",
+     "label": "MAN RNG knob"
     },
     {
      "input": "JOY_RY",
-     "control": "throttle.axis.rotary.2"
+     "control": "throttle.axis.rotary.2",
+     "hotas": "throttle.wheel.ant_elev",
+     "label": "ANT ELEV knob"
     },
     {
-     "control": "throttle.axis.main"
+     "input": "JOY_Z",
+     "control": "throttle.axis.main",
+     "label": "throttle"
     }
    ],
    "controls": [
     {
      "input": "JOY_BTN1",
      "control": "throttle.hat.1.left",
+     "hotas": "throttle.hat.mic.left",
      "finger": "thumb",
-     "label": "5-way hat",
+     "label": "COMM switch left (IFF OUT)",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN2",
      "control": "throttle.hat.1.up",
+     "hotas": "throttle.hat.mic.up",
      "finger": "thumb",
-     "label": "5-way hat",
+     "label": "COMM switch up (UHF)",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN3",
      "control": "throttle.hat.1.right",
+     "hotas": "throttle.hat.mic.right",
      "finger": "thumb",
-     "label": "5-way hat",
+     "label": "COMM switch right (IFF IN)",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN4",
      "control": "throttle.hat.1.down",
+     "hotas": "throttle.hat.mic.down",
      "finger": "thumb",
-     "label": "5-way hat",
+     "label": "COMM switch down (VHF)",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN5",
      "control": "throttle.hat.1.press",
+     "hotas": "throttle.hat.mic.press",
      "finger": "thumb",
-     "label": "5-way hat",
+     "label": "COMM switch press",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN6",
      "control": "throttle.button.1",
+     "hotas": "throttle.knob.man_rng.press",
      "finger": "thumb",
-     "label": "Rx rotary push (top knob)",
+     "label": "MAN RNG / UNCAGE knob push (RX knob)",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN7",
      "control": "throttle.button.2",
+     "hotas": "throttle.dogfight.out",
      "finger": "thumb",
+     "label": "DOGFIGHT switch: DOGFIGHT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN8",
      "control": "throttle.button.3",
+     "hotas": "throttle.dogfight.in",
      "finger": "thumb",
+     "label": "DOGFIGHT switch: MISSILE OVERRIDE",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN9",
      "control": "throttle.button.4",
+     "hotas": "throttle.speedbrake.aft",
      "finger": "thumb",
+     "label": "speed brake aft (extend)",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN10",
      "control": "throttle.button.5",
+     "hotas": "throttle.speedbrake.fwd",
      "finger": "thumb",
+     "label": "speed brake forward (retract)",
      "type": "momentary"
     },
     {
@@ -2362,7 +2447,7 @@
      "input": "JOY_BTN12",
      "control": "throttle.ministick.press",
      "finger": "thumb",
-     "label": "mini-stick push",
+     "label": "radar cursor push (ENABLE)",
      "type": "momentary"
     },
     {
@@ -2393,6 +2478,7 @@
     {
      "input": "JOY_BTN17",
      "control": "throttle.button.11",
+     "hotas": "panel.button.slap",
      "finger": "hand",
      "label": "CHAFF/FLARE slap switch",
      "type": "momentary"
@@ -2400,6 +2486,7 @@
     {
      "input": "JOY_BTN18",
      "control": "throttle.detent.cutoff",
+     "hotas": "throttle.lever.cutoff",
      "finger": "hand",
      "label": "CUT OFF",
      "type": "latched"
@@ -2409,6 +2496,323 @@
      "control": "throttle.detent.afterburner",
      "finger": "hand",
      "label": "AFTERBURNER",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "throttle.button.12",
+     "hotas": "throttle.dogfight.center",
+     "finger": "thumb",
+     "label": "DOGFIGHT switch centre (virtual button, mode B)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "throttle.button.13",
+     "hotas": "throttle.speedbrake.center",
+     "finger": "thumb",
+     "label": "speed brake centre (virtual button, mode B)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "throttle.base.button.22",
+     "finger": "hand",
+     "label": "VIPER Panel EMER STORES JETTISON (attached panel, not planned)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "throttle.base.button.23",
+     "finger": "hand",
+     "label": "VIPER Panel MASTER ARM: ARM (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "throttle.base.button.24",
+     "finger": "hand",
+     "label": "VIPER Panel MASTER ARM: SIMULATE (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "throttle.base.button.25",
+     "finger": "hand",
+     "label": "VIPER Panel CMDS PROGRAM 1 (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "throttle.base.button.26",
+     "finger": "hand",
+     "label": "VIPER Panel CMDS PROGRAM 2 (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "throttle.base.button.27",
+     "finger": "hand",
+     "label": "VIPER Panel CMDS PROGRAM 3 (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "throttle.base.button.28",
+     "finger": "hand",
+     "label": "VIPER Panel CMDS PROGRAM 4 (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "throttle.base.button.29",
+     "finger": "hand",
+     "label": "VIPER Panel CMDS STBY (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "throttle.base.button.30",
+     "finger": "hand",
+     "label": "VIPER Panel CMDS MAN (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "throttle.base.button.31",
+     "finger": "hand",
+     "label": "VIPER Panel CMDS SEMI (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "throttle.base.button.32",
+     "finger": "hand",
+     "label": "VIPER Panel CMDS AUTO (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "throttle.base.button.33",
+     "finger": "hand",
+     "label": "VIPER Panel CMDS BYP (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "throttle.base.button.34",
+     "finger": "hand",
+     "label": "VIPER Panel RWR SEARCH (attached panel, not planned)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "throttle.base.button.35",
+     "finger": "hand",
+     "label": "VIPER Panel RWR ACT/PWR (attached panel, not planned)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "throttle.base.button.36",
+     "finger": "hand",
+     "label": "VIPER Panel RWR ALTITUDE (attached panel, not planned)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "throttle.base.button.37",
+     "finger": "hand",
+     "label": "VIPER Panel RWR POWER (attached panel, not planned)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "throttle.base.button.38",
+     "finger": "hand",
+     "label": "VIPER Panel LG HANDLE UP (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "throttle.base.button.39",
+     "finger": "hand",
+     "label": "VIPER Panel MASTER LIGHT ALL (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "throttle.base.button.40",
+     "finger": "hand",
+     "label": "VIPER Panel MASTER LIGHT FORM (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "throttle.base.button.41",
+     "finger": "hand",
+     "label": "VIPER Panel MASTER LIGHT NORM (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN42",
+     "control": "throttle.base.button.42",
+     "finger": "hand",
+     "label": "VIPER Panel HDG KNOB CW (attached panel, not planned)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN43",
+     "control": "throttle.base.button.43",
+     "finger": "hand",
+     "label": "VIPER Panel HDG KNOB CCW (attached panel, not planned)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN44",
+     "control": "throttle.base.button.44",
+     "finger": "hand",
+     "label": "VIPER Panel HDG KNOB PUSH (attached panel, not planned)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN45",
+     "control": "throttle.base.button.45",
+     "finger": "hand",
+     "label": "VIPER Panel STORES CONFIG CAT I (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN46",
+     "control": "throttle.base.button.46",
+     "finger": "hand",
+     "label": "VIPER Panel RF NORM (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN47",
+     "control": "throttle.base.button.47",
+     "finger": "hand",
+     "label": "VIPER Panel RF SILENT (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN48",
+     "control": "throttle.base.button.48",
+     "finger": "hand",
+     "label": "VIPER Panel LASER ARM (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN49",
+     "control": "throttle.base.button.49",
+     "finger": "hand",
+     "label": "VIPER Panel JMR SOURCE ON (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN50",
+     "control": "throttle.base.button.50",
+     "finger": "hand",
+     "label": "VIPER Panel AP ROLL HDG SEL (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN51",
+     "control": "throttle.base.button.51",
+     "finger": "hand",
+     "label": "VIPER Panel AP ROLL STRG SEL (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN52",
+     "control": "throttle.base.button.52",
+     "finger": "hand",
+     "label": "VIPER Panel AP PITCH ALT HOLD (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN53",
+     "control": "throttle.base.button.53",
+     "finger": "hand",
+     "label": "VIPER Panel AP PITCH ATT HOLD (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN54",
+     "control": "throttle.base.button.54",
+     "finger": "hand",
+     "label": "VIPER Panel MASTER ARM: OFF (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN55",
+     "control": "throttle.base.button.55",
+     "finger": "hand",
+     "label": "VIPER Panel CMDS PROGRAM BIT (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN56",
+     "control": "throttle.base.button.56",
+     "finger": "hand",
+     "label": "VIPER Panel CMDS OFF (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN57",
+     "control": "throttle.base.button.57",
+     "finger": "hand",
+     "label": "VIPER Panel LG HANDLE DN (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN58",
+     "control": "throttle.base.button.58",
+     "finger": "hand",
+     "label": "VIPER Panel MASTER LIGHT OFF (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN59",
+     "control": "throttle.base.button.59",
+     "finger": "hand",
+     "label": "VIPER Panel STORES CONFIG CAT III (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN60",
+     "control": "throttle.base.button.60",
+     "finger": "hand",
+     "label": "VIPER Panel RF QUIET (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN61",
+     "control": "throttle.base.button.61",
+     "finger": "hand",
+     "label": "VIPER Panel LASER ARM OFF (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN62",
+     "control": "throttle.base.button.62",
+     "finger": "hand",
+     "label": "VIPER Panel JMR SOURCE OFF (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN63",
+     "control": "throttle.base.button.63",
+     "finger": "hand",
+     "label": "VIPER Panel AP ROLL ATT HOLD (attached panel, not planned)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN64",
+     "control": "throttle.base.button.64",
+     "finger": "hand",
+     "label": "VIPER Panel AP PITCH A/P OFF (attached panel, not planned)",
      "type": "latched"
     }
    ]
@@ -2711,6 +3115,7 @@
     {
      "input": "JOY_BTN3",
      "control": "stick.button.thumb.1",
+     "hotas": "stick.button.index_lower",
      "finger": "pinky",
      "label": "UNDESIGNATE / NOSE WHEEL STEERING",
      "type": "momentary"
@@ -2725,6 +3130,7 @@
     {
      "input": "JOY_BTN5",
      "control": "stick.button.thumb.2",
+     "hotas": "stick.button.recce",
      "finger": "thumb",
      "label": "RECCE",
      "type": "momentary"
@@ -2788,6 +3194,10 @@
     {
      "input": "JOY_BTN15",
      "control": "stick.hat.dms.up",
+     "hotas": [
+      "stick.hat.weapon_select.up",
+      "stick.hat.dms.up"
+     ],
      "finger": "thumb",
      "label": "WEAPON SELECT",
      "type": "momentary"
@@ -2795,6 +3205,10 @@
     {
      "input": "JOY_BTN16",
      "control": "stick.hat.dms.right",
+     "hotas": [
+      "stick.hat.weapon_select.right",
+      "stick.hat.dms.right"
+     ],
      "finger": "thumb",
      "label": "WEAPON SELECT",
      "type": "momentary"
@@ -2802,6 +3216,10 @@
     {
      "input": "JOY_BTN17",
      "control": "stick.hat.dms.down",
+     "hotas": [
+      "stick.hat.weapon_select.down",
+      "stick.hat.dms.down"
+     ],
      "finger": "thumb",
      "label": "WEAPON SELECT",
      "type": "momentary"
@@ -2809,6 +3227,10 @@
     {
      "input": "JOY_BTN18",
      "control": "stick.hat.dms.left",
+     "hotas": [
+      "stick.hat.weapon_select.left",
+      "stick.hat.dms.left"
+     ],
      "finger": "thumb",
      "label": "WEAPON SELECT",
      "type": "momentary"
@@ -2816,6 +3238,10 @@
     {
      "input": "JOY_BTN19",
      "control": "stick.hat.dms.press",
+     "hotas": [
+      "stick.hat.weapon_select.press",
+      "stick.hat.dms.press"
+     ],
      "finger": "thumb",
      "label": "WEAPON SELECT",
      "type": "momentary"
@@ -4424,21 +4850,18 @@
   },
   {
    "id": "thrustmaster-tflight-hotas-5",
-   "name": "Thrustmaster T.Flight Hotas 5 (PC / PS5 / PS4)",
+   "name": "Thrustmaster T.Flight Hotas 5 (Microsoft Flight Simulator Edition; PC / PS5 / PS4)",
    "kind": "hotas",
    "hand": "right",
    "identify": {
     "vidPids": [
      "044F:2804",
-     "044F:2803",
-     "044F:B67B"
+     "044F:2803"
     ],
     "names": [
-     "T.Flight Hotas 5",
-     "T.Flight Hotas 5 PS5",
-     "T.Flight Hotas 5 PS4"
+     "T.Flight Hotas 5"
     ],
-    "note": "2804 = PC mode, 2803 = PS5 mode, B67B = PS4 mode. Button numbering not published. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
+    "note": "PC mode (USB slide switch on PC) = 044F:2804, Windows name 'T.Flight Hotas 5' (OEM name registered by Thrustmaster's driver package 2026_TFHT_3, firmware TFLIGHT_HOTAS5). The Hotas 5 is sold as the 'Microsoft Flight Simulator Edition' (also 'MSFS Special Edition', product numbers 4160949 / 4160950): one USB device. 044F:2803 comes only from a driver directory site (unverified, kept so a unit reporting it is still found); the ids of the PS5 / PS4 switch positions are not documented. B67B was removed: it is the T.Flight Hotas 4's alternative id in Elite Dangerous' DeviceMappings and stays on that entry. Button numbering not published. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
    },
    "image": "https://support.thrustmaster.com/wp-content/uploads/TFH5_MSFE-1024x835.jpg",
    "productUrl": "https://www.thrustmaster.com/products/t-flight-hotas-5-microsoft-flight-simulator-edition/",
@@ -4750,11 +5173,13 @@
    "kind": "hotas",
    "hand": "right",
    "identify": {
-    "vidPids": [],
+    "vidPids": [
+     "044F:2800"
+    ],
     "names": [
      "T.Flight Hotas NEO"
     ],
-    "note": "New 2026 products (Ace Combat 8 edition); USB VID:PID not found publicly. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
+    "note": "2026 product, sold as the ACE COMBAT 8 WINGS OF THEVE Edition (PS5 / PS4 / PC 'NEO' and Xbox / PC 'NEO X'; the edition is the same device). Thrustmaster's driver package 2026_TFHT_3 ('Neo' component) registers 044F:2800 with the Windows name 'T.Flight Hotas NEO' and 15 buttons; it carries firmware for both the PS and the Xbox edition but registers only this one id, so whether the NEO X uses the same id on PC is not documented. USB slide switch on PC. Button numbering not published. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
    },
    "image": "https://support.thrustmaster.com/wp-content/uploads/TFlight_NEO_X.jpg",
    "productUrl": "https://www.thrustmaster.com/products/t-flight-hotas-neo-ace-combat-8-wings-of-theve-edition-ps/",
@@ -5257,7 +5682,7 @@
    "id": "thrustmaster-tca-quadrant-airbus",
    "name": "Thrustmaster TCA Quadrant Airbus Edition",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "vidPids": [
      "044F:0407",
@@ -5408,7 +5833,7 @@
    "id": "thrustmaster-tca-quadrant-addon-airbus",
    "name": "Thrustmaster TCA Quadrant Add-On Airbus Edition",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "base": "thrustmaster-tca-quadrant-airbus",
    "identify": {
     "vidPids": [
@@ -5551,7 +5976,7 @@
    "id": "thrustmaster-tca-quadrant-boeing",
    "name": "Thrustmaster TCA Quadrant Boeing Edition",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "vidPids": [
      "044F:040A",
@@ -5894,11 +6319,14 @@
    "kind": "yoke",
    "hand": "none",
    "identify": {
-    "vidPids": [],
+    "vidPids": [
+     "044F:2805"
+    ],
     "names": [
+     "TCA SKY YOKE",
      "TCA Sky Yoke"
     ],
-    "note": "New (2026) product; USB VID:PID and numbering not yet published in sources found. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
+    "note": "2026 product (PlayStation and Xbox editions, both with PC). Thrustmaster's driver package 2026_TFHT_3 registers 044F:2805 with the Windows name 'TCA SKY YOKE' and 24 buttons (the 24 announced action buttons) in the component that carries the DASH_PS and DASH_XBOX firmware; whether both editions use this id on PC is not stated. The same component registers 044F:04FA 'TCA Quadrant' (6 buttons) and 044F:04FF 'T.Flight Rudder Pedals' (no buttons), probably the TCA Sky Quadrant and pedals connected through the yoke (unverified). Numbering not published. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
    },
    "image": "https://www.thrustmaster.com/wp-content/uploads/2026/09/Website-TCASkyYoke_Xbox-PageProduitListing-800x800-1.png",
    "productUrl": "https://www.thrustmaster.com/products/tca-sky-yoke-xbox-pc/",
@@ -7278,6 +7706,39 @@
      "label": "Hat"
     }
    ]
+  },
+  {
+   "id": "thrustmaster-tca-sky-quadrant",
+   "name": "Thrustmaster TCA Sky Quadrant (Sky Throttle Quadrant, for the TCA Sky Yoke)",
+   "kind": "quadrant",
+   "hand": "either",
+   "incomplete": true,
+   "identify": {
+    "vidPids": [],
+    "names": [],
+    "note": "Announced at FlightSimExpo 2026 for Q4 2026 (no page on thrustmaster.com yet): three engine levers (black, blue and red, with differently shaped knobs, for a single-engine prop aircraft), made to run alongside the TCA Sky Yoke and connect through it. Thrustmaster's driver package 2026_TFHT_3 registers 044F:04FA with the Windows name 'TCA Quadrant' (6 buttons) in the same component as the TCA Sky Yoke (044F:2805); that is probably this quadrant behind the yoke, but unverified, so the entry has no USB id. Numbering not published."
+   },
+   "sources": [
+    "https://fselite.net/content/thrustmaster-fsexpo-2026/",
+    "https://msfsaddons.com/msfs-hardware/thrustmaster-tca-sky-quadrant/",
+    "https://ts.thrustmaster.com/download/pub/webupdate/TFlightHotas/2026_TFHT_3.exe"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "control": "quadrant.axis.lever.1",
+     "label": "black lever"
+    },
+    {
+     "control": "quadrant.axis.lever.2",
+     "label": "blue lever"
+    },
+    {
+     "control": "quadrant.axis.lever.3",
+     "label": "red lever"
+    }
+   ],
+   "controls": []
   }
  ]
 }

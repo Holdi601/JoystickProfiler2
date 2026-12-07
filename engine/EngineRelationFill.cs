@@ -259,7 +259,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    result.Warnings.Add(name + ": " + ex.Message);
+                    result.Warnings.Add(name + ": " + WriteProblems.Text(ex));
                     continue;
                 }
                 foreach (string hint in suggest.Hints.Where(h => !result.Warnings.Contains(h)))
@@ -379,7 +379,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add("The function catalog match failed: " + ex.Message);
+                result.Warnings.Add("The function catalog match failed: " + WriteProblems.Text(ex));
             }
             finally
             {

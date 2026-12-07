@@ -135,7 +135,7 @@ namespace JoyPro.Setup
             }
             catch (Exception ex)
             {
-                errors.Add("Function catalog could not be read: " + ex.Message);
+                errors.Add("Function catalog could not be read: " + global::JoyPro.Logging.JoyProLocations.ErrorText(ex));
                 return false;
             }
             return true;
@@ -190,7 +190,7 @@ namespace JoyPro.Setup
             }
             catch (Exception ex)
             {
-                errors.Add("function-map.json could not be read: " + ex.Message);
+                errors.Add("function-map.json could not be read: " + global::JoyPro.Logging.JoyProLocations.ErrorText(ex));
             }
         }
 

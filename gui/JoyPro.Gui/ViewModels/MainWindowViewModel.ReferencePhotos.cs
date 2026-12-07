@@ -174,7 +174,7 @@ public sealed partial class MainWindowViewModel
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
-                        result = new ReferencePhotoStore.PhotoResult(null, string.Empty, false, ex.Message);
+                        result = new ReferencePhotoStore.PhotoResult(null, string.Empty, false, UiErrors.Text(ex));
                     }
                     if (result.File != null)
                     {

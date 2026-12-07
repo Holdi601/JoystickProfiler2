@@ -1,0 +1,467 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "turtlebeach-velocityone-flightdeck-throttle",
+  "photo": {"kind": "vendor", "url": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/11-VelocityOneFlightdeck_65c9f4e0-ac1b-48bc-948d-f9d7a7cea548.png", "sha256": "ccc7ff06b3c13ad338cb529ef3d3d51238e34686dc8f574d760888e5a965ddc4", "view": "three-quarter"},
+  "markers": {
+    "panel.lever.flaps": [0.7, 0.47],
+    "throttle.axis": [0.436, 0.551],
+    "throttle.axis.flaps": [0.694, 0.432],
+    "throttle.axis.wheel.2": [0.433, 0.398],
+    "throttle.base.button.18": [0.328, 0.513],
+    "throttle.button.11": [0.446, 0.458],
+    "throttle.button.12": [0.468, 0.447],
+    "throttle.button.13": [0.472, 0.465],
+    "throttle.button.14": [0.501, 0.465],
+    "throttle.button.15": [0.505, 0.483],
+    "throttle.hat.2": [0.407, 0.41],
+    "throttle.wheel.2": [0.44, 0.418]
+  },
+  "parts": {
+    "throttle.hat.2": {
+      "type": "hat",
+      "name": "B7-10 hat",
+      "inputs": [
+        {"input": "JOY_BTN7", "control": "throttle.hat.2.up"},
+        {"input": "JOY_BTN8", "control": "throttle.hat.2.right"},
+        {"input": "JOY_BTN9", "control": "throttle.hat.2.down"},
+        {"input": "JOY_BTN10", "control": "throttle.hat.2.left"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "4-way hat printed 'B7-10': 7 north, 8 east, 9 south, 10 west"
+    },
+    "throttle.axis.wheel.2": {
+      "type": "wheel",
+      "name": "Finger wheel (axis)",
+      "inputs": [
+        {"input": "JOY_SLIDER2", "control": "throttle.axis.wheel.2"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "printed 'D' (Dial)"
+    },
+    "throttle.wheel.2": {
+      "type": "wheel",
+      "name": "Finger wheel (buttons)",
+      "inputs": [
+        {"input": "JOY_BTN40", "control": "throttle.wheel.2.up"},
+        {"input": "JOY_BTN41", "control": "throttle.wheel.2.down"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "printed 'B40-41'; buttons or the Dial axis, set in Flight Hangar"
+    },
+    "throttle.button.11": {
+      "type": "button",
+      "name": "B11",
+      "inputs": [
+        {"input": "JOY_BTN11", "control": "throttle.button.11"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "lit round button under the B7-10 hat"
+    },
+    "throttle.button.12": {
+      "type": "rocker",
+      "name": "B12-13 rocker up",
+      "inputs": [
+        {"input": "JOY_BTN12", "control": "throttle.button.12"}
+      ],
+      "mapping": "high",
+      "confidence": "high"
+    },
+    "throttle.button.13": {
+      "type": "rocker",
+      "name": "B12-13 rocker down",
+      "inputs": [
+        {"input": "JOY_BTN13", "control": "throttle.button.13"}
+      ],
+      "mapping": "high",
+      "confidence": "high"
+    },
+    "throttle.button.14": {
+      "type": "rocker",
+      "name": "B14-15 rocker up",
+      "inputs": [
+        {"input": "JOY_BTN14", "control": "throttle.button.14"}
+      ],
+      "mapping": "high",
+      "confidence": "high"
+    },
+    "throttle.button.15": {
+      "type": "rocker",
+      "name": "B14-15 rocker down",
+      "inputs": [
+        {"input": "JOY_BTN15", "control": "throttle.button.15"}
+      ],
+      "mapping": "high",
+      "confidence": "high"
+    },
+    "throttle.base.button.18": {
+      "type": "button",
+      "name": "FIRE",
+      "inputs": [
+        {"input": "JOY_BTN18", "control": "throttle.base.button.18"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "red FIRE cover, printed 'B18'"
+    },
+    "throttle.axis": {
+      "type": "lever",
+      "name": "Throttle levers L1 / L2",
+      "inputs": [
+        {"input": "JOY_X", "control": "throttle.axis.left"},
+        {"input": "JOY_Y", "control": "throttle.axis.right"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "the throttle head moves on two levers, L1 (left, X) and L2 (right, Y); they can be split with the RELEASE ring"
+    },
+    "throttle.axis.flaps": {
+      "type": "lever",
+      "name": "Flap lever",
+      "inputs": [
+        {"input": "JOY_SLIDER1", "control": "throttle.axis.flaps"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "printed 'S' (Slider), scale 0-100"
+    },
+    "panel.lever.flaps": {
+      "type": "lever",
+      "name": "Flap lever end positions",
+      "inputs": [
+        {"input": "JOY_BTN16", "control": "panel.lever.flaps.up"},
+        {"input": "JOY_BTN17", "control": "panel.lever.flaps.down"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "printed 'B16' at 0 and 'B17' at 100"
+    },
+    "throttle.hat.1": {
+      "type": "hat",
+      "name": "HAT 1",
+      "inputs": [
+        {"input": "JOY_BTN_POV1_U", "control": "throttle.hat.1.up"},
+        {"input": "JOY_BTN_POV1_R", "control": "throttle.hat.1.right"},
+        {"input": "JOY_BTN_POV1_D", "control": "throttle.hat.1.down"},
+        {"input": "JOY_BTN_POV1_L", "control": "throttle.hat.1.left"},
+        {"input": "JOY_BTN_POV1_UR", "control": "throttle.hat.1.upright"},
+        {"input": "JOY_BTN_POV1_DR", "control": "throttle.hat.1.downright"},
+        {"input": "JOY_BTN_POV1_DL", "control": "throttle.hat.1.downleft"},
+        {"input": "JOY_BTN_POV1_UL", "control": "throttle.hat.1.upleft"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "8-way hat, printed 'HAT 1'"
+    },
+    "throttle.button.2": {
+      "type": "button",
+      "name": "B2",
+      "inputs": [
+        {"input": "JOY_BTN2", "control": "throttle.button.2"}
+      ],
+      "mapping": "high",
+      "confidence": "high"
+    },
+    "throttle.button.3": {
+      "type": "button",
+      "name": "B3",
+      "inputs": [
+        {"input": "JOY_BTN3", "control": "throttle.button.3"}
+      ],
+      "mapping": "high",
+      "confidence": "high"
+    },
+    "throttle.button.4": {
+      "type": "button",
+      "name": "B4",
+      "inputs": [
+        {"input": "JOY_BTN4", "control": "throttle.button.4"}
+      ],
+      "mapping": "high",
+      "confidence": "high"
+    },
+    "throttle.button.5": {
+      "type": "rocker",
+      "name": "B5-6 rocker back",
+      "inputs": [
+        {"input": "JOY_BTN5", "control": "throttle.button.5"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "rocker printed 'B5-6'; 5 = backward"
+    },
+    "throttle.button.6": {
+      "type": "rocker",
+      "name": "B5-6 rocker forward",
+      "inputs": [
+        {"input": "JOY_BTN6", "control": "throttle.button.6"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "rocker printed 'B5-6'; 6 = forward"
+    },
+    "throttle.ministick": {
+      "type": "ministick",
+      "name": "Analogue POV",
+      "inputs": [
+        {"input": "JOY_RX", "control": "throttle.axis.ministick.x"},
+        {"input": "JOY_RY", "control": "throttle.axis.ministick.y"},
+        {"input": "JOY_BTN1", "control": "throttle.ministick.press"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "Rx / Ry, click = button 1 (printed 'RxRy / B1' next to it)"
+    },
+    "throttle.axis.wheel.1": {
+      "type": "wheel",
+      "name": "Thumb wheel",
+      "inputs": [
+        {"input": "JOY_RZ", "control": "throttle.axis.wheel.1"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "knurled ring around the analogue POV, Rz (printed)"
+    },
+    "throttle.base.encoder.1": {
+      "type": "encoder",
+      "name": "ALT knob, outer ring",
+      "inputs": [
+        {"input": "JOY_BTN23", "control": "throttle.base.encoder.1.press"},
+        {"input": "JOY_BTN24", "control": "throttle.base.encoder.1.ccw"},
+        {"input": "JOY_BTN25", "control": "throttle.base.encoder.1.cw"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "upper knob of the column, printed 'B23-25 / B26-27 Z'"
+    },
+    "throttle.base.encoder.2": {
+      "type": "encoder",
+      "name": "ALT knob, inner ring",
+      "inputs": [
+        {"input": "JOY_BTN26", "control": "throttle.base.encoder.2.ccw"},
+        {"input": "JOY_BTN27", "control": "throttle.base.encoder.2.cw"}
+      ],
+      "mapping": "high",
+      "confidence": "high"
+    },
+    "throttle.base.encoder.3": {
+      "type": "encoder",
+      "name": "HDG knob",
+      "inputs": [
+        {"input": "JOY_BTN28", "control": "throttle.base.encoder.3.press"},
+        {"input": "JOY_BTN29", "control": "throttle.base.encoder.3.ccw"},
+        {"input": "JOY_BTN30", "control": "throttle.base.encoder.3.cw"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "middle knob, printed 'B29-30 / B28'"
+    },
+    "throttle.base.encoder.4": {
+      "type": "encoder",
+      "name": "SPD knob",
+      "inputs": [
+        {"input": "JOY_BTN31", "control": "throttle.base.encoder.4.press"},
+        {"input": "JOY_BTN32", "control": "throttle.base.encoder.4.ccw"},
+        {"input": "JOY_BTN33", "control": "throttle.base.encoder.4.cw"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "lower knob, printed 'B32-33 / B31'"
+    },
+    "throttle.axis.rotary.1": {
+      "type": "knob",
+      "name": "ALT knob dial (axis)",
+      "inputs": [
+        {"input": "JOY_Z", "control": "throttle.axis.rotary.1"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "outer dial as the Z axis (manual axis C)"
+    },
+    "quadrant.detent.1": {
+      "type": "button",
+      "name": "Virtual button 19",
+      "inputs": [
+        {"input": "JOY_BTN19", "control": "quadrant.detent.1"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "sent while the left lever sits in its max. virtual detent"
+    },
+    "quadrant.detent.2": {
+      "type": "button",
+      "name": "Virtual button 20",
+      "inputs": [
+        {"input": "JOY_BTN20", "control": "quadrant.detent.2"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "sent while the left lever sits in its min. virtual detent"
+    },
+    "quadrant.detent.3": {
+      "type": "button",
+      "name": "Virtual button 21",
+      "inputs": [
+        {"input": "JOY_BTN21", "control": "quadrant.detent.3"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "sent while the right lever sits in its max. virtual detent"
+    },
+    "quadrant.detent.4": {
+      "type": "button",
+      "name": "Virtual button 22",
+      "inputs": [
+        {"input": "JOY_BTN22", "control": "quadrant.detent.4"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "sent while the right lever sits in its min. virtual detent"
+    },
+    "quadrant.detent.5": {
+      "type": "button",
+      "name": "Virtual button 34",
+      "inputs": [
+        {"input": "JOY_BTN34", "control": "quadrant.detent.5"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "sent while the left lever sits in its forward virtual detent"
+    },
+    "quadrant.detent.6": {
+      "type": "button",
+      "name": "Virtual button 35",
+      "inputs": [
+        {"input": "JOY_BTN35", "control": "quadrant.detent.6"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "sent while the left lever sits in its middle virtual detent"
+    },
+    "quadrant.detent.7": {
+      "type": "button",
+      "name": "Virtual button 36",
+      "inputs": [
+        {"input": "JOY_BTN36", "control": "quadrant.detent.7"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "sent while the left lever sits in its back virtual detent"
+    },
+    "quadrant.detent.8": {
+      "type": "button",
+      "name": "Virtual button 37",
+      "inputs": [
+        {"input": "JOY_BTN37", "control": "quadrant.detent.8"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "sent while the right lever sits in its forward virtual detent"
+    },
+    "quadrant.detent.9": {
+      "type": "button",
+      "name": "Virtual button 38",
+      "inputs": [
+        {"input": "JOY_BTN38", "control": "quadrant.detent.9"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "sent while the right lever sits in its middle virtual detent"
+    },
+    "quadrant.detent.10": {
+      "type": "button",
+      "name": "Virtual button 39",
+      "inputs": [
+        {"input": "JOY_BTN39", "control": "quadrant.detent.10"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "sent while the right lever sits in its back virtual detent"
+    }
+  },
+  "unplaced": {
+    "throttle.hat.1": "thumb side of the head, faces away on this photo",
+    "throttle.button.2": "thumb side of the head, faces away on this photo",
+    "throttle.button.3": "thumb side of the head, faces away on this photo",
+    "throttle.button.4": "thumb side of the head, faces away on this photo",
+    "throttle.button.5": "thumb side of the head, faces away on this photo",
+    "throttle.button.6": "thumb side of the head, faces away on this photo",
+    "throttle.ministick": "thumb side of the head, faces away on this photo",
+    "throttle.axis.wheel.1": "thumb side of the head, faces away on this photo",
+    "throttle.base.encoder.1": "the ALT / HDG / SPD knobs are hidden behind the head on this photo",
+    "throttle.base.encoder.2": "the ALT / HDG / SPD knobs are hidden behind the head on this photo",
+    "throttle.base.encoder.3": "the ALT / HDG / SPD knobs are hidden behind the head on this photo",
+    "throttle.base.encoder.4": "the ALT / HDG / SPD knobs are hidden behind the head on this photo",
+    "throttle.axis.rotary.1": "the ALT / HDG / SPD knobs are hidden behind the head on this photo",
+    "quadrant.detent.1": "not physical: virtual button 19, sent while the left lever sits in its max. virtual detent (detents set in Flight Hangar)",
+    "quadrant.detent.2": "not physical: virtual button 20, sent while the left lever sits in its min. virtual detent (detents set in Flight Hangar)",
+    "quadrant.detent.3": "not physical: virtual button 21, sent while the right lever sits in its max. virtual detent (detents set in Flight Hangar)",
+    "quadrant.detent.4": "not physical: virtual button 22, sent while the right lever sits in its min. virtual detent (detents set in Flight Hangar)",
+    "quadrant.detent.5": "not physical: virtual button 34, sent while the left lever sits in its forward virtual detent (detents set in Flight Hangar)",
+    "quadrant.detent.6": "not physical: virtual button 35, sent while the left lever sits in its middle virtual detent (detents set in Flight Hangar)",
+    "quadrant.detent.7": "not physical: virtual button 36, sent while the left lever sits in its back virtual detent (detents set in Flight Hangar)",
+    "quadrant.detent.8": "not physical: virtual button 37, sent while the right lever sits in its forward virtual detent (detents set in Flight Hangar)",
+    "quadrant.detent.9": "not physical: virtual button 38, sent while the right lever sits in its middle virtual detent (detents set in Flight Hangar)",
+    "quadrant.detent.10": "not physical: virtual button 39, sent while the right lever sits in its back virtual detent (detents set in Flight Hangar)"
+  },
+  "candidates": {},
+  "source": "JoyPro curated on the maker's photo (2026-12-06), from the back right: the B7-10 hat, the finger wheel (D / B40-41), B11, the B12-13 and B14-15 rockers, FIRE, the L1 / L2 lever tracks and the flap lever",
+  "mappingSource": "Turtle Beach VelocityOne Flightdeck manual (model TBS-0724-05), 'Control description - Throttle' figure and button table; axis slots as printed on the unit (X, Y, Z, Rx Ry, Rz, S, D)",
+  "confidence": "high",
+  "note": "Throttle module of the Flightdeck, its own USB device 10F5:7085. The Flight Touch Display's touch buttons are not numbered in the manual and are not listed.",
+  "callouts": {
+    "version": 1,
+    "width": 4405,
+    "height": 3146,
+    "picture": [1052, 209, 2400, 1350],
+    "rowHeight": 56,
+    "mainWidth": 476,
+    "modWidth": 308,
+    "otherY": 1824,
+    "tables": [
+      {"id": "grid:throttle.wheel.2", "title": "Buttons Finger wheel - Rocker 14-15 down (15)", "parts": ["throttle.wheel.2", "throttle.button.12", "throttle.button.11", "throttle.button.13", "throttle.button.14", "throttle.button.15"], "side": "left", "x": 45, "y": 728.3, "width": 939, "grid": true, "modifier": false, "spot": [0.472, 0.465], "members": [[0.44, 0.418], [0.468, 0.447], [0.446, 0.458], [0.472, 0.465], [0.501, 0.465], [0.505, 0.483]], "rows": [{"input": "JOY_BTN40", "label": "Finger wheel up", "icon": "up", "part": "throttle.wheel.2", "cell": [0, 0, 0]}, {"input": "JOY_BTN41", "label": "Finger wheel dn", "icon": "down", "part": "throttle.wheel.2", "cell": [0, 0, 1]}, {"input": "JOY_BTN12", "label": "Rocker 12-13 up (12)", "icon": "button", "part": "throttle.button.12", "cell": [1, 0, 0]}, {"input": "JOY_BTN11", "label": "Button 11 (lit, under the 4-way hat)", "icon": "button", "part": "throttle.button.11", "cell": [2, 0, 0]}, {"input": "JOY_BTN13", "label": "Rocker 12-13 down (13)", "icon": "button", "part": "throttle.button.13", "cell": [3, 0, 0]}, {"input": "JOY_BTN14", "label": "Rocker 14-15 up (14)", "icon": "button", "part": "throttle.button.14", "cell": [4, 0, 0]}, {"input": "JOY_BTN15", "label": "Rocker 14-15 down (15)", "icon": "button", "part": "throttle.button.15", "cell": [5, 0, 0]}]},
+      {"id": "throttle.ministick", "title": "Analogue POV", "parts": ["throttle.ministick"], "side": "other", "x": 45, "y": 1881, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "Press", "icon": "button", "part": "throttle.ministick"}, {"input": "JOY_RX", "label": "X (RX)", "icon": "axis", "part": "throttle.ministick"}, {"input": "JOY_RY", "label": "Y (RY)", "icon": "axis", "part": "throttle.ministick"}]},
+      {"id": "throttle.hat.1", "title": "Hat 1, 8-way, thumb side of the head", "parts": ["throttle.hat.1"], "side": "other", "x": 902, "y": 1881, "width": 840, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.1"}, {"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "throttle.hat.1"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "throttle.hat.1"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "throttle.hat.1"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "throttle.hat.1"}, {"input": "JOY_BTN_POV1_UR", "label": "Up-right", "icon": "upright", "part": "throttle.hat.1"}, {"input": "JOY_BTN_POV1_UL", "label": "Up-left", "icon": "upleft", "part": "throttle.hat.1"}, {"input": "JOY_BTN_POV1_DR", "label": "Down-right", "icon": "downright", "part": "throttle.hat.1"}, {"input": "JOY_BTN_POV1_DL", "label": "Down-left", "icon": "downleft", "part": "throttle.hat.1"}]},
+      {"id": "throttle.hat.2", "title": "4-way hat", "parts": ["throttle.hat.2"], "side": "left", "x": 144, "y": 391.3, "width": 840, "modifier": true, "spot": [0.407, 0.41], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.2"}, {"input": "JOY_BTN7", "label": "Up", "icon": "up", "part": "throttle.hat.2"}, {"input": "JOY_BTN8", "label": "Right", "icon": "right", "part": "throttle.hat.2"}, {"input": "JOY_BTN10", "label": "Left", "icon": "left", "part": "throttle.hat.2"}, {"input": "JOY_BTN9", "label": "Down", "icon": "down", "part": "throttle.hat.2"}]},
+      {"id": "throttle.axis.rotary.1", "title": "ALT knob, outer dial (C, Z)", "parts": ["throttle.axis.rotary.1"], "side": "other", "x": 1759, "y": 1881, "width": 840, "modifier": true, "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "throttle.axis.rotary.1"}]},
+      {"id": "throttle.axis.wheel.1", "title": "Thumb wheel around the analogue POV (F, Rz)", "parts": ["throttle.axis.wheel.1"], "side": "other", "x": 2616, "y": 1881, "width": 840, "modifier": true, "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "throttle.axis.wheel.1"}]},
+      {"id": "throttle.axis.wheel.2", "title": "Finger wheel (H, Dial)", "parts": ["throttle.axis.wheel.2"], "side": "top", "x": 1671.2, "y": 45, "width": 840, "modifier": true, "spot": [0.433, 0.398], "rows": [{"input": "JOY_SLIDER2", "label": "SLIDER2", "icon": "axis", "part": "throttle.axis.wheel.2"}]},
+      {"id": "throttle.axis", "title": "Throttle axis", "parts": ["throttle.axis"], "side": "bottom", "x": 1678.4, "y": 1627, "width": 840, "modifier": true, "spot": [0.436, 0.551], "rows": [{"input": "JOY_Y", "label": "right (Y)", "icon": "axis", "part": "throttle.axis"}, {"input": "JOY_X", "label": "left (X)", "icon": "axis", "part": "throttle.axis"}]},
+      {"id": "throttle.button.2", "title": "Button 2 (thumb side, top)", "parts": ["throttle.button.2"], "side": "other", "x": 3473, "y": 1881, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "throttle.button.2"}]},
+      {"id": "throttle.button.3", "title": "Button 3 (thumb side, middle)", "parts": ["throttle.button.3"], "side": "other", "x": 45, "y": 2442, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "throttle.button.3"}]},
+      {"id": "throttle.button.4", "title": "Button 4 (thumb side, bottom)", "parts": ["throttle.button.4"], "side": "other", "x": 902, "y": 2442, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "throttle.button.4"}]},
+      {"id": "throttle.button.5", "title": "Rocker 5-6 backward (5)", "parts": ["throttle.button.5"], "side": "other", "x": 1759, "y": 2442, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "throttle.button.5"}]},
+      {"id": "throttle.button.6", "title": "Rocker 5-6 forward (6)", "parts": ["throttle.button.6"], "side": "other", "x": 2616, "y": 2442, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN6", "label": "Press", "icon": "button", "part": "throttle.button.6"}]},
+      {"id": "panel.lever.flaps", "title": "Flap lever fully", "parts": ["panel.lever.flaps"], "side": "right", "x": 3520, "y": 806.4, "width": 840, "modifier": true, "spot": [0.7, 0.47], "rows": [{"input": "JOY_BTN16", "label": "Up", "icon": "up", "part": "panel.lever.flaps"}, {"input": "JOY_BTN17", "label": "Down", "icon": "down", "part": "panel.lever.flaps"}]},
+      {"id": "quadrant.detent.1", "title": "Virtual button: left lever at the max. virtual detent (19)", "parts": ["quadrant.detent.1"], "side": "other", "x": 3473, "y": 2442, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN19", "label": "Press", "icon": "button", "part": "quadrant.detent.1"}]},
+      {"id": "quadrant.detent.2", "title": "Virtual button: left lever at the min. virtual detent (20)", "parts": ["quadrant.detent.2"], "side": "other", "x": 45, "y": 2555, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN20", "label": "Press", "icon": "button", "part": "quadrant.detent.2"}]},
+      {"id": "quadrant.detent.3", "title": "Virtual button: right lever at the max. virtual detent (21)", "parts": ["quadrant.detent.3"], "side": "other", "x": 902, "y": 2555, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN21", "label": "Press", "icon": "button", "part": "quadrant.detent.3"}]},
+      {"id": "quadrant.detent.4", "title": "Virtual button: right lever at the min. virtual detent (22)", "parts": ["quadrant.detent.4"], "side": "other", "x": 1759, "y": 2555, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN22", "label": "Press", "icon": "button", "part": "quadrant.detent.4"}]},
+      {"id": "quadrant.detent.5", "title": "Virtual button: left lever at the forward virtual detent (34)", "parts": ["quadrant.detent.5"], "side": "other", "x": 2616, "y": 2555, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN34", "label": "Press", "icon": "button", "part": "quadrant.detent.5"}]},
+      {"id": "quadrant.detent.6", "title": "Virtual button: left lever at the middle virtual detent (35)", "parts": ["quadrant.detent.6"], "side": "other", "x": 3473, "y": 2555, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN35", "label": "Press", "icon": "button", "part": "quadrant.detent.6"}]},
+      {"id": "quadrant.detent.7", "title": "Virtual button: left lever at the back virtual detent (36)", "parts": ["quadrant.detent.7"], "side": "other", "x": 45, "y": 2668, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN36", "label": "Press", "icon": "button", "part": "quadrant.detent.7"}]},
+      {"id": "quadrant.detent.8", "title": "Virtual button: right lever at the forward virtual detent (37)", "parts": ["quadrant.detent.8"], "side": "other", "x": 902, "y": 2668, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN37", "label": "Press", "icon": "button", "part": "quadrant.detent.8"}]},
+      {"id": "quadrant.detent.9", "title": "Virtual button: right lever at the middle virtual detent (38)", "parts": ["quadrant.detent.9"], "side": "other", "x": 1759, "y": 2668, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN38", "label": "Press", "icon": "button", "part": "quadrant.detent.9"}]},
+      {"id": "quadrant.detent.10", "title": "Virtual button: right lever at the back virtual detent (39)", "parts": ["quadrant.detent.10"], "side": "other", "x": 2616, "y": 2668, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN39", "label": "Press", "icon": "button", "part": "quadrant.detent.10"}]},
+      {"id": "throttle.axis.flaps", "title": "Flap lever up / down (G, Slider)", "parts": ["throttle.axis.flaps"], "side": "right", "x": 3520, "y": 693.4, "width": 840, "modifier": true, "spot": [0.694, 0.432], "rows": [{"input": "JOY_SLIDER1", "label": "SLIDER1", "icon": "axis", "part": "throttle.axis.flaps"}]},
+      {"id": "throttle.base.encoder.1", "title": "ALT knob", "parts": ["throttle.base.encoder.1"], "side": "other", "x": 3473, "y": 2668, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN23", "label": "Press", "icon": "button", "part": "throttle.base.encoder.1"}, {"input": "JOY_BTN25", "label": "Clockwise", "icon": "right", "part": "throttle.base.encoder.1"}, {"input": "JOY_BTN24", "label": "Counter-clockwise", "icon": "left", "part": "throttle.base.encoder.1"}]},
+      {"id": "throttle.base.encoder.2", "title": "ALT knob, upper inner ring", "parts": ["throttle.base.encoder.2"], "side": "other", "x": 45, "y": 2893, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN27", "label": "Clockwise", "icon": "right", "part": "throttle.base.encoder.2"}, {"input": "JOY_BTN26", "label": "Counter-clockwise", "icon": "left", "part": "throttle.base.encoder.2"}]},
+      {"id": "throttle.base.encoder.3", "title": "HDG knob", "parts": ["throttle.base.encoder.3"], "side": "other", "x": 902, "y": 2893, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN28", "label": "Press", "icon": "button", "part": "throttle.base.encoder.3"}, {"input": "JOY_BTN30", "label": "Clockwise", "icon": "right", "part": "throttle.base.encoder.3"}, {"input": "JOY_BTN29", "label": "Counter-clockwise", "icon": "left", "part": "throttle.base.encoder.3"}]},
+      {"id": "throttle.base.encoder.4", "title": "SPD knob", "parts": ["throttle.base.encoder.4"], "side": "other", "x": 1759, "y": 2893, "width": 840, "modifier": true, "rows": [{"input": "JOY_BTN31", "label": "Press", "icon": "button", "part": "throttle.base.encoder.4"}, {"input": "JOY_BTN33", "label": "Clockwise", "icon": "right", "part": "throttle.base.encoder.4"}, {"input": "JOY_BTN32", "label": "Counter-clockwise", "icon": "left", "part": "throttle.base.encoder.4"}]},
+      {"id": "throttle.base.button.18", "title": "FIRE button (18)", "parts": ["throttle.base.button.18"], "side": "left", "x": 144, "y": 1177.3, "width": 840, "modifier": true, "spot": [0.328, 0.513], "rows": [{"input": "JOY_BTN18", "label": "Press", "icon": "button", "part": "throttle.base.button.18"}]}
+    ],
+    "lines": [
+      {"table": "throttle.hat.2", "points": [[2028.8, 762.5], [1018, 762.5], [1018, 459.3], [984, 459.3]]},
+      {"table": "grid:throttle.wheel.2", "points": [[2184.8, 836.8], [1018, 836.8], [1018, 796.3], [984, 796.3]]},
+      {"table": "throttle.base.button.18", "points": [[1839.2, 901.6], [1018, 901.6], [1018, 1245.3], [984, 1245.3]]},
+      {"table": "throttle.axis.flaps", "points": [[2717.6, 792.2], [3486, 792.2], [3486, 761.4], [3520, 761.4]]},
+      {"table": "panel.lever.flaps", "points": [[2732, 843.5], [3486, 843.5], [3486, 874.4], [3520, 874.4]]},
+      {"table": "throttle.axis.wheel.2", "points": [[2091.2, 746.3], [2091.2, 141]]},
+      {"table": "throttle.axis", "points": [[2098.4, 952.8], [2098.4, 1627]]}
+    ]
+  }
+}

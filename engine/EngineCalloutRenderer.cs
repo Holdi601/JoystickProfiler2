@@ -25,6 +25,8 @@ namespace JoyPro.Engine
         // The sheet style (colours, font, size, weight, modifier colours; null = the base palette of Dark): the
         // global style of the run (--sheet-style and the single options) or the device's own (its sheet's "style").
         public SheetStyle Style;
+        // (2.7.7) The small drawing of a sheet with tables beside a photo (CalloutSheet.InsetX..., CalloutBeside).
+        public Image Inset;
     }
 
     // Draws a callout sheet (docs/device-reference.md, "Tables and lines") like JoyPro 1's cheat sheets: the device
@@ -128,7 +130,14 @@ namespace JoyPro.Engine
                 g.ScaleTransform(scale, scale);
 
                 RectangleF pic = new RectangleF((float)sheet.PictureX, (float)sheet.PictureY, (float)sheet.PictureWidth, (float)sheet.PictureHeight);
-                if (picture != null)
+                // (2.7.7) A photo on a plain white backdrop on a dark page: the backdrop keyed out (PhotoBackdrop).
+                Image keyed = options.Dark && picture != null ? KeyedForDark(picture) : null;
+                if (keyed != null)
+                {
+                    g.DrawImage(keyed, pic);
+                    keyed.Dispose();
+                }
+                else if (picture != null)
                     g.DrawImage(picture, pic);
                 else
                     using (SolidBrush back = new SolidBrush(pal.PictureBack))
@@ -143,6 +152,9 @@ namespace JoyPro.Engine
                 using (Font smallFont = new Font(family, Math.Min(rh * 0.6f, rh * 0.36f * textScale), FontStyle.Bold, GraphicsUnit.Pixel))
                 {
                     DrawLines(g, sheet, pal);
+                    DrawMembers(g, sheet, pal);
+                    if (sheet.HasInset)
+                        DrawInset(g, sheet, options.Inset, pal, titleFont, smallFont);
                     foreach (CalloutTable table in sheet.Tables)
                         DrawTable(g, sheet, table, pal, rowFont, titleFont, smallFont, text, options.Style);
                     if (sheet.OtherY >= 0)
@@ -155,6 +167,38 @@ namespace JoyPro.Engine
                 }
             }
             return output;
+        }
+
+        // The inset of a sheet beside a photo: JoyPro's drawing with a numbered mark at each control the tables list.
+        private static void DrawInset(Graphics g, CalloutSheet sheet, Image inset, Palette pal, Font titleFont, Font smallFont)
+        {
+            RectangleF box = new RectangleF((float)sheet.InsetX, (float)sheet.InsetY, (float)sheet.InsetWidth, (float)sheet.InsetHeight);
+            using (SolidBrush back = new SolidBrush(pal.PictureBack))
+                g.FillRectangle(back, box);
+            if (inset != null)
+                g.DrawImage(inset, box);
+            using (Pen border = new Pen(pal.Border, Math.Max(1f, (float)sheet.RowHeight * 0.04f)))
+                g.DrawRectangle(border, box.X, box.Y, box.Width, box.Height);
+            if (sheet.InsetTitle.Length > 0)
+            {
+                using (SolidBrush brush = new SolidBrush(pal.OtherText))
+                    g.DrawString(sheet.InsetTitle, titleFont, brush, new RectangleF(box.X, box.Y - (float)sheet.TitleHeight, Math.Max(box.Width, (float)sheet.PictureWidth), (float)sheet.TitleHeight));
+            }
+            float r = (float)sheet.RowHeight * 0.36f;
+            using (StringFormat center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            // (the header band's colours: readable on the light and the dark drawing)
+            using (SolidBrush fill = new SolidBrush(pal.Header))
+            using (SolidBrush textBrush = new SolidBrush(pal.HeaderText))
+            using (Pen ring = new Pen(pal.Page, Math.Max(1f, r * 0.18f)))
+            {
+                foreach (CalloutBadge badge in sheet.Badges)
+                {
+                    RectangleF dot = new RectangleF((float)badge.X - r, (float)badge.Y - r, 2 * r, 2 * r);
+                    g.FillEllipse(fill, dot);
+                    g.DrawEllipse(ring, dot);
+                    g.DrawString(badge.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), smallFont, textBrush, dot, center);
+                }
+            }
         }
 
         private static void DrawLines(Graphics g, CalloutSheet sheet, Palette pal)
@@ -176,6 +220,111 @@ namespace JoyPro.Engine
                     float r = (float)(sheet.RowHeight * 0.13);
                     g.FillEllipse(dot, points[0].X - r, points[0].Y - r, r * 2, r * 2);
                     g.DrawEllipse(dotRing, points[0].X - r, points[0].Y - r, r * 2, r * 2);
+                }
+            }
+        }
+
+        // (2.7.7) A copy of a photo with its plain light backdrop keyed out; null when it has none.
+        public static Bitmap KeyedForDark(Image picture)
+        {
+            if (picture == null || picture.Width < 3 || picture.Height < 3)
+                return null;
+            Bitmap copy = new Bitmap(picture.Width, picture.Height, PixelFormat.Format32bppArgb);
+            using (Graphics g = Graphics.FromImage(copy))
+                g.DrawImage(picture, 0, 0, picture.Width, picture.Height);
+            Rectangle all = new Rectangle(0, 0, copy.Width, copy.Height);
+            BitmapData data = copy.LockBits(all, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+            bool keyed;
+            try
+            {
+                byte[] px = new byte[data.Stride * copy.Height];
+                System.Runtime.InteropServices.Marshal.Copy(data.Scan0, px, 0, px.Length);
+                keyed = PhotoBackdrop.KeyOut(px, copy.Width, copy.Height, data.Stride);
+                if (keyed)
+                    System.Runtime.InteropServices.Marshal.Copy(px, 0, data.Scan0, px.Length);
+            }
+            finally
+            {
+                copy.UnlockBits(data);
+            }
+            if (keyed)
+                return copy;
+            copy.Dispose();
+            return null;
+        }
+
+        // (2.7.7) The keys of a table that stand apart (a grouped list: a column of option buttons and a row under the
+        // display): a small dot on each, joined to the end of the table's line, so the line does not point at one key.
+        private static void DrawMembers(Graphics g, CalloutSheet sheet, Palette pal)
+        {
+            float width = (float)Math.Max(1.0, sheet.RowHeight * 0.045);
+            float r = (float)(sheet.RowHeight * 0.1);
+            using (Pen pen = new Pen(pal.Line, width))
+            using (SolidBrush dot = new SolidBrush(pal.Line))
+            using (Pen ring = new Pen(pal.Border, width * 0.8f))
+            {
+                foreach (CalloutTable t in sheet.Tables.Where(t => t.Members.Count > 1 && t.Known))
+                {
+                    CalloutLine line = sheet.LineOf(t.Id);
+                    if (line == null || line.Points.Count == 0)
+                        continue;
+                    PointF hub = new PointF((float)line.Points[0][0], (float)line.Points[0][1]);
+                    foreach (double[] m in t.Members)
+                    {
+                        PointF p = new PointF((float)(sheet.PictureX + m[0] * sheet.PictureWidth), (float)(sheet.PictureY + m[1] * sheet.PictureHeight));
+                        if (Math.Abs(p.X - hub.X) + Math.Abs(p.Y - hub.Y) > r)
+                            g.DrawLine(pen, hub, p);
+                        g.FillEllipse(dot, p.X - r, p.Y - r, r * 2, r * 2);
+                        g.DrawEllipse(ring, p.X - r, p.Y - r, r * 2, r * 2);
+                    }
+                }
+            }
+        }
+
+        // (2.7.7) Texts that did not fit their cell even small and on two lines (the checks of every shipped photo
+        // read it; the renderer never cuts an action name with an ellipsis).
+        [ThreadStatic]
+        public static List<string> Overflow;
+
+        // Text in a cell, left, vertically centred: smaller when it is too long, then on two lines; never cut.
+        private static void DrawFit(Graphics g, string value, Font font, Brush brush, RectangleF cell)
+        {
+            if (string.IsNullOrEmpty(value) || cell.Width <= 2)
+                return;
+            using (StringFormat one = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap })
+            using (StringFormat two = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center })
+            {
+                if (g.MeasureString(value, font, PointF.Empty, one).Width <= cell.Width)
+                {
+                    g.DrawString(value, font, brush, cell, one);
+                    return;
+                }
+                foreach (float f in new[] { 0.9f, 0.8f })
+                {
+                    using (Font smaller = new Font(font.FontFamily, font.Size * f, font.Style, font.Unit))
+                    {
+                        if (g.MeasureString(value, smaller, PointF.Empty, one).Width <= cell.Width)
+                        {
+                            g.DrawString(value, smaller, brush, cell, one);
+                            return;
+                        }
+                    }
+                }
+                // Two lines: as large as fits the cell's height (at least 55 % of the row text).
+                for (float f = 0.72f; f >= 0.5f; f -= 0.04f)
+                {
+                    using (Font smaller = new Font(font.FontFamily, font.Size * f, font.Style, font.Unit))
+                    {
+                        SizeF size = g.MeasureString(value, smaller, new SizeF(cell.Width, 10000), two);
+                        bool last = f - 0.04f < 0.5f;
+                        if (size.Height <= cell.Height * 1.02f && size.Width <= cell.Width + 0.5f || last)
+                        {
+                            if (last && (size.Height > cell.Height * 1.02f || size.Width > cell.Width + 0.5f) && Overflow != null)
+                                Overflow.Add(value);
+                            g.DrawString(value, smaller, brush, new RectangleF(cell.X, cell.Y - 1, cell.Width, cell.Height + 2), two);
+                            return;
+                        }
+                    }
                 }
             }
         }
@@ -203,7 +352,8 @@ namespace JoyPro.Engine
                 int columns = sheet.ModColumnCount(table);
                 bool headed = columns > 0 && sheet.Combos.Count > 0;
                 float titleWidth = headed ? (float)(rect.Width - sheet.ModColumnWidth(table)) : rect.Width;
-                g.DrawString(table.Title, titleFont, titleBrush, new RectangleF(rect.X + rh * 0.25f, rect.Y, titleWidth - rh * 0.5f, th), left);
+                // (the control's name in full: smaller when long, never cut)
+                DrawFit(g, table.ShownTitle, titleFont, titleBrush, new RectangleF(rect.X + rh * 0.25f, rect.Y, titleWidth - rh * 0.5f, th));
                 if (headed)
                 {
                     for (int c = 1; c <= columns; c++)
@@ -232,9 +382,15 @@ namespace JoyPro.Engine
                     {
                         string value = row.Input.Length > 0 && text != null ? (text(row.Input, 0) ?? string.Empty) : string.Empty;
                         string label = row.Label + ":";
-                        SizeF size = g.MeasureString(label, smallFont);
-                        g.DrawString(label, smallFont, faintBrush, new RectangleF(cell.X + rh * 0.15f, cell.Y, size.Width + 2, cell.Height), left);
-                        g.DrawString(value, rowFont, textBrush, new RectangleF(cell.X + rh * 0.15f + size.Width, cell.Y, cell.Width - size.Width - rh * 0.3f, cell.Height), left);
+                        // A grouped list (one key per line): the labels in a column of their own, the names aligned.
+                        float labelWidth = table.Columns == 1 ? rows.Max(x => g.MeasureString(x.Label + ":", smallFont).Width) : g.MeasureString(label, smallFont).Width;
+                        labelWidth = Math.Min(labelWidth, cell.Width * 0.55f);
+                        DrawFit(g, label, smallFont, faintBrush, new RectangleF(cell.X + rh * 0.15f, cell.Y, labelWidth + 2, cell.Height));
+                        // (2.7.7) a control whose input number is not known says so
+                        if (row.NoNumber)
+                            DrawFit(g, CalloutRow.NoNumberText, smallFont, faintBrush, new RectangleF(cell.X + rh * 0.2f + labelWidth, cell.Y, cell.Width - labelWidth - rh * 0.3f, cell.Height));
+                        else
+                            DrawFit(g, value, rowFont, textBrush, new RectangleF(cell.X + rh * 0.2f + labelWidth, cell.Y, cell.Width - labelWidth - rh * 0.3f, cell.Height));
                         // A key's cell (its lines together: a switch's up and down), lines of one key parted faintly.
                         if (sheet.FirstLineOfCell(table, rows, i))
                         {
@@ -253,9 +409,19 @@ namespace JoyPro.Engine
                     RectangleF icon = new RectangleF(cell.X, cell.Y, rh, rh);
                     DrawIcon(g, row.Icon, row.Label, icon, pal, smallFont);
                     string mainText = row.Input.Length > 0 && text != null ? (text(row.Input, 0) ?? string.Empty) : string.Empty;
-                    g.DrawString(mainText, rowFont, textBrush, new RectangleF(cell.X + rh * 1.08f, cell.Y, cell.Width - rh * 1.2f, cell.Height), left);
+                    // (2.7.7) a number from binds, its control not confirmed: "not confirmed" at the cell's end
+                    float tag = 0;
+                    if (row.Unsure)
+                    {
+                        tag = g.MeasureString(CalloutRow.UnsureText, smallFont).Width + rh * 0.15f;
+                        using (StringFormat right = new StringFormat { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap })
+                            g.DrawString(CalloutRow.UnsureText, smallFont, faintBrush, new RectangleF(cell.Right - tag - rh * 0.1f, cell.Y, tag, cell.Height), right);
+                    }
+                    DrawFit(g, mainText, rowFont, textBrush, new RectangleF(cell.X + rh * 1.08f, cell.Y, cell.Width - rh * 1.2f - tag, cell.Height));
                     if (row.Icon == "zone")
                         g.DrawString(row.Label, rowFont, faintBrush, new RectangleF(cell.X + rh * 1.08f, cell.Y, cell.Width - rh * 1.2f, cell.Height), left);
+                    else if (row.NoNumber)
+                        DrawFit(g, row.Label + ": " + CalloutRow.NoNumberText, smallFont, faintBrush, new RectangleF(cell.X + rh * 1.08f, cell.Y, cell.Width - rh * 1.2f, cell.Height));
                     for (int c = 1; c <= columns; c++)
                     {
                         double[] mod = sheet.CellOf(table, i, c);
@@ -263,7 +429,7 @@ namespace JoyPro.Engine
                         g.FillRectangle(modFill, modCell);
                         g.DrawLine(gridPen, modCell.X, modCell.Y, modCell.X, modCell.Bottom);
                         string modText = row.Input.Length > 0 && text != null ? (text(row.Input, c) ?? string.Empty) : string.Empty;
-                        g.DrawString(modText, rowFont, textBrush, new RectangleF(modCell.X + rh * 0.15f, modCell.Y, modCell.Width - rh * 0.25f, modCell.Height), left);
+                        DrawFit(g, modText, rowFont, textBrush, new RectangleF(modCell.X + rh * 0.15f, modCell.Y, modCell.Width - rh * 0.25f, modCell.Height));
                     }
                 }
                 if (!table.IsGrid)
@@ -364,14 +530,54 @@ namespace JoyPro.Engine
                 if (options.Device.Length > 0)
                     fields.Add(new KeyValuePair<string, string>("DEVICE:", options.Device));
                 float slot = w / fields.Count, x = pad;
+                // (2.7.7) A narrow page (a small photo with few tables): the labels get smaller so the value boxes keep
+                // room, the values shrink or wrap (DrawFit), never an ellipsis.
+                float widest = 0;
                 foreach (KeyValuePair<string, string> field in fields)
+                    widest = Math.Max(widest, g.MeasureString(field.Key, big).Width);
+                float labelScale = widest > slot * 0.4f ? Math.Max(0.45f, slot * 0.4f / widest) : 1f;
+                // (a header that cannot hold all three on one line - a narrow sheet with a tall band - gets smaller
+                // labels and values together first, down to 60 %)
+                float textSum = fields.Sum(f => g.MeasureString(f.Key, big).Width * labelScale + g.MeasureString(f.Value ?? string.Empty, boxFont).Width);
+                float room = w - pad * 2 - fields.Count * pad * 3.5f;
+                float fit = textSum > room && room > 0 ? Math.Max(0.6f, room / textSum) : 1f;
+                using (Font labelFont = new Font(family, height * 0.56f * labelScale * fit, FontStyle.Regular, GraphicsUnit.Pixel))
+                using (Font valueFont = new Font(family, height * 0.42f * fit, FontStyle.Regular, GraphicsUnit.Pixel))
                 {
-                    SizeF size = g.MeasureString(field.Key, big);
-                    g.DrawString(field.Key, big, label, new RectangleF(x, top, size.Width + 4, height), center);
-                    RectangleF valueBox = new RectangleF(x + size.Width + pad * 0.5f, top + pad, Math.Max(10, slot - size.Width - pad * 2.5f), height - pad * 2);
-                    g.FillRectangle(box, valueBox);
-                    g.DrawString(field.Value, boxFont, value, new RectangleF(valueBox.X + pad * 0.5f, valueBox.Y, valueBox.Width - pad, valueBox.Height), center);
-                    x += slot;
+                    // (a value that does not fit its equal share - the device name on a small photo's page - gets the room
+                    // the short values leave: the shares follow what each field needs)
+                    float[] labelW = fields.Select(f => g.MeasureString(f.Key, labelFont).Width).ToArray();
+                    float[] valueW = fields.Select(f => g.MeasureString(f.Value ?? string.Empty, valueFont).Width).ToArray();
+                    float[] need = fields.Select((f, i) => labelW[i] + valueW[i] + pad * 3.5f).ToArray();
+                    // (when all does not fit, the short values - the game, the plane - keep one line at the smallest
+                    // one-line size (80 %), the longest value takes the rest and wraps: a proportional cut squeezed
+                    // "DCS World" to three lines that overflowed on narrow sheets)
+                    float equal = slot;
+                    float[] share;
+                    if (!need.Any(n => n > equal))
+                        share = need.Select(n => equal).ToArray();
+                    else if (need.Sum() <= w)
+                        share = need.Select(n => n + (w - need.Sum()) / need.Length).ToArray();
+                    else
+                    {
+                        int longest = Array.IndexOf(valueW, valueW.Max());
+                        float[] small = fields.Select((f, i) => labelW[i] + valueW[i] * 0.8f + pad * 3.6f).ToArray();
+                        float rest = w - small.Where((s, i) => i != longest).Sum();
+                        share = rest >= labelW[longest] + valueW[longest] * 0.3f + pad * 3.5f
+                            ? small.Select((s, i) => i == longest ? rest : s).ToArray()
+                            : need.Select(n => w * n / need.Sum()).ToArray();
+                    }
+                    int index = 0;
+                    foreach (KeyValuePair<string, string> field in fields)
+                    {
+                        slot = share[index++];
+                        SizeF size = g.MeasureString(field.Key, labelFont);
+                        g.DrawString(field.Key, labelFont, label, new RectangleF(x, top, size.Width + 4, height), center);
+                        RectangleF valueBox = new RectangleF(x + size.Width + pad * 0.5f, top + pad, Math.Max(10, slot - size.Width - pad * 2.5f), height - pad * 2);
+                        g.FillRectangle(box, valueBox);
+                        DrawFit(g, field.Value, valueFont, value, new RectangleF(valueBox.X + pad * 0.5f, valueBox.Y, valueBox.Width - pad, valueBox.Height));
+                        x += slot;
+                    }
                 }
             }
         }
@@ -445,7 +651,8 @@ namespace JoyPro.Engine
                     RefDevice model = catalog.Find(set.Model);
                     if (model != null)
                     {
-                        DeviceSchematic schematic = SchematicBuilder.Build(model, catalog.BaseOf(model));
+                        // (only the controls a table with a line names: the rest are listed under "Other controls")
+                        DeviceSchematic schematic = SchematicBuilder.Build(model, catalog.BaseOf(model)).ShownBy(sheet);
                         return EngineSchematicBitmap.Render(schematic, (int)Math.Max(1, Math.Round(sheet.PictureWidth)), dark);
                     }
                     if (warnings != null)
@@ -459,7 +666,7 @@ namespace JoyPro.Engine
             catch (Exception ex)
             {
                 if (warnings != null)
-                    warnings.Add("layout: the picture of '" + set.Model + "' could not be read: " + ex.Message);
+                    warnings.Add("layout: the picture of '" + set.Model + "' could not be read: " + WriteProblems.Text(ex));
             }
             return null;
         }
@@ -474,7 +681,7 @@ namespace JoyPro.Engine
         // The sheet of a layout: the saved one, else arranged from the layout's positions on the model's parts.
         public static CalloutSheet SheetOf(DeviceLayoutSet set, bool arrange, List<string> warnings)
         {
-            if (set.Callouts != null && !arrange)
+            if (set.Callouts != null && set.Callouts.Tables.Count > 0 && !arrange)
                 return set.Callouts;
             DeviceCatalog catalog = Program.LoadReferenceCatalog();
             RefDevice model = catalog.Find(set.Model);

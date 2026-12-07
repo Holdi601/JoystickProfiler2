@@ -93,7 +93,7 @@ namespace JoyPro.Setup
             catch (Exception ex)
             {
                 if (warnings != null)
-                    warnings.Add("Cockpit entry " + sourceName + " could not be read: " + ex.Message);
+                    warnings.Add("Cockpit entry " + sourceName + " could not be read: " + global::JoyPro.Logging.JoyProLocations.ErrorText(ex));
                 return read;
             }
             IEnumerable<object> entries = root is IDictionary<string, object> ? new[] { root } : (root as IEnumerable)?.Cast<object>() ?? Enumerable.Empty<object>();
@@ -223,7 +223,7 @@ namespace JoyPro.Setup
             catch (Exception ex)
             {
                 if (warnings != null)
-                    warnings.Add("hotas-equivalence.json could not be read: " + ex.Message);
+                    warnings.Add("hotas-equivalence.json could not be read: " + global::JoyPro.Logging.JoyProLocations.ErrorText(ex));
                 return 0;
             }
             IDictionary<string, object> planes = Get(root as IDictionary<string, object> ?? new Dictionary<string, object>(), "aircraft") as IDictionary<string, object>;

@@ -154,26 +154,26 @@
     "modWidth": 110,
     "otherY": 410,
     "tables": [
-      {"id": "stack:throttle.button.2", "title": "Throttle back, middle button (6) / Throttle back, upper button (7)", "parts": ["throttle.button.2", "throttle.button.3"], "side": "top", "x": 340, "y": 16, "width": 300, "modifier": true, "spot": [0.414, 0.197], "rows": [{"input": "JOY_BTN6", "label": "Throttle back, middle button (6) Press", "icon": "button", "part": "throttle.button.2"}, {"input": "JOY_BTN7", "label": "Throttle back, upper button (7) Press", "icon": "button", "part": "throttle.button.3"}]},
+      {"id": "stack:throttle.button.2", "title": "Throttle back: middle button (6) / upper button (7)", "parts": ["throttle.button.2", "throttle.button.3"], "side": "top", "x": 340, "y": 16, "width": 300, "modifier": true, "spot": [0.414, 0.197], "rows": [{"input": "JOY_BTN6", "label": "Throttle back, middle button (6) Press", "icon": "button", "part": "throttle.button.2"}, {"input": "JOY_BTN7", "label": "Throttle back, upper button (7) Press", "icon": "button", "part": "throttle.button.3"}]},
       {"id": "stick.trigger", "title": "Trigger (1)", "parts": ["stick.trigger"], "side": "other", "x": 16, "y": 430, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "First stage", "icon": "button", "part": "stick.trigger"}]},
-      {"id": "stick.axis.twist", "title": "Rudder: twisting handle or throttle rocker (selector switch JOYSTICK/THROTTLE)", "parts": ["stick.axis.twist"], "side": "right", "x": 670, "y": 224.4, "width": 300, "modifier": true, "spot": [0.75, 0.38], "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "stick.axis.twist"}]},
+      {"id": "stick.axis.twist", "title": "Rudder: twisting handle or throttle rocker (selector switch JOYSTICK/THROTTLE)", "parts": ["stick.axis.twist"], "side": "right", "x": 670, "y": 232.4, "width": 300, "modifier": true, "spot": [0.75, 0.38], "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "stick.axis.twist"}]},
       {"id": "throttle.axis.main", "title": "Throttle", "parts": ["throttle.axis.main"], "side": "left", "x": 16, "y": 106.7, "width": 300, "modifier": true, "spot": [0.2, 0.15], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "throttle.axis.main"}]},
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 670, "y": 264.4, "width": 300, "modifier": true, "spot": [0.6, 0.57], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
-      {"id": "stick.hat.1", "title": "POV hat", "parts": ["stick.hat.1"], "side": "right", "x": 670, "y": 84.4, "width": 300, "modifier": true, "spot": [0.733, 0.157], "rows": [{"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "stick.hat.1"}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 670, "y": 272.4, "width": 300, "modifier": true, "spot": [0.6, 0.57], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.hat.1", "title": "POV hat", "parts": ["stick.hat.1"], "side": "right", "x": 670, "y": 72.4, "width": 300, "modifier": true, "spot": [0.733, 0.157], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "stick.hat.1"}]},
       {"id": "throttle.button.1", "title": "Throttle back, lower button (5)", "parts": ["throttle.button.1"], "side": "left", "x": 16, "y": 146.7, "width": 300, "modifier": true, "spot": [0.411, 0.228], "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "throttle.button.1"}]},
-      {"id": "stick.button.thumb.1", "title": "Top middle button (2)", "parts": ["stick.button.thumb.1"], "side": "right", "x": 670, "y": 44.4, "width": 300, "modifier": true, "spot": [0.805, 0.18], "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "stick.button.thumb.1"}]},
+      {"id": "stick.button.thumb.1", "title": "Top middle button (2)", "parts": ["stick.button.thumb.1"], "side": "right", "x": 670, "y": 32.4, "width": 300, "modifier": true, "spot": [0.805, 0.18], "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "stick.button.thumb.1"}]},
       {"id": "stick.button.thumb.2", "title": "Front right button (3)", "parts": ["stick.button.thumb.2"], "side": "other", "x": 322, "y": 430, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "stick.button.thumb.2"}]},
-      {"id": "stick.button.thumb.3", "title": "Top right button (4)", "parts": ["stick.button.thumb.3"], "side": "right", "x": 670, "y": 184.4, "width": 300, "modifier": true, "spot": [0.885, 0.22], "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "stick.button.thumb.3"}]},
+      {"id": "stick.button.thumb.3", "title": "Top right button (4)", "parts": ["stick.button.thumb.3"], "side": "right", "x": 670, "y": 192.4, "width": 300, "modifier": true, "spot": [0.885, 0.22], "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "stick.button.thumb.3"}]},
       {"id": "throttle.button.4", "title": "Throttle front button (8)", "parts": ["throttle.button.4"], "side": "other", "x": 628, "y": 430, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN8", "label": "Press", "icon": "button", "part": "throttle.button.4"}]}
     ],
     "lines": [
       {"table": "throttle.axis.main", "points": [[400, 139], [328, 139], [328, 130.7], [316, 130.7]]},
       {"table": "throttle.button.1", "points": [[463.3, 162.4], [328, 162.4], [328, 170.7], [316, 170.7]]},
-      {"table": "stick.button.thumb.1", "points": [[581.5, 148], [652, 148], [652, 68.4], [670, 68.4]]},
-      {"table": "stick.hat.1", "points": [[559.9, 141.1], [559.9, 108.4], [670, 108.4]]},
-      {"table": "stick.button.thumb.3", "points": [[605.5, 160], [658, 160], [658, 208.4], [670, 208.4]]},
-      {"table": "stick.axis.twist", "points": [[565, 208], [652, 208], [652, 248.4], [670, 248.4]]},
-      {"table": "stick.gimbal", "points": [[520, 265], [652, 265], [652, 288.4], [670, 288.4]]},
+      {"table": "stick.button.thumb.1", "points": [[581.5, 148], [652, 148], [652, 56.4], [670, 56.4]]},
+      {"table": "stick.hat.1", "points": [[559.9, 141.1], [559.9, 96.4], [670, 96.4]]},
+      {"table": "stick.button.thumb.3", "points": [[605.5, 160], [658, 160], [658, 216.4], [670, 216.4]]},
+      {"table": "stick.axis.twist", "points": [[565, 208], [652, 208], [652, 256.4], [670, 256.4]]},
+      {"table": "stick.gimbal", "points": [[520, 265], [652, 265], [652, 296.4], [670, 296.4]]},
       {"table": "stack:throttle.button.2", "points": [[464.2, 153.1], [464.2, 82], [490, 82], [490, 70]]}
     ]
   }

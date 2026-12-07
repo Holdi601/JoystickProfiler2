@@ -458,7 +458,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Device catalog: " + ex.Message);
+                warnings.Add("Device catalog: " + WriteProblems.Text(ex));
             }
             if ((model == null || generic) && connected == null)
             {
@@ -1015,6 +1015,8 @@ namespace JoyPro.Engine
                 {
                     MoveDeviceInstanceKeyEntries(InternalDataManagement.JoystickFileImages, plan.OldDevice, plan.NewDevice);
                     MoveDeviceInstanceKeyEntries(InternalDataManagement.LocalJoystickPGUID, plan.OldDevice, plan.NewDevice);
+                    // (2.7.7) the same product: its grips per aircraft too
+                    EngineAircraftGrips.Rename(plan.OldDevice, plan.NewDevice);
                 }
                 ReplaceLocalJoystickInstance(plan.OldDevice, plan.NewDevice);
             }

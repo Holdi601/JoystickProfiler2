@@ -8,7 +8,7 @@ namespace JoyPro
 {
     public static class MainStructure
     {
-        private const string EngineDataFolderName = "JoyPro";
+        private const string EngineDataFolderName = "Engine";
         private const string EngineMetaFileName = "engine.meta.json";
         private const string EngineLastProfileFileName = "last.pr0file";
 
@@ -62,29 +62,27 @@ namespace JoyPro
             }
         }
 
+        // Best effort: the engine's own small state must never fail a command (2.7.6 stopped every save of a user whose
+        // Documents folder Windows protected: the meta file was in Documents\JoyPro).
         public static void SaveMetaOnly()
         {
             if (msave == null)
                 msave = new MetaSave();
 
-            string directory = GetEngineDataPath();
-            if (!Directory.Exists(directory))
-                Directory.CreateDirectory(directory);
-
-            JavaScriptSerializer serializer = new JavaScriptSerializer();
-            serializer.MaxJsonLength = int.MaxValue;
-            string payload = serializer.Serialize(msave);
             try
             {
+                string directory = GetEngineDataPath();
+                if (!Directory.Exists(directory))
+                    Directory.CreateDirectory(directory);
+
+                JavaScriptSerializer serializer = new JavaScriptSerializer();
+                serializer.MaxJsonLength = int.MaxValue;
+                string payload = serializer.Serialize(msave);
                 WriteTextWithRetry(GetMetaPath(), payload);
             }
-            catch (IOException)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException)
             {
-                // Metadata persistence is best-effort and must not break engine commands.
-            }
-            catch (UnauthorizedAccessException)
-            {
-                // Metadata persistence is best-effort and must not break engine commands.
+                JoyPro.Logging.JoyProLog.Debug("Profile", "Engine meta not saved (best effort): " + ex.Message);
             }
         }
 
@@ -94,8 +92,18 @@ namespace JoyPro
             InternalDataManagement.SaveProfileTo(GetLastProfilePath(), false);
         }
 
+        // An engine run without --profile from the command line goes on with the last profile; the app (JOYPRO_CALLER=gui)
+        // gives the profile it means with every call, and no profile means no profile (2.7.6 counted the binds of an old
+        // last profile as the new user's: the setup wizard did not ask about the game's own binds).
+        public static bool LoadsLastProfileWithoutProfile
+        {
+            get { return string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("JOYPRO_CALLER")); }
+        }
+
         public static void AfterLoad()
         {
+            if (!LoadsLastProfileWithoutProfile)
+                return;
             string preferred = msave == null ? string.Empty : (msave.lastOpenedLocation ?? string.Empty);
             if (TryLoadProfileIfExists(preferred))
                 return;
@@ -121,14 +129,13 @@ namespace JoyPro
             }
         }
 
-        private static string GetEngineDataPath()
+        // <data>\Engine (data = JOYPRO_DATA_DIR, the folder the user picked, else %LOCALAPPDATA%\JoyPro2). Up to 2.7.6 the
+        // engine used Documents\JoyPro, JoyPro 1's own folder: it read JoyPro 1's last.pr0file as "the last profile" and
+        // could not write at all where Windows protects Documents (Controlled folder access). That folder is JoyPro 1's
+        // again: the engine never writes there.
+        internal static string GetEngineDataPath()
         {
-            // JOYPRO_DATA_DIR (tests, portable setups) keeps the last-profile files with the rest of JoyPro's data;
-            // without it parallel test runs shared Documents\JoyPro and wrote into the user's real one.
-            string root = Environment.GetEnvironmentVariable("JOYPRO_DATA_DIR");
-            if (!string.IsNullOrWhiteSpace(root))
-                return root;
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), EngineDataFolderName);
+            return Path.Combine(global::JoyPro.Logging.JoyProDataFolder.Root(), EngineDataFolderName);
         }
 
         internal static string GetMetaPath()

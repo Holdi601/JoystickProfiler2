@@ -48,7 +48,7 @@ public sealed partial class LayoutSuggestionItem : ObservableObject
     public List<LayoutEditorTableItem> SuggestedTables { get; } = [];
 
     // The device without its GUID ("Throttle - HOTAS Warthog").
-    public string DisplayName => DisplayText.ShortDevice(Device);
+    public string DisplayName => DisplayText.ShortDeviceTagged(Device);
 
     // The full device name ("Left panel - alias of ...").
     public string DeviceTip => DisplayText.DeviceTip(Device);

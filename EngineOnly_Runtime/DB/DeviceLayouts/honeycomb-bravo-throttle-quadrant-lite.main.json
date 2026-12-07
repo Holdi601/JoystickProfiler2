@@ -133,25 +133,33 @@
   "callouts": {
     "version": 1,
     "width": 3632,
-    "height": 2246,
-    "picture": [816, 38, 2000, 2000],
+    "height": 2387,
+    "picture": [816, 179, 2000, 2000],
     "rowHeight": 48,
     "mainWidth": 408,
     "modWidth": 264,
-    "otherY": 2076,
+    "otherY": 2217,
     "tables": [
-      {"id": "panel.toggle.1", "title": "Parking brake", "parts": ["panel.toggle.1"], "side": "left", "x": 38, "y": 929, "width": 720, "modifier": true, "spot": [0.205, 0.475], "rows": [{"input": "JOY_BTN1", "label": "Up", "icon": "up", "part": "panel.toggle.1"}, {"input": "JOY_BTN8", "label": "Down", "icon": "down", "part": "panel.toggle.1"}]},
-      {"id": "panel.rotary.1", "title": "Trim wheel nose", "parts": ["panel.rotary.1"], "side": "left", "x": 38, "y": 1279, "width": 720, "modifier": true, "spot": [0.205, 0.65], "rows": [{"input": "JOY_BTN14", "label": "Clockwise", "icon": "right", "part": "panel.rotary.1"}, {"input": "JOY_BTN13", "label": "Counter-clockwise", "icon": "left", "part": "panel.rotary.1"}]},
-      {"id": "panel.lever.gear", "title": "Gear", "parts": ["panel.lever.gear"], "side": "right", "x": 2874, "y": 1459, "width": 720, "modifier": true, "spot": [0.82, 0.74], "rows": [{"input": "JOY_BTN6", "label": "Up", "icon": "up", "part": "panel.lever.gear"}, {"input": "JOY_BTN7", "label": "Down", "icon": "down", "part": "panel.lever.gear"}]},
-      {"id": "quadrant.button.1", "title": "TOGA (lever 1/2)", "parts": ["quadrant.button.1"], "side": "other", "x": 38, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "quadrant.button.1"}]},
-      {"id": "quadrant.button.2", "title": "TOGA (lever 2/3)", "parts": ["quadrant.button.2"], "side": "other", "x": 772, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "quadrant.button.2"}]},
-      {"id": "quadrant.button.3", "title": "Reverser throttle 1", "parts": ["quadrant.button.3"], "side": "other", "x": 1506, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "quadrant.button.3"}]},
-      {"id": "quadrant.button.4", "title": "Reverser throttle 2", "parts": ["quadrant.button.4"], "side": "other", "x": 2240, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "quadrant.button.4"}]}
+      {"id": "quadrant.axis.lever.1", "title": "Lever 1", "parts": ["quadrant.axis.lever.1"], "side": "left", "x": 38, "y": 780, "width": 720, "modifier": true, "spot": [0.33, 0.33], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.1", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.2", "title": "Lever 2", "parts": ["quadrant.axis.lever.2"], "side": "top", "x": 1089, "y": 38, "width": 720, "modifier": true, "spot": [0.36, 0.14], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.2", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.3", "title": "Lever 3", "parts": ["quadrant.axis.lever.3"], "side": "top", "x": 1823, "y": 38, "width": 720, "modifier": true, "spot": [0.64, 0.14], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.3", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.4", "title": "Lever 4", "parts": ["quadrant.axis.lever.4"], "side": "right", "x": 2874, "y": 860, "width": 720, "modifier": true, "spot": [0.615, 0.37], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.4", "noNumber": true}]},
+      {"id": "panel.toggle.1", "title": "Parking brake", "parts": ["panel.toggle.1"], "side": "left", "x": 38, "y": 1070, "width": 720, "modifier": true, "spot": [0.205, 0.475], "rows": [{"input": "JOY_BTN1", "label": "Up", "icon": "up", "part": "panel.toggle.1"}, {"input": "JOY_BTN8", "label": "Down", "icon": "down", "part": "panel.toggle.1"}]},
+      {"id": "panel.rotary.1", "title": "Trim wheel nose", "parts": ["panel.rotary.1"], "side": "left", "x": 38, "y": 1420, "width": 720, "modifier": true, "spot": [0.205, 0.65], "rows": [{"input": "JOY_BTN14", "label": "Clockwise", "icon": "right", "part": "panel.rotary.1"}, {"input": "JOY_BTN13", "label": "Counter-clockwise", "icon": "left", "part": "panel.rotary.1"}]},
+      {"id": "panel.lever.gear", "title": "Gear", "parts": ["panel.lever.gear"], "side": "right", "x": 2874, "y": 1600, "width": 720, "modifier": true, "spot": [0.82, 0.74], "rows": [{"input": "JOY_BTN6", "label": "Up", "icon": "up", "part": "panel.lever.gear"}, {"input": "JOY_BTN7", "label": "Down", "icon": "down", "part": "panel.lever.gear"}]},
+      {"id": "quadrant.button.1", "title": "TOGA (lever 1/2)", "parts": ["quadrant.button.1"], "side": "other", "x": 38, "y": 2266, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "quadrant.button.1"}]},
+      {"id": "quadrant.button.2", "title": "TOGA (lever 2/3)", "parts": ["quadrant.button.2"], "side": "other", "x": 772, "y": 2266, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "quadrant.button.2"}]},
+      {"id": "quadrant.button.3", "title": "Reverser throttle 1", "parts": ["quadrant.button.3"], "side": "other", "x": 1506, "y": 2266, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "quadrant.button.3"}]},
+      {"id": "quadrant.button.4", "title": "Reverser throttle 2", "parts": ["quadrant.button.4"], "side": "other", "x": 2240, "y": 2266, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "quadrant.button.4"}]}
     ],
     "lines": [
-      {"table": "panel.toggle.1", "points": [[1226, 988], [758, 988]]},
-      {"table": "panel.rotary.1", "points": [[1226, 1338], [758, 1338]]},
-      {"table": "panel.lever.gear", "points": [[2456, 1518], [2874, 1518]]}
+      {"table": "quadrant.axis.lever.1", "points": [[1476, 839], [758, 839]]},
+      {"table": "panel.toggle.1", "points": [[1226, 1129], [758, 1129]]},
+      {"table": "panel.rotary.1", "points": [[1226, 1479], [758, 1479]]},
+      {"table": "quadrant.axis.lever.4", "points": [[2046, 919], [2874, 919]]},
+      {"table": "panel.lever.gear", "points": [[2456, 1659], [2874, 1659]]},
+      {"table": "quadrant.axis.lever.2", "points": [[1536, 459], [1536, 150], [1449, 150], [1449, 121]]},
+      {"table": "quadrant.axis.lever.3", "points": [[2096, 459], [2096, 150], [2183, 150], [2183, 121]]}
     ]
   }
 }

@@ -87,7 +87,8 @@ engine profile load "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
 - Actions of a relation that have no aircraft ticked leave the relation and become its dismissed suggestions. When
   there are any, the profile file is saved at once as a history version of its own ("Remove actions with no aircraft
   ticked"), so one undo brings them back.
-- The path is stored as the last opened profile in `engine.meta.json` (`Documents\JoyPro`, or `JOYPRO_DATA_DIR`).
+- The path is stored as the last opened profile in `engine.meta.json` (`%LOCALAPPDATA%\JoyPro2\Engine`, or
+  `<JOYPRO_DATA_DIR>\Engine`).
 :::
 
 :::layer technical
@@ -130,11 +131,12 @@ engine --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" profile sav
 :::
 
 :::layer advanced
-- No options. The file is `last.pr0file` in `Documents\JoyPro` (or `JOYPRO_DATA_DIR`), together with
-  `engine.meta.json`.
+- No options. The file is `last.pr0file` in `%LOCALAPPDATA%\JoyPro2\Engine` (or `<JOYPRO_DATA_DIR>\Engine`),
+  together with `engine.meta.json`. Up to 2.7.6 it was in `Documents\JoyPro`, JoyPro 1's folder; the engine no longer
+  reads or writes there.
 - `last.pr0file` has no profile history.
-- A command without `--profile` opens the last opened profile; only when that file does not exist it opens
-  `last.pr0file`.
+- A command without `--profile` typed on the command line opens the last opened profile; only when that file does not
+  exist it opens `last.pr0file`. An engine the app starts (`JOYPRO_CALLER=gui`) without `--profile` has no profile.
 - `dcs import`, `il2 import` and `starcitizen import` do the same with `--save-last`.
 :::
 
@@ -1234,6 +1236,27 @@ engine db fingerprint --text
 - Output: JSON (`fingerprint`, `fileCount`, `totalBytes`, `includedRoots`, `warnings`), or with `--text`
   `DB Fingerprint:`, `Files:`, `Bytes:`, `Roots:` and `Warnings:`. Exit code `0`.
 - Related: [[cli:db paths]], [[cli:profile load]].
+:::
+
+<!-- entry: db catalog-titles -->
+:::layer beginner
+For JoyPro's maintainers: writes the title of every command the function catalog names into
+`DB/Functions/catalog-titles.tsv`. A later command list in which a game update changed the command ids is matched by
+these titles, so the catalog (and with it Auto Group, the Setup wizard and Expand my relations) keeps working.
+
+```powershell
+engine db catalog-titles --out-file "C:\Users\Pilot\Documents\JoyPro\catalog-titles.tsv"
+```
+:::
+
+:::layer advanced
+- `--out-file <tsv>`: where to write; default the function catalog folder next to the engine.
+- Reads the command lists on this PC (the game-data folder first); a catalog row whose command is not in them is left out.
+:::
+
+:::layer technical
+- Output: `Catalog titles: <n> -> <file>`. Columns: game, plane, action, title. Code: `engine/EngineCatalogFallback.cs`.
+- Related: [[cli:relations expand]], [[cli:db check-updates]]; [[doc:relation-builder]] (New aircraft).
 :::
 
 <!-- entry: db refresh-il2 -->

@@ -349,7 +349,7 @@ namespace JoyPro.Engine
             }
             catch (ArgumentException ex) when (!IsMissingOptionValue(ex))
             {
-                error = ex.Message;
+                error = WriteProblems.Text(ex);
                 return false;
             }
             if (args.Count > 0)

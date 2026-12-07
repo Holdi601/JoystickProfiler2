@@ -86,21 +86,51 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings?.Add("DCS Saved Games discovery failed at '" + root + "': " + ex.Message);
+                    warnings?.Add("DCS Saved Games discovery failed at '" + root + "': " + WriteProblems.Text(ex));
                 }
             }
 
             // The user's config location (Settings > Games, engine games config set) comes first.
             return GameInstalls.WithConfigOverride("DCS", output
                 .OrderBy(path => ScoreDcsSavedGamesPath(path))
+                .ThenBy(path => RootIndex(roots, path))
                 .ThenBy(path => path, StringComparer.OrdinalIgnoreCase)
                 .ToList());
         }
 
-        // The user's folder (Settings > Games) replaces detection.
+        private static int RootIndex(List<string> roots, string path)
+        {
+            for (int i = 0; i < roots.Count; i++)
+            {
+                if (path.StartsWith(roots[i].TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase))
+                    return i;
+            }
+            return roots.Count;
+        }
+
+        // The user's folder (Settings > Games) replaces detection. What the install detection found (Steam manifest,
+        // a game folder on another drive, the Windows apps list) counts as well: import, export, refresh and the
+        // kneeboard see the same DCS as Settings > Games.
         public static List<string> DiscoverDcsInstallPaths(List<string> warnings = null)
         {
-            return GameInstalls.OverrideOr("DCS", () => DetectDcsInstallPaths(warnings));
+            return GameInstalls.OverrideOr("DCS", () => WithDetectedInstall("DCS", DetectDcsInstallPaths(warnings), warnings));
+        }
+
+        private static List<string> WithDetectedInstall(string gameId, List<string> found, List<string> warnings)
+        {
+            List<string> paths = new List<string>(found ?? new List<string>());
+            try
+            {
+                GameInstall install = GameInstalls.Find(gameId, warnings);
+                if (install.Installed && !string.IsNullOrWhiteSpace(install.InstallPath) && Directory.Exists(install.InstallPath) &&
+                    !paths.Contains(install.InstallPath, StringComparer.OrdinalIgnoreCase))
+                    paths.Add(install.InstallPath);
+            }
+            catch (Exception ex)
+            {
+                warnings?.Add(gameId + " install detection: " + WriteProblems.Text(ex));
+            }
+            return paths;
         }
 
         internal static List<string> DetectDcsInstallPaths(List<string> warnings = null)
@@ -148,7 +178,7 @@ namespace JoyPro.Engine
 
         public static List<string> DiscoverIl2InstallPaths(List<string> warnings = null)
         {
-            return GameInstalls.OverrideOr("IL2Game", () => DetectIl2InstallPaths(warnings));
+            return GameInstalls.OverrideOr("IL2Game", () => WithDetectedInstall("IL2Game", DetectIl2InstallPaths(warnings), warnings));
         }
 
         internal static List<string> DetectIl2InstallPaths(List<string> warnings = null)
@@ -209,18 +239,15 @@ namespace JoyPro.Engine
 
             try
             {
-                DriveInfo[] drives = DriveInfo.GetDrives();
-                for (int i = 0; i < drives.Length; i++)
+                foreach (string drive in GameInstalls.FixedDriveRoots())
                 {
-                    DriveInfo drive = drives[i];
-                    if (drive.DriveType != DriveType.Fixed || !drive.IsReady)
-                        continue;
-                    AddDirectoryCandidate(output, Path.Combine(drive.RootDirectory.FullName, "Roberts Space Industries", "StarCitizen"));
+                    AddDirectoryCandidate(output, Path.Combine(drive, "Roberts Space Industries", "StarCitizen"));
+                    AddDirectoryCandidate(output, Path.Combine(drive, "Games", "Roberts Space Industries", "StarCitizen"));
                 }
             }
             catch (Exception ex)
             {
-                warnings?.Add("Star Citizen drive probe failed: " + ex.Message);
+                warnings?.Add("Star Citizen drive probe failed: " + WriteProblems.Text(ex));
             }
 
             return output
@@ -255,7 +282,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings?.Add("Star Citizen profile discovery failed at '" + install + "': " + ex.Message);
+                    warnings?.Add("Star Citizen profile discovery failed at '" + install + "': " + WriteProblems.Text(ex));
                 }
             }
 
@@ -321,21 +348,24 @@ namespace JoyPro.Engine
 
         private static List<string> GetSavedGamesRoots(List<string> warnings)
         {
-            HashSet<string> output = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            string knownSavedGames = TryGetSavedGamesKnownFolderPath(warnings);
-            AddDirectoryCandidate(output, knownSavedGames);
-
-            string profilePath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            if (!string.IsNullOrWhiteSpace(profilePath))
-                AddDirectoryCandidate(output, Path.Combine(profilePath, "Saved Games"));
-
-            string envSavedGames = Environment.GetEnvironmentVariable("SAVEDGAMES");
-            AddDirectoryCandidate(output, envSavedGames);
-
-            return output
-                .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            // Windows' Saved Games folder (moved to another drive: its new place) first, in this order: the DCS folder of
+            // the moved Saved Games wins over a stale copy left in %USERPROFILE%\Saved Games (which is only read when the
+            // known folder is not there).
+            List<string> ordered = new List<string>();
+            string knownSavedGames = KnownFolders.SavedGames();
+            bool knownThere = !string.IsNullOrWhiteSpace(knownSavedGames) && Directory.Exists(knownSavedGames);
+            if (knownThere)
+                ordered.Add(NormalizePath(knownSavedGames));
+            if (!KnownFolders.IsTest)
+            {
+                string profilePath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                if (!knownThere && !string.IsNullOrWhiteSpace(profilePath))
+                    ordered.Add(NormalizePath(Path.Combine(profilePath, "Saved Games")));
+                string envSavedGames = Environment.GetEnvironmentVariable("SAVEDGAMES");
+                if (!string.IsNullOrWhiteSpace(envSavedGames))
+                    ordered.Add(NormalizePath(envSavedGames));
+            }
+            return ordered.Where(r => r.Length > 0 && Directory.Exists(r)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         }
 
         internal static string TryGetSavedGamesKnownFolderPath(List<string> warnings)
@@ -352,7 +382,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Known folder lookup for Saved Games failed: " + ex.Message);
+                warnings?.Add("Known folder lookup for Saved Games failed: " + WriteProblems.Text(ex));
                 return string.Empty;
             }
             finally
@@ -366,26 +396,23 @@ namespace JoyPro.Engine
         {
             HashSet<string> output = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            AddDirectoryCandidate(output, Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
-            AddDirectoryCandidate(output, Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86));
+            if (GameInstalls.KnownFoldersUsable())
+            {
+                AddDirectoryCandidate(output, KnownFolders.ProgramFiles());
+                AddDirectoryCandidate(output, KnownFolders.ProgramFilesX86());
+            }
 
             try
             {
-                DriveInfo[] drives = DriveInfo.GetDrives();
-                for (int i = 0; i < drives.Length; i++)
+                foreach (string root in GameInstalls.FixedDriveRoots())
                 {
-                    DriveInfo drive = drives[i];
-                    if (drive.DriveType != DriveType.Fixed || !drive.IsReady)
-                        continue;
-
-                    string root = drive.RootDirectory.FullName;
                     AddDirectoryCandidate(output, Path.Combine(root, "Program Files"));
                     AddDirectoryCandidate(output, Path.Combine(root, "Program Files (x86)"));
                 }
             }
             catch (Exception ex)
             {
-                warnings?.Add("Program Files root discovery failed: " + ex.Message);
+                warnings?.Add("Program Files root discovery failed: " + WriteProblems.Text(ex));
             }
 
             return output
@@ -396,14 +423,7 @@ namespace JoyPro.Engine
         internal static List<string> GetSteamLibraryRoots(List<string> warnings)
         {
             HashSet<string> output = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            // Test drives (GameInstalls.TestDrivesVariable): only their SteamLibrary folders, no registry.
-            List<string> testDrives = GameInstalls.TestDrives();
-            if (testDrives != null)
-            {
-                foreach (string drive in testDrives)
-                    AddDirectoryCandidate(output, Path.Combine(drive, "SteamLibrary"));
-                return output.OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToList();
-            }
+            // Test drives (GameInstalls.TestDrivesVariable): their Steam folders and libraries, no registry.
             List<string> steamRoots = GetSteamInstallRoots(warnings);
             for (int i = 0; i < steamRoots.Count; i++)
             {
@@ -417,18 +437,15 @@ namespace JoyPro.Engine
 
             try
             {
-                DriveInfo[] drives = DriveInfo.GetDrives();
-                for (int i = 0; i < drives.Length; i++)
+                foreach (string drive in GameInstalls.FixedDriveRoots())
                 {
-                    DriveInfo drive = drives[i];
-                    if (drive.DriveType != DriveType.Fixed || !drive.IsReady)
-                        continue;
-                    AddDirectoryCandidate(output, Path.Combine(drive.RootDirectory.FullName, "SteamLibrary"));
+                    AddDirectoryCandidate(output, Path.Combine(drive, "SteamLibrary"));
+                    AddDirectoryCandidate(output, Path.Combine(drive, "Games", "SteamLibrary"));
                 }
             }
             catch (Exception ex)
             {
-                warnings?.Add("Steam library fallback probe failed: " + ex.Message);
+                warnings?.Add("Steam library fallback probe failed: " + WriteProblems.Text(ex));
             }
 
             return output
@@ -445,8 +462,22 @@ namespace JoyPro.Engine
             AddRegistryDirectoryCandidates(output, RegistryHive.LocalMachine, @"SOFTWARE\Valve\Steam", "SteamPath", warnings);
             AddRegistryDirectoryCandidates(output, RegistryHive.LocalMachine, @"SOFTWARE\Valve\Steam", "InstallPath", warnings);
 
-            AddDirectoryCandidate(output, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam"));
-            AddDirectoryCandidate(output, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Steam"));
+            if (GameInstalls.KnownFoldersUsable())
+            {
+                AddDirectoryCandidate(output, Path.Combine(KnownFolders.ProgramFilesX86(), "Steam"));
+                AddDirectoryCandidate(output, Path.Combine(KnownFolders.ProgramFiles(), "Steam"));
+            }
+            // Steam installed outside Program Files without (or with a broken) registry key: the usual folders on every
+            // drive, recognised by their library list.
+            foreach (string drive in GameInstalls.FixedDriveRoots())
+            {
+                foreach (string relative in new[] { "Steam", @"Games\Steam", @"Program Files (x86)\Steam", @"Program Files\Steam" })
+                {
+                    string candidate = Path.Combine(drive, relative);
+                    if (File.Exists(Path.Combine(candidate, "steamapps", "libraryfolders.vdf")))
+                        AddDirectoryCandidate(output, candidate);
+                }
+            }
 
             return output
                 .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
@@ -489,7 +520,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Steam library parse failed at '" + vdfPath + "': " + ex.Message);
+                warnings?.Add("Steam library parse failed at '" + vdfPath + "': " + WriteProblems.Text(ex));
             }
 
             return output
@@ -500,6 +531,8 @@ namespace JoyPro.Engine
 
         private static void AddStarCitizenRootsFromGameConfigStore(HashSet<string> output, List<string> warnings)
         {
+            if (GameInstalls.RegistryOff())
+                return;
             RegistryView[] views = GetRegistryViews();
             for (int i = 0; i < views.Length; i++)
             {
@@ -530,7 +563,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings?.Add("Star Citizen registry lookup failed (GameConfigStore " + view + "): " + ex.Message);
+                    warnings?.Add("Star Citizen registry lookup failed (GameConfigStore " + view + "): " + WriteProblems.Text(ex));
                 }
             }
         }
@@ -565,6 +598,9 @@ namespace JoyPro.Engine
             string valueName,
             List<string> warnings)
         {
+            // Test fixtures (fake drives / known folders): no registry key of the PC counts.
+            if (GameInstalls.RegistryOff())
+                return;
             List<string> values = ReadRegistryValues(hive, subKey, valueName, warnings);
             for (int i = 0; i < values.Count; i++)
                 AddDirectoryCandidate(output, values[i]);
@@ -600,7 +636,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings?.Add("Registry query failed (" + hive + "\\" + subKey + " :: " + valueName + ", " + view + "): " + ex.Message);
+                    warnings?.Add("Registry query failed (" + hive + "\\" + subKey + " :: " + valueName + ", " + view + "): " + WriteProblems.Text(ex));
                 }
             }
             return output

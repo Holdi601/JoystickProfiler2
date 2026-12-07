@@ -155,17 +155,31 @@ options. It writes 5071 clean profiles for a large install (85 profiles, 136 dev
 ### Speed of the headless refreshes (`dcs refresh id` and `clean`)
 Both run DCS's Lua in several `luae.exe` at once (`EngineDcsRefresh.Parallel.cs`): every run lists all input profiles
 (so DCS merges and aliases profiles of the same name the same way in every run) and works on its share: DCS's default
-profiles (General, UiLayer, ...) in a run of their own, the aircraft one per run (clean) or a few per run (ID). The
+profiles (General, UiLayer, ...) in a run of their own, the aircraft one per run. The
 aircraft that took longest in the last refresh start first (`<data>\Cache\dcs-refresh-times.tsv`; the clean refresh
 uses the ID refresh's times until it has its own). An aircraft slower than a worker's share of the whole is cleared by
 several runs, each with every n-th fake stick (a device's diff does not depend on the other devices); the connected
 joysticks themselves are left out of the clean runs (only their fake sticks are cleared). Runs at once: one per CPU
 but one, at most 16, and only as many as the free memory allows (clean ~0.9 GB, ID ~0.7 GB per run; one run measured
-at most 0.55 GB), at below normal priority. `luae.exe` crashes now and then while DCS saves the diffs (exit code
-0xC000041D, about 1 of 90 runs with 16 at once; the refresh retried a failed run before too): such a run is repeated at once,
-up to three runs per aircraft; an aircraft that still fails is skipped with a warning and keeps its previous clean
-profiles (as before). The folders DCS saves an aircraft's diffs into are made before its run (DCS's `lfs.mkdir` in
-`luae.exe` starts `cmd.exe`, once per device); a folder DCS saved nothing into is ignored. `JOYPRO_DCS_LUA_WORKERS=<n>` limits the runs at once (1 = one after the other), `JOYPRO_DCS_LUA_CHUNK=<n>`
+at most 0.55 GB), at below normal priority.
+
+`luae.exe` crashed soon after DCS's `lfs.mkdir` started a `cmd.exe` (DCS's `os.execute`) once DCS's Input modules were
+loaded: exit code 0xC0000005 (also 0xC000041D), in a run of its own as well, so not a matter of memory or of the runs at
+once. The ID refresh's `makeHtml` made every aircraft's `InputLayoutsTxt\<unit>` folder that way, and every ID refresh
+of 2.7.6 on a 32-thread PC failed (30 refreshes at 1, 2, 4 and 8 runs at once: all failed, 23-35 % of the runs crashed;
+the crash rate did not rise with the runs at once, and DCS's default profiles never crashed there). JoyPro now makes every folder a run writes into before the run
+(`PrepareLuaRunFolders`: the aircraft's export folder, the clean refresh's `Config\Input\<unit>\<device type>`, the
+same for DCS's default profiles); a folder DCS still has to make is named (`JOYPRO_MKDIR`, logged) and made before a
+repeat. The ID refresh packed up to six aircraft into a run; luae.exe still crashed in about one run in ten while it
+exported the second or a later aircraft of a run, never in a run of one aircraft, so it gives every aircraft a run of its own
+now (60 refreshes at 1, 2, 4 and 8 runs at once and 5 with the default: 0 crashes in 5161 runs, all succeeded; 8 at once
+27 s instead of 41 s, one at a time 136 s instead of 167 s). A run that still fails is repeated after the others, one run at a time and one aircraft per
+run: a crash (any Windows crash code: 0xC0000005, 0xC000041D, 0xC0000374, ...) up to five runs per aircraft, any other
+failure up to three. An aircraft (or DCS's default profiles) that fails every time keeps its previous command list or
+clean profiles: the refresh succeeds with one warning and `KeptPrevious` (text output: `Kept Previous:`), the GUI shows
+one quiet line, and `dcs refresh id` does not mark the DB current, so the next update tries again. Nothing read at all
+still fails. Each run logs (DEBUG) its attempt, the runs at once, the free memory and a crash code by name.
+`JOYPRO_DCS_LUA_WORKERS=<n>` limits the runs at once (1 = one after the other), `JOYPRO_DCS_LUA_CHUNK=<n>`
 sets n aircraft per run. Two DCS functions are made cheaper in the runs: `InputData.clearProfile` validated a command
 again after every device (one A-10C with ~100 fake sticks: 10 s), now once after its last device; `makeHtml` sorted the
 profile's commands again for every device page, now once per profile. DCS's own code is called otherwise unchanged and

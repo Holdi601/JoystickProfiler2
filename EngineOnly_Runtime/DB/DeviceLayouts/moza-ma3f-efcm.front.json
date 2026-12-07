@@ -222,14 +222,40 @@
   "note": "The PULL parts (11-14) are the same knobs as the encoders (pulled), so their markers sit on the lower edge of the same knob cap, slightly below the encoder marker. The ALT 100/1000 selector is the dark knurled ring around the ALT knob; its marker sits on the ring, left of the knob cap. The \"main\" photo shows this FCU between ghosted EFIS L/R modules at a smaller scale; gallery-2 shows the FCU alone and larger.",
   "callouts": {
     "version": 1,
-    "width": 2076,
-    "height": 2076,
-    "picture": [38, 38, 2000, 2000],
+    "width": 3660,
+    "height": 2454,
+    "picture": [830, 227, 2000, 2000],
     "rowHeight": 48,
     "mainWidth": 408,
     "modWidth": 264,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "grid:panel.button.4", "title": "Buttons AP1 - AP2", "parts": ["panel.button.4", "panel.button.3", "panel.button.6", "panel.button.5"], "side": "bottom", "x": 1459.5, "y": 2285, "width": 738, "grid": true, "columns": 2, "modifier": false, "spot": [0.4992, 0.5232], "rows": [{"input": "", "label": "AP1", "icon": "button", "part": "panel.button.4", "cell": [0, 0, 0], "noNumber": true}, {"input": "", "label": "HDG-TRK / V/S-FPA", "icon": "button", "part": "panel.button.3", "cell": [0, 1, 0], "noNumber": true}, {"input": "", "label": "A/THR", "icon": "button", "part": "panel.button.6", "cell": [1, 0, 0], "noNumber": true}, {"input": "", "label": "AP2", "icon": "button", "part": "panel.button.5", "cell": [1, 1, 0], "noNumber": true}]},
+      {"id": "grid:panel.button.13", "title": "Buttons ALT PULL - METRIC ALT", "parts": ["panel.button.13", "panel.button.7", "panel.button.8"], "side": "right", "x": 2902, "y": 1317.3, "width": 596, "grid": true, "columns": 2, "modifier": false, "spot": [0.6677, 0.5287], "rows": [{"input": "", "label": "ALT PULL", "icon": "button", "part": "panel.button.13", "cell": [0, 0, 0], "noNumber": true}, {"input": "", "label": "EXPED", "icon": "button", "part": "panel.button.7", "cell": [1, 0, 0], "noNumber": true}, {"input": "", "label": "METRIC ALT", "icon": "button", "part": "panel.button.8", "cell": [1, 1, 0], "noNumber": true}]},
+      {"id": "grid:panel.button.14", "title": "Buttons V/S PULL - APPR", "parts": ["panel.button.14", "panel.button.9"], "side": "right", "x": 2902, "y": 1462.3, "width": 523, "grid": true, "modifier": false, "spot": [0.8062, 0.559], "rows": [{"input": "", "label": "V/S PULL", "icon": "button", "part": "panel.button.14", "cell": [0, 0, 0], "noNumber": true}, {"input": "", "label": "APPR", "icon": "button", "part": "panel.button.9", "cell": [1, 0, 0], "noNumber": true}]},
+      {"id": "panel.selector.1", "title": "ALT 100", "parts": ["panel.selector.1"], "side": "top", "x": 1692, "y": 38, "width": 720, "modifier": true, "spot": [0.611, 0.484], "rows": [{"input": "", "label": "1", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "2", "icon": "pos", "part": "panel.selector.1", "noNumber": true}]},
+      {"id": "panel.encoder.1", "title": "SPD", "parts": ["panel.encoder.1"], "side": "left", "x": 38, "y": 944.5, "width": 720, "modifier": true, "spot": [0.21, 0.497], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.encoder.1", "noNumber": true}, {"input": "", "label": "Clockwise", "icon": "right", "part": "panel.encoder.1", "noNumber": true}, {"input": "", "label": "Counter-clockwise", "icon": "left", "part": "panel.encoder.1", "noNumber": true}]},
+      {"id": "panel.encoder.2", "title": "HDG", "parts": ["panel.encoder.2"], "side": "left", "x": 38, "y": 1137.5, "width": 720, "modifier": true, "spot": [0.34, 0.497], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.encoder.2", "noNumber": true}, {"input": "", "label": "Clockwise", "icon": "right", "part": "panel.encoder.2", "noNumber": true}, {"input": "", "label": "Counter-clockwise", "icon": "left", "part": "panel.encoder.2", "noNumber": true}]},
+      {"id": "panel.encoder.3", "title": "ALT", "parts": ["panel.encoder.3"], "side": "right", "x": 2902, "y": 1124.3, "width": 720, "modifier": true, "spot": [0.64, 0.497], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.encoder.3", "noNumber": true}, {"input": "", "label": "Clockwise", "icon": "right", "part": "panel.encoder.3", "noNumber": true}, {"input": "", "label": "Counter-clockwise", "icon": "left", "part": "panel.encoder.3", "noNumber": true}]},
+      {"id": "panel.encoder.4", "title": "V/S", "parts": ["panel.encoder.4"], "side": "right", "x": 2902, "y": 931.3, "width": 720, "modifier": true, "spot": [0.805, 0.497], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.encoder.4", "noNumber": true}, {"input": "", "label": "Clockwise", "icon": "right", "part": "panel.encoder.4", "noNumber": true}, {"input": "", "label": "Counter-clockwise", "icon": "left", "part": "panel.encoder.4", "noNumber": true}]},
+      {"id": "panel.button.1", "title": "SPD/MACH", "parts": ["panel.button.1"], "side": "left", "x": 38, "y": 847.5, "width": 720, "modifier": true, "spot": [0.129, 0.468], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.1", "noNumber": true}]},
+      {"id": "panel.button.2", "title": "LOC", "parts": ["panel.button.2"], "side": "left", "x": 38, "y": 1524.5, "width": 720, "modifier": true, "spot": [0.34, 0.596], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.2", "noNumber": true}]},
+      {"id": "panel.button.11", "title": "SPD PULL", "parts": ["panel.button.11"], "side": "left", "x": 38, "y": 1330.5, "width": 720, "modifier": true, "spot": [0.21, 0.522], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.11", "noNumber": true}]},
+      {"id": "panel.button.12", "title": "HDG PULL", "parts": ["panel.button.12"], "side": "left", "x": 38, "y": 1427.5, "width": 720, "modifier": true, "spot": [0.34, 0.522], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.12", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "panel.button.1", "points": [[1088, 1163], [801, 1163], [801, 906.5], [758, 906.5]]},
+      {"table": "panel.encoder.1", "points": [[1250, 1221], [1250, 1003.5], [758, 1003.5]]},
+      {"table": "panel.encoder.2", "points": [[1510, 1221], [1510, 1196.5], [758, 1196.5]]},
+      {"table": "panel.button.11", "points": [[1250, 1271], [1250, 1389.5], [758, 1389.5]]},
+      {"table": "panel.button.12", "points": [[1510, 1271], [1510, 1285], [787, 1285], [787, 1486.5], [758, 1486.5]]},
+      {"table": "panel.button.2", "points": [[1510, 1419], [801, 1419], [801, 1583.5], [758, 1583.5]]},
+      {"table": "panel.encoder.4", "points": [[2440, 1221], [2440, 990.3], [2902, 990.3]]},
+      {"table": "panel.encoder.3", "points": [[2110, 1221], [2110, 1183.3], [2902, 1183.3]]},
+      {"table": "grid:panel.button.13", "points": [[2165.3, 1284.3], [2873, 1284.3], [2873, 1376.3], [2902, 1376.3]]},
+      {"table": "grid:panel.button.14", "points": [[2442.5, 1345], [2859, 1345], [2859, 1521.3], [2902, 1521.3]]},
+      {"table": "panel.selector.1", "points": [[2052, 1195], [2052, 169]]},
+      {"table": "grid:panel.button.4", "points": [[1828.5, 1273.5], [1828.5, 2285]]}
+    ]
   }
 }

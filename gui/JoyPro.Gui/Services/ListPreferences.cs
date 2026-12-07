@@ -43,6 +43,18 @@ public sealed class ListPreferences
     // The games whose import showed the watcher hint once ("changes come in through Watch for changes").
     public List<string> WatcherHintShownGames { get; set; } = [];
 
+    // Installed modules / games ("GAME|key") whose "Expand your relations" card the user answered with "Not now".
+    public List<string> ExpandDismissedTargets { get; set; } = [];
+
+    // The Expand window: the local AI as second opinion, and which kinds of plan lines are shown.
+    public bool ExpandAskAi { get; set; }
+
+    public bool ExpandShowJoins { get; set; } = true;
+
+    public bool ExpandShowNew { get; set; } = true;
+
+    public bool ExpandShowUnplaced { get; set; } = true;
+
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
 
     public static string DefaultPath => Path.Combine(AppInfo.SettingsFolder, "list-preferences.json");
@@ -60,6 +72,7 @@ public sealed class ListPreferences
                     loaded.Confirmations = new Dictionary<string, bool>(loaded.Confirmations ?? [], StringComparer.OrdinalIgnoreCase);
                     loaded.KeptAircraft ??= [];
                     loaded.WatcherHintShownGames ??= [];
+                    loaded.ExpandDismissedTargets ??= [];
                     loaded.Sorts = new Dictionary<string, List<string>>(loaded.Sorts ?? [], StringComparer.OrdinalIgnoreCase);
                     loaded.AxisCurveTicks = new Dictionary<string, List<string>>(loaded.AxisCurveTicks ?? [], StringComparer.OrdinalIgnoreCase);
                     return loaded;
@@ -82,8 +95,9 @@ public sealed class ListPreferences
                 Directory.CreateDirectory(dir);
             File.WriteAllText(path, JsonSerializer.Serialize(this, Options));
         }
-        catch (Exception)
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             // Not remembered this time.
         }
     }

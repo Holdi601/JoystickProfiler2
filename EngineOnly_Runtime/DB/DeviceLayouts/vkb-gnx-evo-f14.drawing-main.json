@@ -86,10 +86,10 @@
  "confidence": "medium",
  "callouts": {
   "version": 1,
-  "width": 3881,
+  "width": 4355,
   "height": 1697,
   "picture": [
-   883,
+   1357,
    395,
    2130,
    1060
@@ -109,9 +109,9 @@
      "stick.button.thumb.4"
     ],
     "side": "left",
-    "x": 101,
-    "y": 403.3,
-    "width": 705,
+    "x": 41,
+    "y": 418.4,
+    "width": 1239,
     "grid": true,
     "columns": 3,
     "modifier": false,
@@ -122,7 +122,7 @@
     "rows": [
      {
       "input": "JOY_BTN13",
-      "label": "Weapon sel",
+      "label": "Weapon select SP/PH",
       "icon": "button",
       "part": "stick.button.thumb.3",
       "cell": [
@@ -133,7 +133,7 @@
      },
      {
       "input": "JOY_BTN16",
-      "label": "Weapon sel",
+      "label": "Weapon select OFF",
       "icon": "button",
       "part": "stick.button.thumb.6",
       "cell": [
@@ -144,7 +144,7 @@
      },
      {
       "input": "JOY_BTN15",
-      "label": "Weapon sel",
+      "label": "Weapon select GUN",
       "icon": "button",
       "part": "stick.button.thumb.5",
       "cell": [
@@ -155,7 +155,7 @@
      },
      {
       "input": "JOY_BTN14",
-      "label": "Weapon sel",
+      "label": "Weapon select SW",
       "icon": "button",
       "part": "stick.button.thumb.4",
       "cell": [
@@ -174,7 +174,7 @@
      "stick.base.button.5"
     ],
     "side": "bottom",
-    "x": 1663,
+    "x": 2137,
     "y": 1517,
     "width": 765,
     "modifier": true,
@@ -204,7 +204,7 @@
      "stick.hat.trim"
     ],
     "side": "top",
-    "x": 883,
+    "x": 1357,
     "y": 41,
     "width": 765,
     "modifier": true,
@@ -252,7 +252,7 @@
      "stick.weapon_release"
     ],
     "side": "top",
-    "x": 1663,
+    "x": 2137,
     "y": 245,
     "width": 765,
     "modifier": true,
@@ -276,8 +276,8 @@
      "stick.trigger"
     ],
     "side": "left",
-    "x": 41,
-    "y": 557.3,
+    "x": 515,
+    "y": 572.4,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -306,8 +306,8 @@
      "stick.pinky.lever"
     ],
     "side": "left",
-    "x": 41,
-    "y": 814.3,
+    "x": 515,
+    "y": 829.4,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -330,7 +330,7 @@
      "stick.pinky.button"
     ],
     "side": "right",
-    "x": 3075,
+    "x": 3549,
     "y": 782.5,
     "width": 765,
     "modifier": true,
@@ -354,8 +354,8 @@
      "stick.gimbal"
     ],
     "side": "left",
-    "x": 41,
-    "y": 917.3,
+    "x": 515,
+    "y": 932.4,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -384,8 +384,8 @@
      "stick.button.thumb.1"
     ],
     "side": "left",
-    "x": 41,
-    "y": 300.3,
+    "x": 515,
+    "y": 315.4,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -408,8 +408,8 @@
      "stick.button.thumb.2"
     ],
     "side": "left",
-    "x": 41,
-    "y": 711.3,
+    "x": 515,
+    "y": 726.4,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -431,9 +431,9 @@
     "parts": [
      "stick.base.toggle.1"
     ],
-    "side": "bottom",
-    "x": 883,
-    "y": 1517,
+    "side": "left",
+    "x": 515,
+    "y": 1394.4,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -462,8 +462,8 @@
      "stick.base.button.1"
     ],
     "side": "left",
-    "x": 41,
-    "y": 1379.3,
+    "x": 515,
+    "y": 1240.4,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -492,8 +492,8 @@
      "stick.base.button.2"
     ],
     "side": "left",
-    "x": 41,
-    "y": 1225.3,
+    "x": 515,
+    "y": 1086.4,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -521,9 +521,9 @@
     "parts": [
      "stick.base.button.3"
     ],
-    "side": "left",
-    "x": 41,
-    "y": 1071.3,
+    "side": "bottom",
+    "x": 1357,
+    "y": 1517,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -551,20 +551,20 @@
     "table": "stick.button.thumb.1",
     "points": [
      [
-      1208,
+      1682,
       590
      ],
      [
-      852,
+      1326,
       590
      ],
      [
-      852,
-      362.8
+      1326,
+      377.9
      ],
      [
-      806,
-      362.8
+      1280,
+      377.9
      ]
     ]
    },
@@ -572,16 +572,16 @@
     "table": "grid:stick.button.thumb.3",
     "points": [
      [
-      1290.9,
+      1764.9,
       573
      ],
      [
-      1290.9,
-      465.8
+      1764.9,
+      480.9
      ],
      [
-      806,
-      465.8
+      1280,
+      480.9
      ]
     ]
    },
@@ -589,20 +589,20 @@
     "table": "stick.trigger",
     "points": [
      [
-      1268.1,
+      1742.1,
       697
      ],
      [
-      852,
+      1326,
       697
      ],
      [
-      852,
-      619.8
+      1326,
+      634.9
      ],
      [
-      806,
-      619.8
+      1280,
+      634.9
      ]
     ]
    },
@@ -610,20 +610,20 @@
     "table": "stick.button.thumb.2",
     "points": [
      [
-      1330.9,
+      1804.9,
       805
      ],
      [
-      852,
+      1326,
       805
      ],
      [
-      852,
-      773.8
+      1326,
+      788.9
      ],
      [
-      806,
-      773.8
+      1280,
+      788.9
      ]
     ]
    },
@@ -631,20 +631,20 @@
     "table": "stick.pinky.lever",
     "points": [
      [
-      1264.9,
+      1738.9,
       870
      ],
      [
-      852,
+      1326,
       870
      ],
      [
-      852,
-      876.8
+      1326,
+      891.9
      ],
      [
-      806,
-      876.8
+      1280,
+      891.9
      ]
     ]
    },
@@ -652,41 +652,20 @@
     "table": "stick.gimbal",
     "points": [
      [
-      1388,
+      1862,
       1075
      ],
      [
-      1388,
-      979.8
+      1326,
+      1075
      ],
      [
-      806,
-      979.8
-     ]
-    ]
-   },
-   {
-    "table": "stick.base.button.3",
-    "points": [
-     [
-      1581,
-      1089
+      1326,
+      994.9
      ],
      [
-      1581,
-      1104
-     ],
-     [
-      837,
-      1104
-     ],
-     [
-      837,
-      1133.8
-     ],
-     [
-      806,
-      1133.8
+      1280,
+      994.9
      ]
     ]
    },
@@ -694,16 +673,16 @@
     "table": "stick.base.button.2",
     "points": [
      [
-      1497.9,
+      1971.9,
       1133
      ],
      [
-      1497.9,
-      1287.8
+      1971.9,
+      1148.9
      ],
      [
-      806,
-      1287.8
+      1280,
+      1148.9
      ]
     ]
    },
@@ -711,24 +690,45 @@
     "table": "stick.base.button.1",
     "points": [
      [
-      1538,
+      2012,
       1110
      ],
      [
-      1538,
+      2012,
       1125
      ],
      [
-      852,
+      1311,
       1125
      ],
      [
-      852,
-      1441.8
+      1311,
+      1302.9
      ],
      [
-      806,
-      1441.8
+      1280,
+      1302.9
+     ]
+    ]
+   },
+   {
+    "table": "stick.base.toggle.1",
+    "points": [
+     [
+      2022,
+      1225
+     ],
+     [
+      1326,
+      1225
+     ],
+     [
+      1326,
+      1456.9
+     ],
+     [
+      1280,
+      1456.9
      ]
     ]
    },
@@ -736,11 +736,11 @@
     "table": "stick.pinky.button",
     "points": [
      [
-      2562.9,
+      3036.9,
       845
      ],
      [
-      3075,
+      3549,
       845
      ]
     ]
@@ -749,19 +749,19 @@
     "table": "stick.hat.trim",
     "points": [
      [
-      1368,
+      1842,
       537
      ],
      [
-      1368,
+      1842,
       364
      ],
      [
-      1265.5,
+      1739.5,
       364
      ],
      [
-      1265.5,
+      1739.5,
       333
      ]
     ]
@@ -770,40 +770,40 @@
     "table": "stick.weapon_release",
     "points": [
      [
-      1408,
+      1882,
       550
      ],
      [
-      1408,
+      1882,
       364
      ],
      [
-      2045.5,
+      2519.5,
       364
      ],
      [
-      2045.5,
+      2519.5,
       333
      ]
     ]
    },
    {
-    "table": "stick.base.toggle.1",
+    "table": "stick.base.button.3",
     "points": [
      [
-      1548,
-      1225
+      2055,
+      1089
      ],
      [
-      1548,
+      2055,
       1486
      ],
      [
-      1265.5,
+      1739.5,
       1486
      ],
      [
-      1265.5,
+      1739.5,
       1517
      ]
     ]
@@ -812,19 +812,19 @@
     "table": "stack:stick.base.button.4",
     "points": [
      [
-      1638.1,
+      2112.1,
       1180.5
      ],
      [
-      1638.1,
+      2112.1,
       1486
      ],
      [
-      2045.5,
+      2519.5,
       1486
      ],
      [
-      2045.5,
+      2519.5,
       1517
      ]
     ]

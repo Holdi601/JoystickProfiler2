@@ -1914,7 +1914,7 @@ namespace JoyPro.Engine
                     }
                     catch (Exception ex)
                     {
-                        warnings?.Add("DCS database " + Path.GetFileName(file) + ": " + ex.Message);
+                        warnings?.Add("DCS database " + Path.GetFileName(file) + ": " + WriteProblems.Text(ex));
                     }
                 }
             }

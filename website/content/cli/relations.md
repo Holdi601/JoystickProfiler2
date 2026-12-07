@@ -889,6 +889,121 @@ engine relations chat "Flare Release" "add flare release for all jets" --llm off
   [[cli:llm]].
 :::
 
+<!-- entry: relations expand -->
+:::layer beginner
+Expand my relations to a new aircraft or game: you start flying the F/A-18C, Falcon BMS or Star Citizen, and JoyPro
+looks at every relation of yours. A relation whose function the new one has too gets its command (the relation keeps
+its name, groups, modifiers and input). Functions none of your relations has get new relations on inputs that are free
+there, laid out like yours. Without `--apply` nothing changes: you get the plan. With `--apply` the ticked lines of a
+saved plan are written as one version of the profile (one undo). The Relations page's **Expand to a new aircraft or
+game...** runs it.
+
+```powershell
+engine relations expand --target DCS:FA-18C_hornet --out-plan "C:\Users\Pilot\Documents\JoyPro\expand-f18.json" --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
+engine relations expand --apply --plan-file "C:\Users\Pilot\Documents\JoyPro\expand-f18.json" --skip j3,n2 --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
+```
+:::
+
+:::layer advanced
+- `--target`: `DCS:<aircraft id>`, an aircraft id or name ("F/A-18C", "F-15E": every seat), or a game id or name
+  ("Falcon BMS", StarCitizen); several comma-separated or repeated. [[cli:relations expand targets]] lists them.
+- The plan's lines: `join` (j1, j2 ...: one of your relations gets the target's command; a command fits one relation
+  only; a join that would make the relation's input do two things in the target is unticked with the reason), `new`
+  (n1 ...: a new relation on a free input, by the Setup wizard's planner) and `unplaced` (u1 ...: no free input, with
+  the reason; `Essential` marks flight controls, weapons, countermeasures and sensors used often).
+- Your style, learned from the profile: the control you use for each function, the device you put each kind of
+  function on, as many modifiers as your binds use (on your own modifier buttons, which never get a function of
+  their own), your name prefix of the game and the group most of your relations of that kind carry. Your relations
+  are never moved, rebound or renamed. `--modifiers N` and `--placement` override it.
+- `--llm auto|on`: the local AI model as the second path of the joins (an action only it found is unticked); default
+  `off`.
+- `--apply --plan-file <plan.json>`: writes the lines ticked in the plan (`Selected`), without `--skip` ids, or only the
+  `--only` ids; `--dry-run` reports without saving.
+- Without a connected device only the joins are planned (a note says so).
+- `--grip "<device>=<grip id>"` (the base's grip) and `--grip "<device>@<aircraft>=<grip id>"` (the grip a target is
+  flown with, [[cli:devices grips]]): a target flown with another grip than your relations' aircraft is planned on
+  that grip. Your relations' functions are mapped by what they do and by the control they are on (the DMS hat's
+  sensor select goes to the other grip's sensor control hat), never by the button number; a `new` line says where it
+  moved from, an `unplaced` line names the control the other grip does not have. Relations of the other grip are not
+  joined; `--apply` keeps the answers in the profile.
+:::
+
+:::layer technical
+- Output: JSON (`Summary`, `Targets`, `TargetTitles`, `Lines` with `Id`, `Kind`, `Category`, `Target`, `Relation`,
+  `Device`, `Input`, `Modifier`, `InputText`, `Commands`, `Why`, `Source`, `Selected`, `Essential`; `Important`
+  with the lines that cover each important function; `Coverage` with `ImportantBefore` / `ImportantAfter` /
+  `ImportantTotal`; `Modifiers`; `Style`; `LeftToYou`; `Notes`; `Warnings`), or `--text`. `--apply` answers
+  `Joined`, `CommandsAdded`, `Created`, `Bound`, `ModifiersAdded`, `Skipped`, `Problems`. `GripAnswers` in the plan:
+  the grips per aircraft it was made with.
+- Exit code `1` with `relations expand needs --target ...`, `Nothing to expand to: not found: ...`, an unreadable
+  plan, or new relations that would share an input in one aircraft.
+- Code: `engine/EngineRelationExpand.cs` (joins from the fill of [[cli:relations plan ask]], new relations from the
+  Setup wizard's planner). Reference: [[doc:relation-builder]]. Test: `engine/tests/smoke/relationexpand.ps1`.
+:::
+
+<!-- entry: relations expand targets -->
+:::layer beginner
+Every aircraft and game JoyPro can expand your relations to, with how many of your relations it has already and
+whether it is installed. `NewTargets` are the installed DCS modules and games your profile has nothing of yet (the
+Start page's card **Something new to fly**).
+
+```powershell
+engine relations expand targets --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
+```
+:::
+
+:::layer advanced
+- `--known <file>`: also says what is new for the automatic expand since that file ([[cli:relations expand auto]]): a
+  missing file is written as the start, a look with nothing new keeps the file in step with the games, a look that
+  finds something leaves the file for the automatic expand.
+:::
+
+:::layer technical
+- Output: JSON (`Targets` with `Key`, `Game`, `Name`, `Module`, `ClassTitle`, `Parent`, `Seat`, `PseudoSeat`,
+  `Installed`, `ProfileActions`, `New`; `NewTargets`; `NotRead`: installed DCS modules whose controls JoyPro has not
+  read yet, refresh with [[cli:dcs refresh id]]; with `--known` also `AutoExpand` with `Known`, `Baseline` and
+  `Changes` (`Target`, `Title`, `Kind` new-target / new-commands, `Count`, `Ids`); `Warnings`), or `--text`. Changes
+  nothing in the profile.
+- Aircraft the function catalog does not know (newer than JoyPro) are targets when their commands match by their
+  titles ([[doc:relation-builder]], New aircraft).
+:::
+
+<!-- entry: relations expand auto -->
+:::layer beginner
+The automatic expand (Settings > Games, **Automatically expand new aircraft and new commands**): what is new since the
+last look (an aircraft, module or game installed since, new commands of an aircraft or game the profile has) gets the
+[[cli:relations expand]] plan, and its sure lines are applied as one version of the profile (one undo). The rest waits
+in a review plan. Nothing is written into a game.
+
+```powershell
+engine relations expand auto --known "C:\Users\Pilot\AppData\Local\JoyPro2\AutoExpand\my-sticks.json" --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
+```
+:::
+
+:::layer advanced
+- `--known <file>`: what JoyPro knew at the last look; default `<JoyPro data folder>\AutoExpand\<profile id>.json`. A
+  missing or damaged file is written as the start and nothing is expanded.
+- `--baseline`: writes the file as the games are now (the GUI does it when the option is switched on); the profile is
+  not touched.
+- `--dry-run`: plans and reports, saves nothing and leaves the file.
+- Applied are the lines that are ticked, sure (`Confidence` high) and without an input conflict; medium and ambiguous
+  matches, unticked lines and functions without a free input stay open. What was expanded or taken back by undo is not
+  expanded again.
+- `--llm`, `--modifiers`, `--grip`, `--role`, `--add-device` as for [[cli:relations expand]].
+:::
+
+:::layer technical
+- Output: JSON (`Known`, `Baseline`, `DryRun`, `Changed`, `Changes`, `Targets` with `Target`, `Title`, `Kind`, `Game`,
+  `Plane`, `NewCommands`, `Placed`, `Joined`, `Created`, `ToCheck`, `NotPlaced`, `ReviewPlan`, `Applied`, `Open`,
+  `Skipped`, `Problems`; `Games`; `Note`; `Warnings`), or `--text`. The review plan is a [[cli:relations expand]] plan
+  file next to the known file (`<known>-<target>.plan.json`) for `relations expand --apply --plan-file`.
+- A new aircraft that the profile load switched on in relations whose commands it shares ("Updated to the new command
+  lists", a history step of its own) still counts as new.
+- Exit code `1` with an unknown argument or an unreadable profile.
+- Code: `engine/EngineAutoExpand.cs`. Reference: [[doc:relation-builder]] (Automatic expand). Test:
+  `engine/tests/smoke/autoexpand.ps1`.
+:::
+
 <!-- entry: relations plan ask -->
 :::layer beginner
 Turns a request in your words into a plan of relation steps, for example "fill the F-4E Phantom II into my relations"

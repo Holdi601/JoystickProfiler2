@@ -33,7 +33,7 @@ namespace JoyPro.Setup
         private static readonly Regex HandDedicated = new Regex(@"^stick\.trigger\.|^stick\.weapon_release$|\.pinky\.", RegexOptions.Compiled);
         private static readonly Regex Named = new Regex(@"\.(hat\.(tms|dms|cms|trim|mic)|coolie|china|boat|speedbrake|dogfight)\.", RegexOptions.Compiled);
         private static readonly Regex DedicatedAxis = new Regex(@"^(stick\.axis\.(pitch|roll|twist|brake_lever|ministick2?\.[xy])|pedals\.axis\.|throttle\.axis\.(main|left|right|ministick2?\.[xy])|collective\.axis\.main|yoke\.axis\.(pitch|roll))", RegexOptions.Compiled);
-        private static readonly Regex CenteringAxis = new Regex(@"^(pitch|roll|rudder|space_yaw)$", RegexOptions.Compiled);
+        private static readonly Regex CenteringAxis = new Regex(@"^(pitch|roll|rudder|space_yaw|nosewheel_steering_axis)$", RegexOptions.Compiled);
         private static readonly Regex ToeBrake = new Regex(@"^wheelbrake((left|right)analog(inv)?|sanalog)$", RegexOptions.Compiled);
         private static readonly Regex BrakeAxis = new Regex(@"\.axis\.brake|brake_lever", RegexOptions.Compiled);
         private static readonly Regex NonCentering =new Regex(@"\.axis\.(lever|slider|wheel|flaps|throttle|main|left|right|detent|rotary|trim|friction|prop|mixture|spoiler|condition)", RegexOptions.Compiled);
@@ -174,6 +174,7 @@ namespace JoyPro.Setup
             public string RuleControl = string.Empty;    // the control the rules see (left stick as the throttle side)
             public List<string> Names = new List<string>();  // control and its aliases for the position preferences
             public List<string> RealNames = new List<string>();  // the real-HOTAS positions it stands in for (catalog "hotas", else Names)
+            public bool RealDirection;                          // a replica hat whose direction the rules take from its real position
             public string Family = string.Empty;
             public bool Grip;
             public string Phase = string.Empty;          // a position of the mode switch (a2a, a2g): a phase layer
@@ -188,6 +189,8 @@ namespace JoyPro.Setup
         {
             // The positions of each switch (device|layer|switch, SwitchOf), built on first use.
             public Dictionary<string, List<Slot>> SwitchSlots;
+            // The demands each replica control (catalog "hotas" position) is the real aircraft's position of (RealOwnersOf).
+            public Dictionary<int, List<Demand>> RealOwners = new Dictionary<int, List<Demand>>();
             public SetupRequest Request;
             public SetupOptions Options;
             public double Realism;
@@ -988,7 +991,11 @@ namespace JoyPro.Setup
             bool toggle = !demand.IsAxis && f.MapDir == "toggle";
             if (!demand.IsAxis && !toggle)
                 return null;
-            List<Demand> others = run.Placed.Keys.Where(o => o != demand && !o.Redundant && o.IsAxis == demand.IsAxis && o.Function != null &&
+            // (2.7.7, tester set with F-14 + AH-64D: a helicopter's engine power levers - role H, taken from the jets' throttle
+            // commands - are no throttle of the flight: they never make the collective redundant, nor it them)
+            if (demand.ThrottleRole == "H")
+                return null;
+            List<Demand> others = run.Placed.Keys.Where(o => o != demand && !o.Redundant && o.ThrottleRole != "H" && o.IsAxis == demand.IsAxis && o.Function != null &&
                                                               string.Equals(o.Function.MapFunction, f.MapFunction, StringComparison.OrdinalIgnoreCase) && o.Function.MapDir.IndexOf('@') < 0 &&
                                                               (toggle ? o.Function.MapDir.Length > 0 && o.Function.MapDir != "toggle" : o.Function.MapDir == f.MapDir)).ToList();
             if (others.Count == 0)
@@ -2551,6 +2558,10 @@ namespace JoyPro.Setup
                 if (mates.Any(m => run.Placed.ContainsKey(m)))
                     continue;
                 Slot at = run.Placed[half];
+                // (2.7.7, Viper TQS: the F-16's engine stop on the CUT OFF detent went for want of a start button) A half on
+                // its real aircraft's position stays: the cut-off of a replica throttle stops the engine like the real one.
+                if (RealHeldAny(run, half, at))
+                    continue;
                 Unplace(run, half);
                 run.NotHere.Add(half.Index.ToString(CultureInfo.InvariantCulture) + "|" + at.Index.ToString(CultureInfo.InvariantCulture));
                 half.Reason = "its other half (" + string.Join(", ", mates.Select(m => BareName(m.Name)).Distinct()) + ") found no input, and one half of a pair alone is no use";
@@ -2879,6 +2890,15 @@ namespace JoyPro.Setup
                 // (a gamepad): elsewhere they would take hats from the essentials.
                 if ((command.Function == "throttle_up_button" || command.Function == "throttle_down_button") && throttleAxis)
                     continue;
+                // (2.7.7) The F-16's CHAFF/FLARE slap switch (left console wall) and, in DCS, its ANT ELEV and MAN RNG knobs as
+                // axes: planned only where a device has that real control (the Viper TQS: catalog "hotas" panel.button.slap,
+                // throttle.wheel.ant_elev, throttle.knob.man_rng). Elsewhere the CMS switch dispenses and the buttons move the
+                // antenna; planned on any spare input they took inputs from the other aircraft of a hangar and moved the
+                // placement slider's fidelity curve.
+                string realOnly;
+                if (RealOnlyControl.TryGetValue(command.Function, out realOnly) && (command.Function == "cms_dispense_button" || command.Game == "DCS") &&
+                    !request.Inputs.Any(i => i.Hotas != null && i.Hotas.Any(h => string.Equals(h, realOnly, StringComparison.OrdinalIgnoreCase))))
+                    continue;
                 // Display keys and keypads only where the setup has such a device.
                 if (function.Kind == "mfd-osb" || function.Kind == "ufc-key")
                 {
@@ -3034,6 +3054,10 @@ namespace JoyPro.Setup
                                 old.Aircraft = old.Aircraft.Concat(demand.Aircraft).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase).ToList();
                                 old.Function = old.Function ?? function;
                                 old.FunctionId = old.FunctionId.Length > 0 ? old.FunctionId : function.Id;
+                                // (2.7.7) a kept relation the commands join counts for their aircraft as the function does (a DCS
+                                // layer's "Pitch" kept on another grip's plan was no essential of the F-16C joining it)
+                                if (old.Kept && SetupImportance.FrequencyRank(demand.Frequency) > SetupImportance.FrequencyRank(old.Frequency))
+                                    old.Frequency = demand.Frequency;
                                 continue;
                             }
                         }
@@ -3240,7 +3264,12 @@ namespace JoyPro.Setup
                     continue;
                 SetupAircraft plane;
                 bool space = request.Aircraft.TryGetValue(list[0].Aircraft, out plane) && plane.Class == SetupClasses.Space;
+                // (2.7.7, Viper TQS cut-off: the F-16's one "to OFF" command is both left and right engine stop; the cockpit
+                // database names the right one, the plan kept the left one, so the cut-off found no function) Of a left / right
+                // engine pair the one the cockpit database has at a real position of the aircraft first (only there: other shared
+                // commands keep their order - Falcon BMS's TMS set lost its member to a cockpit-database name otherwise).
                 SetupCommand best = list.OrderBy(c => rank(c.Status))
+                    .ThenBy(c => { List<string> at; return Regex.IsMatch(c.Function ?? string.Empty, "^(left|right)_engine_") && TryReal(request, plane, c.Function, out at) && at != null && at.Count > 0 ? 0 : 1; })
                     .ThenBy(c => space && c.Function.StartsWith("space_", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
                     .ThenBy(c => string.Equals(c.Function, "trigger1ststage", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
                     .ThenBy(c => latchedPair && Regex.IsMatch(c.Function, "(off|stow|retract|close|disarm|safe)$", RegexOptions.IgnoreCase) ? 1 : 0)
@@ -3784,6 +3813,23 @@ namespace JoyPro.Setup
             // The real-position match ("Where should functions go?"): the device catalog's HOTAS equivalence where it has
             // one (a T.16000M's only hat is the trim hat in DCS's own default profile, whatever its control name says).
             slot.RealNames = input.Hotas != null && input.Hotas.Count > 0 ? input.Hotas.ToList() : slot.Names;
+            // (2.7.7, replica grips) A replica's hat that DCS's own default profile turns (the WinCtrl ViperAce F-16 grip's
+            // CMS: HID up is the real CMS right) takes its real direction: the CMS forward / aft / left / right of the real
+            // aircraft land on the real directions, not on the HID numbering.
+            if (input.Hotas != null && input.Hotas.Count == 1 && ReplicaAircraft.IsMatch(device.Model ?? string.Empty))
+            {
+                Match own = Regex.Match(slot.RuleControl, @"^((stick|throttle)\.hat\.[a-z0-9_]+)\.(up|down|left|right)$");
+                Match real = Regex.Match(input.Hotas[0], @"^(stick|throttle)\.hat\.[a-z0-9_]+\.(up|down|left|right)$");
+                if (own.Success && real.Success && own.Groups[2].Value == real.Groups[1].Value && own.Groups[3].Value != real.Groups[2].Value)
+                {
+                    slot.RuleControl = own.Groups[1].Value + "." + real.Groups[2].Value;
+                    slot.RealDirection = true;
+                    // (the preferences see the real direction too: "stick.hat.*.up" is the real CMS forward)
+                    int at = slot.Names.IndexOf(slot.Control);
+                    if (at >= 0)
+                        slot.Names[at] = slot.RuleControl;
+                }
+            }
             return slot;
         }
 
@@ -3980,10 +4026,33 @@ namespace JoyPro.Setup
         // trigger.
         internal static bool SamePosition(string device, string real)
         {
-            string a = PressLess(device), b = PressLess(real);
+            string a = PositionAlias(PressLess(device)), b = PositionAlias(PressLess(real));
             if (string.Equals(a, b, StringComparison.OrdinalIgnoreCase))
                 return true;
             return Regex.IsMatch(b, @"^(stick|yoke)\.trigger$", RegexOptions.IgnoreCase) && a.StartsWith(b + ".stage", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // (2.7.7, replica sweep) The device catalog and the knowledge map name some real positions by the switch's travel,
+        // the cockpit database by the real cockpit's words: the F-16 DOGFIGHT switch's DOGFIGHT position is "fwd" in one and
+        // "out" (outboard) in the other, MISSILE OVERRIDE "aft" / "in".
+        // Functions planned only with their real control in the setup (catalog "hotas" position prefix).
+        private static readonly Dictionary<string, string> RealOnlyControl = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "cms_dispense_button", "panel.button.slap" },
+            { "radar_elevation_axis", "throttle.wheel.ant_elev" },
+            { "man_range_axis", "throttle.knob.man_rng" },
+        };
+
+        private static readonly Dictionary<string, string> PositionAliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "throttle.dogfight.fwd", "throttle.dogfight.out" },
+            { "throttle.dogfight.aft", "throttle.dogfight.in" },
+        };
+
+        private static string PositionAlias(string control)
+        {
+            string alias;
+            return control != null && PositionAliases.TryGetValue(control, out alias) ? alias : control ?? string.Empty;
         }
 
         private static string PressLess(string control)
@@ -4048,7 +4117,10 @@ namespace JoyPro.Setup
 
             // A directional set's member only on the matching direction of a hat or thumb stick (never on another hat's press
             // or a plain button as a last resort).
-            if (demand.DirRole.Length > 0 && !style && !SetupPhases.MatchesDirection(demand.DirRole, slot.RuleControl) && !SetupPhases.MatchesDirection(demand.DirRole, slot.Control) &&
+            // (2.7.7, replica grips: a set member's real position on a replica wins over the set's generic direction - the
+            // F/A-18's Sparrow on the weapon select switch FORWARD, Sidewinder on its press)
+            if (demand.DirRole.Length > 0 && !style && !SetupPhases.MatchesDirection(demand.DirRole, slot.RuleControl) && (slot.RealDirection || !SetupPhases.MatchesDirection(demand.DirRole, slot.Control)) &&
+                !(slot.Input.Hotas != null && slot.Input.Hotas.Count > 0 && RealHeldAny(run, demand, slot)) &&
                 !((NoLayer.Contains(demand.FunctionId) || demand.Lone) && slot.Grip && !slot.Input.IsAxis && !HatControl.IsMatch(control) && Regex.IsMatch(control, @"\.button\.")) &&
                 !(demand.AnyDirection && !slot.Input.IsAxis && (slot.Grip || (slot.Role == SetupRoles.Throttle && string.Equals(slot.Input.Type, "momentary", StringComparison.OrdinalIgnoreCase) && !HatControl.IsMatch(control)))))
                 return Forbidden;
@@ -4104,7 +4176,9 @@ namespace JoyPro.Setup
             // switch position, Flight Assist on a VPC / Warthog pinky); only the user's own wish or bind overrides it.
             if (!style && !wanted && pref < 0 && HandDedicated.IsMatch(control))
                 return Forbidden;
-            if (!style && !wanted && pref < 0 && space <= 0 && !realExact)
+            // (2.7.7, Viper TQS: the F-16's engine stop stayed off the CUT OFF detent because the F/A-18's stop shares its
+            // relation) A control at the real position of the function in one of its aircraft counts as its real position.
+            if (!style && !wanted && pref < 0 && space <= 0 && !realExact && !RealHeldAny(run, demand, slot))
             {
                 if (SetupPhases.SlewTmsClash(demand.FunctionId, function.Group, control))
                     return Forbidden;
@@ -4165,7 +4239,14 @@ namespace JoyPro.Setup
 
             double label = 0;
             if (LabelMatches(function, slot))
-                label = 1.0 + 0.6 * SetupPhases.LabelFit(function.Labels, slot.Input.Label);
+            {
+                // (2.7.7, F-16 ICP next to an F/A-18 UFC) A keypad key's legend is its first word: "1 T-ILS" is key 1 as much
+                // as a bare "1", so the digits do not split between two keypads by the length of the printed sub-label.
+                bool keyLegend = slot.KeysOnly && !slot.KeyboardKey && function.Kind == "ufc-key" && KeyLabel.IsMatch(slot.Input.Label ?? string.Empty);
+                label = 1.0 + 0.6 * (keyLegend ? 1.0 : SetupPhases.LabelFit(function.Labels, slot.Input.Label));
+                if (keyLegend || slot.MfdDevice)
+                    label += ReplicaFit(slot.Device, demand.Aircraft);
+            }
             else if (slot.Input.Label.Length > 0 && family == "panel")
                 label = -0.6;
             else if (OtherBaseLabel(function, slot, control, exactPref, false))
@@ -4208,6 +4289,12 @@ namespace JoyPro.Setup
             // (looking around behind a shift button is slow but far better than none: a small device's snap views go there
             // when no hat is free)
             if (slot.Layer > 0 && (NoLayer.Contains(id) || (slot.Phase.Length == 0 && SetupPhases.NormalizeCrit(demand.Crit) == "instant" && demand.DirKey != "snapview")))
+                return true;
+            // (2.7.7, Viper TQS: the digital cursor set took the COMM switch, the helmet brightness the MAN RNG knob, the F/A-18's
+            // intercom the CHAFF/FLARE slap switch) A replica control (catalog "hotas" position) that is where the real
+            // aircraft has a function of this plan is kept for that function: another function of the same aircraft only goes
+            // on the spare controls.
+            if (!style && ReservedForReal(run, demand, slot))
                 return true;
             // Trim is flown all the time: never behind a shift button (the A-10C, a warbird).
             // (on a device with one grip hat - a gamepad whose D-pad carries the throttle buttons - behind the shift is
@@ -4314,7 +4401,7 @@ namespace JoyPro.Setup
                     return true;
                 // An up / down / left / right function of a set never on the opposite direction of a hat, coolie, china hat or
                 // thumb stick (radar elevation down on the coolie's UP).
-                if (!style && OppositeHatDirection(demand.Function, control))
+                if (!style && OppositeHatDirection(demand.Function, slot.RealDirection ? slot.RuleControl : control))
                     return true;
                 // A device JoyPro does not know: its buttons may be lever detents or switches of something else, so nothing
                 // that cannot be undone (jettison, eject, canopy, engine stop ...) goes there.
@@ -4380,7 +4467,11 @@ namespace JoyPro.Setup
                 // A knob's click (rotary / encoder cw / ccw) only for a function that steps up and down.
                 if (Encoder.IsMatch(control) && !Stepping.IsMatch(id))
                     return true;
-                if (LabelTaken(run, demand, slot))
+                // (2.7.7, Viper TQS: MISSILE OVERRIDE went on the thumb button because its switch label "DOGFIGHT switch:
+                // MISSILE OVERRIDE" names the dogfight function, IFF IN off the COMM switch for its label "(IFF IN)") A
+                // replica's control at a real aircraft's position of the function is that function's, whatever other function
+                // its label also names.
+                if (LabelTaken(run, demand, slot) && !RealHeldAny(run, demand, slot))
                     return true;
                 // (review 7 M16) A printed PTT button holds the game's push to talk / radio transmit or stays empty: the comm
                 // switch functions it shares a label keyword with also carry IFF, transponder ident and radar filter commands
@@ -4638,6 +4729,78 @@ namespace JoyPro.Setup
                                        !(placed && p.Value.Device == at.Device && p.Value.Layer == at.Layer && Prefix(p.Value.RuleControl) == Prefix(at.RuleControl)));
         }
 
+        // A function whose real position in at least one of its aircraft is this slot (slider at least in the middle), on a
+        // replica built for one of its aircraft (the Viper TQS, a ViperAce or Hornet grip with the F-16 / F/A-18). A general
+        // device's DCS-profile equivalences (a T.16000M's trim hat, the Warthog throttle's F-16 positions) and the generic
+        // positions of other games keep the general rules (labels, latched switches, the setup eval's switches gate).
+        private static bool RealHeldAny(Run run, Demand demand, Slot slot)
+        {
+            return run.Realism >= 0.5 && demand.RealWeight > 0 && demand.Function != null && ReplicaFor(slot.Device, demand) &&
+                   demand.Real.Any(g => g.Controls != null && g.Weight > 0 && ControlsMatch(slot, g.Controls) >= 0.99);
+        }
+
+        // The device is a replica of one of the demand's aircraft: its catalog name or id names the aircraft type ("F-16",
+        // "F/A-18"), or the type's nickname ("Viper" = F-16, "Hornet" = F/A-18).
+        private static bool ReplicaFor(SetupDevice device, Demand demand)
+        {
+            if (device == null || demand.Aircraft == null || demand.Aircraft.Count == 0)
+                return false;
+            string text = (device.Model ?? string.Empty) + " " + (device.ModelId ?? string.Empty);
+            List<string> types = ReplicaAircraft.Matches(text).Cast<Match>()
+                .Select(m => Regex.Replace(m.Value, "[^A-Za-z0-9]", string.Empty).ToUpperInvariant()).Select(t => t == "F18" ? "FA18" : t).ToList();
+            if (Regex.IsMatch(text, @"\bviper", RegexOptions.IgnoreCase))
+                types.Add("F16");
+            if (Regex.IsMatch(text, @"\bhornet", RegexOptions.IgnoreCase))
+                types.Add("FA18");
+            return types.Count > 0 && demand.Aircraft.Any(a =>
+            {
+                // (Falcon BMS: the game is its F-16)
+                string plane = string.Equals(a, "FalconBMS", StringComparison.OrdinalIgnoreCase) ? "F16" : Regex.Replace(a ?? string.Empty, "[^A-Za-z0-9]", string.Empty).ToUpperInvariant();
+                return types.Any(t => plane.StartsWith(t, StringComparison.Ordinal));
+            });
+        }
+
+        // The demands this replica control is the real position of (a control with a catalog "hotas" position only).
+        private static List<Demand> RealOwnersOf(Run run, Slot slot)
+        {
+            List<Demand> owners;
+            if (run.RealOwners.TryGetValue(slot.Index, out owners))
+                return owners;
+            owners = slot.Input.Hotas == null || slot.Input.Hotas.Count == 0 || run.Realism < 0.5
+                ? new List<Demand>()
+                : run.Demands.Where(d => d.IsAxis == slot.Input.IsAxis && RealHeldAny(run, d, slot)).ToList();
+            run.RealOwners[slot.Index] = owners;
+            return owners;
+        }
+
+        // Another function of the same aircraft has its real position on this replica control. A function whose real position
+        // is another position of the same real control (UHF and VHF on one COMM switch, the dogfight switch's centre) still
+        // fits there.
+        private static bool ReservedForReal(Run run, Demand demand, Slot slot)
+        {
+            if (slot.Input.Hotas == null || slot.Input.Hotas.Count == 0 || RealHeldAny(run, demand, slot) || OnSameRealControl(run, demand, slot))
+                return false;
+            return RealOwnersOf(run, slot).Any(owner => owner != demand && !owner.Kept && !owner.Redundant && Overlaps(owner.DirectBits ?? owner.Bits, demand.DirectBits ?? demand.Bits) &&
+                                                        (owner.Reachable == null || owner.Reachable.Contains(slot.Device.Device)));
+        }
+
+        // The demand's real position (in one of its aircraft) is another position of the hat / switch this slot stands for.
+        private static bool OnSameRealControl(Run run, Demand demand, Slot slot)
+        {
+            if (run.Realism < 0.5 || demand.Function == null)
+                return false;
+            foreach (RealGroup group in demand.Real.Where(g => g.Controls != null && g.Weight > 0))
+            {
+                foreach (string control in group.Controls)
+                {
+                    string own = Prefix(PressLess(control));
+                    if (own.IndexOf('.') > 0 && slot.RealNames.Any(n => string.Equals(Prefix(PressLess(n)), own, StringComparison.OrdinalIgnoreCase)))
+                        return true;
+                }
+            }
+            return false;
+        }
+
         // A function that sits where its real aircraft has it (every aircraft's position known) while the slider is at least
         // in the middle.
         private static bool RealHeld(Run run, Demand demand, Slot slot)
@@ -4755,8 +4918,10 @@ namespace JoyPro.Setup
                 label.IndexOf('=') < 0 && label.Length <= 48 && function != null && !SetupPhases.LabelNames(function, label))
                 return "a switch labelled for another function (" + label + ")";
             // A printed function label on a grip (SPEED BRAKE) owns its control too, when the catalog has its function.
+            // (of the same kind: a button's label by button functions, an axis's by axis functions; the nose wheel steering
+            // axis' labels (tiller, 2.7.7) kept every grip button printed NWS empty and moved the placement sweep)
             if (IsGrip(control) && catalog != null && function != null && FunctionCockpitLabel(label) && !SetupPhases.LabelNames(function, label) &&
-                catalog.Any(f => f.Labels.Count > 0 && SetupPhases.LabelNames(f, label)))
+                catalog.Any(f => f.Labels.Count > 0 && f.IsAxis == input.IsAxis && SetupPhases.LabelNames(f, label)))
                 return "a grip control labelled for another function (" + label + ")";
             return string.Empty;
         }
@@ -4960,9 +5125,12 @@ namespace JoyPro.Setup
             if (label.Length < 3 || !SetupPhases.IsFunctionLabel(label) || demand.Function == null || slot.Control.IndexOf(".trigger.", StringComparison.Ordinal) >= 0 ||
                 label.IndexOf('=') >= 0 || label.Length > 48)
                 return false;
+            // (a button's label is owned by button functions, an axis's by axis functions: the nose wheel steering axis
+            // (tiller, 2.7.7) took the A-10C and F/A-18 grips' "nosewheel steering button" from the NWS button)
+            bool axis = slot.Input.IsAxis;
             HashSet<string> owners;
-            if (!run.LabelOwners.TryGetValue(label, out owners))
-                run.LabelOwners[label] = owners = new HashSet<string>(run.Request.Functions.Values.Where(f => f.Labels.Count > 0 && SetupPhases.LabelNames(f, label)).Select(f => f.Id), StringComparer.OrdinalIgnoreCase);
+            if (!run.LabelOwners.TryGetValue((axis ? "axis|" : "button|") + label, out owners))
+                run.LabelOwners[(axis ? "axis|" : "button|") + label] = owners = new HashSet<string>(run.Request.Functions.Values.Where(f => f.Labels.Count > 0 && f.IsAxis == axis && SetupPhases.LabelNames(f, label)).Select(f => f.Id), StringComparer.OrdinalIgnoreCase);
             if (owners.Count == 0 || owners.Contains(demand.FunctionId) || SetupPhases.LabelNames(demand.Function, label))
                 return false;
             // (RescueSurvivalAnywhere's last try, owner 2026-11-22: a label holds its button only in a plan whose games have
@@ -4973,6 +5141,23 @@ namespace JoyPro.Setup
         }
 
         // The position word of a printed label against the position the function asks for (LAUNCH BAR EXTEND, HOOK UP).
+        // The aircraft a replica keypad or display panel is built for, from its catalog name ("Simgears F16 ICP PRO", "MOZA
+        // FMP18 ... (F/A-18 UFC ...)", "WinWing F-16 ICP"): with two keypads in one setup the one built for the aircraft takes
+        // its keys (+0.3), the other one's keys stay free for its own aircraft (-0.3); a panel for no aircraft: 0.
+        private static readonly Regex ReplicaAircraft = new Regex(@"(?<![A-Z0-9])(F/A-?18|AH-?64|AV-?8|A-?10|F-?\d{2})(?![0-9])", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        internal static double ReplicaFit(SetupDevice device, IList<string> aircraft)
+        {
+            if (device == null || aircraft == null || aircraft.Count == 0)
+                return 0;
+            List<string> types = ReplicaAircraft.Matches(device.Model ?? string.Empty).Cast<Match>()
+                .Select(m => Regex.Replace(m.Value, "[^A-Za-z0-9]", string.Empty).ToUpperInvariant()).Select(t => t == "F18" ? "FA18" : t).Distinct().ToList();
+            if (types.Count == 0)
+                return 0;
+            bool any = aircraft.Any(a => { string plane = Regex.Replace(a ?? string.Empty, "[^A-Za-z0-9]", string.Empty).ToUpperInvariant(); return types.Any(t => plane.StartsWith(t, StringComparison.Ordinal)); });
+            return any ? 0.3 : -0.3;
+        }
+
         private static double RoleLabel(SetupFunction function, Slot slot)
         {
             if (slot.Grip)
@@ -5382,7 +5567,8 @@ namespace JoyPro.Setup
             {
                 foreach (Slot slot in set)
                 {
-                    if ((PrefIndex(run, member.Function, slot) >= 0 || SpaceRule(member, slot) > 0 || Wanted(run, member, slot)) && (strength == 0 || IsStrong(run, member, slot, strength)) && Free(run, slot, member, null))
+                    if ((PrefIndex(run, member.Function, slot) >= 0 || SpaceRule(member, slot) > 0 || Wanted(run, member, slot) ||
+                         (slot.Input.Hotas != null && slot.Input.Hotas.Count > 0 && RealHeldAny(run, member, slot))) && (strength == 0 || IsStrong(run, member, slot, strength)) && Free(run, slot, member, null))
                     {
                         double value = S(run, member, slot);
                         if (value > Forbidden)
@@ -5653,7 +5839,7 @@ namespace JoyPro.Setup
                 return false;
             // (a throttle axis next to the levers JoyPro placed for the same aircraft: the combined axis is that throttle in one piece)
             if (demand.IsAxis && ThrottleFunction.IsMatch(demand.FunctionId) && real.Count > 0 &&
-                real.All(plane => run.Placed.Keys.Any(o => o.IsAxis && ThrottleFunction.IsMatch(o.FunctionId) && o.Aircraft.Contains(plane, StringComparer.OrdinalIgnoreCase))))
+                real.All(plane => run.Placed.Keys.Any(o => o.IsAxis && ThrottleFunction.IsMatch(o.FunctionId) && (o.ThrottleRole != "H" || demand.ThrottleRole == "H") && o.Aircraft.Contains(plane, StringComparer.OrdinalIgnoreCase))))
                 return false;
             return true;
         }
@@ -5679,7 +5865,7 @@ namespace JoyPro.Setup
                     RelationName = relationName,
                     Action = node.Action,
                     GameTitle = command != null ? command.Title : string.Empty,
-                    GameDescription = command != null ? Describe(command.Control) : string.Empty
+                    GameDescription = command != null ? DescribeControl(command.Control) : string.Empty
                 });
             }
             return items;
@@ -5687,7 +5873,7 @@ namespace JoyPro.Setup
 
         // The catalog's note on a command ("throttle: SPD BRK switch aft (momentary)") as a plain description; profile-style
         // notes ("profile style 2026-11-04") are no description.
-        private static string Describe(string control)
+        public static string DescribeControl(string control)
         {
             string text = (control ?? string.Empty).Trim();
             if (text.Length == 0 || Regex.IsMatch(text, @"^(profile|style|learned|map)\b", RegexOptions.IgnoreCase))

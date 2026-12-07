@@ -31,6 +31,9 @@ These are the answers of JoyPro's welcome. JoyPro asks them once, after the firs
 ## New in 2.7
 
 :::cards
+- [[page:how-do-i/expand-to-new-aircraft.html|A new aircraft gets my buttons]]: JoyPro gives a new aircraft or game your buttons, your way. It can do it by itself when you install one.
+- [[page:how-do-i/grip-per-aircraft.html|A grip per aircraft]]: You change the grip on your stick base between aircraft? Tick one box, and each aircraft gets the buttons of its grip.
+- [[page:faq.html#automatic-problem-reports|Automatic problem reports]]: Say yes once, and a crash or a wrongly detected device is reported for you.
 - [[page:getting-started/quick-start.html|Set it all up for me]]: One card on the Start page sets up your devices; **Done, and set everything up for me** after the first start.
 - [[page:how-do-i/head-tracking.html|Head tracking]]: JoyPro asks whether you use head tracking or VR, and puts looking around where it fits.
 - [[page:how-do-i/several-inputs.html|Two inputs for one function]]: The same function on two buttons or two devices.

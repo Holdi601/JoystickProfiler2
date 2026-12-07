@@ -54,8 +54,11 @@ public sealed class LayoutSettingsPersistTests : IDisposable
         Assert.True(first.WorkspaceShows3D);
         Assert.False(first.LayoutShowOverlays);
         Assert.True(first.LayoutIncludeOverview);
+        // (2.7.7) a grip picked while an aircraft is shown: for this aircraft only by default
+        Assert.True(first.LayoutGripThisAircraftOnly);
 
         first.LayoutSnapEnabled = false;
+        first.LayoutGripForAllAircraft = true;
         first.LayoutShowGrid = true;
         first.LayoutCalloutsEnabled = false;
         first.WorkspaceShows3D = false;
@@ -113,6 +116,8 @@ public sealed class LayoutSettingsPersistTests : IDisposable
         Assert.Equal("triangle", second.LayoutSliderSymbol);
         Assert.Equal(Path.Combine(folder, "Sheets"), second.LayoutExportPath);
         Assert.True(second.DcsStripSkipUiLayer);
+        Assert.False(second.LayoutGripThisAircraftOnly);
+        Assert.True(second.LayoutGripForAllAircraft);
         // The pick: the cheat sheets of that device are drawn on the picked picture after the restart too.
         Assert.Contains(second.LayoutMapCsvForTests(), m => m == "Smoke Stick=" + layout);
     }

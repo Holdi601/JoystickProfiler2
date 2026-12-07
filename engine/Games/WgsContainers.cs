@@ -367,7 +367,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException)
             {
-                throw new WgsUnexpectedException("the save index " + indexPath + " could not be read (" + ex.Message + ")");
+                throw new WgsUnexpectedException("the save index " + indexPath + " could not be read (" + WriteProblems.Text(ex) + ")");
             }
             if (index.Version != WgsIndex.KnownVersion)
                 throw new WgsUnexpectedException("the save index has version " + index.Version.ToString(CultureInfo.InvariantCulture) + " (JoyPro knows version " + WgsIndex.KnownVersion.ToString(CultureInfo.InvariantCulture) + ")");
@@ -393,7 +393,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException)
                 {
-                    throw new WgsUnexpectedException("the container file of " + name + " (" + state.ContainerPath + ") could not be read (" + ex.Message + ")");
+                    throw new WgsUnexpectedException("the container file of " + name + " (" + state.ContainerPath + ") could not be read (" + WriteProblems.Text(ex) + ")");
                 }
                 if (state.Container.Blobs.Count != 1)
                     throw new WgsUnexpectedException(name + " has " + state.Container.Blobs.Count.ToString(CultureInfo.InvariantCulture) + " blobs (JoyPro expects 1)");
@@ -531,7 +531,7 @@ namespace JoyPro.Engine.Games
                     }
                 }
                 rollback?.Invoke();
-                throw new WgsWriteFailedException(ex.Message, ex);
+                throw new WgsWriteFailedException(WriteProblems.Text(ex), ex);
             }
 
             // The superseded generation (the game keeps one container file and one blob per folder).
@@ -546,7 +546,7 @@ namespace JoyPro.Engine.Games
                     }
                     catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                     {
-                        log?.Add("Could not remove the superseded " + file + ": " + ex.Message);
+                        log?.Add("Could not remove the superseded " + file + ": " + WriteProblems.Text(ex));
                     }
                 }
             }

@@ -92,14 +92,20 @@
   "callouts": {
     "version": 1,
     "width": 572,
-    "height": 472,
+    "height": 902,
     "picture": [340, 16, 216, 440],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": -1,
+    "otherY": 472,
     "tables": [
-      {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "left", "x": 16, "y": 62.8, "width": 300, "modifier": true, "spot": [0.5, 0.161], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "yoke.column"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "yoke.column"}]}
+      {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "left", "x": 16, "y": 62.8, "width": 300, "modifier": true, "spot": [0.5, 0.161], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "yoke.column"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "yoke.column"}]},
+      {"id": "yoke.hat.1", "title": "Rocker switch 1", "parts": ["yoke.hat.1"], "side": "other", "x": 16, "y": 492, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "yoke.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "yoke.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "yoke.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "yoke.hat.1", "noNumber": true}]},
+      {"id": "yoke.hat.2", "title": "Rocker switch 2", "parts": ["yoke.hat.2"], "side": "other", "x": 16, "y": 612, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.hat.2"}, {"input": "", "label": "Up", "icon": "up", "part": "yoke.hat.2", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "yoke.hat.2", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "yoke.hat.2", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "yoke.hat.2", "noNumber": true}]},
+      {"id": "yoke.button.1", "title": "Button 1", "parts": ["yoke.button.1"], "side": "other", "x": 16, "y": 732, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.button.1", "noNumber": true}]},
+      {"id": "yoke.button.2", "title": "Button 2", "parts": ["yoke.button.2"], "side": "other", "x": 16, "y": 772, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.button.2", "noNumber": true}]},
+      {"id": "yoke.button.3", "title": "Button 3", "parts": ["yoke.button.3"], "side": "other", "x": 16, "y": 812, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.button.3", "noNumber": true}]},
+      {"id": "yoke.button.4", "title": "Button 4", "parts": ["yoke.button.4"], "side": "other", "x": 16, "y": 852, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.button.4", "noNumber": true}]}
     ],
     "lines": [
       {"table": "yoke.column", "points": [[448, 86.8], [316, 86.8]]}

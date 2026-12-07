@@ -301,6 +301,7 @@ function Get-CommandSummaryForDocs {
         "devices reference" { return "Device reference pictures (docs/device-reference.md): list and identify catalog models, show JoyPro's schematic, check and list photo references, add one (photo-add), check the curated marker positions (layout-check, exit code 1 on a problem), JoyPro's own drawings (drawings), whether every input has a position (completeness), a game's grip rendered for a drawing (mesh-render) and, experimental, where the controls of a device photo probably are (detect)." }
         "profile auto-added" { return "The repair for profiles an earlier load correction filled up (2.6.1 and older switched on, after Refresh DB or an update, every aircraft of an action's command id you had never bound): reads the profile history for such a step and lists the aircraft it switched on that are still on, per relation what goes (Remove) and what stays (Keeps). --apply takes them out (--skip keeps the listed keys), --keep stops asking; either is one profile version (one undo step). Without either nothing changes." }
         "export-marks dismiss" { return "'Keep as is' for the marks of an 'Only add' export: the Check shows no card for them. --game takes the game id or an alias (il2, wt); --aircraft limits it to that aircraft's marks. When no open mark matches, the output says so." }
+        "db catalog-titles" { return "Maintenance: writes the title of every command the function catalog names (DB/Functions/catalog-titles.tsv), so a newer command list with other ids is matched by the titles (Expand, Auto Group, the Setup wizard)." }
         "db fingerprint" { return "Prints the fingerprint of the game lists JoyPro reads (DB): a load of a profile compares it to decide whether the DB correction pass must run." }
         "version" { return "Prints the engine's version." }
         "backups list" { return "The backup sets every export makes of the game files it changes (newest 30 per game): list them, show one, or restore one (latest = the newest of --game). A restore removes files the export created and backs up the current files first, so it can be undone; --dry-run shows what it would do." }
@@ -627,6 +628,26 @@ function Get-CommandArgumentDocLine {
                 "--file" { return "The plan as a JSON file (from relations plan ask); else the JSON is given as text." }
                 "--only" { return "Run only these steps, numbered from 0. Example: --only 0,2." }
                 "--dry-run" { return "Report what the steps would do; the profile is not changed." }
+            }
+        }
+        "relations expand" {
+            switch ($token) {
+                "--target" { return "The aircraft or game to expand to (repeatable or comma-separated): DCS:<aircraft id>, an aircraft id or name, or a game id or name. Example: --target DCS:FA-18C_hornet, --target 'Falcon BMS', --target StarCitizen." }
+                "<aircraft or game>" { return "Like --target. Example: FA-18C_hornet." }
+                "--out-plan" { return "Save the plan (JSON) here for --apply. Example: --out-plan 'C:\JoyPro\expand-f18.json'." }
+                "<plan.json>" { return "The plan file from relations expand --out-plan." }
+                "--llm" { return "Also ask the local AI model which action of the target fits each relation (off = rules only, the default; auto = when a model is set up; on). A pick of the model alone is shown unticked." }
+                "--modifiers" { return "How many modifier buttons the new relations may use, 0..8 (default: as many as your binds use; they go on your own modifier buttons)." }
+                "--placement" { return "Where new functions go: same-button (group by function), real-aircraft (like the real HOTAS) or 0..1." }
+                "--role" { return "The role of a device (device or VID:PID = role), as for setup devices." }
+                "--grip" { return "The grip on a base (device = grip id), as for setup devices." }
+                "--add-device" { return "A catalog device to plan with although it is not connected." }
+                "--apply" { return "Write the plan's ticked lines (joins and new relations) in one history step." }
+                "--plan-file" { return "The plan to apply (from --out-plan)." }
+                "--skip" { return "Line ids (j3, n2, ...) to leave out, comma-separated. Example: --skip j3,n2." }
+                "<line ids>" { return "Plan line ids: j = joins one of your relations, n = a new relation, u = not placed. Example: j3,n2." }
+                "--only" { return "Apply only these line ids, ticked or not. Example: --only j1,j2,n1." }
+                "--dry-run" { return "Report what Apply would do; the profile is not changed." }
             }
         }
         "relations ai-matrix" {
@@ -1217,6 +1238,8 @@ function Get-ExampleCommand {
         "profile merge" { return @("engine profile merge 'C:\JoyPro\profiles\pilot_main.pr0file' 'C:\JoyPro\profiles\friend.pr0file' --mode left --save 'C:\JoyPro\profiles\merged.pr0file' --text") }
         "relations plan ask" { return @("engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations plan ask 'fill the F-4E Phantom II into my relations' --llm off --text") }
         "relations plan apply" { return @("engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations plan apply --file 'C:\JoyPro\plan.json' --only 0,2 --dry-run --text") }
+        "relations expand" { return @("engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations expand --target DCS:FA-18C_hornet --out-plan 'C:\JoyPro\expand-f18.json' --text", "engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations expand --target 'Falcon BMS' --text", "engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations expand --apply --plan-file 'C:\JoyPro\expand-f18.json' --skip j3,n2 --text") }
+        "relations expand targets" { return @("engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations expand targets --text") }
         "relations function" { return @("engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations function 'Gear Toggle' --text", "engine relations function --list --button --query gear --text") }
         "setup plan" { return @("engine setup plan --games DCS --priorities 'F-16C_50>FA-18C_hornet' --modifiers 1 --realism 0.5 --out-plan 'C:\JoyPro\setup-plan.json' --text") }
         "setup games" { return @("engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' setup games --games DCS,WarThunder,StarCitizen --text") }

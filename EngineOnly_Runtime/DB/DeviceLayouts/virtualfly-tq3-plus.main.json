@@ -48,14 +48,22 @@
   "note": "the catalog's inputs are placeholders (=1, =2, =3); only \"which lever is which part\" is confirmed by the printed labels.",
   "callouts": {
     "version": 1,
-    "width": 742,
-    "height": 726,
-    "picture": [16, 16, 710, 694],
+    "width": 1390,
+    "height": 784,
+    "picture": [340, 74, 710, 694],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "quadrant.axis.lever.1", "title": "Throttle", "parts": ["quadrant.axis.lever.1"], "side": "left", "x": 16, "y": 286, "width": 300, "modifier": true, "spot": [0.12, 0.34], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.1", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.2", "title": "Propeller", "parts": ["quadrant.axis.lever.2"], "side": "top", "x": 594.7, "y": 16, "width": 300, "modifier": true, "spot": [0.57, 0.15], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.2", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.3", "title": "Mixture", "parts": ["quadrant.axis.lever.3"], "side": "right", "x": 1074, "y": 216.6, "width": 300, "modifier": true, "spot": [0.86, 0.24], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.3", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "quadrant.axis.lever.1", "points": [[425.2, 310], [316, 310]]},
+      {"table": "quadrant.axis.lever.3", "points": [[950.6, 240.6], [1074, 240.6]]},
+      {"table": "quadrant.axis.lever.2", "points": [[744.7, 178.1], [744.7, 50]]}
+    ]
   }
 }

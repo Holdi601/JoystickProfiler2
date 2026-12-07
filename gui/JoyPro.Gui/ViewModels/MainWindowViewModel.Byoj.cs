@@ -105,7 +105,7 @@ public sealed partial class MainWindowViewModel
             }
             catch (Exception ex)
             {
-                ByojStatus = T("Steam could not be opened ({0}). Open {1} yourself.", ex.Message, ByojSource);
+                ByojStatus = T("Steam could not be opened ({0}). Open {1} yourself.", UiErrors.Text(ex), ByojSource);
                 return;
             }
         }

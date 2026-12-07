@@ -167,7 +167,7 @@ namespace JoyPro.Engine
                 S("ursa-airline", "WinWing URSA MINOR Airline stick R + URSA MINOR 32 Airline Throttle", "winwing-ursa-minor-airline-joystick-r", "winwing-ursa-minor-airline-throttle"),
                 S("ursa-space", "WinWing URSA MINOR Space stick R + URSA MINOR Combat Throttle", "winwing-ursa-minor-space-joystick-r", "winwing-ursa-minor-combat-throttle"),
                 S("ursa-unknown", "URSA MINOR Fighter stick and Combat Throttle with a new USB product id of WinWing's and an unknown name (WinWing's devices of the same shape lend their layout)",
-                  "winwing-ursa-minor-fighter-joystick-r@4098:BEEF@URSA MINOR NEXTGEN FLIGHT CONTROLLER R", "winwing-ursa-minor-combat-throttle@4098:BEF0@URSA MINOR NEXTGEN THROTTLE"),
+                  "winwing-ursa-minor-fighter-joystick-r@4098:BEEF@URSA MINOR NEXTGEN FLIGHT CONTROLLER R", "winwing-ursa-minor-combat-throttle@4098:BEFC@URSA MINOR NEXTGEN THROTTLE"),
                 // A maker JoyPro does not know at all (pid.codes test VID): nothing to inherit, only the generic layout.
                 S("ursa-unknown-maker", "The same URSA MINOR hardware reported with a USB vendor JoyPro does not know (1209:BEEF / 1209:BEF0, generic set up)",
                   "winwing-ursa-minor-fighter-joystick-r@1209:BEEF@USB GAME STICK@X,Y,Z,RX,RY", "winwing-ursa-minor-combat-throttle@1209:BEF0@USB GAME THROTTLE@RX,RY,Z,RZ")
@@ -512,6 +512,8 @@ namespace JoyPro.Engine
             public List<string> KnownLosses = new List<string>();   // losses the owner accepted as a known limitation
             // Grip hats and grip buttons of the hands' devices that no setup-alone plan of the setup uses (L29).
             public Dictionary<string, List<string>> UnusedInputs = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            // --random-pool: per pool setup, the pool device's inputs any setup-alone plan binds ("<catalog id> = N of M (role)").
+            public Dictionary<string, string> PoolBinds = new Dictionary<string, string>(StringComparer.Ordinal);
             // Suggestions taken that name another function of the same kind (a flood light in an instrument light relation).
             public List<string> OtherSuggestions = new List<string>();
             public List<string> SubstituteSuggestions = new List<string>();
@@ -598,7 +600,7 @@ namespace JoyPro.Engine
                         }
                         catch (Exception ex)
                         {
-                            row.Error = ex.GetType().Name + ": " + ex.Message;
+                            row.Error = ex.GetType().Name + ": " + WriteProblems.Text(ex);
                         }
                         row.Millis = watch.ElapsedMilliseconds;
                         if (row.Error.Length > 0)
@@ -629,6 +631,16 @@ namespace JoyPro.Engine
                         if (unused.Count > 0)
                             result.UnusedInputs[setup.Id] = unused;
                     }
+                    string poolId = PoolDeviceOf(setup);
+                    if (poolId.Length > 0)
+                    {
+                        SetupDevice poolDevice = devices.FirstOrDefault(d => string.Equals(d.ModelId, poolId, StringComparison.OrdinalIgnoreCase));
+                        int bound = poolDevice == null ? 0 : inputs.Where(i => i.Device == poolDevice.Device).Select(i => i.Input).Distinct(StringComparer.OrdinalIgnoreCase)
+                                                                    .Count(i => usedInputs.Contains(poolDevice.Device + "|" + i));
+                        int known = poolDevice == null ? 0 : inputs.Count(i => i.Device == poolDevice.Device);
+                        result.PoolBinds[setup.Id] = poolId + " = " + bound.ToString(CultureInfo.InvariantCulture) + " of " + known.ToString(CultureInfo.InvariantCulture) +
+                                                     " (" + (poolDevice == null ? "not set up" : poolDevice.Role + (poolDevice.Assumed ? ", numbers assumed" : string.Empty)) + ")";
+                    }
                     if (Typical && setup.Kind != "persona")
                         RunTypical(setup, devices, inputs, result);
                     if (PadAlone && setup.Kind != "persona")
@@ -641,7 +653,7 @@ namespace JoyPro.Engine
                         }
                         catch (Exception ex)
                         {
-                            result.Warnings.Add(setup.Id + ": the Auto Group / Suggest run failed: " + ex.GetType().Name + ": " + ex.Message);
+                            result.Warnings.Add(setup.Id + ": the Auto Group / Suggest run failed: " + ex.GetType().Name + ": " + WriteProblems.Text(ex));
                         }
                         finally
                         {
@@ -914,7 +926,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                row.Error = ex.GetType().Name + ": " + ex.Message;
+                row.Error = ex.GetType().Name + ": " + WriteProblems.Text(ex);
             }
             row.Millis = watch.ElapsedMilliseconds;
             result.FillRows.Add(row);
@@ -953,7 +965,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    row.Error = ex.GetType().Name + ": " + ex.Message;
+                    row.Error = ex.GetType().Name + ": " + WriteProblems.Text(ex);
                 }
                 result.PipelinePlanRows.Add(row);
             }
@@ -1040,7 +1052,7 @@ namespace JoyPro.Engine
                     }
                     catch (Exception ex)
                     {
-                        padRow.Error = ex.GetType().Name + ": " + ex.Message;
+                        padRow.Error = ex.GetType().Name + ": " + WriteProblems.Text(ex);
                     }
                     result.PipelineRows.Add(padRow);
                     continue;
@@ -1054,7 +1066,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    row.Error = ex.GetType().Name + ": " + ex.Message;
+                    row.Error = ex.GetType().Name + ": " + WriteProblems.Text(ex);
                 }
                 result.PipelineRows.Add(row);
             }
@@ -1091,7 +1103,7 @@ namespace JoyPro.Engine
                     }
                     catch (Exception ex)
                     {
-                        row.Error = ex.GetType().Name + ": " + ex.Message;
+                        row.Error = ex.GetType().Name + ": " + WriteProblems.Text(ex);
                     }
                     result.TypicalRows.Add(row);
                 }
@@ -1099,7 +1111,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add(setup.Id + ": the typical DCS hangar plan failed: " + ex.GetType().Name + ": " + ex.Message);
+                result.Warnings.Add(setup.Id + ": the typical DCS hangar plan failed: " + ex.GetType().Name + ": " + WriteProblems.Text(ex));
                 return null;
             }
         }
@@ -1124,7 +1136,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                row.Error = ex.GetType().Name + ": " + ex.Message;
+                row.Error = ex.GetType().Name + ": " + WriteProblems.Text(ex);
             }
             result.TypicalRows.Add(row);
         }
@@ -1150,7 +1162,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                row.Error = ex.GetType().Name + ": " + ex.Message;
+                row.Error = ex.GetType().Name + ": " + WriteProblems.Text(ex);
             }
             finally
             {
@@ -1626,6 +1638,7 @@ namespace JoyPro.Engine
                 { "StageLosses", result.StageLosses.Cast<object>().ToList() },
                 { "KnownLosses", result.KnownLosses.Cast<object>().ToList() },
                 { "UnusedInputs", result.UnusedInputs.ToDictionary(p => p.Key, p => (object)p.Value.Cast<object>().ToList()) },
+                { "PoolBinds", result.PoolBinds.ToDictionary(p => p.Key, p => (object)p.Value) },
                 { "OtherSuggestions", result.OtherSuggestions.Cast<object>().ToList() },
                 { "SubstituteSuggestions", result.SubstituteSuggestions.Cast<object>().ToList() },
                 { "Warnings", result.Warnings.Distinct().Cast<object>().ToList() },
@@ -1667,7 +1680,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("The baseline could not be read: " + ex.Message);
+                warnings.Add("The baseline could not be read: " + WriteProblems.Text(ex));
             }
             return rows;
         }
@@ -1844,6 +1857,16 @@ namespace JoyPro.Engine
                     sb.AppendLine("| " + pair.Key + " | " + pair.Value.Count(u => u.StartsWith("hat ", StringComparison.Ordinal)).ToString(CultureInfo.InvariantCulture) + " | " +
                                   pair.Value.Count(u => !u.StartsWith("hat ", StringComparison.Ordinal)).ToString(CultureInfo.InvariantCulture) + " | " +
                                   Cell(string.Join("; ", pair.Value.Where(u => u.StartsWith("hat ", StringComparison.Ordinal)).Take(6))) + " |");
+                sb.AppendLine();
+            }
+            if (result.PoolBinds.Count > 0)
+            {
+                sb.AppendLine("## Pool devices (--random-pool)");
+                sb.AppendLine();
+                sb.AppendLine("| Setup | Pool device = inputs bound by any plan of the setup |");
+                sb.AppendLine("|---|---|");
+                foreach (KeyValuePair<string, string> pair in result.PoolBinds.OrderBy(p => p.Key, StringComparer.Ordinal))
+                    sb.AppendLine("| " + pair.Key + " | " + Cell(pair.Value) + " |");
                 sb.AppendLine();
             }
             if (result.Pipeline)
@@ -2217,7 +2240,7 @@ namespace JoyPro.Engine
     internal static partial class Program
     {
         internal const string SetupEvalUsage =
-            "engine setup eval [--random N] [--seed N] [--setups popular|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--no-stress]\n" +
+            "engine setup eval [--random N] [--random-pool <ids>|@<file>] [--pool-must-bind] [--seed N] [--setups popular|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--no-stress]\n" +
             "    [--out-dir <folder>] [--baseline <results.json>] [--no-pipeline] [--no-persona] [--no-typical] [--no-pad-alone] [--head-tracking yes|no] [--placement same-button|real-aircraft|0..1] [--placement-sweep 0,0.25,0.5,0.75,1]\n" +
             "  thresholds (exit code 1 when one fails): [--min-coverage <pct>] [--min-ergonomics <pct>] [--min-popular-coverage <pct>] [--min-row-coverage <pct>] [--min-flight <pct>] [--min-hard-pass <pct>]\n" +
             "    [--min-popular-hard-pass <pct>] [--max-destructive N] [--popular-zero-gates <gates>] [--zero-gates <gates> (every row)] [--min-typical-hard-pass <pct>] [--min-pad-hard-pass <pct>] [--min-regression-hard-pass <pct>]\n" +
@@ -2237,6 +2260,21 @@ namespace JoyPro.Engine
                 return 0;
             }
             int random = PopOptionInt(args, "--random", 20);
+            // --random-pool <ids|@file>: the random setups are built around these catalog devices (one each, then again).
+            string poolText = PopOptionValue(args, "--random-pool");
+            bool poolMustBind = PopFlag(args, "--pool-must-bind");
+            EngineSetupEval.RandomPool = null;
+            if (!string.IsNullOrWhiteSpace(poolText))
+            {
+                if (poolText.StartsWith("@", StringComparison.Ordinal))
+                {
+                    string poolFile = NormalizePath(poolText.Substring(1));
+                    if (!File.Exists(poolFile))
+                        return Fail("--random-pool: no file " + poolFile + ".");
+                    poolText = string.Join(",", File.ReadAllLines(poolFile).Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#", StringComparison.Ordinal)));
+                }
+                EngineSetupEval.RandomPool = SplitList(poolText);
+            }
             // A fresh seed every run (the random setups differ each time); --seed N repeats a run.
             string seedText = PopOptionValue(args, "--seed");
             int seed;
@@ -2367,6 +2405,12 @@ namespace JoyPro.Engine
 
             // Thresholds (the smoke test's regression guard).
             List<string> failures = new List<string>();
+            // (2.7.7) --pool-must-bind: every pool device gets at least one bind in its setup.
+            if (poolMustBind)
+            {
+                foreach (KeyValuePair<string, string> pair in result.PoolBinds.Where(p => p.Value.Contains(" = 0 of ")))
+                    failures.Add("pool device without a bind: " + pair.Key + " " + pair.Value);
+            }
             // (the regression set is judged by itself below: it holds the hardest setups on purpose)
             List<EngineSetupEval.EvalRow> rows = result.Rows.Where(r => r.SetupKind != "regression").ToList();
             List<EngineSetupEval.EvalRow> regressionRows = result.Rows.Where(r => r.SetupKind == "regression").ToList();

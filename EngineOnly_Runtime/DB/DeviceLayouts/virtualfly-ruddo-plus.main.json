@@ -48,14 +48,22 @@
   "note": "toe-brake markers on the upper (toe) part of each pedal face; rudder marker on the central housing that carries both pedals. Axis inputs not published.",
   "callouts": {
     "version": 1,
-    "width": 832,
+    "width": 1480,
     "height": 832,
-    "picture": [16, 16, 800, 800],
+    "picture": [340, 16, 800, 800],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "right", "x": 1164, "y": 368, "width": 300, "modifier": true, "spot": [0.56, 0.47], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 16, "y": 176, "width": 300, "modifier": true, "spot": [0.43, 0.23], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "right", "x": 1164, "y": 224, "width": 300, "modifier": true, "spot": [0.77, 0.29], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.brake_left", "points": [[684, 200], [316, 200]]},
+      {"table": "pedals.axis.brake_right", "points": [[956, 248], [1164, 248]]},
+      {"table": "pedals.axis.rudder", "points": [[788, 392], [1164, 392]]}
+    ]
   }
 }

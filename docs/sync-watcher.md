@@ -47,7 +47,7 @@ over (Settings > Run in the background): **Start with Windows (in the tray)** an
    (`ProfileBinds` of `engine sync diff`), the dialog warns with the count that the game may have rewritten its files
    itself (a launcher or an update) and offers **Keep my JoyPro binds** (`engine sync accept`, the default button),
    **Not now** and **Take over anyway**.
-6. Changes made while JoyPro was closed are offered at the next start (once the game is not running).
+6. Changes made while JoyPro was closed are offered at the next start (once the game is not running). Changes still open (**Not now**, or no profile was open) are offered again when a profile is opened, to that profile.
 7. With the GUI closed, the tray host checks the same way and shows a notification ("A game changed its controls");
    clicking it (or the tray menu's Review entry) opens JoyPro2 with this dialog. See [Tray host](#tray-host).
 

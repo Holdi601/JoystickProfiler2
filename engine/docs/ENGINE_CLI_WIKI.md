@@ -166,6 +166,7 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine db check [filter] [--keyboard] [--no-keyboard] [--strict-names]   (like db summary, plus the aircraft without a clean profile; exit 1 when one is missing)
   engine db games [filter]
   engine db check-updates [--accept <game>] [--accept-all] [--no-record]   (games updated since their DB was built)
+  engine db catalog-titles [--out-file <tsv>]   (maintenance: the titles of the function catalog's commands, for newer lists with other ids)
   engine db planes [filter] [--game <name>]
   engine db fingerprint
   engine db paths   (where the lists are read from: the game-data folder for everything built from your games, the program folder for JoyPro's own data: DB\Functions, DB\Devices, DB\Llm, DB\DevicePhotos, DB\DeviceLayouts, DB\DeviceDrawings, DB\Cockpits, DB\Detents)
@@ -179,7 +180,7 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine version
   engine games integrations
   engine games support [--markdown | --html | --json] [--notes <file>]   (how far JoyPro supports each game: the feature matrix from the code plus the verification notes, docs/games/support.md; exit 1 when the notes miss a game or claim more than the code)
-  engine hud devices [--grip <device>=<catalog id>]... [--no-device-photos]   (connected devices for the HUD: product picture address, axes with their role, buttons, hats, layout picture with button positions; --no-device-photos leaves the makers' photo addresses out; the engine downloads no device photo, the GUI does per device after the user's yes)
+  engine hud devices [--grip <device>=<catalog id>]... [--grip <device>@<aircraft>=<catalog id>]... [--plane <aircraft>] [--no-device-photos]   (connected devices for the HUD; --plane: the grip that aircraft is flown with on a grip-taking base; product picture address, axes with their role, buttons, hats, layout picture with button positions; --no-device-photos leaves the makers' photo addresses out; the engine downloads no device photo, the GUI does per device after the user's yes)
   engine overlay map [--game <id>] [--plane <name>] [--unit <DCS unit type>]   (bound buttons with modifiers and titles, for the overlay; warnings also in the --text output)
   engine overlay dcs-hook status|install|remove [--path <Saved Games\DCS>] [--dry-run]   (Export.lua addition that tells JoyPro the aircraft; backed up)
   engine media [games|aircraft|sources] [--no-internet-pictures]   (official pictures: game covers from Steam on this PC, else downloaded once from Steam's store or the publisher's site, else the game's executable icon; DCS aircraft pictures from the modules; sources = the web source per game; warnings also in the --text output)
@@ -419,9 +420,9 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine p3d6 import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>]   (--ignore-device(s): the binds of these devices are left out)
   engine p3d6 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
   engine p3d6 refresh-db [<source-path>] [--path <source-path>] [--dry-run]   (reads the installed game or <source-path> and adds its new actions to the catalog, the known ones stay; writes it only when it changes)
-  engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)
+  engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--layout-map <joystick>@<aircraft>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; <joystick>@<aircraft> = the layout of the grip that aircraft is flown with on a grip-taking base; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)
   engine layout callouts (--model <catalog id> | --layout <device-layout.json>) [--picture <file>] [--schematic] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>] [--arrange] [--device <name>] [--game <name> --plane <name>] [--sample] [--png <file>] [--light] [--print-width <px>] [--save <file.json>] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>]   (tables around the device picture with orthogonal lines; exit code 1 when the sheet check finds problems, the picture and file are written all the same; --check-all [query] checks every model)
-  engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>]   (kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\DCS*\Kneeboard\<aircraft>\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\<game>\<aircraft>\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)
+  engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--layout-map <joystick>@<aircraft>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>]   (kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\DCS*\Kneeboard\<aircraft>\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\<game>\<aircraft>\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)
   engine layout titles --device <name>   (the game's own menu titles of the device's binds, per game and aircraft)
   engine layout image <device> [--set <layout file>|--clear]   (the layout file the profile uses for a device; --clear: JoyPro's picture again, --set puts one back)
   engine layout multiview <file.json> [--views <folder>] [--png <file>] [--device <name>] [--game <g> --plane <p>] [--light] [--print-width <px>] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>]   (a page with several views of a device: each view as view-<n>.png, the page as one picture; layout render draws it when --layout-map points to it)
@@ -435,7 +436,8 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine devices replace <old-device> <new-device> [--old <name>] [--new <name>] [--mode auto|same|layout] [--map OLD=NEW]... [--merge add|keep|replace] [--grip <device>=<grip id>]... [--dry-run]   (moves binds and modifiers input by input: same = the same input ids, layout = by the part on the device (device catalog), auto = same for the same product, else layout; --merge where the new device already has a bind on the input: add = both stay (default), keep = the new device's bind wins, replace = the old device's bind wins; --old/--from and --new/--to name the devices instead of the positions; --dry-run previews)
   engine devices copy-to <device-A> <device-B> [--mode auto|same|layout] [--map OLD=NEW]... [--grip <device>=<grip id>]... [--merge skip|add] [--dry-run]   (not with --multi-bind off: every bind of A gets the matching input of B as one more input of the same relation, matched like devices replace; A keeps its binds; an input of B another relation uses is left out unless --merge add; --dry-run previews; one undo step)
   engine devices auto-remap [--dry-run]   (alias: remap; a profile device that is not connected gets the connected device of the same product with a new GUID)
-  engine devices remove <device-name> [--device <name>] [--confirm true|false]   (aliases: purge, clear)
+  engine devices remove <device-name> [--device <name>]... [--devices <a,b>] [--confirm true|false]   (aliases: purge, clear; several devices: one history step)
+  engine devices grips [list] | set <device> --aircraft <aircraft|*> --grip <grip id> | clear <device> [--aircraft <aircraft|*>] | swap <device> on|off   (the grip per aircraft on a grip-taking base, kept in the profile; * = every aircraft, do not ask again; swap off: one grip for every aircraft, its grips per aircraft are forgotten)
   engine devices alias list | set <device> <alias> | clear <device>   (a name of your own for a device; display only, exports use the real device)
   engine relations list [filter] [--titles]   (--titles: each relation with the titles of its actions)
   engine relations show <relation-name>
@@ -475,6 +477,10 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine relations assistant "<message>" [--relation <name>] [--llm auto|on|off] [--max-steps N] [--show-prompt]
   engine relations plan ask "<request>" [--relation <name>] [--llm auto|on|off]   (Manage / Edit with AI: the request as a plan of relation steps (create, delete, rename, add, remove, aircraft, groups, tuning, fill, check), each checked against the profile and the catalog; offline rules first, the local model when they do not cover it; a question gets an answer and no steps; nothing changes)
   engine relations plan apply (--file <plan.json> | <json>) [--relation <name>] [--only 0,2,3] [--dry-run]   (runs the plan's steps, or only the numbered ones (from 0), in one history step; --relation limits it to that relation; --dry-run reports without changing the profile)
+  engine relations expand --target <aircraft or game>[,...] [--out-plan <plan.json>] [--llm off|auto|on] [--modifiers 0..8] [--placement same-button|real-aircraft|0..1] [--role ...] [--grip ...] [--grip <device>@<aircraft>=<grip id>]... [--add-device ...]   (Expand my relations to a new aircraft or game: which of your relations get the target's command (same function), which new relations go on free inputs in your style, what is not placed and why, with the coverage of its important functions; a target flown with another grip on a base gets your relations by function and control role, never by button number; changes nothing)
+  engine relations expand --apply --plan-file <plan.json> [--skip <line ids>] [--only <line ids>] [--dry-run]   (writes the plan's ticked lines in one history step; your relations keep their names, groups, modifiers and inputs)
+  engine relations expand targets [--known <file>]   (every aircraft and game JoyPro can expand to, with how many of its actions the profile has and which installed ones are new; --known: also what is new for the automatic expand since that file, which follows the games when nothing is new)
+  engine relations expand auto [--known <file>] [--baseline] [--dry-run] [--llm off|auto|on] [--modifiers 0..8] [--grip ...]   (Automatic expand: new aircraft, vehicles, modules and games and the new commands of the profile's aircraft since the last look get the Expand plan; the sure lines are applied in one history step, the rest is left in a review plan; --baseline: what JoyPro knows now is the start)
   engine relations ai-matrix [--games g1|g2] [--paths p1|p2] [--examples N]   (test of every AI path of the Relations page with typical requests per game, on the loaded profile in memory; each answer is judged (right game only, readable, an answer at all); nothing is saved; --examples N shows the answers cut to N characters)
   engine relations phrase-check --file <phrases.json> [--entries search|catalog|assistant|plan|describe] [--functions id1|id2] [--kinds phrases|descriptions|de] [--failures N]   (offline test: does every phrase of the file find its function on each entry point; nothing changes; lists up to N failures (default 40); exit 1 on errors)
   engine relations rename <relation> <new name>
@@ -508,14 +514,14 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine llm fake-server [--port N] [--port-file <path>] [--response <file>] [--serve <folder>] [--log <file>] [--lifetime <s>]
   engine setup devices [--grip <device>=<grip id>]... [--role <device|VID:PID>=<role>]... [--add-device <catalog id>]...
   engine setup aircraft --games <g1,g2>   (the aircraft / games for the priority list; Parent, SeatName, PseudoSeat and Groups fold seats and variants)
-  engine setup plan --games <g1,g2> [--priorities "A>B|C>D"] [--priority "B|C"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]
+  engine setup plan --games <g1,g2> [--priorities "A>B|C>D"] [--priority "B|C"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--grip <device>@<aircraft>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]
   engine arrange ask "<your preferences in words>" [--llm auto|on|off] [--games <g1,g2>] [--add-missing] [--forget-saved] [--proposal <file>] [--role ...] [--grip ...] [--add-device ...]
   engine arrange apply --proposal <file> [--skip <change id>]... [--dry-run]   (applies the preview in one history version; keeps the preferences in the profile)
   engine arrange prefs [show | clear | remove <key>]   (the layout preferences kept in the profile)
   engine setup check --plan <plan.json> [--modifiers N]   (the rules every plan keeps: conflicts, modifiers, trigger/pinky, MFD OSB order, panel labels, slew vs TMS, CMS, one device per hand, phase layers; E1-E9 input economy, wheel brakes, pedals, not-placed list, readable names, notes match the placement; exit code 1 when a rule fails)
   engine setup coverage --plan <plan.json> [--modifiers 0,1,2,3] [--json]   (the plan made again with 0..3 modifier buttons: per game and aircraft the essentials and all functions placed, in %)
   engine setup apply --plan <plan.json> [--dry-run] [--force]   (writes the plan's relations, binds and modifiers in one step)
-  engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--spots] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a callout sheet per device; --aircraft: only the binds of that aircraft, labelled with its function names; --width: picture width, default 1800; --spots: also the picture alone with a numbered spot per control group that has a function; the --drawing-* options paint JoyPro's drawings of the devices, default: the GUI's settings)
+  engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--spots] [--photo <device or catalog id>=<picture file>]... [--photo-key <device or catalog id>=<SHA-256>]... [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a callout sheet per device; --aircraft: only the binds of that aircraft, labelled with its function names; --width: picture width, default 1800; --spots: also the picture alone with a numbered spot per control group that has a function; --photo: show that device on its photo (the maker's or your own): the tables on the photo where JoyPro knows the spots on exactly that photo, else beside it with a small numbered drawing; --photo-key: the SHA-256 JoyPro's photo list gives that picture (the maker's server may send it re-encoded); the --drawing-* options paint JoyPro's drawings of the devices, default: the GUI's settings)
   engine setup games [--games <ids>] [--path <game>=<config folder>]... [--status-only]   (per game: empty = nothing assigned, game = binds of your own in the game (import first, then fill the gaps), profile = already in the profile; the Start page's auto setup; only reads the game's control files)
   engine setup preview (--plan <plan.json> | --from-profile) [--game <id>] [--aircraft <key>] [--out-dir <folder>] [--live-data] [--light] [--width <px>]   (the layout window: the games and aircraft with binds; with --aircraft and --out-dir one sheet per device, or with --live-data each device's drawing, callout sheet and row texts)
   engine setup eval [--random N] [--seed N] [--setups popular|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--no-stress] [--out-dir <folder>] [--baseline <results.json>] [--min-coverage <pct>] [--min-ergonomics <pct>] [--min-popular-coverage <pct>] [--min-row-coverage <pct>] [--min-flight <pct>] [--no-pipeline] [--min-pipeline-coverage <pct>] [--max-wrong N] [--no-persona] [--no-typical] [--no-pad-alone] [--head-tracking yes|no] [--placement same-button|real-aircraft|0..1] [--placement-sweep <positions>] [--min-hard-pass <pct>] [--min-popular-hard-pass <pct>] [--max-destructive N] [--popular-zero-gates <gates>] [--min-typical-hard-pass <pct>] [--min-pad-hard-pass <pct>] [--min-regression-hard-pass <pct>] [--min-pipeline-hard-pass <pct>] [--max-pipeline-destructive N] [--max-pipeline-lost N] [--max-all-games-lost N] [--pipeline-zero-gates <gates>] [--min-all-games-hard-pass <pct>] [--gate-baseline <json>] [--write-gate-baseline <json>]   (setup eval --help prints this)
@@ -1751,6 +1757,18 @@ Examples:
 engine db check-updates --text
 ```
 
+### `engine db catalog-titles [--out-file <tsv>]   (maintenance: the titles of the function catalog's commands, for newer lists with other ids)`
+What it does: Maintenance: writes the title of every command the function catalog names (DB/Functions/catalog-titles.tsv), so a newer command list with other ids is matched by the titles (Expand, Auto Group, the Setup wizard).
+
+Arguments and example values:
+- `--out-file`: Command argument. See examples for typical values.
+- `<tsv>`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine db catalog-titles --text
+```
+
 ### `engine db planes [filter] [--game <name>]`
 What it does: Lists plane/module names from DB catalog.
 
@@ -1930,13 +1948,15 @@ engine games support --markdown --notes docs\games\support-notes.json --out docs
 engine games support --html --out 'C:\JoyPro\supported-games.html'
 ```
 
-### `engine hud devices [--grip <device>=<catalog id>]... [--no-device-photos]   (connected devices for the HUD: product picture address, axes with their role, buttons, hats, layout picture with button positions; --no-device-photos leaves the makers' photo addresses out; the engine downloads no device photo, the GUI does per device after the user's yes)`
-What it does: Connected devices for the HUD: product picture address, axes with their role, buttons, hats, layout picture with button positions; --no-device-photos leaves the makers' photo addresses out; the engine downloads no device photo, the GUI does per device after the user's yes.
+### `engine hud devices [--grip <device>=<catalog id>]... [--grip <device>@<aircraft>=<catalog id>]... [--plane <aircraft>] [--no-device-photos]   (connected devices for the HUD; --plane: the grip that aircraft is flown with on a grip-taking base; product picture address, axes with their role, buttons, hats, layout picture with button positions; --no-device-photos leaves the makers' photo addresses out; the engine downloads no device photo, the GUI does per device after the user's yes)`
+What it does: Connected devices for the HUD; --plane: the grip that aircraft is flown with on a grip-taking base; product picture address, axes with their role, buttons, hats, layout picture with button positions; --no-device-photos leaves the makers' photo addresses out; the engine downloads no device photo, the GUI does per device after the user's yes.
 
 Arguments and example values:
 - `--grip`: Command argument. See examples for typical values.
 - `<device>`: Command argument. See examples for typical values.
 - `<catalog id>`: Command argument. See examples for typical values.
+- `<aircraft>`: Command argument. See examples for typical values.
+- `--plane`: Include one plane/module per flag. Example: --plane A-10C_2.
 - `--no-device-photos`: Command argument. See examples for typical values.
 
 Examples:
@@ -5835,7 +5855,7 @@ Examples:
 engine p3d6 refresh-db --text
 ```
 
-### `engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)`
+### `engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--layout-map <joystick>@<aircraft>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; <joystick>@<aircraft> = the layout of the grip that aircraft is flown with on a grip-taking base; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)`
 What it does: Renders joystick layout images per game/plane (command descriptions) and overview images (relation names) from JoyPro .layout mappings.
 
 Arguments and example values:
@@ -5848,6 +5868,7 @@ Arguments and example values:
 - `--layout-map`: Map joystick name to layout/image file path. Example: --layout-map 'VKB Gladiator NXT=C:\\JoyPro\\LayoutImages\\VKB.layout'.
 - `<joystick>`: Command argument. See examples for typical values.
 - `<path.layout>`: Command argument. See examples for typical values.
+- `<aircraft>`: Command argument. See examples for typical values.
 - `--game`: Game filter value. Example: DCS or IL2Game.
 - `--games`: Game filter values as CSV. Example: DCS,IL2Game,StarCitizen.
 - `--plane`: Include one plane/module per flag. Example: --plane A-10C_2.
@@ -5971,7 +5992,7 @@ Examples:
 engine layout callouts (--model <catalog id> --text
 ```
 
-### `engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>]   (kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\DCS*\Kneeboard\<aircraft>\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\<game>\<aircraft>\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)`
+### `engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--layout-map <joystick>@<aircraft>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>]   (kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\DCS*\Kneeboard\<aircraft>\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\<game>\<aircraft>\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)`
 What it does: Puts the binds of each aircraft on its kneeboard (a large-text list of the bound controls, or the cheat sheet picture): DCS (Saved Games\\DCS and DCS.openbeta, Kneeboard\\<aircraft folder DCS uses>, also read by OpenKneeboard) or a folder of choice. Writes or replaces only JoyPro's own pages (JoyPro_*, with JoyPro's mark in the PNG); other kneeboard files are never changed.
 
 Arguments and example values:
@@ -5990,6 +6011,7 @@ Arguments and example values:
 - `--layout-map`: Map joystick name to layout/image file path. Example: --layout-map 'VKB Gladiator NXT=C:\\JoyPro\\LayoutImages\\VKB.layout'.
 - `<joystick>`: Command argument. See examples for typical values.
 - `<layout file>`: Command argument. See examples for typical values.
+- `<aircraft>`: Command argument. See examples for typical values.
 - `--postfix`: Text added to the file names, to keep a second set apart. Example: --postfix _VR.
 - `<text>`: Free text. Example: 'Throttle curves for helicopters'.
 - `--size`: The page height (list, portrait) or longest side (original) in pixels, 512 to 8192 (default 2048). The list's font is at least 20 px per 1024 px of page height.
@@ -6034,7 +6056,6 @@ Arguments and example values:
 - `--drawing-accent`: Accent colour of JoyPro's drawings (#RRGGBB, preset custom).
 - `<#RRGGBB>`: Command argument. See examples for typical values.
 - `<Saved Games>`: Command argument. See examples for typical values.
-- `<aircraft>`: Command argument. See examples for typical values.
 - `<device>`: Command argument. See examples for typical values.
 - `<game>`: Command argument. See examples for typical values.
 
@@ -6309,13 +6330,15 @@ Examples:
 engine devices auto-remap --text
 ```
 
-### `engine devices remove <device-name> [--device <name>] [--confirm true|false]   (aliases: purge, clear)`
+### `engine devices remove <device-name> [--device <name>]... [--devices <a,b>] [--confirm true|false]   (aliases: purge, clear; several devices: one history step)`
 What it does: Removes all references to one device from profile binds, modifiers, and device metadata.
 
 Arguments and example values:
 - `<device-name>`: Device name token. Example: VKB Gladiator NXT {B4280440-0000-0000-0000-504944564944}.
 - `--device`: Include one device per flag. Example: --device LEFT VPC Throttle.
 - `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
+- `--devices`: Include devices as CSV. Example: --devices VKB Gladiator NXT,LEFT VPC Throttle.
+- `<a,b>`: Command argument. See examples for typical values.
 - `--confirm`: Controls suggestion confirmation (true) vs auto-accept (false).
 
 How arguments interact:
@@ -6325,6 +6348,21 @@ How arguments interact:
 Examples:
 ```powershell
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' devices remove 'LEFT VPC Throttle' --confirm false --text
+```
+
+### `engine devices grips [list] | set <device> --aircraft <aircraft|*> --grip <grip id> | clear <device> [--aircraft <aircraft|*>] | swap <device> on|off   (the grip per aircraft on a grip-taking base, kept in the profile; * = every aircraft, do not ask again; swap off: one grip for every aircraft, its grips per aircraft are forgotten)`
+What it does: The grip per aircraft on a grip-taking base, kept in the profile; * = every aircraft, do not ask again; swap off: one grip for every aircraft, its grips per aircraft are forgotten.
+
+Arguments and example values:
+- `<device>`: Command argument. See examples for typical values.
+- `--aircraft`: MSFS export only: also write the relations limited to this aircraft (key from DB\\MSFS\\aircraft.tsv); the sim's presets apply to every aircraft.
+- `<aircraft|*>`: Command argument. See examples for typical values.
+- `--grip`: Command argument. See examples for typical values.
+- `<grip id>`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine devices grips --text
 ```
 
 ### `engine devices alias list | set <device> <alias> | clear <device>   (a name of your own for a device; display only, exports use the real device)`
@@ -7012,6 +7050,79 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations plan apply --file 'C:\JoyPro\plan.json' --only 0,2 --dry-run --text
 ```
 
+### `engine relations expand --target <aircraft or game>[,...] [--out-plan <plan.json>] [--llm off|auto|on] [--modifiers 0..8] [--placement same-button|real-aircraft|0..1] [--role ...] [--grip ...] [--grip <device>@<aircraft>=<grip id>]... [--add-device ...]   (Expand my relations to a new aircraft or game: which of your relations get the target's command (same function), which new relations go on free inputs in your style, what is not placed and why, with the coverage of its important functions; a target flown with another grip on a base gets your relations by function and control role, never by button number; changes nothing)`
+What it does: Expand my relations to a new aircraft or game: which of your relations get the target's command (same function), which new relations go on free inputs in your style, what is not placed and why, with the coverage of its important functions; a target flown with another grip on a base gets your relations by function and control role, never by button number; changes nothing.
+
+Arguments and example values:
+- `--target`: The aircraft or game to expand to (repeatable or comma-separated): DCS:<aircraft id>, an aircraft id or name, or a game id or name. Example: --target DCS:FA-18C_hornet, --target 'Falcon BMS', --target StarCitizen.
+- `<aircraft or game>`: Like --target. Example: FA-18C_hornet.
+- `--out-plan`: Save the plan (JSON) here for --apply. Example: --out-plan 'C:\JoyPro\expand-f18.json'.
+- `<plan.json>`: The plan file from relations expand --out-plan.
+- `--llm`: Also ask the local AI model which action of the target fits each relation (off = rules only, the default; auto = when a model is set up; on). A pick of the model alone is shown unticked.
+- `--modifiers`: How many modifier buttons the new relations may use, 0..8 (default: as many as your binds use; they go on your own modifier buttons).
+- `--placement`: Where new functions go: same-button (group by function), real-aircraft (like the real HOTAS) or 0..1.
+- `--role`: The role of a device (device or VID:PID = role), as for setup devices.
+- `--grip`: The grip on a base (device = grip id), as for setup devices.
+- `<device>`: Command argument. See examples for typical values.
+- `<aircraft>`: Command argument. See examples for typical values.
+- `<grip id>`: Command argument. See examples for typical values.
+- `--add-device`: A catalog device to plan with although it is not connected.
+
+Examples:
+```powershell
+engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations expand --target DCS:FA-18C_hornet --out-plan 'C:\JoyPro\expand-f18.json' --text
+engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations expand --target 'Falcon BMS' --text
+engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations expand --apply --plan-file 'C:\JoyPro\expand-f18.json' --skip j3,n2 --text
+```
+
+### `engine relations expand --apply --plan-file <plan.json> [--skip <line ids>] [--only <line ids>] [--dry-run]   (writes the plan's ticked lines in one history step; your relations keep their names, groups, modifiers and inputs)`
+What it does: Writes the plan's ticked lines in one history step; your relations keep their names, groups, modifiers and inputs.
+
+Arguments and example values:
+- `--apply`: Write the plan's ticked lines (joins and new relations) in one history step.
+- `--plan-file`: The plan to apply (from --out-plan).
+- `<plan.json>`: The plan file from relations expand --out-plan.
+- `--skip`: Line ids (j3, n2, ...) to leave out, comma-separated. Example: --skip j3,n2.
+- `<line ids>`: Plan line ids: j = joins one of your relations, n = a new relation, u = not placed. Example: j3,n2.
+- `--only`: Apply only these line ids, ticked or not. Example: --only j1,j2,n1.
+- `--dry-run`: Report what Apply would do; the profile is not changed.
+
+Examples:
+```powershell
+engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations expand --target DCS:FA-18C_hornet --out-plan 'C:\JoyPro\expand-f18.json' --text
+engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations expand --target 'Falcon BMS' --text
+engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations expand --apply --plan-file 'C:\JoyPro\expand-f18.json' --skip j3,n2 --text
+```
+
+### `engine relations expand targets [--known <file>]   (every aircraft and game JoyPro can expand to, with how many of its actions the profile has and which installed ones are new; --known: also what is new for the automatic expand since that file, which follows the games when nothing is new)`
+What it does: Every aircraft and game JoyPro can expand to, with how many of its actions the profile has and which installed ones are new; --known: also what is new for the automatic expand since that file, which follows the games when nothing is new.
+
+Arguments and example values:
+- `--known`: Command argument. See examples for typical values.
+- `<file>`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' relations expand targets --text
+```
+
+### `engine relations expand auto [--known <file>] [--baseline] [--dry-run] [--llm off|auto|on] [--modifiers 0..8] [--grip ...]   (Automatic expand: new aircraft, vehicles, modules and games and the new commands of the profile's aircraft since the last look get the Expand plan; the sure lines are applied in one history step, the rest is left in a review plan; --baseline: what JoyPro knows now is the start)`
+What it does: Automatic expand: new aircraft, vehicles, modules and games and the new commands of the profile's aircraft since the last look get the Expand plan; the sure lines are applied in one history step, the rest is left in a review plan; --baseline: what JoyPro knows now is the start.
+
+Arguments and example values:
+- `--known`: Command argument. See examples for typical values.
+- `<file>`: Command argument. See examples for typical values.
+- `--baseline`: Command argument. See examples for typical values.
+- `--dry-run`: Report what the command would do; nothing is written or changed.
+- `--llm`: Command argument. See examples for typical values.
+- `--modifiers`: Command argument. See examples for typical values.
+- `--grip`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine relations expand auto --text
+```
+
 ### `engine relations ai-matrix [--games g1|g2] [--paths p1|p2] [--examples N]   (test of every AI path of the Relations page with typical requests per game, on the loaded profile in memory; each answer is judged (right game only, readable, an answer at all); nothing is saved; --examples N shows the answers cut to N characters)`
 What it does: Test of every AI path of the Relations page (assistant, Manage / Edit with AI, fill, by description, chat) with typical requests for every game, on the loaded profile in memory; each answer is judged (actions of the named game only, readable, an answer at all). Nothing is saved.
 
@@ -7491,7 +7602,7 @@ Examples:
 engine setup aircraft --games <g1,g2> --text
 ```
 
-### `engine setup plan --games <g1,g2> [--priorities "A>B|C>D"] [--priority "B|C"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]`
+### `engine setup plan --games <g1,g2> [--priorities "A>B|C>D"] [--priority "B|C"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--grip <device>@<aircraft>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]`
 What it does: Setup wizard: plans relations and binds for the important functions of the chosen games' aircraft on your devices (priorities, modifier budget, realism, phase layers); deterministic for a --seed. Writes nothing to the profile; --out-plan saves the plan for setup check, apply and render.
 
 Arguments and example values:
@@ -7516,6 +7627,7 @@ Arguments and example values:
 - `--grip`: The grip on a base (device = grip id), as for setup devices.
 - `<device>`: Command argument. See examples for typical values.
 - `<grip id>`: Command argument. See examples for typical values.
+- `<aircraft>`: Command argument. See examples for typical values.
 - `--add-device`: A catalog device to plan with although it is not connected.
 - `<catalog id>`: Command argument. See examples for typical values.
 - `--cockpit-file`: A cockpit entry (JSON, e.g. from engine cockpits get --json) used besides DB/Cockpits; repeatable.
@@ -7617,7 +7729,7 @@ Examples:
 engine setup apply --plan <plan.json> --text
 ```
 
-### `engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--spots] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a callout sheet per device; --aircraft: only the binds of that aircraft, labelled with its function names; --width: picture width, default 1800; --spots: also the picture alone with a numbered spot per control group that has a function; the --drawing-* options paint JoyPro's drawings of the devices, default: the GUI's settings)`
+### `engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--spots] [--photo <device or catalog id>=<picture file>]... [--photo-key <device or catalog id>=<SHA-256>]... [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a callout sheet per device; --aircraft: only the binds of that aircraft, labelled with its function names; --width: picture width, default 1800; --spots: also the picture alone with a numbered spot per control group that has a function; --photo: show that device on its photo (the maker's or your own): the tables on the photo where JoyPro knows the spots on exactly that photo, else beside it with a small numbered drawing; --photo-key: the SHA-256 JoyPro's photo list gives that picture (the maker's server may send it re-encoded); the --drawing-* options paint JoyPro's drawings of the devices, default: the GUI's settings)`
 What it does: Draws a callout sheet per device of a saved plan into --out-dir; with --aircraft only the binds that cover that aircraft, labelled with its function names. The --drawing-* options paint JoyPro's drawings of the devices (default: the GUI's settings).
 
 Arguments and example values:
@@ -7631,6 +7743,11 @@ Arguments and example values:
 - `--width`: Width of each sheet in pixels (default 1800).
 - `<px>`: Command argument. See examples for typical values.
 - `--spots`: Command argument. See examples for typical values.
+- `--photo`: Command argument. See examples for typical values.
+- `<device or catalog id>`: Command argument. See examples for typical values.
+- `<picture file>`: Command argument. See examples for typical values.
+- `--photo-key`: Command argument. See examples for typical values.
+- `<SHA-256>`: Command argument. See examples for typical values.
 - `--drawing-style`: JoyPro's drawings of the devices: lines (line art) or cel (shaded). Default: the GUI's setting.
 - `--drawing-preset`: The colours of JoyPro's drawings: joypro, manual, blueprint, print or custom (then --drawing-ink / --drawing-paper / --drawing-accent). Default: the GUI's setting.
 - `--drawing-ink`: Line colour of JoyPro's drawings (#RRGGBB, preset custom).

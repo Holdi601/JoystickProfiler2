@@ -11,6 +11,8 @@ namespace JoyPro.Engine
 
         private const int ProcessModeBackgroundBegin = 0x00100000;
 
+        private const int BelowNormalPriorityClass = 0x00004000;
+
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern IntPtr GetCurrentProcess();
 
@@ -20,7 +22,22 @@ namespace JoyPro.Engine
 
         public static void LowerIfAsked()
         {
-            if (!string.Equals(Environment.GetEnvironmentVariable(Variable), "1", StringComparison.Ordinal))
+            string value = Environment.GetEnvironmentVariable(Variable);
+            // "cpu": only a lower CPU priority (below normal). For longer background work (the automatic expand): Windows'
+            // background mode also trims the working set, which makes a big planning run many times slower.
+            if (string.Equals(value, "cpu", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    SetPriorityClass(GetCurrentProcess(), BelowNormalPriorityClass);
+                }
+                catch (Exception ex)
+                {
+                    JoyPro.Logging.JoyProLog.Warn("Engine", "Below normal priority not available", ex);
+                }
+                return;
+            }
+            if (!string.Equals(value, "1", StringComparison.Ordinal))
                 return;
             try
             {

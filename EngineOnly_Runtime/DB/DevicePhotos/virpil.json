@@ -5,21 +5,27 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-pedals_flig02.jpg",
       "view": "side",
       "page": "https://virpil-controls.eu/vpc-ace-flight-pedals.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260313100341id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-pedals_flig02.jpg",
+      "sha256": "6aac559f9194bf6a6e8b9f1724c74229a805919785064b6ab16f2291ed325ec9"
     },
     {
       "model": "virpil-ace-flight-pedals",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-pedals_int01.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-ace-interceptor-pedals.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251228054049id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-pedals_int01.jpg",
+      "sha256": "4612b3e409fb074637ff7a4f03beac7857561d98b5ef868291e8c4210fba0ae0"
     },
     {
       "model": "virpil-ace-flight-pedals",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-pedals_int02.jpg",
       "view": "side",
       "page": "https://virpil-controls.eu/vpc-ace-interceptor-pedals.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251228054050id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-pedals_int02.jpg",
+      "sha256": "d659a074e0a7542715d3cdde1d4b0f5b5e56190af35fae28004ebf131bedf909"
     },
     {
       "model": "virpil-ace-flight-pedals",
@@ -49,7 +55,8 @@
       "page": "https://virpil-controls.eu/vpc-ace-flight-pedals.html",
       "sha256": "4195f04837f8e51c2688b48a6a3bb9a3f66ec19b10f71bbd6a8308854fd75bab",
       "confidence": "high",
-      "shows": ["pedals.axis.brake_left", "pedals.axis.brake_right", "pedals.axis.rudder"]
+      "shows": ["pedals.axis.brake_left", "pedals.axis.brake_right", "pedals.axis.rudder"],
+      "archive": "https://web.archive.org/web/20260313100340id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-pedals_flig01_1.jpg"
     },
     {
       "model": "virpil-ace-torq-pedals",
@@ -58,7 +65,8 @@
       "page": "https://virpil-controls.eu/vpc-ace-torq-rudder-pedals.html",
       "sha256": "ae4ffcc21cb8134f7d786b47fdd4a47d7d5ec75096a03451c8a2475e8e370f05",
       "confidence": "medium",
-      "shows": ["pedals.axis.rudder"]
+      "shows": ["pedals.axis.rudder"],
+      "archive": "https://web.archive.org/web/20251224211303id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-304_2022_01.jpg"
     },
     {
       "model": "virpil-ace-torq-pedals",
@@ -78,98 +86,125 @@
       "page": "https://support.virpil.com/en/support/solutions/articles/47001285304-vpc-constellation-alpha-l",
       "sha256": "666093b1241f642d1eec44740efd9184c7349b047818f0e5545a02c17996cc37",
       "confidence": "high",
-      "shows": ["stick.axis.twist", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.gimbal", "stick.hat.1", "stick.hat.cms", "stick.hat.tms", "stick.hat.trim", "stick.ministick", "stick.weapon_release"]
+      "shows": ["stick.axis.twist", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.gimbal", "stick.hat.1", "stick.hat.cms", "stick.hat.tms", "stick.hat.trim", "stick.ministick", "stick.weapon_release"],
+      "archive": "https://web.archive.org/web/20260102065555id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-008.jpg"
     },
     {
       "model": "virpil-alpha-l",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-002.jpg",
       "view": "gallery-1",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065548id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-002.jpg",
+      "sha256": "a24285cc8903de40eccb9248e7b7ae7797d666f510ce53ee3c89f5f32db90255"
     },
     {
       "model": "virpil-alpha-l",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-003.jpg",
       "view": "gallery-2",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065551id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-003.jpg",
+      "sha256": "94e7fc5364cccd4c0c371df2e693ca2aa9a6c7128cd15df0579fb433ded68822"
     },
     {
       "model": "virpil-alpha-l",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-004.jpg",
       "view": "gallery-3",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065554id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-004.jpg",
+      "sha256": "45cf28418a04b1d15e6e6f237476c4c800b42d3067a45014bd7500f0a9dfb8f9"
     },
     {
       "model": "virpil-alpha-l",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-005.jpg",
       "view": "gallery-4",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065549id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-005.jpg",
+      "sha256": "9044f5fae1107fb6c8ea84b478876b8f0620da78a297bdcd1a50862c8b59c707"
     },
     {
       "model": "virpil-alpha-l",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-006.jpg",
       "view": "gallery-5",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065555id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-006.jpg",
+      "sha256": "d3cb3d16b0721556f645f707de409152299de35a775248c8afee43fef572d611"
     },
     {
       "model": "virpil-alpha-l",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-001.jpg",
       "view": "main",
       "page": "https://support.virpil.com/en/support/solutions/articles/47001285304-vpc-constellation-alpha-l",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065553id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-001.jpg",
+      "sha256": "001d4a59f83b494429bde384d410279519e0a675733c49d85a29935f9aec02bf"
     },
     {
       "model": "virpil-alpha-l",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-007.jpg",
       "view": "three-quarter",
       "page": "https://support.virpil.com/en/support/solutions/articles/47001285304-vpc-constellation-alpha-l",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065551id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-007.jpg",
+      "sha256": "108ba9fbb96a2890a7d8f03070552babfc8ab31460dda3297de07da6db3686c5"
     },
     {
       "model": "virpil-alpha-l-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-002.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065548id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-002.jpg",
+      "sha256": "a24285cc8903de40eccb9248e7b7ae7797d666f510ce53ee3c89f5f32db90255"
     },
     {
       "model": "virpil-alpha-l-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-003.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065551id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-003.jpg",
+      "sha256": "94e7fc5364cccd4c0c371df2e693ca2aa9a6c7128cd15df0579fb433ded68822"
     },
     {
       "model": "virpil-alpha-l-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-004.jpg",
       "view": "back",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065554id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-004.jpg",
+      "sha256": "45cf28418a04b1d15e6e6f237476c4c800b42d3067a45014bd7500f0a9dfb8f9"
     },
     {
       "model": "virpil-alpha-l-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-005.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065549id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-005.jpg",
+      "sha256": "9044f5fae1107fb6c8ea84b478876b8f0620da78a297bdcd1a50862c8b59c707"
     },
     {
       "model": "virpil-alpha-l-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-006.jpg",
       "view": "side",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065555id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-006.jpg",
+      "sha256": "d3cb3d16b0721556f645f707de409152299de35a775248c8afee43fef572d611"
     },
     {
       "model": "virpil-alpha-l-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-007.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065551id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-007.jpg",
+      "sha256": "108ba9fbb96a2890a7d8f03070552babfc8ab31460dda3297de07da6db3686c5"
     },
     {
       "model": "virpil-alpha-l-v2",
@@ -178,14 +213,17 @@
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
       "sha256": "666093b1241f642d1eec44740efd9184c7349b047818f0e5545a02c17996cc37",
       "confidence": "high",
-      "shows": ["stick.axis.twist", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6", "stick.gimbal", "stick.hat.1", "stick.hat.cms", "stick.hat.tms", "stick.hat.trim", "stick.ministick"]
+      "shows": ["stick.axis.twist", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6", "stick.gimbal", "stick.hat.1", "stick.hat.cms", "stick.hat.tms", "stick.hat.trim", "stick.ministick"],
+      "archive": "https://web.archive.org/web/20260102065555id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-008.jpg"
     },
     {
       "model": "virpil-alpha-l-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-l_2024-001.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260102065553id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-l_2024-001.jpg",
+      "sha256": "001d4a59f83b494429bde384d410279519e0a675733c49d85a29935f9aec02bf"
     },
     {
       "model": "virpil-alpha-l-v2",
@@ -201,7 +239,9 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-prime-l_2024_08.jpg",
       "view": "front",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251218193646id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-prime-l_2024_08.jpg",
+      "sha256": "8f93d2ee9ba45de91a68bfda17034bbd7cae527e06744a47935aee500adfdf4a"
     },
     {
       "model": "virpil-alpha-prime-l",
@@ -210,7 +250,8 @@
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-l.html",
       "sha256": "ed68c7308a7429852b467beb0f2dd35dd177afd67eca327974fab7b85ebadfb1",
       "confidence": "high",
-      "shows": ["stick.axis.brake_lever", "stick.axis.twist", "stick.button.index.1", "stick.button.index.2", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6", "stick.gimbal", "stick.hat.1", "stick.hat.tms", "stick.hat.trim", "stick.ministick", "stick.pinky.lever", "stick.trigger", "stick.trigger.flip"]
+      "shows": ["stick.axis.brake_lever", "stick.axis.twist", "stick.button.index.1", "stick.button.index.2", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6", "stick.gimbal", "stick.hat.1", "stick.hat.tms", "stick.hat.trim", "stick.ministick", "stick.pinky.lever", "stick.trigger", "stick.trigger.flip"],
+      "archive": "https://web.archive.org/web/20251218193647id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-prime-l_2024_01.jpg"
     },
     {
       "model": "virpil-alpha-prime-l",
@@ -231,14 +272,18 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-prime-l_2024_07.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-l.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251218193643id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-prime-l_2024_07.jpg",
+      "sha256": "e1df6d32438b83c4acce593cabf17d4e20ccbda5c8f677f17d4ce569f27e7397"
     },
     {
       "model": "virpil-alpha-prime-r",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-prime-r_2024_08v2.jpg",
       "view": "front",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251228061333id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-prime-r_2024_08v2.jpg",
+      "sha256": "8f9f8399a7906a955eb748b865cd9da90ca1905f6dbef82438b2f490525a7514"
     },
     {
       "model": "virpil-alpha-prime-r",
@@ -247,7 +292,8 @@
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-r.html",
       "sha256": "f2bafe4028beb61c11ee606369dbcd26f0d7302541688c8ee1dab9e7e6bd7172",
       "confidence": "high",
-      "shows": ["stick.axis.brake_lever", "stick.axis.twist", "stick.button.index.1", "stick.button.index.2", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6", "stick.gimbal", "stick.hat.cms", "stick.hat.tms", "stick.hat.trim", "stick.ministick", "stick.pinky.lever", "stick.trigger", "stick.trigger.flip"]
+      "shows": ["stick.axis.brake_lever", "stick.axis.twist", "stick.button.index.1", "stick.button.index.2", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6", "stick.gimbal", "stick.hat.cms", "stick.hat.tms", "stick.hat.trim", "stick.ministick", "stick.pinky.lever", "stick.trigger", "stick.trigger.flip"],
+      "archive": "https://web.archive.org/web/20251228061336id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-prime-r_2024_01.jpg"
     },
     {
       "model": "virpil-alpha-prime-r",
@@ -268,49 +314,63 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-prime-r_2024_07.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251228061336id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-prime-r_2024_07.jpg",
+      "sha256": "55089153a3a67bbcd878a0a56cffb522a0b089980a40487e385b09f926b03e8f"
     },
     {
       "model": "virpil-alpha-r",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-002.jpg",
       "view": "gallery-1",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012433id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-002.jpg",
+      "sha256": "41c213df5146ffae142df35166fca3ec3e52573d500b0ea8f6ae540e6d7514f2"
     },
     {
       "model": "virpil-alpha-r",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-003.jpg",
       "view": "gallery-2",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012437id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-003.jpg",
+      "sha256": "224308199452baf2492bb5eeb931f8be8f7f473ad294ff4b68eb4762d7f521a2"
     },
     {
       "model": "virpil-alpha-r",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-004.jpg",
       "view": "gallery-3",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012438id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-004.jpg",
+      "sha256": "dd5f3673c827196b59035e66907d48350282ed1af12298eb68ef1cd6e68bb990"
     },
     {
       "model": "virpil-alpha-r",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-005.jpg",
       "view": "gallery-4",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012432id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-005.jpg",
+      "sha256": "b7eb59f9edc4c4a559de24f0d47e4c7c2f165ae89fc843c67c1929b593b6d9db"
     },
     {
       "model": "virpil-alpha-r",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-006.jpg",
       "view": "gallery-5",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012433id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-006.jpg",
+      "sha256": "73cd22041e6fc356ac15496efe0318054ee60e8e02c4e9540abd8a60a0b8e578"
     },
     {
       "model": "virpil-alpha-r",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-007.jpg",
       "view": "gallery-6",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012435id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-007.jpg",
+      "sha256": "76f43b06325656d94c956b866ea6462dba040db92bfab6e1f4bfc81a0752fed4"
     },
     {
       "model": "virpil-alpha-r",
@@ -319,14 +379,17 @@
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
       "sha256": "c38f8726daf548a74c0ce3af9ea8306fd8f40fcb15da48244630b2cf7f70b02d",
       "confidence": "high",
-      "shows": ["stick.axis.twist", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.gimbal", "stick.hat.1", "stick.hat.cms", "stick.hat.tms", "stick.hat.trim", "stick.ministick", "stick.weapon_release"]
+      "shows": ["stick.axis.twist", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.gimbal", "stick.hat.1", "stick.hat.cms", "stick.hat.tms", "stick.hat.trim", "stick.ministick", "stick.weapon_release"],
+      "archive": "https://web.archive.org/web/20251222012437id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-008.jpg"
     },
     {
       "model": "virpil-alpha-r",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-001.jpg",
       "view": "main",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012434id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-001.jpg",
+      "sha256": "5901bb6867bfce574cffa31096c3f8d3142339fa74759f1ffda4d44f5dcdf589"
     },
     {
       "model": "virpil-alpha-r",
@@ -352,49 +415,62 @@
       "page": "https://support.virpil.com/en/support/solutions/articles/47001285236-vpc-constellation-alpha-r",
       "sha256": "c38f8726daf548a74c0ce3af9ea8306fd8f40fcb15da48244630b2cf7f70b02d",
       "confidence": "high",
-      "shows": ["stick.axis.twist", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6", "stick.gimbal", "stick.hat.1", "stick.hat.cms", "stick.hat.tms", "stick.hat.trim", "stick.ministick"]
+      "shows": ["stick.axis.twist", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6", "stick.gimbal", "stick.hat.1", "stick.hat.cms", "stick.hat.tms", "stick.hat.trim", "stick.ministick"],
+      "archive": "https://web.archive.org/web/20251222012437id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-008.jpg"
     },
     {
       "model": "virpil-alpha-r-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-002.jpg",
       "view": "gallery-1",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012433id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-002.jpg",
+      "sha256": "41c213df5146ffae142df35166fca3ec3e52573d500b0ea8f6ae540e6d7514f2"
     },
     {
       "model": "virpil-alpha-r-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-003.jpg",
       "view": "gallery-2",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012437id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-003.jpg",
+      "sha256": "224308199452baf2492bb5eeb931f8be8f7f473ad294ff4b68eb4762d7f521a2"
     },
     {
       "model": "virpil-alpha-r-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-004.jpg",
       "view": "gallery-3",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012438id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-004.jpg",
+      "sha256": "dd5f3673c827196b59035e66907d48350282ed1af12298eb68ef1cd6e68bb990"
     },
     {
       "model": "virpil-alpha-r-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-005.jpg",
       "view": "gallery-4",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012432id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-005.jpg",
+      "sha256": "b7eb59f9edc4c4a559de24f0d47e4c7c2f165ae89fc843c67c1929b593b6d9db"
     },
     {
       "model": "virpil-alpha-r-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-006.jpg",
       "view": "gallery-5",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012433id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-006.jpg",
+      "sha256": "73cd22041e6fc356ac15496efe0318054ee60e8e02c4e9540abd8a60a0b8e578"
     },
     {
       "model": "virpil-alpha-r-v2",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-001.jpg",
       "view": "main",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012434id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-001.jpg",
+      "sha256": "5901bb6867bfce574cffa31096c3f8d3142339fa74759f1ffda4d44f5dcdf589"
     },
     {
       "model": "virpil-alpha-r-v2",
@@ -410,7 +486,9 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-007.jpg",
       "view": "three-quarter",
       "page": "https://support.virpil.com/en/support/solutions/articles/47001285236-vpc-constellation-alpha-r",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251222012435id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-007.jpg",
+      "sha256": "76f43b06325656d94c956b866ea6462dba040db92bfab6e1f4bfc81a0752fed4"
     },
     {
       "model": "virpil-archer-sf-cyclic-grip",
@@ -767,7 +845,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251217234312id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-120-r_15_dimensions.jpg"
     },
     {
       "model": "virpil-cdt-aeromax-r",
@@ -776,7 +855,8 @@
       "page": "https://virpil-controls.eu/cdt-aeromax-r-flightstick.html",
       "sha256": "671f052a19e7f6c4e76d44245dfb4aadd0e35ff0f151360b90a84416a74bc1d2",
       "confidence": "high",
-      "shows": ["stick.axis.brake_lever", "stick.axis.twist", "stick.button.index.1", "stick.button.index_lower", "stick.button.thumb.1", "stick.button.thumb.2", "stick.gimbal", "stick.hat.1", "stick.hat.cms", "stick.hat.dms", "stick.hat.tms", "stick.ministick", "stick.trigger", "stick.trigger.flip"]
+      "shows": ["stick.axis.brake_lever", "stick.axis.twist", "stick.button.index.1", "stick.button.index_lower", "stick.button.thumb.1", "stick.button.thumb.2", "stick.gimbal", "stick.hat.1", "stick.hat.cms", "stick.hat.dms", "stick.hat.tms", "stick.ministick", "stick.trigger", "stick.trigger.flip"],
+      "archive": "https://web.archive.org/web/20251217234309id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-120-r_01.jpg"
     },
     {
       "model": "virpil-cdt-aeromax-r",
@@ -801,7 +881,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251217234307id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-120-r_02.jpg"
     },
     {
       "model": "virpil-cdt-aeromax-r",
@@ -812,7 +893,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251217234311id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-120-r_03.jpg"
     },
     {
       "model": "virpil-cdt-aeromax-r",
@@ -823,7 +905,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251217234314id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-120-r_04.jpg"
     },
     {
       "model": "virpil-cdt-aeromax-r",
@@ -834,7 +917,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251217234310id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-120-r_06.jpg"
     },
     {
       "model": "virpil-cdt-aeromax-r",
@@ -845,7 +929,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251217234311id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-120-r_08.jpg"
     },
     {
       "model": "virpil-cdt-aeromax-rz",
@@ -920,7 +1005,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251217234312id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-120-r_15_dimensions.jpg"
     },
     {
       "model": "virpil-cdt-vmax-throttle",
@@ -1016,7 +1102,8 @@
       "page": "https://virpil-controls.eu/vpc-control-panel-1.html",
       "sha256": "aa6a1c5a6da9c254ed3cd0c23b14dd57f5b08b83af4acfb5ce29a3db4a0b8287",
       "confidence": "medium",
-      "shows": ["panel.axis.1", "panel.axis.2", "panel.button.1", "panel.button.10", "panel.button.11", "panel.button.12", "panel.button.2", "panel.button.3", "panel.button.4", "panel.button.5", "panel.button.6", "panel.button.7", "panel.button.8", "panel.button.9", "panel.encoder.1", "panel.encoder.2", "panel.encoder.3", "panel.toggle.1", "panel.toggle.10", "panel.toggle.2", "panel.toggle.3", "panel.toggle.4", "panel.toggle.5", "panel.toggle.6", "panel.toggle.7", "panel.toggle.8", "panel.toggle.9"]
+      "shows": ["panel.axis.1", "panel.axis.2", "panel.button.1", "panel.button.10", "panel.button.11", "panel.button.12", "panel.button.2", "panel.button.3", "panel.button.4", "panel.button.5", "panel.button.6", "panel.button.7", "panel.button.8", "panel.button.9", "panel.encoder.1", "panel.encoder.2", "panel.encoder.3", "panel.toggle.1", "panel.toggle.10", "panel.toggle.2", "panel.toggle.3", "panel.toggle.4", "panel.toggle.5", "panel.toggle.6", "panel.toggle.7", "panel.toggle.8", "panel.toggle.9"],
+      "archive": "https://web.archive.org/web/20251225135348id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-401_06.jpg"
     },
     {
       "model": "virpil-control-panel-1",
@@ -1039,7 +1126,8 @@
       "page": "https://virpil-controls.eu/vpc-control-panel-2.html",
       "sha256": "3a9c2e7e5afbf654028a07e831e3e18835737f29422a7446764abb045fa20c41",
       "confidence": "high",
-      "shows": ["panel.button.10", "panel.button.2", "panel.button.3", "panel.button.4", "panel.button.5", "panel.button.6", "panel.button.7", "panel.button.8", "panel.button.9", "panel.encoder.1", "panel.encoder.2", "panel.encoder.3", "panel.toggle.1", "panel.toggle.10", "panel.toggle.2", "panel.toggle.3", "panel.toggle.4", "panel.toggle.5", "panel.toggle.6", "panel.toggle.7", "panel.toggle.8", "panel.toggle.9", "panel.toggle3.1"]
+      "shows": ["panel.button.10", "panel.button.2", "panel.button.3", "panel.button.4", "panel.button.5", "panel.button.6", "panel.button.7", "panel.button.8", "panel.button.9", "panel.encoder.1", "panel.encoder.2", "panel.encoder.3", "panel.toggle.1", "panel.toggle.10", "panel.toggle.2", "panel.toggle.3", "panel.toggle.4", "panel.toggle.5", "panel.toggle.6", "panel.toggle.7", "panel.toggle.8", "panel.toggle.9", "panel.toggle3.1"],
+      "archive": "https://web.archive.org/web/20251220010440id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-402_09.jpg"
     },
     {
       "model": "virpil-control-panel-2",
@@ -1060,7 +1148,9 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-403-001_03.jpg",
       "view": "front",
       "page": "https://virpil-controls.eu/vpc-universal-control-panel-3.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20250503050636id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-403-001_03.jpg",
+      "sha256": "01f7d041bfaedfa4b7e785e3a74123fd0210f975f1c0ca11e3c17f0e19b4d120"
     },
     {
       "model": "virpil-control-panel-3",
@@ -1069,7 +1159,8 @@
       "page": "https://virpil-controls.eu/vpc-universal-control-panel-3.html",
       "sha256": "16ff63daaffe27987e21389d3bc7fc5dee15941ed3a67c7343d2b31c4e330e6c",
       "confidence": "high",
-      "shows": ["panel.axis.1", "panel.axis.2", "panel.axis.3", "panel.axis.4", "panel.button.1", "panel.button.10", "panel.button.11", "panel.button.12", "panel.button.13", "panel.button.2", "panel.button.3", "panel.button.4", "panel.button.5", "panel.button.6", "panel.button.7", "panel.button.8", "panel.button.9", "panel.encoder.1", "panel.encoder.2", "panel.selector.1", "panel.toggle.2", "panel.toggle.3", "panel.toggle.4", "panel.toggle.5", "panel.toggle.6", "panel.toggle.7", "panel.toggle.8", "panel.toggle3.1", "panel.toggle3.2", "panel.toggle3.3"]
+      "shows": ["panel.axis.1", "panel.axis.2", "panel.axis.3", "panel.axis.4", "panel.button.1", "panel.button.10", "panel.button.11", "panel.button.12", "panel.button.13", "panel.button.2", "panel.button.3", "panel.button.4", "panel.button.5", "panel.button.6", "panel.button.7", "panel.button.8", "panel.button.9", "panel.encoder.1", "panel.encoder.2", "panel.selector.1", "panel.toggle.2", "panel.toggle.3", "panel.toggle.4", "panel.toggle.5", "panel.toggle.6", "panel.toggle.7", "panel.toggle.8", "panel.toggle3.1", "panel.toggle3.2", "panel.toggle3.3"],
+      "archive": "https://web.archive.org/web/20250503050634id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-403-001_01.jpg"
     },
     {
       "model": "virpil-control-panel-3",
@@ -1090,7 +1181,9 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-014_05.jpg",
       "view": "front",
       "page": "https://virpil-controls.eu/vpc-dual-sf-collective-grip.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192756id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-014_05.jpg",
+      "sha256": "d8560367d1a721b5dbfa5361761813e1b4cc5fdf9348df212d6fe5a508d95524"
     },
     {
       "model": "virpil-dual-sf-collective-grip",
@@ -1099,7 +1192,8 @@
       "page": "https://virpil-controls.eu/vpc-dual-sf-collective-grip.html",
       "sha256": "c45c99e4601f8a892b97a1a87696f76efa60011c5ea16d0ed798b185ad914576",
       "confidence": "high",
-      "shows": ["collective.axis.main", "collective.button.2", "collective.button.4", "collective.button.6", "collective.button.9", "collective.hat.1", "collective.hat.2", "collective.hat.3", "collective.hat.4", "collective.hat.5", "collective.hat.6", "collective.hat.7", "collective.hat.8", "collective.ministick", "collective.switch.2"]
+      "shows": ["collective.axis.main", "collective.button.2", "collective.button.4", "collective.button.6", "collective.button.9", "collective.hat.1", "collective.hat.2", "collective.hat.3", "collective.hat.4", "collective.hat.5", "collective.hat.6", "collective.hat.7", "collective.hat.8", "collective.ministick", "collective.switch.2"],
+      "archive": "https://web.archive.org/web/20251217192758id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-014_03.jpg"
     },
     {
       "model": "virpil-dual-sf-collective-grip",
@@ -1130,7 +1224,8 @@
       "page": "https://virpil-controls.eu/vpc-flnkr-grip.html",
       "sha256": "190c847387be1f95c4aee62c097645da85df9398cdc48f3684afd7020a36d4bd",
       "confidence": "high",
-      "shows": ["stick.axis.brake_lever", "stick.button.index.1", "stick.button.index_lower", "stick.button.thumb.1", "stick.button.thumb.2", "stick.gimbal", "stick.hat.1", "stick.hat.dms", "stick.hat.tms", "stick.ministick", "stick.pinky.button", "stick.pinky.lever", "stick.trigger.flip"]
+      "shows": ["stick.axis.brake_lever", "stick.button.index.1", "stick.button.index_lower", "stick.button.thumb.1", "stick.button.thumb.2", "stick.gimbal", "stick.hat.1", "stick.hat.dms", "stick.hat.tms", "stick.ministick", "stick.pinky.button", "stick.pinky.lever", "stick.trigger.flip"],
+      "archive": "https://web.archive.org/web/20251217192428id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-015_01.jpg"
     },
     {
       "model": "virpil-flnkr-grip",
@@ -1207,7 +1302,8 @@
       "view": "front",
       "page": "https://virpil-controls.eu/vpc-flnkr-grip.html",
       "sha256": "24520531c04c1245a4c9836ae5589bd5e3038f7062955c2b47cd629d4316fa00",
-      "confidence": "medium"
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20251217192434id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-015_08.jpg"
     },
     {
       "model": "virpil-flnkr-grip-standard",
@@ -1216,7 +1312,8 @@
       "page": "https://virpil-controls.eu/vpc-flnkr-grip.html",
       "sha256": "190c847387be1f95c4aee62c097645da85df9398cdc48f3684afd7020a36d4bd",
       "confidence": "high",
-      "shows": ["stick.axis.brake_lever", "stick.button.index.1", "stick.button.index_lower", "stick.button.thumb.1", "stick.button.thumb.2", "stick.gimbal", "stick.hat.dms", "stick.hat.tms", "stick.ministick", "stick.pinky.button", "stick.pinky.lever", "stick.trigger.flip"]
+      "shows": ["stick.axis.brake_lever", "stick.button.index.1", "stick.button.index_lower", "stick.button.thumb.1", "stick.button.thumb.2", "stick.gimbal", "stick.hat.dms", "stick.hat.tms", "stick.ministick", "stick.pinky.button", "stick.pinky.lever", "stick.trigger.flip"],
+      "archive": "https://web.archive.org/web/20251217192428id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-015_01.jpg"
     },
     {
       "model": "virpil-flnkr-grip-standard",
@@ -1241,7 +1338,8 @@
       "page": "https://virpil-controls.eu/vpc-hawk-60-collective-grip.html",
       "sha256": "3cd0ecce7d8848072e3b3b6f7106aa793984c340c7e4e15cb7ca984401847bb4",
       "confidence": "medium",
-      "shows": ["collective.axis.main", "collective.button.1", "collective.button.2", "collective.hat.1", "collective.hat.2", "collective.hat.3", "collective.hat.4", "collective.hat.5", "collective.switch.1"]
+      "shows": ["collective.axis.main", "collective.button.1", "collective.button.2", "collective.hat.1", "collective.hat.2", "collective.hat.3", "collective.hat.4", "collective.hat.5", "collective.switch.1"],
+      "archive": "https://web.archive.org/web/20251218141509id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-012_01.jpg"
     },
     {
       "model": "virpil-hawk-60-collective-grip",
@@ -1255,7 +1353,9 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-012_02.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-hawk-60-collective-grip.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251218141509id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-012_02.jpg",
+      "sha256": "85aa8cb2106df11eaf9b92fc3ece1aa72914ec65a70885f317b0818e64b5f985"
     },
     {
       "model": "virpil-hawk-60-collective-grip",
@@ -1293,14 +1393,20 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-201_29.png",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-mongoost-50-throttle.html",
-      "confidence": "high"
+      "confidence": "high",
+      "sha256": "319170d525af6cf4745c8501de105bc28a84aafb57f731ca520fa21dfef9002c",
+      "archive": "https://web.archive.org/web/20190520083738id_/https://virpil-controls.eu/pub/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-201_29.png",
+      "sha256Alt": ["b7f3ffca7418dc35227f11683ce82b7653fa9bfc6550786001a41070e6157b9f"]
     },
     {
       "model": "virpil-mongoost-50-throttle",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-201_30.png",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-mongoost-50-throttle.html",
-      "confidence": "high"
+      "confidence": "high",
+      "sha256": "ffda33b35ba4ae990069a519ecee327fe3efa2e1fc4601b01d535fafbccd6e17",
+      "archive": "https://web.archive.org/web/20190520083728id_/https://virpil-controls.eu/pub/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-201_30.png",
+      "sha256Alt": ["2ddaa05bc3210048fbba4280a5c1f2559ea99c4c2f7f7458866066f2bd7e8460"]
     },
     {
       "model": "virpil-mongoost-50-throttle",
@@ -1309,7 +1415,9 @@
       "page": "https://virpil-controls.eu/vpc-mongoost-50-throttle.html",
       "sha256": "8ddd0feec36cc6dacf4e010ff64e8724c90cc3cd003cb28e401e3460ed8af391",
       "confidence": "high",
-      "shows": ["throttle.axis", "throttle.axis.rotary.1", "throttle.axis.rotary.2", "throttle.axis.slider.1", "throttle.base.button.1", "throttle.base.button.10", "throttle.base.button.11", "throttle.base.button.12", "throttle.base.button.13", "throttle.base.button.14", "throttle.base.button.2", "throttle.base.button.3", "throttle.base.button.4", "throttle.base.button.5", "throttle.base.button.6", "throttle.base.button.7", "throttle.base.button.8", "throttle.base.button.9", "throttle.base.encoder.1", "throttle.base.encoder.2", "throttle.base.encoder.3", "throttle.base.toggle.1", "throttle.base.toggle.2", "throttle.base.toggle.3", "throttle.base.toggle.4", "throttle.base.toggle.5", "throttle.base.toggle.6"]
+      "shows": ["throttle.axis", "throttle.axis.rotary.1", "throttle.axis.rotary.2", "throttle.axis.slider.1", "throttle.base.button.1", "throttle.base.button.10", "throttle.base.button.11", "throttle.base.button.12", "throttle.base.button.13", "throttle.base.button.14", "throttle.base.button.2", "throttle.base.button.3", "throttle.base.button.4", "throttle.base.button.5", "throttle.base.button.6", "throttle.base.button.7", "throttle.base.button.8", "throttle.base.button.9", "throttle.base.encoder.1", "throttle.base.encoder.2", "throttle.base.encoder.3", "throttle.base.toggle.1", "throttle.base.toggle.2", "throttle.base.toggle.3", "throttle.base.toggle.4", "throttle.base.toggle.5", "throttle.base.toggle.6"],
+      "archive": "https://web.archive.org/web/20190520083808id_/https://virpil-controls.eu/pub/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-201_28.png",
+      "sha256Alt": ["1cbcfc8c204ce0e403c26cd6e40a2a2cc73fe4e1c1c6218eb33983db769f8aef"]
     },
     {
       "model": "virpil-mongoost-50cm-throttle",
@@ -1328,35 +1436,50 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-109_02.png",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-mongoost-50cm-base.html",
-      "confidence": "high"
+      "confidence": "high",
+      "sha256": "683899e8587032c3d78860d7e63395227e96bf9b126c67f49c2066d1e821b4a3",
+      "archive": "https://web.archive.org/web/20200706092855id_/https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-109_02.png",
+      "sha256Alt": ["05d082becba8eb237022f47f02aff532a22643fe94543cc10fca46906558cc91"]
     },
     {
       "model": "virpil-mongoost-50cm2-base",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-109_03.png",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-mongoost-50cm-base.html",
-      "confidence": "high"
+      "confidence": "high",
+      "sha256": "96e8ea50c5b1b31042757780c4d2ed6c73ef05d1e9f140d60c72706d6071b654",
+      "archive": "https://web.archive.org/web/20200706092854id_/https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-109_03.png",
+      "sha256Alt": ["56844cafdde34873171e02aa3d02afad849733f06f4e62eb016b6cb5dc973923"]
     },
     {
       "model": "virpil-mongoost-50cm2-base",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-109_04.png",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-mongoost-50cm-base.html",
-      "confidence": "high"
+      "confidence": "high",
+      "sha256": "1c88a7b76fd7865b32f543e210b78c5ce6fd78d442a0799bfcfb6252007a5839",
+      "archive": "https://web.archive.org/web/20200706092855id_/https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-109_04.png",
+      "sha256Alt": ["dfda911263589e7bc89cae6ab4b135398b29f50d1b95a12b14d06b424d088265"]
     },
     {
       "model": "virpil-mongoost-50cm2-base",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-109_05.png",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-mongoost-50cm-base.html",
-      "confidence": "high"
+      "confidence": "high",
+      "sha256": "a4839efde8570c33e1f652dcbd779bcd522186f221a7afbb42a5ca81aacd28c4",
+      "archive": "https://web.archive.org/web/20200706092855id_/https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-109_05.png",
+      "sha256Alt": ["ad00b6c892a0de7619e9273e91299d95707e913be80b8c75df72971fb58cc871"]
     },
     {
       "model": "virpil-mongoost-50cm2-base",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-109_06.png",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-mongoost-50cm-base.html",
-      "confidence": "high"
+      "confidence": "high",
+      "sha256": "d18564737edbc38d801a7468780bcf1c5db7159a29e4e0c14f0db664a7c6960f",
+      "archive": "https://web.archive.org/web/20200706092854id_/https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-109_06.png",
+      "sha256Alt": ["b10713360e450b3c7144c317583b39c0248d9dc56d11cc5c6be23a1d9e854078"]
     },
     {
       "model": "virpil-mongoost-50cm2-base",
@@ -1365,7 +1488,9 @@
       "page": "https://virpil-controls.eu/vpc-mongoost-50cm-base.html",
       "sha256": "9ff3db659aa5e6bab8e7b0a111a9f7510b154ca89de3ddc0a2e73fddc95e8f9d",
       "confidence": "high",
-      "shows": ["stick.gimbal"]
+      "shows": ["stick.gimbal"],
+      "archive": "https://web.archive.org/web/20200706092855id_/https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-109_01.png",
+      "sha256Alt": ["80039e4ff56bdc6bc4ee4f6bfccca1fa51f47c8610881aa82a02fd320b4aeca8"]
     },
     {
       "model": "virpil-mongoost-50cm2-grip",
@@ -1478,7 +1603,8 @@
       "page": "https://virpil-controls.eu/vpc-mongoost-50cm3-base.html",
       "sha256": "9cf4d499662d0cb4378edf1f3047fca83cf9a4b5edec15d9ab07bdd055ff118c",
       "confidence": "high",
-      "shows": ["stick.gimbal"]
+      "shows": ["stick.gimbal"],
+      "archive": "https://web.archive.org/web/20251223173403id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-109-cm3_2025_01.jpg"
     },
     {
       "model": "virpil-mongoost-50cm3-base",
@@ -1489,7 +1615,8 @@
       "confidence": "high",
       "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
       "width": 1000,
-      "height": 1000
+      "height": 1000,
+      "archive": "https://web.archive.org/web/20251223173358id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-109-cm3_2025_02.jpg"
     },
     {
       "model": "virpil-mongoost-50cm3-base",
@@ -1500,7 +1627,8 @@
       "confidence": "high",
       "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
       "width": 1000,
-      "height": 1000
+      "height": 1000,
+      "archive": "https://web.archive.org/web/20251223173403id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-109-cm3_2025_03.jpg"
     },
     {
       "model": "virpil-mongoost-50cm3-base",
@@ -1511,42 +1639,53 @@
       "confidence": "high",
       "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
       "width": 1000,
-      "height": 1000
+      "height": 1000,
+      "archive": "https://web.archive.org/web/20251223173402id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-109-cm3_2025_04.jpg"
     },
     {
       "model": "virpil-mongoost-50cm3-throttle",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-201-25.jpg",
       "view": "gallery-1",
       "page": "https://virpil-controls.eu/vpc-mongoost-50cm3-throttle.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226162343id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-201-25.jpg",
+      "sha256": "31bc1ae79cca7a355bcdf255d67eb24a3a8bc5deac28c0e2a47ad3a66ebf37df"
     },
     {
       "model": "virpil-mongoost-50cm3-throttle",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-201-26.jpg",
       "view": "gallery-2",
       "page": "https://virpil-controls.eu/vpc-mongoost-50cm3-throttle.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226162341id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-201-26.jpg",
+      "sha256": "9cf2d3f7ce6658e2e9fa3000584a316c3be8808de6aaa91121c8e7c86c90bc6f"
     },
     {
       "model": "virpil-mongoost-50cm3-throttle",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-201-27.jpg",
       "view": "gallery-3",
       "page": "https://virpil-controls.eu/vpc-mongoost-50cm3-throttle.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226162341id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-201-27.jpg",
+      "sha256": "a1cacce16b325fb8fdf8b606466cc76fb6191aba79beac6db51f42a577a15873"
     },
     {
       "model": "virpil-mongoost-50cm3-throttle",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-201-28.jpg",
       "view": "gallery-4",
       "page": "https://virpil-controls.eu/vpc-mongoost-50cm3-throttle.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226162342id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-201-28.jpg",
+      "sha256": "98f746bd62635673658799456c50fe8ca0cfc7be32785226be4517a67ec2a07d"
     },
     {
       "model": "virpil-mongoost-50cm3-throttle",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-201-23.jpg",
       "view": "main",
       "page": "https://virpil-controls.eu/vpc-mongoost-50cm3-throttle.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226162343id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-201-23.jpg",
+      "sha256": "c5d9cbd6a9f6d3c3dc445eb1ea738077301de792a401e2137055aac65fa9693d"
     },
     {
       "model": "virpil-mongoost-50cm3-throttle",
@@ -1658,7 +1797,8 @@
       "page": "https://virpil-controls.eu/r1-falcon-rudder-pedals.html",
       "sha256": "bfd4bd71916a483ca2cd952133a3433fa5c1c3fd395e57dd83d7bd56abba1697",
       "confidence": "medium",
-      "shows": ["pedals.axis.brake_left", "pedals.axis.brake_right", "pedals.axis.rudder"]
+      "shows": ["pedals.axis.brake_left", "pedals.axis.brake_right", "pedals.axis.rudder"],
+      "archive": "https://web.archive.org/web/20251218042843id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-305-001_04.jpg"
     },
     {
       "model": "virpil-r1-falcon-pedals",
@@ -1738,7 +1878,8 @@
       "page": "https://virpil-controls.eu/vpc-sharka-50-collective-grip.html",
       "sha256": "d0e2caf35d9cb1fa128e36ff9e3aea8c93720391c9172bbc4f261c4d8c2f0ce3",
       "confidence": "medium",
-      "shows": ["collective.axis.main", "collective.button.1", "collective.button.2", "collective.button.3", "collective.hat.1", "collective.hat.2", "collective.hat.3", "collective.switch.1", "collective.switch.2", "collective.switch.3"]
+      "shows": ["collective.axis.main", "collective.button.1", "collective.button.2", "collective.button.3", "collective.hat.1", "collective.hat.2", "collective.hat.3", "collective.switch.1", "collective.switch.2", "collective.switch.3"],
+      "archive": "https://web.archive.org/web/20251221072711id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-011_01-e.jpg"
     },
     {
       "model": "virpil-sharka-50-collective-grip",
@@ -1901,7 +2042,8 @@
       "page": "https://virpil-controls.eu/vpc-vfx-grip.html",
       "sha256": "8c81940d8a4ea7f7b2be2ddea47422aa587d36743b0e3e9400d68b569eaf903f",
       "confidence": "medium",
-      "shows": ["stick.axis.brake_lever", "stick.axis.rotary.1", "stick.axis.twist", "stick.button.thumb.1", "stick.button.thumb.10", "stick.button.thumb.11", "stick.button.thumb.12", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6", "stick.button.thumb.7", "stick.button.thumb.8", "stick.button.thumb.9", "stick.gimbal", "stick.hat.tms", "stick.pinky.button", "stick.trigger"]
+      "shows": ["stick.axis.brake_lever", "stick.axis.rotary.1", "stick.axis.twist", "stick.button.thumb.1", "stick.button.thumb.10", "stick.button.thumb.11", "stick.button.thumb.12", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6", "stick.button.thumb.7", "stick.button.thumb.8", "stick.button.thumb.9", "stick.gimbal", "stick.hat.tms", "stick.pinky.button", "stick.trigger"],
+      "archive": "https://web.archive.org/web/20251217192854id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-001.jpg"
     },
     {
       "model": "virpil-vfx-grip",
@@ -1919,7 +2061,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251217192853id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-003.jpg"
     },
     {
       "model": "virpil-vfx-grip",
@@ -1930,7 +2073,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251217192850id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-004.jpg"
     },
     {
       "model": "virpil-vfx-grip",
@@ -1941,7 +2085,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251217192853id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-006.jpg"
     },
     {
       "model": "virpil-vfx-grip",
@@ -1952,7 +2097,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251217192852id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-008.jpg"
     },
     {
       "model": "virpil-vfx-grip",
@@ -1963,56 +2109,71 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1237,
-      "height": 1000
+      "height": 1000,
+      "archive": "https://web.archive.org/web/20251217192851id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/f/vfx.jpg"
     },
     {
       "model": "virpil-vfx-grip-nt",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-008_2024-002_1.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-vfx-grip-nt.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192849id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-002.jpg",
+      "sha256": "0cfc92102dc3a8ca747059820cd4e2e53674117c45f0f889b05144a245e19935"
     },
     {
       "model": "virpil-vfx-grip-nt",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-008_2024-003_1.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-vfx-grip-nt.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192853id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-003.jpg",
+      "sha256": "4f2517b611f0916b8082a218853c3336c2c8aa1050e3ad015cdeb22a9a3f4ad0"
     },
     {
       "model": "virpil-vfx-grip-nt",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-008_2024-004_1.jpg",
       "view": "front",
       "page": "https://virpil-controls.eu/vpc-vfx-grip-nt.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192850id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-004.jpg",
+      "sha256": "2a5602a9fdc13bd2164740e68035337e84340f50923c814fb9c932ae68126d2b"
     },
     {
       "model": "virpil-vfx-grip-nt",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-008_2024-005_1.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-vfx-grip-nt.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192851id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-005.jpg",
+      "sha256": "330700bce92872845b209249f8294bd0928bf3fc671e57e56e521897b702b80d"
     },
     {
       "model": "virpil-vfx-grip-nt",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-008_2024-006_1.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-vfx-grip-nt.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192853id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-006.jpg",
+      "sha256": "5a2147044cef4a572003d0b17f17331e70f9c517fca63995282311c9ffa70ffc"
     },
     {
       "model": "virpil-vfx-grip-nt",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-008_2024-007_1.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-vfx-grip-nt.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192851id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-007.jpg",
+      "sha256": "f958a4c71e99fc325cda5649a1ae50bb592e20f232dfe69e6036a07c73f23e90"
     },
     {
       "model": "virpil-vfx-grip-nt",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-008_2024-008_1.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-vfx-grip-nt.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192852id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-008.jpg",
+      "sha256": "81b5e80469b8af3e749155d458913f12558d651582b60885b5c19039fac6db5a"
     },
     {
       "model": "virpil-vfx-grip-nt",
@@ -2021,7 +2182,8 @@
       "page": "https://virpil-controls.eu/vpc-vfx-grip-nt.html",
       "sha256": "8c81940d8a4ea7f7b2be2ddea47422aa587d36743b0e3e9400d68b569eaf903f",
       "confidence": "medium",
-      "shows": ["stick.axis.brake_lever", "stick.axis.rotary.1", "stick.button.thumb.1", "stick.button.thumb.10", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6", "stick.button.thumb.7", "stick.button.thumb.8", "stick.button.thumb.9", "stick.gimbal", "stick.hat.tms", "stick.pinky.button", "stick.trigger"]
+      "shows": ["stick.axis.brake_lever", "stick.axis.rotary.1", "stick.button.thumb.1", "stick.button.thumb.10", "stick.button.thumb.2", "stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6", "stick.button.thumb.7", "stick.button.thumb.8", "stick.button.thumb.9", "stick.gimbal", "stick.hat.tms", "stick.pinky.button", "stick.trigger"],
+      "archive": "https://web.archive.org/web/20251217192854id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-001.jpg"
     },
     {
       "model": "virpil-vfx-grip-nt",
@@ -2086,7 +2248,10 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-106_23.png",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-warbrd-base.html",
-      "confidence": "high"
+      "confidence": "high",
+      "sha256": "6ed419127bb71a7ef9b2789f4c5467832357090856472fd2792c555484a23867",
+      "archive": "https://web.archive.org/web/20190807134340id_/https://virpil-controls.eu/pub/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-106_23.png",
+      "sha256Alt": ["5f70d65c60730fa17e78e32753a7a158968b054d42286a609b954cdb4814b0f7"]
     },
     {
       "model": "virpil-warbrd-base",
@@ -2111,7 +2276,8 @@
       "page": "https://virpil-controls.eu/vpc-warbrd-d-base.html",
       "sha256": "73bf66e5884926d6c13899dc5f6f83b397fe79ed2f00833736ee38fdaae4835b",
       "confidence": "high",
-      "shows": ["stick.gimbal"]
+      "shows": ["stick.gimbal"],
+      "archive": "https://web.archive.org/web/20251218141531id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-106-001_2024_01.jpg"
     },
     {
       "model": "virpil-warbrd-d-base",
@@ -2122,7 +2288,8 @@
       "confidence": "high",
       "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251218141534id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-106-001_2024_02.jpg"
     },
     {
       "model": "virpil-warbrd-d-base",
@@ -2133,7 +2300,8 @@
       "confidence": "high",
       "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251218141534id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-106-001_2024_03.jpg"
     },
     {
       "model": "virpil-warbrd-d-base",
@@ -2144,7 +2312,8 @@
       "confidence": "high",
       "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251218141535id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-106-001_2024_04.jpg"
     },
     {
       "model": "virpil-warbrd-grip",
@@ -2153,7 +2322,8 @@
       "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
       "sha256": "ef251e68169de78b33fdf5482c6f1454a94abf8aeba4ff3bb60bdf68bc99d042",
       "confidence": "medium",
-      "shows": ["stick.axis.twist", "stick.button.thumb.1", "stick.gimbal", "stick.hat.cms", "stick.hat.tms", "stick.trigger"]
+      "shows": ["stick.axis.twist", "stick.button.thumb.1", "stick.gimbal", "stick.hat.cms", "stick.hat.tms", "stick.trigger"],
+      "archive": "https://web.archive.org/web/20251226055002id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-001_2.jpg"
     },
     {
       "model": "virpil-warbrd-grip",
@@ -2171,7 +2341,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251226054959id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-002_2.jpg"
     },
     {
       "model": "virpil-warbrd-grip",
@@ -2182,7 +2353,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251226055000id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-004_2.jpg"
     },
     {
       "model": "virpil-warbrd-grip",
@@ -2193,7 +2365,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251226054956id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-006_2.jpg"
     },
     {
       "model": "virpil-warbrd-grip",
@@ -2204,7 +2377,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1200,
-      "height": 1200
+      "height": 1200,
+      "archive": "https://web.archive.org/web/20251226054959id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-008_2.jpg"
     },
     {
       "model": "virpil-warbrd-grip",
@@ -2215,7 +2389,8 @@
       "confidence": "high",
       "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
       "width": 1000,
-      "height": 1000
+      "height": 1000,
+      "archive": "https://web.archive.org/web/20251226055000id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/w/a/warbrd_grip_2.jpg"
     },
     {
       "model": "virpil-warbrd-grip-classic",
@@ -2223,7 +2398,8 @@
       "view": "front",
       "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
       "sha256": "4c4e10ecf0f19ac67868b8c628f167c731ffab9fd2aa453e7bc93b041de55c42",
-      "confidence": "medium"
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20251226054959id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-008_2.jpg"
     },
     {
       "model": "virpil-warbrd-grip-classic",
@@ -2232,7 +2408,8 @@
       "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
       "sha256": "ef251e68169de78b33fdf5482c6f1454a94abf8aeba4ff3bb60bdf68bc99d042",
       "confidence": "high",
-      "shows": ["stick.axis.twist", "stick.button.thumb.1", "stick.gimbal", "stick.hat.cms", "stick.hat.tms", "stick.trigger"]
+      "shows": ["stick.axis.twist", "stick.button.thumb.1", "stick.gimbal", "stick.hat.cms", "stick.hat.tms", "stick.trigger"],
+      "archive": "https://web.archive.org/web/20251226055002id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-001_2.jpg"
     },
     {
       "model": "virpil-warbrd-grip-classic",
@@ -2258,6 +2435,1101 @@
       "sha256": "c73da8f752686816b6361ea7ab69ff6473124205eb1423b925f65e9e5abcfadb",
       "confidence": "low",
       "shows": ["pedals.axis.rudder"]
+    },
+    {
+      "model": "virpil-archer-sf-cyclic-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-archer-sf-cyclic-grip.1615.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/archer-sf-cyclic-grip",
+      "sha256": "82f67d47ab8817cd06bff053f9443667e3659ad0c64021b14722290722b48ac7",
+      "confidence": "high",
+      "width": 1280,
+      "height": 1280
+    },
+    {
+      "model": "virpil-archer-sf-cyclic-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-archer-sf-cyclic-grip.1616.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/archer-sf-cyclic-grip",
+      "sha256": "61be74f1ec11b7ba356f168b6a745fa874d40b0c8b61c9a2be00e00fae0fc530",
+      "confidence": "high",
+      "width": 1280,
+      "height": 1280
+    },
+    {
+      "model": "virpil-atlas-ffb-base",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-115-001_02.png",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/atlas-ffb-base",
+      "sha256": "25764e3977f06cb515f92d93c187df398502ca7848f548e7c33c2e7e0be96238",
+      "confidence": "medium",
+      "width": 2560,
+      "height": 2560
+    },
+    {
+      "model": "virpil-atlas-ffb-base",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-115-001_01.png",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/atlas-ffb-base",
+      "sha256": "32e20e955fd4dc176ccaaafd2e8c58171592520d948654c3723deb5541a0beb8",
+      "confidence": "medium",
+      "width": 2560,
+      "height": 2560
+    },
+    {
+      "model": "virpil-atlas-pro-ffb-base",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-115-001_02.png",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/atlas-pro-ffb-base",
+      "sha256": "25764e3977f06cb515f92d93c187df398502ca7848f548e7c33c2e7e0be96238",
+      "confidence": "medium",
+      "width": 2560,
+      "height": 2560
+    },
+    {
+      "model": "virpil-atlas-pro-ffb-base",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-115-001_01.png",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/atlas-pro-ffb-base",
+      "sha256": "32e20e955fd4dc176ccaaafd2e8c58171592520d948654c3723deb5541a0beb8",
+      "confidence": "medium",
+      "width": 2560,
+      "height": 2560
+    },
+    {
+      "model": "virpil-b-jet-yoke-handle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/BJET_01.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/b-jet-yoke-handle",
+      "sha256": "35f568e013cf93611fea6a41ccf29f72ed03ff6890b459d9177e9f9d1ab6ee48",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-b-jet-yoke-handle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/BJET_02.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/b-jet-yoke-handle",
+      "sha256": "3bd2f1b822e0543c05bb651685f89c6e80fc10f4736bda9c01114805bfbce8ca",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aero-l-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-017-L_02.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/cdt-aero-l-grip",
+      "sha256": "11bbd98e4d16d9986a0de63447fbb5125016732c343b0522bb79df4c7f9e9967",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aero-l-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-017-L_01.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/cdt-aero-l-grip",
+      "sha256": "57779fefad84297eb06f66e860233cadfe5c3183c7580ce51c73eb85aaae6e95",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aero-r-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-cdt-aero-r-grip.1536.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/cdt-aero-r-grip",
+      "sha256": "ddf28c7eb5b0c638fa417591a4d7f82f6294cd7e013a46e734975ea84b94124d",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aero-r-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-cdt-aero-r-grip.1543.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/cdt-aero-r-grip",
+      "sha256": "67f8067110a1a97e02b3bba3271e8e1f17210004e4efcd1a73ad9b9013a045a4",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-l",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-L_01.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-l-flightstick",
+      "sha256": "52103f26b32b46a6c72a8ea6d81bcbf9a4956efc0da58a44304164fbd4428e9e",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-l",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-L_02.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-l-flightstick",
+      "sha256": "80426f867ae84fbf5c21077658ce689a797b9e153ed01b017b78974d06679797",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-r",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-cdt-aeromax-r-flightstick.1378.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-r-flightstick",
+      "sha256": "62e1e542260526cfb9b0235c9fdd56cc05317183976c07eb0597af5aea673ff7",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-r",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-cdt-aeromax-r-flightstick.1379.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-r-flightstick",
+      "sha256": "abaceb5db07100dac1aea68a294876f5e038870ec19d73f12146bed99cc7a2e2",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-constellation-vega-yoke-handle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VEGA_01.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/constellation-vega-yoke-handle",
+      "sha256": "b7e0a311fc9a5503ef7fa2756b287316a2ee9d7fac064b81c473234eb025a0dc",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-constellation-vega-yoke-handle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VEGA_02.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/constellation-vega-yoke-handle",
+      "sha256": "9c8a80700969c43043d7cf1fb1661625b5b8511a510bc9a9b0f40a25f167a713",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-mongoost-50cm4-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-204_00.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/mongoost-50cm4-throttle",
+      "sha256": "79b26ed9f80da350fdbf5282c95b57a0c2ba72c560dc9f413ef9d9b4169c665b",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-mongoost-50cm4-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-204_01.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/mongoost-50cm4-throttle",
+      "sha256": "7d40804eec65a744df68c6bd9e9f828f37a7b59a36696925255ffe9bf93475b5",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-p-jet-yoke-handle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/PJET_01.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/p-jet-yoke-handle",
+      "sha256": "b4da08f6624470173be0b9f811b4762fabc8951efd949d172919de22b74744c8",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-p-jet-yoke-handle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/PJET_02.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/p-jet-yoke-handle",
+      "sha256": "51c8d64b96d62d0fdf28bb9b50cc6be2cca8b126c06a98d81db0c2ed9910e93e",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-r1-falcon-pedals",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-305-001_04.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/r1-falcon-rudder-pedals",
+      "sha256": "9f1e5db77a14f599e393a8aa785eac99e3595b79b704f0ff61ae4483cd6f4937",
+      "confidence": "high",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-r1-falcon-pedals",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-305-001_05.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/r1-falcon-rudder-pedals",
+      "sha256": "db2e21ad3c0d55c759619c55a5bf52517ec9dfba2b21a1adbd3980456df994c3",
+      "confidence": "high",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-r1-legend-pedals",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-305-002_01.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/r1-legend-rudder-pedals",
+      "sha256": "a60092edcee9fbcc6c23ed3089734c55a986702774e10811127ff9b882e0c28e",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-r1-legend-pedals",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-305-002_02.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/r1-legend-rudder-pedals",
+      "sha256": "f3d91d7890ef1abe56acc1359ee5bb29d66c9166ca006ee094b8973390cb8ced",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vector-flight-yoke-base",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VectorYoke_01.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/vector-flight-yoke-base",
+      "sha256": "0873cbd081d6778ac580ceb8bced9063416352985bce961d5183bf0d96925662",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vector-flight-yoke-base",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VectorYoke_02.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/vector-flight-yoke-base",
+      "sha256": "62ec940c0fdd170267e2dc1f9d4103f89a81b1340f81bc09a7f07a818545505f",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-hawk-60-collective-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-hawk-60-collective-grip.774.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/vpc-hawk-60-collective-grip",
+      "sha256": "218bcde5380e10023c44f4893e0445865ec78e9b271ad529864c9d51aba57c5a",
+      "confidence": "high",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-hawk-60-collective-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-hawk-60-collective-grip.775.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/vpc-hawk-60-collective-grip",
+      "sha256": "b3dbebb557446b41e16f4deaa48465173da1e8bccf2fccae5e2e70e12d90e793",
+      "confidence": "high",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-rotor-tcs-plus-base",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-rotor-tcs-plus-base-upgraded.1038.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/vpc-rotor-tcs-plus-base-upgraded",
+      "sha256": "ae094b898ce4c3b3396c166e7fb26219c535ce6256d202fb936f8b527bafd748",
+      "confidence": "medium",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-rotor-tcs-plus-base",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-rotor-tcs-plus-base-upgraded.1039.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/vpc-rotor-tcs-plus-base-upgraded",
+      "sha256": "6d763b2505f2f2f662687e2e9f7e47bc7fc9d753904a1e47744c6021de276d11",
+      "confidence": "medium",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-control-panel-3",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-universal-control-panel-3.994.jpg",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/vpc-universal-control-panel-3",
+      "sha256": "62e3665c9d9c6c0cda1210d4cb84e99e300ca82b2ca0d0781482bfb3b2cae1fb",
+      "confidence": "high",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-control-panel-3",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-universal-control-panel-3.995.jpg",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/vpc-universal-control-panel-3",
+      "sha256": "e16447aed044b5f0a1f02127a9b12a83cd97dd2a16b54f07b86f300e3ab9e60e",
+      "confidence": "high",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-vmax-prime-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-vmax-prime-throttle.1218.png",
+      "view": "gallery-1",
+      "page": "https://eu.virpil-controls.com/products/vpc-vmax-prime-throttle",
+      "sha256": "17a751b0a964be3b88b2c84f8b5f8cc616f69fa968bd75533e6223e3cda65112",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vmax-prime-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-vmax-prime-throttle.1219.png",
+      "view": "gallery-2",
+      "page": "https://eu.virpil-controls.com/products/vpc-vmax-prime-throttle",
+      "sha256": "42b7684e9a69db74c40f93ba0dbbb9a9a237b4f374ac27d74f0343d3adff35cd",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-archer-sf-cyclic-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-archer-sf-cyclic-grip.1618.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/archer-sf-cyclic-grip",
+      "sha256": "66e91ac8f7f4ea0cc4411936bf3be632f06c3621f79872a6839b538effc36ce1",
+      "confidence": "medium",
+      "width": 1280,
+      "height": 1280
+    },
+    {
+      "model": "virpil-cdt-aero-l-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-017-L_06.jpg",
+      "view": "side",
+      "page": "https://eu.virpil-controls.com/products/cdt-aero-l-grip",
+      "sha256": "16c0e6a00eeedfa40f4086bba7b85de7d274b23b3ca2ecaf5e98bc53be588463",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aero-l-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-017-L_08.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/cdt-aero-l-grip",
+      "sha256": "efce36b07c96971ae2a9ea320adc742c8cffe1dfc2fa56e59f81552123d9a1f1",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aero-r-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-cdt-aero-r-grip.1538.jpg",
+      "view": "side",
+      "page": "https://eu.virpil-controls.com/products/cdt-aero-r-grip",
+      "sha256": "d453e0dbbfcf0a6ce944d6538023dec2e1a6ea3a0d143ef0efb9d889a2d9d88b",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-l",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-L_03.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-l-flightstick",
+      "sha256": "fd08b0a71462a9ccb390edabceb231980b0be4ca7ecc6a1c74de1adca559a517",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-l",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-L_04.jpg",
+      "view": "back",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-l-flightstick",
+      "sha256": "d03448551e6f8e94cee8bb6c3fbd1d6d3f9312cc82f8b0a8ea0f4f1d57168403",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-l",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-L_06.jpg",
+      "view": "side",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-l-flightstick",
+      "sha256": "5e173bcce23ea969981a03f98ad52781b3f710be6f24e748d89346e4861f61dd",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-l",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-L_08.jpg",
+      "view": "front",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-l-flightstick",
+      "sha256": "a6545ddde72580c3d579800f8797b4373beb8a46192096dc6755dbcb54be30d0",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-lz",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-LZ_08.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-lz-flightstick-omnithrottle",
+      "sha256": "2386c5a0a6af92b7496b3d538c9f45e06d8f915098eda73322e9c66fdacf7554",
+      "confidence": "medium",
+      "width": 1200,
+      "height": 1200,
+      "shows": ["stick.axis.twist", "stick.button.index_lower", "stick.button.thumb.1", "stick.button.thumb.2", "stick.gimbal", "stick.hat.1", "stick.hat.cms", "stick.hat.dms", "stick.hat.tms", "stick.ministick"]
+    },
+    {
+      "model": "virpil-cdt-aeromax-lz",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-LZ_01.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-lz-flightstick-omnithrottle",
+      "sha256": "361b3833cb39efe1cec1db1d8b523f9e39488d339693517271f86bfb2da8597a",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-lz",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-LZ_02.jpg",
+      "view": "side",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-lz-flightstick-omnithrottle",
+      "sha256": "6fa7b40fdb8d3e523e2619f20fc22c1f60fca39a0fd7f95364cdde958f16bc30",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-lz",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-LZ_03.jpg",
+      "view": "side",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-lz-flightstick-omnithrottle",
+      "sha256": "6278c1542002505841b3aad180156f60b995cbba011b236038840eb51a9318ca",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-lz",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-LZ_05.jpg",
+      "view": "back",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-lz-flightstick-omnithrottle",
+      "sha256": "0981d612d6ba9ee50d26176ece20a7f6a578349ab35696d32d26470efbc38976",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-lz",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-LZ_07.jpg",
+      "view": "front",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-lz-flightstick-omnithrottle",
+      "sha256": "76969ccccfe956899fb535675f666f75af7371fa21a5ca582c7bba26d61100a6",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-rz",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-RZ_08.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-rz-flightstick-omnithrottle",
+      "sha256": "ccbf2b3c0a2ac698660fcf566e71318311e13165342091311602b0fd439fa952",
+      "confidence": "medium",
+      "width": 1200,
+      "height": 1200,
+      "shows": ["stick.axis.twist", "stick.button.index_lower", "stick.button.thumb.1", "stick.button.thumb.2", "stick.gimbal", "stick.hat.1", "stick.hat.cms", "stick.hat.dms", "stick.hat.tms", "stick.ministick"]
+    },
+    {
+      "model": "virpil-cdt-aeromax-rz",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-RZ_01.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-rz-flightstick-omnithrottle",
+      "sha256": "e16f646816a2bd03d09fa77981a48edd0d63399c87d31be72335c4d3f6e9f1da",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-rz",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-RZ_02.jpg",
+      "view": "back",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-rz-flightstick-omnithrottle",
+      "sha256": "131c8380761f6b7500f8c52ac20486d0c41cd8c0ba9bea98cde4319bcf6af983",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-rz",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-RZ_04.jpg",
+      "view": "side",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-rz-flightstick-omnithrottle",
+      "sha256": "74a788fc4122b4d37dc5a18581a28e70c4d26ead83c93f482ae9f54dbac07a6c",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-rz",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-RZ_07.jpg",
+      "view": "side",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-rz-flightstick-omnithrottle",
+      "sha256": "e9f3d3c70db6ad0bcd1aa38337ef6aafd7eeb9308ce8cd80d4f4146cfc867651",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-cdt-aeromax-rz",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-RZ_06.jpg",
+      "view": "front",
+      "page": "https://eu.virpil-controls.com/products/cdt-aeromax-rz-flightstick-omnithrottle",
+      "sha256": "050835b2930b94ad19334058b04cd568551c3543ff78afc5021c3c717d06a1fc",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-flnkr-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-015_02.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/vpc-flnkr-grip",
+      "sha256": "f76676be69d8d2328383fbcb59f4d38c640e0052f552bee6b54bf4f1716fa399",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-flnkr-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-015_03.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/vpc-flnkr-grip",
+      "sha256": "49445df242875638914944540c0b8be08a72757df202f19f4060fa5c80533fa3",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-flnkr-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-015_04.jpg",
+      "view": "back",
+      "page": "https://eu.virpil-controls.com/products/vpc-flnkr-grip",
+      "sha256": "0fe6642fbd566bed39e71363f4db9c4ed91f39930ab39554ebb2ca6c90e9a595",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-flnkr-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-015_06.jpg",
+      "view": "left",
+      "page": "https://eu.virpil-controls.com/products/vpc-flnkr-grip",
+      "sha256": "f4c60d36cd6da81a896af64490edcb6c0868785a8db15f42707970c475f0d973",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-flnkr-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-015_08.jpg",
+      "view": "front",
+      "page": "https://eu.virpil-controls.com/products/vpc-flnkr-grip",
+      "sha256": "1cb1b179ff7b246bfb0f0b4850d1e4c65b6be0d4600fb2f2a86e00b5e9ad3ac7",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-mongoost-50cm4-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-204_03.jpg",
+      "view": "front",
+      "page": "https://eu.virpil-controls.com/products/mongoost-50cm4-throttle",
+      "sha256": "9a4037c302ceaf341e04d321d00145191d68e1f380ba4c4128ff4185d08adbdb",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-rotor-tcs-base",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-111-200_01.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/vpc-rotor-tcs-base-upgraded",
+      "sha256": "9f3a5a7222f75a83f55801199e5454c39ce1e463f6f6213c74ade37a188e8eb1",
+      "confidence": "low",
+      "width": 1000,
+      "height": 1000,
+      "shows": ["collective.axis.main"]
+    },
+    {
+      "model": "virpil-rotor-tcs-base",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-111-200_02.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/vpc-rotor-tcs-base-upgraded",
+      "sha256": "e1e7c884058380d7d3bd95e81bc9d86129afa9afac2fe56f3d93a092ab9a5323",
+      "confidence": "high",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-vector-emc-panel",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-414-003_01.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/vector-emc-panel",
+      "sha256": "a5732cb888ac159945457a6b0c008fee76ebfe111e59d7a897ebfe704ee7d65e",
+      "confidence": "low",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vector-flight-yoke-base",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VectorYoke_03.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/vector-flight-yoke-base",
+      "sha256": "b64d6468cd5cc6d9248ed0a8acf71a287f23b70def38faee94e35279720d2371",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vector-gmc-panel",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-414-002_01.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/vector-gmc-panel",
+      "sha256": "aaa91c07d8b21f8eb7fb652ca782487bdb386d4099bdc468362454f532c32d97",
+      "confidence": "low",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vector-lmc-panel",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-414-001_01.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/vector-lmc-panel",
+      "sha256": "d574df0602f5d1906234a91c0941fc7aef7a4ad432b3fa0ea5a5e8abb907ba85",
+      "confidence": "low",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vmax-prime-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-vmax-prime-throttle.1222.png",
+      "view": "front",
+      "page": "https://eu.virpil-controls.com/products/vpc-vmax-prime-throttle",
+      "sha256": "c870db2ed61cc64b66c2ee74268c0bbbc0a4d98d98075d531584b73640320e24",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-ace-flight-pedals",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-pedals_coll01.jpg",
+      "view": "three-quarter",
+      "page": "https://virpil-controls.eu/vpc-ace-collection-pedals.html",
+      "sha256": "a8edee0c9b68f1e3e5b29c38df9ab062e2a504ae29ee051020aeaf34bb3f35c1",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20220718012624id_/https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-pedals_coll01.jpg",
+      "width": 1000,
+      "height": 1320
+    },
+    {
+      "model": "virpil-ace-torq-pedals",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-304_2022_02.jpg",
+      "view": "three-quarter",
+      "page": "https://virpil-controls.eu/vpc-ace-torq-rudder-pedals.html",
+      "sha256": "c2372b5f346c52858c423243884b44b8c0559a5743fa3c8aa3bfbf5d3b14febb",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251224211304id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-304_2022_02.jpg",
+      "licence": "(c) Virpil Controls; maker's product photo, linked only, not redistributed",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-cdt-vmax-throttle",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/a7ed4a3d53d2ddac040eb53775cd15b9/v/p/vpc-202-001_s1.jpg",
+      "view": "main",
+      "page": "https://virpil-controls.eu/vpc-cdt-vmax-throttle.html",
+      "sha256": "be13e32906a57c13b5115479e0794453c7649715564f6e608445f4c6e9a57c8b",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20240714232043id_/https://virpil-controls.eu/media/catalog/product/cache/a7ed4a3d53d2ddac040eb53775cd15b9/v/p/vpc-202-001_s1.jpg",
+      "width": 1000,
+      "height": 1320,
+      "shows": ["throttle.axis", "throttle.axis.rotary.1", "throttle.axis.rotary.2", "throttle.axis.slider.1", "throttle.button.1", "throttle.button.4"]
+    },
+    {
+      "model": "virpil-cdt-vmax-throttle",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/a7ed4a3d53d2ddac040eb53775cd15b9/v/p/vpc-202-001_s2.jpg",
+      "view": "three-quarter",
+      "page": "https://virpil-controls.eu/vpc-cdt-vmax-throttle.html",
+      "sha256": "a7d8ae46740fd8e7c1675a326e052f59be7a981df0439f7d52c1841b74f73dc4",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20240714232048id_/https://virpil-controls.eu/media/catalog/product/cache/a7ed4a3d53d2ddac040eb53775cd15b9/v/p/vpc-202-001_s2.jpg",
+      "width": 1000,
+      "height": 1320
+    },
+    {
+      "model": "virpil-mongoost-50cm2-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-007-mongoost50cm2-02.jpg",
+      "view": "front",
+      "page": "https://virpil-controls.eu/vpc-mongoost-50cm2-grip.html",
+      "sha256": "7183f2fd6c92838549d8ce6b8c4c034373cae0e76b1eeed9e0ee2a5048586958",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20210810132531id_/https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-007-mongoost50cm2-02.jpg",
+      "width": 1000,
+      "height": 1320
+    },
+    {
+      "model": "virpil-mongoost-50cm2-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-007-mongoost50cm2-04.jpg",
+      "view": "back",
+      "page": "https://virpil-controls.eu/vpc-mongoost-50cm2-grip.html",
+      "sha256": "a0e9e4710cd70a4e5adec6b41c351fb0d6923110b23a6befa45c65f1c396f9a1",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20210810132531id_/https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-007-mongoost50cm2-04.jpg",
+      "width": 1000,
+      "height": 1320
+    },
+    {
+      "model": "virpil-mongoost-50cm2-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-007-mongoost50cm2-01.jpg",
+      "view": "three-quarter",
+      "page": "https://virpil-controls.eu/vpc-mongoost-50cm2-grip.html",
+      "sha256": "571935b6129dffc4143d186014c8ddb9392070fb6b54697cda89582f920c2b33",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20220806031438id_/https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-007-mongoost50cm2-01.jpg",
+      "width": 1000,
+      "height": 1320,
+      "shows": ["stick.axis.brake_lever", "stick.button.thumb.1", "stick.button.thumb.2", "stick.button.thumb.3", "stick.gimbal", "stick.hat.cms", "stick.hat.dms", "stick.hat.tms", "stick.hat.trim", "stick.pinky.lever"]
+    },
+    {
+      "model": "virpil-mongoost-50cm2-throttle",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-201-002-mongoost50cm2throttle_02.jpg",
+      "view": "gallery-1",
+      "page": "https://virpil-controls.eu/vpc-mongoost-50cm2-throttle.html",
+      "sha256": "ab37cab734be3bb9ab8bad4c2fcd546225bf64312abffd5255f5c476fc6e4bd1",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20210211104233id_/https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-201-002-mongoost50cm2throttle_02.jpg",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-mongoost-50cm2-throttle",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-201-002-mongoost50cm2throttle_03.jpg",
+      "view": "gallery-2",
+      "page": "https://virpil-controls.eu/vpc-mongoost-50cm2-throttle.html",
+      "sha256": "7b0214262395dfbbf734dd25a2699a59bc90a8396c178929e445dc695609dedc",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20210211104233id_/https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-201-002-mongoost50cm2throttle_03.jpg",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-mongoost-50cm2-throttle",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-201-002-mongoost50cm2throttle_04.jpg",
+      "view": "gallery-3",
+      "page": "https://virpil-controls.eu/vpc-mongoost-50cm2-throttle.html",
+      "sha256": "9f71830355749a5724438317fb48b199022accfbdb0ecfbc8db3b6c202faf046",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20210118152735id_/https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-201-002-mongoost50cm2throttle_04.jpg",
+      "width": 1000,
+      "height": 1320
+    },
+    {
+      "model": "virpil-mongoost-50cm2-throttle",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-201-002-mongoost50cm2throttle_08.jpg",
+      "view": "gallery-7",
+      "page": "https://virpil-controls.eu/vpc-mongoost-50cm2-throttle.html",
+      "sha256": "f6ef860f09fa3f0107b567baa69a6054e6ab036803cd6dc165974912988222ef",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20210919031005id_/https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-201-002-mongoost50cm2throttle_08.jpg",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-mongoost-50cm2-throttle",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-201-002-mongoost50cm2throttle_01.jpg",
+      "view": "main",
+      "page": "https://virpil-controls.eu/vpc-mongoost-50cm2-throttle.html",
+      "sha256": "d06f5837541383253f64c5ea82bcfeec9c957bad928b72553bcf7c968fa25c8b",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20210211104234id_/https://virpil-controls.eu/media/catalog/product/cache/ecd051e9670bd57df35c8f0b122d8aea/v/p/vpc-201-002-mongoost50cm2throttle_01.jpg",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-sharka-50-control-panel",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-403_02_1.jpg",
+      "view": "gallery-1",
+      "page": "https://virpil-controls.eu/vpc-sharka-50-control-panel.html",
+      "sha256": "0bdf34e4929ac91600243e182d52651fdb0c587fb657a837e75a7ccb4f2ad29e",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20220403193504id_/https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-403_02_1.jpg",
+      "width": 1000,
+      "height": 1320
+    },
+    {
+      "model": "virpil-sharka-50-control-panel",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-403_01_1.jpg",
+      "view": "main",
+      "page": "https://virpil-controls.eu/vpc-sharka-50-control-panel.html",
+      "sha256": "abe732cca588153c4445f0907f105bc5677f2085b42cca4b534cf6f16080ad85",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20211112160608id_/https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-403_01_1.jpg",
+      "width": 1000,
+      "height": 1320
+    },
+    {
+      "model": "virpil-warbrd-base",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-106_16.png",
+      "view": "three-quarter",
+      "page": "https://virpil-controls.eu/vpc-warbrd-base.html",
+      "sha256": "88fa21ca41bdd2fbb9c5b5eb15017329cd963b4052685bbdaced7d6583faa2cd",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20201229192035id_/https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-106_16.png",
+      "width": 1000,
+      "height": 1320,
+      "shows": ["stick.gimbal"]
+    },
+    {
+      "model": "virpil-warbrd-rudder-pedals",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/a7ed4a3d53d2ddac040eb53775cd15b9/v/p/vpc-pedals_war01.jpg",
+      "view": "three-quarter",
+      "page": "https://virpil-controls.eu/vpc-warbrd-rudder-pedals.html",
+      "sha256": "56c54f22747c2d3ef08be0200594cec485fe527f4ce984540118533da0679a21",
+      "confidence": "low",
+      "archive": "https://web.archive.org/web/20240714231253id_/https://virpil-controls.eu/media/catalog/product/cache/a7ed4a3d53d2ddac040eb53775cd15b9/v/p/vpc-pedals_war01.jpg",
+      "width": 1000,
+      "height": 1320,
+      "shows": ["pedals.axis.rudder"]
+    },
+    {
+      "model": "virpil-constellation-delta-grip",
+      "url": "http://virpil.com/images/blog/announcements/constellation/VPCConstellation_DELTA.jpg",
+      "view": "sheet",
+      "page": "https://virpil-controls.eu/vpc-constellation-delta-grip.html",
+      "sha256": "2950dbbae7d3f69a6298857eb52fb2603205ed8836b9f3288f66627ebf584706",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20220520133643id_/https://virpil.com/images/blog/announcements/constellation/VPCConstellation_DELTA.jpg",
+      "width": 1200,
+      "height": 715
+    },
+    {
+      "model": "virpil-constellation-delta-grip",
+      "url": "http://virpil.com/images/blog/announcements/constellation/VPCConstellation_DELTA3.jpg",
+      "view": "sheet",
+      "page": "https://virpil-controls.eu/vpc-constellation-delta-grip.html",
+      "sha256": "b1b39fcaeb0d61b1210bfee8458d323286062652af910f4b146f87f63ab6f252",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20250801043631id_/https://virpil.com/images/blog/announcements/constellation/VPCConstellation_DELTA3.jpg",
+      "width": 1200,
+      "height": 715
+    },
+    {
+      "model": "virpil-warbrd-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-001_2.jpg",
+      "view": "gallery-1",
+      "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
+      "sha256": "ef251e68169de78b33fdf5482c6f1454a94abf8aeba4ff3bb60bdf68bc99d042",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226055002id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-001_2.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-warbrd-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-002_2.jpg",
+      "view": "gallery-2",
+      "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
+      "sha256": "1f656249911164e07da1fb4424a39bf4b5512461db5a77091c7cb1ac8f03ba52",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226054959id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-002_2.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-warbrd-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-003_2.jpg",
+      "view": "gallery-3",
+      "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
+      "sha256": "3f4af4074af8a9911e1013df523e706965510e2655eef348adc8d39f2cb93be8",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226054958id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-003_2.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-warbrd-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-004_2.jpg",
+      "view": "gallery-4",
+      "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
+      "sha256": "1786a11ded514d35b4cee0cc1c1c7297a287b5a61a1766f4e35ae732aee0ad37",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226055000id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-004_2.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-warbrd-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-005_2.jpg",
+      "view": "gallery-5",
+      "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
+      "sha256": "55c2e671921b914ec4faf8ca01207da0e9e6ec31214850e4a410f6a841c218b7",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226055003id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-005_2.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-warbrd-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-006_2.jpg",
+      "view": "gallery-6",
+      "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
+      "sha256": "d3eda4f4ec238245a85e60a090e1c53fdd11c85dcd66e054b9e499a03806a68c",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226054956id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-006_2.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vfx-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-001.jpg",
+      "view": "gallery-1",
+      "page": "https://virpil-controls.eu/vpc-vfx-grip.html",
+      "sha256": "8c81940d8a4ea7f7b2be2ddea47422aa587d36743b0e3e9400d68b569eaf903f",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192854id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-001.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vfx-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-002.jpg",
+      "view": "gallery-2",
+      "page": "https://virpil-controls.eu/vpc-vfx-grip.html",
+      "sha256": "0cfc92102dc3a8ca747059820cd4e2e53674117c45f0f889b05144a245e19935",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192849id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-002.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vfx-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-004.jpg",
+      "view": "gallery-4",
+      "page": "https://virpil-controls.eu/vpc-vfx-grip.html",
+      "sha256": "2a5602a9fdc13bd2164740e68035337e84340f50923c814fb9c932ae68126d2b",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192850id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-004.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vfx-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-005.jpg",
+      "view": "gallery-5",
+      "page": "https://virpil-controls.eu/vpc-vfx-grip.html",
+      "sha256": "330700bce92872845b209249f8294bd0928bf3fc671e57e56e521897b702b80d",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192851id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-005.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vfx-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-006.jpg",
+      "view": "gallery-6",
+      "page": "https://virpil-controls.eu/vpc-vfx-grip.html",
+      "sha256": "5a2147044cef4a572003d0b17f17331e70f9c517fca63995282311c9ffa70ffc",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192853id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-006.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vfx-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-007.jpg",
+      "view": "gallery-7",
+      "page": "https://virpil-controls.eu/vpc-vfx-grip.html",
+      "sha256": "f958a4c71e99fc325cda5649a1ae50bb592e20f232dfe69e6036a07c73f23e90",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192851id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-007.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-vfx-grip",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-008.jpg",
+      "view": "gallery-8",
+      "page": "https://virpil-controls.eu/vpc-vfx-grip.html",
+      "sha256": "81b5e80469b8af3e749155d458913f12558d651582b60885b5c19039fac6db5a",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192852id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-008.jpg",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "virpil-dual-sf-collective-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-014_03.jpg",
+      "view": "gallery-1",
+      "page": "https://us.virpil-controls.com/products/dual-sf-collective-grip",
+      "sha256": "8cfc9f58e1de9e49d1f8a106656862f52ef0a326f4befb776317806cce102f96",
+      "confidence": "high",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-dual-sf-collective-grip",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-014_04.jpg",
+      "view": "gallery-2",
+      "page": "https://us.virpil-controls.com/products/dual-sf-collective-grip",
+      "sha256": "8c77e87f242c127b144fecb7f501b4420000b91c4d08c3abdee065eaa3e4807b",
+      "confidence": "high",
+      "licence": "(c) VIRPIL Controls; maker's product photo, linked only, not redistributed",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "virpil-cdt-vmax-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-cdt-vmax-throttle.1046.jpg",
+      "view": "main",
+      "page": "https://eu.virpil-controls.com/products/cdt-vmax-throttle",
+      "sha256": "6ace12eaae01f3ed3ef1bc4fbd38214730f9fb588920d41348af2a9e2fd82356",
+      "confidence": "medium",
+      "width": 1000,
+      "height": 1000,
+      "shows": ["throttle.axis", "throttle.axis.rotary.1", "throttle.axis.rotary.2", "throttle.axis.slider.1", "throttle.button.1", "throttle.button.4"]
+    },
+    {
+      "model": "virpil-cdt-vmax-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-cdt-vmax-throttle.1047.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/cdt-vmax-throttle",
+      "sha256": "b5d3abcf3bba316ed8c3ff1c3bf518ceb9ec73947a160ac4e8711731387ec983",
+      "confidence": "medium",
+      "width": 1000,
+      "height": 1000
     }
   ]
 }

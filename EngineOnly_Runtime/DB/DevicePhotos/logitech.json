@@ -1236,6 +1236,46 @@
       "archive": "https://web.archive.org/web/20071021103715id_/http://www.saitek.com/images/300dpi/Joystick_PS23m_ST290Pro_Top_ProductImage.jpg",
       "width": 1772,
       "height": 1772
+    },
+    {
+      "model": "logitech-x36",
+      "url": "http://www.saitek.com/images/product/x36.jpg",
+      "view": "main",
+      "page": "http://www.saitek.com/french/product/x36.htm",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20010606170937id_/http://www.saitek.com:80/images/product/x36.jpg",
+      "sha256": "2f90f33cfb848692413e22008f146849fe3151642e090d2c3ec79a1ae4a46619"
+    },
+    {
+      "model": "saitek-cyborg-v1-stick",
+      "url": "http://saitek.com/uk/images/product/cyborg_v1stick.jpg",
+      "view": "main",
+      "page": "http://www.saitek.com/uk/prod/cyborgv1stick.htm",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20100102062737id_/http://saitek.com/uk/images/product/cyborg_v1stick.jpg",
+      "sha256": "0e818185785a98d8c73d41290ae6a0f47c5f3e3987385936a3e3853f5b408cc5"
+    },
+    {
+      "model": "saitek-st90",
+      "url": "http://www.saitek.com/uk/images/product/pcp/st90.jpg",
+      "view": "main",
+      "page": "http://www.saitek.com/uk/prod/st90.htm",
+      "sha256": "33aa3d542af6be53770ad5d490557d7d20773889ac3650536bb186a5dba26dcc",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20060222102944id_/http://www.saitek.com/uk/images/product/pcp/st90.jpg",
+      "width": 360,
+      "height": 360
+    },
+    {
+      "model": "saitek-st200",
+      "url": "http://saitek.com/images/prodimages/pcp/st200.jpg",
+      "view": "three-quarter",
+      "page": "http://www.saitek.com/uk/prod/st200.htm",
+      "sha256": "09cb9fbd99e566cd00ad748e15b8226c6f869f9c7c82fe028d73518efb11a258",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20030110040220id_/http://saitek.com/images/prodimages/pcp/st200.jpg",
+      "width": 278,
+      "height": 305
     }
   ]
 }

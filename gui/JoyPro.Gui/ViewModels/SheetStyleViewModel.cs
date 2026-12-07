@@ -325,7 +325,7 @@ public sealed partial class SheetStyleViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or ArgumentException)
         {
-            Status = T("The preset could not be saved: {0}", ex.Message);
+            Status = T("The preset could not be saved: {0}", UiErrors.Text(ex));
             return;
         }
         RefreshPresets();
@@ -346,7 +346,7 @@ public sealed partial class SheetStyleViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
-            Status = T("The preset could not be deleted: {0}", ex.Message);
+            Status = T("The preset could not be deleted: {0}", UiErrors.Text(ex));
             return;
         }
         RefreshPresets();

@@ -113,16 +113,27 @@
   "note": "The F-16EX has more thumb hats than an F-16 grip (the left-side extension adds a hat and a mini-stick), so which hat is TMS, DMS or CMS cannot be told from the photo -> TMS/DMS/CMS are candidates only. The trigger sits under the head on the front and is hidden (only a red edge shows). The photo shows the grip only, so the gimbal is not marked.",
   "callouts": {
     "version": 1,
-    "width": 1660,
-    "height": 1831,
-    "picture": [30, 30, 1600, 1600],
+    "width": 2276,
+    "height": 2322,
+    "picture": [646, 293, 1600, 1600],
     "rowHeight": 38,
     "mainWidth": 323,
     "modWidth": 209,
-    "otherY": 1660,
+    "otherY": 1923,
     "tables": [
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "other", "x": 30, "y": 1698, "width": 570, "modifier": true, "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.hat.trim", "title": "Trim hat", "parts": ["stick.hat.trim"], "side": "top", "x": 1327.5, "y": 30, "width": 570, "modifier": true, "spot": [0.47, 0.12], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.trim"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.trim", "noNumber": true}]},
+      {"id": "stick.weapon_release", "title": "Weapon release", "parts": ["stick.weapon_release"], "side": "top", "x": 746.5, "y": 182, "width": 570, "modifier": true, "spot": [0.375, 0.18], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.weapon_release", "noNumber": true}]},
+      {"id": "stick.hat.tms", "title": "TMS hat", "parts": ["stick.hat.tms"], "side": "other", "x": 30, "y": 1961, "width": 570, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.tms"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.tms", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.tms", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.tms", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.tms", "noNumber": true}]},
+      {"id": "stick.hat.dms", "title": "DMS hat", "parts": ["stick.hat.dms"], "side": "other", "x": 611, "y": 1961, "width": 570, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.dms"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.dms", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.dms", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.dms", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.dms", "noNumber": true}]},
+      {"id": "stick.hat.cms", "title": "CMS hat", "parts": ["stick.hat.cms"], "side": "other", "x": 1192, "y": 1961, "width": 570, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.cms", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.cms", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.cms", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.cms", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.cms", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "other", "x": 30, "y": 2189, "width": 570, "modifier": true, "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}, {"input": "", "label": "Second stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.pinky.lever", "title": "Pinky lever", "parts": ["stick.pinky.lever"], "side": "left", "x": 30, "y": 1207, "width": 570, "modifier": true, "spot": [0.3, 0.6], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.pinky.lever", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "other", "x": 611, "y": 2189, "width": 570, "modifier": true, "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
     ],
-    "lines": []
+    "lines": [
+      {"table": "stick.pinky.lever", "points": [[1126, 1253], [600, 1253]]},
+      {"table": "stick.weapon_release", "points": [[1246, 581], [1246, 270], [1031.5, 270], [1031.5, 247]]},
+      {"table": "stick.hat.trim", "points": [[1398, 485], [1398, 270], [1612.5, 270], [1612.5, 247]]}
+    ]
   }
 }

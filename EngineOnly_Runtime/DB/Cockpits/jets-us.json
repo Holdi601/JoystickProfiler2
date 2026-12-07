@@ -644,6 +644,13 @@
                   "page": "89"
                 },
                 {
+                  "dir": "axis",
+                  "press": "",
+                  "text": "TGP manual zoom / manual range (the knob as an axis)",
+                  "fn": "man_range_axis",
+                  "src": "g1"
+                },
+                {
                   "dir": "press",
                   "press": "short",
                   "when": "NAV, gear down",
@@ -739,6 +746,13 @@
                   "fn": "radar_elevation_down",
                   "src": "m1",
                   "page": "89"
+                },
+                {
+                  "dir": "axis",
+                  "press": "",
+                  "text": "Radar antenna elevation (the wheel as an axis)",
+                  "fn": "radar_elevation_axis",
+                  "src": "g1"
                 }
               ],
               "src": "m1"
@@ -897,6 +911,23 @@
                 }
               ],
               "src": "m1"
+            },
+            {
+              "id": "panel.button.slap",
+              "device": "panel",
+              "name": "CHAFF/FLARE dispense button (slap switch)",
+              "type": "button",
+              "where": "left console wall, just aft of the throttle, hand",
+              "functions": [
+                {
+                  "dir": "",
+                  "press": "",
+                  "text": "Dispense chaff and flares (the selected CMDS program)",
+                  "fn": "cms_dispense_button",
+                  "src": "g1"
+                }
+              ],
+              "src": "g1"
             }
           ],
           "panels": [
@@ -3784,6 +3815,12 @@
               "kind": "game-manual",
               "file": "Mods/aircraft/F-16C/Doc/DCS F-16C Early Access Guide EN.pdf",
               "covers": "cockpit, HOTAS, panels"
+            },
+            {
+              "id": "g1",
+              "title": "DCS F-16C command list (Throttle Grip: ANT ELEV Knob and MAN RNG Knob axes; Left Console: CHAFF/FLARE Dispense Button) and the Falcon BMS key file (Range_Knob and Radar_Antenna_Elevation axes; LEFT WALL: SLAP Switch)",
+              "kind": "game-files",
+              "covers": "throttle knob axes, chaff / flare dispense button"
             },
             {
               "id": "s2",

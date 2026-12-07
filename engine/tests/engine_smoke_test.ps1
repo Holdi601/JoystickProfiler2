@@ -3555,7 +3555,7 @@ return diff
     # The parts that read real game catalogs (DB\<game>, CleanProfile) run only with the development game lists. A new
     # part that needs them goes into this list (check: it must pass in a checkout without EngineOnly_Runtime\DB\<game>).
     $smokeNeedingGameData = @("aiallgames.ps1", "arma.ps1", "autoaddcorrection.ps1", "bms.ps1", "dbupdatefirststart.ps1", "elite.ps1", "grebels.ps1", "il2.ps1", "legacyids.ps1", "msfs.ps1", "multibind.ps1",
-        "nlgroup.ps1", "nuclearoption.ps1", "progress.ps1", "reforger.ps1", "relationtransfer.ps1", "roundtrip.ps1", "relationassistant.ps1", "relationbuilder.ps1", "searchliteral.ps1", "searchranking.ps1", "suggestlearned.ps1", "autogroupown.ps1", "autogroupslots.ps1", "setupwizard.ps1", "autosetup.ps1", "autoassignmatrix.ps1", "sync.ps1",
+        "nlgroup.ps1", "nuclearoption.ps1", "progress.ps1", "reforger.ps1", "relationtransfer.ps1", "relationexpand.ps1", "autoexpand.ps1", "roundtrip.ps1", "relationassistant.ps1", "relationbuilder.ps1", "searchliteral.ps1", "searchranking.ps1", "suggestlearned.ps1", "autogroupown.ps1", "autogroupslots.ps1", "setupwizard.ps1", "autosetup.ps1", "autoassignmatrix.ps1", "sync.ps1",
         "tinycombatarena.ps1", "vtolvr.ps1", "wardogs.ps1", "warthunder.ps1", "x4.ps1", "xplane.ps1")
     foreach ($gameSmoke in @(Get-ChildItem -Path (Join-Path $engineDir "tests\smoke") -Filter "*.ps1" -ErrorAction SilentlyContinue | Sort-Object Name)) {
         if ($smokeNeedingGameData -contains $gameSmoke.Name -and (Skip-WithoutGameData ("smoke\" + $gameSmoke.Name))) {
@@ -3610,6 +3610,14 @@ if ($script:SkippedForGameData.Count -gt 0) {
     Write-Host ("Skipped " + $script:SkippedForGameData.Count + " part(s) that need the development game lists (not in a public checkout):")
     foreach ($part in $script:SkippedForGameData) { Write-Host ("  - " + $part) }
 }
+# Informational (never fails the smoke): the open automatic problem reports (GitHub issues labelled auto-report).
+try {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "..\..\tools\report-relay\pull_open_reports.ps1") | ForEach-Object { Write-Host $_ }
+}
+catch {
+    Write-Host ("Open auto-reports: skipped (" + $_.Exception.Message + ")")
+}
+$global:LASTEXITCODE = 0
 Write-Host "PASS: engine smoke test completed."
 
 

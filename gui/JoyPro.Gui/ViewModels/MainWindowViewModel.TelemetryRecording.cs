@@ -141,7 +141,7 @@ public sealed partial class MainWindowViewModel
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                TelemetryRecordingMessage = T("Cannot read the telemetry recording settings: {0}", ex.Message);
+                TelemetryRecordingMessage = T("Cannot read the telemetry recording settings: {0}", UiErrors.Text(ex));
             }
         }
         ApplyTelemetryRecordingConfig(config);
@@ -267,7 +267,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            TelemetryRecordingMessage = T("Cannot save the telemetry recording settings: {0}", ex.Message);
+            TelemetryRecordingMessage = T("Cannot save the telemetry recording settings: {0}", UiErrors.Text(ex));
             JoyProLog.Warn("Recording", "Saving the recording settings failed", ex);
             return;
         }
@@ -298,7 +298,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            TelemetryRecordingMessage = T("Cannot open {0}: {1}", folder, ex.Message);
+            TelemetryRecordingMessage = T("Cannot open {0}: {1}", folder, UiErrors.Text(ex));
             return;
         }
         if (SelectedTelemetrySession is { } session && File.Exists(session.Path))
@@ -373,7 +373,7 @@ public sealed partial class MainWindowViewModel
             if (version == telemetryPreviewVersion)
             {
                 TelemetryPreviewTracks = null;
-                TelemetryPreviewText = T("Cannot read {0}: {1}", session.FileName, ex.Message);
+                TelemetryPreviewText = T("Cannot read {0}: {1}", session.FileName, UiErrors.Text(ex));
             }
             return;
         }
@@ -418,7 +418,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException)
         {
-            TelemetryRecordingMessage = T("Export failed: {0}", Loc.Translate(ex.Message));
+            TelemetryRecordingMessage = T("Export failed: {0}", Loc.Translate(UiErrors.Text(ex)));
             JoyProLog.Warn("Recording", "Export failed: " + session.Path, ex);
             return null;
         }
@@ -541,7 +541,7 @@ public sealed partial class MainWindowViewModel
         catch (Exception ex) when (ex is IOException or InvalidOperationException or Win32Exception or UnauthorizedAccessException)
         {
             telemetryRecordBlockedPid = gamePid;
-            TelemetryRecordingNow = T("Not recording {0}: JoyPro.Ffb could not start ({1})", game.Title, ex.Message);
+            TelemetryRecordingNow = T("Not recording {0}: JoyPro.Ffb could not start ({1})", game.Title, UiErrors.Text(ex));
             OnPropertyChanged(nameof(TelemetryRecordingStateText));
             return;
         }

@@ -86,7 +86,7 @@ public static class HudAircraftLoader
             }
             catch (Exception ex)
             {
-                LastError = ex.Message;
+                LastError = UiErrors.Text(ex);
                 return null;
             }
         }
@@ -322,7 +322,7 @@ public static class HudAircraftLoader
         }
         catch (Exception ex)
         {
-            LastError = Path.GetFileName(file) + ": " + ex.Message;
+            LastError = Path.GetFileName(file) + ": " + UiErrors.Text(ex);
             return null;
         }
     }
@@ -344,8 +344,9 @@ public static class HudAircraftLoader
             target.Save(stream);
             return new Prepared { Bitmap = target, Png = stream.ToArray() };
         }
-        catch (Exception)
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             return null;
         }
     }

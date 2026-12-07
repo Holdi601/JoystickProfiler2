@@ -115,7 +115,7 @@ public sealed partial class CockpitsViewModel
         catch (Exception ex) when (ex is CockpitPicturePackException or OperationCanceledException or System.Net.Http.HttpRequestException)
         {
             if (!quiet)
-                PackListStatus = ex.Message;
+                PackListStatus = UiErrors.Text(ex);
             return null;
         }
     }
@@ -308,7 +308,7 @@ public sealed partial class CockpitsViewModel
                 }
                 catch (CockpitPicturePackException ex)
                 {
-                    failures.Add(ex.Message);
+                    failures.Add(UiErrors.Text(ex));
                 }
                 catch (Exception ex) when (ex is OperationCanceledException)
                 {
@@ -317,7 +317,7 @@ public sealed partial class CockpitsViewModel
                 }
                 catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException)
                 {
-                    failures.Add(T("The pictures for {0} could not be installed: {1}", pack.Set, ex.Message));
+                    failures.Add(T("The pictures for {0} could not be installed: {1}", pack.Set, UiErrors.Text(ex)));
                 }
                 before += pack.Size;
             }

@@ -68,12 +68,15 @@ public sealed partial class MainWindowViewModel
             busyLabel: (item.MissingList ? T("Building the {0} command list", item.DisplayName) : T("Refreshing the {0} DB", item.DisplayName)) + "...");
         if (result == null || result.ExitCode != 0)
             return;
+        List<string> kept = KeptPreviousAircraft(result.StandardOutput);
         if (!await BuildDcsCleanProfilesIfNewAsync(item.Game, item.MissingList))
             return;
         InvalidateDbCaches();
         RebuildRelationNodeGameOptions();
         await RunDbUpdateCheckAsync(["db", "check-updates"], "Checking games for updates...");
-        StatusText = item.DisplayName + (item.MissingList ? " command list built." : T(" DB refreshed."));
+        StatusText = item.DisplayName + (item.MissingList ? " command list built." : T(" DB refreshed.")) + (kept.Count > 0 ? " " + KeptPreviousLine(kept.Count) : string.Empty);
+        // A module installed since: the Start page card offers to expand the relations to it now.
+        await LookForNewExpandTargetsAsync(System.Threading.CancellationToken.None, true);
     }
 
     // The refresh the engine names for the game (RefreshCommand), with the paths set in Settings. DCS refreshes headless
@@ -139,6 +142,33 @@ public sealed partial class MainWindowViewModel
         if (!loadingUiSettings)
             SaveUiSettings();
     }
+
+    // The aircraft a DCS refresh could not read (luae.exe crashed in every attempt): they keep their previous command list
+    // and the refresh still succeeded (engine KeptPrevious; "Kept Previous: a, b" in the text output). Empty otherwise.
+    internal static List<string> KeptPreviousAircraft(string? output)
+    {
+        string text = output ?? string.Empty;
+        System.Text.RegularExpressions.Match line = System.Text.RegularExpressions.Regex.Match(text, @"^Kept Previous: (.+?)\s*$", System.Text.RegularExpressions.RegexOptions.Multiline);
+        if (line.Success)
+            return line.Groups[1].Value.Split(", ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        if (!text.Contains("\"KeptPrevious\"", StringComparison.Ordinal))
+            return [];
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(ExtractJsonPayload(text));
+            if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("KeptPrevious", out JsonElement kept) && kept.ValueKind == JsonValueKind.Array)
+                return kept.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString() ?? string.Empty).Where(s => s.Length > 0).ToList();
+        }
+        catch (JsonException)
+        {
+        }
+        return [];
+    }
+
+    // The one quiet line for them (never an error: the update worked for the others). No plural forms: the count stands
+    // after a colon, so every language reads it right.
+    internal static string KeptPreviousLine(int count) =>
+        T("Aircraft that keep their previous command list: {0}. The next update tries again.", count);
 
     // After a DCS command list was built for the first time: its clean profiles too (false when that failed).
     internal async Task<bool> BuildDcsCleanProfilesIfNewAsync(string game, bool newList)
@@ -260,6 +290,7 @@ public sealed partial class MainWindowViewModel
     {
         List<DbUpdateItem> missing = DbUpdateItems.Where(u => u.MissingList && u.CanRefresh).ToList();
         int built = 0;
+        int kept = 0;
         List<string> failed = [];
         bool cancelled = false;
         try
@@ -280,7 +311,10 @@ public sealed partial class MainWindowViewModel
                     break;
                 }
                 if (result != null && result.ExitCode == 0 && await BuildDcsCleanProfilesIfNewAsync(item.Game, true))
+                {
                     built++;
+                    kept += KeptPreviousAircraft(result.StandardOutput).Count;
+                }
                 else if (LastEngineCallCancelled)
                 {
                     cancelled = true;
@@ -299,6 +333,7 @@ public sealed partial class MainWindowViewModel
         InvalidateDbCaches();
         RebuildRelationNodeGameOptions();
         await RunDbUpdateCheckAsync(["db", "check-updates"], "Checking games for updates...");
-        StatusText = T("Command lists built: {0}{1}{2}.", built, (failed.Count > 0 ? T("; failed: {0} (see the log)", string.Join(", ", failed)) : string.Empty), (cancelled ? T("; cancelled, the others were not started") : string.Empty));
+        StatusText = T("Command lists built: {0}{1}{2}.", built, (failed.Count > 0 ? T("; failed: {0} (see the log)", string.Join(", ", failed)) : string.Empty), (cancelled ? T("; cancelled, the others were not started") : string.Empty)) +
+            (kept > 0 ? " " + KeptPreviousLine(kept) : string.Empty);
     }
 }

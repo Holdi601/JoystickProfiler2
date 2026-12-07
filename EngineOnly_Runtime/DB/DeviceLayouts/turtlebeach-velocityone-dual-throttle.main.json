@@ -71,14 +71,25 @@
   "note": "The catalog part \"throttle.axis\" (type button, inputs left/right) looks like a placeholder for the two throttle levers (L1 = X throttle, L2 = Y axis 6); marked on the split throttle handle. Wheel vs scroll wheel: the big red illuminated wheel at the right of the base is taken as \"Wheel\"; the \"Scroll wheel\" is taken to be the Rz A8 wheel on the right flank of the head (only its printed label is visible). This split is JoyPro's reading of Turtle Beach's description, not documented. The photo shows many controls the catalog has no part for: H1 hat, the green B2/B3/B4 buttons, three toggle switches (B15-B20, B47-B52), three green base buttons B12-B14, the base rotary encoder (B21-23, B53-55) and the lever detent buttons B25/B27/B57/B59.",
   "callouts": {
     "version": 1,
-    "width": 2490,
-    "height": 1440,
-    "picture": [45, 45, 2400, 1350],
+    "width": 3398,
+    "height": 2022,
+    "picture": [45, 265, 2400, 1350],
     "rowHeight": 56,
     "mainWidth": 476,
     "modWidth": 308,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 1824,
+    "tables": [
+      {"id": "throttle.ministick", "title": "Thumbstick", "parts": ["throttle.ministick"], "side": "top", "x": 1283.5, "y": 45, "width": 840, "modifier": true, "spot": [0.555, 0.277], "rows": [{"input": "", "label": "X", "icon": "axis", "part": "throttle.ministick", "noNumber": true}, {"input": "", "label": "Y", "icon": "axis", "part": "throttle.ministick", "noNumber": true}]},
+      {"id": "throttle.axis.slider.1", "title": "Base lever", "parts": ["throttle.axis.slider.1"], "side": "bottom", "x": 897, "y": 1683, "width": 840, "modifier": true, "spot": [0.53, 0.57], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.slider.1", "noNumber": true}]},
+      {"id": "throttle.axis.wheel.1", "title": "Wheel", "parts": ["throttle.axis.wheel.1"], "side": "right", "x": 2513, "y": 953, "width": 840, "modifier": true, "spot": [0.6, 0.56], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.wheel.1", "noNumber": true}]},
+      {"id": "throttle.axis.wheel.2", "title": "Scroll wheel", "parts": ["throttle.axis.wheel.2"], "side": "other", "x": 45, "y": 1881, "width": 840, "modifier": true, "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.wheel.2", "noNumber": true}]},
+      {"id": "throttle.axis", "title": "Throttle axis", "parts": ["throttle.axis"], "side": "top", "x": 426.5, "y": 45, "width": 840, "modifier": true, "spot": [0.47, 0.3], "rows": [{"input": "", "label": "Right", "icon": "axis", "part": "throttle.axis", "noNumber": true}, {"input": "", "label": "Left", "icon": "axis", "part": "throttle.axis", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "throttle.axis.wheel.1", "points": [[1485, 1021], [2513, 1021]]},
+      {"table": "throttle.axis", "points": [[1173, 670], [1173, 231], [846.5, 231], [846.5, 197]]},
+      {"table": "throttle.ministick", "points": [[1377, 639], [1377, 231], [1703.5, 231], [1703.5, 197]]},
+      {"table": "throttle.axis.slider.1", "points": [[1317, 1034.5], [1317, 1683]]}
+    ]
   }
 }

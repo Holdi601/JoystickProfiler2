@@ -463,7 +463,7 @@ namespace JoyPro.Engine.Games
                     }
                     catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is InvalidOperationException)
                     {
-                        warnings.Add("Could not read the MSFS action names from " + file + ": " + ex.Message);
+                        warnings.Add("Could not read the MSFS action names from " + file + ": " + WriteProblems.Text(ex));
                     }
                 }
             }

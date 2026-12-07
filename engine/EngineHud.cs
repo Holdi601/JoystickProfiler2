@@ -31,7 +31,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Layout templates: " + ex.Message);
+                warnings.Add("Layout templates: " + WriteProblems.Text(ex));
             }
 
             foreach (GameDevice device in connected)
@@ -152,7 +152,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Layout '" + path + "': " + ex.Message);
+                warnings.Add("Layout '" + path + "': " + WriteProblems.Text(ex));
                 return null;
             }
             if (inspect == null || inspect.Errors.Count > 0 || inspect.Width <= 0 || inspect.Height <= 0 || string.IsNullOrWhiteSpace(inspect.PreviewImagePath))

@@ -131,35 +131,35 @@
   "note": "Direct mode (no Control Manager). The quick start points button 5 (\"back side red button\") at the forward tip of the head; the button itself is not visible on this photo. Four-way hat directions (7 up, 8 right, 9 down, 10 left) come from the cross drawn in the quick start, not from a written table.",
   "callouts": {
     "version": 1,
-    "width": 1138,
-    "height": 900,
-    "picture": [346, 134, 452, 680],
+    "width": 1132,
+    "height": 920,
+    "picture": [340, 154, 452, 680],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": 830,
+    "otherY": 850,
     "tables": [
-      {"id": "stick.weapon_release", "title": "Top red button", "parts": ["stick.weapon_release"], "side": "left", "x": 16, "y": 134.1, "width": 300, "modifier": true, "spot": [0.36, 0.11], "rows": [{"input": "JOY_BTN6", "label": "Press", "icon": "button", "part": "stick.weapon_release"}]},
-      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "left", "x": 16, "y": 314.1, "width": 300, "modifier": true, "spot": [0.292, 0.27], "rows": [{"input": "JOY_BTN1", "label": "First stage", "icon": "button", "part": "stick.trigger"}]},
-      {"id": "stick.pinky.button", "title": "Pinky red button", "parts": ["stick.pinky.button"], "side": "left", "x": 16, "y": 421.4, "width": 300, "modifier": true, "spot": [0.414, 0.458], "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "stick.pinky.button"}]},
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 822, "y": 494.2, "width": 300, "modifier": true, "spot": [0.51, 0.565], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
-      {"id": "stick.axis.slider", "title": "Slider", "parts": ["stick.axis.slider"], "side": "left", "x": 16, "y": 575.1, "width": 300, "modifier": true, "spot": [0.358, 0.684], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "stick.axis.slider"}]},
-      {"id": "stick.hat.1", "title": "Hat 1", "parts": ["stick.hat.1"], "side": "top", "x": 385.8, "y": 16, "width": 300, "modifier": true, "spot": [0.42, 0.098], "rows": [{"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "stick.hat.1"}]},
-      {"id": "stick.hat.2", "title": "4-way hat (buttons 7-10)", "parts": ["stick.hat.2"], "side": "left", "x": 16, "y": 174.1, "width": 300, "modifier": true, "spot": [0.415, 0.16], "rows": [{"input": "JOY_BTN7", "label": "Up", "icon": "up", "part": "stick.hat.2"}, {"input": "JOY_BTN8", "label": "Right", "icon": "right", "part": "stick.hat.2"}, {"input": "JOY_BTN10", "label": "Left", "icon": "left", "part": "stick.hat.2"}, {"input": "JOY_BTN9", "label": "Down", "icon": "down", "part": "stick.hat.2"}]},
-      {"id": "stick.button.thumb.1", "title": "Left position red button", "parts": ["stick.button.thumb.1"], "side": "left", "x": 16, "y": 354.1, "width": 300, "modifier": true, "spot": [0.42, 0.315], "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "stick.button.thumb.1"}]},
-      {"id": "stick.button.thumb.2", "title": "Back side red button", "parts": ["stick.button.thumb.2"], "side": "other", "x": 16, "y": 850, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "stick.button.thumb.2"}]},
-      {"id": "stick.button.index.1", "title": "Front gray button", "parts": ["stick.button.index.1"], "side": "left", "x": 16, "y": 274.1, "width": 300, "modifier": true, "spot": [0.468, 0.175], "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "stick.button.index.1"}]}
+      {"id": "stick.weapon_release", "title": "Top red button", "parts": ["stick.weapon_release"], "side": "left", "x": 16, "y": 175.4, "width": 300, "modifier": true, "spot": [0.36, 0.11], "rows": [{"input": "JOY_BTN6", "label": "Press", "icon": "button", "part": "stick.weapon_release"}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "left", "x": 16, "y": 335.4, "width": 300, "modifier": true, "spot": [0.292, 0.27], "rows": [{"input": "JOY_BTN1", "label": "First stage", "icon": "button", "part": "stick.trigger"}]},
+      {"id": "stick.pinky.button", "title": "Pinky red button", "parts": ["stick.pinky.button"], "side": "left", "x": 16, "y": 441.4, "width": 300, "modifier": true, "spot": [0.414, 0.458], "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "stick.pinky.button"}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 816, "y": 514.2, "width": 300, "modifier": true, "spot": [0.51, 0.565], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.axis.slider", "title": "Slider", "parts": ["stick.axis.slider"], "side": "left", "x": 16, "y": 595.1, "width": 300, "modifier": true, "spot": [0.358, 0.684], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "stick.axis.slider"}]},
+      {"id": "stick.hat.1", "title": "Hat 1", "parts": ["stick.hat.1"], "side": "top", "x": 379.8, "y": 16, "width": 300, "modifier": true, "spot": [0.42, 0.098], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "stick.hat.1"}]},
+      {"id": "stick.hat.2", "title": "4-way hat (buttons 7-10)", "parts": ["stick.hat.2"], "side": "left", "x": 16, "y": 215.4, "width": 300, "modifier": true, "spot": [0.415, 0.16], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.2"}, {"input": "JOY_BTN7", "label": "Up", "icon": "up", "part": "stick.hat.2"}, {"input": "JOY_BTN8", "label": "Right", "icon": "right", "part": "stick.hat.2"}, {"input": "JOY_BTN10", "label": "Left", "icon": "left", "part": "stick.hat.2"}, {"input": "JOY_BTN9", "label": "Down", "icon": "down", "part": "stick.hat.2"}]},
+      {"id": "stick.button.thumb.1", "title": "Left position red button", "parts": ["stick.button.thumb.1"], "side": "left", "x": 16, "y": 375.4, "width": 300, "modifier": true, "spot": [0.42, 0.315], "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "stick.button.thumb.1"}]},
+      {"id": "stick.button.thumb.2", "title": "Back side red button", "parts": ["stick.button.thumb.2"], "side": "other", "x": 16, "y": 870, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "stick.button.thumb.2"}]},
+      {"id": "stick.button.index.1", "title": "Front gray button", "parts": ["stick.button.index.1"], "side": "right", "x": 816, "y": 249, "width": 300, "modifier": true, "spot": [0.468, 0.175], "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "stick.button.index.1"}]}
     ],
     "lines": [
-      {"table": "stick.weapon_release", "points": [[508.7, 208.8], [334, 208.8], [334, 158.1], [316, 158.1]]},
-      {"table": "stick.hat.2", "points": [[533.6, 242.8], [328, 242.8], [328, 198.1], [316, 198.1]]},
-      {"table": "stick.button.index.1", "points": [[557.5, 253], [334, 253], [334, 298.1], [316, 298.1]]},
-      {"table": "stick.trigger", "points": [[478, 317.6], [334, 317.6], [334, 338.1], [316, 338.1]]},
-      {"table": "stick.button.thumb.1", "points": [[535.8, 348.2], [334, 348.2], [334, 378.1], [316, 378.1]]},
-      {"table": "stick.pinky.button", "points": [[533.1, 445.4], [316, 445.4]]},
-      {"table": "stick.axis.slider", "points": [[507.8, 599.1], [316, 599.1]]},
-      {"table": "stick.gimbal", "points": [[576.5, 518.2], [822, 518.2]]},
-      {"table": "stick.hat.1", "points": [[535.8, 200.6], [535.8, 110]]}
+      {"table": "stick.weapon_release", "points": [[502.7, 228.8], [328, 228.8], [328, 199.4], [316, 199.4]]},
+      {"table": "stick.hat.2", "points": [[527.6, 262.8], [328, 262.8], [328, 239.4], [316, 239.4]]},
+      {"table": "stick.trigger", "points": [[472, 337.6], [328, 337.6], [328, 359.4], [316, 359.4]]},
+      {"table": "stick.button.thumb.1", "points": [[529.8, 368.2], [328, 368.2], [328, 399.4], [316, 399.4]]},
+      {"table": "stick.pinky.button", "points": [[527.1, 465.4], [316, 465.4]]},
+      {"table": "stick.axis.slider", "points": [[501.8, 619.1], [316, 619.1]]},
+      {"table": "stick.button.index.1", "points": [[551.5, 273], [816, 273]]},
+      {"table": "stick.gimbal", "points": [[570.5, 538.2], [816, 538.2]]},
+      {"table": "stick.hat.1", "points": [[529.8, 220.6], [529.8, 130]]}
     ]
   }
 }

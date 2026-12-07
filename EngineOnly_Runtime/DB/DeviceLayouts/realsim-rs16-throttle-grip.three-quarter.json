@@ -125,14 +125,29 @@
   "note": "The catalog gives no input numbers (configurable in 8 profile slots). ANT ELEV is printed next to its knurled wheel; MAN RNG is the only other knurled pot knob (by elimination); S3 is the round button in the top of the guide rail (product page). The three grey 5-way caps are H1/H4/H5, but which cap is which is not documented: hidden candidates (guess). The dished round cap left of ANT ELEV is most likely the cursor mini-stick (only remaining control type): hidden candidate. Base controls (B-P2 pot, B-T1 guarded cut-off, B-T2 toggle) belong to realsim-linear-throttle and are not parts of this model.",
   "callouts": {
     "version": 1,
-    "width": 736,
-    "height": 969,
-    "picture": [18, 18, 700, 933],
+    "width": 1448,
+    "height": 1269,
+    "picture": [374, 18, 700, 933],
     "rowHeight": 22,
     "mainWidth": 187,
     "modWidth": 121,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 969,
+    "tables": [
+      {"id": "throttle.hat.mic", "title": "H5 communications", "parts": ["throttle.hat.mic"], "side": "other", "x": 18, "y": 992, "width": 330, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.mic", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "throttle.hat.mic", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "throttle.hat.mic", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "throttle.hat.mic", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "throttle.hat.mic", "noNumber": true}]},
+      {"id": "throttle.cage", "title": "Uncage (S2, MAN RNG press)", "parts": ["throttle.cage"], "side": "other", "x": 355, "y": 992, "width": 330, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.cage", "noNumber": true}]},
+      {"id": "throttle.ministick", "title": "Cursor", "parts": ["throttle.ministick"], "side": "other", "x": 692, "y": 992, "width": 330, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.ministick", "noNumber": true}, {"input": "", "label": "X", "icon": "axis", "part": "throttle.ministick", "noNumber": true}, {"input": "", "label": "Y", "icon": "axis", "part": "throttle.ministick", "noNumber": true}]},
+      {"id": "throttle.axis.main", "title": "Throttle", "parts": ["throttle.axis.main"], "side": "left", "x": 18, "y": 354, "width": 330, "modifier": true, "spot": [0.25, 0.385], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.main", "noNumber": true}]},
+      {"id": "throttle.hat.1", "title": "H1 dogfight / missile override", "parts": ["throttle.hat.1"], "side": "other", "x": 1029, "y": 992, "width": 330, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.1", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "throttle.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "throttle.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "throttle.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "throttle.hat.1", "noNumber": true}]},
+      {"id": "throttle.hat.2", "title": "H4 speed brake", "parts": ["throttle.hat.2"], "side": "other", "x": 18, "y": 1125, "width": 330, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.2", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "throttle.hat.2", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "throttle.hat.2", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "throttle.hat.2", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "throttle.hat.2", "noNumber": true}]},
+      {"id": "throttle.axis.rotary.1", "title": "MAN RNG (P3)", "parts": ["throttle.axis.rotary.1"], "side": "left", "x": 18, "y": 247.6, "width": 330, "modifier": true, "spot": [0.29, 0.275], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.rotary.1", "noNumber": true}]},
+      {"id": "throttle.axis.rotary.2", "title": "ANT ELEV (P4)", "parts": ["throttle.axis.rotary.2"], "side": "left", "x": 18, "y": 309, "width": 330, "modifier": true, "spot": [0.21, 0.345], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.rotary.2", "noNumber": true}]},
+      {"id": "throttle.button.1", "title": "S3 chaff / flare slap switch", "parts": ["throttle.button.1"], "side": "right", "x": 1100, "y": 284.9, "width": 330, "modifier": true, "spot": [0.53, 0.315], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.button.1", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "throttle.axis.rotary.1", "points": [[577, 274.6], [348, 274.6]]},
+      {"table": "throttle.axis.rotary.2", "points": [[521, 339.9], [361, 339.9], [361, 336], [348, 336]]},
+      {"table": "throttle.axis.main", "points": [[549, 377.2], [361, 377.2], [361, 381], [348, 381]]},
+      {"table": "throttle.button.1", "points": [[745, 311.9], [1100, 311.9]]}
+    ]
   }
 }

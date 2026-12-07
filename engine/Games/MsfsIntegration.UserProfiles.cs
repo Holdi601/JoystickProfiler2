@@ -233,7 +233,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                sourceNotes.Add("the Microsoft Store save folder could not be listed (" + ex.Message + ")");
+                sourceNotes.Add("the Microsoft Store save folder could not be listed (" + WriteProblems.Text(ex) + ")");
             }
             JoyPro.Logging.JoyProLog.Info("MSFS", "Direct write: " + sources.Count.ToString(CultureInfo.InvariantCulture) + " source(s) of own profiles: " +
                 string.Join("; ", sources.Select(s => s.Key + " " + s.Value)));
@@ -489,7 +489,7 @@ namespace JoyPro.Engine.Games
                 {
                     fallback.Add(target.Device.ToString("N") + "|" + (target.General ? "G" : "A"));
                     target.Status = "import-file";
-                    target.Reason = "the file could not be written (" + ex.Message + ")";
+                    target.Reason = "the file could not be written (" + WriteProblems.Text(ex) + ")";
                 }
                 Report(request, result, target, null);
             }
@@ -535,7 +535,7 @@ namespace JoyPro.Engine.Games
             catch (WgsUnexpectedException ex)
             {
                 JoyPro.Logging.JoyProLog.Warn("MSFS", "Store save not written (" + userFolder + "): " + ex.Message);
-                fail("JoyPro found something unexpected in the Microsoft Store save and wrote nothing: " + ex.Message);
+                fail("JoyPro found something unexpected in the Microsoft Store save and wrote nothing: " + WriteProblems.Text(ex));
                 return;
             }
 
@@ -590,12 +590,12 @@ namespace JoyPro.Engine.Games
             catch (WgsUnexpectedException ex)
             {
                 JoyPro.Logging.JoyProLog.Warn("MSFS", "Store save not written (" + userFolder + "): " + ex.Message + "; " + string.Join("; ", log));
-                fail("JoyPro found something unexpected in the Microsoft Store save and wrote nothing: " + ex.Message);
+                fail("JoyPro found something unexpected in the Microsoft Store save and wrote nothing: " + WriteProblems.Text(ex));
             }
             catch (WgsWriteFailedException ex)
             {
                 JoyPro.Logging.JoyProLog.Warn("MSFS", "Store save write failed and was rolled back (" + userFolder + ", backup set " + backupSet + "): " + ex.Message + "; " + string.Join("; ", log));
-                fail("writing the Microsoft Store save failed (" + ex.Message + "); JoyPro put the save back as it was");
+                fail("writing the Microsoft Store save failed (" + WriteProblems.Text(ex) + "); JoyPro put the save back as it was");
             }
         }
 
@@ -783,7 +783,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                notes.Add(folder + " could not be read (" + ex.Message + ")");
+                notes.Add(folder + " could not be read (" + WriteProblems.Text(ex) + ")");
                 return null;
             }
         }

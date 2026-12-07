@@ -104,15 +104,21 @@
     "modWidth": 264,
     "otherY": -1,
     "tables": [
-      {"id": "panel.toggle.1", "title": "Parking brake", "parts": ["panel.toggle.1"], "side": "right", "x": 2874, "y": 1193, "width": 720, "modifier": true, "spot": [0.723, 0.607], "rows": [{"input": "JOY_BTN5", "label": "Up", "icon": "up", "part": "panel.toggle.1"}, {"input": "JOY_BTN6", "label": "Down", "icon": "down", "part": "panel.toggle.1"}]},
-      {"id": "panel.rotary.1", "title": "Trim nose", "parts": ["panel.rotary.1"], "side": "left", "x": 38, "y": 1019, "width": 720, "modifier": true, "spot": [0.146, 0.52], "rows": [{"input": "JOY_BTN2", "label": "Clockwise", "icon": "right", "part": "panel.rotary.1"}, {"input": "JOY_BTN1", "label": "Counter-clockwise", "icon": "left", "part": "panel.rotary.1"}]},
+      {"id": "quadrant.axis.lever.1", "title": "Propeller", "parts": ["quadrant.axis.lever.1"], "side": "left", "x": 38, "y": 1190.7, "width": 720, "modifier": true, "spot": [0.424, 0.565], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.1", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.2", "title": "Throttle", "parts": ["quadrant.axis.lever.2"], "side": "left", "x": 38, "y": 1093.7, "width": 720, "modifier": true, "spot": [0.273, 0.563], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.2", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.3", "title": "Mixture", "parts": ["quadrant.axis.lever.3"], "side": "right", "x": 2874, "y": 1102.5, "width": 720, "modifier": true, "spot": [0.577, 0.565], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.3", "noNumber": true}]},
+      {"id": "panel.toggle.1", "title": "Parking brake", "parts": ["panel.toggle.1"], "side": "right", "x": 2874, "y": 1199.5, "width": 720, "modifier": true, "spot": [0.723, 0.607], "rows": [{"input": "JOY_BTN5", "label": "Up", "icon": "up", "part": "panel.toggle.1"}, {"input": "JOY_BTN6", "label": "Down", "icon": "down", "part": "panel.toggle.1"}]},
+      {"id": "panel.rotary.1", "title": "Trim nose", "parts": ["panel.rotary.1"], "side": "left", "x": 38, "y": 948.7, "width": 720, "modifier": true, "spot": [0.146, 0.52], "rows": [{"input": "JOY_BTN2", "label": "Clockwise", "icon": "right", "part": "panel.rotary.1"}, {"input": "JOY_BTN1", "label": "Counter-clockwise", "icon": "left", "part": "panel.rotary.1"}]},
       {"id": "panel.lever.flaps", "title": "Flaps", "parts": ["panel.lever.flaps"], "side": "right", "x": 2874, "y": 879, "width": 720, "modifier": true, "spot": [0.719, 0.45], "rows": [{"input": "JOY_BTN3", "label": "Up", "icon": "up", "part": "panel.lever.flaps"}, {"input": "JOY_BTN4", "label": "Down", "icon": "down", "part": "panel.lever.flaps"}]},
       {"id": "panel.lever.gear", "title": "Gear", "parts": ["panel.lever.gear"], "side": "right", "x": 2874, "y": 1399, "width": 720, "modifier": true, "spot": [0.875, 0.71], "rows": [{"input": "JOY_BTN7", "label": "Up", "icon": "up", "part": "panel.lever.gear"}, {"input": "JOY_BTN8", "label": "Down", "icon": "down", "part": "panel.lever.gear"}]}
     ],
     "lines": [
-      {"table": "panel.rotary.1", "points": [[1108, 1078], [758, 1078]]},
+      {"table": "panel.rotary.1", "points": [[1108, 1078], [787, 1078], [787, 1007.7], [758, 1007.7]]},
+      {"table": "quadrant.axis.lever.2", "points": [[1362, 1164], [1362, 1152.7], [758, 1152.7]]},
+      {"table": "quadrant.axis.lever.1", "points": [[1664, 1168], [1664, 1249.7], [758, 1249.7]]},
       {"table": "panel.lever.flaps", "points": [[2254, 938], [2874, 938]]},
-      {"table": "panel.toggle.1", "points": [[2262, 1252], [2874, 1252]]},
+      {"table": "quadrant.axis.lever.3", "points": [[1970, 1168], [2845, 1168], [2845, 1161.5], [2874, 1161.5]]},
+      {"table": "panel.toggle.1", "points": [[2262, 1252], [2845, 1252], [2845, 1258.5], [2874, 1258.5]]},
       {"table": "panel.lever.gear", "points": [[2566, 1458], [2874, 1458]]}
     ]
   }

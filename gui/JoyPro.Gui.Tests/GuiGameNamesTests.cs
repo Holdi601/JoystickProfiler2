@@ -19,7 +19,7 @@ public sealed class GuiGameNamesTests
             dir = dir.Parent;
         Assert.NotNull(dir);
         string source = File.ReadAllText(Path.Combine(dir!.FullName, "engine", "GameInstalls.cs"));
-        MatchCollection specs = Regex.Matches(source, "new Spec \\{ GameId = \"([^\"]+)\", Name = \"([^\"]+)\"");
+        MatchCollection specs = Regex.Matches(source, "new Spec \\{ GameId = \"([^\"]+)\",[^\\n]*?\\bName = \"([^\"]+)\"");
         Assert.True(specs.Count >= 30, "the engine's game list was not found");
         foreach (Match spec in specs)
         {

@@ -48,14 +48,22 @@
   "note": "The rudder is the pendular swing of both pedal arms (pivot in the central tower); the marker sits on the tower. Each toe brake is the tilt of its pedal plate; the markers sit on the upper (toe) part of the plates.",
   "callouts": {
     "version": 1,
-    "width": 800,
+    "width": 1448,
     "height": 800,
-    "picture": [16, 16, 768, 768],
+    "picture": [340, 16, 768, 768],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "left", "x": 16, "y": 314.6, "width": 300, "modifier": true, "spot": [0.5, 0.42], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 16, "y": 376, "width": 300, "modifier": true, "spot": [0.14, 0.5], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "right", "x": 1132, "y": 329.9, "width": 300, "modifier": true, "spot": [0.835, 0.44], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.rudder", "points": [[724, 338.6], [316, 338.6]]},
+      {"table": "pedals.axis.brake_left", "points": [[447.5, 400], [316, 400]]},
+      {"table": "pedals.axis.brake_right", "points": [[981.3, 353.9], [1132, 353.9]]}
+    ]
   }
 }

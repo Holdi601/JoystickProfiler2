@@ -147,7 +147,7 @@
   "note": "The lever caps are interchangeable; the photo shows black (left), blue (middle), red (right). Lever axes are marked on the caps. Detent markers sit on the red detent marks at the bottom of each lever slot (the lever pulled back past them presses the detent button). The rockers are labeled T1/T2, T3/T4, T5/T6; the odd number is the upper end, the even number the lower end (printed on the unit).",
   "callouts": {
     "version": 1,
-    "width": 1111,
+    "width": 1171,
     "height": 646,
     "picture": [16, 74, 755, 556],
     "rowHeight": 20,
@@ -155,7 +155,7 @@
     "modWidth": 110,
     "otherY": -1,
     "tables": [
-      {"id": "grid:quadrant.button.1", "title": "Buttons T1 rocker - T6 rocker", "parts": ["quadrant.button.1", "quadrant.button.3", "quadrant.button.5", "quadrant.button.2", "quadrant.button.4", "quadrant.button.6"], "side": "right", "x": 795, "y": 520.6, "width": 276, "grid": true, "columns": 3, "modifier": false, "spot": [0.7307, 0.8157], "rows": [{"input": "JOY_BTN1", "label": "T1 rocker", "icon": "button", "part": "quadrant.button.1", "cell": [0, 0, 0]}, {"input": "JOY_BTN3", "label": "T3 rocker", "icon": "button", "part": "quadrant.button.3", "cell": [0, 1, 0]}, {"input": "JOY_BTN5", "label": "T5 rocker", "icon": "button", "part": "quadrant.button.5", "cell": [0, 2, 0]}, {"input": "JOY_BTN2", "label": "T2 rocker", "icon": "button", "part": "quadrant.button.2", "cell": [1, 0, 0]}, {"input": "JOY_BTN4", "label": "T4 rocker", "icon": "button", "part": "quadrant.button.4", "cell": [1, 1, 0]}, {"input": "JOY_BTN6", "label": "T6 rocker", "icon": "button", "part": "quadrant.button.6", "cell": [1, 2, 0]}]},
+      {"id": "grid:quadrant.button.1", "title": "Buttons T1 rocker - T6 rocker", "parts": ["quadrant.button.1", "quadrant.button.3", "quadrant.button.5", "quadrant.button.2", "quadrant.button.4", "quadrant.button.6"], "side": "right", "x": 795, "y": 520.6, "width": 360, "grid": true, "columns": 3, "modifier": false, "spot": [0.7307, 0.8157], "rows": [{"input": "JOY_BTN1", "label": "T1 rocker", "icon": "button", "part": "quadrant.button.1", "cell": [0, 0, 0]}, {"input": "JOY_BTN3", "label": "T3 rocker", "icon": "button", "part": "quadrant.button.3", "cell": [0, 1, 0]}, {"input": "JOY_BTN5", "label": "T5 rocker", "icon": "button", "part": "quadrant.button.5", "cell": [0, 2, 0]}, {"input": "JOY_BTN2", "label": "T2 rocker", "icon": "button", "part": "quadrant.button.2", "cell": [1, 0, 0]}, {"input": "JOY_BTN4", "label": "T4 rocker", "icon": "button", "part": "quadrant.button.4", "cell": [1, 1, 0]}, {"input": "JOY_BTN6", "label": "T6 rocker", "icon": "button", "part": "quadrant.button.6", "cell": [1, 2, 0]}]},
       {"id": "quadrant.axis.lever.1", "title": "Quadrant lever 1", "parts": ["quadrant.axis.lever.1"], "side": "top", "x": 102.6, "y": 16, "width": 300, "modifier": true, "spot": [0.477, 0.13], "rows": [{"input": "JOY_X", "label": "X", "icon": "axis", "part": "quadrant.axis.lever.1"}]},
       {"id": "quadrant.detent.1", "title": "Left lever below detent", "parts": ["quadrant.detent.1"], "side": "right", "x": 795, "y": 480.6, "width": 300, "modifier": true, "spot": [0.656, 0.747], "rows": [{"input": "JOY_BTN7", "label": "Press", "icon": "button", "part": "quadrant.detent.1"}]},
       {"id": "quadrant.axis.lever.2", "title": "Quadrant lever 2", "parts": ["quadrant.axis.lever.2"], "side": "top", "x": 408.6, "y": 16, "width": 300, "modifier": true, "spot": [0.555, 0.117], "rows": [{"input": "JOY_Y", "label": "Y", "icon": "axis", "part": "quadrant.axis.lever.2"}]},

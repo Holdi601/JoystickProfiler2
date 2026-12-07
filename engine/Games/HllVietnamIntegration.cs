@@ -83,7 +83,7 @@ namespace JoyPro.Engine.Games
 
         public List<string> DiscoverConfigPaths(List<string> warnings)
         {
-            string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HLLVietnam", "Saved", "SaveGames", "EnhancedInputUserSettings.sav");
+            string path = Path.Combine(KnownFolders.LocalAppData(), "HLLVietnam", "Saved", "SaveGames", "EnhancedInputUserSettings.sav");
             return File.Exists(path) ? new List<string> { path } : new List<string>();
         }
 
@@ -92,7 +92,7 @@ namespace JoyPro.Engine.Games
         // The layout the user picked in the game (GameUserSettings.ini SelectedGamepadLayout), "A" when unknown.
         public static string SelectedLayout(List<string> warnings)
         {
-            string ini = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HLLVietnam", "Saved", "Config", "Windows", "GameUserSettings.ini");
+            string ini = Path.Combine(KnownFolders.LocalAppData(), "HLLVietnam", "Saved", "Config", "Windows", "GameUserSettings.ini");
             string overridePath = Environment.GetEnvironmentVariable("JOYPRO_HLLV_SETTINGS");
             if (!string.IsNullOrWhiteSpace(overridePath))
                 ini = overridePath;
@@ -107,7 +107,7 @@ namespace JoyPro.Engine.Games
             }
             catch (IOException ex)
             {
-                warnings?.Add("GameUserSettings.ini could not be read: " + ex.Message);
+                warnings?.Add("GameUserSettings.ini could not be read: " + WriteProblems.Text(ex));
             }
             return "A";
         }
@@ -351,7 +351,7 @@ namespace JoyPro.Engine.Games
                     }
                     catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is IndexOutOfRangeException || ex is System.Runtime.InteropServices.SEHException)
                     {
-                        result.Warnings.Add("The game's input assets could not be read (" + ex.Message + "); JoyPro's built-in table of the default layouts is used.");
+                        result.Warnings.Add("The game's input assets could not be read (" + WriteProblems.Text(ex) + "); JoyPro's built-in table of the default layouts is used.");
                         catalog = null;
                     }
                 }

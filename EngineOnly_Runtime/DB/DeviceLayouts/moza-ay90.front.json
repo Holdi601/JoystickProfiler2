@@ -27,14 +27,18 @@
   "note": "The front panel also carries MAGNETOS selector, MASTER ALT/BAT and AVIONICS BUS1/BUS2 rocker switches, a FLAPS lever and an ENG slider that the catalog does not list for this model.",
   "callouts": {
     "version": 1,
-    "width": 2076,
+    "width": 2854,
     "height": 2076,
-    "picture": [38, 38, 2000, 2000],
+    "picture": [816, 38, 2000, 2000],
     "rowHeight": 48,
     "mainWidth": 408,
     "modWidth": 264,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "left", "x": 38, "y": 1309, "width": 720, "modifier": true, "spot": [0.5, 0.665], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "yoke.column", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "yoke.column", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "yoke.column", "points": [[1816, 1368], [758, 1368]]}
+    ]
   }
 }

@@ -276,14 +276,14 @@ public sealed partial class MainWindowViewModel
         catch (Exception ex)
         {
             JoyProLog.Error("Update", "The update to " + release.Version + " failed", ex);
-            UpdateStatus = T("The update failed: {0}", ex.Message);
+            UpdateStatus = T("The update failed: {0}", UiErrors.Text(ex));
             UpdatePromptBusy = false;
             UpdatePromptShowsProgress = false;
             UpdatePromptOffersUpdate = false;
             UpdatePromptKind = "error";
             UpdatePromptTitle = T("The update did not work");
             UpdatePromptNotes = string.Empty;
-            UpdatePromptMessage = (ex is UpdateVerificationException ? ex.Message : T("The download failed: {0}", ex.Message)) + " " +
+            UpdatePromptMessage = (ex is UpdateVerificationException ? UiErrors.Text(ex) : T("The download failed: {0}", UiErrors.Text(ex))) + " " +
                                   T("JoyPro {0} stays as it is. Try again later, or download the release from its page.", AppInfo.Version);
             UpdatePromptCanOpenPage = true;
         }

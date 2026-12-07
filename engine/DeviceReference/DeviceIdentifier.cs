@@ -19,6 +19,13 @@ namespace JoyPro.DeviceReference
         public int Hats = -1;
         // DirectInput axis tokens (JOY_X ... JOY_SLIDER2); null = unknown.
         public List<string> Axes;
+        // (2.7.7) Other connected devices of the same name (two "MOZA AB9 FFB Base": the AB9 and the MTP on its RJ11 port).
+        public int Twins;
+        // (2.7.7) For a virtual device (SimHub bridge, vJoy) or one of several of one name: the models of the user's other
+        // devices (connected or in the profile) it may stand for, and what its inputs do in the games (input -> action
+        // names), which tell which one it mirrors.
+        public List<RefDevice> Related;
+        public Dictionary<string, string> Binds;
 
         public string Name
         {
@@ -69,8 +76,10 @@ namespace JoyPro.DeviceReference
             string name = DeviceCatalog.Normalize(probe.Name);
             string instance = DeviceCatalog.Normalize(DeviceProbe.RemoveGuid(probe.InstanceName));
 
+            Dictionary<string, string> claimed = ClaimedOf(catalog);
+            Func<RefDevice, bool> makerFits = k => DeviceMatchRules.MakerFits(vidPid, k.Vendor, k.VidPids, claimed);
             List<RefDevice> byId = vidPid.Length > 0 ? kb.Where(k => k.VidPids.Contains(vidPid)).ToList() : new List<RefDevice>();
-            List<RefDevice> byName = kb.Where(k => k.Names.Any(n => NameEquals(n, name, instance))).ToList();
+            List<RefDevice> byName = kb.Where(k => k.Names.Any(n => NameEquals(n, name, instance)) && makerFits(k)).ToList();
             List<RefDevice> candidates;
             string method;
             if (byId.Count > 0 && byName.Count > 0 && byId.Intersect(byName).Any())
@@ -90,8 +99,9 @@ namespace JoyPro.DeviceReference
             }
             else
             {
-                candidates = kb.Where(k => k.Kind != "base" && k.Names.Concat(new[] { k.Name }).Select(DeviceCatalog.Normalize)
-                        .Any(n => n.Length >= 6 && name.Length >= 6 && (name.Contains(n) || n.Contains(name))))
+                // A distinctive catalog name inside the device's name, of the device's maker; never generic words.
+                string rawName = probe.Name;
+                candidates = kb.Where(k => k.Kind != "base" && makerFits(k) && k.Names.Concat(new[] { k.Name }).Any(n => DeviceMatchRules.PartialNameFits(rawName, n)))
                     .OrderByDescending(k => k.Names.Concat(new[] { k.Name }).Select(DeviceCatalog.Normalize).Max(n => name.Contains(n) ? n.Length : 0))
                     .Take(1).ToList();
                 method = candidates.Count > 0 ? "partial" : "none";
@@ -102,16 +112,50 @@ namespace JoyPro.DeviceReference
                 return match;
             }
 
+            List<RefDevice> bases = candidates.Where(c => c.Kind == "base").ToList();
+            // (2.7.7) An add-on on a base's port that reports under the base's name (the MOZA MTP throttle / MTLP panel on
+            // the AB9's RJ11 port show up as "MOZA AB9 FFB Base"): told by its inputs, which are not the base's.
+            RefDevice reporting = bases.FirstOrDefault(b => b.AddOns.Count > 0 && b.Reports != null);
+            if (reporting != null && ShapeKnown(probe) && !ShapeIs(reporting.Reports, probe))
+            {
+                List<RefDevice> addOns = reporting.AddOns.Select(catalog.Find).Where(a => a != null).ToList();
+                List<RefDevice> fit = AddOnsByShape(addOns, probe);
+                match.Choices = fit.Concat(addOns).Concat(new[] { reporting }).Distinct().ToList();
+                match.Method = "addon";
+                if (fit.Count == 1)
+                {
+                    match.Model = fit[0];
+                    match.Reason = "reports under the name of the " + reporting.Name + " with other inputs than the base (" + Describe(probe) + "): the " + fit[0].Name + " on its port";
+                }
+                else
+                {
+                    match.Reason = "reports under the name of the " + reporting.Name + " with other inputs than the base (" + Describe(probe) + "): one of the devices on its port";
+                }
+                return match;
+            }
             List<RefDevice> grips = candidates.Where(c => c.IsGrip).ToList();
-            foreach (RefDevice b in candidates.Where(c => c.Kind == "base"))
-                grips.AddRange(kb.Where(k => string.Equals(k.Base, b.Id, StringComparison.OrdinalIgnoreCase) && !grips.Contains(k)));
+            foreach (RefDevice b in bases)
+                grips.AddRange(catalog.GripsOf(b.Id).Where(k => !grips.Contains(k)));
 
+            // "A + B" names the parts' set (both F-15EX handles).
+            HashSet<string> baseNames = new HashSet<string>(bases.SelectMany(x => x.Names.Concat(new[] { x.Name })).Select(DeviceCatalog.Normalize), StringComparer.Ordinal);
             List<RefDevice> named = grips.Where(g => g.Names.Any(n => DeviceCatalog.Normalize(n) == name && name.Length > 0)).ToList();
+            if (named.Count != 1)
+            {
+                List<RefDevice> byParts = ByNameParts(catalog, probe.Name, grips, baseNames);
+                if (byParts.Count == 1)
+                    named = byParts;
+            }
             if (named.Count == 1)
                 grips = named;
             string hand = HandFromName(probe.ProductName + " " + probe.InstanceName);
             if (hand.Length > 0 && grips.Any(g => g.Hand == hand))
                 grips = grips.Where(g => g.Hand == hand || g.Hand == "none" || g.Hand == "either" || g.Hand == "both" || g.Hand.Length == 0).ToList();
+            // Grips told apart by their inputs only when all are of the base's maker (none on an adapter of another maker).
+            Func<List<RefDevice>, bool> comparable = list => named.Count != 1 &&
+                list.All(g => !g.IsGrip || bases.Count == 0 || bases.Any(x => string.Equals(g.Vendor, x.Vendor, StringComparison.OrdinalIgnoreCase)));
+            Func<RefDevice, RefDevice> baseFor = m => m == null || !m.IsGrip ? null
+                : bases.FirstOrDefault(x => string.Equals(m.Base, x.Id, StringComparison.OrdinalIgnoreCase) || m.FitsBases.Any(f => string.Equals(f, x.Id, StringComparison.OrdinalIgnoreCase))) ?? catalog.BaseOf(m);
 
             // The stock product of a base that also takes other grips (Thrustmaster's Warthog stick on its base, which
             // also takes the F/A-18C and F-16C grips with the same USB id and name): shown first, the grips offered.
@@ -121,10 +165,10 @@ namespace JoyPro.DeviceReference
             if (stock.Count == 1 && grips.Count > 0)
             {
                 List<RefDevice> all = stock.Concat(grips).Distinct().ToList();
-                List<RefDevice> fitting = BestBySignature(all, probe, catalog);
+                List<RefDevice> fitting = comparable(all) ? BestBySignature(all, probe, catalog) : new List<RefDevice>();
                 RefDevice shown = fitting.Count == 1 ? fitting[0] : stock[0];
                 match.Model = shown;
-                match.BaseModel = catalog.BaseOf(shown);
+                match.BaseModel = baseFor(shown);
                 match.Method = fitting.Count == 1 ? "signature" : method;
                 match.Reason = fitting.Count == 1 ? "told apart from " + all.Count + " models by the inputs it reports (" + Describe(probe) + ")"
                     : Reason(method, vidPid) + "; " + grips.Count + " other grip(s) report the same, pick yours if it is one of them";
@@ -133,17 +177,22 @@ namespace JoyPro.DeviceReference
             }
             if (grips.Count > 1)
             {
-                List<RefDevice> fitting = BestBySignature(grips, probe, catalog);
+                List<RefDevice> fitting = comparable(grips) ? BestBySignature(grips, probe, catalog) : new List<RefDevice>();
                 if (fitting.Count == 1)
                 {
                     match.Model = fitting[0];
-                    match.BaseModel = catalog.BaseOf(fitting[0]);
+                    match.BaseModel = baseFor(fitting[0]);
                     match.Method = "signature";
                     match.Reason = "told apart from " + grips.Count + " grips by the inputs it reports (" + Describe(probe) + ")";
                     return match;
                 }
                 match.Choices = (fitting.Count > 1 ? fitting.Concat(grips.Except(fitting)) : grips).Distinct().ToList();
-                match.BaseModel = candidates.FirstOrDefault(c => c.Kind == "base") ?? catalog.BaseOf(grips[0]);
+                // (2.7.7) The base the device's name names first (Orion 1 and Orion 2 with F/A-18 handles share 4098:BE62);
+                // its own grips first.
+                RefDevice namedBase = bases.FirstOrDefault(x => x.Names.Any(n => DeviceCatalog.Normalize(n) == name && name.Length > 0));
+                match.BaseModel = namedBase ?? bases.FirstOrDefault() ?? catalog.BaseOf(grips[0]);
+                if (namedBase != null)
+                    match.Choices = match.Choices.OrderByDescending(g => string.Equals(g.Base, namedBase.Id, StringComparison.OrdinalIgnoreCase) || g.FitsBases.Contains(namedBase.Id, StringComparer.OrdinalIgnoreCase) ? 1 : 0).ToList();
                 match.Method = "choice";
                 match.Reason = grips.Count + " grips fit this base; pick the one on it";
                 return match;
@@ -151,7 +200,7 @@ namespace JoyPro.DeviceReference
             if (grips.Count == 1)
             {
                 match.Model = grips[0];
-                match.BaseModel = catalog.BaseOf(grips[0]);
+                match.BaseModel = baseFor(grips[0]);
                 match.Method = named.Count == 1 ? "exact" : method;
                 match.Reason = Reason(match.Method, vidPid);
                 return match;
@@ -169,6 +218,34 @@ namespace JoyPro.DeviceReference
             match.Method = method;
             match.Reason = Reason(method, vidPid) + (ranked.Count > 1 ? " (" + ranked.Count + " models share it; best fit)" : string.Empty);
             return match;
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DeviceCatalog, Dictionary<string, string>> claimedCache =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<DeviceCatalog, Dictionary<string, string>>();
+
+        private static Dictionary<string, string> ClaimedOf(DeviceCatalog catalog)
+        {
+            return claimedCache.GetValue(catalog, c => DeviceMatchRules.ClaimedVids(c.Devices.Where(d => d.Origin == "catalog"), d => d.Vendor, d => d.VidPids));
+        }
+
+        // The grips a "+"-joined device name names (one per part); two or more = the catalog's entry combining them.
+        public static List<RefDevice> ByNameParts(DeviceCatalog catalog, string deviceName, List<RefDevice> grips, HashSet<string> baseNames)
+        {
+            List<string> parts = DeviceMatchRules.NameParts(deviceName);
+            if (parts.Count < 2)
+                return new List<RefDevice>();
+            List<RefDevice> single = grips.Where(g => g.Combines.Count == 0).ToList();
+            List<RefDevice> hits = new List<RefDevice>();
+            foreach (string part in parts.Where(p => baseNames == null || !baseNames.Contains(p)))
+            {
+                List<RefDevice> partHits = single.Where(g => g.Names.Any(n => DeviceCatalog.Normalize(n) == part)).ToList();
+                if (partHits.Count == 1 && !hits.Contains(partHits[0]))
+                    hits.Add(partHits[0]);
+            }
+            if (hits.Count <= 1)
+                return hits;
+            HashSet<string> ids = new HashSet<string>(hits.Select(h => h.Id), StringComparer.OrdinalIgnoreCase);
+            return catalog.Devices.Where(k => k.Combines.Count == ids.Count && k.Combines.All(ids.Contains)).Take(1).ToList();
         }
 
         private static string Reason(string method, string vidPid)
@@ -261,6 +338,33 @@ namespace JoyPro.DeviceReference
                 distance += axes.Count - signature.Axes.Count;
             }
             return true;
+        }
+
+        // (2.7.7) The probe tells its inputs (axes, buttons or hats).
+        public static bool ShapeKnown(DeviceProbe probe)
+        {
+            return probe != null && (probe.Buttons >= 0 || probe.Axes != null || probe.Hats >= 0);
+        }
+
+        // The probe reports exactly what the device reports (axes, buttons, hats; unknown counts match).
+        public static bool ShapeIs(int[] reports, DeviceProbe probe)
+        {
+            if (reports == null || probe == null)
+                return true;
+            return (probe.Axes == null || probe.Axes.Count == reports[0]) && (probe.Buttons < 0 || probe.Buttons == reports[1]) && (probe.Hats < 0 || probe.Hats == reports[2]);
+        }
+
+        // The add-ons the probe's inputs fit: with axes only those that have axes (the MTP), without only those without (the
+        // MTLP); their known button numbers within the probe's buttons.
+        public static List<RefDevice> AddOnsByShape(List<RefDevice> addOns, DeviceProbe probe)
+        {
+            return addOns.Where(a =>
+            {
+                if (probe.Axes != null && (probe.Axes.Count > 0) != (a.Axes.Count > 0))
+                    return false;
+                int maxButton = a.Signature.MaxButton;
+                return probe.Buttons < 0 || maxButton <= 0 || maxButton <= probe.Buttons;
+            }).ToList();
         }
 
         public static string HandFromName(string name)

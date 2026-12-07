@@ -87,14 +87,26 @@
   "note": "The stick has three 4-way hats (manual p.5 item 5); which one the catalog's single \"Hat\" means is unknown, so it is only a hidden candidate on the white hat on top of the head. The control panel has 11 toggle switches (manual p.6); the catalog's single \"Toggle switch\" part cannot be tied to one of them, so it is not placed. The catalog's stick.axis.twist (\"Rudder function\") is placed on the knurled ring the manual labels \"Rudder Axis\" (p.5 item 1). The throttle also has its own rudder axis (manual p.6 item 8) which is not in the catalog.",
   "callouts": {
     "version": 1,
-    "width": 2076,
-    "height": 2076,
-    "picture": [38, 38, 2000, 2000],
+    "width": 3632,
+    "height": 2438,
+    "picture": [816, 38, 2000, 2000],
     "rowHeight": 48,
     "mainWidth": 408,
     "modWidth": 264,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 2076,
+    "tables": [
+      {"id": "stick.trigger", "title": "Trigger stage", "parts": ["stick.trigger"], "side": "right", "x": 2874, "y": 695, "width": 720, "modifier": true, "spot": [0.738, 0.358], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}, {"input": "", "label": "Second stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Rudder function", "parts": ["stick.axis.twist"], "side": "right", "x": 2874, "y": 1043.5, "width": 720, "modifier": true, "spot": [0.812, 0.536], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.twist", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 2874, "y": 1140.5, "width": 720, "modifier": true, "spot": [0.809, 0.577], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "stick.gimbal", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "stick.gimbal", "noNumber": true}]},
+      {"id": "stick.hat.1", "title": "Hat", "parts": ["stick.hat.1"], "side": "other", "x": 38, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.1", "noNumber": true}]},
+      {"id": "throttle.axis", "title": "Throttle axis", "parts": ["throttle.axis"], "side": "left", "x": 38, "y": 917, "width": 720, "modifier": true, "spot": [0.314, 0.469], "rows": [{"input": "", "label": "Right", "icon": "axis", "part": "throttle.axis", "noNumber": true}, {"input": "", "label": "Left", "icon": "axis", "part": "throttle.axis", "noNumber": true}]},
+      {"id": "throttle.base.toggle.1", "title": "Toggle switch", "parts": ["throttle.base.toggle.1"], "side": "other", "x": 772, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Up", "icon": "up", "part": "throttle.base.toggle.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "throttle.base.toggle.1", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "throttle.axis", "points": [[1444, 976], [758, 976]]},
+      {"table": "stick.trigger", "points": [[2292, 754], [2874, 754]]},
+      {"table": "stick.axis.twist", "points": [[2440, 1110], [2845, 1110], [2845, 1102.5], [2874, 1102.5]]},
+      {"table": "stick.gimbal", "points": [[2434, 1192], [2845, 1192], [2845, 1199.5], [2874, 1199.5]]}
+    ]
   }
 }

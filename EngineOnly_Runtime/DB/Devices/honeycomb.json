@@ -308,7 +308,7 @@
    "id": "honeycomb-bravo-throttle-quadrant",
    "name": "Honeycomb Bravo Throttle Quadrant",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "vidPids": [
      "294B:1901"
@@ -782,7 +782,7 @@
    "id": "honeycomb-bravo-throttle-quadrant-lite",
    "name": "Honeycomb Bravo Throttle Quadrant Lite",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "vidPids": [
      "294B:1909"
@@ -880,7 +880,7 @@
    "id": "honeycomb-sierra-tpm-module",
    "name": "Honeycomb Sierra TPM Module",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "vidPids": [
      "294B:190D"
@@ -1993,7 +1993,7 @@
    "id": "honeycomb-throttle-box",
    "name": "Honeycomb Throttle Box (Foxtrot Takeoff Kit)",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "vidPids": [],
     "names": [

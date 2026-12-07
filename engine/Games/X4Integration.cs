@@ -84,7 +84,7 @@ namespace JoyPro.Engine.Games
         public List<string> DiscoverConfigPaths(List<string> warnings)
         {
             List<string> paths = new List<string>();
-            string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Egosoft", "X4");
+            string root = Path.Combine(KnownFolders.Documents(), "Egosoft", "X4");
             if (!Directory.Exists(root))
                 return paths;
             List<string> candidates = Directory.GetDirectories(root)
@@ -882,7 +882,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex)
                 {
-                    errors.Add("X4 inputmap.xml is not valid XML: " + ex.Message);
+                    errors.Add("X4 inputmap.xml is not valid XML: " + WriteProblems.Text(ex));
                     return false;
                 }
                 if (text.IndexOf("<inputmap", StringComparison.Ordinal) < 0)
@@ -1080,7 +1080,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex)
                 {
-                    warnings.Add("X4 config.xml could not be read: " + ex.Message);
+                    warnings.Add("X4 config.xml could not be read: " + WriteProblems.Text(ex));
                 }
                 return slots;
             }

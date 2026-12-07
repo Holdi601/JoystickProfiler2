@@ -83,7 +83,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                errors.Add("The plan is no valid JSON: " + ex.Message);
+                errors.Add("The plan is no valid JSON: " + WriteProblems.Text(ex));
                 return ops;
             }
             object list = root;
@@ -198,7 +198,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    step.Error = ex.Message;
+                    step.Error = WriteProblems.Text(ex);
                 }
                 if (step.Text.Length == 0)
                     step.Text = Describe(op);

@@ -144,14 +144,38 @@
   "note": "No input numbers exist in the catalog, so the markers only tell which physical control a part is. panel.toggle.1 (\"Toggle 1\") is taken as the DAY/NIGHT switch: it is the only 2-position toggle left besides ALT (map=medium). panel.selector.1 (\"Selector 1\") is the NORM/REJ 1/REJ 2 switch, panel.toggle3.2 VIDEO is the W/B / VID / OFF switch. Toggle markers sit on the middle of the lever, knob markers on the knob body.",
   "callouts": {
     "version": 1,
-    "width": 1660,
+    "width": 2903,
     "height": 1660,
-    "picture": [30, 30, 1600, 1600],
+    "picture": [657, 30, 1600, 1600],
     "rowHeight": 38,
     "mainWidth": 323,
     "modWidth": 209,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "panel.toggle.1", "title": "Toggle 1", "parts": ["panel.toggle.1"], "side": "left", "x": 30, "y": 675.7, "width": 570, "modifier": true, "spot": [0.373, 0.453], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.1", "noNumber": true}]},
+      {"id": "panel.toggle.2", "title": "ALT", "parts": ["panel.toggle.2"], "side": "left", "x": 30, "y": 941.7, "width": 570, "modifier": true, "spot": [0.41, 0.548], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.2", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.2", "noNumber": true}]},
+      {"id": "panel.toggle3.1", "title": "ATT", "parts": ["panel.toggle3.1"], "side": "left", "x": 30, "y": 1055.7, "width": 570, "modifier": true, "spot": [0.503, 0.585], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle3.1", "noNumber": true}, {"input": "", "label": "Center", "icon": "mid", "part": "panel.toggle3.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle3.1", "noNumber": true}]},
+      {"id": "panel.toggle3.2", "title": "VIDEO", "parts": ["panel.toggle3.2"], "side": "right", "x": 2303, "y": 801.3, "width": 570, "modifier": true, "spot": [0.562, 0.52], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle3.2", "noNumber": true}, {"input": "", "label": "Center", "icon": "mid", "part": "panel.toggle3.2", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle3.2", "noNumber": true}]},
+      {"id": "panel.toggle3.3", "title": "HDG", "parts": ["panel.toggle3.3"], "side": "left", "x": 30, "y": 789.7, "width": 570, "modifier": true, "spot": [0.198, 0.518], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle3.3", "noNumber": true}]},
+      {"id": "panel.toggle3.4", "title": "CRS", "parts": ["panel.toggle3.4"], "side": "right", "x": 2303, "y": 1152, "width": 570, "modifier": true, "spot": [0.72, 0.73], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle3.4", "noNumber": true}]},
+      {"id": "panel.selector.1", "title": "Selector 1", "parts": ["panel.selector.1"], "side": "left", "x": 30, "y": 447.7, "width": 570, "modifier": true, "spot": [0.197, 0.386], "rows": [{"input": "", "label": "1", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "2", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "3", "icon": "pos", "part": "panel.selector.1", "noNumber": true}]},
+      {"id": "panel.axis.1", "title": "BRT", "parts": ["panel.axis.1"], "side": "left", "x": 30, "y": 599.7, "width": 570, "modifier": true, "spot": [0.283, 0.42], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "panel.axis.1", "noNumber": true}]},
+      {"id": "panel.axis.2", "title": "AOA", "parts": ["panel.axis.2"], "side": "left", "x": 30, "y": 865.7, "width": 570, "modifier": true, "spot": [0.322, 0.52], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "panel.axis.2", "noNumber": true}]},
+      {"id": "panel.axis.3", "title": "BLK LVL", "parts": ["panel.axis.3"], "side": "right", "x": 2303, "y": 725.3, "width": 570, "modifier": true, "spot": [0.465, 0.49], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "panel.axis.3", "noNumber": true}]},
+      {"id": "panel.axis.4", "title": "BAL", "parts": ["panel.axis.4"], "side": "right", "x": 2303, "y": 953.3, "width": 570, "modifier": true, "spot": [0.66, 0.57], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "panel.axis.4", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "panel.selector.1", "points": [[972.2, 647.6], [634, 647.6], [634, 493.7], [600, 493.7]]},
+      {"table": "panel.axis.1", "points": [[1109.8, 702], [623, 702], [623, 645.7], [600, 645.7]]},
+      {"table": "panel.toggle.1", "points": [[1253.8, 754.8], [634, 754.8], [634, 721.7], [600, 721.7]]},
+      {"table": "panel.toggle3.3", "points": [[973.8, 858.8], [973.8, 835.7], [600, 835.7]]},
+      {"table": "panel.axis.2", "points": [[1172.2, 862], [1172.2, 911.7], [600, 911.7]]},
+      {"table": "panel.toggle.2", "points": [[1313, 906.8], [623, 906.8], [623, 987.7], [600, 987.7]]},
+      {"table": "panel.toggle3.1", "points": [[1461.8, 966], [634, 966], [634, 1101.7], [600, 1101.7]]},
+      {"table": "panel.axis.3", "points": [[1401, 814], [2280, 814], [2280, 771.3], [2303, 771.3]]},
+      {"table": "panel.toggle3.2", "points": [[1556.2, 862], [2280, 862], [2280, 847.3], [2303, 847.3]]},
+      {"table": "panel.axis.4", "points": [[1713, 942], [2280, 942], [2280, 999.3], [2303, 999.3]]},
+      {"table": "panel.toggle3.4", "points": [[1809, 1198], [2303, 1198]]}
+    ]
   }
 }

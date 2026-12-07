@@ -57,6 +57,16 @@ namespace JoyPro.DeviceReference
         public Dictionary<string, double[]> Markers = new Dictionary<string, double[]>(StringComparer.OrdinalIgnoreCase);
         // A grip that also fits other bases than Base ("fitsBases": the same connector, an adapter).
         public List<string> FitsBases = new List<string>();
+        // A set of grips / units that report as ONE USB device ("combines": both F-15EX handles, FCU + EFIS).
+        public List<string> Combines = new List<string>();
+        // (2.7.7) A virtual device ("virtual": true - SimHub Controller Remapper Bridge, vJoy): no hardware; it stands for a
+        // real device the user names (per device), whose layout and picture it then uses.
+        public bool Virtual;
+        // (2.7.7) What the device itself reports whatever is on it ("identify.reports": axes, buttons, hats - the MOZA AB9:
+        // 8 / 128 / 1), and the add-ons that can report under its name ("identify.addOns": the MTP throttle and MTLP panel
+        // on the AB9's RJ11 port). A device of its name with other inputs, or a second one, is asked for.
+        public int[] Reports;
+        public List<string> AddOns = new List<string>();
         // Reference photos (the catalog's "image" as view "main", the entry's "photos" and DB\DevicePhotos).
         public List<DevicePhoto> Photos = new List<DevicePhoto>();
 
@@ -85,6 +95,7 @@ namespace JoyPro.DeviceReference
             copy.Controls = Controls.Select(c => c.Clone()).ToList();
             copy.Markers = new Dictionary<string, double[]>(Markers, StringComparer.OrdinalIgnoreCase);
             copy.FitsBases = new List<string>(FitsBases);
+            copy.Combines = new List<string>(Combines);
             copy.Photos = Photos.Select(p => p.Clone()).ToList();
             return copy;
         }
@@ -342,9 +353,18 @@ namespace JoyPro.DeviceReference
                 device.VidPids.AddRange(Strings(identify, "vidPids").Select(NormalizeVidPid).Where(v => v.Length > 0));
                 device.Names.AddRange(Strings(identify, "names").Where(n => n.Trim().Length > 0));
                 device.Note = Text(identify, "note");
+                device.AddOns.AddRange(Strings(identify, "addOns").Select(b => b.Trim()).Where(b => b.Length > 0));
+                Dictionary<string, object> reports = Object(identify, "reports");
+                int axes, buttons, hats;
+                if (reports != null && int.TryParse(Text(reports, "axes"), NumberStyles.Integer, CultureInfo.InvariantCulture, out axes) &&
+                    int.TryParse(Text(reports, "buttons"), NumberStyles.Integer, CultureInfo.InvariantCulture, out buttons) &&
+                    int.TryParse(Text(reports, "hats"), NumberStyles.Integer, CultureInfo.InvariantCulture, out hats))
+                    device.Reports = new[] { axes, buttons, hats };
             }
+            device.Virtual = string.Equals(Text(item, "virtual"), "true", StringComparison.OrdinalIgnoreCase);
             device.Sources.AddRange(Strings(item, "sources"));
             device.FitsBases.AddRange(Strings(item, "fitsBases").Select(b => b.Trim()).Where(b => b.Length > 0));
+            device.Combines.AddRange(Strings(item, "combines").Select(b => b.Trim()).Where(b => b.Length > 0));
             if (device.Image.Length > 0)
                 device.Photos.Add(new DevicePhoto { Model = device.Id, Url = device.Image, View = "main", Page = device.ProductUrl, Confidence = device.Confidence });
             foreach (Dictionary<string, object> photoItem in Objects(item, "photos"))
@@ -397,7 +417,13 @@ namespace JoyPro.DeviceReference
             identify["names"] = device.Names.Cast<object>().ToList();
             if (device.Note.Length > 0)
                 identify["note"] = device.Note;
+            if (device.AddOns.Count > 0)
+                identify["addOns"] = device.AddOns.Cast<object>().ToList();
+            if (device.Reports != null)
+                identify["reports"] = new Dictionary<string, object> { { "axes", device.Reports[0] }, { "buttons", device.Reports[1] }, { "hats", device.Reports[2] } };
             item["identify"] = identify;
+            if (device.Virtual)
+                item["virtual"] = true;
             if (device.Image.Length > 0)
                 item["image"] = device.Image;
             if (device.ProductUrl.Length > 0)
@@ -406,6 +432,8 @@ namespace JoyPro.DeviceReference
                 item["sources"] = device.Sources.Cast<object>().ToList();
             if (device.FitsBases.Count > 0)
                 item["fitsBases"] = device.FitsBases.Cast<object>().ToList();
+            if (device.Combines.Count > 0)
+                item["combines"] = device.Combines.Cast<object>().ToList();
             List<DevicePhoto> extraPhotos = device.Photos.Where(p => !string.Equals(p.Url, device.Image, StringComparison.OrdinalIgnoreCase)).ToList();
             if (extraPhotos.Count > 0)
                 item["photos"] = extraPhotos.Select(p => (object)DevicePhotoDb.PhotoToJson(p)).ToList();

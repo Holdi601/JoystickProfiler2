@@ -103,7 +103,7 @@ namespace JoyPro.Engine.Games
         // The sim's folder under %APPDATA% (FSX-SE installed alone uses the FSX folder).
         public List<string> DataFolders()
         {
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string appData = KnownFolders.RoamingAppData();
             switch (sim)
             {
                 case Sim.Fsx: return new List<string> { Path.Combine(appData, "Microsoft", "FSX") };

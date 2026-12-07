@@ -2740,6 +2740,16 @@
               ],
               "text": "The lever itself, above the left console, with stops at OFF, IDLE, MIL and MAX AB. Pushing it forward gives more power. Beyond MIL the afterburner starts.",
               "context": "Moving it from OFF to IDLE gives the engine fuel and ignition for the start. The throttle must be turned outward to pass the stop between MIL and the afterburner."
+            },
+            {
+              "id": "slap",
+              "name": "CHAFF/FLARE dispense button (slap switch)",
+              "type": "button",
+              "match": [
+                "control:panel.button.slap"
+              ],
+              "text": "A large button on the left console wall, just behind the throttle, that the left hand can hit without looking. Pressing it dispenses a countermeasure program of chaff and flares, set up on the CMDS panel.",
+              "context": "It is a backup to the CMS switch on the throttle grip: when the thumb is busy, a slap of the hand still releases the decoys. The BMS key file calls it the SLAP switch on the left wall."
             }
           ]
         }

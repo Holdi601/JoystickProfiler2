@@ -1,0 +1,44 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "desktopaviator-2530-flaps-controller",
+  "photo": {"kind": "vendor", "url": "https://desktopaviator.us/cdn/shop/files/wer.jpg?v=1785254778", "sha256": "5b89e6775a8fa7bc431b6fa2dbb06a9768ed9b0d646a616f10c8b4bcad3dffe0", "view": "main"},
+  "markers": {
+    "panel.lever.flaps": [0.745, 0.345]
+  },
+  "parts": {
+    "panel.lever.flaps": {
+      "type": "lever",
+      "name": "FLAPS lever",
+      "inputs": [
+        {"input": "", "control": "panel.lever.flaps.down"},
+        {"input": "", "control": "panel.lever.flaps.up"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "the 3D-printed flaps knob on the 4-position lever switch (UP / 10 / 20 / FULL); each notch down or up presses one of the two buttons"
+    }
+  },
+  "unplaced": {},
+  "candidates": {},
+  "source": "JoyPro curated on the maker's photo (2026-12-06): the panel mounted in a home cockpit, lever at UP, faceplate printed UP / 10 / 20 / FULL and FLAPS",
+  "mappingSource": "catalog: the maker's instructions (https://www.desktopaviator.com/Availability/2530/instructions.pdf) and its Windows game controller screenshot with 2 buttons; which button is 1 is not published, so the rows have no number",
+  "confidence": "high",
+  "note": "The marker sits on the knob of the lever.",
+  "callouts": {
+    "version": 1,
+    "width": 1876,
+    "height": 1660,
+    "picture": [30, 30, 1200, 1600],
+    "rowHeight": 38,
+    "mainWidth": 323,
+    "modWidth": 209,
+    "otherY": -1,
+    "tables": [
+      {"id": "panel.lever.flaps", "title": "FLAPS lever", "parts": ["panel.lever.flaps"], "side": "right", "x": 1276, "y": 536, "width": 570, "modifier": true, "spot": [0.745, 0.345], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.lever.flaps", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.lever.flaps", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "panel.lever.flaps", "points": [[924, 582], [1276, 582]]}
+    ]
+  }
+}

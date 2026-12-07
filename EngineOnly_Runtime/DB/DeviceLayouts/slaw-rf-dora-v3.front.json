@@ -48,14 +48,22 @@
   "note": "Rendered top view of the RF Dora V3 (plates lettered \"DORA\" and \"RF\"), toes up, heel lips and the Slaw label at the bottom (pilot side), so the photo-left pedal is the left one. Toe brakes are marked on the toe (upper) part of each plate, the rudder on the central mechanism.",
   "callouts": {
     "version": 1,
-    "width": 1660,
+    "width": 2892,
     "height": 1061,
-    "picture": [30, 30, 1600, 1001],
+    "picture": [646, 30, 1600, 1001],
     "rowHeight": 38,
     "mainWidth": 323,
     "modWidth": 209,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "right", "x": 2292, "y": 514.5, "width": 570, "modifier": true, "spot": [0.505, 0.53], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 30, "y": 284.3, "width": 570, "modifier": true, "spot": [0.31, 0.3], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "right", "x": 2292, "y": 284.3, "width": 570, "modifier": true, "spot": [0.697, 0.3], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.brake_left", "points": [[1142, 330.3], [600, 330.3]]},
+      {"table": "pedals.axis.brake_right", "points": [[1761.2, 330.3], [2292, 330.3]]},
+      {"table": "pedals.axis.rudder", "points": [[1454, 560.5], [2292, 560.5]]}
+    ]
   }
 }

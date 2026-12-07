@@ -140,7 +140,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            reason = T("This is not a place where JoyPro can save a file: {0}", ex.Message);
+            reason = T("This is not a place where JoyPro can save a file: {0}", UiErrors.Text(ex));
             return null;
         }
     }
@@ -159,7 +159,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            return T("JoyPro cannot make the folder {0}: {1}", Path.GetDirectoryName(target) ?? target, ex.Message);
+            return T("JoyPro cannot make the folder {0}: {1}", Path.GetDirectoryName(target) ?? target, UiErrors.Text(ex));
         }
         await FlushAutosaveAsync();
         EngineCommandResult? result = await RunEngineAsync(["profile", "new", target], includeProfile: false, mutatesProfile: false, busyLabel: N("Creating profile..."));
@@ -186,6 +186,9 @@ public sealed partial class MainWindowViewModel
         wizard.ImportGame = ImportGameForSetupAsync;
         wizard.WriteGame = WriteGameForSetupAsync;
         wizard.ProfilePathSource = () => ProfilePath;
+        // (2.7.7) "Use one grip for every aircraft?" and the grips per aircraft read again after a change there
+        wizard.Confirm = (title, message, label) => ConfirmAsync(title, message, label);
+        wizard.GripsKept = LoadAircraftGripsAsync;
         wizard.RelationCountSource = () => ProfileRelationCount;
         wizard.SaveProfileCopy = async path =>
         {
@@ -200,7 +203,7 @@ public sealed partial class MainWindowViewModel
             }
             catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
             {
-                StatusText = T("The folder could not be opened: {0}", ex.Message);
+                StatusText = T("The folder could not be opened: {0}", UiErrors.Text(ex));
             }
         };
         wizard.Finished = () =>
@@ -306,6 +309,7 @@ public sealed partial class MainWindowViewModel
         CommandListUpdateText = T("Looking which command lists are missing or old...");
         int done = 0;
         List<string> failed = [];
+        quietKeptPrevious = 0;
         try
         {
             List<DbUpdateItem> items = await ReadDbUpdatesQuietlyAsync(enginePath);
@@ -336,10 +340,11 @@ public sealed partial class MainWindowViewModel
                 InvalidateDbCaches();
                 RebuildRelationNodeGameOptions();
             }
+            // Aircraft DCS's Lua could not read keep their previous list: one quiet line, the next update tries again.
             CommandListUpdateText = work.Count == 0
                 ? string.Empty
                 : failed.Count == 0
-                    ? T("The command lists of your games are up to date.")
+                    ? quietKeptPrevious > 0 ? KeptPreviousLine(quietKeptPrevious) : T("The command lists of your games are up to date.")
                     : T("Up to date: {0}. Not read: {1} (the notice on the Start page has the details).", done, JoinAnd(failed));
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception or JsonException)
@@ -376,6 +381,9 @@ public sealed partial class MainWindowViewModel
         return items;
     }
 
+    // The aircraft the background update's refreshes kept their previous lists for (KeptPreviousAircraft).
+    private int quietKeptPrevious;
+
     // One refresh in a process of its own, below normal priority (it never competes with a game or the app); the busy
     // area and the status line stay the user's.
     private async Task<bool> RunQuietEngineAsync(string enginePath, IReadOnlyList<string> command)
@@ -384,6 +392,15 @@ public sealed partial class MainWindowViewModel
         EngineCommandResult result = await cliClient.RunStreamingAsync(enginePath, args, new EngineRunOptions { LowPriority = true });
         if (persistUiFiles)
             AppendSessionLog(BuildOutputText(result, string.Empty));
+        if (result.ExitCode == 0)
+        {
+            List<string> kept = KeptPreviousAircraft(result.StandardOutput);
+            if (kept.Count > 0)
+            {
+                quietKeptPrevious = Math.Max(quietKeptPrevious, kept.Count);
+                JoyProLog.Info("Onboarding", "Command list update kept the previous lists of " /* nonloc */ + string.Join(", ", kept) + ": engine " + string.Join(" ", command));
+            }
+        }
         if (result.ExitCode != 0)
             JoyProLog.Warn("Onboarding", "Command list update failed (exit code " /* nonloc */ + result.ExitCode.ToString(CultureInfo.InvariantCulture) + "): engine " +
                 string.Join(" ", command) + Environment.NewLine + JoyProLog.Truncate(result.StandardError.Trim(), 2000));

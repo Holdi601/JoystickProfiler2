@@ -14,7 +14,7 @@
     "names": [
      "Brunner CLS-E"
     ],
-    "note": "Per IL-2 forum users the CLS-E base is NOT a DirectInput joystick by itself: the grip's own USB device (e.g. 'CLSE Joystick VPC Const. ALPHA' for a Virpil grip, or the Thrustmaster grip device on the TM Hotas interface version) carries the buttons/hats, while FFB needs CLS2Sim or the BrunnerDX Arduino adapter (appears as 'Arduino Micro', 2341:8037). Brunner publishes no VID:PID or button map. Grip variants: V001 TM Hotas interface, V002 A3xx pilot, V003 BRUNNER Jet, V004 custom grip with DSUB15 I/O, V005 A3xx first officer. Standalone, the hat switch is hardware trim (CLS-E quick start manual). Grip layout not documented publicly. Brunner's USB vendor id is 25BB: a CLS-E with Virpil grip interface ('CLSE Joystick VPC Const. ALPHA') was seen as 25BB:00D8 in Elite Dangerous bindings on the user's PC (model generation not recorded, so not used for matching)."
+    "note": "Per IL-2 forum users the CLS-E base is NOT a DirectInput joystick by itself: the grip's own USB device (e.g. 'CLSE Joystick VPC Const. ALPHA' for a Virpil grip, or the Thrustmaster grip device on the TM Hotas interface version) carries the buttons/hats, while FFB needs CLS2Sim or the BrunnerDX Arduino adapter (appears as 'Arduino Micro', 2341:8037). Brunner publishes no VID:PID or button map. Grip variants: V001 TM Hotas interface, V002 A3xx pilot, V003 BRUNNER Jet, V004 custom grip with DSUB15 I/O, V005 A3xx first officer. Standalone, the hat switch is hardware trim (CLS-E quick start manual). Grip layout not documented publicly. Brunner's USB vendor id is 25BB: a CLS-E with Virpil grip interface ('CLSE Joystick VPC Const. ALPHA') was seen as 25BB:00D8 in Elite Dangerous bindings on the user's PC; that device has its own entry (brunner-cls-e-vpc-alpha), generation not recorded."
    },
    "productUrl": "https://brunner-innovation.swiss/product/ffb-g-joystick/",
    "sources": [
@@ -45,7 +45,7 @@
     "names": [
      "Brunner CLS-E Mk II"
     ],
-    "note": "Per IL-2 forum users the CLS-E base is NOT a DirectInput joystick by itself: the grip's own USB device (e.g. 'CLSE Joystick VPC Const. ALPHA' for a Virpil grip, or the Thrustmaster grip device on the TM Hotas interface version) carries the buttons/hats, while FFB needs CLS2Sim or the BrunnerDX Arduino adapter (appears as 'Arduino Micro', 2341:8037). Brunner publishes no VID:PID or button map. Grip variants: V001 TM Hotas interface, V002 A3xx pilot, V003 BRUNNER Jet, V004 custom grip with DSUB15 I/O, V005 A3xx first officer. Standalone, the hat switch is hardware trim (CLS-E quick start manual). Brunner's USB vendor id is 25BB: a CLS-E with Virpil grip interface ('CLSE Joystick VPC Const. ALPHA') was seen as 25BB:00D8 in Elite Dangerous bindings on the user's PC (model generation not recorded, so not used for matching)."
+    "note": "Per IL-2 forum users the CLS-E base is NOT a DirectInput joystick by itself: the grip's own USB device (e.g. 'CLSE Joystick VPC Const. ALPHA' for a Virpil grip, or the Thrustmaster grip device on the TM Hotas interface version) carries the buttons/hats, while FFB needs CLS2Sim or the BrunnerDX Arduino adapter (appears as 'Arduino Micro', 2341:8037). Brunner publishes no VID:PID or button map. Grip variants: V001 TM Hotas interface, V002 A3xx pilot, V003 BRUNNER Jet, V004 custom grip with DSUB15 I/O, V005 A3xx first officer. Standalone, the hat switch is hardware trim (CLS-E quick start manual). Brunner's USB vendor id is 25BB: a CLS-E with Virpil grip interface ('CLSE Joystick VPC Const. ALPHA') was seen as 25BB:00D8 in Elite Dangerous bindings on the user's PC; that device has its own entry (brunner-cls-e-vpc-alpha), generation not recorded."
    },
    "productUrl": "https://brunner-innovation.swiss/",
    "sources": [
@@ -585,6 +585,87 @@
      "control": "stick.hat.trim.left",
      "label": "Hat (hardware trim in standalone mode) left",
      "finger": "thumb",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "brunner-cls-e-vpc-alpha",
+   "name": "Brunner CLS-E joystick with VPC Constellation ALPHA grip (Virpil grip interface)",
+   "kind": "stick",
+   "hand": "right",
+   "identify": {
+    "vidPids": [
+     "25BB:00D8"
+    ],
+    "names": [
+     "CLSE Joystick VPC Const. ALPHA"
+    ],
+    "note": "USB device of a CLS-E with Virpil grip interface: 25BB is Brunner Elektronik AG (usb.ids; PID 00D8 not listed there). 25BB:00D8 with the HID name 'CLSE Joystick VPC Const. ALPHA' was read from Elite Dangerous bindings of a real unit (the user's PC) and the same name appears in DCS forum binding lists. The CLS-E generation (Mk I / Mk II / NG) is not recorded. The grip's buttons and hats are reported by this device; the base's X/Y and force feedback come through CLS2Sim. Button numbering of the ALPHA grip on the Brunner interface is not published, so controls have no inputs. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
+   },
+   "productUrl": "https://brunner-innovation.swiss/",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://forum.dcs.world/topic/251148-directx-adapter-for-brunner-ffb-joystick-ready/page/6",
+    "https://forum.il2sturmovik.com/topic/70258-brunner-cls-e-force-feedback-joystick/"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "stick.axis.roll"
+    },
+    {
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "label": "trigger stage 1",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.trigger.stage2",
+     "label": "trigger stage 2",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.trigger.flip",
+     "label": "flip trigger",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.up",
+     "label": "top hat",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.right",
+     "label": "top hat",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.down",
+     "label": "top hat",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.left",
+     "label": "top hat",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.pinky.button",
+     "label": "pinky button",
+     "finger": "pinky",
      "type": "momentary"
     }
    ]

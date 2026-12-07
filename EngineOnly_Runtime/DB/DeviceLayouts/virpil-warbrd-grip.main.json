@@ -86,17 +86,17 @@
       "confidence": "high",
       "note": "round button 3 with white ring, front of the top"
     },
-    "stick.button.thumb.2": {
+    "stick.pinky.button": {
       "type": "button",
       "name": "Pinky button",
       "inputs": [
-        {"input": "JOY_BTN18", "control": "stick.button.thumb.2"}
+        {"input": "JOY_BTN18", "control": "stick.pinky.button"}
       ],
       "mapping": "high"
     }
   },
   "unplaced": {
-    "stick.button.thumb.2": "button 18 on the pinky bulge faces forward/away (sheet right-hand view); not visible on this photo"
+    "stick.pinky.button": "button 18 on the pinky bulge faces forward/away (sheet right-hand view); not visible on this photo"
   },
   "candidates": {},
   "source": "JoyPro curated on the maker's photo (2026-10-11), grip seen from its left (thumb) side, front (red trigger) to the left; base not in the photo",
@@ -116,10 +116,10 @@
       {"id": "stick.hat.tms", "title": "TMS hat", "parts": ["stick.hat.tms"], "side": "right", "x": 1726, "y": 318.7, "width": 435, "modifier": true, "spot": [0.535, 0.276], "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "stick.hat.tms"}, {"input": "JOY_BTN5", "label": "Up", "icon": "up", "part": "stick.hat.tms"}, {"input": "JOY_BTN7", "label": "Right", "icon": "right", "part": "stick.hat.tms"}, {"input": "JOY_BTN11", "label": "Left", "icon": "left", "part": "stick.hat.tms"}, {"input": "JOY_BTN9", "label": "Down", "icon": "down", "part": "stick.hat.tms"}, {"input": "JOY_BTN6", "label": "Up-right", "icon": "upright", "part": "stick.hat.tms"}, {"input": "JOY_BTN12", "label": "Up-left", "icon": "upleft", "part": "stick.hat.tms"}, {"input": "JOY_BTN8", "label": "Down-right", "icon": "downright", "part": "stick.hat.tms"}, {"input": "JOY_BTN10", "label": "Down-left", "icon": "downleft", "part": "stick.hat.tms"}]},
       {"id": "stick.hat.cms", "title": "Thumb-side hat", "parts": ["stick.hat.cms"], "side": "left", "x": 23, "y": 591.3, "width": 435, "modifier": true, "spot": [0.445, 0.488], "rows": [{"input": "JOY_BTN13", "label": "Press", "icon": "button", "part": "stick.hat.cms"}, {"input": "JOY_BTN14", "label": "Up", "icon": "up", "part": "stick.hat.cms"}, {"input": "JOY_BTN15", "label": "Right", "icon": "right", "part": "stick.hat.cms"}, {"input": "JOY_BTN17", "label": "Left", "icon": "left", "part": "stick.hat.cms"}, {"input": "JOY_BTN16", "label": "Down", "icon": "down", "part": "stick.hat.cms"}]},
       {"id": "stick.trigger", "title": "Trigger stage", "parts": ["stick.trigger"], "side": "left", "x": 23, "y": 503.3, "width": 435, "modifier": true, "spot": [0.401, 0.445], "rows": [{"input": "JOY_BTN1", "label": "First stage", "icon": "button", "part": "stick.trigger"}, {"input": "JOY_BTN2", "label": "Second stage", "icon": "button", "part": "stick.trigger"}]},
+      {"id": "stick.pinky.button", "title": "Pinky button", "parts": ["stick.pinky.button"], "side": "other", "x": 23, "y": 1389, "width": 435, "modifier": true, "rows": [{"input": "JOY_BTN18", "label": "Press", "icon": "button", "part": "stick.pinky.button"}]},
       {"id": "stick.axis.twist", "title": "Twist (rZ)", "parts": ["stick.axis.twist"], "side": "right", "x": 1726, "y": 659.5, "width": 435, "modifier": true, "spot": [0.6, 0.56], "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "stick.axis.twist"}]},
       {"id": "stick.gimbal", "title": "Base", "parts": ["stick.gimbal"], "side": "bottom", "x": 940.5, "y": 1257, "width": 435, "modifier": true, "spot": [0.555, 0.935], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
-      {"id": "stick.button.thumb.1", "title": "Thumb button", "parts": ["stick.button.thumb.1"], "side": "left", "x": 23, "y": 345.1, "width": 435, "modifier": true, "spot": [0.42, 0.298], "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "stick.button.thumb.1"}]},
-      {"id": "stick.button.thumb.2", "title": "Pinky button", "parts": ["stick.button.thumb.2"], "side": "other", "x": 23, "y": 1389, "width": 435, "modifier": true, "rows": [{"input": "JOY_BTN18", "label": "Press", "icon": "button", "part": "stick.button.thumb.2"}]}
+      {"id": "stick.button.thumb.1", "title": "Thumb button", "parts": ["stick.button.thumb.1"], "side": "left", "x": 23, "y": 345.1, "width": 435, "modifier": true, "spot": [0.42, 0.298], "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "stick.button.thumb.1"}]}
     ],
     "lines": [
       {"table": "stick.button.thumb.1", "points": [[996, 380.6], [458, 380.6]]},

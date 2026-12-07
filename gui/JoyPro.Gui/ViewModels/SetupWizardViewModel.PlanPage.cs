@@ -467,12 +467,12 @@ public sealed partial class SetupWizardViewModel
         int used = Plan == null ? 0 : Plan.Modifiers.Count(m => !m.Switch);
         if (Plan != null && CoverageCounts.Contains(used))
             found[used] = Covered(Plan, PriorityKeys());
+        int nowRow = PlanNowRow(CoverageCounts.Select(c => (c, planWith.TryGetValue(c, out int w) ? w : c)), used);
         foreach (int count in CoverageCounts)
         {
             bool known = found.TryGetValue(count, out (double Essentials, double All) value);
-            // (a row whose "Use this" makes the plan with as many modifiers as it has now is the plan now too)
             int with = planWith.TryGetValue(count, out int fewer) ? fewer : count;
-            SetupCoverageChoice choice = new(count, known ? value.Essentials : -1, known ? value.All : -1, count == used || with == used, with);
+            SetupCoverageChoice choice = new(count, known ? value.Essentials : -1, known ? value.All : -1, count == nowRow, with);
             choice.UseCommand = new AsyncRelayCommand(() => UseCoverageChoiceAsync(choice));
             CoverageChoices.Add(choice);
         }
@@ -612,16 +612,28 @@ public sealed partial class SetupWizardViewModel
         int used = plan.Modifiers.Count(m => !m.Switch);
         (double Essentials, double All) mine = Covered(plan, PriorityKeys());
         List<SetupCoverageChoice> old = CoverageChoices.ToList();
+        int nowRow = PlanNowRow(old.Select(c => (c.Count, c.PlanWith)), used);
         CoverageChoices.Clear();
         foreach (SetupCoverageChoice was in old)
         {
-            bool now = was.Count == used || was.PlanWith == used;
+            bool now = was.Count == nowRow;
             SetupCoverageChoice choice = new(was.Count, was.Count == used ? mine.Essentials : was.Essentials, was.Count == used ? mine.All : was.All, now, was.PlanWith);
             choice.UseCommand = new AsyncRelayCommand(() => UseCoverageChoiceAsync(choice));
             CoverageChoices.Add(choice);
         }
         OnPropertyChanged(nameof(HasCoverageChoices));
         RaiseCoverageVerdict();
+    }
+
+    // (fix 2.7.7: with a tie, e.g. every row at 100 %, "No modifier" and "1 modifier" both said "the plan now") The marker is
+    // on exactly one row: the one whose count is the modifiers the plan really uses; only when no row has that count, the
+    // fewest-count row whose "Use this" makes such a plan. -1 = none.
+    internal static int PlanNowRow(IEnumerable<(int Count, int PlanWith)> rows, int used)
+    {
+        List<(int Count, int PlanWith)> list = rows.ToList();
+        if (list.Any(r => r.Count == used))
+            return used;
+        return list.Where(r => r.PlanWith == used).Select(r => r.Count).DefaultIfEmpty(-1).Min();
     }
 
     // "Compare": the slow way when the engine cannot measure it by itself.

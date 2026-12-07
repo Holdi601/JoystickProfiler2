@@ -134,6 +134,7 @@ VIEW_PAGES = {
     "DevicePictureBar.axaml": "layout",
     "TelemetryRecordingPanel.axaml": "settings",
     "ReplaceDeviceWindow.axaml": "header",
+    "ExpandRelationsWindow.axaml": "relations",
     "ConfirmWindow.axaml": "overlays",
     "HelpLayer.axaml": "help",
 }
@@ -225,6 +226,19 @@ def front_matter(text: str) -> tuple[dict, str]:
 def github(path: str, line: int | None = None) -> str:
     url = f"{REPO_URL}/blob/main/{path}"
     return url + (f"#L{line}" if line else "")
+
+
+# A doc heading may carry test results in brackets ("Arma 3 (experimental; verified in game on a date by a test script:
+# 25/25 ...)"): the page title, the menu and the search show it without them ("Arma 3 (experimental)"); the text of the
+# page keeps them.
+def doc_title_without_test_notes(title: str) -> str:
+    def clean(m: re.Match) -> str:
+        parts = [p.strip() for p in m.group(1).split(";")]
+        keep = [p for p in parts if not re.search(r"\b20\d\d-\d\d-\d\d\b|tools[\\/]|\bverified\b", p)]
+        if len(keep) == len(parts):
+            return m.group(0)
+        return f" ({'; '.join(keep)})" if keep else ""
+    return re.sub(r"\s*\(([^()]*)\)", clean, title).strip()
 
 
 def rel(from_url: str, to_url: str) -> str:
@@ -1342,7 +1356,10 @@ class Renderer:
                 return 'data-private="1"'
             return f'{attr}="{github(resolved)}"'
 
-        return re.sub(r'(href|src)="([^"]+)"', fix, out)
+        out = re.sub(r'(href|src)="([^"]+)"', fix, out)
+        # A picture that stays off the site (a private screenshot, a missing file) leaves no empty image behind.
+        out = re.sub(r'<img src=""[^>]*>', "", out)
+        return re.sub(r"<p>\s*</p>\n?", "", out)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -1742,6 +1759,7 @@ class Site:
             m = re.search(r"^# (.+)$", text, re.M)
             # The title is plain text (link texts, the menu, <title>): Markdown code marks dropped.
             title = re.sub(r"`([^`]*)`", r"\1", m.group(1).strip()) if m else Path(source).stem
+            title = doc_title_without_test_notes(title)
             text = re.sub(r"^# .+\n", "", text, count=1, flags=re.M)
             section = "Game reference" if url.startswith("games/ref/") else "Games" if url.startswith("games/") else "Release notes" if url.startswith("releases/") else "Reference"
             if DEVELOPER_DOCS.match(source.removeprefix("docs/")):
@@ -1879,17 +1897,18 @@ class Site:
         total = sum(len(v[1]) for v in vendors)
         with_ids = sum(1 for v in vendors for x in v[1] if (x.get("identify") or {}).get("vidPids"))
         with_pic = sum(1 for v in vendors for x in v[1] if x.get("id") in pictures)
-        out = [f'<div class="stats"><div><b>{total}</b>devices in the catalog</div><div><b>{len(vendors)}</b>makers</div>'
-               f'<div><b>{with_ids}</b>recognised by their USB id</div><div><b>{with_pic}</b>with a picture of the buttons</div></div>']
+        t = self.t  # (the frame texts of the table in the page's language)
+        out = [f'<div class="stats"><div><b>{total}</b>{esc(t("devices in the catalog"))}</div><div><b>{len(vendors)}</b>{esc(t("makers"))}</div>'
+               f'<div><b>{with_ids}</b>{esc(t("recognised by their USB id"))}</div><div><b>{with_pic}</b>{esc(t("with a picture of the buttons"))}</div></div>']
         for vendor, items in vendors:
-            out.append(f'<h3>{esc(vendor)}</h3><div class="table-wrap"><table class="devices"><thead><tr><th>Model</th><th>Kind</th>'
-                       f'<th>USB id (VID:PID)</th><th>Picture</th></tr></thead><tbody>')
+            out.append(f'<h3>{esc(vendor)}</h3><div class="table-wrap"><table class="devices"><thead><tr><th>{esc(t("Model"))}</th><th>{esc(t("Kind"))}</th>'
+                       f'<th>{esc(t("USB id (VID:PID)"))}</th><th>{esc(t("Picture"))}</th></tr></thead><tbody>')
             for x in sorted(items, key=lambda x: x.get("name", "").lower()):
                 ids = (x.get("identify") or {}).get("vidPids") or []
                 shown = " ".join(f"<code>{esc(i)}</code>" for i in ids[:4]) + (f" +{len(ids) - 4}" if len(ids) > 4 else "")
-                pic = "buttons marked" if x.get("id") in pictures else ("photo" if x.get("id") in photos else "")
-                out.append(f'<tr><td>{esc(public_text(x.get("name", "")))}</td><td>{esc(kinds.get(x.get("kind", ""), x.get("kind", "")))}</td>'
-                           f'<td>{shown or "<span class=muted>by name</span>"}</td><td>{esc(pic) or "<span class=muted>-</span>"}</td></tr>')
+                pic = t("buttons marked") if x.get("id") in pictures else (t("photo") if x.get("id") in photos else "")
+                out.append(f'<tr><td>{esc(public_text(x.get("name", "")))}</td><td>{esc(t(kinds.get(x.get("kind", ""), x.get("kind", ""))))}</td>'
+                           f'<td>{shown or "<span class=muted>" + esc(t("by name")) + "</span>"}</td><td>{esc(pic) or "<span class=muted>-</span>"}</td></tr>')
             out.append("</tbody></table></div>")
         return "\n".join(out)
 

@@ -48,14 +48,22 @@
   "note": "Rendered view of the RX Viper V3 with dark plates lettered \"RX\" (the earlier photo showed white plates). Left/right assume the photo is taken from the pilot's seat (the Slaw label faces the camera, as on the RF Dora/RH Rotor photos where the heel side confirms it). Toe brakes are marked on the upper (toe) part of each plate, the rudder on the central mechanism.",
   "callouts": {
     "version": 1,
-    "width": 1476,
+    "width": 2576,
     "height": 854,
-    "picture": [27, 27, 1422, 800],
+    "picture": [577, 27, 1422, 800],
     "rowHeight": 34,
     "mainWidth": 289,
     "modWidth": 187,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "left", "x": 27, "y": 410, "width": 510, "modifier": true, "spot": [0.5, 0.53], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 27, "y": 226, "width": 510, "modifier": true, "spot": [0.237, 0.3], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "right", "x": 2039, "y": 226, "width": 510, "modifier": true, "spot": [0.775, 0.3], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.brake_left", "points": [[914, 267], [537, 267]]},
+      {"table": "pedals.axis.rudder", "points": [[1288, 451], [537, 451]]},
+      {"table": "pedals.axis.brake_right", "points": [[1679, 267], [2039, 267]]}
+    ]
   }
 }

@@ -170,7 +170,7 @@ public sealed partial class CalloutSheetViewModel : ObservableObject
         // The same tables with the same rows: a table that got a row since (a hat's press now known or kept unmapped, a
         // bound input) is arranged again, its settings kept.
         static string Rows(CalloutTable t) => t.Id + "|" + string.Join(",", t.Rows.Where(r => r.Icon != "zone").Select(r => r.Input.ToUpperInvariant()).OrderBy(i => i, StringComparer.Ordinal));
-        HashSet<string> wanted = new(CalloutLayouter.BuildTables(schematic, known, saved.PictureWidth, saved.PictureHeight, saved.Ungrouped).Select(Rows),
+        HashSet<string> wanted = new(CalloutLayouter.BuildTables(schematic, known, saved.PictureWidth, saved.PictureHeight, saved.Ungrouped, saved.Grids).Select(Rows),
             StringComparer.OrdinalIgnoreCase);
         return wanted.SetEquals(saved.Tables.Select(Rows));
     }
@@ -606,7 +606,7 @@ public sealed partial class CalloutSheetViewModel : ObservableObject
         if (Sheet == null || schematic == null)
             return;
         Push("reset tables");
-        CalloutSheet look = new() { Modifier = Sheet.Modifier, ComboMode = Sheet.ComboMode, MaxColumns = Sheet.MaxColumns, Combos = new List<string>(Sheet.Combos), Style = Sheet.Style?.Clone() };
+        CalloutSheet look = new() { Modifier = Sheet.Modifier, ComboMode = Sheet.ComboMode, MaxColumns = Sheet.MaxColumns, Combos = new List<string>(Sheet.Combos), Style = Sheet.Style?.Clone(), Grids = CalloutSheet.CopyGrids(Sheet.Grids) };
         CalloutLayouter.ApplyDefaultStyle(look, Sheet.PictureWidth, Sheet.PictureHeight);
         look.RowHeight = Sheet.RowHeight;
         look.MainWidth = Sheet.MainWidth;

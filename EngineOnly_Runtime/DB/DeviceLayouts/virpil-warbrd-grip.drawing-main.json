@@ -16,7 +16,7 @@
    0.2113,
    0.3094
   ],
-  "stick.button.thumb.2": [
+  "stick.pinky.button": [
    0.23,
    0.7264
   ],
@@ -206,6 +206,30 @@
     ]
    },
    {
+    "id": "stick.pinky.button",
+    "title": "Pinky button",
+    "parts": [
+     "stick.pinky.button"
+    ],
+    "side": "left",
+    "x": 41,
+    "y": 1421.5,
+    "width": 765,
+    "modifier": true,
+    "spot": [
+     0.23,
+     0.7264
+    ],
+    "rows": [
+     {
+      "input": "JOY_BTN18",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.pinky.button"
+     }
+    ]
+   },
+   {
     "id": "stick.axis.twist",
     "title": "Twist (rZ)",
     "parts": [
@@ -280,30 +304,6 @@
       "label": "Press",
       "icon": "button",
       "part": "stick.button.thumb.1"
-     }
-    ]
-   },
-   {
-    "id": "stick.button.thumb.2",
-    "title": "Pinky button",
-    "parts": [
-     "stick.button.thumb.2"
-    ],
-    "side": "left",
-    "x": 41,
-    "y": 1421.5,
-    "width": 765,
-    "modifier": true,
-    "spot": [
-     0.23,
-     0.7264
-    ],
-    "rows": [
-     {
-      "input": "JOY_BTN18",
-      "label": "Press",
-      "icon": "button",
-      "part": "stick.button.thumb.2"
      }
     ]
    }
@@ -394,7 +394,7 @@
     ]
    },
    {
-    "table": "stick.button.thumb.2",
+    "table": "stick.pinky.button",
     "points": [
      [
       1387.9,

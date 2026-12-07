@@ -211,12 +211,18 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
             : DeviceReferenceService.Identify(probe);
         // The engine's pick is checked like an own identification: a grip it only guessed is asked for.
         DeviceQuestion? question = pickedGrip ? null : DeviceChoices.Question(match, probe, catalog);
+        // (2.7.7) The user said it is the base (of several devices of the AB9's name): its grip is asked next.
+        if (pickedGrip && known is { Kind: "base" } && catalog.GripsOf(known.Id).Count > 1)
+        {
+            DeviceProbe single = new() { VidPid = probe.VidPid, ProductName = probe.ProductName, InstanceName = probe.InstanceName, Buttons = probe.Buttons, Hats = probe.Hats, Axes = probe.Axes };
+            question = DeviceChoices.Question(new DeviceMatch { BaseModel = known, Choices = catalog.GripsOf(known.Id), Method = "choice" }, single, catalog);
+        }
         // The engine's model of a USB id that several products share is as much a guess as JoyPro's own: the same question
         // as on the device's card on the Start page.
         if (question == null && known != null && !pickedGrip)
         {
             DeviceMatch own = DeviceReferenceService.Identify(probe);
-            if (own.Model != null && own.Method == "vidpid" && DeviceChoices.Question(own, probe, catalog) is { Kind: "model" } shared)
+            if (own.Model != null && own.Method is "vidpid" or "exact" && DeviceChoices.Question(own, probe, catalog) is { Kind: "model" } shared)
                 question = shared;
         }
         if (known != null && pickedGrip && known.IsGrip)
@@ -325,7 +331,7 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         // What the user wants to see of this model in every place (the picture bar: JoyPro's drawing, the original
         // picture or his own; DevicePictureChoice): the picture of that kind he picked for this device first, else the
         // first of that kind. The maker's photos are only there with his yes (Settings > Privacy).
-        string mode = DevicePictureChoice.ModeOf(Model!.Id);
+        string mode = DevicePictureChoice.ModeOf(Model!.Id, DeviceName);
         if (mode.Length > 0)
         {
             List<ReferencePictureOption> wanted = Pictures.Where(p => DevicePictureChoice.ModeOfKind(p.Kind) == mode)
@@ -405,7 +411,7 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         Pictures.Clear();
         if (Model == null)
             return;
-        string? user = DeviceReferenceService.UserPhoto(Model.Id);
+        string? user = DeviceReferenceService.UserPhoto(Model.Id, DeviceName);
         if (user != null)
             Pictures.Add(new ReferencePictureOption { Kind = "user", Title = "Your photo", Source = user, Key = DeviceLayoutSet.HashFile(user) });
         // JoyPro's line drawings: the ones that carry JoyPro's positions come right after the user's photo; the others
@@ -478,7 +484,7 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         {
             DeviceReferenceService.SetPictureChoice(key, Model.Id, PictureId(option));
             // The kind of picture is the model's choice in every place (the picture bar, the device cards, the HUD).
-            DevicePictureChoice.Set(Model.Id, DevicePictureChoice.ModeOfKind(option.Kind));
+            DevicePictureChoice.Set(Model.Id, DevicePictureChoice.ModeOfKind(option.Kind), DeviceName);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -953,7 +959,7 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
     {
         if (Model == null || !File.Exists(file))
             return;
-        DeviceReferenceService.SetUserPhoto(Model.Id, file);
+        DeviceReferenceService.SetUserPhoto(Model.Id, file, DeviceName);
         updating = true;
         try
         {
@@ -965,7 +971,7 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         }
         ReferencePictureOption option = Pictures.First(p => p.Kind == "user");
         if (await SelectPictureAsync(option))
-            DevicePictureChoice.Set(Model.Id, DevicePictureChoice.Own);
+            DevicePictureChoice.Set(Model.Id, DevicePictureChoice.Own, DeviceName);
         if (PictureKind == "user" && KnownMarkerCount == 0)
             Status = T("Your photo is shown. Marker assistant: press a button on the device, then click its spot on the photo.");
     }
@@ -1013,7 +1019,7 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
     {
         if (Model == null)
             return;
-        DeviceReferenceService.RemoveUserPhoto(Model.Id);
+        DeviceReferenceService.RemoveUserPhoto(Model.Id, DeviceName);
         updating = true;
         try
         {
@@ -1092,7 +1098,7 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            Status = T("Not a JoyPro layout: {0}", ex.Message);
+            Status = T("Not a JoyPro layout: {0}", UiErrors.Text(ex));
             return false;
         }
         int views = 0;

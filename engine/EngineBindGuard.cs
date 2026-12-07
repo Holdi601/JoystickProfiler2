@@ -51,7 +51,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("bind guard: the function map could not be read: " + ex.Message);
+                warnings.Add("bind guard: the function map could not be read: " + WriteProblems.Text(ex));
             }
             foreach (SetupCommand command in scratch.Commands)
             {

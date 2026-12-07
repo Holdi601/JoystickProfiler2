@@ -72,9 +72,19 @@ only when there is something to ask.
 ### 2. Devices
 
 JoyPro recognises your sticks, throttles, pedals and panels and proposes a role for each one: "What this device is
-for". Change a role in its list. **One device per hand**: a second stick for the same hand gets "unused" unless you
-choose otherwise. A base that takes several grips asks for the grip. The box on the right says in words how JoyPro
-will use them. **Detect again** reads the devices again (plug in a device first).
+for". Change a role in its list. The box on the right says in words how JoyPro will use them.
+
+- **One device per hand**: a second stick for the same hand gets "unused" unless you choose otherwise.
+- **Grip:** a base that takes several grips asks for the grip (a MOZA AB9 lists MOZA's grips first, then the WinWing,
+  Virpil and Thrustmaster grips that fit it on MOZA's adapters). The grip you pick is used everywhere in JoyPro.
+- **I swap grips on this base between aircraft**: tick it only if you change grips on that base between aircraft
+  (unticked at first; most people own one grip). Only then the Priorities step asks which grip each aircraft is flown
+  with. See [[page:how-do-i/grip-per-aircraft.html|Fly each aircraft with its own grip]].
+- **Second throttle / quadrant**: a second throttle or throttle quadrant gets this role; the main throttle keeps the
+  throttle and the helicopter collective.
+- Rudder pedals JoyPro cannot name show as "Rudder pedals (model unknown)" and still get the rudder.
+- **Wrong device?** under a device: JoyPro took it for the wrong model. Pick the real one.
+- **Detect again** reads the devices again (plug in a device first).
 
 ### 3. Priorities
 
@@ -94,6 +104,12 @@ will use them. **Detect again** reads the devices again (plug in a device first)
 - **Where should functions go?**: a slider. Left end: *Same button for the same job in every aircraft*. Right end:
   *Where the real aircraft has it*. The middle is the start. The gun and the throttle never move. See
   [[page:how-do-i/where-functions-go.html|Where should functions go?]].
+- **Which grip for which aircraft?** Only when **I swap grips on this base between aircraft** is ticked on the Devices
+  step, for a stick base that takes several grips (a Warthog base with the F-16C and the F/A-18C add-on grips): for
+  each aircraft you ticked, the grip you fly it with. The grip on the base is picked
+  already (or the one your profile keeps for that aircraft). **Always this grip** uses that grip for every aircraft and
+  stops asking; **Ask per aircraft** asks again. Each aircraft is planned for its grip, and the profile keeps the answer
+  (the Layout page, the cheat sheets, the kneeboard and the HUD show that grip when you fly that aircraft).
 - **Do you use head tracking or VR?** Only for flight sims. **Yes** if you look around by moving your head (TrackIR,
   a face tracking webcam, Tobii or VR), or plan to: no look buttons on your devices, only "recenter the view". **No**:
   looking around goes on a hat of your stick or throttle, right after the most important buttons. See
@@ -161,7 +177,7 @@ After **Apply** the wizard shows one last screen:
 
 - **Roles**: main stick (right hand in every aircraft), heli stick (right hand in helicopters, for a second stick such as
   a force feedback base), left stick (left hand in space games; the throttle side without a throttle), throttle,
-  collective (left hand in helicopters), pedals (rudder and toe brakes), panel (system switches whose printed label
+  second throttle / quadrant (its levers and switches take extra functions where they fit), collective (left hand in helicopters), pedals (rudder and toe brakes), panel (system switches whose printed label
   fits: "LDG GEAR UP" gets the gear), keyboard joystick and virtual (kept, nothing new bound), unused.
 - **Your profile first**: a command that is already in one of your relations stays there, and a relation already bound
   on a device of this setup keeps its input. A command you switched off stays off.
@@ -201,6 +217,27 @@ checked again before Apply. Reference: [[doc:setup-wizard|Setup wizard]].
 <!-- entry: bind:IsChosen -->
 Step 1: tick the games this setup covers. The games you watch on the Start page (and started once) are ticked at the
 start. Changing it here does not change which games JoyPro watches.
+
+<!-- entry: label:Wrong device? -->
+Step 2, **Wrong device?** under a device: JoyPro took it for the wrong model. Search the device list and pick yours;
+JoyPro remembers it for this device and reads the devices again. A short report (USB id, name, inputs, what JoyPro
+guessed and what you picked; nothing else) is kept so a later version recognises the device for everyone.
+
+<!-- entry: bind:SwapsGrips -->
+<!-- easy: Tick it only if you change grips between aircraft. -->
+Step 2, **I swap grips on this base between aircraft** (next to the grip of a base that takes more than one grip):
+tick it only if you own several grips for this base and change them depending on the aircraft. Then the Priorities
+step asks **Which grip for which aircraft?**, and Expand asks for the grip of a new aircraft. Unticked (the start),
+every aircraft flies the grip picked for the base and nothing is asked. Kept in your profile; it is ticked already when
+your profile keeps a grip for an aircraft. Engine: [[cli:devices grips]] `swap <device> on|off`.
+
+<!-- entry: label:Always this grip -->
+Step 3, **Which grip for which aircraft?**: **Always this grip** uses the grip of this row for every aircraft on this
+base and stops asking per aircraft. The profile keeps the answer.
+
+<!-- entry: label:Ask per aircraft -->
+Step 3, **Which grip for which aircraft?**: **Ask per aircraft** (shown after **Always this grip**) asks for the grip of
+each aircraft again.
 
 <!-- entry: DetectDevicesCommand -->
 Step 2: reads your connected devices again and proposes a role for each one (plug a device in first). Roles you

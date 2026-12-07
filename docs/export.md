@@ -117,6 +117,26 @@ CLI:
 - `engine dcs export [--path <Saved Games\DCS>] [--planes <a|b|c>] ...` exports only these aircraft (exact names as
   in the profile). An aircraft without bound relations gives a warning.
 
+## Kneeboard
+
+The Export page has a **Kneeboard** target next to the game cards (shown while the page has games,
+`MainWindowViewModel.Kneeboard.cs`). Ticked, **Export ticked games** writes the layout pictures as kneeboard pages
+after the export. **Only the kneeboard** writes the pages without exporting binds. The pages use the Layout page's
+kneeboard options (list or picture, page height, name ending; [device-reference.md](device-reference.md#kneeboard));
+the engine command is the same `engine layout kneeboard`. JoyPro only adds or replaces its own pages. The tick is kept
+(ui-settings.json `layout.KneeboardWithExport`).
+
+Where the pages go depends on the Layout page's kneeboard target:
+
+| Target | DCS | Every other game |
+|---|---|---|
+| **DCS kneeboard** (default) | `Saved Games\DCS\Kneeboard\<aircraft>\JoyPro_...png` (and `DCS.openbeta` next to it), one set per exported aircraft (only the aircraft ticked on the DCS card when not all are); DCS and OpenKneeboard's "DCS Aircraft" tab show them | No pages: only DCS has a kneeboard folder of its own. The tile and the status name these games and point to the folder target. `--target dcs --game <other>` is refused with the same hint. |
+| **A folder of my choice** | `<folder>\DCS\<aircraft>\...` | `<folder>\<game>\<aircraft or game>\...`, one run per exported game (`--target folder --game <id>`); OpenKneeboard's "Folder" tab or another kneeboard app shows them in the game |
+
+A folder Windows refuses is asked about before the engine runs (the folder question, [installs.md](installs.md#when-joypro-cannot-write-its-folders)).
+Tests: `engine/tests/smoke/kneeboard.ps1`, `kneeboardgames.ps1` (IL-2, Star Citizen, Falcon BMS, Elite Dangerous, MSFS 2024
+into a folder; the DCS target refused for them), `gui/JoyPro.Gui.Tests/KneeboardExportTests.cs`.
+
 ## Pictures
 
 `engine media [games|aircraft|sources] [--no-internet-pictures]` lists the pictures the GUI shows. Nothing is scraped

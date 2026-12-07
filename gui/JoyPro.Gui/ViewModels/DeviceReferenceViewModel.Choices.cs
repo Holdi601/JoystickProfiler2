@@ -38,15 +38,16 @@ public sealed partial class DeviceReferenceViewModel
 
     public bool ShowsFind => HasQuestion && (IsFinding || IsUnknownQuestion);
 
-    public string QuestionTitle => Question?.Title ?? string.Empty;
+    // (the engine's English question, in the language shown: "Which {0} device is this?", "Which grip is on your {0}?")
+    public string QuestionTitle => Question == null ? string.Empty : JoyPro.Gui.Localization.Loc.Translate(Question.Title);
 
-    public string QuestionHint => Question?.Kind switch
+    public string QuestionHint => Question is { Hint.Length: > 0 } asked ? JoyPro.Gui.Localization.Loc.Translate(asked.Hint) : T(Question?.Kind switch
     {
         "grip" => "The base reports the same USB id for every grip. Pick the one on it (the most likely first); JoyPro remembers it.",
         "model" => "Several products report this USB id. Pick yours; JoyPro remembers it.",
         "unknown" => "JoyPro does not know this device yet. Find it in the catalog, or pick what kind of device it is.",
         _ => string.Empty
-    };
+    });
 
     private void ClearQuestion()
     {

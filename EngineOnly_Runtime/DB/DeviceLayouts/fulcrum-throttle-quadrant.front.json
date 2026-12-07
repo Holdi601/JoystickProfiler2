@@ -153,14 +153,30 @@
   "note": "Lever and rocker parts are numbered by slot from the pilot's left to right (lever 1 = leftmost black handle, rocker 1 = leftmost rocker). This is the slot order, not a published DirectInput axis/button order (none is published). Handle colours are interchangeable lever tops. Left/right follow from the viewing direction: the rocker face is the pilot side (on the main photo the levers point toward that face when pulled back).",
   "callouts": {
     "version": 1,
-    "width": 2650,
-    "height": 1437,
-    "picture": [45, 45, 2560, 1347],
+    "width": 4466,
+    "height": 1821,
+    "picture": [953, 209, 2560, 1347],
     "rowHeight": 56,
     "mainWidth": 476,
     "modWidth": 308,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "grid:quadrant.toggle.1", "title": "Switches Rocker 1 - 6", "parts": ["quadrant.toggle.1", "quadrant.toggle.2", "quadrant.toggle.3", "quadrant.toggle.4", "quadrant.toggle.5", "quadrant.toggle.6"], "side": "bottom", "x": 953, "y": 1624, "width": 2160, "grid": true, "columns": 6, "modifier": false, "spot": [0.3615, 0.7733], "rows": [{"input": "", "label": "Rocker 1 up", "icon": "up", "part": "quadrant.toggle.1", "cell": [0, 0, 0], "noNumber": true}, {"input": "", "label": "Rocker 1 dn", "icon": "down", "part": "quadrant.toggle.1", "cell": [0, 0, 1], "noNumber": true}, {"input": "", "label": "Rocker 2 up", "icon": "up", "part": "quadrant.toggle.2", "cell": [0, 1, 0], "noNumber": true}, {"input": "", "label": "Rocker 2 dn", "icon": "down", "part": "quadrant.toggle.2", "cell": [0, 1, 1], "noNumber": true}, {"input": "", "label": "Rocker 3 up", "icon": "up", "part": "quadrant.toggle.3", "cell": [0, 2, 0], "noNumber": true}, {"input": "", "label": "Rocker 3 dn", "icon": "down", "part": "quadrant.toggle.3", "cell": [0, 2, 1], "noNumber": true}, {"input": "", "label": "Rocker 4 up", "icon": "up", "part": "quadrant.toggle.4", "cell": [0, 3, 0], "noNumber": true}, {"input": "", "label": "Rocker 4 dn", "icon": "down", "part": "quadrant.toggle.4", "cell": [0, 3, 1], "noNumber": true}, {"input": "", "label": "Rocker 5 up", "icon": "up", "part": "quadrant.toggle.5", "cell": [0, 4, 0], "noNumber": true}, {"input": "", "label": "Rocker 5 dn", "icon": "down", "part": "quadrant.toggle.5", "cell": [0, 4, 1], "noNumber": true}, {"input": "", "label": "Rocker 6 up", "icon": "up", "part": "quadrant.toggle.6", "cell": [0, 5, 0], "noNumber": true}, {"input": "", "label": "Rocker 6 dn", "icon": "down", "part": "quadrant.toggle.6", "cell": [0, 5, 1], "noNumber": true}]},
+      {"id": "quadrant.axis.lever.1", "title": "Quadrant lever 1", "parts": ["quadrant.axis.lever.1"], "side": "left", "x": 45, "y": 514, "width": 840, "modifier": true, "spot": [0.345, 0.27], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.1", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.2", "title": "Quadrant lever 2", "parts": ["quadrant.axis.lever.2"], "side": "top", "x": 953, "y": 45, "width": 840, "modifier": true, "spot": [0.385, 0.245], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.2", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.3", "title": "Quadrant lever 3", "parts": ["quadrant.axis.lever.3"], "side": "left", "x": 45, "y": 401, "width": 840, "modifier": true, "spot": [0.425, 0.2], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.3", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.4", "title": "Quadrant lever 4", "parts": ["quadrant.axis.lever.4"], "side": "top", "x": 1810, "y": 45, "width": 840, "modifier": true, "spot": [0.473, 0.175], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.4", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.5", "title": "Quadrant lever 5", "parts": ["quadrant.axis.lever.5"], "side": "top", "x": 2667, "y": 45, "width": 840, "modifier": true, "spot": [0.525, 0.15], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.5", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.6", "title": "Quadrant lever 6", "parts": ["quadrant.axis.lever.6"], "side": "right", "x": 3581, "y": 302.6, "width": 840, "modifier": true, "spot": [0.578, 0.12], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.6", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "quadrant.axis.lever.3", "points": [[2041, 478.4], [919, 478.4], [919, 469], [885, 469]]},
+      {"table": "quadrant.axis.lever.1", "points": [[1836.2, 572.7], [919, 572.7], [919, 582], [885, 582]]},
+      {"table": "quadrant.axis.lever.6", "points": [[2432.7, 370.6], [3581, 370.6]]},
+      {"table": "quadrant.axis.lever.2", "points": [[1938.6, 539], [1938.6, 175], [1373, 175], [1373, 141]]},
+      {"table": "quadrant.axis.lever.4", "points": [[2163.9, 444.7], [2163.9, 175], [2230, 175], [2230, 141]]},
+      {"table": "quadrant.axis.lever.5", "points": [[2297, 411], [2297, 175], [3087, 175], [3087, 141]]},
+      {"table": "grid:quadrant.toggle.1", "points": [[1878.4, 1250.7], [1878.4, 1590], [2033, 1590], [2033, 1624]]}
+    ]
   }
 }

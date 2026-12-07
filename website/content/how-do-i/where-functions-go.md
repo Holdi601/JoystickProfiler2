@@ -31,6 +31,11 @@ The slider never takes the gun off the trigger. It never takes the throttle off 
 :::
 
 The quick setup (**Set it all up for me**) uses your last choice. It does not ask again.
+
+:::tip A replica grip of one aircraft
+Do you own a stick or throttle built after one real aircraft, like an F-16 grip or a Viper throttle? Then, in that
+aircraft, its buttons get what they do in the real cockpit. Your other aircraft and games get the usual layout.
+:::
 :::
 
 :::layer advanced
@@ -42,6 +47,12 @@ The quick setup (**Set it all up for me**) uses your last choice. It does not as
 - **Which devices it knows**: "Where the real aircraft has it" knows which hat of a T.16000M, TWCS, X56, X52 Pro,
   MongoosT CM3, STECS, T.Flight and the WinWing grips stands in for the real trim hat, TMS, DMS, CMS, speed brake,
   boat switch or coolie. On devices JoyPro does not know that well, it changes little. The wizard says so.
+- **Replica grips and throttles** built for one aircraft (the Thrustmaster Viper TQS, the WinWing ViperAce and NavyAce
+  grips, the RealSimulator F-16 and F/A-18 grips, the Thrustmaster F/A-18C Hornet grip): in that aircraft the real
+  cockpit position of a control wins over the general rules. The Viper TQS puts the slap switch on CHAFF / FLARE
+  dispense, the antenna elevation and MAN RNG knobs on axes, and the DMS and CMS functions where they really are. A hat
+  that sits turned on a replica grip gets its functions by the real direction. Other aircraft and games on the same
+  devices keep the usual rules.
 - Before 2.7.0 the slider was called "Like the real aircraft?".
 :::
 

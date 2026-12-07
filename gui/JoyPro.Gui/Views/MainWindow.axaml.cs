@@ -72,6 +72,8 @@ public partial class MainWindow : Window
         AttachHelpKeys();
         AttachContextMenuLog();
         AttachMarkerAssistantPlace();
+        // "Device wrongly detected" over the window it was asked from (the Setup wizard or this one).
+        JoyPro.Gui.Services.WrongDetectionDialog.Presenter ??= ShowWrongDetectionAsync;
         notificationManager = new WindowNotificationManager(this)
         {
             Position = NotificationPosition.TopRight,
@@ -603,11 +605,13 @@ public partial class MainWindow : Window
             observedViewModel.PropertyChanged -= OnViewModelPropertyChanged;
             observedViewModel.WarningRequested -= OnWarningRequested;
             observedViewModel.GameChangesOffered -= OnGameChangesOffered;
+            observedViewModel.AutoExpandNoticeRaised -= OnGameChangesOffered;
             observedViewModel.ShutdownRequested -= OnShutdownRequested;
             observedViewModel.HudArrangeRequested -= OnHudArrangeRequested;
             observedViewModel.CopyTextRequested -= OnCopyTextRequested;
             observedViewModel.GameSetupRequested -= OnGameSetupRequested;
             observedViewModel.ReplaceDeviceDialogRequested -= OnReplaceDeviceDialogRequested;
+            observedViewModel.ExpandRelationsDialogRequested -= OnExpandRelationsDialogRequested;
             observedViewModel.SetupWizardRequested -= OnSetupWizardRequested;
             observedViewModel.OpenProfileRequested -= OnOpenProfileRequested;
             observedViewModel.ProfilePromptBrowseRequested -= OnProfilePromptBrowseRequested;
@@ -649,6 +653,8 @@ public partial class MainWindow : Window
             ApplyNavBar();
             observedViewModel.WarningRequested += OnWarningRequested;
             observedViewModel.GameChangesOffered += OnGameChangesOffered;
+            // (the automatic expand's notice: the same toast and taskbar flash, never the focus)
+            observedViewModel.AutoExpandNoticeRaised += OnGameChangesOffered;
             observedViewModel.ShutdownRequested += OnShutdownRequested;
             observedViewModel.OverlayPresenter ??= new OverlayPresenter();
             observedViewModel.HudStreamPresenter ??= new OverlayPresenter(stream: true);
@@ -656,6 +662,7 @@ public partial class MainWindow : Window
             observedViewModel.HudArrangeRequested += OnHudArrangeRequested;
             observedViewModel.GameSetupRequested += OnGameSetupRequested;
             observedViewModel.ReplaceDeviceDialogRequested += OnReplaceDeviceDialogRequested;
+            observedViewModel.ExpandRelationsDialogRequested += OnExpandRelationsDialogRequested;
             observedViewModel.SetupWizardRequested += OnSetupWizardRequested;
             observedViewModel.OpenProfileRequested += OnOpenProfileRequested;
             observedViewModel.ProfilePromptBrowseRequested += OnProfilePromptBrowseRequested;
@@ -677,6 +684,8 @@ public partial class MainWindow : Window
             ownConfirmHandler ??= AskConfirmationAsync;
             if (confirmHandlerBefore == null)
                 observedViewModel.ConfirmHandler = ownConfirmHandler;
+            // The folder question's "Pick another folder..." (a test's own picker stays).
+            observedViewModel.FolderPickHandler ??= PickFolderAsync;
             // Back / Forward keep the scroll positions of the page's lists.
             observedViewModel.NavigationScrollHost = this;
             // The output panel's place follows the view model (hidden when closed) from the first layout on.
@@ -854,6 +863,16 @@ public partial class MainWindow : Window
         }
     }
 
+    private async System.Threading.Tasks.Task<bool> ShowWrongDetectionAsync(WrongDetectionViewModel question)
+    {
+        Window owner = setupWizardWindow is { IsActive: true } wizard ? wizard : this;
+        if (!owner.IsVisible)
+            return false;
+        WrongDetectionWindow window = new() { DataContext = question };
+        WindowFit.ToScreen(window, owner);
+        return await window.ShowDialog<bool>(owner);
+    }
+
     private ReplaceDeviceWindow? replaceDeviceWindow;
 
     private async void OnReplaceDeviceDialogRequested()
@@ -869,6 +888,30 @@ public partial class MainWindow : Window
         finally
         {
             replaceDeviceWindow = null;
+        }
+    }
+
+    private ExpandRelationsWindow? expandRelationsWindow;
+
+    // Expand my relations to a new aircraft or game (MainWindowViewModel.ExpandRelations.cs).
+    private async void OnExpandRelationsDialogRequested()
+    {
+        if (DataContext is not MainWindowViewModel vm)
+            return;
+        if (expandRelationsWindow != null)
+        {
+            expandRelationsWindow.Activate();
+            return;
+        }
+        expandRelationsWindow = new ExpandRelationsWindow { DataContext = vm };
+        WindowFit.ToScreen(expandRelationsWindow, this);
+        try
+        {
+            await expandRelationsWindow.ShowDialog(this);
+        }
+        finally
+        {
+            expandRelationsWindow = null;
         }
     }
 
@@ -930,6 +973,26 @@ public partial class MainWindow : Window
     }
 
     // Yes/no before an action that changes game files or the profile (MainWindowViewModel.ConfirmAsync).
+    // A folder from Windows' folder dialog (title, start folder), or null.
+    private async Task<string?> PickFolderAsync(string title, string start)
+    {
+        FolderPickerOpenOptions options = new() { Title = title, AllowMultiple = false };
+        try
+        {
+            string? existing = start;
+            while (!string.IsNullOrEmpty(existing) && !System.IO.Directory.Exists(existing))
+                existing = System.IO.Path.GetDirectoryName(existing);
+            if (!string.IsNullOrEmpty(existing))
+                options.SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(existing);
+        }
+        catch (Exception)
+        {
+            // No start folder: Windows picks one.
+        }
+        IReadOnlyList<IStorageFolder> folders = await StorageProvider.OpenFolderPickerAsync(options);
+        return folders.Count == 0 ? null : GetLocalPath(folders[0]);
+    }
+
     private async Task<bool> AskConfirmationAsync(ConfirmRequest request)
     {
         if (!IsVisible)
@@ -1581,7 +1644,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            vm.DeviceReference.Status = T("The file is not a device definition: {0}", ex.Message);
+            vm.DeviceReference.Status = T("The file is not a device definition: {0}", Services.UiErrors.Text(ex));
         }
     }
 
@@ -1982,8 +2045,9 @@ public partial class MainWindow : Window
             string json = JsonSerializer.Serialize(state, JsonOptions);
             File.WriteAllText(LayoutFilePath, json);
         }
-        catch
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             // Ignore persistence errors.
         }
     }

@@ -71,20 +71,14 @@
     }
   },
   "unplaced": {
+    "yoke.hat.1": "hat on the right horn; input form and numbers not documented",
     "yoke.button.1": "upper red push button on the left horn; number not documented",
     "yoke.button.2": "lower red push button on the left horn; number not documented",
     "yoke.button.3": "small oval button below the hat on the right horn; number not documented",
     "yoke.button.4": "black rocker on the left horn (one direction, likely trim); direction/number not documented",
-    "yoke.button.5": "black rocker on the left horn (other direction, likely trim); direction/number not documented",
-    "yoke.hat.1": "hat on the right horn; input form and numbers not documented"
+    "yoke.button.5": "black rocker on the left horn (other direction, likely trim); direction/number not documented"
   },
-  "candidates": {
-    "yoke.button.1": [0.206, 0.386],
-    "yoke.button.2": [0.228, 0.402],
-    "yoke.button.3": [0.516, 0.488],
-    "yoke.button.4": [0.186, 0.411],
-    "yoke.button.5": [0.19, 0.425]
-  },
+  "candidates": {"yoke.button.1": [0.206, 0.386], "yoke.button.2": [0.228, 0.402], "yoke.button.3": [0.516, 0.488], "yoke.button.4": [0.186, 0.411], "yoke.button.5": [0.19, 0.425]},
   "source": "JoyPro curated on the maker's photo (2026-10-11), the CLS-E NG yoke seen from the pilot's seat, front left, slightly from above: black handle in front, black motor housing behind; left horn with two red push buttons and a black rocker, right horn with a ribbed hat and a small oval button below it",
   "mappingSource": "catalog brunner.json (quick install guide https://shop.brunner-simulation.ch/wp-content/uploads/2023/05/BRUNNER_QuickInstallGuide_CLS-ENG-Yoke-1.pdf, product page https://brunner-innovation.swiss/product/cls-e-ng-yoke/): USB X = roll, Y = pitch; standalone default button 1 = trim reset, 4/5 = trim, 2/3 free. Which physical button is which number is not documented.",
   "confidence": "medium",
@@ -92,7 +86,7 @@
   "callouts": {
     "version": 1,
     "width": 1426,
-    "height": 1170,
+    "height": 1266,
     "picture": [407, 19, 1000, 1000],
     "rowHeight": 24,
     "mainWidth": 204,
@@ -100,11 +94,12 @@
     "otherY": 1038,
     "tables": [
       {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "left", "x": 19, "y": 500, "width": 360, "modifier": true, "spot": [0.445, 0.51], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "yoke.column"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "yoke.column"}]},
-      {"id": "yoke.button.1", "title": "Button 1 (trim reset in standalone mode)", "parts": ["yoke.button.1"], "side": "other", "x": 19, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "Press", "icon": "button", "part": "yoke.button.1"}]},
-      {"id": "yoke.button.2", "title": "Button 2 (free)", "parts": ["yoke.button.2"], "side": "other", "x": 386, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "yoke.button.2"}]},
-      {"id": "yoke.button.3", "title": "Button 3 (free)", "parts": ["yoke.button.3"], "side": "other", "x": 753, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "yoke.button.3"}]},
-      {"id": "yoke.button.4", "title": "Button 4 (trim in standalone mode)", "parts": ["yoke.button.4"], "side": "other", "x": 19, "y": 1110, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "yoke.button.4"}]},
-      {"id": "yoke.button.5", "title": "Button 5 (trim in standalone mode)", "parts": ["yoke.button.5"], "side": "other", "x": 386, "y": 1110, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "yoke.button.5"}]}
+      {"id": "yoke.hat.1", "title": "Hat switch", "parts": ["yoke.hat.1"], "side": "other", "x": 19, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "yoke.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "yoke.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "yoke.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "yoke.hat.1", "noNumber": true}]},
+      {"id": "yoke.button.1", "title": "Button 1 (trim reset in standalone mode)", "parts": ["yoke.button.1"], "side": "other", "x": 386, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "Press", "icon": "button", "part": "yoke.button.1"}]},
+      {"id": "yoke.button.2", "title": "Button 2 (free)", "parts": ["yoke.button.2"], "side": "other", "x": 753, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "yoke.button.2"}]},
+      {"id": "yoke.button.3", "title": "Button 3 (free)", "parts": ["yoke.button.3"], "side": "other", "x": 19, "y": 1206, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "yoke.button.3"}]},
+      {"id": "yoke.button.4", "title": "Button 4 (trim in standalone mode)", "parts": ["yoke.button.4"], "side": "other", "x": 386, "y": 1206, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "yoke.button.4"}]},
+      {"id": "yoke.button.5", "title": "Button 5 (trim in standalone mode)", "parts": ["yoke.button.5"], "side": "other", "x": 753, "y": 1206, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "yoke.button.5"}]}
     ],
     "lines": [
       {"table": "yoke.column", "points": [[852, 529], [379, 529]]}

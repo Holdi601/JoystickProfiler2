@@ -95,8 +95,8 @@ namespace JoyPro.Engine.Games
                 holders.Add(new Holder { Folder = install, Sim = "2024" });
             foreach (string install in GameInstalls.SteamFolders(new[] { 1250410 }, warnings))
                 holders.Add(new Holder { Folder = install, Sim = "2020" });
-            string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string roaming = KnownFolders.RoamingAppData();
+            string local = KnownFolders.LocalAppData();
             foreach (KeyValuePair<string, string> cfg in new[]
             {
                 new KeyValuePair<string, string>(Path.Combine(roaming, "Microsoft Flight Simulator 2024", "UserCfg.opt"), "2024"),
@@ -299,7 +299,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is IOException || ex is UnauthorizedAccessException)
             {
-                warnings.Add("MSFS package manifest not readable: " + manifestPath + " (" + ex.Message + ")");
+                warnings.Add("MSFS package manifest not readable: " + manifestPath + " (" + WriteProblems.Text(ex) + ")");
                 return null;
             }
             if (manifest == null || !string.Equals(Text(manifest, "content_type"), "AIRCRAFT", StringComparison.OrdinalIgnoreCase))

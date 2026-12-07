@@ -133,21 +133,32 @@
   "note": "The three \"Head button\" parts are interchangeable in the catalog (no input numbers): thumb.1 = yellow/black button (FlightGear 1 -> Windows button 2), thumb.2 = right wedge (FlightGear 3 -> button 4), thumb.3 = side button above the trigger (FlightGear 2 -> button 3), assigned by JoyPro only. The catalog could take these numbers from the FlightGear comments. The base buttons and the throttle slider are not identifiable for certain: three dark recesses sit under the orange/white scale at the base front (likely the three \"bottom\" buttons, kept as hidden candidates); the throttle slider is not identified on this photo. Caution: the orange-to-white scale with the recesses under it may instead be the throttle slider running in an arc slot (the scale reads like a throttle gauge), so a reviewer should check a real device or another photo before showing any of these.",
   "callouts": {
     "version": 1,
-    "width": 796,
-    "height": 661,
-    "picture": [340, 16, 440, 559],
+    "width": 1120,
+    "height": 759,
+    "picture": [340, 74, 440, 559],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": 591,
+    "otherY": 649,
     "tables": [
-      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "left", "x": 16, "y": 159.7, "width": 300, "modifier": true, "spot": [0.4, 0.3], "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "stick.axis.twist"}]},
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 16, "y": 299.5, "width": 300, "modifier": true, "spot": [0.47, 0.55], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
-      {"id": "stick.axis.slider", "title": "Throttle slider", "parts": ["stick.axis.slider"], "side": "other", "x": 16, "y": 611, "width": 300, "modifier": true, "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "stick.axis.slider"}]}
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "other", "x": 16, "y": 669, "width": 300, "modifier": true, "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "left", "x": 16, "y": 223.2, "width": 300, "modifier": true, "spot": [0.4, 0.3], "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "stick.axis.twist"}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 16, "y": 357.5, "width": 300, "modifier": true, "spot": [0.47, 0.55], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.axis.slider", "title": "Throttle slider", "parts": ["stick.axis.slider"], "side": "other", "x": 322, "y": 669, "width": 300, "modifier": true, "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "stick.axis.slider"}]},
+      {"id": "stick.hat.1", "title": "8-way POV hat", "parts": ["stick.hat.1"], "side": "left", "x": 16, "y": 103.2, "width": 300, "modifier": true, "spot": [0.322, 0.105], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.1", "title": "Head button", "parts": ["stick.button.thumb.1"], "side": "top", "x": 355, "y": 16, "width": 300, "modifier": true, "spot": [0.375, 0.085], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.2", "title": "Head button", "parts": ["stick.button.thumb.2"], "side": "right", "x": 804, "y": 97.5, "width": 300, "modifier": true, "spot": [0.458, 0.085], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.2", "noNumber": true}]},
+      {"id": "stick.button.thumb.3", "title": "Head button", "parts": ["stick.button.thumb.3"], "side": "other", "x": 628, "y": 669, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.3", "noNumber": true}]},
+      {"id": "stick.base.button.1", "title": "Base button", "parts": ["stick.base.button.1"], "side": "other", "x": 16, "y": 709, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.base.button.1", "noNumber": true}]},
+      {"id": "stick.base.button.2", "title": "Base button", "parts": ["stick.base.button.2"], "side": "other", "x": 322, "y": 709, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.base.button.2", "noNumber": true}]},
+      {"id": "stick.base.button.3", "title": "Base button", "parts": ["stick.base.button.3"], "side": "other", "x": 628, "y": 709, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.base.button.3", "noNumber": true}]}
     ],
     "lines": [
-      {"table": "stick.axis.twist", "points": [[516, 183.7], [316, 183.7]]},
-      {"table": "stick.gimbal", "points": [[546.8, 323.5], [316, 323.5]]}
+      {"table": "stick.hat.1", "points": [[481.7, 132.7], [328, 132.7], [328, 127.2], [316, 127.2]]},
+      {"table": "stick.axis.twist", "points": [[516, 241.7], [328, 241.7], [328, 247.2], [316, 247.2]]},
+      {"table": "stick.gimbal", "points": [[546.8, 381.5], [316, 381.5]]},
+      {"table": "stick.button.thumb.2", "points": [[541.5, 121.5], [804, 121.5]]},
+      {"table": "stick.button.thumb.1", "points": [[505, 121.5], [505, 50]]}
     ]
   }
 }

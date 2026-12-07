@@ -121,6 +121,9 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         UpdateSteps();
         RaiseFinish();
         OnPropertyChanged(nameof(AsksHeadTracking));
+        // (2.7.7) the Priorities step asks which grip each aircraft is flown with
+        if (value == 2)
+            _ = LoadProfileAircraftGripsAsync();
     }
 
     // The last screen after Apply: every step is done (none is current any more).
@@ -227,15 +230,36 @@ public sealed partial class SetupWizardViewModel : ObservableObject
                         AttachThumbnail(row);
                     UpdateRules();
                 };
+                // (2.7.7) A grip picked here is the device's grip everywhere (Layout page, cards), and the roles and
+                // input counts follow it (a base counts its grip's inputs).
+                row.GripPicked = () =>
+                {
+                    try
+                    {
+                        if (row.Device.Grip.Length > 0)
+                            DeviceReferenceService.SetGrip(row.Device.Device, row.Device.Grip);
+                    }
+                    catch (Exception)
+                    {
+                        // An unwritable grips file: the pick still counts for this wizard.
+                    }
+                    if (!IsWorking)
+                        _ = DetectDevicesAsync();
+                };
                 AttachThumbnail(row);
                 Devices.Add(row);
             }
+            // (devices of one name keep their answers and pictures per device)
+            DeviceTwins.Note(Devices.Select(d => d.Device.Device));
         }
         catch (JsonException)
         {
             Status = T("The device list could not be read; see Engine Output.");
             return;
         }
+        // (2.7.7) "I swap grips on this base between aircraft" as this wizard or the profile has it
+        await LoadProfileAircraftGripsAsync();
+        SyncGripSwapBoxes();
         UpdateRules();
         Status = T("{0} devices. Check each role; change it in the list if JoyPro guessed wrong.", Devices.Count);
         InvalidatePlan();
@@ -253,11 +277,21 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             englishRules.Add(rule);
             Rules.Add(EngineText.Tr(rule));
         }
+        RebuildAircraftGripRows();
         InvalidatePlan();
     }
 
     private void AddDeviceChoices(List<string> args)
     {
+        // What the user said a device is (a grip picked on the Layout page or here, "Wrong device?"): the engine
+        // identifies the device as that model.
+        foreach (KeyValuePair<string, string> choice in DeviceReferenceService.AllChoices())
+        {
+            if (choice.Key.Contains('|') || choice.Key.Contains('=') || choice.Value.Length == 0 ||
+                choice.Value.StartsWith(DeviceReferenceService.ClassChoicePrefix, StringComparison.OrdinalIgnoreCase))
+                continue;
+            args.AddRange(["--grip", choice.Key + "=" + choice.Value]);
+        }
         foreach (SetupDeviceItem device in Devices)
         {
             if (device.SelectedRole != null && device.SelectedRole.Id != device.Device.ProposedRole)
@@ -265,6 +299,24 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             if (device.SelectedGrip != null)
                 args.AddRange(["--grip", device.Device.Device + "=" + device.SelectedGrip.Id]);
         }
+        // (2.7.7) the grip each aircraft is flown with
+        AddAircraftGripChoices(args);
+    }
+
+    // "Wrong device?" on a device of the list: the user picks the real one (remembered, a report is kept) and the list
+    // is detected again.
+    [RelayCommand]
+    private async Task ReportWrongDeviceAsync(SetupDeviceItem? row)
+    {
+        if (row == null)
+            return;
+        SetupDevice d = row.Device;
+        WrongDetectionViewModel question = new(d.Device, d.VidPid, string.Empty, d.Axes, d.Buttons, d.Hats, null,
+            d.Grip.Length > 0 ? d.Grip : d.ModelId, d.Generic ? string.Empty : row.Name, "setup wizard");
+        if (!await WrongDetectionDialog.AskAsync(question))
+            return;
+        await DetectDevicesAsync();
+        Status = T("JoyPro now treats '{0}' as {1}. A report for the device list is kept.", row.Name, question.Selected?.Name ?? string.Empty);
     }
 
     // ---- 3 priorities ----
@@ -803,6 +855,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         }
         OnPropertyChanged(nameof(HasTiers));
         RefreshPriorityTree();
+        RebuildAircraftGripRows();
         InvalidatePlan();
     }
 
@@ -1554,6 +1607,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         SetupSheetItem? sheet = list.FirstOrDefault(s => s.Device == device);
         if (SelectedReviewDevice?.Id != device || (SelectedReviewAircraft?.Id ?? AllAircraft) != aircraft)
             return;
+        SetReviewSheetOnPhoto(sheet != null && sheet.OnPhoto && File.Exists(sheet.File));
         if (sheet == null || !File.Exists(sheet.File))
         {
             SheetSpots = [];
@@ -1615,6 +1669,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         File.WriteAllText(file, SetupPlanJson.Write(plan, false), new UTF8Encoding(false));
         List<string> args = ["setup", "render", "--plan", file, "--out-dir", Path.Combine(workFolder, "sheets-" + tag), "--width", "1600", "--spots"];
         args.AddRange(JoyPro.Gui.Services.DeviceReferenceService.ExportDrawingArguments());
+        HashSet<string> onPhoto = AddPhotoArguments(args, Path.Combine(workFolder, "photos"));
         if (aircraft.Length > 0)
             args.AddRange(["--aircraft", aircraft]);
         EngineCommandResult? result = await runEngine(args, false, false, T("Drawing the device sheets..."), true);
@@ -1629,6 +1684,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
                     JsonElement numbered = item.TryGetProperty("Numbered", out JsonElement n) ? n : default;
                     list.Add(new SetupSheetItem(Text(item, "Device"), string.Empty, Text(item, "File"))
                     {
+                        OnPhoto = onPhoto.Contains(Text(item, "Device")),
                         SpotsPicture = Text(numbered, "Picture"),
                         SpotsAspect = Number(numbered, "Aspect"),
                         Spots = [.. Array(numbered, "Spots").Select(spot => new SetupSpot(Int(spot, "Number"), Text(spot, "Title"), Number(spot, "X"), Number(spot, "Y"),
@@ -1663,6 +1719,8 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         if (result == null || result.ExitCode != 0)
             return;
         Applied = true;
+        // (2.7.7) the grip switches of a profile the wizard made
+        await KeepGripSwapsAfterApplyAsync();
         OnPropertyChanged(nameof(ExportText));
         Status = !QuickMode && !StartedQuick
             ? T("Done: the relations and binds are in your profile (one step: Undo takes all of it back). Export writes them to your games.")

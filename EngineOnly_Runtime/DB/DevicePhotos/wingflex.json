@@ -109,6 +109,39 @@
       "licence": "(c) WINGFLEX; maker's product photo, linked only, not redistributed",
       "width": 2700,
       "height": 2700
+    },
+    {
+      "model": "wingflex-gmp",
+      "url": "https://cdn.shopify.com/s/files/1/0802/6266/0351/files/H_2b255c6e-45fe-4571-b78b-4e19ceea552e.png?v=1787579293",
+      "view": "front",
+      "page": "https://www.wingflex.com/products/gmp",
+      "sha256": "53e6865d01a1f5868d08952f193654c56147331b690961bad489ef1d65a1d604",
+      "confidence": "high",
+      "licence": "(c) WINGFLEX; maker's product photo, linked only, not redistributed",
+      "width": 2560,
+      "height": 2560
+    },
+    {
+      "model": "wingflex-gmp",
+      "url": "https://cdn.shopify.com/s/files/1/0802/6266/0351/files/H_0893d227-d771-4902-830b-ad6ec2b6e46f.png?v=1787579293",
+      "view": "side",
+      "page": "https://www.wingflex.com/products/gmp",
+      "sha256": "45b08b943a04bd0e62d2e95b569a3884b2792e64650ba0e5e96f3b990a175fd8",
+      "confidence": "high",
+      "licence": "(c) WINGFLEX; maker's product photo, linked only, not redistributed",
+      "width": 2560,
+      "height": 2560
+    },
+    {
+      "model": "wingflex-gmp",
+      "url": "https://cdn.shopify.com/s/files/1/0802/6266/0351/files/H_e22e5b68-8f28-4409-8480-68afeb80f737.png?v=1787579293",
+      "view": "back",
+      "page": "https://www.wingflex.com/products/gmp",
+      "sha256": "ac38c7a13879e546a577330030c85c2ae56a621dcbd7d9c773d08f4951729bae",
+      "confidence": "high",
+      "licence": "(c) WINGFLEX; maker's product photo, linked only, not redistributed",
+      "width": 2560,
+      "height": 2560
     }
   ]
 }

@@ -7,7 +7,7 @@
     "stick.axis.brake_lever": [0.385, 0.56],
     "stick.axis.rotary.1": [0.457, 0.484],
     "stick.axis.twist": [0.61, 0.64],
-    "stick.button.thumb.1": [0.413, 0.667],
+    "stick.button.index_lower": [0.413, 0.667],
     "stick.button.thumb.10": [0.482, 0.592],
     "stick.button.thumb.11": [0.585, 0.85],
     "stick.button.thumb.12": [0.525, 0.85],
@@ -21,7 +21,7 @@
     "stick.button.thumb.9": [0.464, 0.488],
     "stick.gimbal": [0.555, 0.93],
     "stick.hat.tms": [0.527, 0.225],
-    "stick.pinky.button": [0.392, 0.61],
+    "stick.pinky.lever": [0.392, 0.61],
     "stick.trigger": [0.383, 0.46]
   },
   "parts": {
@@ -50,11 +50,11 @@
       "confidence": "medium",
       "note": "red trigger 1 / 6 (two stages), partly hidden behind the head"
     },
-    "stick.pinky.button": {
+    "stick.pinky.lever": {
       "type": "button",
       "name": "Pinky button",
       "inputs": [
-        {"input": "JOY_BTN4", "control": "stick.pinky.button"}
+        {"input": "JOY_BTN4", "control": "stick.pinky.lever"}
       ],
       "mapping": "high",
       "confidence": "medium",
@@ -101,11 +101,11 @@
       "confidence": "high",
       "note": "notched wheel D at the top of the side plate"
     },
-    "stick.button.thumb.1": {
+    "stick.button.index_lower": {
       "type": "button",
       "name": "Button thumb 1",
       "inputs": [
-        {"input": "JOY_BTN3", "control": "stick.button.thumb.1"}
+        {"input": "JOY_BTN3", "control": "stick.button.index_lower"}
       ],
       "mapping": "high",
       "confidence": "medium",
@@ -230,38 +230,44 @@
   "note": "the sheet groups 7/8/9/10 with 2 at the SP/PH - GUN mode switch on the gunsight tube; which position gives which number is positional (catalog note), so 7-10 are map=medium and sit on the same red knob. the sheet groups button 4 with the lever axis S (end-of-travel button of the lever); the catalog names it \"Pinky button\" - marked on the lever. twist-end buttons 13/15 have no own control (end stops of the Z twist); marked at the twist collar the sheet points to (15 left end, 13 right end).",
   "callouts": {
     "version": 1,
-    "width": 2414,
+    "width": 2184,
     "height": 1559,
-    "picture": [722, 223, 1200, 1200],
+    "picture": [492, 223, 1200, 1200],
     "rowHeight": 29,
     "mainWidth": 246,
     "modWidth": 160,
     "otherY": -1,
     "tables": [
-      {"id": "grid:stick.button.thumb.4", "title": "Buttons Mode switch", "parts": ["stick.button.thumb.4", "stick.button.thumb.6", "stick.button.thumb.3", "stick.button.thumb.5", "stick.button.thumb.7"], "side": "left", "x": 23, "y": 611.3, "width": 665, "grid": true, "columns": 5, "modifier": false, "spot": [0.3976, 0.3532], "rows": [{"input": "JOY_BTN7", "label": "Mode switc", "icon": "button", "part": "stick.button.thumb.4", "cell": [0, 0, 0]}, {"input": "JOY_BTN9", "label": "Mode switc", "icon": "button", "part": "stick.button.thumb.6", "cell": [0, 1, 0]}, {"input": "JOY_BTN2", "label": "Mode switc", "icon": "button", "part": "stick.button.thumb.3", "cell": [0, 2, 0]}, {"input": "JOY_BTN8", "label": "Mode switc", "icon": "button", "part": "stick.button.thumb.5", "cell": [0, 3, 0]}, {"input": "JOY_BTN10", "label": "Mode switc", "icon": "button", "part": "stick.button.thumb.7", "cell": [0, 4, 0]}]},
-      {"id": "grid:stick.button.thumb.8", "title": "Buttons Wheel up - Button thu", "parts": ["stick.button.thumb.8", "stick.button.thumb.9", "stick.pinky.button", "stick.button.thumb.1", "stick.button.thumb.10"], "side": "left", "x": 422, "y": 904.7, "width": 266, "grid": true, "columns": 2, "modifier": false, "spot": [0.4402, 0.5676], "rows": [{"input": "JOY_BTN14", "label": "Wheel up", "icon": "button", "part": "stick.button.thumb.8", "cell": [0, 0, 0]}, {"input": "JOY_BTN12", "label": "Wheel down", "icon": "button", "part": "stick.button.thumb.9", "cell": [0, 1, 0]}, {"input": "JOY_BTN4", "label": "Pinky butt", "icon": "button", "part": "stick.pinky.button", "cell": [1, 0, 0]}, {"input": "JOY_BTN3", "label": "Button thu", "icon": "button", "part": "stick.button.thumb.1", "cell": [2, 0, 0]}, {"input": "JOY_BTN16", "label": "Button thu", "icon": "button", "part": "stick.button.thumb.10", "cell": [2, 1, 0]}]},
-      {"id": "stick.hat.tms", "title": "POV hat push", "parts": ["stick.hat.tms"], "side": "top", "x": 1136.9, "y": 23, "width": 435, "modifier": true, "spot": [0.527, 0.225], "rows": [{"input": "JOY_BTN11", "label": "Press", "icon": "button", "part": "stick.hat.tms"}, {"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "stick.hat.tms"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "stick.hat.tms"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "stick.hat.tms"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "stick.hat.tms"}]},
-      {"id": "stick.trigger", "title": "Trigger stage", "parts": ["stick.trigger"], "side": "left", "x": 253, "y": 698.7, "width": 435, "modifier": true, "spot": [0.383, 0.46], "rows": [{"input": "JOY_BTN1", "label": "First stage", "icon": "button", "part": "stick.trigger"}, {"input": "JOY_BTN6", "label": "Second stage", "icon": "button", "part": "stick.trigger"}]},
-      {"id": "stick.axis.twist", "title": "Twist (Z)", "parts": ["stick.axis.twist"], "side": "right", "x": 1956, "y": 955.5, "width": 435, "modifier": true, "spot": [0.61, 0.64], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "stick.axis.twist"}]},
-      {"id": "stick.gimbal", "title": "Base", "parts": ["stick.gimbal"], "side": "bottom", "x": 1374.5, "y": 1457, "width": 435, "modifier": true, "spot": [0.555, 0.93], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
-      {"id": "stick.axis.brake_lever", "title": "Lever (S)", "parts": ["stick.axis.brake_lever"], "side": "left", "x": 253, "y": 845.7, "width": 435, "modifier": true, "spot": [0.385, 0.56], "rows": [{"input": "JOY_SLIDER1", "label": "SLIDER1", "icon": "axis", "part": "stick.axis.brake_lever"}]},
-      {"id": "stick.axis.rotary.1", "title": "Dial (D)", "parts": ["stick.axis.rotary.1"], "side": "left", "x": 253, "y": 786.7, "width": 435, "modifier": true, "spot": [0.457, 0.484], "rows": [{"input": "JOY_SLIDER2", "label": "SLIDER2", "icon": "axis", "part": "stick.axis.rotary.1"}]},
-      {"id": "stick.button.thumb.2", "title": "Button thumb 2", "parts": ["stick.button.thumb.2"], "side": "right", "x": 1956, "y": 485.1, "width": 435, "modifier": true, "spot": [0.558, 0.248], "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "stick.button.thumb.2"}]},
-      {"id": "stick.button.thumb.11", "title": "Twist-end button", "parts": ["stick.button.thumb.11"], "side": "right", "x": 1956, "y": 1207.5, "width": 435, "modifier": true, "spot": [0.585, 0.85], "rows": [{"input": "JOY_BTN13", "label": "Press", "icon": "button", "part": "stick.button.thumb.11"}]},
-      {"id": "stick.button.thumb.12", "title": "Twist-end button", "parts": ["stick.button.thumb.12"], "side": "bottom", "x": 930.5, "y": 1457, "width": 435, "modifier": true, "spot": [0.525, 0.85], "rows": [{"input": "JOY_BTN15", "label": "Press", "icon": "button", "part": "stick.button.thumb.12"}]}
+      {"id": "stack:stick.axis.rotary.1", "title": "Dial (D) / Wheel up / Wheel down", "parts": ["stick.axis.rotary.1", "stick.button.thumb.8", "stick.button.thumb.9"], "side": "right", "x": 1726, "y": 768.7, "width": 435, "modifier": true, "spot": [0.457, 0.4843], "rows": [{"input": "JOY_SLIDER2", "label": "Dial (D) SLIDER2", "icon": "axis", "part": "stick.axis.rotary.1"}, {"input": "JOY_BTN14", "label": "Wheel up Press", "icon": "up", "part": "stick.button.thumb.8"}, {"input": "JOY_BTN12", "label": "Wheel down Press", "icon": "down", "part": "stick.button.thumb.9"}]},
+      {"id": "stack:stick.button.thumb.3", "title": "Mode switch (SP/PH - GUN) / selector position (boxes 7 top .. 10 bottom on the sheet)", "parts": ["stick.button.thumb.3", "stick.button.thumb.4", "stick.button.thumb.5", "stick.button.thumb.6"], "side": "left", "x": 23, "y": 539.7, "width": 435, "modifier": true, "spot": [0.3958, 0.351], "rows": [{"input": "JOY_BTN2", "label": "Mode switch (SP/PH - GUN) Press", "icon": "button", "part": "stick.button.thumb.3"}, {"input": "JOY_BTN7", "label": "selector position (boxes 7 top .. 10 bottom on the sheet) Press", "icon": "button", "part": "stick.button.thumb.4"}, {"input": "JOY_BTN8", "label": "selector position (boxes 7 top .. 10 bottom on the sheet) Press", "icon": "button", "part": "stick.button.thumb.5"}, {"input": "JOY_BTN9", "label": "selector position (boxes 7 top .. 10 bottom on the sheet) Press", "icon": "button", "part": "stick.button.thumb.6"}]},
+      {"id": "stick.hat.tms", "title": "POV hat push", "parts": ["stick.hat.tms"], "side": "top", "x": 906.9, "y": 23, "width": 435, "modifier": true, "spot": [0.527, 0.225], "rows": [{"input": "JOY_BTN11", "label": "Press", "icon": "button", "part": "stick.hat.tms"}, {"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "stick.hat.tms"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "stick.hat.tms"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "stick.hat.tms"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "stick.hat.tms"}]},
+      {"id": "stick.trigger", "title": "Trigger stage", "parts": ["stick.trigger"], "side": "left", "x": 23, "y": 744.7, "width": 435, "modifier": true, "spot": [0.383, 0.46], "rows": [{"input": "JOY_BTN1", "label": "First stage", "icon": "button", "part": "stick.trigger"}, {"input": "JOY_BTN6", "label": "Second stage", "icon": "button", "part": "stick.trigger"}]},
+      {"id": "stick.button.index_lower", "title": "front button below the trigger", "parts": ["stick.button.index_lower"], "side": "left", "x": 23, "y": 987.9, "width": 435, "modifier": true, "spot": [0.413, 0.667], "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "stick.button.index_lower"}]},
+      {"id": "stick.pinky.lever", "title": "paddle lever button (with axis S)", "parts": ["stick.pinky.lever"], "side": "left", "x": 23, "y": 919.5, "width": 435, "modifier": true, "spot": [0.392, 0.61], "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "stick.pinky.lever"}]},
+      {"id": "stick.axis.twist", "title": "Twist (Z)", "parts": ["stick.axis.twist"], "side": "right", "x": 1726, "y": 956.2, "width": 435, "modifier": true, "spot": [0.61, 0.64], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "stick.axis.twist"}]},
+      {"id": "stick.gimbal", "title": "Base", "parts": ["stick.gimbal"], "side": "bottom", "x": 1144.5, "y": 1457, "width": 435, "modifier": true, "spot": [0.555, 0.93], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.axis.brake_lever", "title": "Lever (S)", "parts": ["stick.axis.brake_lever"], "side": "left", "x": 23, "y": 859.5, "width": 435, "modifier": true, "spot": [0.385, 0.56], "rows": [{"input": "JOY_SLIDER1", "label": "SLIDER1", "icon": "axis", "part": "stick.axis.brake_lever"}]},
+      {"id": "stick.button.thumb.2", "title": "Button thumb 2", "parts": ["stick.button.thumb.2"], "side": "right", "x": 1726, "y": 485.1, "width": 435, "modifier": true, "spot": [0.558, 0.248], "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "stick.button.thumb.2"}]},
+      {"id": "stick.button.thumb.7", "title": "selector position (boxes 7 top .. 10 bottom on the sheet)", "parts": ["stick.button.thumb.7"], "side": "left", "x": 23, "y": 685.7, "width": 435, "modifier": true, "spot": [0.405, 0.362], "rows": [{"input": "JOY_BTN10", "label": "Press", "icon": "button", "part": "stick.button.thumb.7"}]},
+      {"id": "stick.button.thumb.10", "title": "Thumb button 10", "parts": ["stick.button.thumb.10"], "side": "right", "x": 1726, "y": 897.2, "width": 435, "modifier": true, "spot": [0.482, 0.592], "rows": [{"input": "JOY_BTN16", "label": "Press", "icon": "button", "part": "stick.button.thumb.10"}]},
+      {"id": "stick.button.thumb.11", "title": "Twist-end button", "parts": ["stick.button.thumb.11"], "side": "right", "x": 1726, "y": 1207.5, "width": 435, "modifier": true, "spot": [0.585, 0.85], "rows": [{"input": "JOY_BTN13", "label": "Press", "icon": "button", "part": "stick.button.thumb.11"}]},
+      {"id": "stick.button.thumb.12", "title": "Twist-end button", "parts": ["stick.button.thumb.12"], "side": "bottom", "x": 700.5, "y": 1457, "width": 435, "modifier": true, "spot": [0.525, 0.85], "rows": [{"input": "JOY_BTN15", "label": "Press", "icon": "button", "part": "stick.button.thumb.12"}]}
     ],
     "lines": [
-      {"table": "grid:stick.button.thumb.4", "points": [[1199.1, 646.8], [688, 646.8]]},
-      {"table": "stick.trigger", "points": [[1181.6, 775], [705, 775], [705, 734.2], [688, 734.2]]},
-      {"table": "stick.axis.rotary.1", "points": [[1270.4, 803.8], [705, 803.8], [705, 822.2], [688, 822.2]]},
-      {"table": "stick.axis.brake_lever", "points": [[1184, 895], [1184, 881.2], [688, 881.2]]},
-      {"table": "grid:stick.button.thumb.8", "points": [[1250.2, 904.1], [1250.2, 940.2], [688, 940.2]]},
-      {"table": "stick.button.thumb.2", "points": [[1391.6, 520.6], [1956, 520.6]]},
-      {"table": "stick.axis.twist", "points": [[1454, 991], [1956, 991]]},
-      {"table": "stick.button.thumb.11", "points": [[1424, 1243], [1956, 1243]]},
-      {"table": "stick.hat.tms", "points": [[1354.4, 493], [1354.4, 189]]},
-      {"table": "stick.button.thumb.12", "points": [[1352, 1243], [1352, 1440], [1148, 1440], [1148, 1457]]},
-      {"table": "stick.gimbal", "points": [[1388, 1339], [1388, 1440], [1592, 1440], [1592, 1457]]}
+      {"table": "stack:stick.button.thumb.3", "points": [[967, 644.2], [967, 575.2], [458, 575.2]]},
+      {"table": "stick.button.thumb.7", "points": [[978, 657.4], [978, 721.2], [458, 721.2]]},
+      {"table": "stick.trigger", "points": [[951.6, 775], [475, 775], [475, 780.2], [458, 780.2]]},
+      {"table": "stick.axis.brake_lever", "points": [[954, 895], [458, 895]]},
+      {"table": "stick.pinky.lever", "points": [[962.4, 955], [458, 955]]},
+      {"table": "stick.button.index_lower", "points": [[987.6, 1023.4], [458, 1023.4]]},
+      {"table": "stick.button.thumb.2", "points": [[1161.6, 520.6], [1726, 520.6]]},
+      {"table": "stack:stick.axis.rotary.1", "points": [[1040.4, 804.2], [1726, 804.2]]},
+      {"table": "stick.button.thumb.10", "points": [[1070.4, 933.4], [1709, 933.4], [1709, 932.7], [1726, 932.7]]},
+      {"table": "stick.axis.twist", "points": [[1224, 991], [1709, 991], [1709, 991.7], [1726, 991.7]]},
+      {"table": "stick.button.thumb.11", "points": [[1194, 1243], [1726, 1243]]},
+      {"table": "stick.hat.tms", "points": [[1124.4, 493], [1124.4, 189]]},
+      {"table": "stick.button.thumb.12", "points": [[1122, 1243], [1122, 1440], [918, 1440], [918, 1457]]},
+      {"table": "stick.gimbal", "points": [[1158, 1339], [1158, 1440], [1362, 1440], [1362, 1457]]}
     ]
   }
 }

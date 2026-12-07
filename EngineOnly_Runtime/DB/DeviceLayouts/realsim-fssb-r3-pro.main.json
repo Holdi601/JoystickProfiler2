@@ -36,14 +36,20 @@
   "note": "A force-sensing base has no moving gimbal: roll/pitch/twist are the forces on the red grip adapter post. Gimbal marker at the post's base joint, twist on the post. Whether the PRO reports X/Y/rZ like the R3 Lighting is not documented (catalog note).",
   "callouts": {
     "version": 1,
-    "width": 736,
+    "width": 1092,
     "height": 969,
-    "picture": [18, 18, 700, 933],
+    "picture": [374, 18, 700, 933],
     "rowHeight": 22,
     "mainWidth": 187,
     "modWidth": 121,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 18, "y": 382.9, "width": 330, "modifier": true, "spot": [0.5, 0.42], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "stick.gimbal", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "stick.gimbal", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "left", "x": 18, "y": 317.5, "width": 330, "modifier": true, "spot": [0.5, 0.35], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.twist", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "stick.axis.twist", "points": [[724, 344.5], [348, 344.5]]},
+      {"table": "stick.gimbal", "points": [[724, 409.9], [348, 409.9]]}
+    ]
   }
 }

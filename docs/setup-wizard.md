@@ -253,6 +253,9 @@ Panel controls (panel sweep 2026-11-28):
   (latched / momentary); a toggle's centre position is an input of its own (`panel.toggle3.N.center`).
 - **Semantic panel axes**: a trim wheel / "ELEVATOR TRIM" axis takes the elevator trim axis, a flaps lever axis the flaps
   axis (where the game has them: Falcon BMS, IL-2, MSFS, X-Plane ...), rudder / aileron trim knobs theirs.
+  A nose wheel steering tiller ("TILLER" / "NWS" axis, or an unknown device whose name says tiller) takes the
+  steering axis (catalog slot `nosewheel_steering_axis`: MSFS / P3D steering axis, X-Plane nosewheel tiller, DCS
+  C-130J nose wheel steering, CH-47F steering control knob); it springs back to the middle, so never a lever or slider.
 - Not covered yet (no catalog data or no functions): dual concentric knobs (coarse / fine pairs), push vs pull of a knob,
   more than three flap settings per game; display / LED outputs (lamps, MCDU screens) are out of scope of the layout.
 
@@ -397,6 +400,26 @@ New relations are named with JoyPro's readable function names (`DB/Functions/fun
 spelling (slot ids, names taken from a user's profile). A relation the profile has under the old spelling ("GearIn
 [A-10C II]") still receives its commands. A helicopter's collective is "Collective". Auto Group names new relations the
 same way.
+
+## A grip per aircraft
+
+Most people own one grip per base, so nothing is asked per aircraft until **I swap grips on this base between aircraft**
+is ticked. The box sits next to the base's grip picker on the Devices step (and on the Layout page of the main window),
+only for a base that takes more than one grip, and is unticked by default. Unticked, every aircraft flies the base's
+grip, exactly as with a base of one grip: no rows on the Priorities step, no grip question in Expand, no
+`--grip "<device>@<aircraft>=..."` in the plan. The box is kept in the profile (`Pr0file.GripSwapBases`,
+`engine devices grips swap <device> on|off`) and starts ticked for a base the profile already keeps a grip per aircraft
+for (also in a profile from before the box). Unticking it with grips per aircraft kept asks first ("Use one grip for
+every aircraft?"); they are forgotten and every aircraft flies the base's grip (Undo brings them back). Without an open
+profile the box is kept when Apply makes the profile.
+
+With the box ticked, the Priorities step asks "Which grip for which aircraft?" for every ticked
+aircraft (the base's grip, or the one the profile keeps for that aircraft, preselected; "Always this grip" answers it
+for every aircraft). Only the answers given in the wizard are passed (`--grip "<device>@<aircraft>=<grip id>"`, `"<device>@*"`
+for always), so the quick path never wipes an earlier answer. The plan groups the aircraft by their grips and plans
+each group on its grip's inputs; the plan keeps them (`AircraftGrips`, `GripAnswers`) and `setup apply` stores the
+answers in the profile (an answer with the base's own grip forgets the aircraft's own one). See
+[device-reference.md](device-reference.md#a-grip-per-aircraft).
 
 ## Not placed
 

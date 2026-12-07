@@ -141,8 +141,20 @@ public sealed class GameTreeTests
         Assert.Contains("--use-all-modifiers", again);
         // (fix 2.7.6) "the plan now" follows the plan in use: the row of the modifiers it really has, no "Use this" there.
         int used = vm.Plan!.Modifiers.Count(m => !m.Switch);
-        Assert.All(vm.CoverageChoices, c => Assert.Equal(c.Count == used || c.PlanWith == used, c.IsCurrent));
+        Assert.All(vm.CoverageChoices, c => Assert.Equal(c.Count == used, c.IsCurrent));
         Assert.Contains(vm.CoverageChoices, c => c.IsCurrent && !c.CanUse);
+
+        // (fix 2.7.7) A tie (every row 100 %, "Use this" with 1 to 3 makes the plan with none): "the plan now" is on
+        // exactly one row, the one of the modifiers the plan really uses, not also on "1 modifier".
+        engine.Tie = true;
+        await vm.CoverageChoices.Single(c => c.Count == 0).UseCommand!.ExecuteAsync(null);
+        int usedTie = vm.Plan!.Modifiers.Count(m => !m.Switch);
+        Assert.Contains(vm.CoverageChoices, c => c.Count != usedTie && c.PlanWith == usedTie);
+        SetupCoverageChoice now = Assert.Single(vm.CoverageChoices, c => c.IsCurrent);
+        Assert.Equal(usedTie, now.Count);
+        Assert.Equal(0, SetupWizardViewModel.PlanNowRow([(0, 0), (1, 0), (2, 0), (3, 0)], 0));
+        Assert.Equal(1, SetupWizardViewModel.PlanNowRow([(1, 1), (2, 1), (3, 1)], 1));
+        Assert.Equal(2, SetupWizardViewModel.PlanNowRow([(0, 0), (2, 4), (3, 4)], 4));
     }
 
     [Fact]
@@ -324,6 +336,10 @@ public sealed class GameTreeTests
 
         public bool EliteHasNothing { get; set; }
 
+        // Coverage as for a game the user's devices cover fully (ACE COMBAT 8): every row 100 %, more modifiers make
+        // the plan with none (PlanWith 0).
+        public bool Tie { get; set; }
+
         // The planner's per-aircraft items with the game's own names (C's plan JSON).
         public bool WithItems { get; set; }
 
@@ -361,6 +377,9 @@ public sealed class GameTreeTests
                     int modifiers = int.Parse(After(args.ToList(), "--modifiers"), System.Globalization.CultureInfo.InvariantCulture);
                     File.WriteAllText(file, PlanJson(modifiers), new UTF8Encoding(false));
                     output = File.ReadAllText(file);
+                    break;
+                case "coverage" when Tie:
+                    output = "{\"Overall\":[" + string.Join(",", Enumerable.Range(0, 4).Select(c => "{\"Count\":" + c + ",\"EssentialsPercent\":100,\"AllPercent\":100,\"PlanWith\":0}")) + "]}";
                     break;
                 case "coverage":
                     output = "{\"Coverage\":[{\"Game\":\"DCS\",\"Plane\":\"F-16C_50\",\"Modifiers\":0,\"Essentials\":90,\"All\":70},{\"Game\":\"DCS\",\"Plane\":\"F-16C_50\",\"Modifiers\":1,\"Essentials\":95,\"All\":75}," +

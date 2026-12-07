@@ -32,6 +32,66 @@
       "sha256": "5547d1a46c70a2c0e0cae34e5440b360ddb5c614df0ab3bfacdd3595b0b35f58",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260221074814id_/https://www.desktopaviator.com/images/img0001.png"
+    },
+    {
+      "model": "desktopaviator-3020-fuel-gear-panel",
+      "url": "https://www.desktopaviator.com/Products/Model_2390/images/wwb_img6.jpg",
+      "view": "front",
+      "page": "https://www.desktopaviator.com/Products/Model_2390/index.htm",
+      "confidence": "medium",
+      "sha256": "92579cf6b4e70b3af38d40d81357649db85ac56cc9857a2a33dbbe0c80fb2968"
+    },
+    {
+      "model": "desktopaviator-3025-fuel-selector-panel",
+      "url": "https://www.desktopaviator.com/Products/Model_2390/images/wwb_img7.jpg",
+      "view": "front",
+      "page": "https://www.desktopaviator.com/Products/Model_2390/index.htm",
+      "confidence": "medium",
+      "sha256": "e5d4194d7d955d8cb3d078960d46fbc8f6e65ba9334de0182df27b4f2c9dc91d"
+    },
+    {
+      "model": "desktopaviator-2887-ignition-panel",
+      "url": "https://www.desktopaviator.com/Products/Model_2887/images/wwb_img2.jpg",
+      "view": "front",
+      "page": "https://www.desktopaviator.com/Products/Model_2887/index.htm",
+      "confidence": "medium",
+      "sha256": "1cdb29ecf600c1b7ed30fd5c11a21c84bf8028047133fbe35d8a0250ac62cd04"
+    },
+    {
+      "model": "desktopaviator-2940-carb-heat-panel",
+      "url": "https://www.desktopaviator.com/Products/Model_2940/images/wwb_img2.jpg",
+      "view": "front",
+      "page": "https://www.desktopaviator.com/Products/Model_2940/index.htm",
+      "confidence": "medium",
+      "sha256": "09d66c192cdc8847bf27479fd82206c83e930ebf67f90923b2f9adc97f1bd1ea"
+    },
+    {
+      "model": "desktopaviator-2980-parking-brake-panel",
+      "url": "https://www.desktopaviator.com/Products/Model_2980/images/2_InPixio%20focus%20resize.gif",
+      "view": "three-quarter",
+      "page": "https://www.desktopaviator.com/Products/Model_2980/index.htm",
+      "confidence": "medium",
+      "sha256": "dee9dbe977a9d9274321d3f59868f7a91f625197680f9e5c1f10668deac5951f"
+    },
+    {
+      "model": "desktopaviator-3010-trim-wheel-panel",
+      "url": "https://www.desktopaviator.com/Products/Model_2700/images/trim%20wheel%201_InPixio.png",
+      "view": "front",
+      "page": "https://www.desktopaviator.com/Products/Model_2700/index.htm",
+      "confidence": "medium",
+      "sha256": "6ea9228b518811708a4c2e71a21038946c055076307bb7b4dbd9513f673c0e7f"
+    },
+    {
+      "model": "desktopaviator-2530-flaps-controller",
+      "url": "https://desktopaviator.us/cdn/shop/files/wer.jpg?v=1785254778",
+      "view": "main",
+      "page": "https://desktopaviator.us/products/flaps-controller-panel",
+      "sha256": "5b89e6775a8fa7bc431b6fa2dbb06a9768ed9b0d646a616f10c8b4bcad3dffe0",
+      "confidence": "high",
+      "licence": "(c) Desktop Aviator; maker's product photo, linked only, not redistributed",
+      "width": 375,
+      "height": 500,
+      "shows": "Desktop Aviator FLAPs Controller panel mounted in a home cockpit: lever with the 3D-printed knob, printed UP / 10 / 20 / FULL scale (maker product page gallery; the old desktopaviator.com Model_2530 page now redirects there)"
     }
   ]
 }

@@ -78,7 +78,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex) when (ex is InvalidDataException || ex is ArgumentException || ex is IndexOutOfRangeException)
             {
-                errors.Add(where + " has an unknown layout: " + ex.Message);
+                errors.Add(where + " has an unknown layout: " + WriteProblems.Text(ex));
                 file = null;
                 return false;
             }

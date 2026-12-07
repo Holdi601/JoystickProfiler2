@@ -19,7 +19,16 @@
      "MOZA AB9",
      "MOZA AB9 FFB Base"
     ],
-    "note": "MOZA VID is 346E. 346E:1000 per ffb-bridge.com (community, AB9 with MH16 attached); grips plug in on a 5-pin connector, third-party grips via adapter."
+    "note": "MOZA VID is 346E. 346E:1000 per ffb-bridge.com and two tester reports (HID name \"MOZA AB9 FFB Base\", 8 axes, 128 buttons, 1 hat, whatever grip is on it: MH16, Virpil FLNKR, WinWing JGRIP-F16EX seen). Grips plug in on a 5-pin connector; third-party grips (WinWing, Virpil, Thrustmaster) via MOZA adapters: they list \"fitsBases\": [\"moza-ab9\"]. The grip cannot be told from the USB id or the button count, so the user picks it (JoyPro remembers it). (2.7.7) The MTP throttle and the MTLP panel on the AB9's RJ11 port can show up as further HID devices with the AB9's name (a tester's DCS binds: a second \"MOZA AB9 FFB Base\" with the throttle on JOY_RY): told apart by their inputs (\"reports\" = what the AB9 itself reports), else the user is asked which MOZA device it is.",
+    "reports": {
+     "axes": 8,
+     "buttons": 128,
+     "hats": 1
+    },
+    "addOns": [
+     "moza-mtp",
+     "moza-mtlp"
+    ]
    },
    "image": "https://us.mozaracing.com/cdn/shop/files/MOZA-AB9-1-1_ac95300f-fcd5-4534-b86a-28068c843c77.jpg?v=1767606063&width=1000",
    "productUrl": "https://us.mozaracing.com/products/ab9-base",
@@ -77,14 +86,7 @@
    "hand": "right",
    "base": "moza-ab9",
    "identify": {
-    "vidPids": [
-     "346E:1000"
-    ],
-    "names": [
-     "MOZA AB9 Base",
-     "MOZA AB9 FFB Base"
-    ],
-    "note": "30 programmable inputs (D-pad mode; 26 in hat mode), 8-way ALPS hat, detachable side modules. Control names from the MOZA MH16 manual (trim switch, TMS, DMS, CMS, NWS, FOV, paddle). The stick reports through the AB9 base (346E:1000 per ffb-bridge.com). Numbering assumes D-pad mode. Hats listed up/right/down/left. Button 27 is not placed; thumb.2/thumb.3 stay without input. Button numbering not confirmed by public documentation (originally derived from a local game configuration file); verify on a real device."
+    "note": "30 programmable inputs (D-pad mode; 26 in hat mode), 8-way ALPS hat, detachable side modules. Control names from the MOZA MH16 manual (trim switch, TMS, DMS, CMS, NWS, FOV, paddle). The stick reports through the AB9 base (346E:1000 per ffb-bridge.com). Numbering assumes D-pad mode. Hats listed up/right/down/left. Button 27 is not placed; thumb.2/thumb.3 stay without input. Button numbering not confirmed by public documentation (originally derived from a local game configuration file); verify on a real device. The grip reports through the AB9 base (346E:1000, \"MOZA AB9 FFB Base\"): the base is identified, the grip is picked (2.7.7)."
    },
    "image": "https://us.mozaracing.com/cdn/shop/files/MH16-1_converted.png?v=1751281051&width=1000",
    "productUrl": "https://us.mozaracing.com/products/mh16-flightstick",
@@ -318,10 +320,7 @@
    "hand": "right",
    "base": "moza-ab9",
    "identify": {
-    "names": [
-     "MOZA AB9 Base"
-    ],
-    "note": "Numbering unpublished."
+    "note": "Numbering unpublished. The grip reports through the AB9 base (346E:1000, \"MOZA AB9 FFB Base\"): the base is identified, the grip is picked (2.7.7)."
    },
    "image": "https://us.mozaracing.com/cdn/shop/files/MOZAMHGFLightstick-1_17df9bc1-4fcd-4cda-b174-c91c76a8fc7e.png?v=1761616766&width=1000",
    "productUrl": "https://us.mozaracing.com/products/mhg-flightstick",
@@ -389,10 +388,7 @@
    "hand": "right",
    "base": "moza-ab9",
    "identify": {
-    "names": [
-     "MOZA AB9 Base"
-    ],
-    "note": "Airbus-style side stick. Numbering unpublished."
+    "note": "Airbus-style side stick. Numbering unpublished. The grip reports through the AB9 base (346E:1000, \"MOZA AB9 FFB Base\"): the base is identified, the grip is picked (2.7.7)."
    },
    "image": "https://us.mozaracing.com/cdn/shop/files/MOZA-MA3X-Side-Stick-1-png_converted.png?v=1751281052&width=1000",
    "productUrl": "https://us.mozaracing.com/products/ma3x-sidestick",
@@ -958,7 +954,7 @@
    "id": "moza-mtq",
    "name": "MOZA MTQ Throttle Quadrant",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "names": [
      "MOZA MTQ"
@@ -1416,96 +1412,22 @@
   },
   {
    "id": "moza-fmp18",
-   "name": "MOZA FMP18 Flight Panel",
+   "name": "MOZA FMP18 Panel Bundle (FPP + 2 DDI + AMPCD)",
    "kind": "panel",
    "hand": "none",
    "identify": {
-    "names": [
-     "MOZA FMP18"
-    ],
-    "note": "Layout unpublished; placeholder button list. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
+    "names": [],
+    "note": "Deprecated (2026-12-06): the FMP18 is a bundle, never one USB device, so it has no USB id of its own. Its parts report separately: FPP front panel 346E:1300 'MOZA FMP18 FPP' (moza-fmp18-fpp), two identical DDIs 346E:1301 'MOZA FMP18 DDI' (moza-fmp18-ddi) and the AMPCD 346E:1302 'MOZA FMP18 AMPCD' (moza-ampcd). Kept only so old profiles still find the id; no names (the old name 'MOZA FMP18' would partly match the parts' names). Not a 'combines' entry: the parts' button numbers overlap and no device name joins them with '+'."
    },
    "image": "https://us.mozaracing.com/cdn/shop/files/FMP18-1.png?v=1783499175&width=2000",
    "productUrl": "https://us.mozaracing.com/products/fmp18",
    "sources": [
-    "https://us.mozaracing.com/products/fmp18"
+    "https://mozaracing.com/products/fmp18",
+    "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/MOZA_FMP18_Panel_Bundle_User_Manual.pdf?v=1783491781"
    ],
    "confidence": "low",
    "axes": [],
-   "controls": [
-    {
-     "control": "panel.button.1",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.2",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.3",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.4",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.5",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.6",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.7",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.8",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.9",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.10",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.11",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.12",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.13",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.14",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.15",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.16",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.17",
-     "type": "momentary"
-    },
-    {
-     "control": "panel.button.18",
-     "type": "momentary"
-    }
-   ]
+   "controls": []
   },
   {
    "id": "moza-mtlp",
@@ -2650,19 +2572,179 @@
    "kind": "mfd",
    "hand": "none",
    "identify": {
-    "names": [
-     "MOZA AMPCD"
+    "vidPids": [
+     "346E:1302"
     ],
-    "note": "Layout unpublished. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
+    "names": [
+     "MOZA FMP18 AMPCD"
+    ],
+    "note": "USB 346E:1302, HID name 'MOZA FMP18 AMPCD' (axis RX, 128 buttons, no hat) from a tester's Windows support file (2026-12-06); the old placeholder name 'MOZA AMPCD' was never seen and is dropped. Part of the FMP18 bundle, also sold alone. 7.1 inch 800x800 display (DisplayLink) with a bezel of 20 push buttons (OSB T1-T5, R1-R5, B1-B5, L1-L5), DAY/NGT rocker and SYM rocker on the top corners, GAIN rocker and CONT rocker on the bottom corners, OFF/BRT knob on top (labels from MOZA's photo). Numbers from one user's DCS F/A-18C and Falcon BMS binds of one unit (not the maker), 2026-12-06. RX = the OFF/BRT knob (DCS: AMPCD off/brightness control). Push buttons as on the DDI: 1-5 left column top to bottom (PB 5..1), 6-10 bottom row left to right (PB 20..16), 11-15 right column bottom to top (PB 15..11), 16-20 top row right to left (PB 10..6); 21 NGT, 22 DAY, 23/24 SYM down/up, 25/26 GAIN down/up, 27/28 CONT down/up; buttons 29-128 are reported but unused."
    },
    "image": "https://us.mozaracing.com/cdn/shop/files/MOZAAMPCDDisplayPanel_b192385b-bb3b-4567-9ff1-c45f9bdb975e.png?v=1783499099&width=2000",
    "productUrl": "https://us.mozaracing.com/products/ampcd",
    "sources": [
-    "https://us.mozaracing.com/products/ampcd"
+    "https://mozaracing.com/products/ampcd",
+    "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/MOZA_FMP18_Panel_Bundle_User_Manual.pdf?v=1783491781",
+    "https://boostedmedia.net/flight-sim/hardware-reviews-flight/moza-flight/moza-fmp18-review/"
    ],
-   "confidence": "low",
-   "axes": [],
-   "controls": []
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_RX",
+     "control": "panel.axis.1",
+     "label": "OFF BRT"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN20",
+     "control": "mfd.center.osb.T1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "mfd.center.osb.T2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "mfd.center.osb.T3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "mfd.center.osb.T4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "mfd.center.osb.T5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "mfd.center.osb.R1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "mfd.center.osb.R2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "mfd.center.osb.R3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "mfd.center.osb.R4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "mfd.center.osb.R5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "mfd.center.osb.B1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "mfd.center.osb.B2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "mfd.center.osb.B3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "mfd.center.osb.B4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "mfd.center.osb.B5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN1",
+     "control": "mfd.center.osb.L1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "mfd.center.osb.L2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "mfd.center.osb.L3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "mfd.center.osb.L4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "mfd.center.osb.L5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "mfd.center.rocker.daynight.up",
+     "label": "DAY/NGT DAY",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "mfd.center.rocker.daynight.down",
+     "label": "DAY/NGT NGT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "mfd.center.rocker.sym.up",
+     "label": "SYM UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "mfd.center.rocker.sym.down",
+     "label": "SYM DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "mfd.center.rocker.gain.up",
+     "label": "GAIN UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "mfd.center.rocker.gain.down",
+     "label": "GAIN DOWN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "mfd.center.rocker.cont.up",
+     "label": "CONT UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "mfd.center.rocker.cont.down",
+     "label": "CONT DOWN",
+     "type": "momentary"
+    }
+   ]
   },
   {
    "id": "moza-r3",
@@ -2719,14 +2801,14 @@
     "names": [
      "MOZA R9 Base"
     ],
-    "note": "Car direct-drive wheel base, NOT a flight device. PID not verified."
+    "note": "Car direct-drive wheel base, NOT a flight device: left out of flight setups unless the user gives it a role. 346E:0002 and the name \"MOZA R9 Base\" seen in a tester's support file (2026-12)."
    },
    "productUrl": "https://mozaracing.com/",
    "sources": [
     "https://mozaracing.com/",
     "https://linux-hardware.org/?id=usb:346e-0002"
    ],
-   "confidence": "low",
+   "confidence": "medium",
    "axes": [],
    "controls": []
   },
@@ -2770,7 +2852,7 @@
   },
   {
    "id": "moza-sr-p-pedals",
-   "name": "MOZA SR-P / CRP car pedals",
+   "name": "MOZA SR-P car pedals",
    "kind": "other",
    "hand": "none",
    "identify": {
@@ -2780,7 +2862,6 @@
     ],
     "names": [
      "MOZA SR-P",
-     "MOZA CRP",
      "MOZA SRP pedals"
     ],
     "note": "Car pedals, not flight pedals."
@@ -2791,6 +2872,30 @@
     "https://linux-hardware.org/?id=usb:346e-0003"
    ],
    "confidence": "low",
+   "axes": [],
+   "controls": []
+  },
+  {
+   "id": "moza-crp-pedals",
+   "name": "MOZA CRP car pedals",
+   "kind": "other",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "346E:0001"
+    ],
+    "names": [
+     "MOZA CRP pedals",
+     "MOZA CRP Pedals",
+     "MOZA CRP"
+    ],
+    "note": "Car pedals (throttle, brake, clutch), not flight pedals: left out of flight setups unless the user gives them a role. 346E:0001 and the name seen in a tester's support file (2026-12)."
+   },
+   "productUrl": "https://mozaracing.com/",
+   "sources": [
+    "https://mozaracing.com/"
+   ],
+   "confidence": "medium",
    "axes": [],
    "controls": []
   },
@@ -3934,8 +4039,7 @@
     "moza-ab6"
    ],
    "identify": {
-    "names": [],
-    "note": "Officially licensed Airbus captain's sidestick (released 2026-10-22), the left-hand partner of the MA3X. It plugs into the AB6 / AB9 base on the 5-pin aviation connector, so it reports through the base's USB device (AB9 = 346E:1000) and is told apart by picking the grip. The maker gives nine mappable button inputs: a removable five-way hat under a magnetic cover, the red takeover push button, the front trigger and two auxiliary buttons whose place is not described (left out). Button numbers come from MOZA Cockpit and are not published, so the parts carry no input yet."
+    "note": "Officially licensed Airbus captain's sidestick (released 2026-10-22), the left-hand partner of the MA3X. It plugs into the AB6 / AB9 base on the 5-pin aviation connector, so it reports through the base's USB device (AB9 = 346E:1000) and is told apart by picking the grip. The maker gives nine mappable button inputs: a removable five-way hat under a magnetic cover, the red takeover push button, the front trigger and two auxiliary buttons whose place is not described (left out). Button numbers come from MOZA Cockpit and are not published, so the parts carry no input yet. The grip reports through the AB9 base (346E:1000, \"MOZA AB9 FFB Base\"): the base is identified, the grip is picked (2.7.7)."
    },
    "image": "https://mozaracing.com/cdn/shop/files/moza-airbus-ma3f-sidestick-1.png?v=1792481447",
    "productUrl": "https://mozaracing.com/products/ma3f-airbus-sidestick",
@@ -3990,6 +4094,742 @@
     {
      "control": "stick.hat.trim.press",
      "finger": "thumb",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "moza-fmp18-fpp",
+   "name": "MOZA FMP18 FPP Front Panel Module (F/A-18 UFC + HUD control panel)",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "346E:1300"
+    ],
+    "names": [
+     "MOZA FMP18 FPP"
+    ],
+    "note": "USB 346E:1300, HID name 'MOZA FMP18 FPP' (axes SLIDER1, RZ, RY, RX, Z, Y, X; 128 buttons, no hat) from a tester's Windows support file (2026-12-06); the AIM Joystick Probe issue confirms the FPP enumerates as its own game controller. FPP = 'Front Panel Module' of the FMP18 bundle (manual 'What's in the box'), connected by its own USB-C cable: the F/A-18 up-front control (I/P, keypad, five option select buttons with displays, A/P IFF TCN ILS D/L BCN ON/OFF, EMCON, ADF 1/OFF/2, COMM 1 / COMM 2 channel knobs (turn and pull) and VOL knobs, BRT/DIM knob), below it the HUD control panel (NORM/REJ 1/REJ 2, BRT, DAY/NIGHT, BLK LVL, W/B/VID/OFF, BAL, AOA, ALT BARO/RDR, ATT INS/AUTO/STBY) and the HDG / CRS switches (spring-return three-position; shown as up/down). Labels read from MOZA's product photos. Numbers from one user's DCS F/A-18C and Falcon BMS binds of one unit (not the maker), 2026-12-06. DCS names the functions on every number: I/P 2, keypad 1-9 = 3-11, CLR 12, 0 13, ENT 14, option select 5..1 = 15..19, EMCON 20, A/P IFF TCN ILS D/L BCN ON/OFF = 21-27, ADF 1/OFF/2 = 28-30, COMM 1 channel knob left/pull/right = 31-33, COMM 2 = 34-36, NORM/REJ 1/REJ 2 = 37-39, DAY/NIGHT 40/41, W/B VID OFF = 42-44, ALT BARO/RDR 45/46, ATT INS/AUTO/STBY 47-49, HDG left/right 50/51, CRS left/right 52/53; knobs X = COMM 1 VOL, Z = COMM 2 VOL, Y = UFC BRT, RX = HUD symbology BRT, RY = BLK LVL, RZ = BAL, SLIDER1 = AOA indexer. Button 1 is not bound in those files (no control known for it); buttons 54-128 are reported but unused."
+   },
+   "productUrl": "https://mozaracing.com/products/fmp18",
+   "sources": [
+    "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/MOZA_FMP18_Panel_Bundle_User_Manual.pdf?v=1783491781",
+    "https://mozaracing.com/products/fmp18",
+    "https://github.com/invictuscockpits/AIM-Joystick-Probe-Releases/issues/1",
+    "https://boostedmedia.net/flight-sim/hardware-reviews-flight/moza-flight/moza-fmp18-review/"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "panel.axis.1",
+     "label": "COMM 1 VOL"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "panel.axis.2",
+     "label": "COMM 2 VOL"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "panel.axis.3",
+     "label": "UFC BRT"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "panel.axis.4",
+     "label": "HUD BRT"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "panel.axis.5",
+     "label": "BLK LVL"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "panel.axis.6",
+     "label": "BAL"
+    },
+    {
+     "input": "JOY_SLIDER1",
+     "control": "panel.axis.7",
+     "label": "AOA"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.1",
+     "label": "I/P",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "panel.button.2",
+     "label": "1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "panel.button.3",
+     "label": "2 N",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "panel.button.4",
+     "label": "3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "panel.button.5",
+     "label": "4 W",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "panel.button.6",
+     "label": "5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "panel.button.7",
+     "label": "6 E",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "panel.button.8",
+     "label": "7",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "panel.button.9",
+     "label": "8 S",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "panel.button.10",
+     "label": "9",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "panel.button.11",
+     "label": "CLR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "panel.button.12",
+     "label": "0 -",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "panel.button.13",
+     "label": "ENT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "panel.button.14",
+     "label": "OPT SEL 1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "panel.button.15",
+     "label": "OPT SEL 2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "panel.button.16",
+     "label": "OPT SEL 3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "panel.button.17",
+     "label": "OPT SEL 4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "panel.button.18",
+     "label": "OPT SEL 5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "panel.button.19",
+     "label": "EMCON",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.button.20",
+     "label": "A/P",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.button.21",
+     "label": "IFF",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.button.22",
+     "label": "TCN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.button.23",
+     "label": "ILS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.button.24",
+     "label": "D/L",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.button.25",
+     "label": "BCN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "panel.button.26",
+     "label": "ON/OFF",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "panel.encoder.1.ccw",
+     "label": "COMM 1 CHAN left",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "panel.encoder.1.cw",
+     "label": "COMM 1 CHAN right",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "panel.encoder.1.press",
+     "label": "COMM 1 CHAN pull",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "panel.encoder.2.ccw",
+     "label": "COMM 2 CHAN left",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "panel.encoder.2.cw",
+     "label": "COMM 2 CHAN right",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "panel.encoder.2.press",
+     "label": "COMM 2 CHAN pull",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "panel.selector.1.pos.1",
+     "label": "ADF 1",
+     "type": "selector"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "panel.selector.1.pos.2",
+     "label": "ADF OFF",
+     "type": "selector"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "panel.selector.1.pos.3",
+     "label": "ADF 2",
+     "type": "selector"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "panel.toggle3.1.up",
+     "label": "HUD reject NORM",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "panel.toggle3.1.center",
+     "label": "HUD reject REJ 1",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "panel.toggle3.1.down",
+     "label": "HUD reject REJ 2",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "panel.toggle.1.up",
+     "label": "HUD symbology DAY",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "panel.toggle.1.down",
+     "label": "HUD symbology NIGHT",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN42",
+     "control": "panel.toggle3.2.up",
+     "label": "HUD video W/B",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN43",
+     "control": "panel.toggle3.2.center",
+     "label": "HUD video VID",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN44",
+     "control": "panel.toggle3.2.down",
+     "label": "HUD video OFF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN45",
+     "control": "panel.toggle.2.up",
+     "label": "ALT BARO",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN46",
+     "control": "panel.toggle.2.down",
+     "label": "ALT RDR",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN47",
+     "control": "panel.toggle3.3.up",
+     "label": "ATT INS",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN48",
+     "control": "panel.toggle3.3.center",
+     "label": "ATT AUTO",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN49",
+     "control": "panel.toggle3.3.down",
+     "label": "ATT STBY",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN50",
+     "control": "panel.toggle.3.up",
+     "label": "HDG left",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN51",
+     "control": "panel.toggle.3.down",
+     "label": "HDG right",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN52",
+     "control": "panel.toggle.4.up",
+     "label": "CRS left",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN53",
+     "control": "panel.toggle.4.down",
+     "label": "CRS right",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "moza-fmp18-ddi",
+   "name": "MOZA FMP18 DDI Display Panel, left DDI (F/A-18)",
+   "kind": "mfd",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "346E:1301"
+    ],
+    "names": [
+     "MOZA FMP18 DDI"
+    ],
+    "note": "USB 346E:1301, HID name 'MOZA FMP18 DDI' (128 buttons, no axes, no hat): a tester's Windows support file (2026-12-06, two units) and the USB descriptor in AIM Joystick Probe issue #1 (iProduct 'MOZA FMP18 DDI', VID 0x346E, PID 0x1301; composite device: CDC serial port + HID game controller). The bundle has two identical DDIs with the same USB id and name: JoyPro cannot tell them apart, so it asks which unit is the left and which the right DDI (two entries with the same USB id and name: moza-fmp18-ddi = left, moza-fmp18-ddi-right = right; the answer is kept per device). A 7.1 inch 800x800 display (DisplayLink, Windows sees a monitor) with a magnetic bezel: 20 push buttons (OSB T1-T5, R1-R5, B1-B5, L1-L5), OFF / NIGHT / DAY knob on top, BRT and CONT knobs in the lower corners (rotary encoders with push, per reviews; the DDI reports no axes). Numbers from one user's DCS F/A-18C and Falcon BMS binds of one unit (not the maker), 2026-12-06. Push buttons: 1-5 left column top to bottom (F/A-18 PB 5..1, BMS OSB 20..16), 6-10 bottom row left to right (PB 20..16), 11-15 right column bottom to top (PB 15..11), 16-20 top row right to left (PB 10..6); 21/22/23 OFF/NIGHT/DAY knob, 24/25 BRT knob left/right, 26/27 CONT knob left/right. Knob pushes: one unit's BMS binds put button 29 next to the CONT knob's turns (26/27 exterior lights down/up, 29 lights steady), so 29 is taken as the CONT push, not confirmed; the BRT push has no number in any bind (no input; 28 is never bound). Buttons 30-128 are reported but unused."
+   },
+   "productUrl": "https://mozaracing.com/products/fmp18",
+   "sources": [
+    "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/MOZA_FMP18_Panel_Bundle_User_Manual.pdf?v=1783491781",
+    "https://mozaracing.com/products/fmp18",
+    "https://github.com/invictuscockpits/AIM-Joystick-Probe-Releases/issues/1",
+    "https://boostedmedia.net/flight-sim/hardware-reviews-flight/moza-flight/moza-fmp18-review/",
+    "https://www.tweaktown.com/reviews/11533/moza-fmp18-panel-bundle-authentic-f-a-18-hornet-cockpit-controls-for-flight-sims/index.html"
+   ],
+   "confidence": "medium",
+   "incomplete": true,
+   "axes": [],
+   "controls": [
+    {
+     "input": "JOY_BTN20",
+     "control": "mfd.left.osb.T1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "mfd.left.osb.T2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "mfd.left.osb.T3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "mfd.left.osb.T4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "mfd.left.osb.T5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "mfd.left.osb.R1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "mfd.left.osb.R2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "mfd.left.osb.R3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "mfd.left.osb.R4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "mfd.left.osb.R5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "mfd.left.osb.B1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "mfd.left.osb.B2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "mfd.left.osb.B3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "mfd.left.osb.B4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "mfd.left.osb.B5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN1",
+     "control": "mfd.left.osb.L1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "mfd.left.osb.L2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "mfd.left.osb.L3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "mfd.left.osb.L4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "mfd.left.osb.L5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.selector.1.pos.1",
+     "label": "Mode OFF",
+     "type": "selector"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.selector.1.pos.2",
+     "label": "Mode NIGHT",
+     "type": "selector"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.selector.1.pos.3",
+     "label": "Mode DAY",
+     "type": "selector"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.encoder.1.ccw",
+     "label": "BRT",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.encoder.1.cw",
+     "label": "BRT",
+     "type": "rotary"
+    },
+    {
+     "control": "panel.encoder.1.press",
+     "label": "BRT press (number not known)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.encoder.2.ccw",
+     "label": "CONT",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "panel.encoder.2.cw",
+     "label": "CONT",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "panel.encoder.2.press",
+     "label": "CONT press, probably (control not confirmed)",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "moza-fmp18-ddi-right",
+   "name": "MOZA FMP18 DDI Display Panel, right DDI (F/A-18)",
+   "kind": "mfd",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "346E:1301"
+    ],
+    "names": [
+     "MOZA FMP18 DDI"
+    ],
+    "note": "USB 346E:1301, HID name 'MOZA FMP18 DDI' (128 buttons, no axes, no hat): a tester's Windows support file (2026-12-06, two units) and the USB descriptor in AIM Joystick Probe issue #1 (iProduct 'MOZA FMP18 DDI', VID 0x346E, PID 0x1301; composite device: CDC serial port + HID game controller). The bundle has two identical DDIs with the same USB id and name: JoyPro cannot tell them apart, so it asks which unit is the left and which the right DDI (two entries with the same USB id and name: moza-fmp18-ddi = left, moza-fmp18-ddi-right = right; the answer is kept per device). A 7.1 inch 800x800 display (DisplayLink, Windows sees a monitor) with a magnetic bezel: 20 push buttons (OSB T1-T5, R1-R5, B1-B5, L1-L5), OFF / NIGHT / DAY knob on top, BRT and CONT knobs in the lower corners (rotary encoders with push, per reviews; the DDI reports no axes). Numbers from one user's DCS F/A-18C and Falcon BMS binds of one unit (not the maker), 2026-12-06. Push buttons: 1-5 left column top to bottom (F/A-18 PB 5..1, BMS OSB 20..16), 6-10 bottom row left to right (PB 20..16), 11-15 right column bottom to top (PB 15..11), 16-20 top row right to left (PB 10..6); 21/22/23 OFF/NIGHT/DAY knob, 24/25 BRT knob left/right, 26/27 CONT knob left/right. Knob pushes: one unit's BMS binds put button 29 next to the CONT knob's turns (26/27 exterior lights down/up, 29 lights steady), so 29 is taken as the CONT push, not confirmed; the BRT push has no number in any bind (no input; 28 is never bound). Buttons 30-128 are reported but unused."
+   },
+   "productUrl": "https://mozaracing.com/products/fmp18",
+   "sources": [
+    "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/MOZA_FMP18_Panel_Bundle_User_Manual.pdf?v=1783491781",
+    "https://mozaracing.com/products/fmp18",
+    "https://github.com/invictuscockpits/AIM-Joystick-Probe-Releases/issues/1",
+    "https://boostedmedia.net/flight-sim/hardware-reviews-flight/moza-flight/moza-fmp18-review/",
+    "https://www.tweaktown.com/reviews/11533/moza-fmp18-panel-bundle-authentic-f-a-18-hornet-cockpit-controls-for-flight-sims/index.html"
+   ],
+   "confidence": "medium",
+   "incomplete": true,
+   "axes": [],
+   "controls": [
+    {
+     "input": "JOY_BTN20",
+     "control": "mfd.right.osb.T1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "mfd.right.osb.T2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "mfd.right.osb.T3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "mfd.right.osb.T4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "mfd.right.osb.T5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "mfd.right.osb.R1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "mfd.right.osb.R2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "mfd.right.osb.R3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "mfd.right.osb.R4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "mfd.right.osb.R5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "mfd.right.osb.B1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "mfd.right.osb.B2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "mfd.right.osb.B3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "mfd.right.osb.B4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "mfd.right.osb.B5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN1",
+     "control": "mfd.right.osb.L1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "mfd.right.osb.L2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "mfd.right.osb.L3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "mfd.right.osb.L4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "mfd.right.osb.L5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.selector.1.pos.1",
+     "label": "Mode OFF",
+     "type": "selector"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.selector.1.pos.2",
+     "label": "Mode NIGHT",
+     "type": "selector"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.selector.1.pos.3",
+     "label": "Mode DAY",
+     "type": "selector"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.encoder.1.ccw",
+     "label": "BRT",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.encoder.1.cw",
+     "label": "BRT",
+     "type": "rotary"
+    },
+    {
+     "control": "panel.encoder.1.press",
+     "label": "BRT press (number not known)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.encoder.2.ccw",
+     "label": "CONT",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "panel.encoder.2.cw",
+     "label": "CONT",
+     "type": "rotary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "panel.encoder.2.press",
+     "label": "CONT press, probably (control not confirmed)",
      "type": "momentary"
     }
    ]

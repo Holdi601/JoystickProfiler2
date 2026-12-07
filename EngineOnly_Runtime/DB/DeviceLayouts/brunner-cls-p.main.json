@@ -26,14 +26,18 @@
   "note": "The photo shows the carriage without a lever handle (the U-shaped handle mount); the throttle axis is marked on that mount. The red guarded switch and the black knob at the left end are not catalog parts.",
   "callouts": {
     "version": 1,
-    "width": 332,
+    "width": 656,
     "height": 332,
     "picture": [16, 16, 300, 300],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "throttle.axis.main", "title": "Throttle", "parts": ["throttle.axis.main"], "side": "right", "x": 340, "y": 82, "width": 300, "modifier": true, "spot": [0.59, 0.3], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.main", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "throttle.axis.main", "points": [[193, 106], [340, 106]]}
+    ]
   }
 }

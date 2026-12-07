@@ -236,6 +236,20 @@
                                   ToolTip.Tip="{l:T 'Big text and very short sentences in the tours and the help. Change it any time in Settings > Tours.'}">
                             <TextBlock Classes="welcomeText" Text="{l:T 'Easy words: big text, short sentences'}" TextWrapping="Wrap" />
                         </CheckBox>
+                        <!-- Automatic problem reports (MainWindowViewModel.AutoReports.cs): asked once, here; no answer = no. -->
+                        <Border x:Name="WelcomeReportQuestion" Classes="sunken" Padding="10,8" IsVisible="{Binding WelcomeAsksReports}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="welcomeText" Text="{l:T 'Send problem reports automatically?'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{l:T 'When JoyPro crashes, cannot write a file, or you tell it that a device was detected wrongly, it can send a short report so the problem gets fixed. Each report becomes a public issue on JoyPro\'s GitHub page.'}" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{l:T 'Sent: the error or crash text, the JoyPro version, the Windows version, your devices with their USB ids, and the names of the files JoyPro touched.'}" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{l:T 'Not sent: your profile and binds (unless you tick it in Settings &gt; Report a problem), your name, e-mail addresses, or folder paths with your user name (they become %USERPROFILE%). The report service sees your internet address like any web site and does not keep it.'}" />
+                                <WrapPanel ItemSpacing="16" LineSpacing="4">
+                                    <RadioButton x:Name="WelcomeReportsYesButton" IsChecked="{Binding WelcomeReportsYes}" Content="{l:T 'Yes, send them'}" />
+                                    <RadioButton x:Name="WelcomeReportsNoButton" IsChecked="{Binding WelcomeReportsNo}" Content="{l:T 'No, keep them on this PC'}" />
+                                </WrapPanel>
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Opacity="0.8" Text="{l:T 'Change it any time in Settings &gt; Privacy.'}" />
+                            </StackPanel>
+                        </Border>
                         <!-- A new user: the games' command lists are brought up to date meanwhile (one line why, the progress). -->
                         <Border x:Name="WelcomeCommandListUpdate" Classes="sunken" Padding="10,8" IsVisible="{Binding ShowsCommandListUpdate}">
                             <StackPanel Spacing="4">

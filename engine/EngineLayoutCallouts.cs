@@ -42,7 +42,8 @@ namespace JoyPro.Engine
                     continue;
                 DeviceLayoutSet copy = DeviceLayoutSet.Parse(curated.ToJson(false), curated.File);
                 copy.PhotoKind = "lineart";
-                if (copy.Callouts == null)
+                // (2.7.7: 75 shipped sets have an empty sheet, e.g. the Razer Tartarus drawing: its tables vanished)
+                if (copy.Callouts == null || copy.Callouts.Tables.Count == 0)
                 {
                     DeviceCatalog catalog = LoadReferenceCatalog();
                     RefDevice model = catalog.Find(modelId);
@@ -53,6 +54,36 @@ namespace JoyPro.Engine
             }
             return null;
         }
+        // The sheet JoyPro makes for a catalog model: its line drawing with the shipped sheet, else JoyPro's schematic drawing
+        // with the tables arranged on it. One source for "layout callouts --model" and the drawing of a grip an aircraft
+        // is flown with (EngineLayoutRenderer.GripDrawingLayout), so both pictures of one grip are the same.
+        internal static DeviceLayoutSet DrawingSheetOf(RefDevice model, DeviceCatalog catalog)
+        {
+            DeviceLayoutSet set = LineArtSetOf(model.Id);
+            if (set == null)
+            {
+                set = new DeviceLayoutSet { Model = model.Id, PhotoKind = "drawing" };
+                foreach (SchematicMarker m in SchematicBuilder.Build(model, catalog.BaseOf(model)).Markers)
+                    set.Markers[m.Id] = new[] { m.X, m.Y };
+            }
+            if (set.Callouts == null)
+            {
+                DeviceSchematic schematic = SchematicBuilder.Build(model, catalog.BaseOf(model));
+                double pw = schematic.Width, ph = schematic.Height;
+                if (set.PhotoKind == "lineart")
+                {
+                    DeviceLineArt art = DeviceLineArtDb.OfPhoto(DeviceLineArtDb.Cached(DeviceLineArtDb.FolderOf(DeviceCatalog.CatalogFolder(MainStructure.PROGPATH))), set.Model, set.PhotoSha256);
+                    if (art != null)
+                    {
+                        pw = art.Width;
+                        ph = art.Height;
+                    }
+                }
+                set.Callouts = CalloutLayouter.Arrange(schematic, set.Markers, pw, ph, null);
+            }
+            return set;
+        }
+
         private static int RunLayoutCallouts(List<string> args, string outPath, bool textOutput)
         {
             string modelId = PopOptionValue(args, "--model") ?? string.Empty;
@@ -76,6 +107,14 @@ namespace JoyPro.Engine
                 EngineCalloutRenderer.ExportStyle = optionStyle;
             else if (sheetStyle != null && sheetStyle.Drawing.Length > 0)
                 EngineCalloutRenderer.ExportStyle = DrawingStyle.Parse(sheetStyle.Drawing);
+            string rearrangeShipped = PopOptionValue(args, "--rearrange-shipped");
+            string sweepPhotos = PopOptionValue(args, "--sweep-photos");
+            string sweepOut = PopOptionValue(args, "--out");
+            string only = PopOptionValue(args, "--only") ?? string.Empty;
+            if (rearrangeShipped != null)
+                return RearrangeShipped(NormalizePath(rearrangeShipped), only, PopFlag(args, "--keep-pins"));
+            if (sweepPhotos != null)
+                return SweepPhotos(string.Join(";", sweepPhotos.Split(';').Select(NormalizePath)), NormalizePath(sweepOut ?? (string.IsNullOrEmpty(outPath) ? "layout-sweep" : outPath)), only);
             if (PopFlag(args, "--check-all"))
                 return CheckAllCallouts(string.Join(" ", args), outPath);
             if (args.Count > 0 && modelId.Length == 0 && layoutFile.Length == 0 && !args[0].StartsWith("--", StringComparison.Ordinal))
@@ -104,7 +143,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    return Fail("Device layout '" + layoutFile + "' could not be read: " + ex.Message);
+                    return Fail("Device layout '" + layoutFile + "' could not be read: " + WriteProblems.Text(ex));
                 }
             }
             else
@@ -115,10 +154,9 @@ namespace JoyPro.Engine
                 DeviceSchematic drawing = SchematicBuilder.Build(found, catalog.BaseOf(found));
                 // JoyPro's line drawing of the model with its curated positions and shipped sheet comes first (the
                 // look of a manual's button diagram); --schematic asks for JoyPro's schematic drawing instead.
-                DeviceLayoutSet lineArt = pictureFile.Length == 0 && !schematicOnly ? LineArtSetOf(found.Id) : null;
-                if (lineArt != null)
+                if (pictureFile.Length == 0 && !schematicOnly)
                 {
-                    set = lineArt;
+                    set = DrawingSheetOf(found, catalog);
                 }
                 else
                 {
@@ -248,7 +286,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                return Fail("layout callouts failed: " + ex.Message);
+                return Fail("layout callouts failed: " + WriteProblems.Text(ex));
             }
             finally
             {
@@ -299,7 +337,12 @@ namespace JoyPro.Engine
         private static int CheckAllCallouts(string query, string outPath)
         {
             bool verbose = query.IndexOf("--verbose", StringComparison.Ordinal) >= 0;
-            query = query.Replace("--verbose", string.Empty).Trim();
+            // (2.7.7) --drawings: per model, the controls JoyPro's drawing would show without a table and a line (the
+            // drawing leaves them out: DeviceSchematic.ShownBy); a drawing that still shows one is a problem.
+            bool drawings = query.IndexOf("--drawings", StringComparison.Ordinal) >= 0;
+            query = query.Replace("--verbose", string.Empty).Replace("--drawings", string.Empty).Trim();
+            StringBuilder drawn = new StringBuilder();
+            int drawnModels = 0;
             DeviceCatalog catalog = LoadReferenceCatalog();
             int models = 0, bad = 0, tables = 0, lines = 0, crossings = 0, worst = 0, shared = 0;
             string worstModel = string.Empty;
@@ -328,6 +371,25 @@ namespace JoyPro.Engine
                     bad++;
                     problems.AppendLine("  - " + model.Id + ": " + check + (check.Problems.Count > 0 ? " | " + check.Problems[0] : string.Empty));
                 }
+                if (drawings)
+                {
+                    DeviceLayoutSet set = DrawingSheetOf(model, catalog);
+                    if (set.PhotoKind != "lineart" && set.Callouts != null)
+                    {
+                        HashSet<string> spotted = set.Callouts.SpottedParts();
+                        List<string> left = schematic.Shapes.Where(s => s.Part.Length > 0 && !spotted.Contains(s.Part)).Select(s => s.Part).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                        if (left.Count > 0)
+                        {
+                            drawnModels++;
+                            drawn.AppendLine("  " + model.Id + ": " + left.Count.ToString(CultureInfo.InvariantCulture) + " left out: " + string.Join(", ", left));
+                        }
+                        if (schematic.ShownBy(set.Callouts).Shapes.Any(s => s.Part.Length > 0 && !spotted.Contains(s.Part)))
+                        {
+                            bad++;
+                            problems.AppendLine("  - " + model.Id + ": the drawing shows a control without a table");
+                        }
+                    }
+                }
             }
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("Callout Check: " + models.ToString(CultureInfo.InvariantCulture) + " models, " + tables.ToString(CultureInfo.InvariantCulture) + " tables, " +
@@ -336,6 +398,11 @@ namespace JoyPro.Engine
                           shared.ToString(CultureInfo.InvariantCulture) + " shared tracks");
             sb.AppendLine("Problems: " + bad.ToString(CultureInfo.InvariantCulture));
             sb.Append(problems);
+            if (drawings)
+            {
+                sb.AppendLine("Drawings with controls left out (no table with a line): " + drawnModels.ToString(CultureInfo.InvariantCulture));
+                sb.Append(drawn);
+            }
             EmitPayload(sb.ToString(), outPath);
             return bad == 0 ? 0 : 1;
         }

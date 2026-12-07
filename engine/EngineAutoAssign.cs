@@ -60,6 +60,7 @@ namespace JoyPro.Engine
             public string Phase = string.Empty;   // a position of the mode switch (a2a, a2g): a phase layer
             public bool Replica;                  // a cockpit-replica panel: only the functions its labels name
             public bool MfdDevice;                // an MFD: only MFD functions
+            public ulong[] OtherGrip;             // (2.7.7) the aircraft flown with another grip on this device: not for them
 
             public string Key
             {
@@ -86,6 +87,8 @@ namespace JoyPro.Engine
             // layer's function, so the normal-layer function must be one of the other combat phase only.
             public bool Free(Resource resource, ulong[] planes, string exclusive = "")
             {
+                if (resource.OtherGrip != null && Overlaps(resource.OtherGrip, planes))
+                    return false;
                 if (!Free(resource.Key, planes))
                     return false;
                 if (resource.Phase.Length > 0)
@@ -161,6 +164,19 @@ namespace JoyPro.Engine
                         return entry.Key;
                 }
                 return a.Any(w => w == ulong.MaxValue) || b.Any(w => w == ulong.MaxValue) ? "(no aircraft = all)" : "?";
+            }
+
+            // The bits of some DCS aircraft (by key; those no relation has are left out).
+            public ulong[] Bits(IEnumerable<string> planes)
+            {
+                ulong[] bits = new ulong[words];
+                foreach (string plane in planes)
+                {
+                    int bit;
+                    if (index.TryGetValue("DCS|" + plane, out bit))
+                        bits[bit >> 6] |= 1UL << (bit & 63);
+                }
+                return bits;
             }
 
             public ulong[] Bits(Relation relation)
@@ -254,7 +270,9 @@ namespace JoyPro.Engine
         {
             EngineAutoAssignResult result = new EngineAutoAssignResult { DryRun = options.DryRun, MaxModifiers = options.MaxModifiers };
             GameDeviceDirectory directory = GameDeviceDirectory.Discover(result.Warnings);
-            List<RosterDevice> roster = EngineDeviceKb.BuildRoster(directory, options.GripChoices, options.AddedDevices, options.IgnoredDevices, result.Warnings)
+            Dictionary<string, List<string>> otherGrip;
+            Dictionary<string, string> grips = GripsFlown(options.GripChoices, out otherGrip, result.Warnings);
+            List<RosterDevice> roster = EngineDeviceKb.BuildRoster(directory, grips, options.AddedDevices, options.IgnoredDevices, result.Warnings)
                 .OrderBy(r => r.JoyProName, StringComparer.Ordinal).ToList();
             Dictionary<RosterDevice, RosterDevice> alternatives;
             result.Devices.AddRange(DescribeRoster(roster, out alternatives));
@@ -330,6 +348,14 @@ namespace JoyPro.Engine
             }
 
             List<Resource> resources = BuildResources(usable);
+            foreach (KeyValuePair<string, List<string>> other in otherGrip)
+            {
+                ulong[] bits = planes.Bits(other.Value);
+                if (bits.All(w => w == 0))
+                    continue;
+                foreach (Resource resource in resources.Where(r => EngineAircraftGrips.SameDevice(other.Key, r.Device.JoyProName)))
+                    resource.OtherGrip = bits;
+            }
             HashSet<string> directional = SetupPhases.DirectionalGroups(slotControls.Values.Select(s => s.Group));
             foreach (Demand demand in demands)
             {
@@ -350,9 +376,10 @@ namespace JoyPro.Engine
             // (or always with --phase-layers on), and shift layers (at most options.MaxModifiers) only when the grip
             // buttons do not suffice. The mode switch's layers come on top of the shift buttons: no hand holds them.
             List<Resource> modeSwitch;
-            List<Modifier> phaseModifiers = ChoosePhaseModifiers(resources, demands, options, result, out modeSwitch);
+            // (a modifier or mode switch is held for every aircraft: never on a device some aircraft fly with another grip)
+            List<Modifier> phaseModifiers = ChoosePhaseModifiers(resources.Where(r => r.OtherGrip == null).ToList(), demands, options, result, out modeSwitch);
             List<Resource> unswitched = resources.Where(r => !modeSwitch.Contains(r)).ToList();
-            List<Modifier> modifiers = ChooseModifiers(unswitched, demands, options.MaxModifiers, usable);
+            List<Modifier> modifiers = ChooseModifiers(unswitched.Where(r => r.OtherGrip == null).ToList(), demands, options.MaxModifiers, usable);
             List<Resource> layered = new List<Resource>(unswitched.Where(r => !modifiers.Any(m => m.device == r.Device.JoyProName && m.key == r.Input)));
             int layer = 0;
             int phaseLayer = 50;
@@ -369,7 +396,7 @@ namespace JoyPro.Engine
                     {
                         Device = baseResource.Device, Input = baseResource.Input, Control = baseResource.Control, Label = baseResource.Label,
                         Type = baseResource.Type, IsAxis = false, Layer = index, Modifier = modifier, Phase = phase ? PhaseOf(modifier) : string.Empty,
-                        Replica = baseResource.Replica, MfdDevice = baseResource.MfdDevice
+                        Replica = baseResource.Replica, MfdDevice = baseResource.MfdDevice, OtherGrip = baseResource.OtherGrip
                     };
                     layered.Add(copy);
                     if (phase)
@@ -1289,6 +1316,39 @@ namespace JoyPro.Engine
                 }
             }
             return modifiers;
+        }
+
+        // (2.7.7) The grip each device is laid out with: the base's answer, else "Always this grip", else the grip the
+        // aircraft with a grip of their own fly (EngineAircraftGrips; the profile's answers). One grip for them all is the
+        // same model as that grip on the base. Aircraft flown with another grip than that one: otherGrip (device -> their
+        // keys); the device's inputs are not theirs here (Expand and the Setup wizard plan each grip).
+        internal static Dictionary<string, string> GripsFlown(Dictionary<string, string> baseGrips, out Dictionary<string, List<string>> otherGrip, List<string> warnings)
+        {
+            Dictionary<string, string> grips = EngineAircraftGrips.For(baseGrips, null, null, null);
+            otherGrip = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            List<KeyValuePair<string, KeyValuePair<string, string>>> own = new List<KeyValuePair<string, KeyValuePair<string, string>>>();
+            foreach (KeyValuePair<string, string> entry in EngineAircraftGrips.Merged(null))
+            {
+                string device, aircraft;
+                if (EngineAircraftGrips.TrySplit(entry.Key, out device, out aircraft) && aircraft != EngineAircraftGrips.Always && entry.Value.Length > 0)
+                    own.Add(new KeyValuePair<string, KeyValuePair<string, string>>(device, new KeyValuePair<string, string>(aircraft, entry.Value)));
+            }
+            foreach (IGrouping<string, KeyValuePair<string, KeyValuePair<string, string>>> device in own.GroupBy(o => o.Key, StringComparer.OrdinalIgnoreCase))
+            {
+                string common = EngineAircraftGrips.SharedGrip(baseGrips, null, device.Key);
+                if (common == null)
+                    continue;
+                if (!grips.Keys.Any(k => EngineAircraftGrips.SameDevice(k, device.Key)))
+                    grips[device.Key] = common;
+                List<string> others = device.Where(o => !string.Equals(o.Value.Value, common, StringComparison.OrdinalIgnoreCase)).Select(o => o.Value.Key)
+                    .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase).ToList();
+                if (others.Count == 0)
+                    continue;
+                otherGrip[device.Key] = others;
+                warnings.Add(JoyPro.DeviceReference.DeviceProbe.RemoveGuid(device.Key) + ": Auto Assign lays it out with the " + (EngineDeviceKb.Load(new List<string>()).Where(k => string.Equals(k.Id, common, StringComparison.OrdinalIgnoreCase)).Select(k => k.Name).FirstOrDefault() ?? common) + "; it leaves this device out for the aircraft with another grip (" +
+                             string.Join(", ", others) + "). Expand and the Setup wizard plan each grip.");
+            }
+            return grips;
         }
 
         private static List<Resource> BuildResources(List<RosterDevice> roster)

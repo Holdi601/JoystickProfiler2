@@ -205,7 +205,9 @@ namespace JoyPro.Engine
                 KeptDuplicates = InternalDataManagement.KeptDuplicates,
                 ExportSkipMarks = InternalDataManagement.ExportSkipMarks,
                 DismissedSuggestions = InternalDataManagement.DismissedSuggestions,
-                SyncedGames = InternalDataManagement.SyncedGames
+                SyncedGames = InternalDataManagement.SyncedGames,
+                AircraftGrips = InternalDataManagement.AircraftGrips,
+                GripSwapBases = InternalDataManagement.GripSwapBases
             };
             return Items(profile);
         }
@@ -324,6 +326,9 @@ namespace JoyPro.Engine
                 AddSection(lines, hash, "Detent calibration", Join(profile.AxisCalibrations));
                 AddSection(lines, hash, "Layout preferences", profile.LayoutPreferences);
                 AddSection(lines, hash, "Head tracking", profile.HeadTracking);
+                AddSection(lines, hash, "Grip per aircraft", Join(profile.AircraftGrips));
+                AddSection(lines, hash, "Grips swapped between aircraft", profile.GripSwapBases == null ? string.Empty
+                    : string.Join("\n", profile.GripSwapBases.OrderBy(k => k, StringComparer.OrdinalIgnoreCase)));
                 AddSection(lines, hash, "Actions kept in several relations", profile.KeptDuplicates == null ? string.Empty
                     : string.Join("\n", profile.KeptDuplicates.OrderBy(k => k, StringComparer.OrdinalIgnoreCase)));
                 AddSection(lines, hash, "Dismissed suggestions", profile.DismissedSuggestions == null ? string.Empty

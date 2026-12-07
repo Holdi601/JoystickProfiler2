@@ -251,6 +251,8 @@ public sealed partial class MainWindowViewModel
                 }
             }
             ApplyAutoSetupStatus(items);
+            // (and the modules / games installed since: the "Expand your relations" card)
+            await LookForNewExpandTargetsAsync(token, background);
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or System.ComponentModel.Win32Exception or IOException)
         {

@@ -50,13 +50,22 @@ public sealed partial class MainWindowViewModel
     private string selectedCalloutPreview = RelationNamesPreview;
 
     public bool LayoutShowsCallouts =>
-        LayoutShowsReference && LayoutCalloutsEnabled && deviceReference?.HasModel == true && deviceReference.KnownMarkerCount > 0 &&
+        LayoutShowsReference && LayoutCalloutsEnabled && deviceReference?.HasModel == true && (deviceReference.KnownMarkerCount > 0 || calloutBeside) &&
         deviceReference.Assistant == null && LayoutCallouts.HasSheet;
+
+    // (2.7.7) The shown photo has no known spots: the tables stand beside it with a numbered JoyPro drawing (CalloutBeside),
+    // never a photo without its tables.
+    private bool calloutBeside;
+
+    public bool LayoutCalloutsBeside => calloutBeside;
+
+    // The drawing of the numbered inset (the sheet beside a photo).
+    public DeviceSchematic? LayoutInsetSchematic => calloutBeside ? deviceReference?.Schematic : null;
 
     public bool LayoutShowsMarkerCanvas => !LayoutShowsCallouts;
 
     // The tables toggle is offered where a sheet is possible.
-    public bool CanShowLayoutCallouts => LayoutShowsReference && deviceReference?.HasModel == true && deviceReference.KnownMarkerCount > 0;
+    public bool CanShowLayoutCallouts => LayoutShowsReference && deviceReference?.HasModel == true && (deviceReference.KnownMarkerCount > 0 || calloutBeside);
 
     public bool IsCalloutEditMode => LayoutShowsCallouts && IsLayoutEditMode;
 
@@ -192,6 +201,8 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(LayoutShowsCallouts));
         OnPropertyChanged(nameof(LayoutShowsMarkerCanvas));
         OnPropertyChanged(nameof(CanShowLayoutCallouts));
+        OnPropertyChanged(nameof(LayoutCalloutsBeside));
+        OnPropertyChanged(nameof(LayoutInsetSchematic));
         OnPropertyChanged(nameof(IsCalloutEditMode));
         OnPropertyChanged(nameof(ShowCalloutPreviewBox));
         OnPropertyChanged(nameof(CalloutModifier));
@@ -210,6 +221,8 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(CalloutHeaderGame));
         OnPropertyChanged(nameof(CalloutHeaderPlane));
         LayoutCallouts.Refresh();
+        // (2.7.7) a base flown with another grip in this aircraft: that grip's picture and tables
+        _ = ShowGripOfShownAircraftAsync();
     }
 
     [RelayCommand]
@@ -240,6 +253,31 @@ public sealed partial class MainWindowViewModel
         string model = reference.Model?.Id ?? string.Empty;
         string key = CalloutPictureKeyOf(picture);
         Dictionary<string, double[]> known = KnownReferencePositions();
+        // A photo (the maker's or the user's own) without known spots: the tables beside it, numbered on JoyPro's drawing.
+        bool beside = model.Length > 0 && key.Length > 0 && known.Count == 0 && picture?.HasPhotoFrame == true && reference.Schematic != null &&
+                      reference.PictureWidth > 0 && reference.PictureHeight > 0 && reference.Schematic.Markers.Count > 0;
+        if (beside)
+        {
+            if (!calloutBeside || model != calloutModel || key != calloutPictureKey || !LayoutCallouts.HasSheet)
+            {
+                calloutModel = model;
+                calloutPictureKey = key;
+                calloutBeside = true;
+                DeviceSchematic drawing = reference.Schematic;
+                Dictionary<string, double[]> spots = drawing.Markers.ToDictionary(m => m.Id, m => new[] { m.X, m.Y }, StringComparer.OrdinalIgnoreCase);
+                CalloutSheet onDrawing = CalloutLayouter.Arrange(drawing, spots, drawing.Width, drawing.Height, null);
+                LayoutCallouts.ShowFixed(CalloutBeside.Arrange(onDrawing, reference.PictureWidth, reference.PictureHeight));
+                RebuildCalloutRelationItems();
+            }
+            NotifyCallouts();
+            return;
+        }
+        if (calloutBeside)
+        {
+            calloutBeside = false;
+            calloutModel = string.Empty;
+            calloutPictureKey = string.Empty;
+        }
         if (model.Length == 0 || key.Length == 0 || known.Count == 0 || reference.Schematic == null || reference.PictureWidth <= 0)
         {
             if (LayoutCallouts.HasSheet && (model != calloutModel || key != calloutPictureKey))
@@ -266,7 +304,7 @@ public sealed partial class MainWindowViewModel
             if (saved?.Callouts == null || combosChanged)
                 SaveLayoutCalloutsFile(markSaved: true);
             else if (reference.DeviceName.Length > 0)
-                DeviceReferenceService.SetCalloutFileOf(reference.DeviceName, saved.File);
+                DeviceReferenceService.SetCalloutFileOf(CalloutPointerOf(reference.DeviceName), saved.File);
             RebuildCalloutModifierOptions();
             RebuildCalloutRelationItems();
             _ = LoadCalloutTitlesAsync();
@@ -283,7 +321,8 @@ public sealed partial class MainWindowViewModel
     {
         DeviceReferenceViewModel? reference = deviceReference;
         CalloutSheet? sheet = LayoutCallouts.Sheet;
-        if (reference?.Model == null || sheet == null || calloutPictureKey.Length == 0)
+        // (the sheet beside a photo is made anew each time: nothing to keep)
+        if (reference?.Model == null || sheet == null || calloutPictureKey.Length == 0 || calloutBeside)
             return string.Empty;
         ReferencePictureOption? picture = reference.LoadedPicture;
         DeviceLayoutSet set = new()
@@ -309,19 +348,20 @@ public sealed partial class MainWindowViewModel
                 set.LocalPhotoFile = png;
             }
         }
-        catch (Exception)
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             // No picture encoder (tests) or the file is locked: the engine then asks for --picture.
         }
         try
         {
             file = DeviceReferenceService.SaveCallouts(set, calloutPictureKey);
             if (reference.DeviceName.Length > 0)
-                DeviceReferenceService.SetCalloutFileOf(reference.DeviceName, file);
+                DeviceReferenceService.SetCalloutFileOf(CalloutPointerOf(reference.DeviceName), file);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            LayoutEditorStatus = T("The tables could not be saved: {0}", ex.Message);
+            LayoutEditorStatus = T("The tables could not be saved: {0}", UiErrors.Text(ex));
             return string.Empty;
         }
         if (markSaved)

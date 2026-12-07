@@ -221,7 +221,7 @@ public sealed partial class MainWindowViewModel
         {
             hudStreamHub.Dispose();
             hudStreamHub = null;
-            HudStreamStatus = T("The page for OBS cannot use port {0}: {1}. Pick another port.", (int)HudStreamPort, ex.Message);
+            HudStreamStatus = T("The page for OBS cannot use port {0}: {1}. Pick another port.", (int)HudStreamPort, UiErrors.Text(ex));
             return;
         }
         server.ClientsChanged += () => Dispatcher.UIThread.Post(UpdateHudStreamStatus);

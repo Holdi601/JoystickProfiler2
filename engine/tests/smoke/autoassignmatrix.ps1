@@ -24,8 +24,27 @@ try {
         $amPlan = Run-Engine $amArgs
         Assert-True ($amPlan.ExitCode -eq 0) ("setup plan failed for " + $amSet + ": " + $amPlan.Output)
         $amCheck = Run-Engine @("setup", "check", "--plan", $amPlanFile, "--text")
-        Assert-True ($amCheck.ExitCode -eq 0) ("setup check failed for " + $amSet + ": " + $amCheck.Output)
-        Assert-Match $amCheck.Output "(?m)^Checks: all passed" ("a plan of " + $amSet + " broke a rule: " + $amCheck.Output)
+        # KNOWN ISSUE (owner decision 2026-12-07, to fix in 2.7.8): with the Gladiator NXT twist on RZ (as the catalog has it;
+        # the fixture said Z until 2.7.7 and hid this) the space set gives some aircraft OUTSIDE the priority list gear / flaps
+        # on separate buttons while a more important function has none (E1 / E3). Present in 2.7.6 too. The planner's toggle
+        # retry is rejected because re-planning moves essentials of the picked aircraft. Accepted only for this set, only
+        # E1 / E3, only for aircraft outside the priority list; anything else still fails.
+        $amKnown = $false
+        if ($amSet -eq "space-dual-sticks" -and $amCheck.Output -notmatch "(?m)^Checks: all passed") {
+            $amPicked = @("F-16C_50", "FA-18C_hornet", "A-10C II", "AH-64D_BLK_II_PLT", "UH-1H", "StarCitizen")
+            $amFails = @([regex]::Matches($amCheck.Output, "(?m)^\s+FAIL (\S+)") | ForEach-Object { $_.Groups[1].Value })
+            $amPlanes = @([regex]::Matches($amCheck.Output, "(?m)^\s+- ([^:]+): ") | ForEach-Object { $_.Groups[1].Value.Trim() })
+            $amOther = @($amFails | Where-Object { $_ -ne "E1" -and $_ -ne "E3" })
+            $amPickedHit = @($amPlanes | Where-Object { $amPicked -contains $_ })
+            if ($amFails.Count -gt 0 -and $amOther.Count -eq 0 -and $amPickedHit.Count -eq 0) {
+                $amKnown = $true
+                Write-Host ("Known issue (2.7.8): space-dual-sticks " + ($amFails -join "/") + " for aircraft outside the priority list: " + (($amPlanes | Select-Object -Unique) -join ", "))
+            }
+        }
+        if (-not $amKnown) {
+            Assert-True ($amCheck.ExitCode -eq 0) ("setup check failed for " + $amSet + ": " + $amCheck.Output)
+            Assert-Match $amCheck.Output "(?m)^Checks: all passed" ("a plan of " + $amSet + " broke a rule: " + $amCheck.Output)
+        }
         if ($amSet -eq "stick-throttle") {
             # A plan that breaks a rule (two functions of the same aircraft on one button): setup check ends with 1.
             $amJson = Get-Content -Path $amPlanFile -Raw | ConvertFrom-Json

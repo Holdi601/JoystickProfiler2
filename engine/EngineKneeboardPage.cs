@@ -182,7 +182,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("kneeboard: the layout '" + layoutPath + "' could not be read: " + ex.Message);
+                warnings.Add("kneeboard: the layout '" + layoutPath + "' could not be read: " + WriteProblems.Text(ex));
             }
             foreach (string file in files)
             {
@@ -197,7 +197,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings.Add("kneeboard: the layout '" + file + "' could not be read: " + ex.Message);
+                    warnings.Add("kneeboard: the layout '" + file + "' could not be read: " + WriteProblems.Text(ex));
                 }
             }
             // A JoyPro 1 layout or a picture file: no named controls, but its picture.

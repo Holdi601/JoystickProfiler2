@@ -48,14 +48,22 @@
   "note": "Toe brakes are marked on the upper half of each pedal face (the toe part that tilts); the rudder axis on the central pivot block that links both pedals.",
   "callouts": {
     "version": 1,
-    "width": 832,
-    "height": 632,
-    "picture": [16, 16, 800, 600],
+    "width": 1156,
+    "height": 690,
+    "picture": [340, 74, 800, 600],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "left", "x": 16, "y": 299, "width": 300, "modifier": true, "spot": [0.49, 0.415], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "top", "x": 430.2, "y": 16, "width": 300, "modifier": true, "spot": [0.315, 0.195], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "top", "x": 736.2, "y": 16, "width": 300, "modifier": true, "spot": [0.668, 0.195], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.rudder", "points": [[732, 323], [316, 323]]},
+      {"table": "pedals.axis.brake_left", "points": [[592, 191], [592, 62], [580.2, 62], [580.2, 50]]},
+      {"table": "pedals.axis.brake_right", "points": [[874.4, 191], [874.4, 62], [886.2, 62], [886.2, 50]]}
+    ]
   }
 }

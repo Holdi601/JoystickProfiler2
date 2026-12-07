@@ -97,7 +97,7 @@ namespace JoyPro
                 {
                     hashes[i] = new byte[0];
                     lengths[i] = 0L;
-                    errors[i] = "Could not hash file '" + ordered[i].Value + "': " + ex.Message;
+                    errors[i] = "Could not hash file '" + ordered[i].Value + "': " + WriteProblems.Text(ex);
                 }
             });
             FileHashes.End();

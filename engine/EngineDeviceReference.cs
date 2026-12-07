@@ -232,7 +232,7 @@ namespace JoyPro.Engine
                         }
                         catch (Exception ex)
                         {
-                            problems.Add(model.Id + ": schematic failed: " + ex.Message);
+                            problems.Add(model.Id + ": schematic failed: " + WriteProblems.Text(ex));
                         }
                     }
                     problems.AddRange(catalog.Warnings);

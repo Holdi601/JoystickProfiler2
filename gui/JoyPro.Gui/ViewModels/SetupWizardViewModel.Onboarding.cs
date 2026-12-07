@@ -453,7 +453,7 @@ public sealed partial class SetupWizardViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            PicturesResult = T("The pictures could not be saved: {0}", ex.Message);
+            PicturesResult = T("The pictures could not be saved: {0}", UiErrors.Text(ex));
             return;
         }
         string target = pdf ? Path.Combine(workFolder, "pictures-" + DateTime.Now.ToString("HHmmss", CultureInfo.InvariantCulture)) : folder;
@@ -488,7 +488,7 @@ public sealed partial class SetupWizardViewModel
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
-                PicturesResult = T("The pictures could not be saved: {0}", ex.Message);
+                PicturesResult = T("The pictures could not be saved: {0}", UiErrors.Text(ex));
                 return;
             }
             PicturesResult = T("Saved: {0} ({1} pages).", file, files.Count + 1);
@@ -505,6 +505,8 @@ public sealed partial class SetupWizardViewModel
     private async Task<List<LayoutPicturesPdf.Page>> RenderPicturesAsync(string planFile, string folder, string? aircraft)
     {
         List<string> args = ["setup", "render", "--plan", planFile, "--out-dir", folder, "--width", "1800"];
+        // (2.7.7) the devices shown on their original / own picture keep their tables on it (or beside it)
+        AddPhotoArguments(args, Path.Combine(workFolder, "photos"));
         if (aircraft != null)
             args.AddRange(["--aircraft", aircraft]);
         EngineCommandResult? result = await runEngine(args, false, false, T("Drawing the pictures of your layout..."), true);

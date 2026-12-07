@@ -179,7 +179,7 @@ public sealed partial class CockpitsViewModel
         }
         catch (Exception ex)
         {
-            PicturesStatus = T("Making the pictures failed: {0}", ex.Message);
+            PicturesStatus = T("Making the pictures failed: {0}", Services.UiErrors.Text(ex));
         }
         finally
         {

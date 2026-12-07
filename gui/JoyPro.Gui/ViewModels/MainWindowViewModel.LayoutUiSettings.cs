@@ -19,7 +19,8 @@ public sealed partial class MainWindowViewModel
         nameof(LayoutLegendMaxRows), nameof(LayoutLegendFontSize), nameof(LayoutButtonSymbol), nameof(LayoutAxisSymbol),
         nameof(LayoutPovSymbol), nameof(LayoutSliderSymbol), nameof(LayoutExportPath),
         nameof(KneeboardToFolder), nameof(KneeboardFolder), nameof(KneeboardAllAircraft), nameof(KneeboardPostfix), nameof(KneeboardSize),
-        nameof(KneeboardOnePage), nameof(KneeboardListPage), nameof(KneeboardPicture)
+        nameof(KneeboardOnePage), nameof(KneeboardListPage), nameof(KneeboardPicture), nameof(ExportKneeboardWithGames),
+        nameof(LayoutGripThisAircraftOnly)
     };
 
     // The pictures picked with Apply Selected (device -> layout file); they go into layoutTemplateByDevice at start.
@@ -83,7 +84,9 @@ public sealed partial class MainWindowViewModel
         KneeboardSize = KneeboardSize,
         KneeboardOnePage = KneeboardOnePage,
         KneeboardListPage = KneeboardListPage,
-        KneeboardPicture = KneeboardPicture
+        KneeboardPicture = KneeboardPicture,
+        KneeboardWithExport = ExportKneeboardWithGames,
+        GripThisAircraftOnly = LayoutGripThisAircraftOnly
     };
 
     // Called while the settings load (loadingUiSettings: nothing is saved meanwhile); a value not in the file keeps
@@ -130,6 +133,8 @@ public sealed partial class MainWindowViewModel
         KneeboardOnePage = s.KneeboardOnePage ?? KneeboardOnePage;
         KneeboardListPage = s.KneeboardListPage ?? KneeboardListPage;
         KneeboardPicture = s.KneeboardPicture ?? KneeboardPicture;
+        ExportKneeboardWithGames = s.KneeboardWithExport ?? ExportKneeboardWithGames;
+        LayoutGripThisAircraftOnly = s.GripThisAircraftOnly ?? LayoutGripThisAircraftOnly;
 
         static string Text(string? value, string fallback) => string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
 
@@ -142,6 +147,9 @@ public sealed partial class MainWindowViewModel
 
     private sealed class LayoutUiSettings
     {
+        // (2.7.7) A grip picked on the Layout page while an aircraft is shown: for this aircraft only (true) or for all.
+        public bool? GripThisAircraftOnly { get; set; }
+
         // The picture's switches (Layout page).
         public bool? Snap { get; set; }
 
@@ -210,5 +218,8 @@ public sealed partial class MainWindowViewModel
         public bool? KneeboardListPage { get; set; }
 
         public bool? KneeboardPicture { get; set; }
+
+        // Export page: "Export ticked games" also puts the layout pictures on the kneeboard.
+        public bool? KneeboardWithExport { get; set; }
     }
 }

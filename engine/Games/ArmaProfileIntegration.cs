@@ -127,7 +127,7 @@ namespace JoyPro.Engine.Games
 
         public List<string> DiscoverConfigPaths(List<string> warnings)
         {
-            string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string documents = KnownFolders.Documents();
             List<FileInfo> files = new List<FileInfo>();
             AddProfiles(Path.Combine(documents, DefaultProfileFolder), SearchOption.TopDirectoryOnly, files);
             AddProfiles(Path.Combine(documents, OtherProfilesFolder), SearchOption.AllDirectories, files);

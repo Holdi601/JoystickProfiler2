@@ -823,7 +823,7 @@ public sealed partial class CockpitsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            CompareStatus = T("The comparison failed: {0}", ex.Message);
+            CompareStatus = T("The comparison failed: {0}", UiErrors.Text(ex));
         }
         finally
         {

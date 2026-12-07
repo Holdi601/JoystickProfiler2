@@ -154,10 +154,10 @@
  "confidence": "medium",
  "callouts": {
   "version": 1,
-  "width": 2011,
-  "height": 1313,
+  "width": 2120,
+  "height": 1411,
   "picture": [
-   518,
+   522,
    93,
    1060,
    1060
@@ -165,7 +165,7 @@
   "rowHeight": 25,
   "mainWidth": 212,
   "modWidth": 138,
-  "otherY": 1173,
+  "otherY": 1271,
   "tables": [
    {
     "id": "grid:panel.button.1",
@@ -178,8 +178,8 @@
     ],
     "side": "left",
     "x": 20,
-    "y": 502,
-    "width": 460,
+    "y": 655.9,
+    "width": 472,
     "grid": true,
     "columns": 4,
     "modifier": false,
@@ -243,9 +243,9 @@
      "panel.button.7"
     ],
     "side": "right",
-    "x": 1616,
+    "x": 1620,
     "y": 383.3,
-    "width": 345,
+    "width": 354,
     "grid": true,
     "columns": 3,
     "modifier": false,
@@ -298,10 +298,10 @@
      "panel.toggle.3",
      "panel.toggle.4"
     ],
-    "side": "left",
-    "x": 20,
-    "y": 731,
-    "width": 460,
+    "side": "bottom",
+    "x": 667,
+    "y": 1183,
+    "width": 640,
     "grid": true,
     "columns": 4,
     "modifier": false,
@@ -409,9 +409,9 @@
      "panel.toggle.7"
     ],
     "side": "right",
-    "x": 1616,
+    "x": 1620,
     "y": 757.5,
-    "width": 345,
+    "width": 480,
     "grid": true,
     "columns": 3,
     "modifier": false,
@@ -495,8 +495,8 @@
      "quadrant.axis.lever.1"
     ],
     "side": "left",
-    "x": 105,
-    "y": 604,
+    "x": 109,
+    "y": 604.9,
     "width": 375,
     "modifier": true,
     "spot": [
@@ -520,7 +520,7 @@
     ],
     "side": "other",
     "x": 20,
-    "y": 1199,
+    "y": 1297,
     "width": 375,
     "modifier": true,
     "rows": [
@@ -539,8 +539,8 @@
      "quadrant.axis.lever.2"
     ],
     "side": "left",
-    "x": 105,
-    "y": 249,
+    "x": 117,
+    "y": 298.7,
     "width": 375,
     "modifier": true,
     "spot": [
@@ -564,7 +564,7 @@
     ],
     "side": "other",
     "x": 403,
-    "y": 1199,
+    "y": 1297,
     "width": 375,
     "modifier": true,
     "rows": [
@@ -583,8 +583,8 @@
      "quadrant.axis.lever.3"
     ],
     "side": "left",
-    "x": 105,
-    "y": 300,
+    "x": 117,
+    "y": 349.7,
     "width": 375,
     "modifier": true,
     "spot": [
@@ -608,7 +608,7 @@
     ],
     "side": "other",
     "x": 786,
-    "y": 1199,
+    "y": 1297,
     "width": 375,
     "modifier": true,
     "rows": [
@@ -627,7 +627,7 @@
      "quadrant.axis.lever.4"
     ],
     "side": "right",
-    "x": 1616,
+    "x": 1620,
     "y": 332.3,
     "width": 375,
     "modifier": true,
@@ -652,7 +652,7 @@
     ],
     "side": "other",
     "x": 1169,
-    "y": 1199,
+    "y": 1297,
     "width": 375,
     "modifier": true,
     "rows": [
@@ -671,7 +671,7 @@
      "quadrant.axis.lever.5"
     ],
     "side": "right",
-    "x": 1616,
+    "x": 1620,
     "y": 281.3,
     "width": 375,
     "modifier": true,
@@ -696,7 +696,7 @@
     ],
     "side": "other",
     "x": 1552,
-    "y": 1199,
+    "y": 1297,
     "width": 375,
     "modifier": true,
     "rows": [
@@ -715,7 +715,7 @@
      "quadrant.axis.lever.6"
     ],
     "side": "right",
-    "x": 1616,
+    "x": 1620,
     "y": 561.3,
     "width": 375,
     "modifier": true,
@@ -740,7 +740,7 @@
     ],
     "side": "other",
     "x": 20,
-    "y": 1250,
+    "y": 1348,
     "width": 375,
     "modifier": true,
     "rows": [
@@ -759,8 +759,8 @@
      "panel.selector.1"
     ],
     "side": "left",
-    "x": 105,
-    "y": 351,
+    "x": 117,
+    "y": 400.7,
     "width": 375,
     "modifier": true,
     "spot": [
@@ -807,7 +807,7 @@
      "panel.rotary.1"
     ],
     "side": "right",
-    "x": 1616,
+    "x": 1620,
     "y": 485.3,
     "width": 375,
     "modifier": true,
@@ -837,8 +837,8 @@
      "panel.rotary.2"
     ],
     "side": "left",
-    "x": 105,
-    "y": 807,
+    "x": 117,
+    "y": 782.9,
     "width": 375,
     "modifier": true,
     "spot": [
@@ -867,7 +867,7 @@
      "panel.button.8"
     ],
     "side": "right",
-    "x": 1616,
+    "x": 1620,
     "y": 434.3,
     "width": 375,
     "modifier": true,
@@ -891,7 +891,7 @@
      "panel.lever.flaps"
     ],
     "side": "right",
-    "x": 1616,
+    "x": 1620,
     "y": 612.3,
     "width": 375,
     "modifier": true,
@@ -921,8 +921,8 @@
      "panel.lever.gear"
     ],
     "side": "left",
-    "x": 105,
-    "y": 655,
+    "x": 117,
+    "y": 706.9,
     "width": 375,
     "modifier": true,
     "spot": [
@@ -951,8 +951,8 @@
      "quadrant.button.1"
     ],
     "side": "left",
-    "x": 105,
-    "y": 147,
+    "x": 117,
+    "y": 196.7,
     "width": 375,
     "modifier": true,
     "spot": [
@@ -975,8 +975,8 @@
      "quadrant.button.2"
     ],
     "side": "left",
-    "x": 105,
-    "y": 198,
+    "x": 117,
+    "y": 247.7,
     "width": 375,
     "modifier": true,
     "spot": [
@@ -999,7 +999,7 @@
      "quadrant.button.3"
     ],
     "side": "top",
-    "x": 1053,
+    "x": 1057,
     "y": 20,
     "width": 375,
     "modifier": true,
@@ -1023,7 +1023,7 @@
      "quadrant.button.4"
     ],
     "side": "right",
-    "x": 1616,
+    "x": 1620,
     "y": 179.3,
     "width": 375,
     "modifier": true,
@@ -1047,8 +1047,8 @@
      "quadrant.button.5"
     ],
     "side": "left",
-    "x": 105,
-    "y": 553,
+    "x": 109,
+    "y": 553.9,
     "width": 375,
     "modifier": true,
     "spot": [
@@ -1071,7 +1071,7 @@
      "quadrant.button.6"
     ],
     "side": "top",
-    "x": 670,
+    "x": 674,
     "y": 20,
     "width": 375,
     "modifier": true,
@@ -1095,7 +1095,7 @@
      "quadrant.button.7"
     ],
     "side": "right",
-    "x": 1616,
+    "x": 1620,
     "y": 230.3,
     "width": 375,
     "modifier": true,
@@ -1118,16 +1118,16 @@
     "table": "quadrant.button.1",
     "points": [
      [
-      933,
+      937,
       313
      ],
      [
-      933,
-      177.5
+      937,
+      227.2
      ],
      [
-      480,
-      177.5
+      492,
+      227.2
      ]
     ]
    },
@@ -1135,16 +1135,16 @@
     "table": "quadrant.button.2",
     "points": [
      [
-      996,
+      1000,
       313
      ],
      [
-      996,
-      228.5
+      1000,
+      278.2
      ],
      [
-      480,
-      228.5
+      492,
+      278.2
      ]
     ]
    },
@@ -1152,20 +1152,16 @@
     "table": "quadrant.axis.lever.2",
     "points": [
      [
-      933,
+      937,
       368
      ],
      [
-      503,
-      368
+      937,
+      329.2
      ],
      [
-      503,
-      279.5
-     ],
-     [
-      480,
-      279.5
+      492,
+      329.2
      ]
     ]
    },
@@ -1173,16 +1169,16 @@
     "table": "quadrant.axis.lever.3",
     "points": [
      [
-      1003,
+      1007,
       368
      ],
      [
-      1003,
-      330.5
+      1007,
+      380.2
      ],
      [
-      480,
-      330.5
+      492,
+      380.2
      ]
     ]
    },
@@ -1190,16 +1186,16 @@
     "table": "panel.selector.1",
     "points": [
      [
-      886,
+      890,
       433
      ],
      [
-      886,
-      381.5
+      890,
+      431.2
      ],
      [
-      480,
-      381.5
+      492,
+      431.2
      ]
     ]
    },
@@ -1207,58 +1203,16 @@
     "table": "grid:panel.button.1",
     "points": [
      [
-      990.4,
+      994.4,
       433
      ],
      [
-      990.4,
-      532.5
+      994.4,
+      686.4
      ],
      [
-      480,
-      532.5
-     ]
-    ]
-   },
-   {
-    "table": "quadrant.button.5",
-    "points": [
-     [
-      848,
-      453
-     ],
-     [
-      495,
-      453
-     ],
-     [
-      495,
-      583.5
-     ],
-     [
-      480,
-      583.5
-     ]
-    ]
-   },
-   {
-    "table": "quadrant.axis.lever.1",
-    "points": [
-     [
-      853,
-      493
-     ],
-     [
-      503,
-      493
-     ],
-     [
-      503,
-      634.5
-     ],
-     [
-      480,
-      634.5
+      492,
+      686.4
      ]
     ]
    },
@@ -1266,41 +1220,20 @@
     "table": "panel.lever.gear",
     "points": [
      [
-      753,
+      757,
       668
      ],
      [
-      503,
+      507,
       668
      ],
      [
-      503,
-      685.5
+      507,
+      737.4
      ],
      [
-      480,
-      685.5
-     ]
-    ]
-   },
-   {
-    "table": "grid:panel.toggle.1",
-    "points": [
-     [
-      983,
-      788
-     ],
-     [
-      503,
-      788
-     ],
-     [
-      503,
-      761.5
-     ],
-     [
-      480,
-      761.5
+      492,
+      737.4
      ]
     ]
    },
@@ -1308,20 +1241,20 @@
     "table": "panel.rotary.2",
     "points": [
      [
-      798.1,
+      802.1,
       803
      ],
      [
-      503,
+      507,
       803
      ],
      [
-      503,
-      837.5
+      507,
+      813.4
      ],
      [
-      480,
-      837.5
+      492,
+      813.4
      ]
     ]
    },
@@ -1329,15 +1262,15 @@
     "table": "quadrant.button.4",
     "points": [
      [
-      1148,
+      1152,
       313
      ],
      [
-      1148,
+      1152,
       209.8
      ],
      [
-      1616,
+      1620,
       209.8
      ]
     ]
@@ -1346,15 +1279,15 @@
     "table": "quadrant.button.7",
     "points": [
      [
-      1101,
+      1105,
       313
      ],
      [
-      1101,
+      1105,
       260.8
      ],
      [
-      1616,
+      1620,
       260.8
      ]
     ]
@@ -1363,19 +1296,19 @@
     "table": "quadrant.axis.lever.5",
     "points": [
      [
-      1156,
+      1160,
       368
      ],
      [
-      1601,
+      1605,
       368
      ],
      [
-      1601,
+      1605,
       311.8
      ],
      [
-      1616,
+      1620,
       311.8
      ]
     ]
@@ -1384,15 +1317,15 @@
     "table": "quadrant.axis.lever.4",
     "points": [
      [
-      1085.9,
+      1089.9,
       368
      ],
      [
-      1085.9,
+      1089.9,
       362.8
      ],
      [
-      1616,
+      1620,
       362.8
      ]
     ]
@@ -1401,15 +1334,15 @@
     "table": "grid:panel.button.5",
     "points": [
      [
-      1121,
+      1125,
       433
      ],
      [
-      1121,
+      1125,
       413.8
      ],
      [
-      1616,
+      1620,
       413.8
      ]
     ]
@@ -1418,15 +1351,15 @@
     "table": "panel.button.8",
     "points": [
      [
-      1293,
+      1297,
       438
      ],
      [
-      1293,
+      1297,
       464.8
      ],
      [
-      1616,
+      1620,
       464.8
      ]
     ]
@@ -1435,15 +1368,15 @@
     "table": "panel.rotary.1",
     "points": [
      [
-      1211,
+      1215,
       433
      ],
      [
-      1211,
+      1215,
       515.8
      ],
      [
-      1616,
+      1620,
       515.8
      ]
     ]
@@ -1452,19 +1385,19 @@
     "table": "quadrant.axis.lever.6",
     "points": [
      [
-      1230,
+      1234,
       543
      ],
      [
-      1601,
+      1605,
       543
      ],
      [
-      1601,
+      1605,
       591.8
      ],
      [
-      1616,
+      1620,
       591.8
      ]
     ]
@@ -1473,19 +1406,19 @@
     "table": "panel.lever.flaps",
     "points": [
      [
-      1333,
+      1337,
       565
      ],
      [
-      1593,
+      1597,
       565
      ],
      [
-      1593,
+      1597,
       642.8
      ],
      [
-      1616,
+      1620,
       642.8
      ]
     ]
@@ -1494,11 +1427,11 @@
     "table": "grid:panel.toggle.5",
     "points": [
      [
-      1158,
+      1162,
       788
      ],
      [
-      1616,
+      1620,
       788
      ]
     ]
@@ -1507,19 +1440,19 @@
     "table": "quadrant.button.6",
     "points": [
      [
-      1020,
+      1024,
       313
      ],
      [
-      1020,
+      1024,
       78
      ],
      [
-      857.5,
+      861.5,
       78
      ],
      [
-      857.5,
+      861.5,
       63
      ]
     ]
@@ -1528,20 +1461,75 @@
     "table": "quadrant.button.3",
     "points": [
      [
-      1078,
+      1082,
       313
      ],
      [
-      1078,
+      1082,
       78
      ],
      [
-      1240.5,
+      1244.5,
       78
      ],
      [
-      1240.5,
+      1244.5,
       63
+     ]
+    ]
+   },
+   {
+    "table": "grid:panel.toggle.1",
+    "points": [
+     [
+      987,
+      788
+     ],
+     [
+      987,
+      1183
+     ]
+    ]
+   },
+   {
+    "table": "quadrant.axis.lever.1",
+    "points": [
+     [
+      857,
+      493
+     ],
+     [
+      670,
+      493
+     ],
+     [
+      670,
+      635.4
+     ],
+     [
+      484,
+      635.4
+     ]
+    ]
+   },
+   {
+    "table": "quadrant.button.5",
+    "points": [
+     [
+      852,
+      453
+     ],
+     [
+      668,
+      453
+     ],
+     [
+      668,
+      584.4
+     ],
+     [
+      484,
+      584.4
      ]
     ]
    }

@@ -1,6 +1,8 @@
 {
  "vendor": "Microsoft",
- "officialHosts": [],
+ "officialHosts": [
+  "microsoft.com"
+ ],
  "devices": [
   {
    "id": "microsoft-sidewinder-force-feedback-2",

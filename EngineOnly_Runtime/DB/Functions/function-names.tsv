@@ -661,6 +661,8 @@ pitch_down_button	Pitch down (button)
 pitch_up_button	Pitch up (button)
 pitot_heat	Pitot heat
 radar_elevation_axis	Radar elevation (axis)
+man_range_axis	Manual range knob (axis)
+cms_dispense_button	Chaff and flares: dispense button (slap switch)
 radiator_axis	Radiator (axis)
 reload	Reload
 roll_left_button	Roll left (button)

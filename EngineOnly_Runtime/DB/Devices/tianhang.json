@@ -1,0 +1,1057 @@
+{
+ "vendor": "Tianhang",
+ "officialHosts": [
+  "dcadf4-5.myshopify.com",
+  "cdn.shopify.com/s/files/1/0572/2456/0717/"
+ ],
+ "devices": [
+  {
+   "id": "tianhang-f16-base-pro",
+   "name": "Tianhang F16 Base PRO (displaceable force sensing base)",
+   "kind": "base",
+   "hand": "none",
+   "identify": {
+    "note": "Force sensing base with 8 mm displacement for F-16 1:1 cockpits: 16-bit X and Y axes, buzzer edge warning, adjustable force 4-21 lb pitch / 3-15 lb roll, up to 32 grip buttons (HEF4021/165 SPI, Thrustmaster protocol), USB. Takes the Thrustmaster A10C grip and the Tianhang F-16 grip. A V2 version shipped in 2024 (community post). VID:PID and HID product name not published (unverified); button numbering not documented."
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0572/2456/0717/files/1546bc3c9ae9a1abfb0321a8f705776.png",
+   "productUrl": "https://dcadf4-5.myshopify.com/products/tianhang-f16-base-pro-version",
+   "sources": [
+    "https://dcadf4-5.myshopify.com/products/tianhang-f16-base-pro-version",
+    "https://web.archive.org/web/20240709081730/https://dcadf4-5.myshopify.com/products/tianhang-f16-base-pro-version",
+    "https://x.com/X_s_eIonmusk/status/1837676526558404889"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": []
+  },
+  {
+   "id": "tianhang-kepler-22b-base",
+   "name": "Tianhang M-FSSB Kepler-22b (movable force sensing base)",
+   "kind": "base",
+   "hand": "none",
+   "identify": {
+    "note": "Movable force sensing base (8-10 mm travel on PU, 8-sensor full bridge, about 3.8-4 kg per direction), firmware based on FreeJoy. Grip protocols: Tianhang F-16 grip, Thrustmaster A10C (F16) grip, F18 grip, Thrustmaster HOTAS Cougar grip (SPI HEF4021 / HC165). As a FreeJoy device it may report FreeJoy's USB id and name unless Tianhang changed them; VID:PID and product name not published (unverified). X/Y centre set with a potentiometer on the PCB."
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0572/2456/0717/files/20240127115003.jpg",
+   "productUrl": "https://dcadf4-5.myshopify.com/products/tianhang-m-fssb-kepler-22b-base-high-precision-force-sensing-base",
+   "sources": [
+    "https://dcadf4-5.myshopify.com/products/tianhang-m-fssb-kepler-22b-base-high-precision-force-sensing-base",
+    "https://web.archive.org/web/20250308003314/https://dcadf4-5.myshopify.com/products/tianhang-m-fssb-kepler-22b-base-high-precision-force-sensing-base"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": []
+  },
+  {
+   "id": "tianhang-f16-grip",
+   "name": "Tianhang F-16 Grip (F-16C side-stick replica grip)",
+   "kind": "stick",
+   "hand": "right",
+   "base": "realsim-fssb-r3-ultra",
+   "fitsBases": [
+    "realsim-fssb-r3-lighting",
+    "realsim-fssb-r3-warthog",
+    "tianhang-f16-base-pro",
+    "tianhang-kepler-22b-base",
+    "vpforce-rhino",
+    "vpforce-rhino-diy-kit",
+    "thrustmaster-warthog-base",
+    "moza-ab9",
+    "virpil-mongoost-50cm2-base",
+    "virpil-warbrd-base",
+    "virpil-warbrd-d-base",
+    "virpil-mongoost-50cm3-base"
+   ],
+   "identify": {
+    "note": "Nylon F-16 side-stick grip with a 5-pin Thrustmaster-compatible connector and an 11 degree rearward connection angle (the A-10C grip is the same with a vertical angle). Maker: 'Compliant with Thrustmaster's interface definition (cd4021*4)'; 26 switch contacts on 32-bit bases (VPForce, Brunner, VPC, RS, FreeJoy, MMJoy, EaseJoy), 23 on Thrustmaster and WinWing bases (WinWing needs an adapter thread). The 23 are the Cougar set listed below; which switches give the 3 extra contacts is not documented. No own USB: the buttons appear on the base's device (a tester's FSSB-R3L MkII Ultra with this grip: 12E0:2001, axes X/Y, 64 buttons, 1 hat). Numbers on an FSSB-R3L MkII Ultra from one user's DCS F-16C and Falcon BMS binds of one unit (not the maker; both games agree): JOY_BTN1 trigger first stage, 2 nosewheel steering / A/R disconnect / missile step, 3 pinky switch, 4 paddle, 5 trigger second stage, 6 weapon release, 7-10 TMS up/right/down/left, 11-14 trim up (nose down)/right/down/left, 15 CMS right, 16 CMS forward, 17 CMS left, 18 CMS aft, 28-31 DMS up/right/down/left. This is NOT the FSSB-R3 User Guide order for Thrustmaster grips (there 2 is weapon release, 5 nosewheel steering, 11-14 DMS and the trim on 28-31): the grip's own contact order differs. The extra contacts are bound but their switches are not confirmed: 19 (zoom normal, probably the CMS press), 25 (the user's DMS modifier, probably a DMS press), 26 (show pilot body / pilot toggle) and 27 (view centre / trim reset). POV 1 is the FSSB's copy of a grip hat (Thrustmaster grips: the trim hat); with this grip it probably carries the DMS, not confirmed, and the user bound nothing on it. Inputs 20-24 and 32-64 are spare inputs of the base. Numbers on other bases are not known. Seen on a MOZA AB9 and a VPC MongoosT-50CM2 base (Mudspike user report). A version with OTTO switches exists (Tianhang YouTube channel). Sold only through Tianhang's own Shopify store and marketplaces. The grip reports through its base (no USB id or name of its own): the base is identified and the grip is picked."
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0572/2456/0717/files/20231223001057.jpg",
+   "productUrl": "https://dcadf4-5.myshopify.com/products/tianhang-f-16-grip-joystick",
+   "sources": [
+    "https://dcadf4-5.myshopify.com/products/tianhang-f-16-grip-joystick",
+    "https://web.archive.org/web/20260525051924/https://dcadf4-5.myshopify.com/products/tianhang-f-16-grip-joystick",
+    "https://www.realsimulator.com/download/FSSB-R3_User_Guide.pdf",
+    "https://forums.mudspike.com/t/moza-ab-9-how-to-initiate-your-experience/16847?page=2",
+    "user binds, one unit: DCS F-16C and Falcon BMS bind files of a tester (support file 2026-12-06)"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "stick.trigger.stage1",
+     "label": "trigger first stage",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "stick.button.index_lower",
+     "label": "nosewheel steering / A/R disconnect / missile step button (right front edge of the head)",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "stick.pinky.button",
+     "label": "pinky switch",
+     "finger": "pinky",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "stick.pinky.lever",
+     "label": "paddle switch",
+     "finger": "pinky",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "stick.trigger.stage2",
+     "label": "trigger second stage",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "stick.weapon_release",
+     "label": "weapon release (red button, top left)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "stick.hat.tms.up",
+     "label": "TMS up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "stick.hat.tms.right",
+     "label": "TMS right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "stick.hat.tms.down",
+     "label": "TMS down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "stick.hat.tms.left",
+     "label": "TMS left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "stick.hat.trim.up",
+     "label": "trim hat up (nose down)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "stick.hat.trim.right",
+     "label": "trim hat right (right wing down)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "stick.hat.trim.down",
+     "label": "trim hat down (nose up)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "stick.hat.trim.left",
+     "label": "trim hat left (left wing down)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "stick.hat.cms.right",
+     "label": "CMS (side) right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "stick.hat.cms.up",
+     "label": "CMS (side) forward",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "stick.hat.cms.left",
+     "label": "CMS (side) left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "stick.hat.cms.down",
+     "label": "CMS (side) aft",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "stick.hat.cms.press",
+     "label": "CMS (side) press, probably (control not confirmed)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "stick.hat.dms.press",
+     "label": "DMS press, probably (control not confirmed)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "stick.button.thumb.1",
+     "label": "extra grip contact 26 (control not confirmed)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "stick.button.thumb.2",
+     "label": "extra grip contact 27 (control not confirmed)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "stick.hat.dms.up",
+     "label": "DMS up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "stick.hat.dms.right",
+     "label": "DMS right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "stick.hat.dms.down",
+     "label": "DMS down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "stick.hat.dms.left",
+     "label": "DMS left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "stick.base.button.20",
+     "label": "spare input 20 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "stick.base.button.21",
+     "label": "spare input 21 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "stick.base.button.22",
+     "label": "spare input 22 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "stick.base.button.23",
+     "label": "spare input 23 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "stick.base.button.24",
+     "label": "spare input 24 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "stick.base.button.32",
+     "label": "spare input 32 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "stick.base.button.33",
+     "label": "spare input 33 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "stick.base.button.34",
+     "label": "spare input 34 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "stick.base.button.35",
+     "label": "spare input 35 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "stick.base.button.36",
+     "label": "spare input 36 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "stick.base.button.37",
+     "label": "spare input 37 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "stick.base.button.38",
+     "label": "spare input 38 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "stick.base.button.39",
+     "label": "spare input 39 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "stick.base.button.40",
+     "label": "spare input 40 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "stick.base.button.41",
+     "label": "spare input 41 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN42",
+     "control": "stick.base.button.42",
+     "label": "spare input 42 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN43",
+     "control": "stick.base.button.43",
+     "label": "spare input 43 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN44",
+     "control": "stick.base.button.44",
+     "label": "spare input 44 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN45",
+     "control": "stick.base.button.45",
+     "label": "spare input 45 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN46",
+     "control": "stick.base.button.46",
+     "label": "spare input 46 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN47",
+     "control": "stick.base.button.47",
+     "label": "spare input 47 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN48",
+     "control": "stick.base.button.48",
+     "label": "spare input 48 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN49",
+     "control": "stick.base.button.49",
+     "label": "spare input 49 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN50",
+     "control": "stick.base.button.50",
+     "label": "spare input 50 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN51",
+     "control": "stick.base.button.51",
+     "label": "spare input 51 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN52",
+     "control": "stick.base.button.52",
+     "label": "spare input 52 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN53",
+     "control": "stick.base.button.53",
+     "label": "spare input 53 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN54",
+     "control": "stick.base.button.54",
+     "label": "spare input 54 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN55",
+     "control": "stick.base.button.55",
+     "label": "spare input 55 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN56",
+     "control": "stick.base.button.56",
+     "label": "spare input 56 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN57",
+     "control": "stick.base.button.57",
+     "label": "spare input 57 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN58",
+     "control": "stick.base.button.58",
+     "label": "spare input 58 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN59",
+     "control": "stick.base.button.59",
+     "label": "spare input 59 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN60",
+     "control": "stick.base.button.60",
+     "label": "spare input 60 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN61",
+     "control": "stick.base.button.61",
+     "label": "spare input 61 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN62",
+     "control": "stick.base.button.62",
+     "label": "spare input 62 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN63",
+     "control": "stick.base.button.63",
+     "label": "spare input 63 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN64",
+     "control": "stick.base.button.64",
+     "label": "spare input 64 (the FSSB reports it, no switch of this grip)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_U",
+     "control": "stick.hat.1.up",
+     "label": "POV 1 up (the FSSB copies a grip hat here; with this grip probably the DMS, not confirmed)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_R",
+     "control": "stick.hat.1.right",
+     "label": "POV 1 right (the FSSB copies a grip hat here; with this grip probably the DMS, not confirmed)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_D",
+     "control": "stick.hat.1.down",
+     "label": "POV 1 down (the FSSB copies a grip hat here; with this grip probably the DMS, not confirmed)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_L",
+     "control": "stick.hat.1.left",
+     "label": "POV 1 left (the FSSB copies a grip hat here; with this grip probably the DMS, not confirmed)",
+     "finger": "thumb",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "tianhang-a10c-grip",
+   "name": "Tianhang A10C Grip (A-10C / Warthog style stick grip)",
+   "kind": "stick",
+   "hand": "right",
+   "base": "realsim-fssb-r3-ultra",
+   "fitsBases": [
+    "realsim-fssb-r3-lighting",
+    "realsim-fssb-r3-warthog",
+    "tianhang-f16-base-pro",
+    "tianhang-kepler-22b-base",
+    "vpforce-rhino",
+    "vpforce-rhino-diy-kit",
+    "thrustmaster-warthog-base",
+    "moza-ab9",
+    "virpil-mongoost-50cm2-base",
+    "virpil-warbrd-base",
+    "virpil-warbrd-d-base",
+    "virpil-mongoost-50cm3-base"
+   ],
+   "identify": {
+    "note": "Same grip as the Tianhang F-16 grip with a vertical (A-10C) connection angle instead of 11 degrees rearward (maker). Thrustmaster-compatible 5-pin connector (CD4021 x4): 26 contacts on 32-bit bases, 23 on Thrustmaster/WinWing bases. Control set by analogy with the A-10C Warthog grip (23 contacts); the 3 extra contacts and all numbers are not documented, so no inputs are given. No own USB. The grip reports through its base (no USB id or name of its own): the base is identified and the grip is picked."
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0572/2456/0717/files/d74f28007655800cdc5ede4d3040025.jpg",
+   "productUrl": "https://dcadf4-5.myshopify.com/products/tianhang-a10c-grip-joystick",
+   "sources": [
+    "https://dcadf4-5.myshopify.com/products/tianhang-a10c-grip-joystick",
+    "https://web.archive.org/web/20260525051924/https://dcadf4-5.myshopify.com/products/tianhang-a10c-grip-joystick"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "label": "trigger first stage",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.trigger.stage2",
+     "label": "trigger second stage",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.weapon_release",
+     "label": "weapon release (red button, top left)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.pinky.button",
+     "label": "nosewheel steering button (lower front)",
+     "finger": "pinky",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.pinky.lever",
+     "label": "paddle switch",
+     "finger": "pinky",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.button.thumb.1",
+     "label": "master mode control button",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.tms.up",
+     "label": "TMS up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.tms.right",
+     "label": "TMS right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.tms.down",
+     "label": "TMS down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.tms.left",
+     "label": "TMS left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.dms.up",
+     "label": "DMS up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.dms.right",
+     "label": "DMS right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.dms.down",
+     "label": "DMS down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.dms.left",
+     "label": "DMS left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.cms.up",
+     "label": "CMS (side) up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.cms.right",
+     "label": "CMS (side) right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.cms.down",
+     "label": "CMS (side) down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.cms.left",
+     "label": "CMS (side) left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.cms.press",
+     "label": "CMS (side) press",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.up",
+     "label": "trim hat up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.right",
+     "label": "trim hat right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.down",
+     "label": "trim hat down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.left",
+     "label": "trim hat left",
+     "finger": "thumb",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "tianhang-fa18-grip",
+   "name": "Tianhang F/A-18 Grip (F/A-18 stick replica grip)",
+   "kind": "stick",
+   "hand": "right",
+   "base": "realsim-fssb-r3-ultra",
+   "fitsBases": [
+    "realsim-fssb-r3-lighting",
+    "realsim-fssb-r3-warthog",
+    "tianhang-f16-base-pro",
+    "tianhang-kepler-22b-base",
+    "vpforce-rhino",
+    "vpforce-rhino-diy-kit",
+    "thrustmaster-warthog-base",
+    "moza-ab9",
+    "virpil-mongoost-50cm2-base",
+    "virpil-warbrd-base",
+    "virpil-warbrd-d-base",
+    "virpil-mongoost-50cm3-base"
+   ],
+   "identify": {
+    "note": "Nylon F/A-18 stick grip, Thrustmaster-compatible 5-pin connector (CD4021 x4). Two builds chosen at order: 20 contacts (three 5-way switches, 2-stage trigger, 3 single buttons) or 24 (four 5-way switches, 2-stage trigger, 2 single buttons; the smallest panel button becomes a 5-way hat). Optional CNC extension rod with one more button (only with this grip). On Thrustmaster/WinWing bases at most 23 contacts are read. Which switch is which 5-way and all numbers are not documented, so no inputs are given. No own USB. The grip reports through its base (no USB id or name of its own): the base is identified and the grip is picked."
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0572/2456/0717/files/20240520224533.jpg",
+   "productUrl": "https://dcadf4-5.myshopify.com/products/tianhang-f-a-18-grip-joystick",
+   "sources": [
+    "https://dcadf4-5.myshopify.com/products/tianhang-f-a-18-grip-joystick",
+    "https://web.archive.org/web/20250424005522/https://dcadf4-5.myshopify.com/products/tianhang-f-a-18-grip-joystick"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "label": "trigger first stage",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.trigger.stage2",
+     "label": "trigger second stage",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.weapon_release",
+     "label": "weapon release (red button, top)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.button.thumb.1",
+     "label": "undesignate / nosewheel steering button (single button or 5-way hat, by build)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.pinky.lever",
+     "label": "autopilot / NWS disengage paddle",
+     "finger": "pinky",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.up",
+     "label": "trim hat up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.right",
+     "label": "trim hat right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.down",
+     "label": "trim hat down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.left",
+     "label": "trim hat left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.trim.press",
+     "label": "trim hat press",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.tms.up",
+     "label": "sensor control switch up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.tms.right",
+     "label": "sensor control switch right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.tms.down",
+     "label": "sensor control switch down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.tms.left",
+     "label": "sensor control switch left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.tms.press",
+     "label": "sensor control switch press",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.dms.up",
+     "label": "weapon select switch up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.dms.right",
+     "label": "weapon select switch right",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.dms.down",
+     "label": "weapon select switch down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.dms.left",
+     "label": "weapon select switch left",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.dms.press",
+     "label": "weapon select switch press",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.base.button.1",
+     "label": "extension rod button (with Tianhang's extension rod option)",
+     "finger": "hand",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "tianhang-f35-grip",
+   "name": "Tianhang F-35 Grip (F-35 side-stick replica grip)",
+   "kind": "stick",
+   "hand": "right",
+   "base": "realsim-fssb-r3-ultra",
+   "fitsBases": [
+    "realsim-fssb-r3-lighting",
+    "realsim-fssb-r3-warthog",
+    "tianhang-f16-base-pro",
+    "tianhang-kepler-22b-base",
+    "vpforce-rhino",
+    "vpforce-rhino-diy-kit",
+    "thrustmaster-warthog-base",
+    "moza-ab9",
+    "virpil-mongoost-50cm2-base",
+    "virpil-warbrd-base",
+    "virpil-warbrd-d-base",
+    "virpil-mongoost-50cm3-base"
+   ],
+   "identify": {
+    "note": "Pre-order F-35 side-stick replica (nylon, M36 connector), Thrustmaster protocol PCB: 30 contacts on 32-bit bases (VPForce, Brunner, VPC, RS series, MOZA, FreeJoy, MMJoy, EaseJoy), 23 on Thrustmaster/WinWing bases; two-stage trigger (U2-016 style). Also sold as an OTTO DIY kit. Only the trigger, weapon release and paddle are named; the hats and all numbers are not documented, so no inputs are given. No own USB. The grip reports through its base (no USB id or name of its own): the base is identified and the grip is picked."
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0572/2456/0717/files/285a840f4d02e079eced1d8a5287383.jpg",
+   "productUrl": "https://dcadf4-5.myshopify.com/products/tianhang-f-35-grip-joystick",
+   "sources": [
+    "https://dcadf4-5.myshopify.com/products/tianhang-f-35-grip-joystick",
+    "https://web.archive.org/web/20260525052438/https://dcadf4-5.myshopify.com/products/tianhang-f-35-grip-joystick"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "label": "trigger first stage",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.trigger.stage2",
+     "label": "trigger second stage",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.weapon_release",
+     "label": "weapon release (red button, top)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.pinky.lever",
+     "label": "paddle switch",
+     "finger": "pinky",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "tianhang-ah64d-cyclic-grip",
+   "name": "Tianhang AH-64D Grip Assy, Control, Cyclic (Apache cyclic replica grip)",
+   "kind": "stick",
+   "hand": "right",
+   "base": "realsim-fssb-r3-ultra",
+   "fitsBases": [
+    "realsim-fssb-r3-lighting",
+    "realsim-fssb-r3-warthog",
+    "tianhang-f16-base-pro",
+    "tianhang-kepler-22b-base",
+    "vpforce-rhino",
+    "vpforce-rhino-diy-kit",
+    "thrustmaster-warthog-base",
+    "moza-ab9",
+    "virpil-mongoost-50cm2-base",
+    "virpil-warbrd-base",
+    "virpil-warbrd-d-base",
+    "virpil-mongoost-50cm3-base"
+   ],
+   "identify": {
+    "note": "Pre-order AH-64D cyclic grip replica, Thrustmaster protocol PCB: 30 contacts on 32-bit bases (VPForce, Brunner, VPC, RS series, MOZA, FreeJoy, MMJoy, EaseJoy), 23 on Thrustmaster/WinWing bases; also an OTTO DIY kit. The maker names no switches; only the weapon trigger is listed. All numbers not documented, so no inputs. No own USB. The grip reports through its base (no USB id or name of its own): the base is identified and the grip is picked."
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0572/2456/0717/files/cb05b6b9670ea92c67892fdd0262e068.png",
+   "productUrl": "https://dcadf4-5.myshopify.com/products/tianhang-ah64d-grip-assy-control-cyclic",
+   "sources": [
+    "https://dcadf4-5.myshopify.com/products/tianhang-ah64d-grip-assy-control-cyclic",
+    "https://web.archive.org/web/20260416102039/https://dcadf4-5.myshopify.com/products/tianhang-ah64d-grip-assy-control-cyclic"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "label": "weapon trigger",
+     "finger": "index",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "tianhang-b8-grip",
+   "name": "Tianhang B8 Grip Control Joystick",
+   "kind": "stick",
+   "hand": "right",
+   "base": "realsim-fssb-r3-ultra",
+   "fitsBases": [
+    "realsim-fssb-r3-lighting",
+    "realsim-fssb-r3-warthog",
+    "tianhang-f16-base-pro",
+    "tianhang-kepler-22b-base",
+    "vpforce-rhino",
+    "vpforce-rhino-diy-kit",
+    "thrustmaster-warthog-base",
+    "moza-ab9",
+    "virpil-mongoost-50cm2-base",
+    "virpil-warbrd-base",
+    "virpil-warbrd-d-base",
+    "virpil-mongoost-50cm3-base"
+   ],
+   "identify": {
+    "note": "Listed in Tianhang's store (from USD 299) next to its other Thrustmaster-protocol grips; the product page has no archived copy and the store refused automated access, so the switch set and numbers are unknown (no controls listed). The grip reports through its base (no USB id or name of its own): the base is identified and the grip is picked."
+   },
+   "productUrl": "https://dcadf4-5.myshopify.com/products/tianhang-b8-grip-control",
+   "sources": [
+    "https://dcadf4-5.myshopify.com/"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "stick.axis.roll"
+    },
+    {
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": []
+  }
+ ]
+}

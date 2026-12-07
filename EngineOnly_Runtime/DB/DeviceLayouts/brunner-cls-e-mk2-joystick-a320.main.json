@@ -51,17 +51,20 @@
   "callouts": {
     "version": 1,
     "width": 1426,
-    "height": 1038,
-    "picture": [19, 19, 1000, 1000],
+    "height": 1191,
+    "picture": [19, 88, 1000, 1000],
     "rowHeight": 24,
     "mainWidth": 204,
     "modWidth": 132,
-    "otherY": -1,
+    "otherY": 1107,
     "tables": [
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 1047, "y": 410, "width": 360, "modifier": true, "spot": [0.54, 0.42], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.trigger", "title": "Radio / PTT trigger", "parts": ["stick.trigger"], "side": "other", "x": 19, "y": 1131, "width": 360, "modifier": true, "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 1047, "y": 479, "width": 360, "modifier": true, "spot": [0.54, 0.42], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.button.thumb.1", "title": "Takeover push button (red, autopilot disconnect)", "parts": ["stick.button.thumb.1"], "side": "top", "x": 482, "y": 19, "width": 360, "modifier": true, "spot": [0.643, 0.117], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]}
     ],
     "lines": [
-      {"table": "stick.gimbal", "points": [[559, 439], [1047, 439]]}
+      {"table": "stick.gimbal", "points": [[559, 508], [1047, 508]]},
+      {"table": "stick.button.thumb.1", "points": [[662, 205], [662, 60]]}
     ]
   }
 }

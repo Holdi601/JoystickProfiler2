@@ -53,7 +53,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Could not create output input path: " + ex.Message);
+                result.Errors.Add("Could not create output input path: " + WriteProblems.Text(ex));
                 return result;
             }
 
@@ -1162,7 +1162,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add("Could not parse existing DCS file '" + filePath + "': " + ex.Message);
+                result.Warnings.Add("Could not parse existing DCS file '" + filePath + "': " + WriteProblems.Text(ex));
                 return null;
             }
         }
@@ -1471,7 +1471,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Failed writing file '" + filePath + "': " + ex.Message);
+                result.Errors.Add("Failed writing file '" + filePath + "': " + WriteProblems.Text(ex));
             }
         }
 
@@ -1542,7 +1542,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add("Could not parse existing DCS modifiers.lua '" + filePath + "': " + ex.Message);
+                result.Warnings.Add("Could not parse existing DCS modifiers.lua '" + filePath + "': " + WriteProblems.Text(ex));
             }
 
             return parsed;
@@ -1650,7 +1650,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Failed writing file '" + filePath + "': " + ex.Message);
+                result.Errors.Add("Failed writing file '" + filePath + "': " + WriteProblems.Text(ex));
             }
         }
 
@@ -1912,7 +1912,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    result.Warnings.Add("Could not remove the old file '" + path + "': " + ex.Message);
+                    result.Warnings.Add("Could not remove the old file '" + path + "': " + WriteProblems.Text(ex));
                 }
             }
             if (removed)

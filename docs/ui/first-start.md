@@ -10,6 +10,9 @@ What a new user (no JoyPro data, no profile) sees, and why.
 - The old first-start game setup window is not shown next to it any more: the setup's first step lists the games, and
   **A game is missing?** in the welcome opens the game setup (portable installs). Answering the welcome counts as the
   game setup being done. Users who answered the welcome before but never saw the game setup still get it.
+- The welcome also asks once **Send problem reports automatically?** (Yes / No, no answer = No; only while it was
+  never answered, `<data>\Reports\settings.json`). A user who answered the welcome before 2.7.7 gets the same question
+  once as a notice on the Start page (Yes / No), not as a window. Settings > Privacy changes it (docs/privacy.md).
 - Command lists: for a new user (welcome shown, or no profile and no profiles folder) the missing and outdated command
   lists are built in the background (`UpdateCommandListsInBackground`, `MainWindowViewModel.Onboarding.cs`): `db
   check-updates`, then each game's refresh, each in an engine process of its own below normal priority, outside the

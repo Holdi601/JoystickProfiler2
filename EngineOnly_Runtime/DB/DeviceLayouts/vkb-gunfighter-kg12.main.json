@@ -85,18 +85,28 @@
   "note": "Catalog-to-control matching follows the product page list: B2 hat = the ribbed hat in the angled housing (product page: 8-way, catalog: 4-way), paddle switch = metal pinky lever, trigger = folding metal trigger, B1 = bomb release button on top of the head, 'Ring finger button' = the side button at mid grip. The last two are matched by elimination (the grip has exactly these two plain buttons) and could be the other way round. gallery-4 (left side view) shows the folding trigger fully (pivot at the top front, 0.335 0.17) but the hat cap faces away; main shows all six parts.",
   "callouts": {
     "version": 1,
-    "width": 632,
-    "height": 710,
-    "picture": [16, 16, 600, 600],
+    "width": 956,
+    "height": 768,
+    "picture": [340, 74, 600, 600],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
     "tables": [
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "bottom", "x": 217, "y": 640, "width": 300, "modifier": true, "spot": [0.585, 0.835], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.hat.trim", "title": "B2 hat (4-way)", "parts": ["stick.hat.trim"], "side": "left", "x": 16, "y": 173, "width": 300, "modifier": true, "spot": [0.415, 0.205], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.trim"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.trim", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "left", "x": 16, "y": 275, "width": 300, "modifier": true, "spot": [0.365, 0.375], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}, {"input": "", "label": "Second stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.pinky.lever", "title": "Paddle switch", "parts": ["stick.pinky.lever"], "side": "left", "x": 16, "y": 440, "width": 300, "modifier": true, "spot": [0.375, 0.65], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.pinky.lever", "noNumber": true}]},
+      {"id": "stick.pinky.button", "title": "Ring finger button", "parts": ["stick.pinky.button"], "side": "left", "x": 16, "y": 366.8, "width": 300, "modifier": true, "spot": [0.477, 0.528], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.pinky.button", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "bottom", "x": 541, "y": 698, "width": 300, "modifier": true, "spot": [0.585, 0.835], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.button.thumb.1", "title": "B1 button", "parts": ["stick.button.thumb.1"], "side": "top", "x": 484, "y": 16, "width": 300, "modifier": true, "spot": [0.49, 0.158], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]}
     ],
     "lines": [
-      {"table": "stick.gimbal", "points": [[367, 517], [367, 640]]}
+      {"table": "stick.hat.trim", "points": [[589, 197], [316, 197]]},
+      {"table": "stick.trigger", "points": [[559, 299], [316, 299]]},
+      {"table": "stick.pinky.button", "points": [[626.2, 390.8], [316, 390.8]]},
+      {"table": "stick.pinky.lever", "points": [[565, 464], [316, 464]]},
+      {"table": "stick.button.thumb.1", "points": [[634, 168.8], [634, 50]]},
+      {"table": "stick.gimbal", "points": [[691, 575], [691, 698]]}
     ]
   }
 }

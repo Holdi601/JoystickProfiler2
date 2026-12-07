@@ -313,7 +313,8 @@
     "modWidth": 264,
     "otherY": 2076,
     "tables": [
-      {"id": "yoke.hat.1", "title": "Left switch", "parts": ["yoke.hat.1"], "side": "left", "x": 38, "y": 648.5, "width": 720, "modifier": true, "spot": [0.267, 0.334], "rows": [{"input": "JOY_BTN18", "label": "Press", "icon": "button", "part": "yoke.hat.1"}, {"input": "JOY_BTN19", "label": "Up", "icon": "up", "part": "yoke.hat.1"}, {"input": "JOY_BTN20", "label": "Right", "icon": "right", "part": "yoke.hat.1"}, {"input": "JOY_BTN22", "label": "Left", "icon": "left", "part": "yoke.hat.1"}, {"input": "JOY_BTN21", "label": "Down", "icon": "down", "part": "yoke.hat.1"}]},
+      {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "left", "x": 38, "y": 904.7, "width": 720, "modifier": true, "spot": [0.5, 0.43], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "yoke.column", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "yoke.column", "noNumber": true}]},
+      {"id": "yoke.hat.1", "title": "Left switch", "parts": ["yoke.hat.1"], "side": "left", "x": 38, "y": 615.7, "width": 720, "modifier": true, "spot": [0.267, 0.334], "rows": [{"input": "JOY_BTN18", "label": "Press", "icon": "button", "part": "yoke.hat.1"}, {"input": "JOY_BTN19", "label": "Up", "icon": "up", "part": "yoke.hat.1"}, {"input": "JOY_BTN20", "label": "Right", "icon": "right", "part": "yoke.hat.1"}, {"input": "JOY_BTN22", "label": "Left", "icon": "left", "part": "yoke.hat.1"}, {"input": "JOY_BTN21", "label": "Down", "icon": "down", "part": "yoke.hat.1"}]},
       {"id": "yoke.hat.2", "title": "Right switch", "parts": ["yoke.hat.2"], "side": "right", "x": 2874, "y": 649.5, "width": 720, "modifier": true, "spot": [0.732, 0.335], "rows": [{"input": "JOY_BTN13", "label": "Press", "icon": "button", "part": "yoke.hat.2"}, {"input": "JOY_BTN14", "label": "Up", "icon": "up", "part": "yoke.hat.2"}, {"input": "JOY_BTN15", "label": "Right", "icon": "right", "part": "yoke.hat.2"}, {"input": "JOY_BTN17", "label": "Left", "icon": "left", "part": "yoke.hat.2"}, {"input": "JOY_BTN16", "label": "Down", "icon": "down", "part": "yoke.hat.2"}]},
       {"id": "yoke.button.1", "title": "Left side top", "parts": ["yoke.button.1"], "side": "other", "x": 38, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "yoke.button.1"}]},
       {"id": "yoke.button.2", "title": "Left side front", "parts": ["yoke.button.2"], "side": "other", "x": 772, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "yoke.button.2"}]},
@@ -325,7 +326,7 @@
       {"id": "yoke.button.8", "title": "S1", "parts": ["yoke.button.8"], "side": "other", "x": 2240, "y": 2222, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN8", "label": "Press", "icon": "button", "part": "yoke.button.8"}]},
       {"id": "yoke.button.9", "title": "HDG", "parts": ["yoke.button.9"], "side": "other", "x": 38, "y": 2319, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN9", "label": "Press", "icon": "button", "part": "yoke.button.9"}]},
       {"id": "yoke.button.10", "title": "NAV", "parts": ["yoke.button.10"], "side": "other", "x": 772, "y": 2319, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN10", "label": "Press", "icon": "button", "part": "yoke.button.10"}]},
-      {"id": "yoke.hat.3", "title": "Left analog hat switch press", "parts": ["yoke.hat.3"], "side": "left", "x": 38, "y": 551.5, "width": 720, "modifier": true, "spot": [0.288, 0.287], "rows": [{"input": "JOY_BTN28", "label": "Press", "icon": "button", "part": "yoke.hat.3"}]},
+      {"id": "yoke.hat.3", "title": "Left analog hat switch press", "parts": ["yoke.hat.3"], "side": "left", "x": 38, "y": 518.7, "width": 720, "modifier": true, "spot": [0.288, 0.287], "rows": [{"input": "JOY_BTN28", "label": "Press", "icon": "button", "part": "yoke.hat.3"}]},
       {"id": "yoke.hat.4", "title": "Right analog hat switch press", "parts": ["yoke.hat.4"], "side": "right", "x": 2874, "y": 552.5, "width": 720, "modifier": true, "spot": [0.707, 0.287], "rows": [{"input": "JOY_BTN23", "label": "Press", "icon": "button", "part": "yoke.hat.4"}]},
       {"id": "yoke.button.11", "title": "ALT", "parts": ["yoke.button.11"], "side": "other", "x": 1506, "y": 2319, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN11", "label": "Press", "icon": "button", "part": "yoke.button.11"}]},
       {"id": "yoke.button.12", "title": "APR", "parts": ["yoke.button.12"], "side": "other", "x": 2240, "y": 2319, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN12", "label": "Press", "icon": "button", "part": "yoke.button.12"}]},
@@ -342,8 +343,9 @@
       {"id": "panel.lever.gear", "title": "GEAR", "parts": ["panel.lever.gear"], "side": "other", "x": 1506, "y": 2706, "width": 720, "modifier": true, "rows": [{"input": "JOY_BTN60", "label": "Up", "icon": "up", "part": "panel.lever.gear"}, {"input": "JOY_BTN58", "label": "Down", "icon": "down", "part": "panel.lever.gear"}]}
     ],
     "lines": [
-      {"table": "yoke.hat.3", "points": [[1392, 612], [787, 612], [787, 610.5], [758, 610.5]]},
-      {"table": "yoke.hat.1", "points": [[1350, 706], [787, 706], [787, 707.5], [758, 707.5]]},
+      {"table": "yoke.hat.3", "points": [[1392, 612], [787, 612], [787, 577.7], [758, 577.7]]},
+      {"table": "yoke.hat.1", "points": [[1350, 706], [787, 706], [787, 674.7], [758, 674.7]]},
+      {"table": "yoke.column", "points": [[1816, 898], [787, 898], [787, 963.7], [758, 963.7]]},
       {"table": "yoke.hat.4", "points": [[2230, 612], [2845, 612], [2845, 611.5], [2874, 611.5]]},
       {"table": "yoke.hat.2", "points": [[2280, 708], [2845, 708], [2845, 708.5], [2874, 708.5]]}
     ]

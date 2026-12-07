@@ -56,14 +56,14 @@
     "modWidth": 132,
     "otherY": -1,
     "tables": [
-      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "left", "x": 19, "y": 424, "width": 360, "modifier": true, "spot": [0.47, 0.42], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "pedals.axis.rudder"}]},
-      {"id": "pedals.axis.brake_left", "title": "Toe brake left (V)", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 19, "y": 376, "width": 360, "modifier": true, "spot": [0.15, 0.4], "rows": [{"input": "JOY_SLIDER2", "label": "SLIDER2", "icon": "axis", "part": "pedals.axis.brake_left"}]},
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "right", "x": 1435, "y": 410, "width": 360, "modifier": true, "spot": [0.47, 0.42], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "pedals.axis.rudder"}]},
+      {"id": "pedals.axis.brake_left", "title": "Toe brake left (V)", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 19, "y": 390, "width": 360, "modifier": true, "spot": [0.15, 0.4], "rows": [{"input": "JOY_SLIDER2", "label": "SLIDER2", "icon": "axis", "part": "pedals.axis.brake_left"}]},
       {"id": "pedals.axis.brake_right", "title": "Toe brake right (U)", "parts": ["pedals.axis.brake_right"], "side": "right", "x": 1435, "y": 260, "width": 360, "modifier": true, "spot": [0.9, 0.27], "rows": [{"input": "JOY_SLIDER1", "label": "SLIDER1", "icon": "axis", "part": "pedals.axis.brake_right"}]}
     ],
     "lines": [
-      {"table": "pedals.axis.brake_left", "points": [[557, 419], [393, 419], [393, 405], [379, 405]]},
-      {"table": "pedals.axis.rudder", "points": [[877, 439], [393, 439], [393, 453], [379, 453]]},
-      {"table": "pedals.axis.brake_right", "points": [[1307, 289], [1435, 289]]}
+      {"table": "pedals.axis.brake_left", "points": [[557, 419], [379, 419]]},
+      {"table": "pedals.axis.brake_right", "points": [[1307, 289], [1435, 289]]},
+      {"table": "pedals.axis.rudder", "points": [[877, 439], [1435, 439]]}
     ]
   }
 }

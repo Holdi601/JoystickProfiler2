@@ -288,7 +288,8 @@
       "page": "https://support.thrustmaster.com/en/product/f-a-18c-hornet-hotas-add-on-grip-en/",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20220315133613id_/https://support.thrustmaster.com/wp-content/uploads/FA18_Hornet_stick.jpg",
-      "sha256": "3df8a825b5be08b4e933f3c796e87b13b158e30af9d1ef2f648ec62b24dffe71"
+      "sha256": "3df8a825b5be08b4e933f3c796e87b13b158e30af9d1ef2f648ec62b24dffe71",
+      "sha256Alt": ["ee3790709a4313bc15874ebea757054b314e18212aedb1357d02395346d51c99"]
     },
     {
       "model": "thrustmaster-ffb-joystick",
@@ -1835,6 +1836,15 @@
       "confidence": "high",
       "archive": "https://web.archive.org/web/20230330061956id_/https://www.thrustmaster.com/wp-content/uploads/2021/09/gallery-hotas-warthog-flight-stick-1.png",
       "sha256": "f93bc6d38fcac145632f3828057875b95c0274268ac7098430d68963b9345538"
+    },
+    {
+      "model": "thrustmaster-attack-throttle",
+      "url": "http://www.thrustmaster.com/products/images/pc_attack.gif",
+      "view": "three-quarter",
+      "page": "http://www.thrustmaster.com/products/Joysticks_and_Flight/Attack_Throttle/Attack_Throttle.html",
+      "confidence": "low",
+      "archive": "https://web.archive.org/web/20000818192846id_/http://www.thrustmaster.com:80/products/images/pc_attack.gif",
+      "sha256": "f294fd9b49fed1c5103c4e4a82fe44437392a340850797bbd7662bdf46e58380"
     }
   ]
 }

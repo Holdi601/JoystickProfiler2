@@ -194,7 +194,7 @@ namespace JoyPro.Engine.Games
             {
                 // A Store install keeps its data encrypted: a file that lost the mark cannot be read (409).
                 readError = ex;
-                errors.Add("Could not read the MSFS input profile " + readPath + ": " + (SafeFileIo.IsAppxNotEncrypted(ex) ? SafeFileIo.ExplainRead(ex, readPath) : ex.Message));
+                errors.Add("Could not read the MSFS input profile " + readPath + ": " + (SafeFileIo.IsAppxNotEncrypted(ex) ? SafeFileIo.ExplainRead(ex, readPath) : WriteProblems.Text(ex)));
                 return false;
             }
             bool bom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;

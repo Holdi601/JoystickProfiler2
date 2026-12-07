@@ -119,7 +119,7 @@ public sealed partial class MainWindowViewModel
             }
             catch (DeviceTurntablePackException ex)
             {
-                failed.Add(ex.Message);
+                failed.Add(UiErrors.Text(ex));
             }
         }
         DeviceTurntable.ClearCache();

@@ -48,14 +48,22 @@
   "note": "The toe brake is the tilt of each whole pedal plate; the rudder axis is marked at the central housing that carries both pedal arms.",
   "callouts": {
     "version": 1,
-    "width": 2076,
+    "width": 3632,
     "height": 2076,
-    "picture": [38, 38, 2000, 2000],
+    "picture": [816, 38, 2000, 2000],
     "rowHeight": 48,
     "mainWidth": 408,
     "modWidth": 264,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "left", "x": 38, "y": 779, "width": 720, "modifier": true, "spot": [0.5, 0.4], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 38, "y": 579, "width": 720, "modifier": true, "spot": [0.218, 0.3], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "right", "x": 2874, "y": 579, "width": 720, "modifier": true, "spot": [0.782, 0.3], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.brake_left", "points": [[1252, 638], [758, 638]]},
+      {"table": "pedals.axis.rudder", "points": [[1816, 838], [758, 838]]},
+      {"table": "pedals.axis.brake_right", "points": [[2380, 638], [2874, 638]]}
+    ]
   }
 }

@@ -54,11 +54,11 @@
  "confidence": "high",
  "callouts": {
   "version": 1,
-  "width": 1288,
-  "height": 1166,
+  "width": 2269,
+  "height": 1374,
   "picture": [
-   24,
-   24,
+   519,
+   232,
    1240,
    1000
   ],
@@ -68,14 +68,330 @@
   "otherY": -1,
   "tables": [
    {
+    "id": "stick.hat.trim",
+    "title": "H1 trim hat",
+    "parts": [
+     "stick.hat.trim"
+    ],
+    "side": "top",
+    "x": 614.9,
+    "y": 24,
+    "width": 450,
+    "modifier": true,
+    "spot": [
+     0.2588,
+     0.1069
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.hat.trim"
+     },
+     {
+      "input": "",
+      "label": "Up",
+      "icon": "up",
+      "part": "stick.hat.trim",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Right",
+      "icon": "right",
+      "part": "stick.hat.trim",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Left",
+      "icon": "left",
+      "part": "stick.hat.trim",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Down",
+      "icon": "down",
+      "part": "stick.hat.trim",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.weapon_release",
+    "title": "S2 weapon release (red)",
+    "parts": [
+     "stick.weapon_release"
+    ],
+    "side": "left",
+    "x": 24,
+    "y": 216.8,
+    "width": 450,
+    "modifier": true,
+    "spot": [
+     0.176,
+     0.1237
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.weapon_release",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.hat.tms",
+    "title": "H2 TMS",
+    "parts": [
+     "stick.hat.tms"
+    ],
+    "side": "left",
+    "x": 24,
+    "y": 338.8,
+    "width": 450,
+    "modifier": true,
+    "spot": [
+     0.1826,
+     0.2057
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.hat.tms"
+     },
+     {
+      "input": "",
+      "label": "Up",
+      "icon": "up",
+      "part": "stick.hat.tms",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Right",
+      "icon": "right",
+      "part": "stick.hat.tms",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Left",
+      "icon": "left",
+      "part": "stick.hat.tms",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Down",
+      "icon": "down",
+      "part": "stick.hat.tms",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.hat.dms",
+    "title": "H3 DMS",
+    "parts": [
+     "stick.hat.dms"
+    ],
+    "side": "left",
+    "x": 24,
+    "y": 519.8,
+    "width": 450,
+    "modifier": true,
+    "spot": [
+     0.2618,
+     0.2068
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.hat.dms"
+     },
+     {
+      "input": "",
+      "label": "Up",
+      "icon": "up",
+      "part": "stick.hat.dms",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Right",
+      "icon": "right",
+      "part": "stick.hat.dms",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Left",
+      "icon": "left",
+      "part": "stick.hat.dms",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Down",
+      "icon": "down",
+      "part": "stick.hat.dms",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.hat.cms",
+    "title": "H4 CMS",
+    "parts": [
+     "stick.hat.cms"
+    ],
+    "side": "left",
+    "x": 24,
+    "y": 700.8,
+    "width": 450,
+    "modifier": true,
+    "spot": [
+     0.156,
+     0.3719
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.hat.cms",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Up",
+      "icon": "up",
+      "part": "stick.hat.cms",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Right",
+      "icon": "right",
+      "part": "stick.hat.cms",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Left",
+      "icon": "left",
+      "part": "stick.hat.cms",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Down",
+      "icon": "down",
+      "part": "stick.hat.cms",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.trigger",
+    "title": "Trigger",
+    "parts": [
+     "stick.trigger"
+    ],
+    "side": "right",
+    "x": 1795,
+    "y": 498.8,
+    "width": 450,
+    "modifier": true,
+    "spot": [
+     0.6435,
+     0.3038
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "First stage",
+      "icon": "button",
+      "part": "stick.trigger",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Second stage",
+      "icon": "button",
+      "part": "stick.trigger",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.pinky.lever",
+    "title": "S4 paddle switch",
+    "parts": [
+     "stick.pinky.lever"
+    ],
+    "side": "bottom",
+    "x": 850,
+    "y": 1268,
+    "width": 450,
+    "modifier": true,
+    "spot": [
+     0.6516,
+     0.65
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.pinky.lever",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.pinky.button",
+    "title": "S3 nosewheel steering (pinky button)",
+    "parts": [
+     "stick.pinky.button"
+    ],
+    "side": "right",
+    "x": 1795,
+    "y": 827.8,
+    "width": 450,
+    "modifier": true,
+    "spot": [
+     0.7252,
+     0.6328
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.pinky.button",
+      "noNumber": true
+     }
+    ]
+   },
+   {
     "id": "stick.gimbal",
     "title": "Stick (roll / pitch)",
     "parts": [
      "stick.gimbal"
     ],
     "side": "bottom",
-    "x": 679,
-    "y": 1060,
+    "x": 1309,
+    "y": 1268,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -96,19 +412,209 @@
       "part": "stick.gimbal"
      }
     ]
+   },
+   {
+    "id": "stick.button.index.1",
+    "title": "S1 index button",
+    "parts": [
+     "stick.button.index.1"
+    ],
+    "side": "left",
+    "x": 24,
+    "y": 277.8,
+    "width": 450,
+    "modifier": true,
+    "spot": [
+     0.2821,
+     0.171
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.button.index.1",
+      "noNumber": true
+     }
+    ]
    }
   ],
   "lines": [
    {
+    "table": "stick.weapon_release",
+    "points": [
+     [
+      737.2,
+      355.7
+     ],
+     [
+      501,
+      355.7
+     ],
+     [
+      501,
+      253.8
+     ],
+     [
+      474,
+      253.8
+     ]
+    ]
+   },
+   {
+    "table": "stick.button.index.1",
+    "points": [
+     [
+      868.8,
+      403
+     ],
+     [
+      492,
+      403
+     ],
+     [
+      492,
+      314.8
+     ],
+     [
+      474,
+      314.8
+     ]
+    ]
+   },
+   {
+    "table": "stick.hat.tms",
+    "points": [
+     [
+      745.4,
+      437.7
+     ],
+     [
+      745.4,
+      375.8
+     ],
+     [
+      474,
+      375.8
+     ]
+    ]
+   },
+   {
+    "table": "stick.hat.dms",
+    "points": [
+     [
+      843.6,
+      438.8
+     ],
+     [
+      843.6,
+      556.8
+     ],
+     [
+      474,
+      556.8
+     ]
+    ]
+   },
+   {
+    "table": "stick.hat.cms",
+    "points": [
+     [
+      712.4,
+      603.9
+     ],
+     [
+      501,
+      603.9
+     ],
+     [
+      501,
+      737.8
+     ],
+     [
+      474,
+      737.8
+     ]
+    ]
+   },
+   {
+    "table": "stick.trigger",
+    "points": [
+     [
+      1316.9,
+      535.8
+     ],
+     [
+      1795,
+      535.8
+     ]
+    ]
+   },
+   {
+    "table": "stick.pinky.button",
+    "points": [
+     [
+      1418.2,
+      864.8
+     ],
+     [
+      1795,
+      864.8
+     ]
+    ]
+   },
+   {
+    "table": "stick.hat.trim",
+    "points": [
+     [
+      839.9,
+      338.9
+     ],
+     [
+      839.9,
+      196
+     ]
+    ]
+   },
+   {
+    "table": "stick.pinky.lever",
+    "points": [
+     [
+      1327,
+      882
+     ],
+     [
+      1327,
+      1250
+     ],
+     [
+      1075,
+      1250
+     ],
+     [
+      1075,
+      1268
+     ]
+    ]
+   },
+   {
     "table": "stick.gimbal",
     "points": [
      [
-      904,
-      929
+      1399,
+      1137
      ],
      [
-      904,
-      1060
+      1399,
+      1250
+     ],
+     [
+      1534,
+      1250
+     ],
+     [
+      1534,
+      1268
      ]
     ]
    }

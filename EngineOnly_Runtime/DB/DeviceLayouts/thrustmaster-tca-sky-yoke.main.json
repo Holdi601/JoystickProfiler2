@@ -27,14 +27,18 @@
   "note": "The catalog lists only the yoke roll/pitch for this new (2026) product; the many grip and centre-panel buttons, the thumb sticks/hats on both horns and the side controls on the base visible on this photo have no catalog parts yet. mapping-confidence medium only states that the part is the yoke column; its axis numbers are not in the catalog.",
   "callouts": {
     "version": 1,
-    "width": 832,
+    "width": 1156,
     "height": 832,
-    "picture": [16, 16, 800, 800],
+    "picture": [340, 16, 800, 800],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "left", "x": 16, "y": 356, "width": 300, "modifier": true, "spot": [0.47, 0.455], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "yoke.column", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "yoke.column", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "yoke.column", "points": [[716, 380], [316, 380]]}
+    ]
   }
 }

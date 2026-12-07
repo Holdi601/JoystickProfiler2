@@ -80,7 +80,7 @@ namespace JoyPro.Engine
                         }
                         catch (Exception ex)
                         {
-                            row.Error = ex.GetType().Name + ": " + ex.Message;
+                            row.Error = ex.GetType().Name + ": " + WriteProblems.Text(ex);
                         }
                         row.Millis = watch.ElapsedMilliseconds;
                         result.Rows.Add(row);

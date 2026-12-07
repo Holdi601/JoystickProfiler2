@@ -74,6 +74,18 @@ namespace JoyPro
         [OptionalField]
         public List<string> ReviewedAutoAdds;
 
+        // (2.7.7) The grip on a grip-taking base per aircraft or game (EngineAircraftGrips, docs/device-reference.md "A
+        // grip per aircraft"): "<device>@<aircraft>" -> grip id, "<device>@*" -> the grip for every aircraft (do not ask
+        // again). Null (every older profile): the base's one grip for every aircraft, as before.
+        [OptionalField]
+        public Dictionary<string, string> AircraftGrips;
+
+        // (2.7.7) The grip-taking bases whose owner swaps grips between aircraft ("I swap grips on this base between
+        // aircraft", unticked by default): only for them the grip is asked per aircraft (EngineAircraftGrips.SwapsGrips).
+        // A base with a grip of its own for some aircraft is one of them. Null (every older profile, none ticked).
+        [OptionalField]
+        public List<string> GripSwapBases;
+
         public Pr0file()
         {
             Relations = new Dictionary<string, Relation>(StringComparer.OrdinalIgnoreCase);

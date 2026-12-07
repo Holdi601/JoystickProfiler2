@@ -72,18 +72,25 @@
   "note": "The catalog's \"TMS hat\" (only an \"up\" input) is a placeholder; the castle hat at the left of the head is the only hat-like control on the stick, kept as a hidden candidate. The head also has a ministick, triangle/circle/square buttons and two side buttons that are not in the catalog. HORI's product text does not mention a twist axis; the catalog's twist is kept on the grip as stated by the catalog.",
   "callouts": {
     "version": 1,
-    "width": 2854,
-    "height": 2076,
-    "picture": [38, 38, 2000, 2000],
+    "width": 3632,
+    "height": 2294,
+    "picture": [816, 38, 2000, 2000],
     "rowHeight": 48,
     "mainWidth": 408,
     "modWidth": 264,
-    "otherY": -1,
+    "otherY": 2076,
     "tables": [
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 2096, "y": 1119, "width": 720, "modifier": true, "spot": [0.66, 0.57], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.hat.tms", "title": "TMS hat", "parts": ["stick.hat.tms"], "side": "other", "x": 38, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.tms"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.tms", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "right", "x": 2874, "y": 527, "width": 720, "modifier": true, "spot": [0.763, 0.274], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "right", "x": 2874, "y": 739, "width": 720, "modifier": true, "spot": [0.67, 0.38], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.twist", "noNumber": true}]},
+      {"id": "throttle.axis.main", "title": "Throttle", "parts": ["throttle.axis.main"], "side": "left", "x": 38, "y": 579, "width": 720, "modifier": true, "spot": [0.21, 0.3], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.main", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 2874, "y": 1119, "width": 720, "modifier": true, "spot": [0.66, 0.57], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
     ],
     "lines": [
-      {"table": "stick.gimbal", "points": [[1358, 1178], [2096, 1178]]}
+      {"table": "throttle.axis.main", "points": [[1236, 638], [758, 638]]},
+      {"table": "stick.trigger", "points": [[2342, 586], [2874, 586]]},
+      {"table": "stick.axis.twist", "points": [[2156, 798], [2874, 798]]},
+      {"table": "stick.gimbal", "points": [[2136, 1178], [2874, 1178]]}
     ]
   }
 }

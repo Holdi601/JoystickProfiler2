@@ -120,7 +120,12 @@ namespace JoyPro.Engine
                 usable.Add(row);
             }
             if (useMap)
+            {
+                // Modules and game versions newer than the catalog: their commands by the titles the catalog knows
+                // (EngineCatalogFallback), then the map's rules for the rest.
+                result.FallbackRows = AddFallbackRows(folder, slots, aircraft, rows, usable, result.Warnings);
                 result.MapRows = AddMapRows(slots, aircraft, usable, result);
+            }
             // The rejected lists are for guesses: a catalog substitute or a function map row the manuals rejected for the
             // aircraft and slot is not used (the user's own relations are not affected, LearnStyle).
             if (rejected.Count > 0)
@@ -423,6 +428,43 @@ namespace JoyPro.Engine
 
             result.AircraftCovered = planesCovered.Count;
             return result;
+        }
+
+        // The catalog rows of aircraft and game versions newer than the catalog (EngineCatalogFallback: a command found
+        // again under a new id, or a new aircraft's command by the title a catalogued aircraft has); a new aircraft joins
+        // with the type of the aircraft its titles come from.
+        internal static int AddFallbackRows(string folder, Dictionary<string, Slot> slots, Dictionary<string, Aircraft> aircraft, List<Row> rows, List<Row> usable, List<string> warnings)
+        {
+            List<EngineCatalogFallback.Derived> derived;
+            try
+            {
+                derived = EngineCatalogFallback.Rows(folder, rows.Select(r => new EngineCatalogFallback.CatalogRow { Game = r.Game ?? "DCS", Plane = r.Plane, Slot = r.Slot, Action = r.Action, Status = r.Status }).ToList(), s =>
+                {
+                    Slot slot;
+                    return slots.TryGetValue(s, out slot) ? slot.Axis : (bool?)null;
+                }, warnings);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidOperationException || ex is ArgumentException)
+            {
+                warnings.Add("Newer aircraft could not be matched by their titles: " + ex.Message);
+                return 0;
+            }
+            HashSet<string> have = new HashSet<string>(usable.Select(r => r.Plane + "|" + r.Slot + "|" + r.Action), StringComparer.OrdinalIgnoreCase);
+            int added = 0;
+            foreach (EngineCatalogFallback.Derived d in derived)
+            {
+                if (!slots.ContainsKey(d.Slot) || !have.Add(d.Plane + "|" + d.Slot + "|" + d.Action))
+                    continue;
+                if (!aircraft.ContainsKey(d.Plane))
+                {
+                    Aircraft from;
+                    aircraft.TryGetValue(d.FromPlane, out from);
+                    aircraft[d.Plane] = new Aircraft { Game = d.Game, Type = from != null ? from.Type : "fixed_wing", Era = from != null ? from.Era : string.Empty, Role = from != null ? from.Role : string.Empty };
+                }
+                usable.Add(new Row { Game = d.Game, Plane = d.Plane, Slot = d.Slot, Action = d.Action, Status = d.Status });
+                added++;
+            }
+            return added;
         }
 
         // DCS layers and seats that are no aircraft of their own: the map gives them no relations.
@@ -1031,7 +1073,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Function catalog could not be read: " + ex.Message);
+                result.Errors.Add("Function catalog could not be read: " + WriteProblems.Text(ex));
                 return false;
             }
 
@@ -1176,6 +1218,8 @@ namespace JoyPro.Engine
         // The function map: whether it was used, how many rows it added, the aircraft and games it brought in.
         public bool UseMap { get; set; }
         public int MapRows { get; set; }
+        // Rows of aircraft and game versions newer than the catalog, matched by their titles (EngineCatalogFallback).
+        public int FallbackRows { get; set; }
         public List<string> MapAircraft { get; set; }
         public List<string> LearnedRules { get; set; }
         public List<string> AircraftMissingInDatabase { get; set; }

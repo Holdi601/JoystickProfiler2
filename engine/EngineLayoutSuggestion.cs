@@ -430,7 +430,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings.Add("layout suggest: could not scan '" + dir + "': " + ex.Message);
+                    warnings.Add("layout suggest: could not scan '" + dir + "': " + WriteProblems.Text(ex));
                     continue;
                 }
 
@@ -511,7 +511,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("layout suggest: failed to parse catalog '" + path + "': " + ex.Message);
+                warnings.Add("layout suggest: failed to parse catalog '" + path + "': " + WriteProblems.Text(ex));
                 return new List<LayoutCatalogEntry>();
             }
         }
@@ -975,7 +975,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("layout suggest: picture download failed (" + remoteUrl + "): " + ex.Message +
+                warnings.Add("layout suggest: picture download failed (" + remoteUrl + "): " + WriteProblems.Text(ex) +
                              " The address must point to the image itself ('Copy image address' in the browser); WebP images are not supported, save those as PNG/JPG and pass the file.");
                 return false;
             }
@@ -1040,7 +1040,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("layout suggest: JoyPro's drawing of '" + device + "' failed: " + ex.Message);
+                warnings.Add("layout suggest: JoyPro's drawing of '" + device + "' failed: " + WriteProblems.Text(ex));
                 markers = null;
                 return false;
             }
@@ -1139,7 +1139,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("layout suggest: failed to create synthetic backdrop for '" + device + "': " + ex.Message);
+                warnings.Add("layout suggest: failed to create synthetic backdrop for '" + device + "': " + WriteProblems.Text(ex));
                 return false;
             }
         }
@@ -1232,7 +1232,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("layout suggest: auto-layout generation failed for '" + device + "': " + ex.Message);
+                warnings.Add("layout suggest: auto-layout generation failed for '" + device + "': " + WriteProblems.Text(ex));
                 return false;
             }
             finally
@@ -1289,7 +1289,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("layout suggest: failed to load backdrop source '" + fullPath + "': " + ex.Message);
+                warnings.Add("layout suggest: failed to load backdrop source '" + fullPath + "': " + WriteProblems.Text(ex));
             }
 
             return false;

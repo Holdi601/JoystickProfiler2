@@ -51,6 +51,18 @@ Your profiles are in your Documents folder, in `JoyPro2`. Problem reports go the
 program folder: your profiles, settings, command lists, backups and history stay. The full list of folders is under
 Technical internals.
 
+### When JoyPro cannot save
+
+Sometimes Windows does not let JoyPro write to your Documents folder, even when you start JoyPro as administrator.
+Mostly this is **Controlled folder access** in Windows Security. JoyPro then asks you once what to do:
+
+- **Use the suggested folder**: your profiles go into JoyPro's own folder, which Windows does not protect.
+- **Pick another folder...**: any folder you like.
+- **Open Windows Security**: allow JoyPro there. Then JoyPro can use Documents again.
+
+What is already in the old folder moves along. You can change the folder any time: Settings > **Startup** >
+**Change folder...**.
+
 ### Optional components
 
 Settings > **Components** installs, with one click each and your consent: **vJoy** (virtual joystick), **HidHide**
@@ -61,8 +73,9 @@ Settings > **Local AI** can download an optional AI model for the assistant; eve
 
 JoyPro goes online only for: the update check (GitHub), the makers' product photos of your devices (only after you
 said yes per device), game covers missing on your PC (can be switched off), the optional AI model, the optional
-components and a missing .NET Framework installer. These sites see your IP address. Details:
-[[doc:privacy|Privacy]].
+components, a missing .NET Framework installer and, only after you said yes, automatic problem reports (they become
+public issues on JoyPro's GitHub page; your user name and e-mail addresses are removed). These sites see your IP
+address. Details: [[doc:privacy|Privacy]].
 :::
 
 :::layer technical
@@ -71,7 +84,9 @@ components and a missing .NET Framework installer. These sites see your IP addre
 | What | Where |
 |---|---|
 | The program | the folder you unzipped (with `engine\engine.exe`, `vjoy\`, `tray\`, the data JoyPro ships in `DB\`) |
-| Your profiles | `Documents\JoyPro2` (or wherever you save them) |
+| Your profiles | `Documents\JoyPro2` (or the folder you picked in Settings > Startup; or wherever you save them) |
+| Where your folders are, when you picked others | `%LOCALAPPDATA%\JoyPro2\location.json` |
+| The engine's own last profile | `%LOCALAPPDATA%\JoyPro2\Engine` |
 | Settings | `%APPDATA%\JoyPro2` (`ui-settings.json`, `export-settings.json`, `hud.json` ...) |
 | Game command lists built on your PC | `%LOCALAPPDATA%\JoyPro2\GameData` |
 | Game file backups | `%LOCALAPPDATA%\JoyPro2\GameBackups` (the newest 30 per game) |

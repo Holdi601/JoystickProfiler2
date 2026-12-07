@@ -193,11 +193,13 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Could not create export folder '" + result.ExportPath + "': " + ex.Message);
+                result.Errors.Add("Could not create export folder '" + result.ExportPath + "': " + WriteProblems.Text(ex));
                 return result;
             }
 
-            Dictionary<string, string> joystickToLayout = BuildJoystickLayoutMap(layoutMapOverrides);
+            // (2.7.7) "<device>@<aircraft>=<layout>": the layout of the grip that aircraft is flown with (EngineAircraftGrips).
+            Dictionary<string, string> perAircraft;
+            Dictionary<string, string> joystickToLayout = BuildJoystickLayoutMap(SplitAircraftLayouts(layoutMapOverrides, out perAircraft));
             List<string> joysticksToRender = ResolveJoysticksToRender(result.RequestedJoysticks, joystickToLayout);
             if (joysticksToRender.Count == 0)
             {
@@ -220,7 +222,12 @@ namespace JoyPro.Engine
             for (int j = 0; j < joysticksToRender.Count; j++)
             {
                 string joystick = joysticksToRender[j];
-                if (!joystickToLayout.TryGetValue(joystick, out string layoutPath) || string.IsNullOrWhiteSpace(layoutPath))
+                string deviceLayout;
+                joystickToLayout.TryGetValue(joystick, out deviceLayout);
+                bool onlyPerAircraft = !joystickToLayout.ContainsKey(joystick) && planeTargets.Any(t => AircraftLayout(perAircraft, joystick, t.Key, t.Value) != null);
+                if (onlyPerAircraft)
+                    joystickToLayout[joystick] = string.Empty;
+                if (!joystickToLayout.TryGetValue(joystick, out string layoutPath) || (string.IsNullOrWhiteSpace(layoutPath) && !onlyPerAircraft))
                 {
                     string warning = "No layout mapping found for joystick '" + joystick + "'.";
                     if (skipMissingLayouts)
@@ -233,62 +240,22 @@ namespace JoyPro.Engine
                     continue;
                 }
 
-                // A page with several views of the device (each with its tables and lines).
-                if (EngineMultiView.IsMultiViewFile(layoutPath))
+                // (2.7.7) aircraft flown with another grip on this device: their pages from that grip's layout
+                List<KeyValuePair<string, string>> ownTargets = new List<KeyValuePair<string, string>>();
+                foreach (IGrouping<string, KeyValuePair<string, string>> other in planeTargets
+                             .Select(t => new KeyValuePair<string, KeyValuePair<string, string>>(AircraftLayout(perAircraft, joystick, t.Key, t.Value, deviceLayout), t))
+                             .Where(p => p.Key != null).GroupBy(p => p.Key, p => p.Value, StringComparer.OrdinalIgnoreCase))
                 {
-                    RenderMultiViewLayout(result, joystick, layoutPath, planeTargets, includePlaneExports, includeOverview, visualOptions);
-                    continue;
+                    ownTargets.AddRange(other);
+                    RenderJoystick(result, joystick, other.Key, other.ToList(), includePlaneExports, false, visualOptions);
                 }
-
-                // A device layout with tables and lines (the Layout page's callout sheet): drawn like JoyPro 1's sheets.
-                if (EngineCalloutRenderer.IsCalloutLayout(layoutPath))
-                {
-                    RenderCalloutLayout(result, joystick, layoutPath, planeTargets, includePlaneExports, includeOverview, visualOptions);
-                    continue;
-                }
-
-                if (!TryLoadLayoutTemplate(layoutPath, out LayoutFile layout, out string error))
-                {
-                    result.Errors.Add("Could not load layout '" + layoutPath + "' for joystick '" + joystick + "': " + error);
-                    continue;
-                }
-
-                LayoutVisualOptions deviceOptions = visualOptions.WithDeviceStyle(LoadDeviceStyle(layoutPath, result.Warnings));
-                try
-                {
-                    StampCredit(layout.backup, layout.Credit);
-                    currentLabelWidth = layout.LabelWidth;
-                    string alias = ResolveJoystickAlias(joystick);
-                    Dictionary<string, System.Windows.Point> labels = NormalizeLayoutLabelPositions(layout.Positions);
-                    List<LayoutTemplateTableDto> tables = LoadTemplateTables(layoutPath, result.Warnings);
-                    List<LayoutTemplateConnectorDto> connectors = LoadTemplateConnectors(layoutPath, result.Warnings);
-                    string fontName = string.IsNullOrWhiteSpace(layout.Font) ? "Arial" : layout.Font.Trim();
-                    float fontSize = layout.Size <= 0 ? 12f : layout.Size;
-                    Color textColor = layout.ToDrawingColor();
-                    if (deviceOptions != null)
-                    {
-                        if (!string.IsNullOrWhiteSpace(deviceOptions.FontFamily))
-                            fontName = deviceOptions.FontFamily.Trim();
-                        if (deviceOptions.FontSize > 0f)
-                            fontSize = deviceOptions.FontSize;
-                        if (TryParseColor(deviceOptions.TextColor, out Color overrideColor))
-                            textColor = overrideColor;
-                    }
-
-                    result.RenderedJoysticks.Add(joystick);
-                    result.JoystickLayouts[joystick] = NormalizePath(layoutPath);
-
-                    if (includePlaneExports)
-                        RenderPlaneImages(result, layout.backup, labels, tables, connectors, fontName, fontSize, textColor, joystick, alias, planeTargets, deviceOptions);
-                    if (includeOverview)
-                        RenderOverviewImage(result, layout.backup, labels, tables, connectors, fontName, fontSize, textColor, joystick, alias, deviceOptions);
-                }
-                finally
-                {
-                    currentLabelWidth = 0;
-                    if (layout != null && layout.backup != null)
-                        layout.backup.Dispose();
-                }
+                // (the overview of a base whose aircraft fly a grip of their own and the base none: that grip, as Auto Assign
+                // and Expand read it; never instead of a picture of the user's)
+                string sharedLayout = includeOverview ? SharedGripLayout(joystick, deviceLayout) : null;
+                if (!onlyPerAircraft)
+                    RenderJoystick(result, joystick, layoutPath, planeTargets.Where(t => !ownTargets.Contains(t)).ToList(), includePlaneExports, includeOverview && sharedLayout == null, visualOptions);
+                if (sharedLayout != null)
+                    RenderJoystick(result, joystick, sharedLayout, new List<KeyValuePair<string, string>>(), false, true, visualOptions);
             }
 
             if (visualOptions.Combine)
@@ -305,6 +272,187 @@ namespace JoyPro.Engine
             }
 
             return result;
+        }
+
+        // One device's pages from one layout (its aircraft, the overview).
+        private static void RenderJoystick(LayoutRenderResult result, string joystick, string layoutPath, List<KeyValuePair<string, string>> planeTargets,
+            bool includePlaneExports, bool includeOverview, LayoutVisualOptions visualOptions)
+        {
+            // A page with several views of the device (each with its tables and lines).
+            if (EngineMultiView.IsMultiViewFile(layoutPath))
+            {
+                RenderMultiViewLayout(result, joystick, layoutPath, planeTargets, includePlaneExports, includeOverview, visualOptions);
+                return;
+            }
+
+            // A device layout with tables and lines (the Layout page's callout sheet): drawn like JoyPro 1's sheets.
+            if (EngineCalloutRenderer.IsCalloutLayout(layoutPath))
+            {
+                RenderCalloutLayout(result, joystick, layoutPath, planeTargets, includePlaneExports, includeOverview, visualOptions);
+                return;
+            }
+
+            if (!TryLoadLayoutTemplate(layoutPath, out LayoutFile layout, out string error))
+            {
+                result.Errors.Add("Could not load layout '" + layoutPath + "' for joystick '" + joystick + "': " + error);
+                return;
+            }
+
+            LayoutVisualOptions deviceOptions = visualOptions.WithDeviceStyle(LoadDeviceStyle(layoutPath, result.Warnings));
+            try
+            {
+                StampCredit(layout.backup, layout.Credit);
+                currentLabelWidth = layout.LabelWidth;
+                string alias = ResolveJoystickAlias(joystick);
+                Dictionary<string, System.Windows.Point> labels = NormalizeLayoutLabelPositions(layout.Positions);
+                List<LayoutTemplateTableDto> tables = LoadTemplateTables(layoutPath, result.Warnings);
+                List<LayoutTemplateConnectorDto> connectors = LoadTemplateConnectors(layoutPath, result.Warnings);
+                string fontName = string.IsNullOrWhiteSpace(layout.Font) ? "Arial" : layout.Font.Trim();
+                float fontSize = layout.Size <= 0 ? 12f : layout.Size;
+                Color textColor = layout.ToDrawingColor();
+                if (deviceOptions != null)
+                {
+                    if (!string.IsNullOrWhiteSpace(deviceOptions.FontFamily))
+                        fontName = deviceOptions.FontFamily.Trim();
+                    if (deviceOptions.FontSize > 0f)
+                        fontSize = deviceOptions.FontSize;
+                    if (TryParseColor(deviceOptions.TextColor, out Color overrideColor))
+                        textColor = overrideColor;
+                }
+
+                result.RenderedJoysticks.Add(joystick);
+                result.JoystickLayouts[joystick] = NormalizePath(layoutPath);
+
+                if (includePlaneExports)
+                    RenderPlaneImages(result, layout.backup, labels, tables, connectors, fontName, fontSize, textColor, joystick, alias, planeTargets, deviceOptions);
+                if (includeOverview)
+                    RenderOverviewImage(result, layout.backup, labels, tables, connectors, fontName, fontSize, textColor, joystick, alias, deviceOptions);
+            }
+            finally
+            {
+                currentLabelWidth = 0;
+                if (layout != null && layout.backup != null)
+                    layout.backup.Dispose();
+            }
+        }
+
+        // (2.7.7) The "<device>@<aircraft>" entries of --layout-map apart: the rest is the usual device -> layout map.
+        internal static Dictionary<string, string> SplitAircraftLayouts(Dictionary<string, string> overrides, out Dictionary<string, string> perAircraft)
+        {
+            perAircraft = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string> rest = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<string, string> entry in overrides ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase))
+            {
+                string device, aircraft;
+                if (EngineAircraftGrips.TrySplit(entry.Key ?? string.Empty, out device, out aircraft))
+                    perAircraft[entry.Key] = entry.Value;
+                else
+                    rest[entry.Key ?? string.Empty] = entry.Value;
+            }
+            return rest;
+        }
+
+        // The layout of one aircraft's grip on a device, null when the aircraft has none of its own. Without a layout given
+        // for it (--layout-map "<device>@<aircraft>=..."), the profile's grip of that aircraft (engine devices grips) gets
+        // JoyPro's drawing of that grip, unless the device's layout already shows that grip; an aircraft without an answer
+        // on a bare base's sheet the drawing of the grip known on that base (SharedGripLayout).
+        internal static string AircraftLayout(Dictionary<string, string> perAircraft, string joystick, string game, string plane, string deviceLayout = null)
+        {
+            foreach (KeyValuePair<string, string> entry in perAircraft ?? new Dictionary<string, string>())
+            {
+                string device, aircraft;
+                if (EngineAircraftGrips.TrySplit(entry.Key, out device, out aircraft) && EngineAircraftGrips.SameDevice(device, joystick) &&
+                    EngineAircraftGrips.IsAircraft(aircraft, game, plane) && !string.IsNullOrWhiteSpace(entry.Value))
+                    return NormalizePath(entry.Value);
+            }
+            string grip = ProfileAircraftGrip(joystick, game, plane);
+            // (an aircraft without an answer on a base whose grip is known only per aircraft flies that grip, as the
+            // planners take it: EngineAircraftGrips.Assumed; never the bare base's sheet)
+            if (grip == null)
+                return SharedGripLayout(joystick, deviceLayout);
+            if (string.Equals(LayoutModelOf(deviceLayout), grip, StringComparison.OrdinalIgnoreCase))
+                return null;
+            return GripDrawingLayout(grip);
+        }
+
+        // The drawing of the grip a base is flown with for every aircraft (EngineAircraftGrips.SharedGrip: no answer for the
+        // base, the aircraft with a grip of their own fly it) when the device's layout is JoyPro's sheet of the bare base;
+        // null otherwise (the base's own grip, a picture of the user's, no grip of any aircraft).
+        internal static string SharedGripLayout(string joystick, string deviceLayout)
+        {
+            string grip = EngineAircraftGrips.SharedGrip(null, null, joystick);
+            if (grip == null)
+                return null;
+            JoyPro.DeviceReference.DeviceCatalog catalog = Program.LoadReferenceCatalog();
+            JoyPro.DeviceReference.RefDevice model = catalog.Find(grip);
+            JoyPro.DeviceReference.RefDevice baseModel = model == null ? null : catalog.BaseOf(model);
+            string shown = LayoutModelOf(deviceLayout);
+            if (baseModel == null || (shown.Length > 0 ? !string.Equals(shown, baseModel.Id, StringComparison.OrdinalIgnoreCase) : !string.IsNullOrWhiteSpace(deviceLayout)))
+                return null;
+            return GripDrawingLayout(grip);
+        }
+
+        // The aircraft's own grip on a device in the profile (not "Always this grip"), null when it has none.
+        internal static string ProfileAircraftGrip(string joystick, string game, string plane)
+        {
+            if (InternalDataManagement.AircraftGrips == null || string.IsNullOrWhiteSpace(plane))
+                return null;
+            foreach (KeyValuePair<string, string> entry in InternalDataManagement.AircraftGrips)
+            {
+                string device, aircraft;
+                if (EngineAircraftGrips.TrySplit(entry.Key, out device, out aircraft) && EngineAircraftGrips.SameDevice(device, joystick) &&
+                    EngineAircraftGrips.IsAircraft(aircraft, game, plane) && !string.IsNullOrWhiteSpace(entry.Value))
+                    return entry.Value.Trim();
+            }
+            return null;
+        }
+
+        // The model of a device layout (.json sheet), empty for a JoyPro 1 layout or none.
+        private static string LayoutModelOf(string layoutPath)
+        {
+            if (string.IsNullOrWhiteSpace(layoutPath) || !layoutPath.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || !File.Exists(layoutPath))
+                return string.Empty;
+            try
+            {
+                return JoyPro.DeviceReference.DeviceLayoutSet.Parse(File.ReadAllText(layoutPath, Encoding.UTF8), layoutPath).Model ?? string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+
+        // JoyPro's drawing of a grip (its line drawing with the shipped sheet, else the schematic drawing) as a device
+        // layout in the temp folder; null when the catalog does not know the grip.
+        private static readonly Dictionary<string, string> GripDrawings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        internal static string GripDrawingLayout(string gripId)
+        {
+            lock (GripDrawings)
+            {
+                string known;
+                if (GripDrawings.TryGetValue(gripId, out known) && File.Exists(known))
+                    return known;
+                JoyPro.DeviceReference.DeviceCatalog catalog = Program.LoadReferenceCatalog();
+                JoyPro.DeviceReference.RefDevice model = catalog.Find(gripId);
+                if (model == null)
+                    return null;
+                // (the same sheet as "layout callouts --model": with its tables, so the page is drawn like the base's)
+                JoyPro.DeviceReference.DeviceLayoutSet set = Program.DrawingSheetOf(model, catalog);
+                try
+                {
+                    string folder = Path.Combine(Path.GetTempPath(), "JoyPro2", "grip-layouts");
+                    Directory.CreateDirectory(JoyPro.Engine.TestSandbox.EnsureWritable(folder, "Folder create"));
+                    string file = Path.Combine(folder, JoyPro.DeviceReference.DeviceVocabulary.Slug(model.Id) + ".json");
+                    File.WriteAllText(JoyPro.Engine.TestSandbox.EnsureWritable(file, "File write"), set.ToJson(false), new UTF8Encoding(false));
+                    GripDrawings[gripId] = file;
+                    return file;
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    return null;
+                }
+            }
         }
 
         public static string ToText(LayoutRenderResult result)
@@ -544,7 +692,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Could not load layout '" + layoutPath + "' for joystick '" + joystick + "': " + ex.Message);
+                result.Errors.Add("Could not load layout '" + layoutPath + "' for joystick '" + joystick + "': " + WriteProblems.Text(ex));
                 return;
             }
             JoyPro.DeviceReference.CalloutSheet sheet = EngineCalloutRenderer.SheetOf(set, false, result.Warnings);
@@ -627,7 +775,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Could not load layout '" + layoutPath + "' for joystick '" + joystick + "': " + ex.Message);
+                result.Errors.Add("Could not load layout '" + layoutPath + "' for joystick '" + joystick + "': " + WriteProblems.Text(ex));
                 return;
             }
             string alias = ResolveJoystickAlias(joystick);
@@ -828,7 +976,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    AddUnique(result.Warnings, "layout render: the page of all devices in '" + folder.Key + "' failed: " + ex.Message);
+                    AddUnique(result.Warnings, "layout render: the page of all devices in '" + folder.Key + "' failed: " + WriteProblems.Text(ex));
                 }
             }
         }
@@ -944,7 +1092,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                AddUnique(warnings, "layout render: failed to parse table sidecar '" + sidecarPath + "': " + ex.Message);
+                AddUnique(warnings, "layout render: failed to parse table sidecar '" + sidecarPath + "': " + WriteProblems.Text(ex));
             }
 
             return tables;
@@ -994,7 +1142,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                AddUnique(warnings, "layout render: failed to parse connector sidecar '" + sidecarPath + "': " + ex.Message);
+                AddUnique(warnings, "layout render: failed to parse connector sidecar '" + sidecarPath + "': " + WriteProblems.Text(ex));
             }
 
             return connectors;
@@ -1679,7 +1827,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = ex.Message;
+                error = WriteProblems.Text(ex);
                 return false;
             }
             string picture = variant.ResolvePicture(new[] { Path.GetDirectoryName(path), JoyPro.DeviceReference.DeviceCatalog.ImportedLayoutFolder(), JoyPro.DeviceReference.DeviceCatalog.CommunityLayoutFolder() });
@@ -1778,7 +1926,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = ex.Message;
+                error = WriteProblems.Text(ex);
                 return false;
             }
 

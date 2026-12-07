@@ -169,14 +169,36 @@
   "note": "parts have no input numbers in the catalog; positions are placed for the user's own bindings (catalog names = printed labels, confirmed by the VKB template). SW1 and SW2 are swapped compared with the horizontal SEM: on the SEM-V \"SW 2\" is printed left of the LEFT white switch and \"SW 1\" right of the RIGHT one (template leaders agree). If the SEM numbering is reused for the SEM-V, this matters. the flaps lever carries the lever and its axis, the gear lever the lever and its axis (markers stacked on each lever).",
   "callouts": {
     "version": 1,
-    "width": 632,
+    "width": 1286,
     "height": 632,
-    "picture": [16, 16, 600, 600],
+    "picture": [346, 16, 600, 600],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "grid:panel.button.7", "title": "Buttons C1 - START", "parts": ["panel.button.7", "panel.button.3", "panel.button.4", "panel.button.5", "panel.button.6"], "side": "left", "x": 111, "y": 178.2, "width": 205, "grid": true, "modifier": false, "spot": [0.497, 0.427], "members": [[0.483, 0.29], [0.413, 0.427], [0.497, 0.427], [0.583, 0.427], [0.69, 0.425]], "rows": [{"input": "", "label": "C1", "icon": "button", "part": "panel.button.7", "cell": [0, 0, 0], "noNumber": true}, {"input": "", "label": "B1", "icon": "button", "part": "panel.button.3", "cell": [1, 0, 0], "noNumber": true}, {"input": "", "label": "B2", "icon": "button", "part": "panel.button.4", "cell": [2, 0, 0], "noNumber": true}, {"input": "", "label": "B3", "icon": "button", "part": "panel.button.5", "cell": [3, 0, 0], "noNumber": true}, {"input": "", "label": "START", "icon": "button", "part": "panel.button.6", "cell": [4, 0, 0], "noNumber": true}]},
+      {"id": "panel.lever.flaps", "title": "Flaps lever (4 positions)", "parts": ["panel.lever.flaps"], "side": "left", "x": 16, "y": 298.2, "width": 300, "modifier": true, "spot": [0.272, 0.465], "rows": [{"input": "", "label": "Down", "icon": "down", "part": "panel.lever.flaps", "noNumber": true}]},
+      {"id": "panel.lever.gear", "title": "Landing gear lever (up / neutral / down)", "parts": ["panel.lever.gear"], "side": "left", "x": 16, "y": 138.2, "width": 300, "modifier": true, "spot": [0.28, 0.25], "rows": [{"input": "", "label": "Down", "icon": "down", "part": "panel.lever.gear", "noNumber": true}]},
+      {"id": "panel.toggle.1", "title": "SW1 (3-position)", "parts": ["panel.toggle.1"], "side": "right", "x": 970, "y": 353.6, "width": 300, "modifier": true, "spot": [0.567, 0.605], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.1", "noNumber": true}]},
+      {"id": "panel.toggle3.2", "title": "SW2 (3-position)", "parts": ["panel.toggle3.2"], "side": "left", "x": 16, "y": 378.2, "width": 300, "modifier": true, "spot": [0.463, 0.605], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle3.2", "noNumber": true}]},
+      {"id": "panel.selector.1", "title": "MODE selector (4 positions)", "parts": ["panel.selector.1"], "side": "right", "x": 970, "y": 155.2, "width": 300, "modifier": true, "spot": [0.643, 0.272], "rows": [{"input": "", "label": "1", "icon": "pos", "part": "panel.selector.1", "noNumber": true}]},
+      {"id": "panel.axis.1", "title": "Flaps lever axis", "parts": ["panel.axis.1"], "side": "left", "x": 16, "y": 338.2, "width": 300, "modifier": true, "spot": [0.272, 0.49], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "panel.axis.1", "noNumber": true}]},
+      {"id": "panel.axis.2", "title": "Gear lever axis", "parts": ["panel.axis.2"], "side": "left", "x": 16, "y": 98.2, "width": 300, "modifier": true, "spot": [0.28, 0.225], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "panel.axis.2", "noNumber": true}]},
+      {"id": "panel.button.1", "title": "A1", "parts": ["panel.button.1"], "side": "right", "x": 970, "y": 313.6, "width": 300, "modifier": true, "spot": [0.753, 0.555], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.1", "noNumber": true}]},
+      {"id": "panel.button.2", "title": "A2", "parts": ["panel.button.2"], "side": "right", "x": 970, "y": 393.6, "width": 300, "modifier": true, "spot": [0.753, 0.648], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.2", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "panel.axis.2", "points": [[514, 151], [334, 151], [334, 122.2], [316, 122.2]]},
+      {"table": "panel.lever.gear", "points": [[514, 166], [334, 166], [334, 162.2], [316, 162.2]]},
+      {"table": "grid:panel.button.7", "points": [[644.2, 272.2], [334, 272.2], [334, 202.2], [316, 202.2]]},
+      {"table": "panel.lever.flaps", "points": [[509.2, 295], [328, 295], [328, 322.2], [316, 322.2]]},
+      {"table": "panel.axis.1", "points": [[509.2, 310], [334, 310], [334, 362.2], [316, 362.2]]},
+      {"table": "panel.toggle3.2", "points": [[623.8, 379], [334, 379], [334, 402.2], [316, 402.2]]},
+      {"table": "panel.selector.1", "points": [[731.8, 179.2], [970, 179.2]]},
+      {"table": "panel.button.1", "points": [[797.8, 349], [958, 349], [958, 337.6], [970, 337.6]]},
+      {"table": "panel.toggle.1", "points": [[686.2, 379], [958, 379], [958, 377.6], [970, 377.6]]},
+      {"table": "panel.button.2", "points": [[797.8, 404.8], [958, 404.8], [958, 417.6], [970, 417.6]]}
+    ]
   }
 }

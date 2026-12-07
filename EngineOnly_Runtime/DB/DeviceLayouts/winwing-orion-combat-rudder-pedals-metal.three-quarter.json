@@ -1,0 +1,69 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "winwing-orion-combat-rudder-pedals-metal",
+  "photo": {"kind": "vendor", "url": "https://eu.winctrl.com/static/ipfs/QmYdPyER29hTnkxBteo5cEYZV6fTdQZ6CuiG9jZ9TJ3b4z", "sha256": "6ed20afd02ed7c9db492afce4ac83faf57e25a4b3b633cee10b136cb97bcff2d", "view": "three-quarter"},
+  "markers": {
+    "pedals.axis.rudder": [0.5, 0.5],
+    "pedals.axis.brake_left": [0.2, 0.23],
+    "pedals.axis.brake_right": [0.82, 0.45]
+  },
+  "parts": {
+    "pedals.axis.rudder": {
+      "type": "rudder",
+      "name": "Rudder",
+      "inputs": [
+        {"input": "JOY_RZ", "control": "pedals.axis.rudder"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "centre pivot bearing of the pedal frame above the base"
+    },
+    "pedals.axis.brake_left": {
+      "type": "brake",
+      "name": "Left toe brake",
+      "inputs": [
+        {"input": "JOY_RY", "control": "pedals.axis.brake_left"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "upper (toe) part of the left pedal plate"
+    },
+    "pedals.axis.brake_right": {
+      "type": "brake",
+      "name": "Right toe brake",
+      "inputs": [
+        {"input": "JOY_RX", "control": "pedals.axis.brake_right"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "upper (toe) part of the right pedal plate"
+    }
+  },
+  "unplaced": {},
+  "candidates": {},
+  "source": "JoyPro curated on the maker's photo (2026-12-05), the Orion combat rudder pedals (centre pivot, silver plates, ORION RUDDER label on the base) seen from the pilot's side, the heel rollers towards the camera",
+  "mappingSource": "catalog winwing.json: axes from a tester's DCS binds over several aircraft (Rz rudder, Rx right toe brake, Ry left toe brake) with 4098:BEF0 'WINCTRL Orion Combat Rudder Pedals Metal'",
+  "confidence": "medium",
+  "note": "Left and right assume the photo is taken from the pilot's seat (the heel rollers face the camera).",
+  "callouts": {
+    "version": 1,
+    "width": 2892,
+    "height": 1660,
+    "picture": [646, 30, 1600, 1600],
+    "rowHeight": 38,
+    "mainWidth": 323,
+    "modWidth": 209,
+    "otherY": -1,
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "left", "x": 30, "y": 784, "width": 570, "modifier": true, "spot": [0.5, 0.5], "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "pedals.axis.rudder"}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 30, "y": 352, "width": 570, "modifier": true, "spot": [0.2, 0.23], "rows": [{"input": "JOY_RY", "label": "RY", "icon": "axis", "part": "pedals.axis.brake_left"}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "right", "x": 2292, "y": 704, "width": 570, "modifier": true, "spot": [0.82, 0.45], "rows": [{"input": "JOY_RX", "label": "RX", "icon": "axis", "part": "pedals.axis.brake_right"}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.brake_left", "points": [[966, 398], [600, 398]]},
+      {"table": "pedals.axis.rudder", "points": [[1446, 830], [600, 830]]},
+      {"table": "pedals.axis.brake_right", "points": [[1958, 750], [2292, 750]]}
+    ]
+  }
+}

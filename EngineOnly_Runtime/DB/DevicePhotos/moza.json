@@ -163,7 +163,8 @@
       "page": "https://us.mozaracing.com/products/ay210-ffb-yoke-bundle",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20250913070148id_/https://us.mozaracing.com/cdn/shop/files/BA1-YOKE-BASE-2.webp",
-      "sha256": "76074c71f9bc621d78b82c948be46c8d35a0572deb65b9218e66e354a758cb24"
+      "sha256": "76074c71f9bc621d78b82c948be46c8d35a0572deb65b9218e66e354a758cb24",
+      "sha256Alt": ["92ecbf991679921a586c5602bdffa7485df71a90cc00374e38da89f5c0fe9719"]
     },
     {
       "model": "moza-ay210",
@@ -172,7 +173,8 @@
       "page": "https://us.mozaracing.com/products/ay210-ffb-yoke-bundle",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20261101142252id_/https://us.mozaracing.com/cdn/shop/files/BA1-YOKE-BASE-1-1_9374cb16-d758-4077-bc85-5d4d68f5ebb4.webp",
-      "sha256": "1afdad90f27485a093081254a85ad5b4b494bed0b3d56a5b6a9597cf33ae46c6"
+      "sha256": "1afdad90f27485a093081254a85ad5b4b494bed0b3d56a5b6a9597cf33ae46c6",
+      "sha256Alt": ["0e0fe22a645b3579f60f1739760e8c3b14a497d7d970fba9b467e4a6108fe4bd"]
     },
     {
       "model": "moza-ay210",
@@ -181,7 +183,8 @@
       "page": "https://us.mozaracing.com/products/ay210-ffb-yoke-bundle",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20250913063953id_/https://us.mozaracing.com/cdn/shop/files/BA1-YOKE-BASE-3.webp",
-      "sha256": "3a7ee2af277de4b0353cb6bde87ce50e6f37bebb60762e1cae47c4ffeb5f8027"
+      "sha256": "3a7ee2af277de4b0353cb6bde87ce50e6f37bebb60762e1cae47c4ffeb5f8027",
+      "sha256Alt": ["3fc6a4afc3ecf4ba14b90472ecc244cdaf1402fe5d68a15fbad8e9af11e16443"]
     },
     {
       "model": "moza-ay210",
@@ -190,7 +193,8 @@
       "page": "https://us.mozaracing.com/products/ay210-ffb-yoke-bundle",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20261101142314id_/https://us.mozaracing.com/cdn/shop/files/J04-YOKE-1_4173476a-10e9-4357-89ef-e98b036b2412.webp",
-      "sha256": "dff70afc45c46535d3b66dc95f0ca1564e6b0c52cf1e0c48d775d283621a80cd"
+      "sha256": "dff70afc45c46535d3b66dc95f0ca1564e6b0c52cf1e0c48d775d283621a80cd",
+      "sha256Alt": ["548650f6a38b5fa2dcaa8727cbdaea6749b0dd081c990dae9a16dd7a1052a570"]
     },
     {
       "model": "moza-ay210",
@@ -199,7 +203,8 @@
       "page": "https://us.mozaracing.com/products/ay210-ffb-yoke-bundle",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20261101142334id_/https://us.mozaracing.com/cdn/shop/files/J04-YOKE-4_1a2de85a-5075-472f-9b03-cef992867753.webp",
-      "sha256": "746e7cdcb991bb0d0da40e4a1c664f429428c52a0cba943f479d8b55a125107e"
+      "sha256": "746e7cdcb991bb0d0da40e4a1c664f429428c52a0cba943f479d8b55a125107e",
+      "sha256Alt": ["4f7989103a2a5aeca75445bd4c4a253ff35dc42ae28bbeaf2066882348bd7cd1"]
     },
     {
       "model": "moza-ay210",
@@ -208,7 +213,8 @@
       "page": "https://us.mozaracing.com/products/ay210-ffb-yoke-bundle",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20261101145753id_/https://us.mozaracing.com/cdn/shop/files/J04-YOKE-2_5b11fb41-61f8-4ccc-90a6-0a9eee111adb.webp",
-      "sha256": "8bb634973410ec9394834a515e33fd8b7500c904411e10d50ff5419c896e4ec4"
+      "sha256": "8bb634973410ec9394834a515e33fd8b7500c904411e10d50ff5419c896e4ec4",
+      "sha256Alt": ["aabca61a2e2e2fd1eacdd33b841ce8fede26afc7c360d2f8f20d85713eed664f"]
     },
     {
       "model": "moza-ay210",
@@ -549,7 +555,8 @@
       "page": "https://us.mozaracing.com/products/mfy-yoke",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250731124728id_/https://us.mozaracing.com/cdn/shop/files/J04-YOKE.webp",
-      "sha256": "dff70afc45c46535d3b66dc95f0ca1564e6b0c52cf1e0c48d775d283621a80cd"
+      "sha256": "dff70afc45c46535d3b66dc95f0ca1564e6b0c52cf1e0c48d775d283621a80cd",
+      "sha256Alt": ["548650f6a38b5fa2dcaa8727cbdaea6749b0dd081c990dae9a16dd7a1052a570"]
     },
     {
       "model": "moza-mfy",
@@ -585,7 +592,8 @@
       "page": "https://us.mozaracing.com/products/mfy-yoke",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20251104154459id_/https://us.mozaracing.com/cdn/shop/files/J04-YOKE-4.webp",
-      "sha256": "746e7cdcb991bb0d0da40e4a1c664f429428c52a0cba943f479d8b55a125107e"
+      "sha256": "746e7cdcb991bb0d0da40e4a1c664f429428c52a0cba943f479d8b55a125107e",
+      "sha256Alt": ["4f7989103a2a5aeca75445bd4c4a253ff35dc42ae28bbeaf2066882348bd7cd1"]
     },
     {
       "model": "moza-mgx1000",
@@ -806,7 +814,8 @@
       "page": "https://us.mozaracing.com/products/mtp-throttle",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260218153229id_/https://us.mozaracing.com/cdn/shop/files/MOZA-MTP-Throttle-img-1.webp",
-      "sha256": "f56be723ac9c00ffdadd22225eadb3c389965df58e35c3ea304528ca8a8e594b"
+      "sha256": "f56be723ac9c00ffdadd22225eadb3c389965df58e35c3ea304528ca8a8e594b",
+      "sha256Alt": ["0da6083a724e809f885d85d1d404c4cf78262ec7f6178a338dbf3a5c7c2d1fe7"]
     },
     {
       "model": "moza-mtp",
@@ -815,7 +824,8 @@
       "page": "https://us.mozaracing.com/products/mtp-throttle",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260218151338id_/https://us.mozaracing.com/cdn/shop/files/MOZA-MTP-Throttle-img-2.webp",
-      "sha256": "2b73f7b1da6d38c259493ccd339a9a62bc162533878411eb7e1e949b34076d14"
+      "sha256": "2b73f7b1da6d38c259493ccd339a9a62bc162533878411eb7e1e949b34076d14",
+      "sha256Alt": ["84312cad95bfaa0b043ffcd1b214fc747656388fe33541bfd99634fe618bd753"]
     },
     {
       "model": "moza-mtp",
@@ -908,7 +918,8 @@
       "page": "https://us.mozaracing.com/products/r12-wheelbase",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250731182540id_/https://us.mozaracing.com/cdn/shop/files/R12_V2-1.webp",
-      "sha256": "60cdaf8d125239f724e66ebf0517afda7781887efdb3534bb8fa9c4f3ea85d11"
+      "sha256": "60cdaf8d125239f724e66ebf0517afda7781887efdb3534bb8fa9c4f3ea85d11",
+      "sha256Alt": ["8cae8624b81329f0314d082efd42651c66253fafeeb6949561530ead60a8c180"]
     },
     {
       "model": "moza-r12",
@@ -1009,7 +1020,8 @@
       "page": "https://eu.mozaracing.com/products/r9v2-wheelbase",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20261101151653id_/https://eu.mozaracing.com/cdn/shop/files/R9V2.webp",
-      "sha256": "e988efba98918ec2ca59bad093c312b1d9b9af87233e611e9845d5fd543e6ad3"
+      "sha256": "e988efba98918ec2ca59bad093c312b1d9b9af87233e611e9845d5fd543e6ad3",
+      "sha256Alt": ["02289b66b788bcfa2c9f15a982a75015eae993f89af8fc237f842d1d0629a333"]
     },
     {
       "model": "moza-r9",
@@ -1078,6 +1090,105 @@
       "page": "https://us.mozaracing.com/products/crp2-pedals",
       "sha256": "d5a86f2777e5a8d1628cad42c18ac0230fa313a66868b95890a0f974f815030f",
       "confidence": "medium"
+    },
+    {
+      "model": "moza-ampcd",
+      "url": "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/MOZAAMPCDDisplayPanel.png",
+      "view": "three-quarter",
+      "page": "https://mozaracing.com/products/ampcd",
+      "sha256": "b6d69b1310604cea3498a85eee6ffd4594b996d71fb9a2ab6136d236f1c9e79c",
+      "confidence": "high",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "model": "moza-fmp18",
+      "url": "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/FMP18-1.png",
+      "view": "front",
+      "page": "https://mozaracing.com/products/fmp18",
+      "sha256": "a542196b8ca63007cdf52a9a2aa16573e638ef23e719fa19fdce95ec0b3962f0",
+      "confidence": "high",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "model": "moza-fmp18-fpp",
+      "url": "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/FMP18-1.png",
+      "view": "front",
+      "page": "https://mozaracing.com/products/fmp18",
+      "sha256": "a542196b8ca63007cdf52a9a2aa16573e638ef23e719fa19fdce95ec0b3962f0",
+      "confidence": "high",
+      "shows": ["panel.button.1", "panel.button.2", "panel.button.3", "panel.button.4", "panel.button.5", "panel.button.6", "panel.button.7", "panel.button.8", "panel.button.9", "panel.button.10", "panel.button.11", "panel.button.12", "panel.button.13", "panel.button.14", "panel.button.15", "panel.button.16", "panel.button.17", "panel.button.18", "panel.button.19", "panel.button.20", "panel.button.21", "panel.button.22", "panel.button.23", "panel.button.24", "panel.button.25", "panel.button.26", "panel.encoder.1", "panel.encoder.2", "panel.selector.1", "panel.toggle.1", "panel.toggle.2", "panel.toggle.3", "panel.toggle.4", "panel.toggle3.1", "panel.toggle3.2", "panel.toggle3.3", "panel.axis.1", "panel.axis.2", "panel.axis.3", "panel.axis.4", "panel.axis.5", "panel.axis.6", "panel.axis.7"],
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "model": "moza-fmp18-ddi",
+      "url": "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/FMP18-1.png",
+      "view": "front",
+      "page": "https://mozaracing.com/products/fmp18",
+      "sha256": "a542196b8ca63007cdf52a9a2aa16573e638ef23e719fa19fdce95ec0b3962f0",
+      "confidence": "high",
+      "shows": ["mfd.left.osb.t1", "mfd.left.osb.t2", "mfd.left.osb.t3", "mfd.left.osb.t4", "mfd.left.osb.t5", "mfd.left.osb.b1", "mfd.left.osb.b2", "mfd.left.osb.b3", "mfd.left.osb.b4", "mfd.left.osb.b5", "mfd.left.osb.l1", "mfd.left.osb.l2", "mfd.left.osb.l3", "mfd.left.osb.l4", "mfd.left.osb.l5", "mfd.left.osb.r1", "mfd.left.osb.r2", "mfd.left.osb.r3", "mfd.left.osb.r4", "mfd.left.osb.r5", "panel.selector.1", "panel.encoder.1", "panel.encoder.2"],
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "model": "moza-fmp18-ddi-right",
+      "url": "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/FMP18-1.png",
+      "view": "front",
+      "page": "https://mozaracing.com/products/fmp18",
+      "sha256": "a542196b8ca63007cdf52a9a2aa16573e638ef23e719fa19fdce95ec0b3962f0",
+      "confidence": "high",
+      "shows": ["mfd.right.osb.t1", "mfd.right.osb.t2", "mfd.right.osb.t3", "mfd.right.osb.t4", "mfd.right.osb.t5", "mfd.right.osb.b1", "mfd.right.osb.b2", "mfd.right.osb.b3", "mfd.right.osb.b4", "mfd.right.osb.b5", "mfd.right.osb.l1", "mfd.right.osb.l2", "mfd.right.osb.l3", "mfd.right.osb.l4", "mfd.right.osb.l5", "mfd.right.osb.r1", "mfd.right.osb.r2", "mfd.right.osb.r3", "mfd.right.osb.r4", "mfd.right.osb.r5", "panel.selector.1", "panel.encoder.1", "panel.encoder.2"],
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "model": "moza-fmp18",
+      "url": "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/FMP18-2.png",
+      "view": "three-quarter",
+      "page": "https://mozaracing.com/products/fmp18",
+      "sha256": "6396d87677402be41350cf8cf84a08a29ec45e64b11e98653a58687216275e93",
+      "confidence": "high",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "model": "moza-fmp18",
+      "url": "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/FMP18-4.png",
+      "view": "back",
+      "page": "https://mozaracing.com/products/fmp18",
+      "sha256": "20b67dcf879098995e6f8f65dbd5ae17af7985a9e90df95897adeaf8c033f37b",
+      "confidence": "high",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "model": "moza-crp-pedals",
+      "url": "https://mozaracing.com/wp-content/uploads/2021/06/CRP-Product-1.webp",
+      "view": "three-quarter",
+      "page": "https://web.archive.org/web/20250115082001/https://mozaracing.com/product/crp-pedals/",
+      "sha256": "b011be713759bb010db638ad70b313a7cff098eea46f07542de9b90b786dac28",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20230522174300id_/https://mozaracing.com/wp-content/uploads/2021/06/CRP-Product-1.webp",
+      "site": "mozaracing.com (archived)",
+      "width": 1000,
+      "height": 1000,
+      "shows": "MOZA CRP pedals (original CRP, gallery image 1 of the 'MOZA CRP Pedals | 3 Stage Clutch' product page; uploaded 2021-06, years before CRP2)"
+    },
+    {
+      "model": "moza-crp-pedals",
+      "url": "https://mozaracing.com/wp-content/uploads/2021/06/CRP-Product-2.webp",
+      "view": "side",
+      "page": "https://web.archive.org/web/20250115082001/https://mozaracing.com/product/crp-pedals/",
+      "sha256": "a3d0a17845d3c599552f83d9c237b3d7aa45521cf67f2fbcb78a05c32568f78d",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20230522174300id_/https://mozaracing.com/wp-content/uploads/2021/06/CRP-Product-2.webp",
+      "site": "mozaracing.com (archived)",
+      "width": 1000,
+      "height": 1000,
+      "shows": "MOZA CRP pedals (original CRP), gallery image 2 of the CRP product page"
     }
   ]
 }

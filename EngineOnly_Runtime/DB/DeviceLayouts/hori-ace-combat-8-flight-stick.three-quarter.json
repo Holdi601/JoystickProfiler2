@@ -97,14 +97,29 @@
   "note": "The stick has a throttle + brake lever pair on EACH side (ambidextrous). The catalog has one throttle and one brake part; they are placed on the left pair (outboard cylinder = throttle, inboard curved paddle = brake, mirrored from the labelled right pair). Which side the game/HID reports for these parts is unknown. Which button is the \"High-G button\" is not stated by HORI; the yellow striped button in the middle of the head is only a hidden candidate. The red \"CAUTION\" button carries the PlayStation circle symbol, the two dark buttons square and triangle.",
   "callouts": {
     "version": 1,
-    "width": 2076,
-    "height": 2076,
-    "picture": [38, 38, 2000, 2000],
+    "width": 3632,
+    "height": 2579,
+    "picture": [816, 371, 2000, 2000],
     "rowHeight": 48,
     "mainWidth": 408,
     "modWidth": 264,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 2409,
+    "tables": [
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "right", "x": 2874, "y": 932, "width": 720, "modifier": true, "spot": [0.627, 0.31], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "right", "x": 2874, "y": 1112, "width": 720, "modifier": true, "spot": [0.525, 0.4], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.twist", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 38, "y": 1542, "width": 720, "modifier": true, "spot": [0.49, 0.615], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "stick.gimbal", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "stick.gimbal", "noNumber": true}]},
+      {"id": "stick.axis.brake_lever", "title": "Brake lever", "parts": ["stick.axis.brake_lever"], "side": "right", "x": 2874, "y": 1402, "width": 720, "modifier": true, "spot": [0.385, 0.545], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.brake_lever", "noNumber": true}]},
+      {"id": "stick.axis.slider", "title": "Throttle lever", "parts": ["stick.axis.slider"], "side": "left", "x": 38, "y": 1362, "width": 720, "modifier": true, "spot": [0.29, 0.525], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.slider", "noNumber": true}]},
+      {"id": "stick.hat.1", "title": "Hat", "parts": ["stick.hat.1"], "side": "top", "x": 1508, "y": 38, "width": 720, "modifier": true, "spot": [0.526, 0.138], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.1", "title": "High-G button", "parts": ["stick.button.thumb.1"], "side": "other", "x": 38, "y": 2458, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "stick.axis.slider", "points": [[1396, 1421], [758, 1421]]},
+      {"table": "stick.gimbal", "points": [[1796, 1601], [758, 1601]]},
+      {"table": "stick.trigger", "points": [[2070, 991], [2874, 991]]},
+      {"table": "stick.axis.twist", "points": [[1866, 1171], [2874, 1171]]},
+      {"table": "stick.axis.brake_lever", "points": [[1586, 1461], [2874, 1461]]},
+      {"table": "stick.hat.1", "points": [[1868, 647], [1868, 313]]}
+    ]
   }
 }

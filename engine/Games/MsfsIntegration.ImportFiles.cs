@@ -20,13 +20,13 @@ namespace JoyPro.Engine.Games
     {
         public const string ImportFilesFolderName = "MSFS 2024 import files";
 
-        // Documents\JoyPro2\MSFS 2024 import files, beside the JoyPro 2 profiles (a folder the sim's file picker reaches);
+        // Documents\JoyPro2\MSFS 2024 import files (or the folder the user picked for JoyPro's files), beside the JoyPro 2 profiles (a folder the sim's file picker reaches);
         // with JOYPRO_DATA_DIR (tests, portable setups) inside that folder.
         public static string ImportFilesFolder()
         {
             string root = Environment.GetEnvironmentVariable("JOYPRO_DATA_DIR");
             if (string.IsNullOrWhiteSpace(root))
-                root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "JoyPro2");
+                root = global::JoyPro.Logging.JoyProLocations.DocumentsRoot(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
             return Path.Combine(root, ImportFilesFolderName);
         }
 
@@ -173,7 +173,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                result.Warnings.Add("Could not write the MSFS 2024 import files into " + folder + ": " + ex.Message);
+                result.Warnings.Add("Could not write the MSFS 2024 import files into " + folder + ": " + WriteProblems.Text(ex));
             }
             if (written.Count == 0)
                 return 0;

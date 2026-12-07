@@ -33,7 +33,7 @@ namespace JoyPro.Engine
             }
             catch (ArgumentException ex) when (!IsMissingOptionValue(ex))
             {
-                return Fail(ex.Message);
+                return Fail(WriteProblems.Text(ex));
             }
             if (args.Count > 0)
                 return Fail("Unknown ffb argument(s): " + string.Join(" ", args));
@@ -210,7 +210,7 @@ namespace JoyPro.Engine
             }
             catch (ArgumentException ex) when (!IsMissingOptionValue(ex))
             {
-                return Fail(ex.Message);
+                return Fail(WriteProblems.Text(ex));
             }
         }
 

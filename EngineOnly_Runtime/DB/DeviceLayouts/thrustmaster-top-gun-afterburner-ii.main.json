@@ -146,14 +146,33 @@
   "note": "Small photo (500 px). Same shell as the Afterburner: round POV button on the left of the head, striped top middle button, wedge top right button, three small buttons on the throttle's inner face. The trigger, the front right button, the throttle front button and the rocker face away from the camera.",
   "callouts": {
     "version": 1,
-    "width": 532,
-    "height": 372,
-    "picture": [16, 16, 500, 340],
+    "width": 1180,
+    "height": 580,
+    "picture": [340, 154, 500, 340],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 510,
+    "tables": [
+      {"id": "stack:throttle.button.1", "title": "Throttle back: lower button (5) / middle button (6) / upper button (7)", "parts": ["throttle.button.1", "throttle.button.2", "throttle.button.3"], "side": "left", "x": 16, "y": 262.7, "width": 300, "modifier": true, "spot": [0.2993, 0.3327], "rows": [{"input": "", "label": "Throttle back, lower button (5) Press", "icon": "button", "part": "throttle.button.1", "noNumber": true}, {"input": "", "label": "Throttle back, middle button (6) Press", "icon": "button", "part": "throttle.button.2", "noNumber": true}, {"input": "", "label": "Throttle back, upper button (7) Press", "icon": "button", "part": "throttle.button.3", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Trigger (1)", "parts": ["stick.trigger"], "side": "other", "x": 16, "y": 530, "width": 300, "modifier": true, "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "right", "x": 864, "y": 222.1, "width": 300, "modifier": true, "spot": [0.83, 0.25], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.twist", "noNumber": true}]},
+      {"id": "throttle.axis.main", "title": "Throttle", "parts": ["throttle.axis.main"], "side": "left", "x": 16, "y": 222.7, "width": 300, "modifier": true, "spot": [0.17, 0.33], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.main", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 864, "y": 283, "width": 300, "modifier": true, "spot": [0.8, 0.45], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "stick.gimbal", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "stick.gimbal", "noNumber": true}]},
+      {"id": "stick.hat.1", "title": "POV hat", "parts": ["stick.hat.1"], "side": "top", "x": 540, "y": 16, "width": 300, "modifier": true, "spot": [0.788, 0.1], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.1", "title": "Top middle button (2)", "parts": ["stick.button.thumb.1"], "side": "right", "x": 864, "y": 182.1, "width": 300, "modifier": true, "spot": [0.83, 0.1], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.2", "title": "Front right button (3)", "parts": ["stick.button.thumb.2"], "side": "other", "x": 322, "y": 530, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.2", "noNumber": true}]},
+      {"id": "stick.button.thumb.3", "title": "Top right button (4)", "parts": ["stick.button.thumb.3"], "side": "right", "x": 864, "y": 142.1, "width": 300, "modifier": true, "spot": [0.872, 0.11], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.3", "noNumber": true}]},
+      {"id": "throttle.button.4", "title": "Throttle front button (8)", "parts": ["throttle.button.4"], "side": "other", "x": 628, "y": 530, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.button.4", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "throttle.axis.main", "points": [[425, 266.2], [425, 246.7], [316, 246.7]]},
+      {"table": "stack:throttle.button.1", "points": [[489.7, 267.1], [489.7, 286.7], [316, 286.7]]},
+      {"table": "stick.button.thumb.3", "points": [[776, 191.4], [776, 166.1], [864, 166.1]]},
+      {"table": "stick.button.thumb.1", "points": [[755, 188], [755, 206.1], [864, 206.1]]},
+      {"table": "stick.axis.twist", "points": [[755, 239], [852, 239], [852, 246.1], [864, 246.1]]},
+      {"table": "stick.gimbal", "points": [[740, 307], [864, 307]]},
+      {"table": "stick.hat.1", "points": [[734, 188], [734, 142], [690, 142], [690, 130]]}
+    ]
   }
 }

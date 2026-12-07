@@ -132,7 +132,7 @@ public sealed class TesterBatch265Tests
             Assert.Equal(["F-100D", "F-16C_50"], thrust.Aircraft.Items.Select(i => i.Plane).ToList());
             Assert.Equal(["F-100D", "F-16C_50"], thrust.Aircraft.CheckedPlanes);
             Assert.False(thrust.Aircraft.HasChanges);
-            Assert.DoesNotContain(fake.Calls.Skip(calls), Writes);
+            lock (fake.Calls) Assert.DoesNotContain(fake.Calls.Skip(calls).ToList(), Writes);
 
             // The list's own filter box keeps the lead.
             thrust.Aircraft.FilterText = "F-";
@@ -163,7 +163,7 @@ public sealed class TesterBatch265Tests
             Assert.DoesNotContain(thrust.Aircraft.Visible, i => i.IsFilterMatch);
             Assert.StartsWith("Same meaning", thrust.Aircraft.Visible[0].GroupHeader);
             Assert.EndsWith("(2)", thrust.Aircraft.Visible[0].GroupHeader);
-            Assert.DoesNotContain(fake.Calls.Skip(calls), Writes);
+            lock (fake.Calls) Assert.DoesNotContain(fake.Calls.Skip(calls).ToList(), Writes);
         }
         finally
         {
@@ -384,7 +384,7 @@ public sealed class TesterBatch265Tests
             Assert.Equal(UiStage.Binds, vm.CurrentStage);
             await RelationBuilderTests.WaitForAsync(() => vm.SelectedBind?.RelationName == "Flare");
             Assert.Equal("Flare", vm.SelectedBind?.RelationName);
-            Assert.DoesNotContain(fake.Calls, Writes);
+            lock (fake.Calls) Assert.DoesNotContain(fake.Calls.ToList(), Writes);
 
             // Back: the relation again.
             Assert.True(vm.CanNavigateBack);

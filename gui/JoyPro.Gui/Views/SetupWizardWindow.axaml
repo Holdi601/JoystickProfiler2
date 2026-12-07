@@ -1,4 +1,4 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="using:JoyPro.Gui.Localization"
         xmlns:vm="using:JoyPro.Gui.ViewModels"
@@ -305,6 +305,10 @@
                                             <StackPanel Grid.Column="1" Spacing="2">
                                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                 <TextBlock Text="{Binding Details}" Classes="muted" />
+                                                <!-- (2.7.7) JoyPro took it for the wrong model: pick the real one -->
+                                                <Button Classes="small" HorizontalAlignment="Left" Padding="6,1" Content="{l:T 'Wrong device?'}"
+                                                        Command="{Binding $parent[Window].((vm:SetupWizardViewModel)DataContext).ReportWrongDeviceCommand}" CommandParameter="{Binding}"
+                                                        ToolTip.Tip="{l:T 'JoyPro took this device for the wrong model: pick the real one from the device list. JoyPro remembers it and keeps a short report so the next version recognises it.'}" />
                                             </StackPanel>
                                             <ComboBox Grid.Column="2" Width="240" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" VerticalAlignment="Top"
                                                       ToolTip.Tip="{l:T 'What this device is for'}" />
@@ -313,6 +317,11 @@
                                                 <TextBlock Text="{l:T 'Grip:'}" VerticalAlignment="Center" />
                                                 <ComboBox Width="380" ItemsSource="{Binding Grips}" SelectedItem="{Binding SelectedGrip}" PlaceholderText="{l:T 'Pick the grip on this base'}" />
                                                 <TextBlock Text="{l:T 'pick the grip to use this device'}" Classes="warnText" VerticalAlignment="Center" IsVisible="{Binding NeedsGrip}" />
+                                                <!-- (2.7.7) opt-in, unticked by default: most own one grip -->
+                                                <CheckBox x:Name="GripSwapBox" IsChecked="{Binding SwapsGrips}" IsVisible="{Binding CanSwapGrips}" VerticalAlignment="Center"
+                                                          ToolTip.Tip="{l:T 'Tick this only if you own several grips for this base and change them depending on the aircraft: JoyPro then asks which grip each aircraft is flown with'}">
+                                                    <TextBlock Text="{l:T 'I swap grips on this base between aircraft'}" TextWrapping="Wrap" />
+                                                </CheckBox>
                                             </WrapPanel>
                                             <!-- The picture choice right here (walkthrough 2026-11-29: only a small drawing, no way to get the
                                                  maker's photo or an own picture on this step). -->
@@ -416,6 +425,38 @@
                                 <RadioButton x:Name="HeadTrackingNoRadio" GroupName="HeadTracking" IsChecked="{Binding HeadTrackingNo}">
                                     <TextBlock Text="{l:T 'No – put looking around on a hat of my stick or throttle'}" TextWrapping="Wrap" />
                                 </RadioButton>
+                            </StackPanel>
+                        </Border>
+                        <!-- (2.7.7) A grip per aircraft: a base that takes several grips, per aircraft of the priority list -->
+                        <Border x:Name="AircraftGripCard" Classes="surface" IsVisible="{Binding HasAircraftGripRows}">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="h2" Text="{l:T 'Which grip for which aircraft?'}" TextWrapping="Wrap" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.85" Text="{l:T 'Your base takes several grips. JoyPro plans each aircraft for the grip you fly it with. The grip on the base is picked already.'}" />
+                                <ItemsControl ItemsSource="{Binding AircraftGripRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="models:SetupAircraftGripItem">
+                                            <StackPanel Spacing="4" Margin="0,0,0,10">
+                                                <TextBlock Text="{Binding Question}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Grips}" SelectedItem="{Binding SelectedGrip}" PlaceholderText="{l:T 'Pick the grip on this base'}">
+                                                    <!-- (long grip names wrap: never cut) -->
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:SetupRoleOption">
+                                                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                                        </DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                                <WrapPanel ItemSpacing="6" LineSpacing="4">
+                                                    <Button Classes="small" Content="{l:T 'Always this grip'}" IsVisible="{Binding IsPerAircraft}"
+                                                            Command="{Binding $parent[Window].((vm:SetupWizardViewModel)DataContext).AlwaysThisGripCommand}" CommandParameter="{Binding}"
+                                                            ToolTip.Tip="{l:T 'Use this grip for every aircraft on this base and do not ask again'}" />
+                                                    <Button Classes="small" Content="{l:T 'Ask per aircraft'}" IsVisible="{Binding IsAlways}"
+                                                            Command="{Binding $parent[Window].((vm:SetupWizardViewModel)DataContext).AskGripPerAircraftCommand}" CommandParameter="{Binding}"
+                                                            ToolTip.Tip="{l:T 'Pick the grip for each aircraft on this base'}" />
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
                         </Border>
                         <Border Classes="surface">

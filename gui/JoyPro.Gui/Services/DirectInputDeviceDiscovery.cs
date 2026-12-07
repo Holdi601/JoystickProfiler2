@@ -49,7 +49,7 @@ internal static class DirectInputDeviceDiscovery
         }
         catch (Exception ex)
         {
-            warnings?.Add(T("DirectInput query failed: {0}", ex.Message));
+            warnings?.Add(T("DirectInput query failed: {0}", UiErrors.Text(ex)));
         }
         finally
         {

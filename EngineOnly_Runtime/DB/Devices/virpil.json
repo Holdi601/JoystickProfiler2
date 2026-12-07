@@ -3,7 +3,9 @@
   "officialHosts": [
     "virpil-controls.eu",
     "support.virpil.com",
-    "virpil.com"
+    "virpil.com",
+    "virpil-controls.com",
+    "cdn.shopify.com/s/files/1/0950/8264/3722/"
   ],
   "devices": [
     {
@@ -23,20 +25,23 @@
           "03EB:2044",
           "03EB:2042",
           "3344:40CC",
-          "3344:40D5"
+          "3344:40D5",
+          "3344:40CA",
+          "3344:C0CC"
         ],
         "names": [
           "R-VPC Stick WarBRD",
           "L-VPC Stick WarBRD",
           "VPC Stick WarBRD"
         ],
-        "note": "Virpil shows a hand prefix in the HID/DirectInput name (R-VPC / L-VPC, or RIGHT / LEFT). VID:PID depends on base + grip + hand + firmware and can be changed in the VPC Configurator, so match on the base entry and let the user pick the grip. EDRefCard lists 3344:40CB/00CB/412F as right and 3344:80CB/C0CB as left Constellation ALPHA on this base; 03EB:2042/2044/2046/2048 = old Atmel-VID firmware (Delta L/R, Alpha L/R). User's L-VPC Stick WarBRD = 3344:80CB."
+        "note": "Virpil shows a hand prefix in the HID/DirectInput name (R-VPC / L-VPC, or RIGHT / LEFT). VID:PID depends on base + grip + hand + firmware and can be changed in the VPC Configurator, so match on the base entry and let the user pick the grip. EDRefCard lists 3344:40CB/00CB/412F as right and 3344:80CB/C0CB as left Constellation ALPHA on this base; 03EB:2042/2044/2046/2048 = old Atmel-VID firmware (Delta L/R, Alpha L/R). User's L-VPC Stick WarBRD = 3344:80CB. SKU VPC-106 (original WarBRD base, replaced by the WarBRD-D base). Maker: 'Compatible With All VIRPIL Grips and Thrustmaster Grips'. The base itself has no buttons or hats; it adds only X/Y. 3344:40CA and 3344:C0CC (firmware 20250730) report 'R-VPC Stick WarBRD' in linux-hardware.org USB probes (https://linux-hardware.org/?id=usb:3344-c0cc); the grip on them is not named."
       },
-      "productUrl": "https://virpil-controls.eu/vpc-warbrd-d-base.html",
+      "productUrl": "https://web.archive.org/web/20230315104803/https://virpil-controls.eu/vpc-warbrd-base.html",
       "sources": [
         "https://www.edrefcard.info/devices",
         "https://support.virpil.com/en/support/solutions/articles/47001285160-vpc-warbrd-grip",
-        "https://linux-hardware.org/?id=usb:3344-40cc"
+        "https://linux-hardware.org/?id=usb:3344-40cc",
+        "https://web.archive.org/web/20230315104803/https://virpil-controls.eu/vpc-warbrd-base.html"
       ],
       "confidence": "medium",
       "axes": [
@@ -112,14 +117,15 @@
           "3344:0390",
           "3344:4390",
           "3344:4391",
-          "3344:8390"
+          "3344:8390",
+          "3344:0393"
         ],
         "names": [
           "L-VPC Stick MT-50CM3",
           "R-VPC Stick MT-50CM3",
           "VPC Stick MT-50CM3"
         ],
-        "note": "Virpil shows a hand prefix in the HID/DirectInput name (R-VPC / L-VPC, or RIGHT / LEFT). VID:PID depends on base + grip + hand + firmware and can be changed in the VPC Configurator, so match on the base entry and let the user pick the grip. 3344:838F = 'L-VPC Stick MT-50CM3' (open-vpc lsusb); 3344:0388 = 'VPC Stick MT-50CM3 with Constellation Alpha (Right)' (EDCD button map)."
+        "note": "Virpil shows a hand prefix in the HID/DirectInput name (R-VPC / L-VPC, or RIGHT / LEFT). VID:PID depends on base + grip + hand + firmware and can be changed in the VPC Configurator, so match on the base entry and let the user pick the grip. 3344:838F = 'L-VPC Stick MT-50CM3' (open-vpc lsusb); 3344:0388 = 'VPC Stick MT-50CM3 with Constellation Alpha (Right)' (EDCD button map). 3344:0393 = 'VPC Stick MT-50CM3' (no hand prefix) in a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:3344-0393)."
       },
       "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-109-cm3_2025_01.jpg",
       "productUrl": "https://virpil-controls.eu/vpc-mongoost-50cm3-base.html",
@@ -183,20 +189,26 @@
       "kind": "stick",
       "hand": "right",
       "base": "virpil-warbrd-d-base",
-      "fitsBases": ["virpil-warbrd-base", "virpil-mongoost-50cm3-base", "virpil-mongoost-50cm2-base"],
+      "fitsBases": [
+        "virpil-warbrd-base",
+        "virpil-mongoost-50cm3-base",
+        "virpil-mongoost-50cm2-base",
+        "moza-ab9"
+      ],
       "identify": {
         "vidPids": [
           "3344:43F5",
           "3344:43F4",
           "3344:4390",
           "3344:40D4",
-          "3344:0390"
+          "3344:0390",
+          "3344:00D4"
         ],
         "names": [
           "R-VPC Stick WarBRD-D",
           "R-VPC Stick MT-50CM3"
         ],
-        "note": "Grip numbering = what the grip reports on any Virpil base (VPC Configurator factory default); the base adds JOY_X/JOY_Y. Fits WarBRD, WarBRD-D and MT-50CM2/CM3 bases (same grip numbering; the PID reflects the base)."
+        "note": "Grip numbering = what the grip reports on any Virpil base (VPC Configurator factory default); the base adds JOY_X/JOY_Y. Fits WarBRD, WarBRD-D and MT-50CM2/CM3 bases (same grip numbering; the PID reflects the base). 3344:00D4 from the community Elite button map 334400D4 ('VPC WarBRD Constellation Alpha Prime (Right)'): its button and axis names match this numbering (flip trigger 1-3, trigger 4/5, pinky button 31, lever 32)."
       },
       "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-prime-r_2024_01.jpg",
       "productUrl": "https://virpil-controls.eu/vpc-constellation-alpha-prime-r.html",
@@ -735,7 +747,7 @@
       "kind": "stick",
       "hand": "right",
       "base": "virpil-warbrd-base",
-      "fitsBases": ["virpil-warbrd-d-base", "virpil-mongoost-50cm3-base", "virpil-mongoost-50cm2-base"],
+      "fitsBases": ["virpil-warbrd-d-base", "virpil-mongoost-50cm3-base", "virpil-mongoost-50cm2-base", "moza-ab9"],
       "identify": {
         "vidPids": [
           "3344:40CB",
@@ -1007,7 +1019,7 @@
       "kind": "stick",
       "hand": "right",
       "base": "virpil-warbrd-base",
-      "fitsBases": ["virpil-warbrd-d-base", "virpil-mongoost-50cm3-base", "virpil-mongoost-50cm2-base"],
+      "fitsBases": ["virpil-warbrd-d-base", "virpil-mongoost-50cm3-base", "virpil-mongoost-50cm2-base", "moza-ab9"],
       "identify": {
         "vidPids": [
           "3344:40CB",
@@ -1541,19 +1553,24 @@
       "kind": "stick",
       "hand": "right",
       "base": "virpil-warbrd-base",
-      "fitsBases": ["virpil-warbrd-d-base", "virpil-mongoost-50cm3-base", "virpil-mongoost-50cm2-base"],
+      "fitsBases": [
+        "virpil-warbrd-d-base",
+        "virpil-mongoost-50cm3-base",
+        "virpil-mongoost-50cm2-base",
+        "moza-ab9"
+      ],
       "identify": {
         "names": [
           "R-VPC Stick WarBRD"
         ],
-        "note": "Grip numbering = what the grip reports on any Virpil base (VPC Configurator factory default); the base adds JOY_X/JOY_Y. Buttons 4-12 read as an 8-way hat with push from a perspective sheet (positions inferred from box geometry)."
+        "note": "Grip numbering = what the grip reports on any Virpil base (VPC Configurator factory default, current sheet in support article 47001285160, uploaded 2026-02); the base adds JOY_X/JOY_Y, the twist is rZ. 3 = small round button on the head, 4-12 = 8-way top hat (4 push, 5 up, then clockwise to 12 up-left: the sheet's 3x3 box grid is the same grid as on the older sheet 47001250822, shifted by one), 13-17 = side hat (13 push, 14 up, 15 right, 16 down, 17 left), 18 = button at the foot of the handle. The older layout is virpil-warbrd-grip-classic."
       },
       "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-006_2024-001_2.jpg",
-      "productUrl": "https://virpil-controls.eu/vpc-warbrd-grip.html",
+      "productUrl": "https://web.archive.org/web/20251213022422/https://virpil-controls.eu/vpc-warbrd-grip.html",
       "sources": [
         "https://support.virpil.com/en/support/solutions/articles/47001285160-vpc-warbrd-grip"
       ],
-      "confidence": "medium",
+      "confidence": "high",
       "axes": [
         {
           "input": "JOY_RZ",
@@ -1674,9 +1691,9 @@
         },
         {
           "input": "JOY_BTN18",
-          "control": "stick.button.thumb.2",
-          "finger": "thumb",
-          "label": "Pinky button",
+          "control": "stick.pinky.button",
+          "finger": "pinky",
+          "label": "button at the foot of the handle",
           "type": "momentary"
         }
       ]
@@ -1687,19 +1704,25 @@
       "kind": "stick",
       "hand": "right",
       "base": "virpil-mongoost-50cm2-base",
-      "fitsBases": ["virpil-warbrd-base", "virpil-warbrd-d-base", "virpil-mongoost-50cm3-base"],
+      "fitsBases": [
+        "virpil-warbrd-base",
+        "virpil-warbrd-d-base",
+        "virpil-mongoost-50cm3-base",
+        "moza-ab9"
+      ],
       "identify": {
         "names": [
           "VPC Stick MT-50CM2",
           "R-VPC Stick MT-50CM2"
         ],
-        "note": "Grip numbering = what the grip reports on any Virpil base (VPC Configurator factory default); the base adds JOY_X/JOY_Y. Discontinued. Hat 'U/L/R/D' on the sheet is a real POV hat (JOY_BTN_POV1_*), button 3 = its push. No twist axis; Z = pinky lever."
+        "note": "Grip numbering = what the grip reports on any Virpil base (VPC Configurator factory default); the base adds JOY_X/JOY_Y. Discontinued (SKU VPC-007, product page archived 2024-05). Hat 'U/L/R/D' on the sheet is a real POV hat (JOY_BTN_POV1_*), button 3 = its push. No twist axis; Z = pinky lever (27 = its button). 28 and 20 are the two directions of ONE index lever below the head (28 up, 20 down), not two separate buttons. Every hat direction on the official sheet is listed: POV 3/U/R/D/L, square hat 5-9, ribbed hat 11-15, rear hat 21-25, side rocker 17-19."
       },
-      "productUrl": "https://support.virpil.com/en/support/solutions/articles/47001250820-vpc-mongoost-50cm2-grip",
+      "productUrl": "https://web.archive.org/web/20240520211028/https://virpil-controls.eu/vpc-mongoost-50cm2-grip.html",
       "sources": [
-        "https://support.virpil.com/en/support/solutions/articles/47001250820-vpc-mongoost-50cm2-grip"
+        "https://support.virpil.com/en/support/solutions/articles/47001250820-vpc-mongoost-50cm2-grip",
+        "https://web.archive.org/web/20240520211028/https://virpil-controls.eu/vpc-mongoost-50cm2-grip.html"
       ],
-      "confidence": "medium",
+      "confidence": "high",
       "axes": [
         {
           "input": "JOY_Z",
@@ -1781,14 +1804,14 @@
           "input": "JOY_BTN20",
           "control": "stick.button.index_lower",
           "finger": "index",
-          "label": "Index-lower paddle",
+          "label": "Index lever down (pulled)",
           "type": "momentary"
         },
         {
           "input": "JOY_BTN28",
           "control": "stick.button.index.1",
           "finger": "index",
-          "label": "Index paddle (up position)",
+          "label": "Index lever up",
           "type": "momentary"
         },
         {
@@ -1911,11 +1934,16 @@
     },
     {
       "id": "virpil-vfx-grip",
-      "name": "Virpil VPC V.F.X Grip",
+      "name": "Virpil VPC V.F.X Grip (F-14 Tomcat style)",
       "kind": "stick",
       "hand": "right",
       "base": "virpil-mongoost-50cm3-base",
-      "fitsBases": ["virpil-warbrd-base", "virpil-warbrd-d-base", "virpil-mongoost-50cm2-base"],
+      "fitsBases": [
+        "virpil-warbrd-base",
+        "virpil-warbrd-d-base",
+        "virpil-mongoost-50cm2-base",
+        "moza-ab9"
+      ],
       "identify": {
         "names": [
           "R-VPC Stick MT-50CM3",
@@ -1924,7 +1952,7 @@
         "note": "Grip numbering = what the grip reports on any Virpil base (VPC Configurator factory default); the base adds JOY_X/JOY_Y. Axes: Z = twist, S = lever, D = dial (assumed SLIDER2). Button numbering of the left switch block (7-10, 2) is positional, not individually named on the sheet."
       },
       "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-008_2024-001.jpg",
-      "productUrl": "https://virpil-controls.eu/vpc-vfx-grip.html",
+      "productUrl": "https://web.archive.org/web/20260511062209/https://virpil-controls.eu/vpc-vfx-grip.html",
       "sources": [
         "https://support.virpil.com/en/support/solutions/articles/47001250821-vpc-v-f-x-grip"
       ],
@@ -1963,9 +1991,10 @@
         },
         {
           "input": "JOY_BTN3",
-          "control": "stick.button.thumb.1",
-          "finger": "thumb",
-          "type": "momentary"
+          "control": "stick.button.index_lower",
+          "finger": "middle",
+          "type": "momentary",
+          "label": "front button below the trigger"
         },
         {
           "input": "JOY_BTN5",
@@ -1984,29 +2013,29 @@
           "input": "JOY_BTN7",
           "control": "stick.button.thumb.4",
           "finger": "thumb",
-          "label": "Mode switch",
-          "type": "momentary"
+          "label": "selector position (boxes 7 top .. 10 bottom on the sheet)",
+          "type": "selector"
         },
         {
           "input": "JOY_BTN8",
           "control": "stick.button.thumb.5",
           "finger": "thumb",
-          "label": "Mode switch",
-          "type": "momentary"
+          "label": "selector position (boxes 7 top .. 10 bottom on the sheet)",
+          "type": "selector"
         },
         {
           "input": "JOY_BTN9",
           "control": "stick.button.thumb.6",
           "finger": "thumb",
-          "label": "Mode switch",
-          "type": "momentary"
+          "label": "selector position (boxes 7 top .. 10 bottom on the sheet)",
+          "type": "selector"
         },
         {
           "input": "JOY_BTN10",
           "control": "stick.button.thumb.7",
           "finger": "thumb",
-          "label": "Mode switch",
-          "type": "momentary"
+          "label": "selector position (boxes 7 top .. 10 bottom on the sheet)",
+          "type": "selector"
         },
         {
           "input": "JOY_BTN11",
@@ -2061,9 +2090,10 @@
         },
         {
           "input": "JOY_BTN4",
-          "control": "stick.pinky.button",
+          "control": "stick.pinky.lever",
           "finger": "pinky",
-          "type": "momentary"
+          "type": "momentary",
+          "label": "paddle lever button (with axis S)"
         },
         {
           "input": "JOY_BTN13",
@@ -2087,7 +2117,12 @@
       "kind": "stick",
       "hand": "right",
       "base": "virpil-mongoost-50cm3-base",
-      "fitsBases": ["virpil-warbrd-base", "virpil-warbrd-d-base", "virpil-mongoost-50cm2-base"],
+      "fitsBases": [
+        "virpil-warbrd-base",
+        "virpil-warbrd-d-base",
+        "virpil-mongoost-50cm2-base",
+        "moza-ab9"
+      ],
       "identify": {
         "names": [
           "R-VPC Stick CDT-AERO",
@@ -2095,8 +2130,8 @@
         ],
         "note": "Grip numbering = what the grip reports on any Virpil base (VPC Configurator factory default); the base adds JOY_X/JOY_Y. The sheet also defines a Mode layer (M1/M2) with shifted numbers (25-36 range); only the default layer is listed. Hat/direction positions read from a perspective sheet."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-017-r_02.jpg",
-      "productUrl": "https://virpil-controls.eu/cdt-aero-r-grip.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-cdt-aero-r-grip.1536.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/cdt-aero-r-grip",
       "sources": [
         "https://support.virpil.com/en/support/solutions/articles/47001285226-vpc-cdt-aero-r-grip"
       ],
@@ -2293,7 +2328,11 @@
       "kind": "stick",
       "hand": "left",
       "base": "virpil-mongoost-50cm3-base",
-      "fitsBases": ["virpil-warbrd-base", "virpil-warbrd-d-base", "virpil-mongoost-50cm2-base"],
+      "fitsBases": [
+        "virpil-warbrd-base",
+        "virpil-warbrd-d-base",
+        "virpil-mongoost-50cm2-base"
+      ],
       "identify": {
         "names": [
           "L-VPC Stick CDT-AERO",
@@ -2301,8 +2340,8 @@
         ],
         "note": "Grip numbering from the official VPC CDT-AERO L button sheet (support.virpil.com PDF, default layer): identical numbers to the CDT-AERO-R (mirror grip). Flip trigger 1/2, trigger 3/4, SLDR lever, rZ twist, rX/rY ministick, 12 ministick press. A separate 2-Way Mode sheet moves hat directions into an M1/M2 layer (25-36 range); only the default layer is listed. The USB VID:PID is the one of the base the grip sits on."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-017-l_02.jpg",
-      "productUrl": "https://virpil-controls.eu/cdt-aero-l-grip.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-017-L_02.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/cdt-aero-l-grip",
       "sources": [
         "https://support.virpil.com/en/support/solutions/articles/47001285225-vpc-cdt-aero-l-grip"
       ],
@@ -2503,10 +2542,13 @@
           "R-VPC CDT-AEROMAX",
           "VPC CDT-AEROMAX R"
         ],
-        "note": "All-in-one flightstick (grip + base). Official sheet (default layer): Z = grip twist, rZ = analog lever on the grip front below the trigger, SLDR = left base lever, DIAL = right base lever (ribbed top), X/Y = base, rX/rY = ministick. Buttons as the CDT-AERO-R grip. Correction 2026-10: earlier entry called SLDR the grip lever and rZ the right base lever; inputs kept, control names fixed to the sheet. A separate 2-Way Mode sheet puts hat directions into an M1/M2 layer."
+        "note": "All-in-one flightstick (grip + base). Official sheet (default layer): Z = grip twist, rZ = analog lever on the grip front below the trigger, SLDR = left base lever, DIAL = right base lever (ribbed top), X/Y = base, rX/rY = ministick. Buttons as the CDT-AERO-R grip. Correction 2026-10: earlier entry called SLDR the grip lever and rZ the right base lever; inputs kept, control names fixed to the sheet. A separate 2-Way Mode sheet puts hat directions into an M1/M2 layer. 3344:44C4 from the community Elite button map 334444C4 ('Virpil CDT-AEROMAX-R Flightstick'). That map's button names differ from the official sheet (it puts trigger stage 1 on button 1 and the brake lever on rZ); the inputs here stay as the official sheet.",
+        "vidPids": [
+          "3344:44C4"
+        ]
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-120-r_01.jpg",
-      "productUrl": "https://virpil-controls.eu/cdt-aeromax-r-flightstick.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-cdt-aeromax-r-flightstick.1378.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/cdt-aeromax-r-flightstick",
       "sources": [
         "https://support.virpil.com/en/support/solutions/articles/47001285228-vpc-cdt-aeromax-r-flightstick"
       ],
@@ -2728,8 +2770,8 @@
         ],
         "note": "Official VPC CDT-AEROMAX L sheet (default layer): button numbers identical to the AEROMAX-R / CDT-AERO grips (mirror). Axes: X/Y base, Z grip twist, rX/rY ministick, rZ = analog lever on the grip front, SLDR = left base lever (ribbed top), DIAL = right base lever. A separate 2-Way Mode sheet puts hat directions into an M1/M2 layer."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-120-l_01.jpg",
-      "productUrl": "https://virpil-controls.eu/cdt-aeromax-l-flightstick.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-L_01.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/cdt-aeromax-l-flightstick",
       "sources": [
         "https://support.virpil.com/en/support/solutions/articles/47001285227-vpc-cdt-aeromax-l-flightstick"
       ],
@@ -2951,7 +2993,7 @@
         ],
         "note": "RZ = AEROMAX-R flightstick on a built-in Z-extension (space-sim omnithrottle) with the same grip, lockable twist and optional base lever modules. No own sheet: Virpil's RZ product page links the AEROMAX-R template, so the AEROMAX-R Configurator 2.0 numbering is applied (sibling). The older AEROMAX template (classic/Cadet firmware, article 47001275883) numbers differently: 1/2 trigger stages, 3/4 flip trigger up/down, a MODE switch with hats on 13-24 (mode 1) / 25-36 (mode 2); check which layout the device's profile uses."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-120-rz_08.jpg",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-RZ_08.jpg",
       "productUrl": "https://virpil-controls.eu/cdt-aeromax-rz-flightstick-omnithrottle.html",
       "sources": [
         "https://virpil-controls.eu/cdt-aeromax-rz-flightstick-omnithrottle.html",
@@ -3177,7 +3219,7 @@
         ],
         "note": "LZ = AEROMAX-L flightstick on a built-in Z-extension (space-sim omnithrottle) with the same grip, lockable twist and optional base lever modules. No own sheet: the AEROMAX-L Configurator 2.0 numbering is applied (sibling; Virpil's LZ product page links the AEROMAX template). The older AEROMAX template (classic/Cadet firmware, article 47001275883) numbers differently: 1/2 trigger stages, 3/4 flip trigger up/down, a MODE switch with hats on 13-24 (mode 1) / 25-36 (mode 2); check which layout the device's profile uses."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-120-lz_08.jpg",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-120-LZ_08.jpg",
       "productUrl": "https://virpil-controls.eu/cdt-aeromax-lz-flightstick-omnithrottle.html",
       "sources": [
         "https://virpil-controls.eu/cdt-aeromax-lz-flightstick-omnithrottle.html",
@@ -3397,7 +3439,12 @@
       "kind": "stick",
       "hand": "right",
       "base": "virpil-mongoost-50cm3-base",
-      "fitsBases": ["virpil-warbrd-base", "virpil-warbrd-d-base", "virpil-mongoost-50cm2-base"],
+      "fitsBases": [
+        "virpil-warbrd-base",
+        "virpil-warbrd-d-base",
+        "virpil-mongoost-50cm2-base",
+        "moza-ab9"
+      ],
       "identify": {
         "vidPids": [
           "3344:4393"
@@ -3407,7 +3454,7 @@
           "VPC FLNKR Grip"
         ]
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-015_01.jpg",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-015_02.jpg",
       "productUrl": "https://virpil-controls.eu/vpc-flnkr-grip.html",
       "sources": [
         "https://virpil-controls.eu/vpc-flnkr-grip.html",
@@ -3641,15 +3688,19 @@
       "kind": "stick",
       "hand": "right",
       "base": "virpil-mongoost-50cm3-base",
-      "fitsBases": ["virpil-warbrd-base", "virpil-warbrd-d-base", "virpil-mongoost-50cm2-base"],
+      "fitsBases": [
+        "virpil-warbrd-base",
+        "virpil-warbrd-d-base",
+        "virpil-mongoost-50cm2-base"
+      ],
       "identify": {
         "note": "Numbers from the official VPC Archer-SF Cyclic Grip sheet (support.virpil.com, Oct 2026): 31 buttons, five 4-way hats with push (TRIM, RADIO, lower thumb hat, two top hats), two-stage trigger 2/3 with a lever below it (1), two front buttons 4/5. No grip axes; X/Y come from the base. The base PID/HID name of the Virpil base the grip sits on is reported; the HID name listed here is not verified.",
         "names": [
           "VPC Archer-SF Cyclic Grip"
         ]
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-024_01.jpg",
-      "productUrl": "https://virpil-controls.eu/archer-sf-cyclic-grip.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-archer-sf-cyclic-grip.1615.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/archer-sf-cyclic-grip",
       "sources": [
         "https://virpil-controls.eu/archer-sf-cyclic-grip.html",
         "https://support.virpil.com/en/support/solutions/articles/47001307633-archer-sf-cyclic-grip"
@@ -3859,7 +3910,7 @@
       "kind": "stick",
       "hand": "either",
       "base": "virpil-warbrd-base",
-      "fitsBases": ["virpil-warbrd-d-base", "virpil-mongoost-50cm3-base", "virpil-mongoost-50cm2-base"],
+      "fitsBases": ["virpil-warbrd-d-base", "virpil-mongoost-50cm3-base", "virpil-mongoost-50cm2-base", "moza-ab9"],
       "identify": {
         "vidPids": [
           "03EB:2044",
@@ -4047,15 +4098,16 @@
       "hand": "left",
       "identify": {
         "vidPids": [
-          "3344:8196"
+          "3344:8196",
+          "3344:0196"
         ],
         "names": [
           "LEFT VPC VMAX Prime Throttle"
         ],
-        "note": "HID name carries the LEFT prefix."
+        "note": "HID name carries the LEFT prefix. 3344:0196 (no hand prefix) per SDL's throttle device list ('VIRPIL Controls VPC VMAX Prime Throttle')."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc_vmax_prime_throttle_1.png",
-      "productUrl": "https://virpil-controls.eu/vpc-vmax-prime-throttle.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-vmax-prime-throttle.1218.png",
+      "productUrl": "https://eu.virpil-controls.com/products/vpc-vmax-prime-throttle",
       "sources": [
         "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/33448196.buttonMap"
       ],
@@ -5001,13 +5053,15 @@
       "hand": "left",
       "identify": {
         "vidPids": [
-          "3344:8195"
+          "3344:8195",
+          "3344:8193"
         ],
         "names": [
           "LEFT VPC Throttle MT-50CM2",
-          "VPC Throttle MT-50CM2"
+          "VPC Throttle MT-50CM2",
+          "L-VPC Throttle MT-50CM2"
         ],
-        "note": "3344:8195 = VPC-MongoosT-50CM2-Throttle (EDRefCard). Inputs from Virpil's official button mapping template 'VPC MongoosT-50 CM2 Throttle' (support.virpil.com article 47001285237, Configurator 2.0 factory layout): buttons 1-64 (60-64 = MODE positions); 65-83 only in the 5-way shift mode. The first MT-50 CM throttle (Atmel 03EB:2054) is its own model (virpil-mongoost-50cm-throttle)."
+        "note": "3344:8195 = VPC-MongoosT-50CM2-Throttle (EDRefCard). Inputs from Virpil's official button mapping template 'VPC MongoosT-50 CM2 Throttle' (support.virpil.com article 47001285237, Configurator 2.0 factory layout): buttons 1-64 (60-64 = MODE positions); 65-83 only in the 5-way shift mode. The first MT-50 CM throttle (Atmel 03EB:2054) is its own model (virpil-mongoost-50cm-throttle). 3344:8193 = 'L-VPC Throttle MT-50CM2' (firmware 20251121) from a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:3344-8193)."
       },
       "productUrl": "https://support.virpil.com/en/support/solutions/articles/47001285237-vpc-mongoost-50-cm2-throttle",
       "sources": [
@@ -5971,8 +6025,8 @@
         ],
         "note": "No official numbering sheet found. Official product page: the CM4 puts the VMAX-series handles on the MongoosT-50 throttle base (grip: three 4-way hats with push, two rotary dials with push, four buttons, ministick; base: 6 RGB buttons, 2 momentary ON-OFF-ON toggles, 1 push button, 2 encoders with push, 2 throttle axes, 1 auxiliary axis). Grip inputs 1-22 and the axes are taken from the VMAX Prime (same handles; EDCD map), with 12/14 completing the 10-14 hat as a 4-way hat (product page). Base inputs from the sc-mapper community template: 23-28 B1-B6, 29 START, T1 30 up/32 down, T2 31 up/33 down, E1 41 push/42 ccw/43 cw, E2 44/45/46. Doubts: sc-mapper rotates the hat directions against EDCD (e.g. thumb hat up=22) and its T1/T2 pairing differs from the VMAX Prime EDCD map (30/31, 32/33); EDCD order is used for the hats, sc-mapper for the toggles."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-204_00.jpg",
-      "productUrl": "https://virpil-controls.eu/mongoost-50cm4-throttle.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-204_00.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/mongoost-50cm4-throttle",
       "sources": [
         "https://virpil-controls.eu/mongoost-50cm4-throttle.html",
         "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/33448196.buttonMap",
@@ -6279,10 +6333,14 @@
       "kind": "throttle",
       "hand": "left",
       "identify": {
-        "names": [
-          "LEFT VPC CDT-VMAX Throttle"
+        "vidPids": [
+          "3344:8199"
         ],
-        "note": "Numbers from the official VPC CDT-VMAX Throttle sheet (support.virpil.com, default layer). Differs from the VMAX Prime: there is no base panel, and buttons 1-3 sit elsewhere (1 = push of the SLDR dial at the right handle end, 2 = small button next to it, 3 = round button under the handle). The sheet also shows one unnumbered control (small switch under the left handle front); it is not listed."
+        "names": [
+          "LEFT VPC CDT-VMAX Throttle",
+          "L-VPC CDT-VMAX Throttle"
+        ],
+        "note": "Numbers from the official VPC CDT-VMAX Throttle sheet (support.virpil.com, default layer). Differs from the VMAX Prime: there is no base panel, and buttons 1-3 sit elsewhere (1 = push of the SLDR dial at the right handle end, 2 = small button next to it, 3 = round button under the handle). The sheet also shows one unnumbered control (small switch under the left handle front); it is not listed. 3344:8199 with the HID name 'L-VPC CDT-VMAX Throttle' from a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:3344-8199)."
       },
       "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-202-001_s1.jpg",
       "productUrl": "https://virpil-controls.eu/vpc-cdt-vmax-throttle.html",
@@ -6551,14 +6609,18 @@
       "kind": "pedals",
       "hand": "none",
       "identify": {
+        "vidPids": [
+          "3344:01FA"
+        ],
         "names": [
           "VPC R1 Rudder Pedals",
-          "VPC Rudder Pedals"
+          "VPC Rudder Pedals",
+          "VPC R1-FALCON Pedals"
         ],
-        "note": "Official: 3 axes (yaw + two toe brakes), no buttons. VID:PID not published. Community template (sc-mapper) matches the name 'VPC Rudder Pedals' and puts the rudder on Z, which agrees with the EDCD map of the older ACE pedals (3344:01F8). Toe brakes stay without input because the two community sources disagree: sc-mapper says left = Slider, right = Dial; EDCD (ACE) says U/Slider = right, V/Dial = left."
+        "note": "Official: 3 axes (yaw + two toe brakes), no buttons. VID:PID not published. Community template (sc-mapper) matches the name 'VPC Rudder Pedals' and puts the rudder on Z, which agrees with the EDCD map of the older ACE pedals (3344:01F8). Toe brakes stay without input because the two community sources disagree: sc-mapper says left = Slider, right = Dial; EDCD (ACE) says U/Slider = right, V/Dial = left. 3344:01FA with the HID name 'VPC R1-FALCON Pedals' from a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:3344-01fa)."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-305-001_04.jpg",
-      "productUrl": "https://virpil-controls.eu/r1-falcon-rudder-pedals.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-305-001_04.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/r1-falcon-rudder-pedals",
       "sources": [
         "https://virpil-controls.eu/r1-falcon-rudder-pedals.html",
         "https://github.com/hamlet2k/sc-mapper/blob/main/src/lib/deviceTemplates.ts",
@@ -6593,8 +6655,8 @@
         ],
         "note": "Official: 3 axes (yaw + two toe brakes), no buttons, same R1 family as the R1-FALCON. VID:PID not published. Rudder on Z taken from the sibling R1-FALCON community template and the ACE pedals (EDCD); toe brakes stay without input because the community sources disagree on left/right (Slider vs Dial)."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-305-002_01.jpg",
-      "productUrl": "https://virpil-controls.eu/r1-legend-rudder-pedals.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-305-002_01.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/r1-legend-rudder-pedals",
       "sources": [
         "https://virpil-controls.eu/r1-legend-rudder-pedals.html",
         "https://support.virpil.com/en/support/solutions/articles/47001286081-r1-legend-rudder-pedals-user-manual",
@@ -6628,7 +6690,7 @@
         ],
         "note": "Collective base; grips (SharKa-50, Hawk-60, Dual-SF, others) attach to it and add their own buttons. VID:PID and the DirectInput axis of the collective lever are not published (manual and support site show no numbering; the sc-mapper community template calls its X/Y assignment provisional), so no input is set."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-111-200_01.jpg",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-111-200_01.jpg",
       "productUrl": "https://virpil-controls.eu/vpc-rotor-tcs-base-upgraded.html",
       "sources": [
         "https://virpil-controls.eu/vpc-rotor-tcs-base-upgraded.html",
@@ -6651,14 +6713,18 @@
       "kind": "base",
       "hand": "none",
       "identify": {
+        "vidPids": [
+          "3344:8328"
+        ],
         "names": [
           "VPC Rotor TCS Plus Base",
-          "VPC Collective"
+          "VPC Collective",
+          "L-VPC Rotor TCS PLUS"
         ],
-        "note": "Collective base with throttle-correction twist (idle-stop detent, Engine Idle release button that can also be bound in the sim, mechanical lock switch). Grips attach on top. On the Dual-SF sheet the engine idle button is drawn as button 1 of the grip. VID:PID and DirectInput axis names are not published (sc-mapper community template marks its X = collective / Y = twist as provisional), so no input is set."
+        "note": "Collective base with throttle-correction twist (idle-stop detent, Engine Idle release button that can also be bound in the sim, mechanical lock switch). Grips attach on top. On the Dual-SF sheet the engine idle button is drawn as button 1 of the grip. VID:PID and DirectInput axis names are not published (sc-mapper community template marks its X = collective / Y = twist as provisional), so no input is set. 3344:8328 with the HID name 'L-VPC Rotor TCS PLUS' (firmware 20260218) from a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:3344-8328); the axis names are still not published."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-112-001_01.jpg",
-      "productUrl": "https://virpil-controls.eu/vpc-rotor-tcs-plus-base-upgraded.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-rotor-tcs-plus-base-upgraded.1038.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/vpc-rotor-tcs-plus-base-upgraded",
       "sources": [
         "https://virpil-controls.eu/vpc-rotor-tcs-plus-base-upgraded.html",
         "https://support.virpil.com/en/support/solutions/articles/47001258794-rotor-plus-tcs-base-upgraded-user-manual",
@@ -6681,6 +6747,7 @@
       "kind": "collective",
       "hand": "left",
       "base": "virpil-rotor-tcs-base",
+      "fitsBases": ["virpil-rotor-tcs-plus-base"],
       "identify": {
         "names": [
           "VPC Collective SharKa-50"
@@ -6843,14 +6910,17 @@
       "kind": "collective",
       "hand": "left",
       "base": "virpil-rotor-tcs-base",
+      "fitsBases": [
+        "virpil-rotor-tcs-plus-base"
+      ],
       "identify": {
         "names": [
           "VPC Collective Hawk-60"
         ],
         "note": "Numbering from the official layout sheet."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-012_01.jpg",
-      "productUrl": "https://virpil-controls.eu/vpc-hawk-60-collective-grip.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-hawk-60-collective-grip.774.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/vpc-hawk-60-collective-grip",
       "sources": [
         "https://support.virpil.com/en/support/solutions/articles/47001250818-vpc-hawk-60-collective-grip"
       ],
@@ -7028,23 +7098,30 @@
     },
     {
       "id": "virpil-dual-sf-collective-grip",
-      "name": "Virpil VPC Dual-SF Collective Grip",
+      "name": "Virpil VPC Dual-SF Collective Grip (AH-64 Apache style; formerly VPC Apache-64 Collective Grip)",
       "kind": "collective",
       "hand": "left",
       "base": "virpil-rotor-tcs-base",
+      "fitsBases": [
+        "virpil-rotor-tcs-plus-base",
+        "virpil-warbrd-d-base",
+        "virpil-mongoost-50cm3-base"
+      ],
       "identify": {
         "names": [
           "VPC Collective Dual-SF"
         ],
-        "note": "Numbers from the official VPC Dual-SF Collective Grip sheet (version with engine idle button; support.virpil.com article titled 'VPC Dual-SF Collective Grip with Engine Idle Button', linked from the product page). AH-64 style twin head, 47 buttons plus RX/RY cursor stick. Button 1 = engine idle button drawn at the collective tube end (the Rotor TCS Plus idle-stop release). Dot symbols on the sheet: one dot = press, two dots / dot-dash = second action of the same control (46 for 35, 47 for 43, 45 for 29). Cross-checked against the sc-mapper community template (same numbers; it names 25-27 a left/push/right rocker, 28/29/45 the STOW/DEP switch, 35/46 PNVS button, 43/47 JETT). Collective axis and throttle twist come from the Rotor TCS base, not from the grip."
+        "note": "Numbers from the official VPC Dual-SF Collective Grip sheet (version with engine idle button; support.virpil.com article titled 'VPC Dual-SF Collective Grip with Engine Idle Button', linked from the product page). AH-64 style twin head, 47 buttons plus RX/RY cursor stick. Button 1 = engine idle button drawn at the collective tube end (the Rotor TCS Plus idle-stop release). Dot symbols on the sheet: one dot = press, two dots / dot-dash = second action of the same control (46 for 35, 47 for 43, 45 for 29). Cross-checked against the sc-mapper community template (same numbers; it names 25-27 a left/push/right rocker, 28/29/45 the STOW/DEP switch, 35/46 PNVS button, 43/47 JETT). Collective axis and throttle twist come from the Rotor TCS base, not from the grip. Sold first as 'VPC Apache-64 Collective Grip' (same SKU VPC-014, same pictures; support article slug 'vpc-apache-64-collective-grip'). Virpil also lists the Dual-SF grip as compatible with the WarBRD-D and MongoosT-50CM3 stick bases."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-014_03.jpg",
-      "productUrl": "https://virpil-controls.eu/vpc-dual-sf-collective-grip.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-014_03.jpg",
+      "productUrl": "https://us.virpil-controls.com/products/dual-sf-collective-grip",
       "sources": [
         "https://virpil-controls.eu/vpc-dual-sf-collective-grip.html",
         "https://support.virpil.com/en/support/solutions/articles/47001257030-vpc-apache-64-collective-grip",
         "https://support.virpil.com/en/support/solutions/articles/47001251614-dual-sf-collective-grip-user-manuals",
-        "https://github.com/hamlet2k/sc-mapper/blob/main/src/lib/deviceTemplates.ts"
+        "https://github.com/hamlet2k/sc-mapper/blob/main/src/lib/deviceTemplates.ts",
+        "https://web.archive.org/web/20241003042835/https://virpil-controls.eu/vpc-apache-64-collective-grip.html",
+        "https://web.archive.org/web/20260315232749/https://virpil-controls.eu/vpc-warbrd-d-base.html"
       ],
       "confidence": "high",
       "axes": [
@@ -7939,8 +8016,8 @@
         ],
         "note": "HID name carries RIGHT prefix on the right-hand panel; left-hand variant PID not found. Four lever axes: Black X, Yellow Y, Blue RX, Red RY."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-403-001_01.jpg",
-      "productUrl": "https://virpil-controls.eu/vpc-universal-control-panel-3.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-universal-control-panel-3.994.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/vpc-universal-control-panel-3",
       "sources": [
         "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/3344425C.buttonMap",
         "https://support.virpil.com/en/support/solutions/articles/47001264833-vpc-control-panel-3"
@@ -8526,7 +8603,7 @@
         ],
         "note": "Panel module of the Vector yoke system (manual shows six toggle switches in two rows of three). No numbering sheet published, so no inputs. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-414-001_01_1.jpg",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-414-001_01.jpg",
       "productUrl": "https://virpil-controls.eu/vector-lmc-panel.html",
       "sources": [
         "https://virpil-controls.eu/vector-lmc-panel.html",
@@ -8551,7 +8628,7 @@
         ],
         "note": "Panel module of the Vector yoke system (gear module). No numbering sheet published, so no inputs. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-414-002_01.jpg",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-414-002_01.jpg",
       "productUrl": "https://virpil-controls.eu/vector-gmc-panel.html",
       "sources": [
         "https://virpil-controls.eu/vector-gmc-panel.html",
@@ -8576,7 +8653,7 @@
         ],
         "note": "Panel module of the Vector yoke system (engine module). No numbering sheet published, so no inputs. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-414-003_01.jpg",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-414-003_01.jpg",
       "productUrl": "https://virpil-controls.eu/vector-emc-panel.html",
       "sources": [
         "https://virpil-controls.eu/vector-emc-panel.html",
@@ -8601,8 +8678,8 @@
         ],
         "note": "Yoke base (roll + pitch, swappable springs, roll limiter). Handles (B-JET, P-JET, VEGA) and the LMC/GMC/EMC panels plug into it. No VID:PID or axis numbering published, so no inputs."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/e/vectoryoke_01.jpg",
-      "productUrl": "https://virpil-controls.eu/vector-flight-yoke-base.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VectorYoke_01.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/vector-flight-yoke-base",
       "sources": [
         "https://virpil-controls.eu/vector-flight-yoke-base.html",
         "https://support.virpil.com/en/support/solutions/articles/47001301491-vector-flight-yoke-base-user-manual"
@@ -8630,8 +8707,8 @@
         ],
         "note": "Yoke handle for the Vector base; manual shows swappable left/right head modules (rocker module and hat/encoder module). No numbering sheet published, so no inputs. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/b/j/bjet_01_1.jpg",
-      "productUrl": "https://virpil-controls.eu/b-jet-yoke-handle.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/BJET_01.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/b-jet-yoke-handle",
       "sources": [
         "https://virpil-controls.eu/b-jet-yoke-handle.html",
         "https://support.virpil.com/en/support/solutions/articles/47001286739-b-jet-yoke-user-manual"
@@ -8657,8 +8734,8 @@
         ],
         "note": "Yoke handle; no numbering sheet found. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/p/j/pjet_01.jpg",
-      "productUrl": "https://virpil-controls.eu/p-jet-yoke-handle.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/PJET_01.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/p-jet-yoke-handle",
       "sources": [
         "https://virpil-controls.eu/p-jet-yoke-handle.html"
       ],
@@ -8683,8 +8760,8 @@
         ],
         "note": "Yoke handle; no numbering sheet found. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/e/vega_01.jpg",
-      "productUrl": "https://virpil-controls.eu/constellation-vega-yoke-handle.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VEGA_01.jpg",
+      "productUrl": "https://eu.virpil-controls.com/products/constellation-vega-yoke-handle",
       "sources": [
         "https://virpil-controls.eu/constellation-vega-yoke-handle.html"
       ],
@@ -8708,8 +8785,8 @@
         ],
         "note": "Force-feedback flightstick base (25 Nm motors, 18 degree axis range, absolute position sensors, separate emergency stop button; accepts all existing VPC grips, which add their own buttons/axes as on the other VPC bases). No VID:PID or numbering sheet published (support article only shows the mounting pattern). Roll/pitch on JOY_X/JOY_Y is taken from the sibling VPC bases (WarBRD, MongoosT-50CM3, CDT-AEROMAX all report the gimbal on X/Y) and is not verified for the ATLAS."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/f/f/ffb_atlas.3705.png",
-      "productUrl": "https://virpil-controls.eu/atlas-ffb-base.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-115-001_02.png",
+      "productUrl": "https://eu.virpil-controls.com/products/atlas-ffb-base",
       "sources": [
         "https://virpil-controls.eu/atlas-ffb-base.html",
         "https://support.virpil.com/en/support/solutions/articles/47001302346-atlas-ffb-base"
@@ -8740,8 +8817,8 @@
         ],
         "note": "ATLAS with the Pro upgrade (45 Nm motors); same base otherwise. No VID:PID or numbering sheet published. Roll/pitch on JOY_X/JOY_Y is taken from the sibling VPC bases and is not verified for the ATLAS."
       },
-      "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/f/f/ffb_atlas.3705_1.png",
-      "productUrl": "https://virpil-controls.eu/atlas-pro-ffb-base.html",
+      "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-115-001_02.png",
+      "productUrl": "https://eu.virpil-controls.com/products/atlas-pro-ffb-base",
       "sources": [
         "https://virpil-controls.eu/atlas-pro-ffb-base.html",
         "https://support.virpil.com/en/support/solutions/articles/47001302346-atlas-ffb-base"
@@ -9031,7 +9108,7 @@
     },
     {
       "id": "virpil-vfx-grip-nt",
-      "name": "Virpil VPC V.F.X Grip [No Twist]",
+      "name": "Virpil VPC V.F.X Grip [No Twist] (F-14 Tomcat style)",
       "kind": "stick",
       "hand": "right",
       "base": "virpil-mongoost-50cm3-base",
@@ -9079,9 +9156,10 @@
         },
         {
           "input": "JOY_BTN3",
-          "control": "stick.button.thumb.1",
-          "finger": "thumb",
-          "type": "momentary"
+          "control": "stick.button.index_lower",
+          "finger": "middle",
+          "type": "momentary",
+          "label": "front button below the trigger"
         },
         {
           "input": "JOY_BTN5",
@@ -9100,29 +9178,29 @@
           "input": "JOY_BTN7",
           "control": "stick.button.thumb.4",
           "finger": "thumb",
-          "label": "Mode switch",
-          "type": "momentary"
+          "label": "selector position (boxes 7 top .. 10 bottom on the sheet)",
+          "type": "selector"
         },
         {
           "input": "JOY_BTN8",
           "control": "stick.button.thumb.5",
           "finger": "thumb",
-          "label": "Mode switch",
-          "type": "momentary"
+          "label": "selector position (boxes 7 top .. 10 bottom on the sheet)",
+          "type": "selector"
         },
         {
           "input": "JOY_BTN9",
           "control": "stick.button.thumb.6",
           "finger": "thumb",
-          "label": "Mode switch",
-          "type": "momentary"
+          "label": "selector position (boxes 7 top .. 10 bottom on the sheet)",
+          "type": "selector"
         },
         {
           "input": "JOY_BTN10",
           "control": "stick.button.thumb.7",
           "finger": "thumb",
-          "label": "Mode switch",
-          "type": "momentary"
+          "label": "selector position (boxes 7 top .. 10 bottom on the sheet)",
+          "type": "selector"
         },
         {
           "input": "JOY_BTN11",
@@ -9177,9 +9255,10 @@
         },
         {
           "input": "JOY_BTN4",
-          "control": "stick.pinky.button",
+          "control": "stick.pinky.lever",
           "finger": "pinky",
-          "type": "momentary"
+          "type": "momentary",
+          "label": "paddle lever button (with axis S)"
         },
         {
           "input": "JOY_BTN13",
@@ -9206,7 +9285,7 @@
       "fitsBases": [
         "virpil-warbrd-base",
         "virpil-warbrd-d-base",
-        "virpil-mongoost-50cm2-base"
+        "virpil-mongoost-50cm2-base", "moza-ab9"
       ],
       "identify": {
         "note": "Grip numbering = what the grip reports on any Virpil base (VPC Configurator factory default); the base adds JOY_X/JOY_Y. Numbering of Virpil's official 'VPC FLNKR Grip Standard' control layout sheet (support article 47001269764, Dec 2024): the factory configuration with 2-way lower and side hats and a plain rear button, 22 buttons. The same grip with the 4-way caps / other profiles uses the numbers of virpil-flnkr-grip (Configurator 2.0 sheet, 30 buttons). Brake lever axis is 'SR' on the sheet; given as JOY_SLIDER1 like the SLDR axis of virpil-flnkr-grip. Same HID name/VID:PID as virpil-flnkr-grip (3344:4393 VPC FLNKR Grip), so the user picks the layout."
@@ -9408,7 +9487,7 @@
         "note": "Grip numbering = what the grip reports on any Virpil base (VPC Configurator factory default); the base adds JOY_X/JOY_Y. Numbering of the OLDER official 'VPC WarBRD Grip' control layout sheet (support article 47001250822): 1/2 trigger stages, 3 thumb button, 4 button at the foot of the handle, 5-13 8-way top hat (5 = push, 6 up, then clockwise to 13 up-left), 14-18 side hat (14 = push, 15 up, 16 right, 17 down, 18 left), twist on Z. The newer Configurator 2.0 sheet (entry virpil-warbrd-grip) numbers differently and puts the twist on RZ; which one applies depends on the profile/firmware. HID name as virpil-warbrd-grip (R-VPC Stick WarBRD)."
       },
       "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-006_2024-001_2.jpg",
-      "productUrl": "https://virpil-controls.eu/vpc-warbrd-grip.html",
+      "productUrl": "https://web.archive.org/web/20251213022422/https://virpil-controls.eu/vpc-warbrd-grip.html",
       "sources": [
         "https://support.virpil.com/en/support/solutions/articles/47001250822-vpc-warbrd-grip",
         "https://virpil-controls.eu/vpc-warbrd-grip.html"

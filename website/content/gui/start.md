@@ -21,7 +21,8 @@ the binds you made in a game into JoyPro; **Export** writes them back. The impor
   profile is open.
 - **Reading the controls of your games**: at the first start JoyPro brings the command lists of your games up to date in
   the background, with a progress bar. You can go on meanwhile.
-- **Notices**: missing requirements, command lists to build or update, a crash report to send, an update.
+- **Notices**: missing requirements, command lists to build or update, a crash report to send, an update, and once
+  (for users who answered the welcome before 2.7.7) **Send problem reports automatically?** with Yes / No.
 - **Set up your devices**: the auto setup card. JoyPro looks (read-only) which of your games have nothing assigned yet
   and names them: "Set up your devices for War Thunder and Star Citizen". **Set it all up for me** (the blue button) does it all by itself; **Set up step by step...** opens the setup
   wizard with these games ticked. Games where you made binds yourself are listed below it: **Import, then fill the
@@ -35,7 +36,8 @@ the binds you made in a game into JoyPro; **Export** writes them back. The impor
   **Watch for changes** and a hide button. **Set up my devices automatically...** runs the setup wizard.
 - **Your devices**: the connected devices with their pictures; a click opens the Layout page. An orange **Which grip?**
   or **Which model?** on a device means JoyPro cannot tell which one it is: a click on it opens the Layout page with the
-  choice open, and your answer stays.
+  choice open, and your answer stays. Devices your binds use that are not connected now are one line below ("More in your binds, not
+  connected: 2"); it opens Settings > Devices.
 - **Recent activity** per game and the game watcher switch; the **HUD** card.
 :::
 
@@ -154,6 +156,12 @@ doing: ..."). Describe what you did and press **Create Report**; the crash detai
 
 <!-- entry: DismissCrashReportsCommand -->
 Hides the crash notice; the crash counts as seen and is not offered again.
+
+<!-- entry: AnswerReportConsentCommand -->
+**Send problem reports automatically?** (asked once): **Yes, send them** sends a short report when JoyPro crashes,
+cannot write a file or you mark a device with **Wrong device?**; it becomes a public issue on JoyPro's GitHub page.
+**No, keep them on this PC** sends nothing. Sent: the error text, versions, your devices with their USB ids, the names
+of the files JoyPro touched; never your profile, binds, name or user folder. Settings > Privacy changes it.
 
 <!-- entry: OpenReleasePageCommand -->
 "What's New": opens the release page of the new version on GitHub with its notes.
@@ -317,6 +325,16 @@ Opens the Layout page with this device's picture.
 The orange **Which grip?** or **Which model?** on a device card: opens the Layout page with this device and its choice
 open. **Which grip?**: a base does not say which grip is on it. **Which model?**: several products report the same USB
 id. Your answer is kept for this device, also after a restart, and the chip goes away.
+
+<!-- entry: ReportWrongDeviceCardCommand -->
+**Wrong device?** under a device card: JoyPro took the device for the wrong model. Search the device list and pick
+yours; JoyPro remembers it for this device and shows the card again. A short report (USB id, name, inputs, what JoyPro
+guessed and what you picked; nothing else) is kept so a later version recognises the device for everyone.
+
+<!-- entry: ShowOldDevicesCommand -->
+**More in your binds, not connected: n** (below the device cards): your binds still use these devices, but they are not
+plugged in now (an old stick, a device you sold, an unplugged panel). The line opens Settings > Devices with their group
+open, where **Remove the ones not connected...** takes them out of your profile.
 
 <!-- entry: CardPhotoNoCommand -->
 No maker's photo for this device; JoyPro's drawing stays. Asked again only from Settings > Privacy.
@@ -492,3 +510,19 @@ same as **Open profile...** in the top bar) and opens it.
 Only while no profile is open, one of the three big cards: **Create a new profile** asks where to save it (the
 suggestion `Documents\JoyPro2\profiles\My profile.pr0file` stays editable; **Browse...** opens a Windows dialog) and
 makes an empty profile there. Then read the binds of a game (Import) or set up your controls yourself.
+
+<!-- entry: OpenExpandForNewTargetsCommand -->
+<!-- easy: Gives the new aircraft your buttons. -->
+**Expand my relations...** (the card **Something new to fly**, shown when a DCS module or a game is installed that your
+profile has nothing of yet): opens the Expand window with it ticked. You see the plan first; nothing changes before
+Apply. See [[page:how-do-i/expand-to-new-aircraft.html|Give a new aircraft my buttons]].
+
+<!-- entry: ReadExpandControlsCommand -->
+<!-- easy: Reads the new module, then offers it. -->
+**Read the controls** (the card **Something new to fly**, when a DCS module is installed that JoyPro has not read
+yet): JoyPro reads its controls from the installed game (DCS is not started). Then the card offers **Expand my
+relations...** for it.
+
+<!-- entry: DismissNewExpandTargetsCommand -->
+**Not now** (the card **Something new to fly**): hides the card for these modules and games and does not ask again
+(remembered). The Relations page's **Expand to a new aircraft or game...** works any time.

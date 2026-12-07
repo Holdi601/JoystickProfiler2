@@ -605,10 +605,10 @@
    "dirs": {"set": ["set", "pull", "on", "engage", "apply"], "release": ["release", "stow", "off", "push", "disengage"], "toggle": ["toggle", "on off", "set release"], "cw": ["cw", "clockwise"], "ccw": ["ccw", "counterclockwise", "counter clockwise"]},
    "slots": {"parkbreakpull": "set", "parkbreakstow": "release", "parkbreakcw": "cw", "parkbreakccw": "ccw"}},
 
-  {"id": "nws", "name": "Nosewheel steering", "category": "flight", "kind": "button",
+  {"id": "nws", "name": "Nosewheel steering", "category": "flight", "kind": "both",
    "synonyms": ["nose wheel steering", "nosewheel steering", "nws", "nose gear steering", "ground steering", "tiller", "steering engage", "wheel steering", "nosewheel", "nose wheel", "nose wheel lock", "nosewheel lock", "steering button", "nose wheel steering button", "front wheel steering"],
    "not": ["light", "indicator", "camera"],
-   "slots": {"nosewheel_steering_lasing_2nd_detent": "@0.7"}},
+   "slots": {"nosewheel_steering_lasing_2nd_detent": "@0.7", "nosewheel_steering_axis": ""}},
 
   {"id": "tailwheel_lock", "name": "Tailwheel lock", "category": "flight", "kind": "button",
    "synonyms": ["tailwheel lock", "tail wheel lock", "tailwheel", "tail wheel", "tailwheel locking", "tail wheel locking", "tailwheel steering"],

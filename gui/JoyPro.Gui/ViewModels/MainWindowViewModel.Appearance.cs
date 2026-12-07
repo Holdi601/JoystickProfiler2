@@ -299,6 +299,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            JoyPro.Gui.Services.UiErrors.Note(e);
             ThemeEditorStatus = T("The theme could not be saved: {0}", e.Message);
             return;
         }

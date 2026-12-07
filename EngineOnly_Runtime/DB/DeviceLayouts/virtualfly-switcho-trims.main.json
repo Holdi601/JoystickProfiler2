@@ -98,14 +98,30 @@
   "note": "every part matches a printed label on the photo (GEAR UP/DN, FLAP UP/DN, P. BRAKE PULL ON, ELEV TRIM NOSE DN/UP wheel, RUDDER TRIM LEFT/RIGHT wheel, COWL FLAPS L/R). Whether the trim wheels report axes or encoder steps is not documented (catalog note).",
   "callouts": {
     "version": 1,
-    "width": 1064,
-    "height": 571,
-    "picture": [20, 20, 1024, 531],
+    "width": 1874,
+    "height": 767,
+    "picture": [425, 118, 1024, 531],
     "rowHeight": 25,
     "mainWidth": 212,
     "modWidth": 138,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "panel.lever.flaps", "title": "FLAP", "parts": ["panel.lever.flaps"], "side": "left", "x": 20, "y": 449.1, "width": 375, "modifier": true, "spot": [0.355, 0.675], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.lever.flaps", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.lever.flaps", "noNumber": true}]},
+      {"id": "panel.lever.gear", "title": "GEAR", "parts": ["panel.lever.gear"], "side": "top", "x": 620, "y": 20, "width": 375, "modifier": true, "spot": [0.444, 0.404], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.lever.gear", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.lever.gear", "noNumber": true}]},
+      {"id": "panel.toggle.1", "title": "COWL FLAPS L", "parts": ["panel.toggle.1"], "side": "bottom", "x": 1029.1, "y": 679, "width": 375, "modifier": true, "spot": [0.686, 0.579], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.1", "noNumber": true}]},
+      {"id": "panel.toggle.2", "title": "COWL FLAPS R", "parts": ["panel.toggle.2"], "side": "right", "x": 1479, "y": 385.4, "width": 375, "modifier": true, "spot": [0.756, 0.561], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.2", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.2", "noNumber": true}]},
+      {"id": "panel.rotary.1", "title": "ELEV TRIM NOSE", "parts": ["panel.rotary.1"], "side": "left", "x": 20, "y": 373.1, "width": 375, "modifier": true, "spot": [0.55, 0.544], "rows": [{"input": "", "label": "Clockwise", "icon": "right", "part": "panel.rotary.1", "noNumber": true}, {"input": "", "label": "Counter-clockwise", "icon": "left", "part": "panel.rotary.1", "noNumber": true}]},
+      {"id": "panel.rotary.2", "title": "RUDDER TRIM", "parts": ["panel.rotary.2"], "side": "top", "x": 1003, "y": 20, "width": 375, "modifier": true, "spot": [0.677, 0.281], "rows": [{"input": "", "label": "Clockwise", "icon": "right", "part": "panel.rotary.2", "noNumber": true}, {"input": "", "label": "Counter-clockwise", "icon": "left", "part": "panel.rotary.2", "noNumber": true}]},
+      {"id": "panel.button.1", "title": "P. BRAKE (PULL ON)", "parts": ["panel.button.1"], "side": "bottom", "x": 646.1, "y": 679, "width": 375, "modifier": true, "spot": [0.486, 0.675], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.1", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "panel.rotary.1", "points": [[988.2, 406.9], [410, 406.9], [410, 403.6], [395, 403.6]]},
+      {"table": "panel.lever.flaps", "points": [[788.5, 476.4], [410, 476.4], [410, 479.6], [395, 479.6]]},
+      {"table": "panel.toggle.2", "points": [[1199.1, 415.9], [1479, 415.9]]},
+      {"table": "panel.lever.gear", "points": [[879.7, 332.5], [879.7, 103], [807.5, 103], [807.5, 88]]},
+      {"table": "panel.rotary.2", "points": [[1118.2, 267.2], [1118.2, 103], [1190.5, 103], [1190.5, 88]]},
+      {"table": "panel.button.1", "points": [[922.7, 476.4], [922.7, 664], [833.6, 664], [833.6, 679]]},
+      {"table": "panel.toggle.1", "points": [[1127.5, 425.4], [1127.5, 664], [1216.6, 664], [1216.6, 679]]}
+    ]
   }
 }

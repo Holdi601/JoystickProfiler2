@@ -59,14 +59,23 @@
   "note": "mapping-confidence medium only states what the part is; no input numbers exist in the catalog. The head hat/keys, the throttle keys and the base keys visible here have no catalog parts yet.",
   "callouts": {
     "version": 1,
-    "width": 911,
-    "height": 686,
-    "picture": [17, 17, 877, 652],
+    "width": 1593,
+    "height": 760,
+    "picture": [358, 17, 877, 652],
     "rowHeight": 21,
     "mainWidth": 178,
     "modWidth": 116,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 686,
+    "tables": [
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "other", "x": 17, "y": 707, "width": 315, "modifier": true, "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "right", "x": 1261, "y": 187.1, "width": 315, "modifier": true, "spot": [0.64, 0.3], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.twist", "noNumber": true}]},
+      {"id": "throttle.axis.main", "title": "Throttle", "parts": ["throttle.axis.main"], "side": "left", "x": 17, "y": 219.7, "width": 315, "modifier": true, "spot": [0.22, 0.35], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.main", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 1261, "y": 369.7, "width": 315, "modifier": true, "spot": [0.63, 0.58], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "stick.gimbal", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "stick.gimbal", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "throttle.axis.main", "points": [[550.9, 245.2], [332, 245.2]]},
+      {"table": "stick.axis.twist", "points": [[919.3, 212.6], [1261, 212.6]]},
+      {"table": "stick.gimbal", "points": [[910.5, 395.2], [1261, 395.2]]}
+    ]
   }
 }

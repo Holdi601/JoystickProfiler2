@@ -74,7 +74,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is EndOfStreamException)
             {
-                warnings?.Add("Could not read " + pboPath + ": " + ex.Message);
+                warnings?.Add("Could not read " + pboPath + ": " + WriteProblems.Text(ex));
             }
             return null;
         }

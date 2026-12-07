@@ -176,7 +176,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                verify.Errors.Add("DCS default-bind check failed: " + ex.Message);
+                verify.Errors.Add("DCS default-bind check failed: " + WriteProblems.Text(ex));
             }
             finally
             {
@@ -386,7 +386,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                errors.Add("Running luae.exe failed: " + ex.Message);
+                errors.Add("Running luae.exe failed: " + WriteProblems.Text(ex));
                 return lines;
             }
             finally

@@ -1,6 +1,30 @@
 {
   "photos": [
     {
+      "model": "turtlebeach-velocityone-flightdeck-stick",
+      "url": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/6-VelocityOneFlightdeck.png",
+      "view": "front",
+      "page": "https://www.turtlebeach.com/products/velocity-one-flight-deck",
+      "sha256": "8a8fe2f96d8e0c7dbc3ac5573de2a30f3cf7ac7c771cfe966163549681a2a6bc",
+      "confidence": "high"
+    },
+    {
+      "model": "turtlebeach-velocityone-flightdeck-stick",
+      "url": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/7-VelocityOneFlightdeck.png",
+      "view": "side",
+      "page": "https://www.turtlebeach.com/products/velocity-one-flight-deck",
+      "sha256": "03f97a0648c5b92a1b182a80af82904a357ce1bf2d154d74d78282ac0f26ce9e",
+      "confidence": "high"
+    },
+    {
+      "model": "turtlebeach-velocityone-flightdeck-stick",
+      "url": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/8-VelocityOneFlightdeck.png",
+      "view": "three-quarter",
+      "page": "https://www.turtlebeach.com/products/velocity-one-flight-deck",
+      "sha256": "48cbbc05f97bbba3413feb885dd833d1b66562a2e565198746459ad4d1458d50",
+      "confidence": "high"
+    },
+    {
       "model": "turtlebeach-velocityone-dual-throttle",
       "url": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/2_MediaGallery_VelocityOne_Dual_Trottle_XB_2400x1350_6d835736-c0a6-4ff4-add1-367865651a34.png",
       "view": "front",
@@ -292,6 +316,52 @@
       "page": "https://www.turtlebeach.com/products/velocity-one-rudder",
       "sha256": "d89f0995461b6399e5f795d2a8eb6b9c547a3ca47aa53d3efa6ca8e9963c4b10",
       "confidence": "medium"
+    },
+    {
+      "model": "turtlebeach-velocityone-flightdeck-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/10-VelocityOneFlightdeck.png",
+      "view": "side",
+      "page": "https://www.turtlebeach.com/products/velocity-one-flight-deck",
+      "sha256": "d1c8d957945f8d4a753aa9707562ea427cce6c75d091b41d1087931fbfef7c05",
+      "confidence": "high",
+      "licence": "(c) Turtle Beach; maker's product photo, linked only, not redistributed",
+      "width": 2400,
+      "height": 1350,
+      "shows": ["panel.lever.flaps", "throttle.axis", "throttle.axis.flaps", "throttle.axis.rotary.1", "throttle.axis.wheel.1", "throttle.base.button.18", "throttle.base.encoder.1", "throttle.base.encoder.2", "throttle.base.encoder.3", "throttle.base.encoder.4", "throttle.button.2", "throttle.button.3", "throttle.button.4", "throttle.button.5", "throttle.button.6", "throttle.hat.1", "throttle.ministick"]
+    },
+    {
+      "model": "turtlebeach-velocityone-flightdeck-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/11-VelocityOneFlightdeck_65c9f4e0-ac1b-48bc-948d-f9d7a7cea548.png",
+      "view": "three-quarter",
+      "page": "https://www.turtlebeach.com/products/velocity-one-flight-deck",
+      "sha256": "ccc7ff06b3c13ad338cb529ef3d3d51238e34686dc8f574d760888e5a965ddc4",
+      "confidence": "high",
+      "licence": "(c) Turtle Beach; maker's product photo, linked only, not redistributed",
+      "width": 2400,
+      "height": 1350,
+      "shows": ["panel.lever.flaps", "throttle.axis", "throttle.axis.flaps", "throttle.axis.wheel.2", "throttle.base.button.18", "throttle.button.11", "throttle.button.12", "throttle.button.13", "throttle.button.14", "throttle.button.15", "throttle.hat.2", "throttle.wheel.2"]
+    },
+    {
+      "model": "turtlebeach-velocityone-flightdeck-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/12-VelocityOneFlightdeck_f68d98cf-ea5d-4a05-9329-4ae2b5488677.png",
+      "view": "top",
+      "page": "https://www.turtlebeach.com/products/velocity-one-flight-deck",
+      "sha256": "409b8f94b9a402f08b42e066f09d5fdcaa6697103c8812baf572c2350bd6ec9f",
+      "confidence": "high",
+      "licence": "(c) Turtle Beach; maker's product photo, linked only, not redistributed",
+      "width": 2400,
+      "height": 1350
+    },
+    {
+      "model": "turtlebeach-velocityone-flightdeck-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/9-VelocityOneFlightdeck.png",
+      "view": "front",
+      "page": "https://www.turtlebeach.com/products/velocity-one-flight-deck",
+      "sha256": "ca6426d4d4ac8e2a7ad84b5b33fabe8ba24d424c23ea7bbd9c731e69a23a13d5",
+      "confidence": "high",
+      "licence": "(c) Turtle Beach; maker's product photo, linked only, not redistributed",
+      "width": 2400,
+      "height": 1350
     }
   ]
 }

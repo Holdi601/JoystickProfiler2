@@ -233,7 +233,7 @@ namespace JoyPro
             }
             catch (Exception ex)
             {
-                warnings?.Add("DirectInput query failed: " + ex.Message);
+                warnings?.Add("DirectInput query failed: " + JoyPro.Engine.WriteProblems.Text(ex));
             }
             finally
             {

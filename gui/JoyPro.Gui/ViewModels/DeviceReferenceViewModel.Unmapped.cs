@@ -99,7 +99,7 @@ public sealed partial class DeviceReferenceViewModel
             }
             catch (Exception ex)
             {
-                Status = T("Could not save your definition: {0}", ex.Message);
+                Status = T("Could not save your definition: {0}", UiErrors.Text(ex));
             }
         }
         RedrawKeepingPlaced();

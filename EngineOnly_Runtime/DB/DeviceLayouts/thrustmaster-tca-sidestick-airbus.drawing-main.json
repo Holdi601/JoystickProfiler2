@@ -98,11 +98,11 @@
  "confidence": "medium",
  "callouts": {
   "version": 1,
-  "width": 3806,
-  "height": 1646,
+  "width": 4463,
+  "height": 1697,
   "picture": [
-   868,
-   344,
+   1150,
+   395,
    2130,
    1060
   ],
@@ -123,9 +123,9 @@
      "stick.base.button.6"
     ],
     "side": "left",
-    "x": 101,
-    "y": 1046.4,
-    "width": 705,
+    "x": 41,
+    "y": 1042.5,
+    "width": 1047,
     "grid": true,
     "columns": 3,
     "modifier": false,
@@ -136,7 +136,7 @@
     "rows": [
      {
       "input": "JOY_BTN5",
-      "label": "Base butto",
+      "label": "Base button 1",
       "icon": "button",
       "part": "stick.base.button.1",
       "cell": [
@@ -147,7 +147,7 @@
      },
      {
       "input": "JOY_BTN6",
-      "label": "Base butto",
+      "label": "Base button 2",
       "icon": "button",
       "part": "stick.base.button.2",
       "cell": [
@@ -158,7 +158,7 @@
      },
      {
       "input": "JOY_BTN7",
-      "label": "Base butto",
+      "label": "Base button 3",
       "icon": "button",
       "part": "stick.base.button.3",
       "cell": [
@@ -169,7 +169,7 @@
      },
      {
       "input": "JOY_BTN8",
-      "label": "Base butto",
+      "label": "Base button 4",
       "icon": "button",
       "part": "stick.base.button.4",
       "cell": [
@@ -180,7 +180,7 @@
      },
      {
       "input": "JOY_BTN9",
-      "label": "Base butto",
+      "label": "Base button 5",
       "icon": "button",
       "part": "stick.base.button.5",
       "cell": [
@@ -191,7 +191,7 @@
      },
      {
       "input": "JOY_BTN10",
-      "label": "Base butto",
+      "label": "Base button 6",
       "icon": "button",
       "part": "stick.base.button.6",
       "cell": [
@@ -214,9 +214,9 @@
      "stick.base.button.10"
     ],
     "side": "right",
-    "x": 3060,
-    "y": 991.5,
-    "width": 705,
+    "x": 3342,
+    "y": 1042.5,
+    "width": 1080,
     "grid": true,
     "columns": 3,
     "modifier": false,
@@ -227,7 +227,7 @@
     "rows": [
      {
       "input": "JOY_BTN13",
-      "label": "Base butto",
+      "label": "Base button 9",
       "icon": "button",
       "part": "stick.base.button.9",
       "cell": [
@@ -238,7 +238,7 @@
      },
      {
       "input": "JOY_BTN12",
-      "label": "Base butto",
+      "label": "Base button 8",
       "icon": "button",
       "part": "stick.base.button.8",
       "cell": [
@@ -249,7 +249,7 @@
      },
      {
       "input": "JOY_BTN11",
-      "label": "Base butto",
+      "label": "Base button 7",
       "icon": "button",
       "part": "stick.base.button.7",
       "cell": [
@@ -260,7 +260,7 @@
      },
      {
       "input": "JOY_BTN16",
-      "label": "Base butto",
+      "label": "Base button 12",
       "icon": "button",
       "part": "stick.base.button.12",
       "cell": [
@@ -271,7 +271,7 @@
      },
      {
       "input": "JOY_BTN15",
-      "label": "Base butto",
+      "label": "Base button 11",
       "icon": "button",
       "part": "stick.base.button.11",
       "cell": [
@@ -282,7 +282,7 @@
      },
      {
       "input": "JOY_BTN14",
-      "label": "Base butto",
+      "label": "Base button 10",
       "icon": "button",
       "part": "stick.base.button.10",
       "cell": [
@@ -294,6 +294,37 @@
     ]
    },
    {
+    "id": "stack:stick.trigger",
+    "title": "trigger (single-stage digital trigger) / button 2 above the trigger (front of the head)",
+    "parts": [
+     "stick.trigger",
+     "stick.button.index.1"
+    ],
+    "side": "left",
+    "x": 323,
+    "y": 576.1,
+    "width": 765,
+    "modifier": true,
+    "spot": [
+     0.1955,
+     0.2347
+    ],
+    "rows": [
+     {
+      "input": "JOY_BTN1",
+      "label": "trigger (single-stage digital trigger) First stage",
+      "icon": "button",
+      "part": "stick.trigger"
+     },
+     {
+      "input": "JOY_BTN2",
+      "label": "button 2 above the trigger (front of the head) Press",
+      "icon": "button",
+      "part": "stick.button.index.1"
+     }
+    ]
+   },
+   {
     "id": "stack:stick.axis.slider",
     "title": "Slider / virtual button: thrust reverser (first 20% of throttle slider)",
     "parts": [
@@ -301,8 +332,8 @@
      "stick.base.button.13"
     ],
     "side": "bottom",
-    "x": 1183.1,
-    "y": 1466,
+    "x": 1930,
+    "y": 1517,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -331,7 +362,7 @@
      "stick.hat.tms"
     ],
     "side": "top",
-    "x": 868,
+    "x": 1150,
     "y": 41,
     "width": 765,
     "modifier": true,
@@ -340,6 +371,12 @@
      0.0916
     ],
     "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.hat.tms"
+     },
      {
       "input": "JOY_BTN_POV1_U",
       "label": "Up",
@@ -367,45 +404,14 @@
     ]
    },
    {
-    "id": "stick.trigger",
-    "title": "Trigger",
-    "parts": [
-     "stick.trigger",
-     "stick.button.index.1"
-    ],
-    "side": "left",
-    "x": 41,
-    "y": 529.5,
-    "width": 765,
-    "modifier": true,
-    "spot": [
-     0.1972,
-     0.2472
-    ],
-    "rows": [
-     {
-      "input": "JOY_BTN1",
-      "label": "Trigger",
-      "icon": "button",
-      "part": "stick.trigger"
-     },
-     {
-      "input": "JOY_BTN2",
-      "label": "Button 2 (front of the head)",
-      "icon": "button",
-      "part": "stick.button.index.1"
-     }
-    ]
-   },
-   {
     "id": "stick.axis.twist",
     "title": "Twist",
     "parts": [
      "stick.axis.twist"
     ],
     "side": "left",
-    "x": 41,
-    "y": 683.5,
+    "x": 323,
+    "y": 730.1,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -427,9 +433,9 @@
     "parts": [
      "stick.gimbal"
     ],
-    "side": "left",
-    "x": 41,
-    "y": 892.4,
+    "side": "bottom",
+    "x": 1150,
+    "y": 1517,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -458,8 +464,8 @@
      "stick.button.thumb.1"
     ],
     "side": "left",
-    "x": 41,
-    "y": 426.5,
+    "x": 323,
+    "y": 473.1,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -482,8 +488,8 @@
      "stick.button.thumb.2"
     ],
     "side": "top",
-    "x": 1648,
-    "y": 194,
+    "x": 1930,
+    "y": 245,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -505,41 +511,41 @@
     "table": "stick.button.thumb.1",
     "points": [
      [
-      1275.9,
-      497.1
+      1557.9,
+      548.1
      ],
      [
-      837,
-      497.1
+      1119,
+      548.1
      ],
      [
-      837,
-      489
+      1119,
+      535.6
      ],
      [
-      806,
-      489
+      1088,
+      535.6
      ]
     ]
    },
    {
-    "table": "stick.trigger",
+    "table": "stack:stick.trigger",
     "points": [
      [
-      1288,
-      606
+      1566.4,
+      643.8
      ],
      [
-      837,
-      606
+      1119,
+      643.8
      ],
      [
-      837,
-      592
+      1119,
+      638.6
      ],
      [
-      806,
-      592
+      1088,
+      638.6
      ]
     ]
    },
@@ -547,41 +553,20 @@
     "table": "stick.axis.twist",
     "points": [
      [
-      1368.1,
-      724
+      1650.1,
+      775
      ],
      [
-      837,
-      724
+      1119,
+      775
      ],
      [
-      837,
-      746
+      1119,
+      792.6
      ],
      [
-      806,
-      746
-     ]
-    ]
-   },
-   {
-    "table": "stick.gimbal",
-    "points": [
-     [
-      1395,
-      1009.9
-     ],
-     [
-      837,
-      1009.9
-     ],
-     [
-      837,
-      954.9
-     ],
-     [
-      806,
-      954.9
+      1088,
+      792.6
      ]
     ]
    },
@@ -589,20 +574,12 @@
     "table": "grid:stick.base.button.1",
     "points": [
      [
-      1143,
-      1054
+      1425,
+      1105
      ],
      [
-      837,
-      1054
-     ],
-     [
-      837,
-      1108.9
-     ],
-     [
-      806,
-      1108.9
+      1088,
+      1105
      ]
     ]
    },
@@ -610,12 +587,12 @@
     "table": "grid:stick.base.button.9",
     "points": [
      [
-      2723,
-      1054
+      3005,
+      1105
      ],
      [
-      3060,
-      1054
+      3342,
+      1105
      ]
     ]
    },
@@ -623,20 +600,20 @@
     "table": "stick.hat.tms",
     "points": [
      [
-      1356,
-      441.1
+      1638,
+      492.1
      ],
      [
-      1356,
-      313
+      1638,
+      364
      ],
      [
-      1250.5,
-      313
+      1532.5,
+      364
      ],
      [
-      1250.5,
-      282
+      1532.5,
+      333
      ]
     ]
    },
@@ -644,20 +621,41 @@
     "table": "stick.button.thumb.2",
     "points": [
      [
-      1456.9,
-      456.9
+      1738.9,
+      507.9
      ],
      [
-      1456.9,
-      313
+      1738.9,
+      364
      ],
      [
-      2030.5,
-      313
+      2312.5,
+      364
      ],
      [
-      2030.5,
-      282
+      2312.5,
+      333
+     ]
+    ]
+   },
+   {
+    "table": "stick.gimbal",
+    "points": [
+     [
+      1677,
+      1060.9
+     ],
+     [
+      1677,
+      1486
+     ],
+     [
+      1532.5,
+      1486
+     ],
+     [
+      1532.5,
+      1517
      ]
     ]
    },
@@ -665,12 +663,20 @@
     "table": "stack:stick.axis.slider",
     "points": [
      [
-      1565.6,
-      1163
+      1847.6,
+      1214.1
      ],
      [
-      1565.6,
-      1466
+      1847.6,
+      1486
+     ],
+     [
+      2312.5,
+      1486
+     ],
+     [
+      2312.5,
+      1517
      ]
     ]
    }

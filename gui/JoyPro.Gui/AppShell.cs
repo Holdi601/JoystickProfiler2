@@ -115,6 +115,7 @@ internal sealed class AppShell
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            JoyPro.Gui.Services.UiErrors.Note(ex);
             // The running JoyPro2 still comes to the front; its own watcher offers the changes.
         }
     }
@@ -131,6 +132,7 @@ internal sealed class AppShell
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            JoyPro.Gui.Services.UiErrors.Note(ex);
             return [];
         }
     }

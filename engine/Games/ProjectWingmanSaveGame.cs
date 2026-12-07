@@ -36,7 +36,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                warnings.Add("savegame.sav could not be read: " + ex.Message);
+                warnings.Add("savegame.sav could not be read: " + WriteProblems.Text(ex));
                 return result;
             }
             if (!IsGvas(data))
@@ -75,7 +75,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                result.Errors.Add("savegame.sav could not be read: " + ex.Message);
+                result.Errors.Add("savegame.sav could not be read: " + WriteProblems.Text(ex));
                 return;
             }
             if (!IsGvas(data) || LastIndexOf(data, NoneTag) < 0)
@@ -104,7 +104,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                result.Errors.Add("savegame.sav could not be written: " + ex.Message);
+                result.Errors.Add("savegame.sav could not be written: " + WriteProblems.Text(ex));
                 return;
             }
             result.FilesWritten.Add(path);

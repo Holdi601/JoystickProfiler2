@@ -48,14 +48,22 @@
   "note": "Left/right follow from the viewing direction (heel tubes and the labeled housing front face the camera, so the photo-left pedal is the pilot's left). Toe brakes are marked on the upper (toe) part of each pedal plate; the rudder at the top of the central housing. Owners report the toe brakes reach the sim via CLS2Sim and are not always seen as plain DirectInput axes.",
   "callouts": {
     "version": 1,
-    "width": 332,
+    "width": 980,
     "height": 332,
-    "picture": [16, 16, 300, 300],
+    "picture": [340, 16, 300, 300],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "left", "x": 16, "y": 118, "width": 300, "modifier": true, "spot": [0.5, 0.42], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 16, "y": 73, "width": 300, "modifier": true, "spot": [0.23, 0.27], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "right", "x": 664, "y": 109, "width": 300, "modifier": true, "spot": [0.83, 0.39], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.brake_left", "points": [[409, 97], [316, 97]]},
+      {"table": "pedals.axis.rudder", "points": [[490, 142], [316, 142]]},
+      {"table": "pedals.axis.brake_right", "points": [[589, 133], [664, 133]]}
+    ]
   }
 }

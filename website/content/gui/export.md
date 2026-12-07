@@ -53,6 +53,23 @@ DCS defaults too). Devices that are not connected, the import's ignored devices 
 into are never cleared. Not used with **Only add**. Engine: `--nuke-untouched-devices true`. In the game: a second
 stick you never bound in JoyPro is empty in those aircraft after the export.
 
+<!-- entry: bind:ExportKneeboardWithGames -->
+<!-- easy: Also puts your layout pictures on the DCS kneeboard. -->
+**Kneeboard**: ticked, **Export ticked games** also puts your layout pictures on the kneeboard of every DCS aircraft it
+exports (`Saved Games\DCS\Kneeboard\<aircraft>`; DCS and OpenKneeboard show them). It uses the kneeboard options of
+the Layout page (DCS or a folder of your choice, the list or the picture, the page height). JoyPro only adds or replaces
+its own pages. Kept for the next start.
+
+Only DCS has a kneeboard folder of its own. For every other game (IL-2, Star Citizen, Falcon BMS, MSFS, ...) the pages
+go to **A folder of my choice** (Layout page > Kneeboard), one sub folder per game, for a VR kneeboard app such as
+OpenKneeboard (its Folder tab). With the DCS kneeboard chosen and no DCS ticked, the box is greyed out and a line below
+it says so; with DCS and other games ticked, DCS gets its pages and the line names the games left out. A folder Windows
+does not let JoyPro write to is asked about first, nothing is half written.
+
+<!-- entry: ExportKneeboardFromExportPageCommand -->
+**Only the kneeboard** writes the kneeboard pages now (for the aircraft ticked on the DCS card, or every ticked game
+with a folder of your choice), without exporting your binds. Engine: [[cli:layout kneeboard]].
+
 <!-- entry: ExportSelectedGamesCommand -->
 <!-- easy: Sends your buttons into the ticked games. -->
 Writes your binds into every ticked game, one after the other, with the way chosen above. JoyPro keeps a backup

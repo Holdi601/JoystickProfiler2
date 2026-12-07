@@ -28,6 +28,14 @@ namespace JoyPro.DeviceReference
         // In a grid table: the cell (row and column, as the keys sit on the device) and the line in the cell (a switch's
         // up / down). -1 = no cell (a list table, or an old grid laid out row by row).
         public int GridRow = -1, GridCol = -1, Sub;
+        // (2.7.7) A control the catalog knows whose input number is not known (no Input): the row says so instead of
+        // staying blank, and nothing can be bound to it until the number is known.
+        public bool NoNumber;
+        public const string NoNumberText = "number not known";
+        // (2.7.7) The catalog has the number from binds, not from the maker ("DMS press, probably (control not
+        // confirmed)"): the row says "not confirmed" beside it.
+        public bool Unsure;
+        public const string UnsureText = "not confirmed";
 
         public CalloutRow Clone()
         {
@@ -67,6 +75,13 @@ namespace JoyPro.DeviceReference
 
         // A grid of keys or switches (one cell per part, as they sit on the device); also a single column or row.
         public bool Grid;
+        // (2.7.7, CalloutBeside) its number on the inset drawing; 0 = none. Shown before the title.
+        public int Number;
+        // (2.7.7) A grouped list of keys that stand apart: each key's spot (0..1 of the picture), dotted and joined to
+        // the line's end so the line does not point at one key only. Empty for one part or a dense keypad.
+        public List<double[]> Members = new List<double[]>();
+
+        public string ShownTitle { get { return Number > 0 ? Number.ToString(System.Globalization.CultureInfo.InvariantCulture) + " \u00B7 " + Title : Title; } }
 
         public bool IsGrid { get { return Grid || Columns > 1; } }
 
@@ -93,11 +108,20 @@ namespace JoyPro.DeviceReference
             copy.Parts = new List<string>(Parts);
             copy.Rows = Rows.Select(r => r.Clone()).ToList();
             copy.Hidden = new List<string>(Hidden);
+            copy.Members = Members.Select(m => new[] { m[0], m[1] }).ToList();
             return copy;
         }
     }
 
     // A leader line: an orthogonal polyline from the spot on the picture to the table's edge (sheet coordinates).
+    // A numbered mark on the inset drawing (CalloutSheet.Badges): the table with the same number lists the control.
+    public sealed class CalloutBadge
+    {
+        public int Number;
+        public double X, Y;
+        public string Table = string.Empty;
+    }
+
     public sealed class CalloutLine
     {
         public string Table = string.Empty;
@@ -248,8 +272,19 @@ namespace JoyPro.DeviceReference
         public List<CalloutLine> Lines = new List<CalloutLine>();
         // Parts the user split out of their grid (each gets its own table again; arranging keeps that).
         public List<string> Ungrouped = new List<string>();
+        // Key grids the layout defines (a keypad on a close-up photo, its keys too far apart for KeyGrids to find them):
+        // each grid a list of rows, each row the part ids as the keys sit on the device ("" = no key there). Arranging
+        // keeps them; the user can still split one (Ungrouped).
+        public List<List<List<string>>> Grids = new List<List<List<string>>>();
         // The device's own sheet style ("this device uses its own style"); null = the global style (SheetStyle).
         public SheetStyle Style;
+        // (2.7.7, CalloutBeside) A photo without known spots: the tables stand beside it, numbered, and a small JoyPro
+        // drawing of the device (the inset, sheet coordinates; width 0 = none) carries the numbers at their spots.
+        public double InsetX, InsetY, InsetWidth, InsetHeight;
+        public string InsetTitle = string.Empty;
+        public List<CalloutBadge> Badges = new List<CalloutBadge>();
+
+        public bool HasInset { get { return InsetWidth > 0 && InsetHeight > 0; } }
 
         public double TitleHeight { get { return Math.Round(RowHeight * 0.72); } }
 
@@ -258,7 +293,15 @@ namespace JoyPro.DeviceReference
         public double DefaultWidth(CalloutTable table)
         {
             if (table.IsGrid)
-                return table.Columns * GridCellWidth;
+            {
+                // (2.7.7) Room for the keys' labels in full (no "BOAT SWITC"): a grouped list (one key per line) gets
+                // a label column and the main text column; a keypad's cells grow with their longest label.
+                int label = table.Rows.Count == 0 ? 0 : table.Rows.Max(r => r.Label.Length) + 1;
+                double labelWidth = RowHeight * (0.5 + 0.21 * label);
+                if (table.Grid && table.Columns == 1)
+                    return Math.Round(labelWidth + MainWidth);
+                return table.Columns * Math.Max(GridCellWidth, Math.Round(labelWidth + RowHeight * 3.4));
+            }
             return RowHeight + MainWidth + ModColumnCount(table) * ComboColumnWidth;
         }
 
@@ -465,6 +508,19 @@ namespace JoyPro.DeviceReference
             return new[] { PictureX + table.SpotX * PictureWidth, PictureY + table.SpotY * PictureHeight };
         }
 
+        // (2.7.7) The parts a table with a spot on the picture names (its line leads there): the controls the drawing
+        // may show (DeviceSchematic.ShownBy).
+        public HashSet<string> SpottedParts()
+        {
+            HashSet<string> parts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (CalloutTable t in Tables.Where(t => t.Known))
+            {
+                parts.UnionWith(t.Parts.Where(p => !string.IsNullOrEmpty(p)));
+                parts.UnionWith(t.Rows.Select(r => r.Part).Where(p => !string.IsNullOrEmpty(p)));
+            }
+            return parts;
+        }
+
         public CalloutTable Table(string id)
         {
             return Tables.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
@@ -486,9 +542,16 @@ namespace JoyPro.DeviceReference
             copy.Tables = Tables.Select(t => t.Clone()).ToList();
             copy.Lines = Lines.Select(l => l.Clone()).ToList();
             copy.Ungrouped = new List<string>(Ungrouped);
+            copy.Grids = CopyGrids(Grids);
             copy.Combos = new List<string>(Combos);
             copy.Style = Style == null ? null : Style.Clone();
+            copy.Badges = Badges.Select(b => new CalloutBadge { Number = b.Number, X = b.X, Y = b.Y, Table = b.Table }).ToList();
             return copy;
+        }
+
+        public static List<List<List<string>>> CopyGrids(IEnumerable<List<List<string>>> grids)
+        {
+            return grids == null ? new List<List<List<string>>>() : grids.Select(g => g.Select(row => new List<string>(row)).ToList()).ToList();
         }
 
         // The same sheet for the same picture at another size (a photo decoded smaller): every place and size times f.
@@ -507,6 +570,15 @@ namespace JoyPro.DeviceReference
             copy.MainWidth = MainWidth * f;
             copy.ModWidth = ModWidth * f;
             copy.OtherY = OtherY < 0 ? OtherY : OtherY * f;
+            copy.InsetX = InsetX * f;
+            copy.InsetY = InsetY * f;
+            copy.InsetWidth = InsetWidth * f;
+            copy.InsetHeight = InsetHeight * f;
+            foreach (CalloutBadge b in copy.Badges)
+            {
+                b.X *= f;
+                b.Y *= f;
+            }
             foreach (CalloutTable t in copy.Tables)
             {
                 t.X *= f;
@@ -549,6 +621,8 @@ namespace JoyPro.DeviceReference
                 root["style"] = Style.ToJsonObject();
             if (Ungrouped.Count > 0)
                 root["ungrouped"] = Ungrouped.Cast<object>().ToList();
+            if (Grids.Count > 0)
+                root["grids"] = Grids.Select(g => (object)g.Select(row => (object)row.Cast<object>().ToList()).ToList()).ToList();
             List<object> tables = new List<object>();
             foreach (CalloutTable t in Tables)
             {
@@ -577,6 +651,8 @@ namespace JoyPro.DeviceReference
                     item["spot"] = new List<object> { Math.Round(t.SpotX, 4), Math.Round(t.SpotY, 4) };
                 if (t.Hidden.Count > 0)
                     item["hidden"] = t.Hidden.Cast<object>().ToList();
+                if (t.Members.Count > 0)
+                    item["members"] = t.Members.Select(m => (object)new List<object> { Math.Round(m[0], 4), Math.Round(m[1], 4) }).ToList();
                 List<object> rows = new List<object>();
                 foreach (CalloutRow r in t.Rows)
                 {
@@ -588,6 +664,10 @@ namespace JoyPro.DeviceReference
                         row["part"] = r.Part;
                     if (r.GridRow >= 0)
                         row["cell"] = new List<object> { r.GridRow, Math.Max(0, r.GridCol), r.Sub };
+                    if (r.NoNumber)
+                        row["noNumber"] = true;
+                    if (r.Unsure)
+                        row["unsure"] = true;
                     rows.Add(row);
                 }
                 item["rows"] = rows;
@@ -631,6 +711,17 @@ namespace JoyPro.DeviceReference
                 OtherY = Num(root, "otherY", -1),
                 Ungrouped = DeviceCatalog.Strings(root, "ungrouped").ToList()
             };
+            object grids;
+            if (root.TryGetValue("grids", out grids) && grids is List<object>)
+            {
+                foreach (List<object> grid in ((List<object>)grids).OfType<List<object>>())
+                {
+                    List<List<string>> rows = grid.OfType<List<object>>()
+                        .Select(row => row.Select(id => id == null ? string.Empty : Convert.ToString(id, CultureInfo.InvariantCulture).Trim()).ToList()).ToList();
+                    if (rows.Any(row => row.Any(id => id.Length > 0)))
+                        sheet.Grids.Add(rows);
+                }
+            }
             List<object> picture = root.ContainsKey("picture") ? root["picture"] as List<object> : null;
             if (picture != null && picture.Count >= 4)
             {
@@ -666,6 +757,12 @@ namespace JoyPro.DeviceReference
                     t.SpotX = Clamp01(D(spot[0]));
                     t.SpotY = Clamp01(D(spot[1]));
                 }
+                foreach (object m in (item.ContainsKey("members") ? item["members"] as List<object> : null) ?? new List<object>())
+                {
+                    List<object> xy = m as List<object>;
+                    if (xy != null && xy.Count >= 2)
+                        t.Members.Add(new[] { Clamp01(D(xy[0])), Clamp01(D(xy[1])) });
+                }
                 foreach (Dictionary<string, object> row in DeviceCatalog.Objects(item, "rows"))
                 {
                     CalloutRow r = new CalloutRow
@@ -673,7 +770,9 @@ namespace JoyPro.DeviceReference
                         Input = DeviceCatalog.Text(row, "input"),
                         Label = DeviceCatalog.Text(row, "label"),
                         Icon = DeviceCatalog.Text(row, "icon").Length > 0 ? DeviceCatalog.Text(row, "icon") : "button",
-                        Part = DeviceCatalog.Text(row, "part")
+                        Part = DeviceCatalog.Text(row, "part"),
+                        NoNumber = Bool(row, "noNumber", false),
+                        Unsure = Bool(row, "unsure", false)
                     };
                     List<object> cell = row.ContainsKey("cell") ? row["cell"] as List<object> : null;
                     if (cell != null && cell.Count >= 3)
@@ -787,11 +886,49 @@ namespace JoyPro.DeviceReference
         public static List<CalloutTable> BuildTables(DeviceSchematic schematic, IDictionary<string, double[]> known, double pictureWidth, double pictureHeight,
             ICollection<string> ungrouped)
         {
+            return BuildTables(schematic, known, pictureWidth, pictureHeight, ungrouped, null);
+        }
+
+        // grids: the key grids the layout defines (CalloutSheet.Grids); they come before the grids found on the picture.
+        public static List<CalloutTable> BuildTables(DeviceSchematic schematic, IDictionary<string, double[]> known, double pictureWidth, double pictureHeight,
+            ICollection<string> ungrouped, IEnumerable<List<List<string>>> grids)
+        {
             List<CalloutTable> tables = new List<CalloutTable>();
             if (schematic == null)
                 return tables;
-            List<SchematicMarker> parts = schematic.Markers.Where(m => m.HasInputs).ToList();
+            // (2.7.7) also the parts whose input numbers are not known: a drawn control always has its table
+            List<SchematicMarker> parts = schematic.Markers.Where(m => m.HasInputs || m.Inputs.Any(i => i.Control.Length > 0)).ToList();
+
             HashSet<string> banked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            // (2.7.7) A part none of whose inputs is a switch of its own (a hat the base copies from the grip, contacts
+            // whose switch is not confirmed) has no spot: it is listed under "Other controls" and not drawn.
+            List<string> noOwn = parts.Where(NoSwitchOfItsOwn).Select(m => m.Id).ToList();
+            if (known != null && noOwn.Any(known.ContainsKey))
+            {
+                Dictionary<string, double[]> spots = new Dictionary<string, double[]>(StringComparer.OrdinalIgnoreCase);
+                foreach (KeyValuePair<string, double[]> pair in known)
+                {
+                    if (!noOwn.Contains(pair.Key, StringComparer.OrdinalIgnoreCase))
+                        spots[pair.Key] = pair.Value;
+                }
+                known = spots;
+            }
+            // (2.7.7) Inputs without a switch of their own first: one compact list each, even where a drawing gives them a
+            // spot (a base's spare inputs drawn as base buttons).
+            foreach (CalloutTable list in NoSwitchLists(parts, ungrouped))
+            {
+                foreach (string part in list.Parts)
+                    banked.Add(part);
+                tables.Add(list);
+            }
+            parts = parts.Where(m => !banked.Contains(m.Id)).ToList();
+            foreach (CalloutTable grid in KeyGrids.Defined(grids, parts, known, Math.Max(1, pictureWidth), Math.Max(1, pictureHeight), ungrouped))
+            {
+                foreach (string part in grid.Parts)
+                    banked.Add(part);
+                tables.Add(grid);
+            }
+            parts = parts.Where(m => !banked.Contains(m.Id)).ToList();
             foreach (CalloutTable grid in KeyGrids.Find(parts, known, Math.Max(1, pictureWidth), Math.Max(1, pictureHeight), ungrouped))
             {
                 foreach (string part in grid.Parts)
@@ -804,7 +941,7 @@ namespace JoyPro.DeviceReference
                 CalloutTable table = new CalloutTable
                 {
                     Id = "stack:" + stack[0].Id,
-                    Title = string.Join(" / ", stack.Select(PartTitle).Distinct(StringComparer.OrdinalIgnoreCase)),
+                    Title = StackTitle(stack.Select(PartTitle).Distinct(StringComparer.OrdinalIgnoreCase).ToList()),
                     Known = true,
                     SpotX = CalloutSheet.Clamp01(stack.Average(m => known[m.Id][0])),
                     SpotY = CalloutSheet.Clamp01(stack.Average(m => known[m.Id][1]))
@@ -813,8 +950,13 @@ namespace JoyPro.DeviceReference
                 {
                     banked.Add(m.Id);
                     table.Parts.Add(m.Id);
+                    // (2.7.7) The parts of one hat placed one by one ("..., up-left"): their button rows get the arrow.
+                    string way = StackDirection(PartTitle(m));
                     foreach (SchematicInput input in OrderedInputs(m))
-                        table.Rows.Add(new CalloutRow { Input = input.Input, Label = PartTitle(m) + " " + RowLabel(m, input), Icon = RowIcon(input), Part = m.Id });
+                    {
+                        string icon = RowIcon(input);
+                        table.Rows.Add(new CalloutRow { Input = input.Input, Label = PartTitle(m) + " " + RowLabel(m, input), Icon = icon == "button" && way.Length > 0 ? way : icon, Part = m.Id, NoNumber = NoNumber(m, input), Unsure = Unsure(input) });
+                    }
                 }
                 tables.Add(table);
             }
@@ -832,18 +974,151 @@ namespace JoyPro.DeviceReference
                     table.SpotY = CalloutSheet.Clamp01(xy[1]);
                 }
                 foreach (SchematicInput input in OrderedInputs(m))
-                    table.Rows.Add(new CalloutRow { Input = input.Input, Label = RowLabel(m, input), Icon = RowIcon(input), Part = m.Id });
+                    table.Rows.Add(new CalloutRow { Input = input.Input, Label = RowLabel(m, input), Icon = RowIcon(input), Part = m.Id, NoNumber = NoNumber(m, input), Unsure = Unsure(input) });
                 tables.Add(table);
             }
             return tables;
         }
 
+        // (2.7.7) Inputs without a switch of their own and without a spot - a base's spare inputs ("spare input 20 (the FSSB
+        // reports it, no switch of this grip)"), an attached panel's inputs ("... (attached panel, not planned)"), contacts
+        // whose control is not confirmed - make ONE compact list each under "Other controls" (one line per input: its
+        // number, or its name without the shared words, with the bind column), not a full table per input. Every input stays
+        // listed and bindable; a part the user split out (ungrouped) keeps its own table.
+        private static readonly Regex SpareTitle = new Regex(@"^spare input\b|\bno switch of this grip\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex AttachedTitle = new Regex(@"\s*\(attached panel, not planned\)\s*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex UnconfirmedTitle = new Regex(@"\s*\((control )?not confirmed\)\s*$|,?\s*probably\s*\((control )?not confirmed\)\s*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        private static readonly Regex NoOwnSwitchText = new Regex(@"\bnot confirmed\b|\bno switch of this grip\b|^spare input\b|\(attached panel, not planned\)|\bcopies a grip hat\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        // Every input of the part is a spare input, an attached panel's, a copy of another switch or not confirmed.
+        public static bool NoSwitchOfItsOwn(SchematicMarker m)
+        {
+            List<SchematicInput> inputs = m.Inputs.Where(i => i.Input.Length > 0).ToList();
+            return inputs.Count > 0 && inputs.All(i => NoOwnSwitchText.IsMatch(i.Name ?? string.Empty) && DeviceVocabulary.InputKind(i.Input) != "axis");
+        }
+
+        internal static List<CalloutTable> NoSwitchLists(List<SchematicMarker> parts, ICollection<string> ungrouped)
+        {
+            HashSet<string> split = new HashSet<string>(ungrouped ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+            List<Tuple<string, SchematicMarker>> members = new List<Tuple<string, SchematicMarker>>();
+            foreach (SchematicMarker m in parts)
+            {
+                if (split.Contains(m.Id))
+                    continue;
+                List<SchematicInput> inputs = OrderedInputs(m).Where(i => i.Input.Length > 0).ToList();
+                if (inputs.Count != 1 || RowIcon(inputs[0]) == "axis")
+                    continue;
+                string title = PartTitle(m);
+                string kind = SpareTitle.IsMatch(title) ? "spare" : AttachedTitle.IsMatch(title) ? "attached" : UnconfirmedTitle.IsMatch(title) ? "unconfirmed" : null;
+                if (kind != null)
+                    members.Add(Tuple.Create(kind, m));
+            }
+            List<CalloutTable> lists = new List<CalloutTable>();
+            foreach (IGrouping<string, Tuple<string, SchematicMarker>> group in members.GroupBy(t => t.Item1))
+            {
+                List<SchematicMarker> block = group.Select(t => t.Item2)
+                    .OrderBy(m => DeviceVocabulary.NaturalKey(OrderedInputs(m).First(i => i.Input.Length > 0).Input), StringComparer.Ordinal).ToList();
+                if (block.Count < 2)
+                    continue;
+                List<string> names = block.Select(m => ListName(group.Key, m)).ToList();
+                string title;
+                if (group.Key == "spare")
+                    title = "Spare inputs the base reports (no switch on this grip)";
+                else if (group.Key == "unconfirmed")
+                    title = "Contacts not confirmed";
+                else
+                {
+                    // The words every name starts with ("VIPER Panel") go into the title.
+                    List<string[]> words = names.Select(n => n.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)).ToList();
+                    int common = 0;
+                    while (words.All(w => w.Length > common + 1) && words.All(w => string.Equals(w[common], words[0][common], StringComparison.OrdinalIgnoreCase)))
+                        common++;
+                    string shared = string.Join(" ", words[0].Take(common));
+                    if (common > 0)
+                        names = words.Select(w => string.Join(" ", w.Skip(common))).ToList();
+                    title = (shared.Length > 0 ? shared + " inputs" : "Attached panel inputs") + " (only with the panel plugged in; not planned)";
+                }
+                CalloutTable table = new CalloutTable
+                {
+                    Id = "list:" + group.Key + ":" + block[0].Id,
+                    Title = title,
+                    Grid = true,
+                    ShowModifier = false,
+                    Known = false
+                };
+                // One line per input; long lists in columns of about twelve (at most four).
+                table.Columns = block.Count <= 8 ? 1 : Math.Min(4, (block.Count + 11) / 12);
+                int per = (block.Count + table.Columns - 1) / table.Columns;
+                for (int i = 0; i < block.Count; i++)
+                {
+                    SchematicInput input = OrderedInputs(block[i]).First(x => x.Input.Length > 0);
+                    table.Parts.Add(block[i].Id);
+                    table.Rows.Add(new CalloutRow { Input = input.Input, Label = names[i], Icon = RowIcon(input), Part = block[i].Id, GridRow = i % per, GridCol = i / per, Sub = 0 });
+                }
+                lists.Add(table);
+            }
+            return lists.OrderBy(t => t.Id.StartsWith("list:unconfirmed", StringComparison.Ordinal) ? 0 : 1).ToList();
+        }
+
+        // A line of a no-switch list: a spare input's number, an attached panel input's name, an unconfirmed contact's name
+        // without the "(not confirmed)" note.
+        private static string ListName(string kind, SchematicMarker m)
+        {
+            string title = PartTitle(m);
+            if (kind == "spare")
+            {
+                Match n = Regex.Match(OrderedInputs(m).First(i => i.Input.Length > 0).Input, @"(\d+)$");
+                return n.Success ? n.Groups[1].Value : title;
+            }
+            string name = (kind == "attached" ? AttachedTitle : UnconfirmedTitle).Replace(title, string.Empty).Trim().TrimEnd(',').Trim();
+            return name.Length > 0 ? name : title;
+        }
+
+        // (2.7.7) The title of parts on one spot: their shared words once ("Left-module 4-way hat (X-shaped): up-left /
+        // up-right / ..."), else the titles joined.
+        internal static string StackTitle(List<string> titles)
+        {
+            if (titles.Count < 2)
+                return titles.Count == 1 ? titles[0] : string.Empty;
+            List<string[]> words = titles.Select(t => t.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)).ToList();
+            int common = 0;
+            while (words.All(w => w.Length > common + 1) && words.All(w => string.Equals(w[common], words[0][common], StringComparison.OrdinalIgnoreCase)))
+                common++;
+            if (common < 2)
+                return string.Join(" / ", titles);
+            string shared = string.Join(" ", words[0].Take(common)).TrimEnd(',', ':', ';', '-').TrimEnd();
+            return shared + ": " + string.Join(" / ", words.Select(w => string.Join(" ", w.Skip(common))));
+        }
+
+        // The direction a part's title ends with ("..., up-left" -> "upleft"); "" = none.
+        internal static string StackDirection(string title)
+        {
+            string last = (title ?? string.Empty).Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? string.Empty;
+            string d = last.ToLowerInvariant().Replace("-", string.Empty);
+            switch (d)
+            {
+                case "up": case "down": case "left": case "right": case "upleft": case "upright": case "downleft": case "downright":
+                    return d;
+            }
+            return string.Empty;
+        }
+
         // A part's rows: its inputs in JoyPro 1's order. A hat always has its press row: when no input is known for the
         // press (the catalog does not say which button it is), the row stays, empty, so the user can map it.
-        private static IEnumerable<SchematicInput> OrderedInputs(SchematicMarker m)
+        // The rows of a part's table: its inputs with a number (one row per input), then (2.7.7) the controls the catalog
+        // knows without a number (their row says "number not known", CalloutRow.NoNumber), a hat's press row, in JoyPro
+        // 1's order.
+        internal static IEnumerable<SchematicInput> OrderedInputs(SchematicMarker m)
         {
             List<SchematicInput> rows = m.Inputs.Where(i => i.Input.Length > 0)
                 .GroupBy(i => i.Input, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+            HashSet<string> controls = new HashSet<string>(rows.Select(i => i.Control).Where(c => c.Length > 0), StringComparer.OrdinalIgnoreCase);
+            foreach (SchematicInput unknown in m.Inputs.Where(i => i.Input.Length == 0 && i.Control.Length > 0))
+            {
+                if (controls.Add(unknown.Control))
+                    rows.Add(unknown);
+            }
             if (IsHat(m) && rows.Count > 0 && !rows.Any(IsPress))
                 rows.Add(m.Inputs.FirstOrDefault(i => i.Input.Length == 0 && IsPress(i)) ?? new SchematicInput { Input = string.Empty, Control = m.Id + ".press", Direction = "press" });
             return rows.OrderBy(i => DirectionOrder(i)).ThenBy(i => DeviceVocabulary.NaturalKey(i.Input), StringComparer.Ordinal);
@@ -946,9 +1221,24 @@ namespace JoyPro.DeviceReference
             return 50;
         }
 
+        private static readonly Regex UnsureText = new Regex(@"\bnot confirmed\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        // An input whose number the catalog has from binds, its control not confirmed.
+        internal static bool Unsure(SchematicInput input)
+        {
+            return input.Input.Length > 0 && UnsureText.IsMatch(input.Name ?? string.Empty);
+        }
+
+        // A row of a control the catalog knows without its input number.
+
+        internal static bool NoNumber(SchematicMarker m, SchematicInput input)
+        {
+            return input.Input.Length == 0 && m.Inputs.Contains(input);
+        }
+
         internal static string RowIcon(SchematicInput input)
         {
-            if (DeviceVocabulary.InputKind(input.Input) == "axis")
+            if (DeviceVocabulary.InputKind(input.Input) == "axis" || (input.Input.Length == 0 && (input.Control ?? string.Empty).IndexOf(".axis.", StringComparison.OrdinalIgnoreCase) >= 0))
                 return "axis";
             switch (DirectionOf(input))
             {
@@ -973,6 +1263,13 @@ namespace JoyPro.DeviceReference
                 string axis = input.Input.StartsWith("JOY_", StringComparison.OrdinalIgnoreCase) ? input.Input.Substring(4) : input.Input;
                 return d.Length > 0 ? DeviceVocabulary.DirectionName(d) + " (" + axis + ")" : axis;
             }
+            // (2.7.7) an axis the catalog knows without its number: "Axis", or its direction
+            if (input.Input.Length == 0 && RowIcon(input) == "axis")
+            {
+                // (a twist or throttle the catalog lists with direction "press" is still an axis: never "Press")
+                string way = d.Length > 0 && d != "press" && d != "push" ? DeviceVocabulary.DirectionName(d) : string.Empty;
+                return way.Length > 0 ? char.ToUpperInvariant(way[0]) + way.Substring(1) : "Axis";
+            }
             if (d.StartsWith("pos", StringComparison.Ordinal))
                 return d.Substring(3);
             if (d.Length == 0)
@@ -996,7 +1293,16 @@ namespace JoyPro.DeviceReference
         // the user's table settings (modifier column, zones, hidden rows, width), pinned tables and manual lines are kept.
         public static CalloutSheet Arrange(DeviceSchematic schematic, IDictionary<string, double[]> known, double pictureWidth, double pictureHeight, CalloutSheet previous)
         {
-            return Arrange(BuildTables(schematic, known, pictureWidth, pictureHeight, previous == null ? null : previous.Ungrouped), pictureWidth, pictureHeight, previous);
+            return Arrange(schematic, known, pictureWidth, pictureHeight, previous, previous == null ? null : previous.Grids);
+        }
+
+        // The same with the key grids the layout defines (CalloutSheet.Grids), also without a previous sheet.
+        public static CalloutSheet Arrange(DeviceSchematic schematic, IDictionary<string, double[]> known, double pictureWidth, double pictureHeight, CalloutSheet previous,
+            List<List<List<string>>> grids)
+        {
+            CalloutSheet sheet = Arrange(BuildTables(schematic, known, pictureWidth, pictureHeight, previous == null ? null : previous.Ungrouped, grids), pictureWidth, pictureHeight, previous);
+            sheet.Grids = CalloutSheet.CopyGrids(grids);
+            return sheet;
         }
 
         public static CalloutSheet Arrange(List<CalloutTable> tables, double pictureWidth, double pictureHeight, CalloutSheet previous)
@@ -1026,6 +1332,7 @@ namespace JoyPro.DeviceReference
             if (previous != null)
             {
                 sheet.Ungrouped = new List<string>(previous.Ungrouped);
+                sheet.Grids = CalloutSheet.CopyGrids(previous.Grids);
                 sheet.Style = previous.Style == null ? null : previous.Style.Clone();
             }
             foreach (CalloutTable fresh in tables)
@@ -1040,7 +1347,9 @@ namespace JoyPro.DeviceReference
                     t.NoLine = old.NoLine;
                     if (!t.Grid)
                         t.Columns = old.Columns;
-                    t.Title = old.Title.Length > 0 ? old.Title : t.Title;
+                    // (a grid's or a stack's title is made from its parts' names each time: 2.7.7 names them in full)
+                    if (!t.Grid && !t.Id.StartsWith("stack:", StringComparison.Ordinal))
+                        t.Title = old.Title.Length > 0 ? old.Title : t.Title;
                     if (old.Resized)
                     {
                         t.Resized = true;
@@ -1283,14 +1592,36 @@ namespace JoyPro.DeviceReference
         private static void AssignSides(List<Spot> spots, double pw, double ph, double gap)
         {
             string[] sides = { "left", "right", "top", "bottom" };
+            // (2.7.7) A line leaves its spot straight towards its side: every other control on that way (and the name
+            // printed beside it) costs a quarter of the picture's width, so a clean way to another side wins.
+            double reach = Math.Sqrt(pw * pw + ph * ph) * 0.02;
+            Dictionary<Spot, Dictionary<string, int>> crossed = new Dictionary<Spot, Dictionary<string, int>>();
+            foreach (Spot s in spots)
+            {
+                Dictionary<string, int> n = new Dictionary<string, int>(StringComparer.Ordinal) { { "left", 0 }, { "right", 0 }, { "top", 0 }, { "bottom", 0 } };
+                foreach (Spot o in spots)
+                {
+                    if (ReferenceEquals(o, s))
+                        continue;
+                    double dx = o.X - s.X, dy = o.Y - s.Y;
+                    if (Math.Abs(dx) < reach && Math.Abs(dy) < reach)
+                        continue;
+                    if (Math.Abs(dy) < reach)
+                        n[dx < 0 ? "left" : "right"]++;
+                    if (Math.Abs(dx) < reach)
+                        n[dy < 0 ? "top" : "bottom"]++;
+                }
+                crossed[s] = n;
+            }
             Func<Spot, string, double> cost = (s, side) =>
             {
+                double over = crossed.ContainsKey(s) ? crossed[s][side] * pw * 0.25 : 0;
                 switch (side)
                 {
-                    case "left": return s.X;
-                    case "right": return pw - s.X;
-                    case "top": return s.W > pw ? double.MaxValue / 4 : s.Y * 1.7 + pw * 0.06;
-                    default: return s.W > pw ? double.MaxValue / 4 : (ph - s.Y) * 1.7 + pw * 0.06;
+                    case "left": return s.X + over;
+                    case "right": return pw - s.X + over;
+                    case "top": return s.W > pw ? double.MaxValue / 4 : s.Y * 1.7 + pw * 0.06 + over;
+                    default: return s.W > pw ? double.MaxValue / 4 : (ph - s.Y) * 1.7 + pw * 0.06 + over;
                 }
             };
             foreach (Spot s in spots)
@@ -1697,6 +2028,50 @@ namespace JoyPro.DeviceReference
         }
 
         // ------------------------------------------------------------------ the checks of the tests and the CLI
+
+        // (2.7.7) Lines that run over another control's spot (within reach, a share of the picture's diagonal): "<table>
+        // over <other table>". A line should not cross another control (or its printed name next to it) where a clean
+        // route exists; the photo sweep lists these to look at.
+        public static List<string> LinesOverSpots(CalloutSheet sheet, double reach)
+        {
+            List<string> found = new List<string>();
+            double r = reach * Math.Sqrt(sheet.PictureWidth * sheet.PictureWidth + sheet.PictureHeight * sheet.PictureHeight);
+            foreach (CalloutLine line in sheet.Lines)
+            {
+                CalloutTable own = sheet.Table(line.Table);
+                if (own == null || line.Points.Count < 2)
+                    continue;
+                foreach (CalloutTable other in sheet.Tables.Where(t => t.Known && !ReferenceEquals(t, own)))
+                {
+                    List<double[]> spots = other.Members.Count > 0
+                        ? other.Members.Select(m => new[] { sheet.PictureX + m[0] * sheet.PictureWidth, sheet.PictureY + m[1] * sheet.PictureHeight }).ToList()
+                        : new List<double[]> { sheet.SpotOf(other) };
+                    bool over = false;
+                    foreach (double[] s in spots)
+                    {
+                        // (a spot on the line's own start is the same place, not a crossing)
+                        if (Math.Abs(s[0] - line.Points[0][0]) < r && Math.Abs(s[1] - line.Points[0][1]) < r)
+                            continue;
+                        for (int i = 0; i + 1 < line.Points.Count && !over; i++)
+                            over = DistanceToSegment(s, line.Points[i], line.Points[i + 1]) < r;
+                        if (over)
+                            break;
+                    }
+                    if (over)
+                        found.Add(own.Title + " over " + other.Title);
+                }
+            }
+            return found;
+        }
+
+        private static double DistanceToSegment(double[] p, double[] a, double[] b)
+        {
+            double dx = b[0] - a[0], dy = b[1] - a[1];
+            double len = dx * dx + dy * dy;
+            double t = len <= 0 ? 0 : Math.Max(0, Math.Min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len));
+            double x = a[0] + t * dx - p[0], y = a[1] + t * dy - p[1];
+            return Math.Sqrt(x * x + y * y);
+        }
 
         public static CalloutCheck Check(CalloutSheet sheet)
         {

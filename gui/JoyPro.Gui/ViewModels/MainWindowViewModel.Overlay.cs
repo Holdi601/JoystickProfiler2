@@ -254,7 +254,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (SocketException ex)
         {
-            Dispatcher.UIThread.Post(() => DcsHookStatus = T("Cannot listen for DCS on port 1992: {0}", ex.Message));
+            Dispatcher.UIThread.Post(() => DcsHookStatus = T("Cannot listen for DCS on port 1992: {0}", UiErrors.Text(ex)));
             return;
         }
         using (udp)
@@ -295,6 +295,9 @@ public sealed partial class MainWindowViewModel
             overlayGame = "DCS";
             _ = ReloadOverlayMapAsync();
             _ = RefreshHudAircraftAsync();
+            // (2.7.7) a base flown with another grip in this aircraft: the HUD shows that grip
+            if (hudLoaded && aircraftGrips.Any(g => g.Aircraft != AlwaysAircraft) && HudGripsDiffer(hudDevicesUnit, unit))
+                _ = LoadHudDevicesAsync();
         }
         else if (message == "exit")
         {
@@ -327,7 +330,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex)
         {
-            OverlayStatus = T("Could not read the binds: {0}", ex.Message);
+            OverlayStatus = T("Could not read the binds: {0}", UiErrors.Text(ex));
             return;
         }
         if (result.ExitCode != 0)

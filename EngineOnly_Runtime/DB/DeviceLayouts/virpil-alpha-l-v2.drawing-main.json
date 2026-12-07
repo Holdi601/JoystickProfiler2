@@ -91,10 +91,10 @@
  "callouts": {
   "version": 1,
   "width": 2269,
-  "height": 1374,
+  "height": 1390,
   "picture": [
    519,
-   172,
+   187.4,
    1240,
    1060
   ],
@@ -105,14 +105,14 @@
   "tables": [
    {
     "id": "stack:stick.trigger.flip",
-    "title": "Flip trigger PULL / Flip trigger UP",
+    "title": "Flip trigger: PULL / UP",
     "parts": [
      "stick.trigger.flip",
      "stick.button.index.1"
     ],
     "side": "right",
     "x": 1795,
-    "y": 740.5,
+    "y": 690.9,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -129,7 +129,7 @@
      {
       "input": "JOY_BTN1",
       "label": "Flip trigger UP Press",
-      "icon": "button",
+      "icon": "up",
       "part": "stick.button.index.1"
      }
     ]
@@ -143,7 +143,7 @@
     ],
     "side": "right",
     "x": 1795,
-    "y": 831.5,
+    "y": 824.2,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -167,7 +167,7 @@
    },
    {
     "id": "stack:stick.button.thumb.3",
-    "title": "Scroll wheel push 1 / Scroll wheel push 2 / Scroll wheel up / Scroll wheel down",
+    "title": "Scroll wheel: push 1 / push 2 / up / down",
     "parts": [
      "stick.button.thumb.3",
      "stick.button.thumb.4",
@@ -176,7 +176,7 @@
     ],
     "side": "left",
     "x": 24,
-    "y": 570.3,
+    "y": 568,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -199,13 +199,13 @@
      {
       "input": "JOY_BTN21",
       "label": "Scroll wheel up Press",
-      "icon": "button",
+      "icon": "up",
       "part": "stick.button.thumb.5"
      },
      {
       "input": "JOY_BTN20",
       "label": "Scroll wheel down Press",
-      "icon": "button",
+      "icon": "down",
       "part": "stick.button.thumb.6"
      }
     ]
@@ -218,7 +218,7 @@
     ],
     "side": "left",
     "x": 24,
-    "y": 207.3,
+    "y": 205,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -266,7 +266,7 @@
     ],
     "side": "left",
     "x": 24,
-    "y": 26.3,
+    "y": 24,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -312,9 +312,9 @@
     "parts": [
      "stick.hat.cms"
     ],
-    "side": "right",
-    "x": 1795,
-    "y": 559.5,
+    "side": "left",
+    "x": 24,
+    "y": 719,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -362,7 +362,7 @@
     ],
     "side": "top",
     "x": 978,
-    "y": 24,
+    "y": 39.4,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -398,7 +398,7 @@
     ],
     "side": "right",
     "x": 1795,
-    "y": 468.5,
+    "y": 599.9,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -426,9 +426,9 @@
     "parts": [
      "stick.pinky.button"
     ],
-    "side": "right",
-    "x": 1795,
-    "y": 922.5,
+    "side": "bottom",
+    "x": 1301,
+    "y": 1283.4,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -452,7 +452,7 @@
     ],
     "side": "left",
     "x": 24,
-    "y": 1003,
+    "y": 1018.5,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -475,8 +475,8 @@
      "stick.gimbal"
     ],
     "side": "bottom",
-    "x": 1040,
-    "y": 1268,
+    "x": 842,
+    "y": 1283.4,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -506,7 +506,7 @@
     ],
     "side": "left",
     "x": 24,
-    "y": 388.3,
+    "y": 386,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -542,7 +542,7 @@
     ],
     "side": "top",
     "x": 519,
-    "y": 84,
+    "y": 99.4,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -566,7 +566,7 @@
     ],
     "side": "left",
     "x": 24,
-    "y": 509.3,
+    "y": 507,
     "width": 450,
     "modifier": true,
     "spot": [
@@ -589,19 +589,19 @@
     "points": [
      [
       720.3,
-      289.4
+      304.9
      ],
      [
       501,
-      289.4
+      304.9
      ],
      [
       501,
-      63.3
+      61
      ],
      [
       474,
-      63.3
+      61
      ]
     ]
    },
@@ -610,23 +610,23 @@
     "points": [
      [
       821.1,
-      378.5
+      393.9
      ],
      [
       821.1,
-      369.5
+      384.9
      ],
      [
       492,
-      369.5
+      384.9
      ],
      [
       492,
-      244.3
+      242
      ],
      [
       474,
-      244.3
+      242
      ]
     ]
    },
@@ -635,15 +635,15 @@
     "points": [
      [
       651.9,
-      377.6
+      393.1
      ],
      [
       651.9,
-      425.3
+      423
      ],
      [
       474,
-      425.3
+      423
      ]
     ]
    },
@@ -652,15 +652,15 @@
     "points": [
      [
       724.8,
-      377.6
+      393.1
      ],
      [
       724.8,
-      546.3
+      544
      ],
      [
       474,
-      546.3
+      544
      ]
     ]
    },
@@ -669,49 +669,19 @@
     "points": [
      [
       772.5,
-      463.1
+      478.5
      ],
      [
       501,
-      463.1
+      478.5
      ],
      [
       501,
-      607.3
+      605
      ],
      [
       474,
-      607.3
-     ]
-    ]
-   },
-   {
-    "table": "stick.axis.twist",
-    "points": [
-     [
-      772.5,
-      1040
-     ],
-     [
-      474,
-      1040
-     ]
-    ]
-   },
-   {
-    "table": "stick.trigger",
-    "points": [
-     [
-      1465.7,
-      652.2
-     ],
-     [
-      1465.7,
-      505.5
-     ],
-     [
-      1795,
-      505.5
+      605
      ]
     ]
    },
@@ -720,15 +690,53 @@
     "points": [
      [
       1319.9,
-      652.2
+      667.6
      ],
      [
-      1319.9,
-      596.5
+      501,
+      667.6
+     ],
+     [
+      501,
+      756
+     ],
+     [
+      474,
+      756
+     ]
+    ]
+   },
+   {
+    "table": "stick.axis.twist",
+    "points": [
+     [
+      772.5,
+      1055.5
+     ],
+     [
+      474,
+      1055.5
+     ]
+    ]
+   },
+   {
+    "table": "stick.trigger",
+    "points": [
+     [
+      1465.7,
+      667.6
+     ],
+     [
+      1777,
+      667.6
+     ],
+     [
+      1777,
+      636.9
      ],
      [
       1795,
-      596.5
+      636.9
      ]
     ]
    },
@@ -737,19 +745,19 @@
     "points": [
      [
       1624.6,
-      681.9
+      697.3
      ],
      [
       1777,
-      681.9
+      697.3
      ],
      [
       1777,
-      777.5
+      727.9
      ],
      [
       1795,
-      777.5
+      727.9
      ]
     ]
    },
@@ -758,40 +766,11 @@
     "points": [
      [
       1523.3,
-      845.7
-     ],
-     [
-      1777,
-      845.7
-     ],
-     [
-      1777,
-      868.5
+      861.2
      ],
      [
       1795,
-      868.5
-     ]
-    ]
-   },
-   {
-    "table": "stick.pinky.button",
-    "points": [
-     [
-      1328,
-      875.4
-     ],
-     [
-      1777,
-      875.4
-     ],
-     [
-      1777,
-      959.5
-     ],
-     [
-      1795,
-      959.5
+      861.2
      ]
     ]
    },
@@ -800,19 +779,19 @@
     "points": [
      [
       821.1,
-      291.2
+      306.7
      ],
      [
       821.1,
-      154
+      169.4
      ],
      [
       744,
-      154
+      169.4
      ],
      [
       744,
-      136
+      151.4
      ]
     ]
    },
@@ -821,19 +800,19 @@
     "points": [
      [
       925.5,
-      347
+      362.4
      ],
      [
       925.5,
-      154
+      169.4
      ],
      [
       1203,
-      154
+      169.4
      ],
      [
       1203,
-      136
+      151.4
      ]
     ]
    },
@@ -842,11 +821,40 @@
     "points": [
      [
       1265,
-      1153.5
+      1168.9
      ],
      [
       1265,
-      1268
+      1265.4
+     ],
+     [
+      1067,
+      1265.4
+     ],
+     [
+      1067,
+      1283.4
+     ]
+    ]
+   },
+   {
+    "table": "stick.pinky.button",
+    "points": [
+     [
+      1328,
+      890.8
+     ],
+     [
+      1328,
+      1265.4
+     ],
+     [
+      1526,
+      1265.4
+     ],
+     [
+      1526,
+      1283.4
      ]
     ]
    }

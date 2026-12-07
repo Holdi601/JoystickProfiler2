@@ -148,14 +148,38 @@
   "note": "Per the manual the green index trigger is the A button (item 12; green = Xbox A colour). The catalog's stick.trigger part is labelled \"RSB / Fire 1\", which per the manual is the press of the right mini-stick on top of the head (item 1); the marker follows the catalog label (on the mini-stick), see the report. VIEW and MENU are on the side of the joystick head (manual items 10/11), not on the throttle base as the catalog part ids (throttle.base.button.1/2) suggest; markers follow the manual. LSB (item 29) and the ladder/rudder rocker (item 30) are on the back of the throttle handle and face away from the camera.",
   "callouts": {
     "version": 1,
-    "width": 2076,
-    "height": 2076,
-    "picture": [38, 38, 2000, 2000],
+    "width": 3646,
+    "height": 2579,
+    "picture": [816, 371, 2000, 2000],
     "rowHeight": 48,
     "mainWidth": 408,
     "modWidth": 264,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 2409,
+    "tables": [
+      {"id": "stick.trigger", "title": "RSB / Fire 1", "parts": ["stick.trigger"], "side": "right", "x": 2874, "y": 632, "width": 720, "modifier": true, "spot": [0.735, 0.2], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "throttle.axis.main", "title": "Throttle (LT/RT)", "parts": ["throttle.axis.main"], "side": "left", "x": 38, "y": 1072, "width": 720, "modifier": true, "spot": [0.2, 0.38], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.main", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Left stick", "parts": ["stick.gimbal"], "side": "right", "x": 2874, "y": 1422, "width": 720, "modifier": true, "spot": [0.693, 0.555], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "stick.gimbal", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "stick.gimbal", "noNumber": true}]},
+      {"id": "stick.hat.1", "title": "D-Pad / Hat", "parts": ["stick.hat.1"], "side": "top", "x": 1362, "y": 38, "width": 720, "modifier": true, "spot": [0.645, 0.225], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.1", "noNumber": true}]},
+      {"id": "throttle.axis.rotary.1", "title": "Ladder / rudder rocker (LB/RB)", "parts": ["throttle.axis.rotary.1"], "side": "other", "x": 38, "y": 2458, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.rotary.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.1", "title": "A", "parts": ["stick.button.thumb.1"], "side": "right", "x": 2888, "y": 1051.8, "width": 720, "modifier": true, "spot": [0.764, 0.318], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]},
+      {"id": "throttle.button.1", "title": "LSB", "parts": ["throttle.button.1"], "side": "other", "x": 772, "y": 2458, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.button.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.2", "title": "B", "parts": ["stick.button.thumb.2"], "side": "right", "x": 2874, "y": 1148.8, "width": 720, "modifier": true, "spot": [0.708, 0.257], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.2", "noNumber": true}]},
+      {"id": "throttle.base.button.1", "title": "VIEW", "parts": ["throttle.base.button.1"], "side": "right", "x": 2874, "y": 729, "width": 720, "modifier": true, "spot": [0.811, 0.224], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.base.button.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.3", "title": "X", "parts": ["stick.button.thumb.3"], "side": "right", "x": 2888, "y": 857.8, "width": 720, "modifier": true, "spot": [0.734, 0.243], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.3", "noNumber": true}]},
+      {"id": "throttle.base.button.2", "title": "MENU", "parts": ["throttle.base.button.2"], "side": "right", "x": 2874, "y": 954.8, "width": 720, "modifier": true, "spot": [0.826, 0.25], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.base.button.2", "noNumber": true}]},
+      {"id": "stick.button.thumb.4", "title": "Y", "parts": ["stick.button.thumb.4"], "side": "top", "x": 2096, "y": 230, "width": 720, "modifier": true, "spot": [0.689, 0.238], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.4", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "throttle.axis.main", "points": [[1216, 1131], [758, 1131]]},
+      {"table": "stick.trigger", "points": [[2286, 771], [2845, 771], [2845, 691], [2874, 691]]},
+      {"table": "throttle.base.button.1", "points": [[2438, 819], [2845, 819], [2845, 788], [2874, 788]]},
+      {"table": "throttle.base.button.2", "points": [[2468, 871], [2468, 1013.8], [2874, 1013.8]]},
+      {"table": "stick.button.thumb.2", "points": [[2232, 885], [2232, 1207.8], [2874, 1207.8]]},
+      {"table": "stick.gimbal", "points": [[2202, 1481], [2874, 1481]]},
+      {"table": "stick.hat.1", "points": [[2106, 821], [2106, 342], [1722, 342], [1722, 313]]},
+      {"table": "stick.button.thumb.4", "points": [[2194, 847], [2194, 342], [2456, 342], [2456, 313]]},
+      {"table": "stick.button.thumb.1", "points": [[2344, 1007], [2616, 1007], [2616, 1110.8], [2888, 1110.8]]},
+      {"table": "stick.button.thumb.3", "points": [[2284, 857], [2586, 857], [2586, 916.8], [2888, 916.8]]}
+    ]
   }
 }

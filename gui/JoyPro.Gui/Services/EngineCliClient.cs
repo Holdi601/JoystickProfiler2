@@ -264,6 +264,7 @@ public sealed class EngineCliClient : IEngineCliClient
             }
             catch (Exception ex)
             {
+                JoyPro.Gui.Services.UiErrors.Note(ex);
                 JoyProLog.Warn("Engine", "Could not delete the argument file " + path, ex);
             }
         }

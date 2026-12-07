@@ -1,0 +1,110 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "3dconnexion-spacenavigator-notebooks",
+  "photo": {"kind": "vendor", "url": "https://www.3dconnexion.com/fileadmin/templates/images/SNFN_Gallery/01_iso_right.jpg", "sha256": "bf62cdc27d7806c0aff1706de9da88438a4ba61032bbcf4620d1bc41b6d74a1a", "view": "three-quarter"},
+  "markers": {
+    "stick.axis.twist": [0.645, 0.43],
+    "stick.button.thumb.2": [0.645, 0.64],
+    "stick.gimbal": [0.555, 0.175],
+    "stick.ministick": [0.395, 0.42],
+    "stick.ministick2": [0.5, 0.33]
+  },
+  "parts": {
+    "stick.gimbal": {
+      "type": "cap",
+      "name": "Cap tilt",
+      "inputs": [
+        {"input": "JOY_RX", "control": "stick.axis.pitch"},
+        {"input": "JOY_RY", "control": "stick.axis.roll"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "Rx = cap tilted forward/back, Ry = tilted left/right"
+    },
+    "stick.ministick": {
+      "type": "cap",
+      "name": "Cap slide left/right, push/pull",
+      "inputs": [
+        {"input": "JOY_X", "control": "stick.axis.ministick.x"},
+        {"input": "JOY_Z", "control": "stick.axis.ministick.y"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "X = cap slid left/right, Z = cap pushed down/pulled up"
+    },
+    "stick.ministick2": {
+      "type": "cap",
+      "name": "Cap slide forward/back",
+      "inputs": [
+        {"input": "JOY_Y", "control": "stick.axis.ministick2.y"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "Y = cap pushed forward/pulled back"
+    },
+    "stick.axis.twist": {
+      "type": "cap",
+      "name": "Cap twist",
+      "inputs": [
+        {"input": "JOY_RZ", "control": "stick.axis.twist"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "Rz = cap twisted"
+    },
+    "stick.button.thumb.2": {
+      "type": "button",
+      "name": "Right button",
+      "inputs": [
+        {"input": "JOY_BTN2", "control": "stick.button.thumb.2"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "button on the right side of the base; 1 = left, 2 = right as on the SpaceNavigator"
+    },
+    "stick.button.thumb.1": {
+      "type": "button",
+      "name": "Left button",
+      "inputs": [
+        {"input": "JOY_BTN1", "control": "stick.button.thumb.1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "button on the left side of the base"
+    }
+  },
+  "unplaced": {
+    "stick.button.thumb.1": "on the left side of the base, faces away on this photo"
+  },
+  "candidates": {},
+  "source": "JoyPro curated on the maker's photo (2026-12-06), from the front right: the cap (all six axes) and the right button; the left button sits on the far side",
+  "mappingSource": "HID report layout of the SpaceNavigator family (spacenavd src/dev.c handles 046D:C628 with the same axis flags as the SpaceNavigator); 3Dconnexion's product page (two buttons on the sides of the base)",
+  "confidence": "high",
+  "note": "One cap moves on six axes: the markers point at different spots of the same cap.",
+  "callouts": {
+    "version": 1,
+    "width": 2780,
+    "height": 1223,
+    "picture": [629, 175, 1522, 886],
+    "rowHeight": 37,
+    "mainWidth": 314,
+    "modWidth": 204,
+    "otherY": 1091,
+    "tables": [
+      {"id": "stick.ministick", "title": "cap", "parts": ["stick.ministick"], "side": "left", "x": 30, "y": 501.6, "width": 555, "modifier": true, "spot": [0.395, 0.42], "rows": [{"input": "JOY_X", "label": "X (X)", "icon": "axis", "part": "stick.ministick"}, {"input": "JOY_Z", "label": "Y (Z)", "icon": "axis", "part": "stick.ministick"}]},
+      {"id": "stick.ministick2", "title": "cap pushed forward/pulled back", "parts": ["stick.ministick2"], "side": "top", "x": 871.4, "y": 67, "width": 555, "modifier": true, "spot": [0.5, 0.33], "rows": [{"input": "JOY_Y", "label": "Y (Y)", "icon": "axis", "part": "stick.ministick2"}]},
+      {"id": "stick.axis.twist", "title": "cap twisted", "parts": ["stick.axis.twist"], "side": "right", "x": 2195, "y": 510.5, "width": 555, "modifier": true, "spot": [0.645, 0.43], "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "stick.axis.twist"}]},
+      {"id": "stick.button.thumb.1", "title": "left button", "parts": ["stick.button.thumb.1"], "side": "other", "x": 30, "y": 1129, "width": 555, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "Press", "icon": "button", "part": "stick.button.thumb.1"}]},
+      {"id": "stick.button.thumb.2", "title": "right button", "parts": ["stick.button.thumb.2"], "side": "right", "x": 2195, "y": 696.5, "width": 555, "modifier": true, "spot": [0.645, 0.64], "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "stick.button.thumb.2"}]},
+      {"id": "stick.gimbal", "title": "cap tilted", "parts": ["stick.gimbal"], "side": "top", "x": 1437.4, "y": 30, "width": 555, "modifier": true, "spot": [0.555, 0.175], "rows": [{"input": "JOY_RX", "label": "pitch (RX)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_RY", "label": "roll (RY)", "icon": "axis", "part": "stick.gimbal"}]}
+    ],
+    "lines": [
+      {"table": "stick.ministick", "points": [[1230.2, 547.1], [585, 547.1]]},
+      {"table": "stick.axis.twist", "points": [[1610.7, 556], [2195, 556]]},
+      {"table": "stick.button.thumb.2", "points": [[1610.7, 742], [2195, 742]]},
+      {"table": "stick.ministick2", "points": [[1390, 467.4], [1390, 153], [1148.9, 153], [1148.9, 131]]},
+      {"table": "stick.gimbal", "points": [[1473.7, 330], [1473.7, 153], [1714.9, 153], [1714.9, 131]]}
+    ]
+  }
+}

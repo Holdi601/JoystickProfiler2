@@ -3515,6 +3515,16 @@
               "context": "OFF to IDLE is used for the start.",
               "src": "m1",
               "page": "86"
+            },
+            {
+              "id": "slap",
+              "name": "CHAFF/FLARE dispense button (slap switch)",
+              "type": "button",
+              "match": [
+                "control:panel.button.slap"
+              ],
+              "text": "A large button on the left console wall, just behind the throttle, that the left hand can hit without looking. Pressing it dispenses chaff and flares with the countermeasure program that is selected on the CMDS panel.",
+              "context": "It is a backup to the CMS switch on the throttle grip: when the thumb is busy, a slap of the hand still releases the decoys."
             }
           ]
         }

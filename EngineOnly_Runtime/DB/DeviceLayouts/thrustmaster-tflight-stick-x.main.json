@@ -83,25 +83,25 @@
   "callouts": {
     "version": 1,
     "width": 1156,
-    "height": 878,
-    "picture": [340, 134, 800, 600],
+    "height": 898,
+    "picture": [340, 154, 800, 600],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": 808,
+    "otherY": 828,
     "tables": [
-      {"id": "stick.hat.trim", "title": "Trim hat", "parts": ["stick.hat.trim"], "side": "top", "x": 345, "y": 16, "width": 300, "modifier": true, "spot": [0.33, 0.08], "rows": [{"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "stick.hat.trim"}]},
-      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "other", "x": 16, "y": 828, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "First stage", "icon": "button", "part": "stick.trigger"}]},
-      {"id": "stick.button.index_lower", "title": "secondary trigger", "parts": ["stick.button.index_lower"], "side": "other", "x": 322, "y": 828, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "stick.button.index_lower"}]},
-      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "top", "x": 651, "y": 76, "width": 300, "modifier": true, "spot": [0.44, 0.25], "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "stick.axis.twist"}]},
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 16, "y": 410, "width": 300, "modifier": true, "spot": [0.5, 0.5], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
-      {"id": "stick.axis.slider", "title": "Slider", "parts": ["stick.axis.slider"], "side": "bottom", "x": 566, "y": 758, "width": 300, "modifier": true, "spot": [0.47, 0.71], "rows": [{"input": "JOY_SLIDER1", "label": "SLIDER1", "icon": "axis", "part": "stick.axis.slider"}]}
+      {"id": "stick.hat.trim", "title": "Trim hat", "parts": ["stick.hat.trim"], "side": "top", "x": 345, "y": 16, "width": 300, "modifier": true, "spot": [0.33, 0.08], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "stick.hat.trim"}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "other", "x": 16, "y": 848, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "First stage", "icon": "button", "part": "stick.trigger"}]},
+      {"id": "stick.button.index_lower", "title": "secondary trigger", "parts": ["stick.button.index_lower"], "side": "other", "x": 322, "y": 848, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "stick.button.index_lower"}]},
+      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "top", "x": 651, "y": 96, "width": 300, "modifier": true, "spot": [0.44, 0.25], "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "stick.axis.twist"}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 16, "y": 430, "width": 300, "modifier": true, "spot": [0.5, 0.5], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.axis.slider", "title": "Slider", "parts": ["stick.axis.slider"], "side": "bottom", "x": 566, "y": 778, "width": 300, "modifier": true, "spot": [0.47, 0.71], "rows": [{"input": "JOY_SLIDER1", "label": "SLIDER1", "icon": "axis", "part": "stick.axis.slider"}]}
     ],
     "lines": [
-      {"table": "stick.gimbal", "points": [[740, 434], [316, 434]]},
-      {"table": "stick.hat.trim", "points": [[604, 182], [604, 122], [495, 122], [495, 110]]},
-      {"table": "stick.axis.twist", "points": [[692, 284], [692, 122], [801, 122], [801, 110]]},
-      {"table": "stick.axis.slider", "points": [[716, 560], [716, 758]]}
+      {"table": "stick.gimbal", "points": [[740, 454], [316, 454]]},
+      {"table": "stick.hat.trim", "points": [[604, 202], [604, 142], [495, 142], [495, 130]]},
+      {"table": "stick.axis.twist", "points": [[692, 304], [692, 142], [801, 142], [801, 130]]},
+      {"table": "stick.axis.slider", "points": [[716, 580], [716, 778]]}
     ]
   }
 }

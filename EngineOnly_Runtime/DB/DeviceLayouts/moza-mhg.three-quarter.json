@@ -73,18 +73,23 @@
   "note": "Only the trigger (two-stage, the only trigger) and the gimbal are certain. Which hat is the catalog's \"trim hat\" and which buttons are \"thumb 1/2\" is not documented, so those stay hidden candidates. The grip has many more controls than the catalog lists (POV Hall hat, 5-way switches, 3-way switch, side wheel, TGL, REV, DEF lever, twist axis).",
   "callouts": {
     "version": 1,
-    "width": 1426,
-    "height": 1038,
+    "width": 1814,
+    "height": 1218,
     "picture": [407, 19, 1000, 1000],
     "rowHeight": 24,
     "mainWidth": 204,
     "modWidth": 132,
-    "otherY": -1,
+    "otherY": 1038,
     "tables": [
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 19, "y": 730, "width": 360, "modifier": true, "spot": [0.45, 0.74], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.hat.trim", "title": "Trim hat", "parts": ["stick.hat.trim"], "side": "other", "x": 19, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.trim"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.trim", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "right", "x": 1435, "y": 362, "width": 360, "modifier": true, "spot": [0.567, 0.372], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}, {"input": "", "label": "Second stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 19, "y": 730, "width": 360, "modifier": true, "spot": [0.45, 0.74], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.button.thumb.1", "title": "Thumb button 1", "parts": ["stick.button.thumb.1"], "side": "other", "x": 386, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.2", "title": "Thumb button 2", "parts": ["stick.button.thumb.2"], "side": "other", "x": 753, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.2", "noNumber": true}]}
     ],
     "lines": [
-      {"table": "stick.gimbal", "points": [[857, 759], [379, 759]]}
+      {"table": "stick.gimbal", "points": [[857, 759], [379, 759]]},
+      {"table": "stick.trigger", "points": [[974, 391], [1435, 391]]}
     ]
   }
 }

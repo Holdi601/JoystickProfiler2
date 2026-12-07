@@ -230,7 +230,8 @@ namespace JoyPro.Engine
 
                 if (page == "list")
                 {
-                    Dictionary<string, string> layoutOf = EngineLayoutRenderer.BuildJoystickLayoutMap(layoutMaps);
+                    Dictionary<string, string> perAircraft;
+                    Dictionary<string, string> layoutOf = EngineLayoutRenderer.BuildJoystickLayoutMap(EngineLayoutRenderer.SplitAircraftLayouts(layoutMaps, out perAircraft));
                     foreach (KneeboardAircraft aircraft in result.Aircraft)
                     {
                         List<KeyValuePair<string, List<byte[]>>> files = new List<KeyValuePair<string, List<byte[]>>>();
@@ -239,8 +240,10 @@ namespace JoyPro.Engine
                         {
                             foreach (string joystick in KneeboardDevicesOf(game, aircraft.Plane, devices))
                             {
-                                string layoutPath = layoutOf.Where(p => SameKneeboardDevice(p.Key, joystick)).OrderBy(p => string.Equals(p.Key, joystick, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                                // (2.7.7) the layout of the grip this aircraft is flown with first
+                                string deviceLayout = layoutOf.Where(p => SameKneeboardDevice(p.Key, joystick)).OrderBy(p => string.Equals(p.Key, joystick, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
                                     .Select(p => p.Value).FirstOrDefault() ?? string.Empty;
+                                string layoutPath = EngineLayoutRenderer.AircraftLayout(perAircraft, joystick, game, aircraft.Plane, deviceLayout) ?? deviceLayout;
                                 EngineKneeboardPage.Section section = EngineKneeboardPage.Build(joystick, KneeboardDeviceName(joystick), layoutPath, game, aircraft.Plane,
                                     withPicture && !combine, !lightPage, result.Warnings);
                                 if (section.Groups.Count > 0)

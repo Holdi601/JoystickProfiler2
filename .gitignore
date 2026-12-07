@@ -65,6 +65,7 @@ EngineOnly_Runtime/DB/*
 !EngineOnly_Runtime/DB/DeviceTurntables/
 !EngineOnly_Runtime/DB/DeviceLayouts2D/
 !EngineOnly_Runtime/DB/DeviceDetect/
+!EngineOnly_Runtime/DB/Reports/
 EngineOnly_Runtime/TOOLS/DCSLuaSocket/
 LayoutTemplates/
 # The in-game test kit, drawing tools, licensing notes and private data

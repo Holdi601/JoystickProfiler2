@@ -138,33 +138,33 @@
   "callouts": {
     "version": 1,
     "width": 1162,
-    "height": 1040,
-    "picture": [16, 134, 800, 800],
+    "height": 1060,
+    "picture": [16, 154, 800, 800],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": 950,
+    "otherY": 970,
     "tables": [
-      {"id": "stick.hat.trim", "title": "Trim hat", "parts": ["stick.hat.trim"], "side": "top", "x": 516, "y": 16, "width": 300, "modifier": true, "spot": [0.66, 0.155], "rows": [{"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "stick.hat.trim"}]},
-      {"id": "stick.weapon_release", "title": "Weapon release", "parts": ["stick.weapon_release"], "side": "top", "x": 210, "y": 76, "width": 300, "modifier": true, "spot": [0.615, 0.154], "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "stick.weapon_release"}]},
-      {"id": "stick.hat.tms", "title": "TMS hat", "parts": ["stick.hat.tms"], "side": "right", "x": 846, "y": 247.8, "width": 300, "modifier": true, "spot": [0.627, 0.196], "rows": [{"input": "JOY_BTN7", "label": "Up", "icon": "up", "part": "stick.hat.tms"}, {"input": "JOY_BTN8", "label": "Right", "icon": "right", "part": "stick.hat.tms"}, {"input": "JOY_BTN10", "label": "Left", "icon": "left", "part": "stick.hat.tms"}, {"input": "JOY_BTN9", "label": "Down", "icon": "down", "part": "stick.hat.tms"}]},
-      {"id": "stick.hat.dms", "title": "DMS hat", "parts": ["stick.hat.dms"], "side": "right", "x": 846, "y": 147.8, "width": 300, "modifier": true, "spot": [0.673, 0.203], "rows": [{"input": "JOY_BTN11", "label": "Up", "icon": "up", "part": "stick.hat.dms"}, {"input": "JOY_BTN12", "label": "Right", "icon": "right", "part": "stick.hat.dms"}, {"input": "JOY_BTN14", "label": "Left", "icon": "left", "part": "stick.hat.dms"}, {"input": "JOY_BTN13", "label": "Down", "icon": "down", "part": "stick.hat.dms"}]},
-      {"id": "stick.hat.cms", "title": "CMS hat", "parts": ["stick.hat.cms"], "side": "right", "x": 846, "y": 347.8, "width": 300, "modifier": true, "spot": [0.613, 0.275], "rows": [{"input": "JOY_BTN19", "label": "Press", "icon": "button", "part": "stick.hat.cms"}, {"input": "JOY_BTN15", "label": "Up", "icon": "up", "part": "stick.hat.cms"}, {"input": "JOY_BTN16", "label": "Right", "icon": "right", "part": "stick.hat.cms"}, {"input": "JOY_BTN18", "label": "Left", "icon": "left", "part": "stick.hat.cms"}, {"input": "JOY_BTN17", "label": "Down", "icon": "down", "part": "stick.hat.cms"}]},
-      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "other", "x": 16, "y": 970, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "First stage", "icon": "button", "part": "stick.trigger"}, {"input": "JOY_BTN6", "label": "Second stage", "icon": "button", "part": "stick.trigger"}]},
-      {"id": "stick.button.index_lower", "title": "MMCB (master mode control button, right side of the head)", "parts": ["stick.button.index_lower"], "side": "other", "x": 322, "y": 970, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "stick.button.index_lower"}]},
-      {"id": "stick.pinky.lever", "title": "Pinky lever", "parts": ["stick.pinky.lever"], "side": "right", "x": 846, "y": 467.8, "width": 300, "modifier": true, "spot": [0.598, 0.385], "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "stick.pinky.lever"}]},
-      {"id": "stick.pinky.button", "title": "Pinky button", "parts": ["stick.pinky.button"], "side": "right", "x": 846, "y": 507.8, "width": 300, "modifier": true, "spot": [0.625, 0.402], "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "stick.pinky.button"}]},
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 846, "y": 550, "width": 300, "modifier": true, "spot": [0.682, 0.55], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.hat.trim", "title": "Trim hat", "parts": ["stick.hat.trim"], "side": "top", "x": 516, "y": 16, "width": 300, "modifier": true, "spot": [0.66, 0.155], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "stick.hat.trim"}]},
+      {"id": "stick.weapon_release", "title": "Weapon release", "parts": ["stick.weapon_release"], "side": "top", "x": 210, "y": 96, "width": 300, "modifier": true, "spot": [0.615, 0.154], "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "stick.weapon_release"}]},
+      {"id": "stick.hat.tms", "title": "TMS hat", "parts": ["stick.hat.tms"], "side": "right", "x": 846, "y": 258.1, "width": 300, "modifier": true, "spot": [0.627, 0.196], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.tms"}, {"input": "JOY_BTN7", "label": "Up", "icon": "up", "part": "stick.hat.tms"}, {"input": "JOY_BTN8", "label": "Right", "icon": "right", "part": "stick.hat.tms"}, {"input": "JOY_BTN10", "label": "Left", "icon": "left", "part": "stick.hat.tms"}, {"input": "JOY_BTN9", "label": "Down", "icon": "down", "part": "stick.hat.tms"}]},
+      {"id": "stick.hat.dms", "title": "DMS hat", "parts": ["stick.hat.dms"], "side": "right", "x": 846, "y": 138.1, "width": 300, "modifier": true, "spot": [0.673, 0.203], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.dms"}, {"input": "JOY_BTN11", "label": "Up", "icon": "up", "part": "stick.hat.dms"}, {"input": "JOY_BTN12", "label": "Right", "icon": "right", "part": "stick.hat.dms"}, {"input": "JOY_BTN14", "label": "Left", "icon": "left", "part": "stick.hat.dms"}, {"input": "JOY_BTN13", "label": "Down", "icon": "down", "part": "stick.hat.dms"}]},
+      {"id": "stick.hat.cms", "title": "CMS hat", "parts": ["stick.hat.cms"], "side": "right", "x": 846, "y": 378.1, "width": 300, "modifier": true, "spot": [0.613, 0.275], "rows": [{"input": "JOY_BTN19", "label": "Press", "icon": "button", "part": "stick.hat.cms"}, {"input": "JOY_BTN15", "label": "Up", "icon": "up", "part": "stick.hat.cms"}, {"input": "JOY_BTN16", "label": "Right", "icon": "right", "part": "stick.hat.cms"}, {"input": "JOY_BTN18", "label": "Left", "icon": "left", "part": "stick.hat.cms"}, {"input": "JOY_BTN17", "label": "Down", "icon": "down", "part": "stick.hat.cms"}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "other", "x": 16, "y": 990, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "First stage", "icon": "button", "part": "stick.trigger"}, {"input": "JOY_BTN6", "label": "Second stage", "icon": "button", "part": "stick.trigger"}]},
+      {"id": "stick.button.index_lower", "title": "MMCB (master mode control button, right side of the head)", "parts": ["stick.button.index_lower"], "side": "other", "x": 322, "y": 990, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "stick.button.index_lower"}]},
+      {"id": "stick.pinky.lever", "title": "Pinky lever", "parts": ["stick.pinky.lever"], "side": "right", "x": 846, "y": 498.1, "width": 300, "modifier": true, "spot": [0.598, 0.385], "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "stick.pinky.lever"}]},
+      {"id": "stick.pinky.button", "title": "Pinky button", "parts": ["stick.pinky.button"], "side": "right", "x": 846, "y": 538.1, "width": 300, "modifier": true, "spot": [0.625, 0.402], "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "stick.pinky.button"}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 846, "y": 578.1, "width": 300, "modifier": true, "spot": [0.682, 0.55], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
     ],
     "lines": [
-      {"table": "stick.hat.dms", "points": [[554.4, 296.4], [554.4, 171.8], [846, 171.8]]},
-      {"table": "stick.hat.tms", "points": [[517.6, 290.8], [517.6, 271.8], [846, 271.8]]},
-      {"table": "stick.hat.cms", "points": [[506.4, 354], [828, 354], [828, 371.8], [846, 371.8]]},
-      {"table": "stick.pinky.lever", "points": [[494.4, 442], [834, 442], [834, 491.8], [846, 491.8]]},
-      {"table": "stick.pinky.button", "points": [[516, 455.6], [828, 455.6], [828, 531.8], [846, 531.8]]},
-      {"table": "stick.gimbal", "points": [[561.6, 574], [846, 574]]},
-      {"table": "stick.weapon_release", "points": [[508, 257.2], [508, 122], [360, 122], [360, 110]]},
-      {"table": "stick.hat.trim", "points": [[544, 258], [544, 122], [666, 122], [666, 110]]}
+      {"table": "stick.hat.dms", "points": [[554.4, 316.4], [554.4, 162.1], [846, 162.1]]},
+      {"table": "stick.hat.tms", "points": [[517.6, 310.8], [517.6, 304.8], [828, 304.8], [828, 282.1], [846, 282.1]]},
+      {"table": "stick.hat.cms", "points": [[506.4, 374], [828, 374], [828, 402.1], [846, 402.1]]},
+      {"table": "stick.pinky.lever", "points": [[494.4, 462], [834, 462], [834, 522.1], [846, 522.1]]},
+      {"table": "stick.pinky.button", "points": [[516, 475.6], [828, 475.6], [828, 562.1], [846, 562.1]]},
+      {"table": "stick.gimbal", "points": [[561.6, 594], [828, 594], [828, 602.1], [846, 602.1]]},
+      {"table": "stick.weapon_release", "points": [[508, 277.2], [508, 142], [360, 142], [360, 130]]},
+      {"table": "stick.hat.trim", "points": [[544, 278], [544, 142], [666, 142], [666, 130]]}
     ]
   }
 }

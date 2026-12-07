@@ -48,18 +48,22 @@
   "note": "the toe-brake markers sit on the strapped forefoot part of each pedal; which axis each brake reports is open in the catalog.",
   "callouts": {
     "version": 1,
-    "width": 1715,
+    "width": 2184,
     "height": 1246,
-    "picture": [23, 23, 1200, 1200],
+    "picture": [492, 23, 1200, 1200],
     "rowHeight": 29,
     "mainWidth": 246,
     "modWidth": 160,
     "otherY": -1,
     "tables": [
-      {"id": "pedals.axis.rudder", "title": "Rudder (Z, sibling)", "parts": ["pedals.axis.rudder"], "side": "right", "x": 1257, "y": 587.5, "width": 435, "modifier": true, "spot": [0.52, 0.5], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "pedals.axis.rudder"}]}
+      {"id": "pedals.axis.rudder", "title": "Rudder (Z, sibling)", "parts": ["pedals.axis.rudder"], "side": "right", "x": 1726, "y": 587.5, "width": 435, "modifier": true, "spot": [0.52, 0.5], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "pedals.axis.rudder"}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 23, "y": 467.5, "width": 435, "modifier": true, "spot": [0.2, 0.4], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "right", "x": 1726, "y": 335.5, "width": 435, "modifier": true, "spot": [0.8, 0.29], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
     ],
     "lines": [
-      {"table": "pedals.axis.rudder", "points": [[647, 623], [1257, 623]]}
+      {"table": "pedals.axis.brake_left", "points": [[732, 503], [458, 503]]},
+      {"table": "pedals.axis.brake_right", "points": [[1452, 371], [1726, 371]]},
+      {"table": "pedals.axis.rudder", "points": [[1116, 623], [1726, 623]]}
     ]
   }
 }

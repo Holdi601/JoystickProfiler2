@@ -153,6 +153,54 @@ public sealed class KneeboardExportTests : IDisposable
         Assert.Equal("No kneeboard pages were written; see Engine Output for why.", other.CheatSheetStatus);
     }
 
+    // Export page, "Kneeboard" target (2.7.7): ticked, "Export ticked games" writes the kneeboard pages after DCS's binds
+    // (into the stand-in Saved Games\DCS of the sandbox); not ticked, only the binds; "Only the kneeboard" writes only the
+    // pages. (The choice survives a restart: JoyProFoldersTests.)
+    [Fact]
+    public async Task ExportPage_KneeboardTarget_WritesThePagesAfterTheDcsExport_OnlyWhenTicked()
+    {
+        (string dcs, string beta) = SavedGames();
+        string page = Path.Combine(dcs, "Kneeboard", "F-16C_50", "JoyPro_F-16C_50_Stick.png");
+        ScriptedEngine engine = new()
+        {
+            Answer = args => Has(args, "layout", "kneeboard")
+                ? (0, "Kneeboard Export\nExport Path: " + Path.Combine(dcs, "Kneeboard") + "\nAircraft: 1\n  - F-16C_50 -> F-16C_50\nPictures Written: 1\nWritten Files: 1\n  - " + page + "\n")
+                : (0, "{}")
+        };
+        MainWindowViewModel vm = CreateVm(engine);
+        vm.ExportDcsPath = dcs;
+        Assert.False(vm.ExportHasKneeboardGame);
+        vm.ExportGames.Add(new ExportGameItem("DCS", "DCS World", "dcs", 10, 2));
+        Assert.True(vm.ExportHasKneeboardGame);
+        Assert.Contains(@"Saved Games\DCS\Kneeboard", vm.ExportKneeboardTargetText);
+
+        await vm.ExportTickedGamesAsync(askFirst: false);
+        Assert.Contains(engine.Calls, c => Has(c, "dcs", "export"));
+        Assert.DoesNotContain(engine.Calls, c => Has(c, "layout", "kneeboard"));
+
+        engine.Calls.Clear();
+        vm.ExportKneeboardWithGames = true;
+        await vm.ExportTickedGamesAsync(askFirst: false);
+        int export = engine.Calls.FindIndex(c => Has(c, "dcs", "export"));
+        int kneeboard = engine.Calls.FindIndex(c => Has(c, "layout", "kneeboard"));
+        Assert.True(export >= 0 && kneeboard > export, "the kneeboard pages come after the binds");
+        Assert.True(Has(engine.Calls[kneeboard], "--target", "dcs"));
+        Assert.True(Has(engine.Calls[kneeboard], "--saved-games", dcs));
+        Assert.True(Has(engine.Calls[kneeboard], "--saved-games", beta));
+        Assert.StartsWith("Kneeboard pages written: 1 for 1 aircraft.", vm.ExportKneeboardStatus);
+        Assert.Contains("Kneeboard pages written: 1", vm.ExportGamesStatus);
+
+        engine.Calls.Clear();
+        await vm.ExportKneeboardFromExportPageCommand.ExecuteAsync(null);
+        Assert.Single(engine.Calls, c => Has(c, "layout", "kneeboard"));
+        Assert.DoesNotContain(engine.Calls, c => Has(c, "dcs", "export"));
+
+        // A folder of choice (Layout page > Kneeboard) is the target line's folder.
+        vm.KneeboardToFolder = true;
+        vm.KneeboardFolder = Path.Combine(folder, "Pages");
+        Assert.Contains(Path.Combine(folder, "Pages"), vm.ExportKneeboardTargetText);
+    }
+
     [Fact]
     public void DcsFolders_AreTheChosenOne_AndTheDcsFoldersNextToIt()
     {

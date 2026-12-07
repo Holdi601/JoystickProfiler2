@@ -18,6 +18,9 @@ public sealed partial class DeviceCardItem : ObservableObject
         string name = title.Length > 0 && title != device ? title : device;
         int guid = name.LastIndexOf(" {", System.StringComparison.Ordinal);
         DeviceName = guid > 0 && name.EndsWith('}') ? name[..guid] : name;
+        // (one of several devices of this name: the end of its instance GUID tells them apart)
+        if (DisplayText.ShortDeviceTagged(device) is { } tagged && tagged.StartsWith(DisplayText.ShortDevice(device) + " · ", System.StringComparison.Ordinal))
+            DeviceName += tagged[DisplayText.ShortDevice(device).Length..];
         Model = model;
         Kind = kind;
         Axes = axes;
@@ -81,11 +84,23 @@ public sealed partial class DeviceCardItem : ObservableObject
     // products).
     public string QuestionKind { get; init; } = "grip";
 
-    public string QuestionChip => QuestionKind == "model" ? T("Which model?") : T("Which grip?");
+    // (2.7.7) "virtual": a virtual device (SimHub bridge, vJoy) asks which real device it stands for; "twin": one of
+    // several devices of one name (an AB9 and the MTP on its RJ11 port) asks which device it is.
+    public string QuestionChip => QuestionKind switch
+    {
+        "model" => T("Which model?"),
+        "virtual" => T("Which real device?"),
+        "twin" => T("Which device is this?"),
+        _ => T("Which grip?")
+    };
 
-    public string QuestionTip => QuestionKind == "model"
-        ? T("Several products report this USB id. Click to pick yours on the Layout page.")
-        : T("Which grip is on the base? Click to pick it on the Layout page.");
+    public string QuestionTip => QuestionKind switch
+    {
+        "model" => T("Several products report this USB id. Click to pick yours on the Layout page."),
+        "virtual" => T("A virtual device passes on a real device's inputs. Click to say which one on the Layout page; it then uses that device's layout and picture."),
+        "twin" => T("Several devices report under this name. Click to say which device this one is on the Layout page."),
+        _ => T("Which grip is on the base? Click to pick it on the Layout page.")
+    };
 
     // Interfaces of the same device (a keyboard reports several) shown as this one card.
     public int Interfaces { get; init; } = 1;
@@ -102,9 +117,15 @@ public sealed partial class DeviceCardItem : ObservableObject
 
     public bool InProfile { get; }
 
-    public string InputsText => Connected ? T("{0} axes · {1} buttons · {2} hats", Axes, Buttons, Hats) : T("Not connected now");
+    public string InputsText => Connected ? T("{0} axes · {1} buttons · {2} hats", Axes, Buttons, Hats)
+        : BindCount > 0 ? T("Not connected now · Binds: {0}", BindCount) : T("Not connected now");
 
-    public string ProfileText => InProfile ? T("Used in your profile") : T("Not in your profile yet");
+    public string ProfileText => !Connected && SourceText.Length > 0 ? SourceText : InProfile ? T("Used in your profile") : T("Not in your profile yet");
+
+    // (2.7.7) A device only in the binds: where it comes from ("From your DCS binds") and how many binds it has.
+    public string SourceText { get; init; } = string.Empty;
+
+    public int BindCount { get; init; }
 
     public string Tooltip => DisplayText.DeviceTip(Device) + (ModelId.Length > 0 ? T("\nModel: {0} ({1})", ModelName, ModelId) : string.Empty) +
                              (PictureSource.Length > 0 ? T("\nPicture: {0}", PictureSource) : string.Empty) +

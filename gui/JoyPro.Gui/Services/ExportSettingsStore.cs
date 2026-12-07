@@ -203,6 +203,7 @@ public static class ExportSettingsStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            JoyPro.Gui.Services.UiErrors.Note(ex);
             // The choices just are not remembered this time.
         }
     }

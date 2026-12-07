@@ -540,6 +540,18 @@
   "planes": 59
  },
  {
+  "id": "cms_dispense_button",
+  "name": "CHAFF/FLARE Dispense Button",
+  "kind": "hotas",
+  "axis": false,
+  "basic": false,
+  "scope": "generic",
+  "hotas": "none",
+  "frequency": "rare",
+  "placement": "",
+  "planes": 2
+ },
+ {
   "id": "cms_left",
   "name": "CMS Left",
   "kind": "hotas",
@@ -7926,7 +7938,19 @@
   "axis": true,
   "basic": false,
   "scope": "generic",
-  "hotas": "none",
+  "hotas": "throttle",
+  "frequency": "occasional",
+  "placement": "",
+  "planes": 3
+ },
+ {
+  "id": "man_range_axis",
+  "name": "MAN RNG Knob Axis",
+  "kind": "axis",
+  "axis": true,
+  "basic": false,
+  "scope": "generic",
+  "hotas": "throttle",
   "frequency": "occasional",
   "placement": "",
   "planes": 2

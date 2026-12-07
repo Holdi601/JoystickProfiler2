@@ -36,7 +36,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Could not read DCS FFB correction file '" + path + "': " + ex.Message);
+                warnings?.Add("Could not read DCS FFB correction file '" + path + "': " + WriteProblems.Text(ex));
                 return output;
             }
 

@@ -197,7 +197,7 @@ public static class DeviceImageCache
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new DownloadResult(null, T("The photo could not be saved: {0}", ex.Message));
+            return new DownloadResult(null, T("The photo could not be saved: {0}", UiErrors.Text(ex)));
         }
         progress?.Report(1);
         return new DownloadResult(file, string.Empty);
@@ -261,12 +261,14 @@ public static class DeviceImageCache
             }
             return (null, T("The maker's site is busy right now. Try again in a few minutes."));
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             return (null, T("No connection to the maker's site (offline?)."));
         }
-        catch (TaskCanceledException)
+        catch (TaskCanceledException writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             return (null, T("The maker's site did not answer in time."));
         }
         finally

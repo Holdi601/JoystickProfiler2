@@ -57,7 +57,7 @@ namespace JoyPro.Engine.Games
 
         public List<string> DiscoverConfigPaths(List<string> warnings)
         {
-            string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Boundless Dynamics, LLC", "VTOLVR", "SaveData", "inputbindings.cfg");
+            string path = Path.Combine(KnownFolders.RoamingAppData(), "Boundless Dynamics, LLC", "VTOLVR", "SaveData", "inputbindings.cfg");
             return File.Exists(path) ? new List<string> { path } : new List<string>();
         }
 

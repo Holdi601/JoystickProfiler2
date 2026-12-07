@@ -45,7 +45,7 @@ namespace JoyPro.Engine.Games
 
         public List<string> DiscoverConfigPaths(List<string> warnings)
         {
-            string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "G_Rebels", "Saved", "SaveGames", "SaveOptions.sav");
+            string path = Path.Combine(KnownFolders.LocalAppData(), "G_Rebels", "Saved", "SaveGames", "SaveOptions.sav");
             return File.Exists(path) ? new List<string> { path } : new List<string>();
         }
 

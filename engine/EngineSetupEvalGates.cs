@@ -768,7 +768,8 @@ namespace JoyPro.Engine
             SetupFunction own;
             if (request.Functions.TryGetValue(function ?? string.Empty, out own) && SetupPhases.LabelNames(own, label))
                 return false;
-            return request.Functions.Values.Any(f => f.Labels.Count > 0 && SetupPhases.LabelNames(f, label));
+            // (only functions of its own kind: an axis function's labels - the tiller's NWS - do not own a button)
+            return request.Functions.Values.Any(f => f.Labels.Count > 0 && (own == null || f.IsAxis == own.IsAxis) && SetupPhases.LabelNames(f, label));
         }
 
         private static readonly Dictionary<string, bool?> commandKinds = new Dictionary<string, bool?>(StringComparer.OrdinalIgnoreCase);

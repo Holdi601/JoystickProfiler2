@@ -140,14 +140,34 @@
   "note": "The catalog names two parts 'HUD MODE' (panel.toggle.6 and .7); the panel has HUD MODE DAY/NIGHT and NORM/STBY. Which part id is which is not stated: both placed as hidden candidates with the guess toggle.6 = DAY/NIGHT, toggle.7 = NORM/STBY (A-10C panel order). Markers are on the lever shafts (the long locking toggles lean in their current position).",
   "callouts": {
     "version": 1,
-    "width": 1680,
-    "height": 1483,
-    "picture": [31, 31, 1618, 1421],
+    "width": 2942,
+    "height": 1851,
+    "picture": [662, 222, 1618, 1421],
     "rowHeight": 39,
     "mainWidth": 332,
     "modWidth": 214,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 1674,
+    "tables": [
+      {"id": "panel.toggle.4", "title": "TGP O", "parts": ["panel.toggle.4"], "side": "top", "x": 1307.1, "y": 70, "width": 585, "modifier": true, "spot": [0.48, 0.17], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.4", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.4", "noNumber": true}]},
+      {"id": "panel.toggle.6", "title": "HUD MODE", "parts": ["panel.toggle.6"], "side": "other", "x": 31, "y": 1714, "width": 585, "modifier": true, "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.6", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.6", "noNumber": true}]},
+      {"id": "panel.toggle.7", "title": "HUD MODE", "parts": ["panel.toggle.7"], "side": "other", "x": 628, "y": 1714, "width": 585, "modifier": true, "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.7", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.7", "noNumber": true}]},
+      {"id": "panel.toggle.8", "title": "CICU O", "parts": ["panel.toggle.8"], "side": "right", "x": 2326, "y": 993.7, "width": 585, "modifier": true, "spot": [0.63, 0.56], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.8", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.8", "noNumber": true}]},
+      {"id": "panel.toggle.9", "title": "JTRS O", "parts": ["panel.toggle.9"], "side": "right", "x": 2326, "y": 875.7, "width": 585, "modifier": true, "spot": [0.765, 0.51], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.9", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.9", "noNumber": true}]},
+      {"id": "panel.toggle3.1", "title": "MASTER ARM", "parts": ["panel.toggle3.1"], "side": "left", "x": 31, "y": 444.5, "width": 585, "modifier": true, "spot": [0.155, 0.19], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle3.1", "noNumber": true}, {"input": "", "label": "Center", "icon": "mid", "part": "panel.toggle3.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle3.1", "noNumber": true}]},
+      {"id": "panel.toggle3.2", "title": "GUN/PAC", "parts": ["panel.toggle3.2"], "side": "top", "x": 710.1, "y": 31, "width": 585, "modifier": true, "spot": [0.31, 0.11], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle3.2", "noNumber": true}, {"input": "", "label": "Center", "icon": "mid", "part": "panel.toggle3.2", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle3.2", "noNumber": true}]},
+      {"id": "panel.toggle3.3", "title": "LASER", "parts": ["panel.toggle3.3"], "side": "left", "x": 31, "y": 615, "width": 585, "modifier": true, "spot": [0.31, 0.31], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle3.3", "noNumber": true}, {"input": "", "label": "Center", "icon": "mid", "part": "panel.toggle3.3", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle3.3", "noNumber": true}]},
+      {"id": "panel.toggle3.5", "title": "ALT SCE", "parts": ["panel.toggle3.5"], "side": "left", "x": 31, "y": 899.2, "width": 585, "modifier": true, "spot": [0.45, 0.51], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle3.5", "noNumber": true}, {"input": "", "label": "Center", "icon": "mid", "part": "panel.toggle3.5", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle3.5", "noNumber": true}]},
+      {"id": "panel.toggle3.10", "title": "IFFCC", "parts": ["panel.toggle3.10"], "side": "right", "x": 2326, "y": 700.3, "width": 585, "modifier": true, "spot": [0.785, 0.37], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle3.10", "noNumber": true}, {"input": "", "label": "Center", "icon": "mid", "part": "panel.toggle3.10", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle3.10", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "panel.toggle3.1", "points": [[912.8, 492], [616, 492]]},
+      {"table": "panel.toggle3.3", "points": [[1163.6, 662.5], [616, 662.5]]},
+      {"table": "panel.toggle3.5", "points": [[1390.1, 946.7], [616, 946.7]]},
+      {"table": "panel.toggle3.10", "points": [[1932.1, 747.8], [2326, 747.8]]},
+      {"table": "panel.toggle.9", "points": [[1899.8, 946.7], [2303, 946.7], [2303, 923.2], [2326, 923.2]]},
+      {"table": "panel.toggle.8", "points": [[1681.3, 1017.8], [2303, 1017.8], [2303, 1041.2], [2326, 1041.2]]},
+      {"table": "panel.toggle3.2", "points": [[1163.6, 378.3], [1163.6, 199], [1002.6, 199], [1002.6, 176]]},
+      {"table": "panel.toggle.4", "points": [[1438.6, 463.6], [1438.6, 199], [1599.6, 199], [1599.6, 176]]}
+    ]
   }
 }

@@ -93,7 +93,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex) when (ex is InvalidDataException || ex is IndexOutOfRangeException || ex is ArgumentException)
             {
-                errors.Add("The key profile of " + path + " has an unknown layout: " + ex.Message);
+                errors.Add("The key profile of " + path + " has an unknown layout: " + WriteProblems.Text(ex));
                 return false;
             }
         }

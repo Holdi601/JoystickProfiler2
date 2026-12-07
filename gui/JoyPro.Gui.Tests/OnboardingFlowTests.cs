@@ -263,6 +263,30 @@ public sealed class OnboardingFlowTests(ITestOutputHelper output)
         Assert.True(refresh >= 0 && plan > refresh, "the list is built before the setup reads it");
     }
 
+    // A DCS refresh that could not read some aircraft (luae.exe crashed in every attempt) still succeeds: the background
+    // update shows one quiet line, no failure (2.7.7, a tester's "Command list update failed (exit code 1)").
+    [Fact]
+    public async Task CommandLists_KeptPreviousAircraft_OneQuietLine()
+    {
+        OkEngine engine = new()
+        {
+            Answer = args => Seq(args, "db", "check-updates")
+                ? "{\"Games\":[{\"Game\":\"DCS\",\"DisplayName\":\"DCS World\",\"State\":\"game-updated\",\"Message\":\"\",\"RefreshCommand\":\"engine dcs refresh id\"}]}"
+                : Seq(args, "dcs", "refresh", "id")
+                    ? "{\"Action\":\"id\",\"KeptPrevious\":[\"UH-1H_Gunner\",\"Mi-24P_Gunner\",\"DCS default profiles\"],\"Warnings\":[],\"Errors\":[]}"
+                    : "{}"
+        };
+        MainWindowViewModel vm = new(engine, new AxisTuningFakeCapture(), loadPersistedUiSettings: false) { EnginePath = typeof(MainWindowViewModel).Assembly.Location };
+        await vm.UpdateCommandListsInBackground();
+        Assert.Contains(engine.Calls, c => Seq(c, "dcs", "refresh", "id"));
+        Assert.Equal("Aircraft that keep their previous command list: 3. The next update tries again.", vm.CommandListUpdateText);
+
+        Assert.Equal(["F-14", "AJS37"], MainWindowViewModel.KeptPreviousAircraft("Planes Scanned: 80\r\nKept Previous: F-14, AJS37\r\nSteps:\r\n"));
+        Assert.Empty(MainWindowViewModel.KeptPreviousAircraft("{\"Action\":\"id\",\"KeptPrevious\":[],\"Errors\":[]}"));
+        Assert.Empty(MainWindowViewModel.KeptPreviousAircraft("{}"));
+        Assert.Equal("Aircraft that keep their previous command list: 1. The next update tries again.", MainWindowViewModel.KeptPreviousLine(1));
+    }
+
     private static List<string> RecordStatuses(MainWindowViewModel vm)
     {
         List<string> statuses = [];

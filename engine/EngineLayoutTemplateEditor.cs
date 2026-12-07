@@ -331,7 +331,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Failed to write layout template: " + ex.Message);
+                result.Errors.Add("Failed to write layout template: " + WriteProblems.Text(ex));
             }
             finally
             {
@@ -468,7 +468,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Could not write preview image: " + ex.Message);
+                warnings.Add("Could not write preview image: " + WriteProblems.Text(ex));
                 return string.Empty;
             }
         }
@@ -520,7 +520,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    error = "failed to load image source '" + sourcePath + "': " + ex.Message;
+                    error = "failed to load image source '" + sourcePath + "': " + WriteProblems.Text(ex);
                     return false;
                 }
             }
@@ -590,7 +590,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Could not load table sidecar '" + sidecarPath + "': " + ex.Message);
+                warnings.Add("Could not load table sidecar '" + sidecarPath + "': " + WriteProblems.Text(ex));
             }
 
             return tables;
@@ -617,7 +617,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Could not load connector sidecar '" + sidecarPath + "': " + ex.Message);
+                warnings.Add("Could not load connector sidecar '" + sidecarPath + "': " + WriteProblems.Text(ex));
             }
 
             return connectors;
@@ -637,7 +637,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Could not save table sidecar '" + sidecarPath + "': " + ex.Message);
+                warnings.Add("Could not save table sidecar '" + sidecarPath + "': " + WriteProblems.Text(ex));
             }
         }
 
@@ -655,7 +655,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Could not save connector sidecar '" + sidecarPath + "': " + ex.Message);
+                warnings.Add("Could not save connector sidecar '" + sidecarPath + "': " + WriteProblems.Text(ex));
             }
         }
 

@@ -56,11 +56,13 @@
     "modWidth": 209,
     "otherY": -1,
     "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "left", "x": 30, "y": 856, "width": 570, "modifier": true, "spot": [0.46, 0.545], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]},
       {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 30, "y": 352, "width": 570, "modifier": true, "spot": [0.222, 0.23], "rows": [{"input": "JOY_RY", "label": "RY", "icon": "axis", "part": "pedals.axis.brake_left"}]},
       {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "right", "x": 2292, "y": 784, "width": 570, "modifier": true, "spot": [0.745, 0.5], "rows": [{"input": "JOY_RX", "label": "RX", "icon": "axis", "part": "pedals.axis.brake_right"}]}
     ],
     "lines": [
       {"table": "pedals.axis.brake_left", "points": [[1001.2, 398], [600, 398]]},
+      {"table": "pedals.axis.rudder", "points": [[1382, 902], [600, 902]]},
       {"table": "pedals.axis.brake_right", "points": [[1838, 830], [2292, 830]]}
     ]
   }

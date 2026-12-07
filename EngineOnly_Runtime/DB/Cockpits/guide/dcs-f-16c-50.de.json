@@ -2303,6 +2303,11 @@
       "name": "Schubhebel",
       "text": "Der Hebel selbst. Nach vorn geschoben erhöht er die Leistung. Hinter MIL zündet er den Nachbrenner.",
       "context": "OFF bis IDLE wird für den Start genutzt."
+    },
+    "throttle/slap": {
+      "name": "Täuschkörper-Auslöser (Slap Switch)",
+      "text": "Ein großer Knopf an der linken Konsolenwand direkt hinter dem Schubhebel, den die linke Hand ohne Hinsehen treffen kann. Ein Druck stößt Düppel und Leuchtkörper mit dem Programm aus, das am CMDS-Bedienfeld gewählt ist.",
+      "context": "Er ist eine Reserve zum CMS-Schalter am Schubhebelgriff: Ist der Daumen beschäftigt, löst ein Schlag mit der Hand trotzdem die Täuschkörper aus."
     }
   }
 }

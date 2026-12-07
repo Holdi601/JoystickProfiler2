@@ -1034,11 +1034,11 @@ namespace JoyPro.Engine
             }
             catch (ArgumentException ex)
             {
-                warnings.Add("HidHide's device list could not be read: " + ex.Message);
+                warnings.Add("HidHide's device list could not be read: " + WriteProblems.Text(ex));
             }
             catch (InvalidOperationException ex)
             {
-                warnings.Add("HidHide's device list could not be read: " + ex.Message);
+                warnings.Add("HidHide's device list could not be read: " + WriteProblems.Text(ex));
             }
             return output;
         }
@@ -1151,7 +1151,7 @@ namespace JoyPro.Engine
             catch (Exception ex) when (ex is Win32Exception || ex is InvalidOperationException)
             {
                 result.ExitCode = -1;
-                result.Error = ex.Message;
+                result.Error = WriteProblems.Text(ex);
                 return result;
             }
             using (process)
@@ -2108,7 +2108,7 @@ namespace JoyPro.Engine
             }
             catch (ArgumentException ex) when (!Program.IsMissingOptionValue(ex))
             {
-                payload = ex.Message;
+                payload = WriteProblems.Text(ex);
                 return 1;
             }
         }
@@ -3285,7 +3285,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex) when (ex is IOException || ex is ArgumentException || ex is InvalidOperationException || ex is UnauthorizedAccessException)
             {
-                warnings.Add("The result of the elevated step could not be read: " + ex.Message);
+                warnings.Add("The result of the elevated step could not be read: " + WriteProblems.Text(ex));
             }
             if (result != null)
                 return result;
@@ -3334,7 +3334,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex) when (ex is FormatException || ex is ArgumentException || ex is InvalidOperationException || ex is IOException || ex is UnauthorizedAccessException)
             {
-                result = new HidHideResult { Message = "The elevated HidHide step failed: " + ex.Message };
+                result = new HidHideResult { Message = "The elevated HidHide step failed: " + WriteProblems.Text(ex) };
             }
             result.Notes.AddRange(warnings);
             try

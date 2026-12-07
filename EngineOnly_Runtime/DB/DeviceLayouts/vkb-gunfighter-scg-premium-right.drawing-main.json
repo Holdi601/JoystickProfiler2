@@ -193,13 +193,13 @@
      {
       "input": "JOY_BTN27",
       "label": "Rapid fire trigger down Press",
-      "icon": "button",
+      "icon": "down",
       "part": "stick.button.index.2"
      },
      {
       "input": "JOY_BTN26",
       "label": "Rapid fire trigger up Press",
-      "icon": "button",
+      "icon": "up",
       "part": "stick.button.index.1"
      }
     ]

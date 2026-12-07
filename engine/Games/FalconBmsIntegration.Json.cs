@@ -134,7 +134,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (FormatException ex)
                 {
-                    errors.Add("Unreadable BMS binding file '" + path + "': " + ex.Message);
+                    errors.Add("Unreadable BMS binding file '" + path + "': " + WriteProblems.Text(ex));
                     continue;
                 }
                 if (root == null || !string.Equals(root.String("binding_type"), "hotas", StringComparison.OrdinalIgnoreCase))
@@ -851,7 +851,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
-                    result.Errors.Add("Could not write '" + file.Path + "': " + ex.Message);
+                    result.Errors.Add("Could not write '" + file.Path + "': " + WriteProblems.Text(ex));
                 }
                 finally
                 {

@@ -539,7 +539,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex)
                 {
-                    result.Warnings.Add("Could not read the exported file back for JoyPro's metadata: " + ex.Message);
+                    result.Warnings.Add("Could not read the exported file back for JoyPro's metadata: " + WriteProblems.Text(ex));
                 }
                 GameMetadataStore.Save(game, path, request.Bindings, readBack, result.Warnings);
             }

@@ -556,7 +556,7 @@
     "names": [
      "VelocityOne Flightdeck"
     ],
-    "note": "Joystick (49 functions, two-stage trigger, hats) + dual throttle with haptic detents + touch display (39 extra buttons); 15 axes, 139 buttons total. Numbering and VID:PID not found; modules may be separate USB devices. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
+    "note": "Joystick (49 functions, two-stage trigger, hats) + dual throttle with haptic detents + touch display (39 extra buttons); 15 axes, 139 buttons total. The stick and the throttle module are separate USB devices (manual, System setup): the stick has its own entry, turtlebeach-velocityone-flightdeck-stick (10F5:7084, \"Flightdeck Stick\"); the throttle module has its own entry too, turtlebeach-velocityone-flightdeck-throttle (10F5:7085, \"Flightdeck Throttle\"). Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
    },
    "image": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/2-VelocityOneFlightdeck.png",
    "productUrl": "https://www.turtlebeach.com/products/velocity-one-flight-deck",
@@ -605,6 +605,780 @@
     },
     {
      "control": "throttle.hat.mic.up",
+     "finger": "thumb",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "turtlebeach-velocityone-flightdeck-stick",
+   "name": "Turtle Beach VelocityOne Flightdeck Stick (stick module of the Flightdeck)",
+   "kind": "stick",
+   "hand": "right",
+   "identify": {
+    "vidPids": [
+     "10F5:7084"
+    ],
+    "names": [
+     "Flightdeck Stick",
+     "VelocityOne Flightdeck Stick"
+    ],
+    "note": "The Flightdeck connects as two separate USB devices (manual, System setup - connect): this is the stick module. 10F5:7084 and the HID name \"Flightdeck Stick\" from a user's device correction (JoyPro 2.7.4). Buttons 1-33, axes A-G and hats 1/2 from Turtle Beach's manual (Control description - Stick, model TBS-0724-05); JOY_BTN n = the manual's button n, hat 1 = POV1 and hat 2 = POV2 assumed (the manual numbers buttons, not DirectInput slots). The HUD's mouse X / Y axes (H, I) are mouse output, no joystick axis. The GEAR lever (23/24) and the BRAKE knob (25-27) always hold one button pressed. The throttle module is turtlebeach-velocityone-flightdeck-throttle (10F5:7085)."
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/6-VelocityOneFlightdeck.png",
+   "productUrl": "https://www.turtlebeach.com/products/velocity-one-flight-deck",
+   "sources": [
+    "https://manuals.plus/turtle-beach/windows-10-11-velocity-one-flight-deck-manual.pdf (Turtle Beach VelocityOne Flightdeck manual, pages 'Control description - Stick' and 'System setup')",
+    "https://www.turtlebeach.com/products/velocity-one-flight-deck",
+    "https://github.com/Holdi601/JoystickProfiler2/issues/4 (USB id and HID name)"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll",
+     "label": "Main stick X axis (A)"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch",
+     "label": "Main stick Y axis (B)"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.twist",
+     "label": "Main stick Z axis, twist (C)"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.ministick.x",
+     "label": "Analogue POV left / right (D, Rx)"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.ministick.y",
+     "label": "Analogue POV up / down (E, Ry)"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.brake_lever",
+     "label": "Pinkie paddle axis (F, Rz)"
+    },
+    {
+     "input": "JOY_SLIDER1",
+     "control": "stick.axis.wheel.1",
+     "label": "Thumb wheel axis (G, Slider)"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN28",
+     "control": "stick.trigger.stage1",
+     "label": "Trigger stage 1 (28)",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "stick.trigger.stage2",
+     "label": "Trigger stage 2 (2)",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN1",
+     "control": "stick.weapon_release",
+     "label": "FIRE push button (B1)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "stick.ministick.press",
+     "label": "Analogue POV click (3)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "stick.hat.3.up",
+     "label": "D-pad north (7)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "stick.hat.3.right",
+     "label": "D-pad east (4)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "stick.hat.3.down",
+     "label": "D-pad south (5)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "stick.hat.3.left",
+     "label": "D-pad west (6)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "stick.wheel.1.up",
+     "label": "Thumb wheel up (29)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "stick.wheel.1.down",
+     "label": "Thumb wheel down (30)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "stick.wheel.1.press",
+     "label": "Thumb wheel click (8)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "stick.button.index.1",
+     "label": "Shaft button (9)",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "stick.pinky.lever",
+     "label": "Pinkie lever (10)",
+     "finger": "pinky",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "stick.base.button.11",
+     "label": "Base button 11",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "stick.base.button.12",
+     "label": "Base button 12",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "stick.base.button.13",
+     "label": "Base button 13",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "stick.base.button.14",
+     "label": "Base button 14",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "stick.base.button.15",
+     "label": "Base button 15",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "stick.base.toggle.1.up",
+     "label": "Base switch 1 forward (16)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "stick.base.toggle.1.down",
+     "label": "Base switch 1 back (17)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "stick.base.toggle.2.up",
+     "label": "Base switch 2 forward (18)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "stick.base.toggle.2.down",
+     "label": "Base switch 2 back (19)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "stick.base.toggle.3.up",
+     "label": "Base switch 3 forward (20)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "stick.base.toggle.3.down",
+     "label": "Base switch 3 back (21)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "stick.base.button.22",
+     "label": "Base button 22",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "stick.base.button.31",
+     "label": "Base button 31",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "stick.base.button.32",
+     "label": "Base button 32",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "stick.base.button.33",
+     "label": "Base button 33",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "stick.base.lever.gear.up",
+     "label": "GEAR lever forward / UP (23)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "stick.base.lever.gear.down",
+     "label": "GEAR lever back / DOWN (24)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "stick.base.selector.1.pos.1",
+     "label": "BRAKE rotary knob left / ON (25)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "stick.base.selector.1.pos.2",
+     "label": "BRAKE rotary knob right / OFF (26)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "stick.base.selector.1.pos.3",
+     "label": "BRAKE rotary knob down (27)",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN_POV1_U",
+     "control": "stick.hat.1.up",
+     "label": "Hat 1, 8-way, top of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_UR",
+     "control": "stick.hat.1.upright",
+     "label": "Hat 1, 8-way, top of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_R",
+     "control": "stick.hat.1.right",
+     "label": "Hat 1, 8-way, top of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_DR",
+     "control": "stick.hat.1.downright",
+     "label": "Hat 1, 8-way, top of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_D",
+     "control": "stick.hat.1.down",
+     "label": "Hat 1, 8-way, top of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_DL",
+     "control": "stick.hat.1.downleft",
+     "label": "Hat 1, 8-way, top of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_L",
+     "control": "stick.hat.1.left",
+     "label": "Hat 1, 8-way, top of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_UL",
+     "control": "stick.hat.1.upleft",
+     "label": "Hat 1, 8-way, top of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV2_U",
+     "control": "stick.hat.2.up",
+     "label": "Hat 2, 8-way, right of the FIRE button",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV2_UR",
+     "control": "stick.hat.2.upright",
+     "label": "Hat 2, 8-way, right of the FIRE button",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV2_R",
+     "control": "stick.hat.2.right",
+     "label": "Hat 2, 8-way, right of the FIRE button",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV2_DR",
+     "control": "stick.hat.2.downright",
+     "label": "Hat 2, 8-way, right of the FIRE button",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV2_D",
+     "control": "stick.hat.2.down",
+     "label": "Hat 2, 8-way, right of the FIRE button",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV2_DL",
+     "control": "stick.hat.2.downleft",
+     "label": "Hat 2, 8-way, right of the FIRE button",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV2_L",
+     "control": "stick.hat.2.left",
+     "label": "Hat 2, 8-way, right of the FIRE button",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV2_UL",
+     "control": "stick.hat.2.upleft",
+     "label": "Hat 2, 8-way, right of the FIRE button",
+     "finger": "thumb",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "turtlebeach-velocityone-flightdeck-throttle",
+   "name": "Turtle Beach VelocityOne Flightdeck Throttle (throttle module of the Flightdeck)",
+   "kind": "throttle",
+   "hand": "left",
+   "identify": {
+    "vidPids": [
+     "10F5:7085"
+    ],
+    "names": [
+     "Flightdeck Throttle",
+     "VelocityOne Flightdeck Throttle"
+    ],
+    "note": "The Flightdeck connects as two separate USB devices (manual, System setup - connect): this is the throttle module. 10F5:7085 with the HID name \"Flightdeck Throttle\" from a linux-hardware.org USB probe. Buttons 1-41, axes A-H and HAT 1 from Turtle Beach's manual (Control description - Throttle, model TBS-0724-05); JOY_BTN n = the manual's button n. The axis slots are printed on the unit itself (maker photos): X / Y under the L1 / L2 tracks, Z at the ALT knob, Rx Ry / Rz / B1 at the analogue POV and its thumb wheel, S at the flap lever, D (Dial) at the finger wheel. Buttons 19-22 and 34-39 are virtual: the throttle presses them when a lever sits in a virtual detent set in Flight Hangar. The Flight Touch Display adds up to 39 touch buttons whose numbers the manual does not give, so they are not listed. Whether the rear finger wheel sends 40/41 or the Dial axis is set in Flight Hangar."
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/12-VelocityOneFlightdeck_f68d98cf-ea5d-4a05-9329-4ae2b5488677.png",
+   "productUrl": "https://www.turtlebeach.com/products/velocity-one-flight-deck",
+   "sources": [
+    "https://manuals.plus/turtle-beach/windows-10-11-velocity-one-flight-deck-manual (Turtle Beach VelocityOne Flightdeck manual, 'Control description - Throttle' figure and button table)",
+    "https://linux-hardware.org/?id=usb:10f5-7085 (USB id and HID name 'Flightdeck Throttle')",
+    "https://www.turtlebeach.com/products/velocity-one-flight-deck"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "throttle.axis.left",
+     "label": "Left throttle lever L1 (A, X)"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "throttle.axis.right",
+     "label": "Right throttle lever L2 (B, Y)"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "throttle.axis.rotary.1",
+     "label": "ALT knob, outer dial (C, Z)"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "throttle.axis.ministick.x",
+     "label": "Analogue POV left / right (D, Rx)"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "throttle.axis.ministick.y",
+     "label": "Analogue POV up / down (E, Ry)"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "throttle.axis.wheel.1",
+     "label": "Thumb wheel around the analogue POV (F, Rz)"
+    },
+    {
+     "input": "JOY_SLIDER1",
+     "control": "throttle.axis.flaps",
+     "label": "Flap lever up / down (G, Slider)"
+    },
+    {
+     "input": "JOY_SLIDER2",
+     "control": "throttle.axis.wheel.2",
+     "label": "Finger wheel (H, Dial)"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "throttle.ministick.press",
+     "label": "Analogue POV click (1)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "throttle.button.2",
+     "label": "Button 2 (thumb side, top)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "throttle.button.3",
+     "label": "Button 3 (thumb side, middle)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "throttle.button.4",
+     "label": "Button 4 (thumb side, bottom)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "throttle.button.5",
+     "label": "Rocker 5-6 backward (5)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "throttle.button.6",
+     "label": "Rocker 5-6 forward (6)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "throttle.hat.2.up",
+     "label": "4-way hat north (7)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "throttle.hat.2.right",
+     "label": "4-way hat east (8)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "throttle.hat.2.down",
+     "label": "4-way hat south (9)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "throttle.hat.2.left",
+     "label": "4-way hat west (10)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "throttle.button.11",
+     "label": "Button 11 (lit, under the 4-way hat)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "throttle.button.12",
+     "label": "Rocker 12-13 up (12)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "throttle.button.13",
+     "label": "Rocker 12-13 down (13)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "throttle.button.14",
+     "label": "Rocker 14-15 up (14)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "throttle.button.15",
+     "label": "Rocker 14-15 down (15)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "panel.lever.flaps.up",
+     "label": "Flap lever fully forward (16)",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "panel.lever.flaps.down",
+     "label": "Flap lever fully back (17)",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "throttle.base.button.18",
+     "label": "FIRE button (18)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "quadrant.detent.1",
+     "label": "Virtual button: left lever at the max. virtual detent (19)",
+     "finger": "hand",
+     "type": "detent"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "quadrant.detent.2",
+     "label": "Virtual button: left lever at the min. virtual detent (20)",
+     "finger": "hand",
+     "type": "detent"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "quadrant.detent.3",
+     "label": "Virtual button: right lever at the max. virtual detent (21)",
+     "finger": "hand",
+     "type": "detent"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "quadrant.detent.4",
+     "label": "Virtual button: right lever at the min. virtual detent (22)",
+     "finger": "hand",
+     "type": "detent"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "throttle.base.encoder.1.press",
+     "label": "ALT knob press (23)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "throttle.base.encoder.1.ccw",
+     "label": "ALT knob, upper outer ring left (24)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "throttle.base.encoder.1.cw",
+     "label": "ALT knob, upper outer ring right (25)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "throttle.base.encoder.2.ccw",
+     "label": "ALT knob, upper inner ring left (26)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "throttle.base.encoder.2.cw",
+     "label": "ALT knob, upper inner ring right (27)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "throttle.base.encoder.3.press",
+     "label": "HDG knob press (28)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "throttle.base.encoder.3.ccw",
+     "label": "HDG knob left (29)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "throttle.base.encoder.3.cw",
+     "label": "HDG knob right (30)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "throttle.base.encoder.4.press",
+     "label": "SPD knob press (31)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "throttle.base.encoder.4.ccw",
+     "label": "SPD knob left (32)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "throttle.base.encoder.4.cw",
+     "label": "SPD knob right (33)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "quadrant.detent.5",
+     "label": "Virtual button: left lever at the forward virtual detent (34)",
+     "finger": "hand",
+     "type": "detent"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "quadrant.detent.6",
+     "label": "Virtual button: left lever at the middle virtual detent (35)",
+     "finger": "hand",
+     "type": "detent"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "quadrant.detent.7",
+     "label": "Virtual button: left lever at the back virtual detent (36)",
+     "finger": "hand",
+     "type": "detent"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "quadrant.detent.8",
+     "label": "Virtual button: right lever at the forward virtual detent (37)",
+     "finger": "hand",
+     "type": "detent"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "quadrant.detent.9",
+     "label": "Virtual button: right lever at the middle virtual detent (38)",
+     "finger": "hand",
+     "type": "detent"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "quadrant.detent.10",
+     "label": "Virtual button: right lever at the back virtual detent (39)",
+     "finger": "hand",
+     "type": "detent"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "throttle.wheel.2.up",
+     "label": "Finger wheel up (40)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "throttle.wheel.2.down",
+     "label": "Finger wheel down (41)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_U",
+     "control": "throttle.hat.1.up",
+     "label": "Hat 1, 8-way, thumb side of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_UR",
+     "control": "throttle.hat.1.upright",
+     "label": "Hat 1, 8-way, thumb side of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_R",
+     "control": "throttle.hat.1.right",
+     "label": "Hat 1, 8-way, thumb side of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_DR",
+     "control": "throttle.hat.1.downright",
+     "label": "Hat 1, 8-way, thumb side of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_D",
+     "control": "throttle.hat.1.down",
+     "label": "Hat 1, 8-way, thumb side of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_DL",
+     "control": "throttle.hat.1.downleft",
+     "label": "Hat 1, 8-way, thumb side of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_L",
+     "control": "throttle.hat.1.left",
+     "label": "Hat 1, 8-way, thumb side of the head",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_UL",
+     "control": "throttle.hat.1.upleft",
+     "label": "Hat 1, 8-way, thumb side of the head",
      "finger": "thumb",
      "type": "momentary"
     }

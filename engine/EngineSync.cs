@@ -617,7 +617,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = "Choices file " + full + " is no JSON list of {Id, Target, Name}: " + ex.Message;
+                error = "Choices file " + full + " is no JSON list of {Id, Target, Name}: " + WriteProblems.Text(ex);
                 return false;
             }
         }
@@ -649,7 +649,7 @@ namespace JoyPro.Engine
             {
                 JoyPro.Logging.JoyProLog.Warn("Sync", "Could not record the exported config of " + gameId, ex);
                 if (warnings != null)
-                    warnings.Add("Sync: the fingerprint of the exported config could not be recorded: " + ex.Message);
+                    warnings.Add("Sync: the fingerprint of the exported config could not be recorded: " + WriteProblems.Text(ex));
             }
         }
 
@@ -754,7 +754,7 @@ namespace JoyPro.Engine
             {
                 JoyPro.Logging.JoyProLog.Warn("Sync", "Could not record the imported config of " + gameId, ex);
                 if (warnings != null)
-                    warnings.Add("Sync: the fingerprint of the imported config could not be recorded: " + ex.Message);
+                    warnings.Add("Sync: the fingerprint of the imported config could not be recorded: " + WriteProblems.Text(ex));
             }
         }
 
@@ -942,7 +942,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add(game.DisplayName + ": " + ex.Message);
+                warnings.Add(game.DisplayName + ": " + WriteProblems.Text(ex));
                 return location;
             }
         }
@@ -1246,7 +1246,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add("Could not read " + result.Location.ConfigPath + ": " + ex.Message);
+                result.Warnings.Add("Could not read " + result.Location.ConfigPath + ": " + WriteProblems.Text(ex));
                 result.State = "missing";
                 return result;
             }
@@ -1481,7 +1481,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                errors.Add(ex.Message);
+                errors.Add(WriteProblems.Text(ex));
                 return new List<SyncEntry>();
             }
             finally
@@ -1536,7 +1536,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Could not read the game settings: " + ex.Message);
+                warnings.Add("Could not read the game settings: " + WriteProblems.Text(ex));
                 return null;
             }
         }

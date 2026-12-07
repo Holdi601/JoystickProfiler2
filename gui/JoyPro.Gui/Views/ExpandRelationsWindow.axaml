@@ -1,0 +1,205 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:JoyPro.Gui.Localization"
+        xmlns:vm="using:JoyPro.Gui.ViewModels"
+        xmlns:models="using:JoyPro.Gui.Models"
+        xmlns:controls="using:JoyPro.Gui.Views.Controls"
+        xmlns:dr="using:JoyPro.DeviceReference"
+        x:Class="JoyPro.Gui.Views.ExpandRelationsWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{l:T 'JoyPro2 - Expand my relations'}"
+        Icon="/Assets/joypro2_gui.ico"
+        Width="1240"
+        Height="820"
+        MinWidth="820"
+        MinHeight="540"
+        Background="{DynamicResource JP.PageBackgroundBrush}"
+        WindowStartupLocation="CenterOwner">
+    <!-- Expand my relations to a new aircraft or game (MainWindowViewModel.ExpandRelations.cs, engine relations expand,
+         docs/relation-builder.md#expand): the target on the left (game -> aircraft -> seats), the plan on the right
+         (joins your relation / new relation on an input / not placed, per kind of function, a tick each, the coverage of
+         the target's important functions, what JoyPro learned from the profile). Nothing changes before Apply (one Undo);
+         after it the export of the target's game. The buttons always stay in view. -->
+    <Grid x:Name="ExpandRoot" RowDefinitions="Auto,*,Auto" Margin="16" RowSpacing="10">
+        <StackPanel Spacing="4">
+            <TextBlock Text="{l:T 'Expand to a new aircraft or game'}" FontSize="{DynamicResource JP.FontSize.22}" FontWeight="Bold" />
+            <TextBlock TextWrapping="Wrap" Opacity="0.85"
+                       Text="{l:T 'You start flying something new? JoyPro looks at your relations: where one of them does the same in the new aircraft or game, it gets that command (its name, groups, modifiers and input stay). What none of your relations does yet gets new relations on inputs that are free there, laid out the way you lay out yours. You see the plan first; nothing changes before Apply.'}" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="340,16,*">
+            <!-- 1. The target -->
+            <Border Classes="surface" Padding="12">
+                <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                    <TextBlock Classes="h3" Text="{l:T '1. What do you start playing?'}" />
+                    <controls:GameTreeView x:Name="ExpandTargetTreeView" Grid.Row="1" DataContext="{Binding ExpandTargetTree}" />
+                    <!-- A module or game newer than JoyPro's command lists: read its controls, then it is in the list. -->
+                    <StackPanel Grid.Row="2" Spacing="4">
+                        <TextBlock Classes="caption" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="{Binding HasExpandNotRead}" Text="{Binding ExpandNotReadText}" />
+                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{l:T 'Missing an aircraft or game?'}" />
+                        <Button x:Name="ReadExpandControlsButton" Classes="icon" Tag="{StaticResource Icon.Refresh}" HorizontalAlignment="Stretch"
+                                Content="{l:T 'Read the controls again'}" Command="{Binding ReadExpandControlsCommand}" IsEnabled="{Binding !IsExpandBusy}"
+                                ToolTip.Tip="{l:T 'For an aircraft, module or game installed or updated since JoyPro last read it: JoyPro reads its controls from the installed game (DCS is not started), then it is in this list.'}" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="3" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding ExpandTargetsText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                               Text="{l:T 'Ticked: {0}', Arg0={Binding ExpandTargetsText}}" />
+                    <!-- (2.7.7) A base that takes several grips: which grip the ticked aircraft are flown with -->
+                    <ScrollViewer x:Name="ExpandGripQuestionsPanel" Grid.Row="4" MaxHeight="230" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasExpandGripQuestions}">
+                        <ItemsControl ItemsSource="{Binding ExpandGripQuestions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:ExpandGripQuestion">
+                                    <StackPanel Spacing="4" Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding Question}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding DeviceText}" TextWrapping="Wrap" Classes="caption" />
+                                        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Grips}" SelectedItem="{Binding SelectedGrip}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="dr:RefDevice">
+                                                    <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <Button Classes="small" Content="{l:T 'Always this grip'}" HorizontalAlignment="Left"
+                                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).AlwaysThisExpandGripCommand}" CommandParameter="{Binding}"
+                                                ToolTip.Tip="{l:T 'Use this grip for every aircraft on this base and do not ask again'}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <CheckBox Grid.Row="5" IsChecked="{Binding ExpandAskAi}" IsVisible="{Binding LlmEnabled}" Content="{l:T 'Also ask the local AI'}"
+                              ToolTip.Tip="{l:T 'The local AI model looks at each relation too; an action only it found is shown unticked. Without it JoyPro uses its function catalog and suggestions.'}" />
+                    <Button x:Name="MakeExpandPlanButton" Grid.Row="6" Classes="icon accent" Tag="{StaticResource Icon.Wand}" HorizontalAlignment="Stretch"
+                            Content="{l:T 'Make the plan'}" Command="{Binding MakeExpandPlanCommand}" IsEnabled="{Binding CanMakeExpandPlan}"
+                            ToolTip.Tip="{l:T 'Shows what would join your relations, which new relations go where and what does not fit. Nothing changes yet.'}" />
+                    <!-- The same switch as Settings > Games (MainWindowViewModel.AutoExpand.cs). -->
+                    <CheckBox x:Name="AutoExpandNewCheckBox" Grid.Row="6" IsChecked="{Binding AutoExpandNew}" Margin="0,4,0,0"
+                              ToolTip.Tip="{l:T 'When a new aircraft, module or game is installed, or an aircraft of yours gets new commands, JoyPro makes the Expand plan by itself: the sure lines go on your devices in your style, the rest waits for you to check. A notice says what was done, with Undo. Nothing is written into a game before you export.'}">
+                        <TextBlock Text="{l:T 'Automatically expand new aircraft and new commands'}" TextWrapping="Wrap" />
+                    </CheckBox>
+                </Grid>
+            </Border>
+
+            <!-- 2. The plan -->
+            <ScrollViewer x:Name="ExpandPlanScroll" Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="10">
+                    <Border Classes="emptyState" IsVisible="{Binding !HasExpandPlan}" VerticalAlignment="Top">
+                        <StackPanel Spacing="10" MaxWidth="560">
+                            <PathIcon Classes="emptyIcon" Data="{StaticResource Icon.Airplane}" />
+                            <TextBlock Classes="h2" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Text="{l:T '2. The plan'}" />
+                            <TextBlock Classes="caption" TextAlignment="Center" TextWrapping="Wrap"
+                                       Text="{l:T 'Tick the aircraft (or its seats) or the game on the left, then Make the plan. You can tick several.'}" />
+                            <TextBlock Classes="caption" TextAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding IsExpandBusy}" FontWeight="SemiBold"
+                                       Text="{l:T 'JoyPro looks at every relation of yours and lays out the rest...'}" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Spacing="10" IsVisible="{Binding HasExpandPlan}" IsEnabled="{Binding !ExpandApplied}">
+                        <!-- Summary and coverage -->
+                        <Border Classes="card" Padding="12,10">
+                            <StackPanel Spacing="8">
+                                <TextBlock x:Name="ExpandSummaryText" Text="{Binding ExpandSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <ItemsControl ItemsSource="{Binding ExpandCoverage}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="models:ExpandCoverageItem">
+                                            <Grid ColumnDefinitions="*,160" ColumnSpacing="10" Margin="0,2">
+                                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                                           ToolTip.Tip="{l:T 'Important: flight controls, weapons, countermeasures and sensors used often. It follows your ticks.'}" />
+                                                <ProgressBar Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Percent}" VerticalAlignment="Center" Height="8" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Expander Classes="compact" IsVisible="{Binding HasExpandStyle}" HorizontalAlignment="Stretch">
+                                    <Expander.Header>
+                                        <TextBlock Text="{l:T 'What JoyPro learned from your profile'}" FontWeight="SemiBold" />
+                                    </Expander.Header>
+                                    <TextBlock Classes="caption" Text="{Binding ExpandStyleText}" TextWrapping="Wrap" />
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Show and tick -->
+                        <WrapPanel ItemSpacing="6" LineSpacing="6">
+                            <TextBlock Text="{l:T 'Show:'}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            <ToggleButton Classes="filterChip" IsChecked="{Binding ExpandShowJoins}" Content="{l:T 'Joins your relation'}"
+                                          ToolTip.Tip="{l:T 'Your relation gets the command of the new aircraft or game that does the same; its name, groups, modifiers and input stay'}" />
+                            <ToggleButton Classes="filterChip" IsChecked="{Binding ExpandShowNew}" Content="{l:T 'New relation'}"
+                                          ToolTip.Tip="{l:T 'A function none of your relations has: a new relation on an input that is free in the new aircraft or game'}" />
+                            <ToggleButton Classes="filterChip" IsChecked="{Binding ExpandShowUnplaced}" Content="{l:T 'Not placed'}"
+                                          ToolTip.Tip="{l:T 'Functions without a free input, with the reason; bind them yourself on the Binds page if you need them'}" />
+                            <Button Classes="small" Content="{l:T 'Tick all shown'}" Command="{Binding TickAllExpandLinesCommand}" />
+                            <Button Classes="small" Content="{l:T 'Untick all shown'}" Command="{Binding TickNoExpandLinesCommand}" />
+                        </WrapPanel>
+
+                        <ItemsControl x:Name="ExpandCategoryList" ItemsSource="{Binding ExpandCategories}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:ExpandCategoryItem">
+                                    <Expander IsExpanded="{Binding IsExpanded}" IsVisible="{Binding IsVisible}" HorizontalAlignment="Stretch" Margin="0,0,0,8">
+                                        <Expander.Header>
+                                            <TextBlock Text="{Binding Header}" FontWeight="SemiBold" />
+                                        </Expander.Header>
+                                        <ItemsControl ItemsSource="{Binding Lines}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="models:ExpandLineItem">
+                                                    <Border BorderBrush="{DynamicResource JP.BorderBrush}" BorderThickness="0,0,0,1" Padding="4,6" IsVisible="{Binding IsVisible}">
+                                                        <Grid ColumnDefinitions="28,*" ColumnSpacing="6">
+                                                            <CheckBox IsChecked="{Binding IsSelected}" IsVisible="{Binding CanTick}" VerticalAlignment="Top"
+                                                                      ToolTip.Tip="{l:T 'Unticked lines are left out when you apply'}" />
+                                                            <PathIcon Data="{StaticResource Icon.Warning}" Width="14" Height="14" VerticalAlignment="Top" Margin="0,3,0,0"
+                                                                      IsVisible="{Binding IsUnplaced}" Foreground="{DynamicResource JP.WarnTextBrush}" />
+                                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                                <WrapPanel ItemSpacing="6" LineSpacing="2">
+                                                                    <Border Classes="chip" VerticalAlignment="Center"><TextBlock Text="{Binding KindText}" /></Border>
+                                                                    <TextBlock Text="{Binding Relation}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                                    <Border Classes="chip warn" IsVisible="{Binding Essential}" VerticalAlignment="Center"><TextBlock Text="{Binding ImportantText}" /></Border>
+                                                                </WrapPanel>
+                                                                <TextBlock Classes="caption" Text="{Binding WhatText}" TextWrapping="Wrap" />
+                                                                <TextBlock Classes="caption" Text="{Binding WhyText}" TextWrapping="Wrap" Opacity="0.75" IsVisible="{Binding HasWhy}" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Expander>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Classes="caption" Text="{Binding ExpandNotesText}" TextWrapping="Wrap" IsVisible="{Binding HasExpandNotes}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- After Apply: what was done and the export; otherwise the ticks and Apply. -->
+        <Grid x:Name="ExpandFooter" Grid.Row="2" RowDefinitions="Auto,Auto" RowSpacing="8">
+            <Border Classes="callout" IsVisible="{Binding ExpandApplied}">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{Binding ExpandAppliedText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                    <ItemsControl ItemsSource="{Binding ExpandExportGames}" IsVisible="{Binding HasExpandExportGames}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="6" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:ExportGameItem">
+                                <Button Classes="icon accent" Tag="{StaticResource Icon.Export}" Content="{l:T 'Export to {0} now', Arg0={Binding Name}}"
+                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportAfterExpandCommand}" CommandParameter="{Binding}"
+                                        ToolTip.Tip="{l:T 'Writes your profile into the game\'s controls (a backup is made first; the Export page has the options)'}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding ExpandTickedText}" TextWrapping="Wrap" IsVisible="{Binding ShowExpandTickedText}" />
+                    <TextBlock Text="{Binding ExpandStatus}" TextWrapping="Wrap" Foreground="{DynamicResource JP.WarnTextBrush}" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="{l:T 'Close'}" Click="CloseClicked" />
+                <Button x:Name="ApplyExpandButton" Grid.Column="2" Content="{l:T 'Apply'}" Classes="accent" IsEnabled="{Binding CanApplyExpand}" Click="ApplyClicked"
+                        ToolTip.Tip="{l:T 'Writes the ticked lines into your profile in one step; Ctrl+Z (or Undo in the top bar) takes all of it back'}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

@@ -40,8 +40,9 @@ public static class ImageCutout
                 png.SaveTo(stream);
             return target;
         }
-        catch (Exception)
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             return sourceFile;
         }
     }

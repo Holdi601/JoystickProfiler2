@@ -41,6 +41,43 @@
       "width": 1280,
       "height": 960,
       "archive": "https://web.archive.org/web/20260106185346id_/https://upload.wikimedia.org/wikipedia/commons/9/99/Joystick_-_Microsoft_Sidewinder_Force_Feedback_Pro.jpg"
+    },
+    {
+      "model": "microsoft-sidewinder-precision-pro",
+      "url": "http://www.microsoft.com/products/hardware/library/images/sidewinder/Devices/PrecPro/Precpro_mainM.jpg",
+      "view": "main",
+      "page": "http://www.microsoft.com/hardware/sidewinder/devices/PrecPro/default.htm",
+      "confidence": "low",
+      "archive": "https://web.archive.org/web/20000910113232id_/http://microsoft.com/products/hardware/library/images/sidewinder/Devices/PrecPro/Precpro_mainM.jpg",
+      "sha256": "6e14299fbb655f135ed4a632bb05d7513c3836e2107540ffb77342bfad350392"
+    },
+    {
+      "model": "microsoft-xbox-controller",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Microsoft-Xbox-One-controller.jpg",
+      "view": "three-quarter",
+      "page": "https://commons.wikimedia.org/wiki/File:Microsoft-Xbox-One-controller.jpg",
+      "sha256": "ab9f0324e11b0c2fe4968326a5ea5d553e7f492be82743dbcd8433a63dfb8a54",
+      "confidence": "high",
+      "source": "commons",
+      "site": "Wikimedia Commons",
+      "licence": "Public domain, Evan-Amos (Wikimedia Commons)",
+      "width": 2073,
+      "height": 1882,
+      "shows": "Standard Microsoft Xbox One controller (the one bundled with the Xbox One console), 2073x1882, studio shot"
+    },
+    {
+      "model": "microsoft-xbox-controller",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Xbox_Series_Controller_Carbon_Black.jpg",
+      "view": "front",
+      "page": "https://commons.wikimedia.org/wiki/File:Xbox_Series_Controller_Carbon_Black.jpg",
+      "sha256": "5fc5117fc1f60e4cf43b0460c3d26ac8a43f28daece9aa71fff2ac0c7737ef7b",
+      "confidence": "high",
+      "source": "commons",
+      "site": "Wikimedia Commons",
+      "licence": "CC BY-SA 4.0, uKER (Wikimedia Commons)",
+      "width": 3883,
+      "height": 2912,
+      "shows": "Microsoft Xbox Series (core) controller, default Carbon Black colour; user photo, 3883x2912"
     }
   ]
 }

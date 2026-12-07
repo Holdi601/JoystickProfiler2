@@ -104,7 +104,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    report.Warnings.Add(probe.DisplayName + ": could not read the installed version: " + ex.Message);
+                    report.Warnings.Add(probe.DisplayName + ": could not read the installed version: " + WriteProblems.Text(ex));
                     current = null;
                 }
                 bool hasCatalog = probe.HasCatalog == null || probe.HasCatalog();
@@ -146,7 +146,7 @@ namespace JoyPro.Engine
                     }
                     catch (Exception ex)
                     {
-                        report.Warnings.Add(probe.DisplayName + ": could not compare the command list with the game: " + ex.Message);
+                        report.Warnings.Add(probe.DisplayName + ": could not compare the command list with the game: " + WriteProblems.Text(ex));
                     }
                 }
                 string freshKey = NewCommandsKey(fresh);
@@ -286,7 +286,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Could not record the " + probe.DisplayName + " build for the DB: " + ex.Message);
+                warnings?.Add("Could not record the " + probe.DisplayName + " build for the DB: " + WriteProblems.Text(ex));
             }
         }
 

@@ -37,14 +37,20 @@
   "note": "The tiller axis marker sits on the tiller handle (the rotating part); the PEDAL DISC marker on the printed button cap. Left and right units have the same parts; this photo is one of them.",
   "callouts": {
     "version": 1,
-    "width": 1660,
-    "height": 1660,
-    "picture": [30, 30, 1600, 1600],
+    "width": 2276,
+    "height": 1771,
+    "picture": [646, 141, 1600, 1600],
     "rowHeight": 38,
     "mainWidth": 323,
     "modWidth": 209,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "panel.axis.1", "title": "Tiller Handle", "parts": ["panel.axis.1"], "side": "top", "x": 1321, "y": 30, "width": 570, "modifier": true, "spot": [0.6, 0.1], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "panel.axis.1", "noNumber": true}]},
+      {"id": "panel.button.1", "title": "PEDAL DISC", "parts": ["panel.button.1"], "side": "left", "x": 30, "y": 551, "width": 570, "modifier": true, "spot": [0.5, 0.285], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.1", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "panel.button.1", "points": [[1446, 597], [600, 597]]},
+      {"table": "panel.axis.1", "points": [[1606, 301], [1606, 95]]}
+    ]
   }
 }

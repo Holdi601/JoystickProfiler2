@@ -1,0 +1,41 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "virpil-warbrd-rudder-pedals",
+  "photo": {"kind": "vendor", "url": "https://virpil-controls.eu/media/catalog/product/cache/a7ed4a3d53d2ddac040eb53775cd15b9/v/p/vpc-pedals_war01.jpg", "sha256": "56c54f22747c2d3ef08be0200594cec485fe527f4ce984540118533da0679a21", "view": "main"},
+  "markers": {
+    "pedals.axis.rudder": [0.425, 0.413]
+  },
+  "parts": {
+    "pedals.axis.rudder": {
+      "type": "rudder",
+      "name": "Rudder",
+      "inputs": [
+        {"input": "", "control": "pedals.axis.rudder"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "pivot of the pedal bar; axis input not published"
+    }
+  },
+  "source": "JoyPro curated on the maker's photo (2026-10-11), render seen from the front-left above, left pedal in the foreground Positions carried over from the same picture without its frame (the old shop's 1000x1000 copy is gone).",
+  "mappingSource": "catalog (virpil.json, sources https://virpil-controls.eu/vpc-warbrd-rudder-pedals.html , https://support.virpil.com/en/support/solutions/articles/47001160057-warbrd-rudder-pedals-user-manual): single rudder axis, no toe brakes, no buttons; DirectInput axis not published",
+  "confidence": "medium",
+  "note": "the only control is the rudder; marker on the central pivot bolt of the swinging pedal bar. The axis input is unknown (catalog has none).",
+  "callouts": {
+    "version": 1,
+    "width": 1570,
+    "height": 1372,
+    "picture": [544, 26, 1000, 1320],
+    "rowHeight": 32,
+    "mainWidth": 272,
+    "modWidth": 176,
+    "otherY": -1,
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "left", "x": 26, "y": 532.2, "width": 480, "modifier": true, "spot": [0.425, 0.413], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.rudder", "points": [[969, 571.2], [506, 571.2]]}
+    ]
+  }
+}

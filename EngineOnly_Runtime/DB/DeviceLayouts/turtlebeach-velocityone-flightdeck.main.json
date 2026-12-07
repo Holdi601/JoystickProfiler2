@@ -91,14 +91,25 @@
   "note": "The catalog entry is a placeholder (7 generic parts for a 139-button device). The stick head carries hats printed HAT 1 and HAT 2, a top hat with an orange ring and a FIRE (B1) button, but which of them the catalog's TMS/DMS parts mean is not stated: candidates only (map=low). The throttle's mic hat sits on the side facing away. The \"throttle.axis\" part (button type with left/right) most likely means the L1/L2 throttle levers: candidate.",
   "callouts": {
     "version": 1,
-    "width": 2490,
-    "height": 1440,
+    "width": 3398,
+    "height": 1863,
     "picture": [45, 45, 2400, 1350],
     "rowHeight": 56,
     "mainWidth": 476,
     "modWidth": 308,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 1440,
+    "tables": [
+      {"id": "throttle.hat.mic", "title": "Mic switch", "parts": ["throttle.hat.mic"], "side": "other", "x": 45, "y": 1497, "width": 840, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "throttle.hat.mic"}, {"input": "", "label": "Up", "icon": "up", "part": "throttle.hat.mic", "noNumber": true}]},
+      {"id": "stick.hat.tms", "title": "TMS hat", "parts": ["stick.hat.tms"], "side": "other", "x": 902, "y": 1497, "width": 840, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.tms"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.tms", "noNumber": true}]},
+      {"id": "stick.hat.dms", "title": "DMS hat", "parts": ["stick.hat.dms"], "side": "other", "x": 1759, "y": 1497, "width": 840, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.dms"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.dms", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "other", "x": 45, "y": 1666, "width": 840, "modifier": true, "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}, {"input": "", "label": "Second stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "right", "x": 2513, "y": 517, "width": 840, "modifier": true, "spot": [0.637, 0.4], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.twist", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 2513, "y": 726.3, "width": 840, "modifier": true, "spot": [0.627, 0.555], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "stick.gimbal", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "stick.gimbal", "noNumber": true}]},
+      {"id": "throttle.axis", "title": "Throttle axis", "parts": ["throttle.axis"], "side": "other", "x": 902, "y": 1666, "width": 840, "modifier": true, "rows": [{"input": "", "label": "Right", "icon": "axis", "part": "throttle.axis", "noNumber": true}, {"input": "", "label": "Left", "icon": "axis", "part": "throttle.axis", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "stick.axis.twist", "points": [[1573.8, 585], [2513, 585]]},
+      {"table": "stick.gimbal", "points": [[1549.8, 794.3], [2513, 794.3]]}
+    ]
   }
 }

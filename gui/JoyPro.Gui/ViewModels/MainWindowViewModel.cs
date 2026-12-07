@@ -1063,7 +1063,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             RebuildLayoutEditorModifierOptions();
         };
         LayoutEditorTables.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanSaveLayoutEditorTemplate));
-        ExportGames.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ExportsMsfs2024));
+        ExportGames.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(ExportsMsfs2024));
+            RaiseExportKneeboardChanged();
+        };
         LayoutEditorConnectors.CollectionChanged += (_, _) => OnPropertyChanged(nameof(CanSaveLayoutEditorTemplate));
         InitializeLayoutWorkspace();
         InitializeSettingsPage();
@@ -2311,8 +2315,22 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     private async Task NewProfileAsync()
     {
         pendingModifiersByName.Clear();
+        // The folder of the new profile may be one Windows refuses: asked first (another folder, how to allow it).
+        string newFolder = string.IsNullOrWhiteSpace(ProfilePath) ? ProfilesFolder() : Path.GetDirectoryName(Path.GetFullPath(ProfilePath.Trim())) ?? ProfilesFolder();
+        if (!await EnsureCanWriteAsync(newFolder))
+            return;
         if (string.IsNullOrWhiteSpace(ProfilePath))
-            ProfilePath = CreateFreshAutoProfilePath();
+        {
+            try
+            {
+                ProfilePath = CreateFreshAutoProfilePath();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                StatusText = T("JoyPro cannot make a profile in {0}: {1}", ProfilesFolder(), UiErrors.Text(ex));
+                return;
+            }
+        }
 
         // "profile new" writes an empty profile to the chosen file (the save dialog already confirmed overwriting).
         EngineCommandResult? result = await RunEngineAsync(["profile", "new", ProfilePath.Trim()], includeProfile: false, mutatesProfile: false, busyLabel: N("Creating profile..."));
@@ -2389,6 +2407,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             }
             if (IsRelationsStage)
                 _ = RefreshAircraftCheckAsync();
+            // (2.7.7, tester report: a game changed while another profile was open - "Not now" - or while none was, was
+            // never offered to the profile opened after it; the check ran once per start only) A profile opened while the
+            // watcher runs gets the watched games' open changes offered, as at the start.
+            if (gameSyncWatcherStarted && WatchGameConfigs)
+                _ = RefreshGameConfigWatcherAsync(checkNow: true);
         }
     }
 
@@ -4457,7 +4480,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = UiErrors.Text(ex);
             return false;
         }
     }
@@ -4498,7 +4521,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = UiErrors.Text(ex);
             return false;
         }
     }
@@ -4639,10 +4662,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         string outputDirectory = Path.GetDirectoryName(source) ?? string.Empty;
         if (string.IsNullOrWhiteSpace(outputDirectory))
         {
-            outputDirectory = Path.Combine(
-                UserFolders.Get(Environment.SpecialFolder.MyDocuments),
-                "JoyPro2",
-                "layouts");
+            outputDirectory = Path.Combine(JoyProFolders.DocumentsRoot, "layouts");
         }
 
         string baseName = fileName + "_edited";
@@ -4723,7 +4743,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             {
                 // A broken preview must not stop the markers from loading.
                 next = null;
-                StatusText = T("Could not show the layout picture: {0}", ex.Message);
+                StatusText = T("Could not show the layout picture: {0}", UiErrors.Text(ex));
             }
         }
 
@@ -5862,7 +5882,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            RecordStatusText = T("Recording failed: {0}", ex.Message);
+            RecordStatusText = T("Recording failed: {0}", UiErrors.Text(ex));
             StatusText = T("Input recording failed.");
             JoyProLog.Error("Record", "Record for '" + target + "' failed", ex);
         }
@@ -5950,7 +5970,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            RecordStatusText = T("Modifier recording failed: {0}", ex.Message);
+            RecordStatusText = T("Modifier recording failed: {0}", UiErrors.Text(ex));
             StatusText = T("Modifier recording failed.");
             JoyProLog.Error("Record", "Modifier record failed", ex);
         }
@@ -6224,7 +6244,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            LayoutEditorStatus = T("Could not open browser for backdrop search: {0}", ex.Message);
+            LayoutEditorStatus = T("Could not open browser for backdrop search: {0}", UiErrors.Text(ex));
             StatusText = T("Backdrop search failed to open browser.");
         }
     }
@@ -6792,8 +6812,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 if (File.Exists(connectorJsonPath))
                     File.Delete(connectorJsonPath);
             }
-            catch
+            catch (Exception writeError)
             {
+                JoyPro.Gui.Services.UiErrors.Note(writeError);
                 // Ignore temp cleanup failures.
             }
         }
@@ -6995,6 +7016,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             args.AddRange(["--device", device, "--layout-map", device + "=" + layoutPath]);
             devicesWithLayout++;
         }
+        // (2.7.7) the sheets of aircraft flown with a grip of their own (the engine draws the grip for the others)
+        args.AddRange(AircraftLayoutMapArguments(selectedDevices));
 
         UpdateLayoutMapInputFromRememberedMappings(selectedDevices);
 
@@ -7021,6 +7044,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         args.AddRange(["--include-overview", LayoutIncludeOverview ? "true" : "false"]);
         args.AddRange(["--include-planes", LayoutIncludePlanes ? "true" : "false"]);
         args.AddRange(["--skip-missing-layouts", LayoutSkipMissing ? "true" : "false"]);
+        args.AddRange(CheatSheetLookArguments());
+
+        EngineCommandResult? rendered = await RunEngineAsync(args, includeProfile: true, mutatesProfile: false, busyLabel: N("Making cheat sheets..."));
+        ShowCheatSheetResult(rendered);
+    }
+
+    // How the cheat sheets look (the Layout page's options); the automatic expand draws the new aircraft's sheets the same.
+    private List<string> CheatSheetLookArguments()
+    {
+        List<string> args = [];
         args.AddRange(["--draw-markers", LayoutDrawMarkers ? "true" : "false"]);
         args.AddRange(["--draw-legend-table", LayoutDrawLegendTable ? "true" : "false"]);
         int markerSize = ParseOrDefault(LayoutMarkerSize, 10, 6, 36);
@@ -7045,9 +7078,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             args.AddRange(["--combine", "true"]);
         // JoyPro's drawings in the sheets: the drawing style of the export options (lines or cel-shaded, colours).
         args.AddRange(DeviceReferenceService.ExportDrawingArguments());
-
-        EngineCommandResult? rendered = await RunEngineAsync(args, includeProfile: true, mutatesProfile: false, busyLabel: N("Making cheat sheets..."));
-        ShowCheatSheetResult(rendered);
+        return args;
     }
 
     [RelayCommand]
@@ -7419,6 +7450,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         UpdateLayoutMapInputFromRememberedMappings(BuildEffectiveLayoutDeviceFilter());
         SeedDcsFfbDeviceSettingsFromKnownDevices();
         OnAutoSetupDevicesChanged();
+        // (2.7.7) the grips per aircraft of the profile
+        await LoadAircraftGripsAsync();
     }
 
     [RelayCommand]
@@ -7742,6 +7775,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         {
             InvalidateDbCaches();
             RebuildDcsRefreshPlaneOptions(BuildDcsRefreshPlaneCandidates());
+            List<string> kept = KeptPreviousAircraft(result.StandardOutput);
+            if (kept.Count > 0)
+                StatusText = KeptPreviousLine(kept.Count);
         }
     }
 
@@ -8153,7 +8189,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         bool background = false,
         string? historyNote = null,
         Func<bool>? stillWanted = null,
-        bool countsAsBusy = true)
+        bool countsAsBusy = true,
+        bool lowPriority = false)
     {
         List<string> commandList = commandArgs as List<string> ?? commandArgs.ToList();
         // Virtual mode writes into the vJoy device JoyPro tunnels into (Settings): every engine vjoy command gets it, so
@@ -8186,7 +8223,18 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         {
             if (mutatesProfile && AutoCreateProfileOnImport)
             {
-                ProfilePath = CreateFreshAutoProfilePath();
+                // The profiles folder may be one Windows protects: asked before, never a stack trace.
+                if (!await EnsureCanWriteAsync(ProfilesFolder(), JoyProFolderKind.Documents))
+                    return null;
+                try
+                {
+                    ProfilePath = CreateFreshAutoProfilePath();
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    StatusText = T("JoyPro cannot make a profile in {0}: {1}", ProfilesFolder(), UiErrors.Text(ex));
+                    return null;
+                }
             }
             else
             {
@@ -8201,7 +8249,21 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         List<string> args = [];
         if (includeProfile || mutatesProfile)
         {
-            EnsureProfileDirectoryExists(ProfilePath);
+            // A save goes into the profile's folder: checked first (now and then), a refused one asks where instead.
+            if (mutatesProfile && !background)
+            {
+                string? profileFolder = Path.GetDirectoryName(Path.GetFullPath(ProfilePath));
+                if (profileFolder != null && !await EnsureCanWriteAsync(profileFolder))
+                    return null;
+            }
+            try
+            {
+                EnsureProfileDirectoryExists(ProfilePath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The engine says it plainly (and the folder question follows its "[engine-write-blocked]" line).
+            }
             args.Add("--profile");
             args.Add(ProfilePath);
         }
@@ -8301,7 +8363,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             // Background checks (the game config watcher) keep the output pane and status line of the user's last command.
             if (background)
             {
-                EngineCommandResult quiet = await cliClient.RunAsync(resolvedEnginePath, args);
+                // (lowPriority: below normal CPU priority, e.g. the automatic expand while a game runs; not Windows'
+                // background mode, whose trimmed working set makes a planning run many times slower)
+                EngineCommandResult quiet = lowPriority
+                    ? await cliClient.RunStreamingAsync(resolvedEnginePath, args,
+                        new EngineRunOptions { Environment = new Dictionary<string, string> { ["JOYPRO_LOW_PRIORITY"] = "cpu" } }, CancellationToken.None)
+                    : await cliClient.RunAsync(resolvedEnginePath, args);
                 if (persistUiFiles)
                     AppendSessionLog(BuildOutputText(quiet, thresholdNote));
                 return quiet;
@@ -8333,12 +8400,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             {
                 FinishBusyProgress(null);
                 if (writesProfile)
-                    EndProfileWrite(false, ex.Message);
+                    EndProfileWrite(false, UiErrors.Text(ex));
                 throw;
             }
             FinishBusyProgress(raw);
             if (writesProfile)
                 EndProfileWrite(true, string.Empty);
+            // Windows refused a write (the engine's "[engine-write-blocked]" line; also a command that went on without
+            // it, e.g. an export whose backup copy was refused): the folder question.
+            _ = OfferFolderFixAfterEngineFailureAsync(raw.StandardError, raw.StandardOutput);
             // Callers read stderr for the engine's warnings and errors: without the busy area's lines.
             EngineCommandResult result = new()
             {
@@ -9350,10 +9420,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
         if (string.IsNullOrWhiteSpace(DcsPreviewImagePath))
         {
-            string docsCandidate = Path.Combine(
-                UserFolders.Get(Environment.SpecialFolder.MyDocuments),
-                "JoyPro2",
-                "dcs-click-preview.png");
+            string docsCandidate = Path.Combine(JoyProFolders.DocumentsRoot, "dcs-click-preview.png");
             if (File.Exists(docsCandidate))
             {
                 DcsPreviewImagePath = docsCandidate;
@@ -10355,8 +10422,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 File.Delete(SessionLogPath);
             File.WriteAllText(SessionLogPath, string.Empty);
         }
-        catch
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             // Ignore logging initialization issues.
         }
     }
@@ -10386,8 +10454,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                     writer.Write(Environment.NewLine);
                     writer.Write(Environment.NewLine);
                 }
-                catch
+                catch (Exception writeError)
                 {
+                    JoyPro.Gui.Services.UiErrors.Note(writeError);
                     // Ignore logging issues so UI flow never breaks.
                 }
             }, TaskScheduler.Default);
@@ -12328,6 +12397,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             ToursEveryFeature = toursState.EveryFeature;
             EasyWords = toursState.EasyWords;
             WatchGameConfigs = state.WatchGameConfigs;
+            AutoExpandNew = state.AutoExpandNew;
             gameWatchChoices = new JoyPro.Watch.GameWatchChoices(state.WatchedGames);
             StartWithWindows = state.StartWithWindows;
             CloseToTray = state.CloseToTray;
@@ -12421,6 +12491,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 GameSetupDone = gameSetupDone,
                 Tours = toursState,
                 WatchGameConfigs = WatchGameConfigs,
+                AutoExpandNew = AutoExpandNew,
                 WatchedGames = new Dictionary<string, bool>(gameWatchChoices.Choices),
                 StartWithWindows = StartWithWindows,
                 CloseToTray = CloseToTray,
@@ -12543,9 +12614,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     private static string GuessSavedGamesDcsPath()
     {
-        string home = UserFolders.Get(Environment.SpecialFolder.UserProfile);
-        string stable = Path.Combine(home, "Saved Games", "DCS");
-        string openBeta = Path.Combine(home, "Saved Games", "DCS.openbeta");
+        // Windows' Saved Games folder (moved to another drive: its new place), not %USERPROFILE%\Saved Games.
+        string savedGames = UserFolders.SavedGames;
+        string stable = Path.Combine(savedGames, "DCS");
+        string openBeta = Path.Combine(savedGames, "DCS.openbeta");
         if (Directory.Exists(stable))
             return stable;
         if (Directory.Exists(openBeta))
@@ -12555,13 +12627,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     private static string GuessDcsInstallPath()
     {
+        // A first guess until the engine's install detection (Steam, any drive, the Windows apps list) answers
+        // (AdoptEngineGamePaths).
         string programFiles = UserFolders.Get(Environment.SpecialFolder.ProgramFiles);
+        string programFilesX86 = UserFolders.Get(Environment.SpecialFolder.ProgramFilesX86);
         string[] candidates =
         [
             Path.Combine(programFiles, "Eagle Dynamics", "DCS World"),
             Path.Combine(programFiles, "Eagle Dynamics", "DCS World OpenBeta"),
-            @"G:\Program Files\Eagle Dynamics\DCS World",
-            @"G:\Program Files\Eagle Dynamics\DCS World OpenBeta"
+            Path.Combine(programFilesX86, "Eagle Dynamics", "DCS World"),
+            Path.Combine(programFilesX86, "Eagle Dynamics", "DCS World OpenBeta")
         ];
         // The test sandbox: only its own stand-in Program Files.
         return candidates.Where(UserFolders.InSandbox).FirstOrDefault(Directory.Exists) ?? string.Empty;
@@ -12592,14 +12667,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             Directory.CreateDirectory(dir);
     }
 
-    // Documents\JoyPro2\profiles (JOYPRO_PROFILES_DIR replaces it: tests).
-    internal static string ProfilesFolder()
-    {
-        string? overrideDir = Environment.GetEnvironmentVariable("JOYPRO_PROFILES_DIR");
-        return string.IsNullOrWhiteSpace(overrideDir)
-            ? Path.Combine(UserFolders.Get(Environment.SpecialFolder.MyDocuments), "JoyPro2", "profiles")
-            : overrideDir;
-    }
+    // Documents\JoyPro2\profiles, or <the folder the user picked for JoyPro's files>\profiles (JoyProFolders;
+    // JOYPRO_PROFILES_DIR replaces it: tests).
+    internal static string ProfilesFolder() => JoyProFolders.ProfilesFolder;
 
     private static string CreateFreshAutoProfilePath()
     {
@@ -12631,6 +12701,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         // The welcome and the tours (MainWindowViewModel.Tours.cs): answered once, seen tours, the tour in progress.
         public ToursSettings? Tours { get; set; }
         public bool WatchGameConfigs { get; set; } = true;
+
+        // Automatically expand new aircraft and new commands (MainWindowViewModel.AutoExpand.cs): off unless switched on.
+        public bool AutoExpandNew { get; set; }
 
         // The Start page's "Watch for changes" ticks, only the explicit ones (game id -> watched; JoyPro.Watch
         // GameWatchChoices). The tray host reads them too.

@@ -431,7 +431,7 @@ public sealed partial class FfbGraphEditorViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Message = T("Cannot read the Graphs folder: {0}", ex.Message);
+            Message = T("Cannot read the Graphs folder: {0}", UiErrors.Text(ex));
         }
         SelectedGraphFile = GraphFiles.FirstOrDefault(f => string.Equals(f, keep, StringComparison.OrdinalIgnoreCase))
                             ?? GraphFiles.FirstOrDefault(f => string.Equals(f, CurrentFile, StringComparison.OrdinalIgnoreCase))
@@ -464,7 +464,7 @@ public sealed partial class FfbGraphEditorViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            Message = T("Cannot load {0}: {1}", Path.GetFileName(path), ex.Message);
+            Message = T("Cannot load {0}: {1}", Path.GetFileName(path), UiErrors.Text(ex));
             return false;
         }
     }
@@ -503,7 +503,7 @@ public sealed partial class FfbGraphEditorViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Message = T("Cannot save {0}: {1}", fileName, ex.Message);
+            Message = T("Cannot save {0}: {1}", fileName, UiErrors.Text(ex));
             return;
         }
         CurrentFile = fileName;

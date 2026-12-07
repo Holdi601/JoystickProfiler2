@@ -1648,6 +1648,7 @@ C-130J	lights_ext_off	d3008pnilunilcd39vd1vpnilvunil	substitute	panel	occasional
 C-130J	lights_ext_on	d3008pnilunilcd39vd0vpnilvunil	new	panel	frequent	exterior lights master NORM
 C-130J	lights_in_flashlight	d3256pnilunilcd0vd1vpnilvunil	new	none	rare	cockpit flashlight
 C-130J	nosewheel_steering_lasing_2nd_detent	d3016pnilunilcd33vd1vpnilvunil	substitute	stick	frequent	yoke side: HUD declutter switch
+C-130J	nosewheel_steering_axis	a2608cdnil	new	panel	occasional	nose wheel steering tiller axis ("Nose Wheel Steering")
 C-130J	nvg	d438pnilunilcdnilvdnilvpnilvunil	new	none	occasional	NVG on/off
 C-130J	nvg_bright	dnilp841unilcdnilvdnilvpnilvunil	new	none	rare	NVG gain down
 C-130J	nvg_bright_2	dnilp840unilcdnilvdnilvpnilvunil	new	none	rare	NVG gain up
@@ -1884,6 +1885,7 @@ CH-47F	mfd_right_t3	d3103pnilu3103cd4vd1vpnilvu0	new	panel	frequent	right MFD (o
 CH-47F	mfd_right_t4	d3104pnilu3104cd4vd1vpnilvu0	new	panel	frequent	right MFD (outboard): bezel key T4
 CH-47F	mfd_right_t5	d3105pnilu3105cd4vd1vpnilvu0	new	panel	frequent	right MFD (outboard): bezel key T5
 CH-47F	mfd_right_t6	d3106pnilu3106cd4vd1vpnilvu0	new	panel	frequent	right MFD (outboard): bezel key T6
+CH-47F	nosewheel_steering_axis	a3003cd23	new	panel	occasional	overhead steering control knob axis: turns the aft wheels for taxiing ("Steering Control Knob - AXIS")
 CH-47F	nvg	d438pnilunilcdnilvdnilvpnilvunil	new	none	frequent	night vision goggles on/off
 CH-47F	nvg_bright	dnilp841unilcdnilvdnilvpnilvunil	new	none	occasional	NVG gain down
 CH-47F	nvg_bright_2	dnilp840unilcdnilvdnilvpnilvunil	new	none	occasional	NVG gain up
@@ -2870,6 +2872,7 @@ F-16C_50	autopilot_yaw_on	d3014pnilunilcd2vd1vpnilvunil	substitute	panel	occasio
 F-16C_50	canopy_close	d3003pnilu3003cd10vd-1vpnilvu0	confirmed	panel	occasional	left console: canopy switch down (CLOSE, hold)
 F-16C_50	canopy_open	d3002pnilunilcd10vd1vpnilvunil	confirmed	panel	occasional	left console: canopy switch up (OPEN)
 F-16C_50	cms_aft_panic_or_just_chaff	d3015pnilu3015cd16vd-1vpnilvu0	confirmed	stick	frequent	stick: CMS aft
+F-16C_50	cms_dispense_button	d3011pnilu3011cd32vd1vpnilvu0	new	panel	rare	left console: CHAFF/FLARE dispense button (slap switch)
 F-16C_50	cms_fwd_start_program_or_just_flare	d3014pnilu3014cd16vd1vpnilvu0	confirmed	stick	frequent	stick: CMS forward
 F-16C_50	cms_left	d3016pnilu3016cd16vd-1vpnilvu0	confirmed	stick	frequent	stick: CMS left
 F-16C_50	cms_right	d3017pnilu3017cd16vd1vpnilvu0	confirmed	stick	frequent	stick: CMS right
@@ -2932,6 +2935,7 @@ F-16C_50	lights_in_instrument2_2	d3008pnilu3008cd12vd1vpnilvu0	new	panel	rare	in
 F-16C_50	lights_in_instrument3	dnilp3016unilcd12vdnilvp-0.3vunil	new	panel	rare	interior lighting: PRIMARY DATA ENTRY DISPLAY knob CCW
 F-16C_50	lights_in_instrument3_2	dnilp3016unilcd12vdnilvp0.3vunil	new	panel	rare	interior lighting: PRIMARY DATA ENTRY DISPLAY knob CW
 F-16C_50	lights_in_instrument_2	dnilp3014unilcd12vdnilvp0.3vunil	new	panel	rare	interior lighting: PRIMARY INST PNL knob CW
+F-16C_50	man_range_axis	a3028cd16	new	throttle	occasional	throttle: MAN RNG knob (axis)
 F-16C_50	master_arm_off	d3002pnilunilcd19vd0vpnilvunil	confirmed	panel	frequent	MISC panel: MASTER ARM switch OFF
 F-16C_50	master_arm_on	d3002pnilunilcd19vd1vpnilvunil	confirmed	panel	frequent	MISC panel: MASTER ARM switch MASTER ARM
 F-16C_50	master_arm_toggle	d3002pnilu3002cd19vd1vpnilvu0	confirmed	panel	frequent	MISC panel: MASTER ARM switch (special) MASTER ARM/OFF
@@ -2990,6 +2994,7 @@ F-16C_50	radar_bars_decrease	d3017pnilu3017cd24vd1vpnilvu0	new	panel	occasional	
 F-16C_50	radar_bars_increase	d3017pnilu3017cd24vd1vpnilvu0	confirmed	panel	occasional	left MFD: OSB 17 (FCR elevation bar scan)
 F-16C_50	radar_cone_change	d3018pnilu3018cd24vd1vpnilvu0	new	panel	occasional	left MFD: OSB 18 (FCR azimuth scan width)
 F-16C_50	radar_cone_change_2	d3018pnilu3018cd24vd1vpnilvu0	confirmed	panel	occasional	left MFD: OSB 18 (FCR azimuth scan width)
+F-16C_50	radar_elevation_axis	a3032cd16	new	throttle	occasional	throttle: ANT ELEV knob (axis)
 F-16C_50	radar_elevation_down	dnilp3034unilcd16vdnilvp-0.3vunil	corrected	throttle	frequent	throttle: ANT ELEV knob CCW
 F-16C_50	radar_elevation_up	dnilp3033unilcd16vdnilvp0.3vunil	corrected	throttle	frequent	throttle: ANT ELEV knob CW
 F-16C_50	radar_elint	d3006pnilunilcd22vd1vpnilvunil	new	panel	occasional	SNSR PWR panel: LEFT HDPT switch ON/OFF

@@ -12,6 +12,8 @@ namespace JoyPro.Gui.Services;
 // wizard, the Layout page, Bind on the picture, the layout window, the device cards, the HUD designer) or in the Layout
 // page's picture strip; every place shows the same from then on. Kept per model id in
 // <data>\DeviceReference\picture-mode.json, never in the profile (nothing to undo there). No entry = JoyPro picks.
+// (2.7.7) A device of several of the same name (DeviceTwins: two "MOZA AB9 FFB Base", three SimHub bridges) has its own
+// choice under "@<device>"; the model's choice is its default.
 public static class DevicePictureChoice
 {
     public const string Drawing = "drawing";
@@ -54,24 +56,31 @@ public static class DevicePictureChoice
     public static string File() => Path.Combine(DeviceReferenceService.DataFolder(), "picture-mode.json");
 
     // drawing, photo, own; empty = none picked.
-    public static string ModeOf(string? modelId)
+    public static string ModeOf(string? modelId, string? device = null)
     {
         if (string.IsNullOrWhiteSpace(modelId))
             return string.Empty;
         Dictionary<string, string> modes = Read();
+        if (InstanceKey(device) is { } key && modes.TryGetValue(key, out string? own) && IsMode(own))
+            return own;
         return modes.TryGetValue(modelId.Trim(), out string? mode) && IsMode(mode) ? mode : string.Empty;
     }
 
-    public static void Set(string? modelId, string mode)
+    // The key of a device's own choice: only for a device of several of the same name.
+    private static string? InstanceKey(string? device) =>
+        !string.IsNullOrWhiteSpace(device) && DeviceTwins.IsTwin(device) ? "@" + device.Trim() : null;
+
+    public static void Set(string? modelId, string mode, string? device = null)
     {
         if (string.IsNullOrWhiteSpace(modelId) || !IsMode(mode))
             return;
+        string key = InstanceKey(device) ?? modelId.Trim();
         lock (Gate)
         {
             Dictionary<string, string> modes = Read();
-            if (modes.TryGetValue(modelId.Trim(), out string? old) && old == mode)
+            if (modes.TryGetValue(key, out string? old) && old == mode)
                 return;
-            modes[modelId.Trim()] = mode;
+            modes[key] = mode;
             try
             {
                 string file = File();
@@ -81,11 +90,12 @@ public static class DevicePictureChoice
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
+                JoyPro.Gui.Services.UiErrors.Note(ex);
                 JoyPro.Logging.JoyProLog.Warn("Layout", "The picture choice could not be kept: " + ex.Message);
                 return;
             }
         }
-        JoyPro.Logging.JoyProLog.Info("Layout", "Picture of " + modelId.Trim() + ": " + mode);
+        JoyPro.Logging.JoyProLog.Info("Layout", "Picture of " + (key.StartsWith('@') ? key[1..] + " (" + modelId.Trim() + ")" : key) + ": " + mode);
         Raise(modelId.Trim());
     }
 

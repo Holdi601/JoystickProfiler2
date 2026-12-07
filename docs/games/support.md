@@ -67,13 +67,13 @@ Combat flight sims and combat flight games that read several joysticks.
 
 | Game | Support | Import | Export | Keyboard | Modifiers | List refresh | Watcher | Axis tuning | Game settings | In-game FFB | Telemetry FFB | Telemetry recording | vJoy mode | Xbox pad | Virtual functions | Setup wizard / Auto Assign | Cockpits | Cheat sheet | In-game test |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [DCS World](dcs.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓<sup>8</sup> | ✓ | ✗<sup>9</sup> | ✓ | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 11057 | ✓ 44 | ✓ | ✓ 56/56 |
+| [DCS World](dcs.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓<sup>8</sup> | ✓ | ✗<sup>9</sup> | ✓ | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 11062 | ✓ 44 | ✓ | ✓ 56/56 |
 | [IL-2 Sturmovik: Great Battles](README.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓<sup>10</sup> | ✓ | ✓ | ✓ | ✓ | ◐<sup>11</sup> | ✓ | ◐<sup>3</sup> | ✓ | ✓ 82 | ✓ 41 | ✓ | ✓ 38/38 |
 | [IL-2 Series: Korea](il2-korea.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓<sup>12</sup> | ✓ | ✓ | ✓ | ✓ | ◐<sup>11</sup> | ✓ | ◐<sup>3</sup> | ✓ | ✓ 84 | ✓ 2 | ✓ | ✓ 49/49 |
 | [IL-2 Sturmovik: 1946](il2-1946.md) | native | ✓ | ✓ | ✓ | ◐<sup>13</sup> | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 63 | ✗ | ✓ | ◐ 29/33<sup>14</sup> |
 | [IL-2 Sturmovik: Cliffs of Dover](il2-cliffs-of-dover.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 65 | ✗ | ✓ | ✗ |
 | [IL-2 Sturmovik: Cliffs of Dover Blitz](il2-cliffs-of-dover.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 65 | ✗ | ✓ | ✗ |
-| [Falcon BMS](falcon-bms.md) | native | ✓ | ✓ | ✗<sup>15</sup> | ◐<sup>16</sup> | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 283 | ✓ 3 | ✓ | ◐ 20/21<sup>17</sup> |
+| [Falcon BMS](falcon-bms.md) | native | ✓ | ✓ | ✗<sup>15</sup> | ◐<sup>16</sup> | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 285 | ✓ 3 | ✓ | ◐ 20/21<sup>17</sup> |
 | [Falcon 4.0 / Allied Force](falcon-bms.md) | documented only | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | [War Thunder](war-thunder.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 159 | ✓ 74 | ✓ | ✓ 29/29 |
 | [VTOL VR (BYOJoystick mod)](vtol-vr.md) | native | ✓ | ✓ | ✓ | ◐<sup>18</sup> | ◐<sup>19</sup> | ✓ | ◐<sup>20</sup> | ✓ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 173 | ✓ 6 | ✓ | ✗ |

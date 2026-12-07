@@ -1,0 +1,55 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "virpil-constellation-vega-yoke-handle",
+  "photo": {"kind": "vendor", "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VEGA_01.jpg", "sha256": "b7e0a311fc9a5503ef7fa2756b287316a2ee9d7fac064b81c473234eb025a0dc", "view": "main"},
+  "markers": {
+    "yoke.column": [0.55, 0.56]
+  },
+  "parts": {
+    "yoke.column": {
+      "type": "gimbal",
+      "name": "Yoke (roll / pitch)",
+      "inputs": [
+        {"input": "", "control": "yoke.axis.roll"},
+        {"input": "", "control": "yoke.axis.pitch"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "yoke handle hub (shaft mount behind the centre cover); axes from the base"
+    },
+    "yoke.button.1": {
+      "type": "button",
+      "name": "Yoke button 1",
+      "inputs": [
+        {"input": "", "control": "yoke.button.1"}
+      ],
+      "mapping": "low"
+    }
+  },
+  "unplaced": {
+    "yoke.button.1": "generic placeholder without an input; no numbering sheet, not identifiable among the handle's controls"
+  },
+  "candidates": {},
+  "source": "JoyPro curated on the maker's photo (2026-10-12), yoke handle seen from the pilot's side (front, slightly from the left), left horn with a red button and two hats, right horn with an encoder/hat cluster, three lit push buttons on each side of the centre cover; base not in the photo Positions carried over from the same picture on the old shop (virpil-controls.eu), re-published by the new shop.",
+  "mappingSource": "catalog (product page https://virpil-controls.eu/constellation-vega-yoke-handle.html); no numbering sheet found, the catalog has no inputs for this handle",
+  "confidence": "medium",
+  "note": "the catalog lists only a generic 'yoke button 1' with no input; the handle has many controls and none can be identified as 'button 1' -> not placed. yoke.column marked on the central hub where the handle meets the yoke shaft (shaft/base not in the photo); roll/pitch come from the Vector base.",
+  "callouts": {
+    "version": 1,
+    "width": 1715,
+    "height": 1349,
+    "picture": [23, 23, 1200, 1200],
+    "rowHeight": 29,
+    "mainWidth": 246,
+    "modWidth": 160,
+    "otherY": 1246,
+    "tables": [
+      {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "right", "x": 1257, "y": 659.5, "width": 435, "modifier": true, "spot": [0.55, 0.56], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "yoke.column", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "yoke.column", "noNumber": true}]},
+      {"id": "yoke.button.1", "title": "Yoke button 1", "parts": ["yoke.button.1"], "side": "other", "x": 23, "y": 1276, "width": 435, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.button.1", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "yoke.column", "points": [[683, 695], [1257, 695]]}
+    ]
+  }
+}

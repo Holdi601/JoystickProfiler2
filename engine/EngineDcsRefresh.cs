@@ -243,6 +243,9 @@ namespace JoyPro.Engine
         public string InputCommandsPath { get; set; } = string.Empty;
         public string InputCommandInjector { get; set; } = string.Empty;
         public List<string> InputCommandsFilesMerged { get; set; } = new List<string>();
+        // Aircraft (and "DCS default profiles") DCS's Lua could not read in any attempt: they keep what they had (their
+        // previous command list or clean profiles); the refresh still succeeds and the next update tries them again.
+        public List<string> KeptPrevious { get; set; } = new List<string>();
         public int InputFilesBackedUp { get; set; }
         public int InputFilesRestored { get; set; }
         public List<DcsResolvedClick> Clicks { get; set; }
@@ -773,13 +776,27 @@ namespace JoyPro.Engine
                             if (run.Ok)
                                 finished.Add(run);
                             else if (run.Assigned.Count == 0)
+                            {
                                 result.Warnings.Add("DCS clean refresh could not clear DCS's default profiles (" + string.Join(" ", run.Errors) + "); their previous clean profiles stay.");
+                                AddKeptPrevious(result, DefaultProfilesJobName);
+                            }
                             else
+                            {
                                 result.Warnings.Add("DCS clean refresh skipped '" + run.Assigned[0].UnitName + "' (" + string.Join(" ", run.Errors) + "); its previous clean profiles stay.");
+                                AddKeptPrevious(result, run.Assigned[0].UnitName);
+                            }
                         }
                         if (!job.Ok && job.Retries.Count == 0)
+                        {
                             result.Warnings.Add("DCS clean refresh skipped '" + job.Name + "' (" + string.Join(" ", job.Errors) + "); the previous clean profiles stay.");
+                            foreach (DcsHeadlessProfileCandidate candidate in job.Assigned)
+                                AddKeptPrevious(result, candidate.UnitName);
+                            if (job.Assigned.Count == 0)
+                                AddKeptPrevious(result, DefaultProfilesJobName);
+                        }
                     }
+                    if (result.KeptPrevious.Count > 0)
+                        result.Warnings.Add(KeptPreviousWarning(result.KeptPrevious));
                     MergeLuaJobs(result, plan, reported, exportHtml: false);
                     SaveLuaCosts(false, finished, headlessCandidates);
 
@@ -923,7 +940,7 @@ namespace JoyPro.Engine
             }
             catch (DcsInputGuardException ex)
             {
-                result.Errors.Add(ex.Message);
+                result.Errors.Add(WriteProblems.Text(ex));
                 if (!normalizedOptions.KeepDcsRunning)
                     StopProcessSafe(dcsProcess, result.Warnings);
             }
@@ -1031,16 +1048,28 @@ namespace JoyPro.Engine
                         lock (progressGate)
                             EngineProgress.Report(++read, headlessCandidates.Count, "DCS World, reading inputs", profile);
                     };
-                    // A run that failed (luae.exe crashes now and then, 0xC000041D) is repeated once, into a new folder.
+                    // A run that failed (luae.exe crashes now and then: 0xC0000005, 0xC000041D, ...) is repeated after the
+                    // others, one aircraft per run, each into a new folder (RunLuaJobs).
                     int retryNumber = 0;
                     Func<DcsLuaJob, List<DcsLuaJob>> retry = failedJob =>
                     {
-                        DcsLuaJob again = new DcsLuaJob { Order = failedJob.Order + 1, Name = failedJob.Name, WithDefaults = failedJob.WithDefaults, SavedGames = failedJob.SavedGames };
-                        again.Assigned.AddRange(failedJob.Assigned);
-                        again.AssignedIndexes.AddRange(failedJob.AssignedIndexes);
-                        again.ExportPath = Path.Combine(exportRoot, "retry" + Interlocked.Increment(ref retryNumber).ToString("D3", CultureInfo.InvariantCulture));
-                        Directory.CreateDirectory(Path.Combine(again.ExportPath, "InputLayoutsTxt"));
-                        return new List<DcsLuaJob> { again };
+                        List<DcsLuaJob> again = failedJob.Assigned.Count > 1
+                            ? SplitLuaJob(failedJob)
+                            : new List<DcsLuaJob> { new DcsLuaJob { Order = failedJob.Order + 1, Name = failedJob.Name, WithDefaults = failedJob.WithDefaults } };
+                        foreach (DcsLuaJob single in again)
+                        {
+                            if (again.Count == 1 && single.Assigned.Count == 0)
+                            {
+                                single.Assigned.AddRange(failedJob.Assigned);
+                                single.AssignedIndexes.AddRange(failedJob.AssignedIndexes);
+                            }
+                            if (single.Assigned.Count == 1)
+                                single.Name = single.Assigned[0].UnitName;
+                            single.SavedGames = failedJob.SavedGames;
+                            single.ExportPath = Path.Combine(exportRoot, "retry" + Interlocked.Increment(ref retryNumber).ToString("D3", CultureInfo.InvariantCulture));
+                            Directory.CreateDirectory(Path.Combine(single.ExportPath, "InputLayoutsTxt"));
+                        }
+                        return again;
                     };
                     RunLuaJobs(normalizedOptions, result, headlessCandidates, plan.Jobs, plan.Workers, true, idProgress, "reading the DCS aircraft inputs", retry);
                     if (result.Errors.Count > 0)
@@ -1048,10 +1077,27 @@ namespace JoyPro.Engine
                     List<DcsLuaJob> runs = plan.Jobs.SelectMany(j => j.Ok ? new List<DcsLuaJob> { j } : j.Retries.Count > 0 ? j.Retries : new List<DcsLuaJob> { j }).ToList();
                     MergeLuaJobs(result, plan, runs, exportHtml: true);
                     SaveLuaCosts(true, runs.Where(j => j.Ok), headlessCandidates);
-                    foreach (DcsLuaJob job in runs.OrderBy(j => j.Order))
-                        result.Errors.AddRange(job.Errors);
-                    if (result.Errors.Count > 0)
-                        return result;
+                    // Runs that failed every attempt: when other aircraft were read, theirs keep the command lists they
+                    // have (from the last update, or none yet) and the refresh succeeds with a warning; the next update
+                    // tries them again (the DB is not marked current, Program.cs). Nothing read at all fails as before.
+                    List<DcsLuaJob> failedRuns = runs.Where(j => !j.Ok).OrderBy(j => j.Order).ToList();
+                    if (failedRuns.Count > 0)
+                    {
+                        if (!runs.Any(j => j.Ok && j.Assigned.Count > 0))
+                        {
+                            foreach (DcsLuaJob job in failedRuns)
+                                result.Errors.AddRange(job.Errors);
+                            return result;
+                        }
+                        foreach (DcsLuaJob job in failedRuns)
+                        {
+                            List<string> names = job.Assigned.Count == 0 ? new List<string> { DefaultProfilesJobName } : job.Assigned.Select(c => c.UnitName).ToList();
+                            foreach (string name in names)
+                                AddKeptPrevious(result, name);
+                            result.Warnings.Add("DCS's Lua could not read " + string.Join(", ", names) + " (" + string.Join(" ", job.Errors) + ").");
+                        }
+                        result.Warnings.Add(KeptPreviousWarning(result.KeptPrevious));
+                    }
                     EngineProgress.ThrowIfCancelled("reading the DCS aircraft inputs");
                     if (read < headlessCandidates.Count)
                         EngineProgress.Report(headlessCandidates.Count, headlessCandidates.Count, "DCS World, reading inputs", string.Empty);
@@ -1239,7 +1285,7 @@ namespace JoyPro.Engine
             }
             catch (DcsInputGuardException ex)
             {
-                result.Errors.Add(ex.Message);
+                result.Errors.Add(WriteProblems.Text(ex));
                 if (!normalizedOptions.KeepDcsRunning)
                     StopProcessSafe(dcsProcess, result.Warnings);
             }
@@ -1428,7 +1474,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Failed to load clicks XML '" + clicksXmlPath + "': " + ex.Message + ". Using built-in defaults.");
+                warnings.Add("Failed to load clicks XML '" + clicksXmlPath + "': " + WriteProblems.Text(ex) + ". Using built-in defaults.");
             }
 
             return profile;
@@ -1578,7 +1624,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Failed reading options.lua at '" + optionsPath + "': " + ex.Message);
+                warnings.Add("Failed reading options.lua at '" + optionsPath + "': " + WriteProblems.Text(ex));
             }
 
             return snapshot;
@@ -1650,7 +1696,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                errors.Add("Failed patching DCS options.lua for refresh: " + ex.Message);
+                errors.Add("Failed patching DCS options.lua for refresh: " + WriteProblems.Text(ex));
                 return false;
             }
         }
@@ -1690,7 +1736,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                errors.Add("Failed restoring DCS options.lua: " + ex.Message);
+                errors.Add("Failed restoring DCS options.lua: " + WriteProblems.Text(ex));
             }
         }
 
@@ -1789,7 +1835,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    result.Errors.Add("Failed to start DCS executable '" + executable + "': " + ex.Message);
+                    result.Errors.Add("Failed to start DCS executable '" + executable + "': " + WriteProblems.Text(ex));
                     return null;
                 }
             }
@@ -1896,7 +1942,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Failed to bring DCS window to front: " + ex.Message);
+                warnings.Add("Failed to bring DCS window to front: " + WriteProblems.Text(ex));
             }
         }
 
@@ -2218,7 +2264,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Mouse click failed at " + x + "," + y + ": " + ex.Message);
+                warnings.Add("Mouse click failed at " + x + "," + y + ": " + WriteProblems.Text(ex));
                 return false;
             }
         }
@@ -2276,7 +2322,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Failed to stop DCS process: " + ex.Message);
+                warnings.Add("Failed to stop DCS process: " + WriteProblems.Text(ex));
             }
         }
 
@@ -2315,7 +2361,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                errors.Add("Failed copying directory '" + source + "' to '" + destination + "': " + ex.Message);
+                errors.Add("Failed copying directory '" + source + "' to '" + destination + "': " + WriteProblems.Text(ex));
                 return -1;
             }
         }
@@ -2332,7 +2378,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                string message = "Failed deleting directory '" + path + "': " + ex.Message;
+                string message = "Failed deleting directory '" + path + "': " + WriteProblems.Text(ex);
                 if (errors != null)
                     errors.Add(message);
                 else if (warnings != null)
@@ -2535,7 +2581,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    errors.Add("Failed listing DCS input planes in '" + inputRoot + "': " + ex.Message);
+                    errors.Add("Failed listing DCS input planes in '" + inputRoot + "': " + WriteProblems.Text(ex));
                     return false;
                 }
             }
@@ -2631,7 +2677,7 @@ namespace JoyPro.Engine
                 catch (Exception ex)
                 {
                     lock (writeGate)
-                        errors.Add("Failed recreating clean profile for plane '" + planeName + "': " + ex.Message);
+                        errors.Add("Failed recreating clean profile for plane '" + planeName + "': " + WriteProblems.Text(ex));
                 }
             });
             result.CleanFilesWritten += cleanWritten;
@@ -2699,7 +2745,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add("Could not write the list of covered device types: " + ex.Message);
+                result.Warnings.Add("Could not write the list of covered device types: " + WriteProblems.Text(ex));
             }
         }
 
@@ -2925,7 +2971,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings.Add("Failed enumerating DCS module root '" + root + "': " + ex.Message);
+                    warnings.Add("Failed enumerating DCS module root '" + root + "': " + WriteProblems.Text(ex));
                 }
             }
 
@@ -3063,7 +3109,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("DCS input profile probe (luae.exe) failed: " + ex.Message + ". Falling back to entry.lua text parsing.");
+                warnings.Add("DCS input profile probe (luae.exe) failed: " + WriteProblems.Text(ex) + ". Falling back to entry.lua text parsing.");
                 return null;
             }
             finally
@@ -3565,7 +3611,7 @@ print('JOYPRO_PROBE_DONE|' .. tostring(#modules))");
             }
             catch (Exception ex)
             {
-                warnings.Add("Failed enumerating DCS input directory '" + inputRoot + "': " + ex.Message);
+                warnings.Add("Failed enumerating DCS input directory '" + inputRoot + "': " + WriteProblems.Text(ex));
                 return 0;
             }
 
@@ -3644,7 +3690,7 @@ print('JOYPRO_PROBE_DONE|' .. tostring(#modules))");
             }
             catch (Exception ex)
             {
-                warnings.Add("Failed reading entry.lua '" + entryPath + "': " + ex.Message);
+                warnings.Add("Failed reading entry.lua '" + entryPath + "': " + WriteProblems.Text(ex));
                 return false;
             }
 
@@ -3965,20 +4011,23 @@ print('JOYPRO_PROBE_DONE|' .. tostring(#modules))");
             script.AppendLine("  }");
             script.AppendLine("end");
             script.AppendLine("local madeDirs = {}");
-            script.AppendLine("local madeDirs = {}");
             script.AppendLine("package.preload['lfs'] = function()");
             script.AppendLine("  local M = {}");
             script.AppendLine("  function M.writedir() return jpWriteDir end");
             script.AppendLine("  function M.realpath(p) return abs_norm(p) end");
-            // DCS's saveChanges asks for the device type folder once per device (~100 fake sticks): each mkdir started
-            // cmd.exe (DCS's os.execute: at most ~255 characters), and with several runs at once luae.exe crashed now
-            // and then while saving (0xC000041D). A folder made once, or there already, is not made again.
+            // DCS's saveChanges asks for the device type folder once per device (~100 fake sticks) and makeHtml for the
+            // aircraft's InputLayoutsTxt folder: each mkdir started cmd.exe (DCS's os.execute: at most ~255 characters),
+            // and once DCS's Input modules are loaded luae.exe crashed soon after such a cmd.exe (0xC0000005, 0xC000041D),
+            // in a run of its own as well. A folder made once, or there already, is not made again.
             script.AppendLine("  function M.mkdir(p)");
             script.AppendLine("    local key = string.lower((to_slash(p):gsub('/+$', '')))");
             script.AppendLine("    if madeDirs[key] then return true end");
-            // A folder that is there already (JoyPro makes the aircraft's folders before the run) needs no cmd.exe.
+            // A folder that is there already (JoyPro makes every folder a run writes into before it, PrepareLuaRunFolders)
+            // needs no cmd.exe. One JoyPro did not know is named (JOYPRO_MKDIR): a repeated run gets it made beforehand.
             script.AppendLine("    local slashed = to_slash(p):gsub('/+$', '')");
             script.AppendLine("    if os.rename(slashed, slashed) then madeDirs[key] = true; return true end");
+            script.AppendLine("    print('JOYPRO_MKDIR|' .. (tostring(slashed):gsub('[|\\r\\n]', ' ')))");
+            script.AppendLine("    if io and io.stdout then pcall(function() io.stdout:flush() end) end");
             script.AppendLine("    os.execute(string.format('mkdir \"%s\" >nul 2>nul', to_slash(p):gsub('/', '\\\\\\\\')))");
             script.AppendLine("    madeDirs[key] = true");
             script.AppendLine("    return true");
@@ -4608,6 +4657,10 @@ print('JOYPRO_PROBE_DONE|' .. tostring(#modules))");
                 {
                     foreach (DirectoryInfo plane in new DirectoryInfo(sourceRoot).GetDirectories())
                     {
+                        // The runs' folders are made beforehand (PrepareLuaRunFolders): one DCS wrote nothing into
+                        // (a hidden default profile, an aircraft whose run failed) is no plane.
+                        if (!plane.EnumerateFiles("*.html").Any())
+                            continue;
                         List<DirectoryInfo> folders;
                         if (!planeFolders.TryGetValue(plane.Name, out folders))
                         {
@@ -4653,7 +4706,7 @@ print('JOYPRO_PROBE_DONE|' .. tostring(#modules))");
             }
             catch (Exception ex)
             {
-                errors.Add("Failed processing DCS exported HTML files: " + ex.Message);
+                errors.Add("Failed processing DCS exported HTML files: " + WriteProblems.Text(ex));
                 return false;
             }
             finally
@@ -4667,7 +4720,7 @@ print('JOYPRO_PROBE_DONE|' .. tostring(#modules))");
                     }
                     catch (Exception ex)
                     {
-                        result.Warnings.Add("Failed deleting InputLayoutsTxt after ID refresh: " + ex.Message);
+                        result.Warnings.Add("Failed deleting InputLayoutsTxt after ID refresh: " + WriteProblems.Text(ex));
                     }
                 }
             }
@@ -4694,7 +4747,7 @@ print('JOYPRO_PROBE_DONE|' .. tostring(#modules))");
             }
             catch (Exception ex)
             {
-                error = "OCR screen search failed for template '" + templatePath + "': " + ex.Message;
+                error = "OCR screen search failed for template '" + templatePath + "': " + WriteProblems.Text(ex);
                 return false;
             }
             finally
@@ -4818,7 +4871,7 @@ print('JOYPRO_PROBE_DONE|' .. tostring(#modules))");
             }
             catch (Exception ex)
             {
-                error = "Failed capturing screen image: " + ex.Message;
+                error = "Failed capturing screen image: " + WriteProblems.Text(ex);
                 return false;
             }
         }
@@ -4877,7 +4930,7 @@ print('JOYPRO_PROBE_DONE|' .. tostring(#modules))");
             }
             catch (Exception ex)
             {
-                warnings.Add("Failed writing preview image '" + previewImagePath + "': " + ex.Message);
+                warnings.Add("Failed writing preview image '" + previewImagePath + "': " + WriteProblems.Text(ex));
                 return false;
             }
             finally

@@ -283,7 +283,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                errors.Add("Language file could not be read: " + ex.Message);
+                errors.Add("Language file could not be read: " + WriteProblems.Text(ex));
                 return false;
             }
             return true;
@@ -2341,7 +2341,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add("Local model answer is not valid JSON (" + ex.Message + "); using the offline rules.");
+                result.Warnings.Add("Local model answer is not valid JSON (" + WriteProblems.Text(ex) + "); using the offline rules.");
                 return null;
             }
             if (answer == null)

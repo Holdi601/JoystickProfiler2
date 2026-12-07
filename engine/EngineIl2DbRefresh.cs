@@ -30,7 +30,7 @@ namespace JoyPro.Engine
             }
             catch (ArgumentException ex) when (!IsMissingOptionValue(ex))
             {
-                return Fail(ex.Message);
+                return Fail(WriteProblems.Text(ex));
             }
             // --dry-run alone or with true/false.
             bool dryRun = false;

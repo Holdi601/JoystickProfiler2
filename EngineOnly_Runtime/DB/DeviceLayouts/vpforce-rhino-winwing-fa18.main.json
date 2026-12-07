@@ -100,16 +100,28 @@
   "note": "The paddle (autopilot / NWS disengage lever) is on the lower front of the grip and is not visible from this side; the red button low on the front is the lower (undesignate/NWS) button, not a catalog part. The small round button below the trim is not a catalog part. The photo shows the grip only, so the gimbal is not marked.",
   "callouts": {
     "version": 1,
-    "width": 1660,
-    "height": 1831,
-    "picture": [30, 30, 1600, 1600],
+    "width": 2276,
+    "height": 2094,
+    "picture": [646, 293, 1600, 1600],
     "rowHeight": 38,
     "mainWidth": 323,
     "modWidth": 209,
-    "otherY": 1660,
+    "otherY": 1923,
     "tables": [
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "other", "x": 30, "y": 1698, "width": 570, "modifier": true, "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.hat.trim", "title": "Trim hat", "parts": ["stick.hat.trim"], "side": "top", "x": 1403.5, "y": 30, "width": 570, "modifier": true, "spot": [0.52, 0.12], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.trim"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.trim", "noNumber": true}]},
+      {"id": "stick.weapon_release", "title": "Weapon release", "parts": ["stick.weapon_release"], "side": "left", "x": 30, "y": 607, "width": 570, "modifier": true, "spot": [0.315, 0.225], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.weapon_release", "noNumber": true}]},
+      {"id": "stick.hat.tms", "title": "TMS hat", "parts": ["stick.hat.tms"], "side": "top", "x": 822.5, "y": 30, "width": 570, "modifier": true, "spot": [0.42, 0.15], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.tms"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.tms", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.tms", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.tms", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.tms", "noNumber": true}]},
+      {"id": "stick.hat.dms", "title": "DMS hat", "parts": ["stick.hat.dms"], "side": "left", "x": 30, "y": 975, "width": 570, "modifier": true, "spot": [0.46, 0.455], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.dms"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.dms", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.dms", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.dms", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.dms", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "left", "x": 30, "y": 815, "width": 570, "modifier": true, "spot": [0.37, 0.355], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}, {"input": "", "label": "Second stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.pinky.lever", "title": "Pinky lever", "parts": ["stick.pinky.lever"], "side": "other", "x": 30, "y": 1961, "width": 570, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.pinky.lever", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "other", "x": 611, "y": 1961, "width": 570, "modifier": true, "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
     ],
-    "lines": []
+    "lines": [
+      {"table": "stick.weapon_release", "points": [[1150, 653], [600, 653]]},
+      {"table": "stick.trigger", "points": [[1238, 861], [600, 861]]},
+      {"table": "stick.hat.dms", "points": [[1382, 1021], [600, 1021]]},
+      {"table": "stick.hat.tms", "points": [[1318, 533], [1318, 270], [1107.5, 270], [1107.5, 247]]},
+      {"table": "stick.hat.trim", "points": [[1478, 485], [1478, 270], [1688.5, 270], [1688.5, 247]]}
+    ]
   }
 }

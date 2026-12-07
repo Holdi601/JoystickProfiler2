@@ -192,7 +192,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                wicProblem = ex.Message;
+                wicProblem = WriteProblems.Text(ex);
             }
             try
             {
@@ -220,7 +220,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                return wicProblem + "; " + ex.Message;
+                return wicProblem + "; " + WriteProblems.Text(ex);
             }
         }
     }

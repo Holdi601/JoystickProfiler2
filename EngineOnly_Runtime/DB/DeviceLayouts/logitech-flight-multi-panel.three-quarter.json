@@ -165,14 +165,28 @@
   "note": "The front photo shows an older button layout (CRS instead of VS); this three-quarter photo matches the catalog's AP/HDG/NAV/IAS/ALT/VS/APR/REV buttons. Selector 1 = the 5-position mode knob (ALT/VS/IAS/HDG/CRS) left of the display; Encoder 1 = the big knob right of the display; A/T = AUTO THROTTLE toggle.",
   "callouts": {
     "version": 1,
-    "width": 787,
+    "width": 1435,
     "height": 588,
-    "picture": [16, 16, 755, 556],
+    "picture": [340, 16, 755, 556],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "grid:panel.button.1", "title": "Buttons AP - REV", "parts": ["panel.button.1", "panel.button.2", "panel.button.3", "panel.button.4", "panel.button.5", "panel.button.6", "panel.button.7", "panel.button.8"], "side": "left", "x": 119, "y": 351.3, "width": 197, "grid": true, "modifier": false, "spot": [0.335, 0.562], "members": [[0.244, 0.565], [0.287, 0.556], [0.335, 0.562], [0.38, 0.568], [0.425, 0.574], [0.471, 0.583], [0.286, 0.594], [0.331, 0.601]], "rows": [{"input": "", "label": "AP", "icon": "button", "part": "panel.button.1", "cell": [0, 0, 0], "noNumber": true}, {"input": "", "label": "HDG", "icon": "button", "part": "panel.button.2", "cell": [1, 0, 0], "noNumber": true}, {"input": "", "label": "NAV", "icon": "button", "part": "panel.button.3", "cell": [2, 0, 0], "noNumber": true}, {"input": "", "label": "IAS", "icon": "button", "part": "panel.button.4", "cell": [3, 0, 0], "noNumber": true}, {"input": "", "label": "ALT", "icon": "button", "part": "panel.button.5", "cell": [4, 0, 0], "noNumber": true}, {"input": "", "label": "VS", "icon": "button", "part": "panel.button.6", "cell": [5, 0, 0], "noNumber": true}, {"input": "", "label": "APR", "icon": "button", "part": "panel.button.7", "cell": [6, 0, 0], "noNumber": true}, {"input": "", "label": "REV", "icon": "button", "part": "panel.button.8", "cell": [7, 0, 0], "noNumber": true}]},
+      {"id": "panel.lever.flaps", "title": "FLAPS", "parts": ["panel.lever.flaps"], "side": "right", "x": 1119, "y": 348.4, "width": 300, "modifier": true, "spot": [0.653, 0.607], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.lever.flaps", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.lever.flaps", "noNumber": true}]},
+      {"id": "panel.selector.1", "title": "Selector 1", "parts": ["panel.selector.1"], "side": "left", "x": 16, "y": 171.3, "width": 300, "modifier": true, "spot": [0.21, 0.451], "rows": [{"input": "", "label": "1", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "2", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "3", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "4", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "5", "icon": "pos", "part": "panel.selector.1", "noNumber": true}]},
+      {"id": "panel.encoder.1", "title": "Encoder 1", "parts": ["panel.encoder.1"], "side": "left", "x": 16, "y": 291.3, "width": 300, "modifier": true, "spot": [0.556, 0.494], "rows": [{"input": "", "label": "Clockwise", "icon": "right", "part": "panel.encoder.1", "noNumber": true}, {"input": "", "label": "Counter-clockwise", "icon": "left", "part": "panel.encoder.1", "noNumber": true}]},
+      {"id": "panel.rotary.1", "title": "PITCH TRIM", "parts": ["panel.rotary.1"], "side": "right", "x": 1119, "y": 288.4, "width": 300, "modifier": true, "spot": [0.755, 0.556], "rows": [{"input": "", "label": "Clockwise", "icon": "right", "part": "panel.rotary.1", "noNumber": true}, {"input": "", "label": "Counter-clockwise", "icon": "left", "part": "panel.rotary.1", "noNumber": true}]},
+      {"id": "panel.button.9", "title": "A/T", "parts": ["panel.button.9"], "side": "right", "x": 1119, "y": 248.4, "width": 300, "modifier": true, "spot": [0.671, 0.472], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.9", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "panel.selector.1", "points": [[498.6, 266.8], [328, 266.8], [328, 195.3], [316, 195.3]]},
+      {"table": "panel.encoder.1", "points": [[759.8, 290.7], [328, 290.7], [328, 315.3], [316, 315.3]]},
+      {"table": "grid:panel.button.1", "points": [[592.9, 328.5], [328, 328.5], [328, 375.3], [316, 375.3]]},
+      {"table": "panel.button.9", "points": [[846.6, 278.4], [1107, 278.4], [1107, 272.4], [1119, 272.4]]},
+      {"table": "panel.rotary.1", "points": [[910, 325.1], [1107, 325.1], [1107, 312.4], [1119, 312.4]]},
+      {"table": "panel.lever.flaps", "points": [[833, 353.5], [1107, 353.5], [1107, 372.4], [1119, 372.4]]}
+    ]
   }
 }

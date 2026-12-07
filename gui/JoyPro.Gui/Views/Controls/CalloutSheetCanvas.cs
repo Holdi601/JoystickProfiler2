@@ -5,7 +5,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Media.TextFormatting;
+using Avalonia.Platform;
 using JoyPro.DeviceReference;
 using JoyPro.Gui.Models;
 using JoyPro.Gui.ViewModels;
@@ -34,6 +36,12 @@ public sealed class CalloutSheetCanvas : Control
 
     public static readonly StyledProperty<DeviceSchematic?> SchematicProperty =
         AvaloniaProperty.Register<CalloutSheetCanvas, DeviceSchematic?>(nameof(Schematic));
+
+    // (2.7.7) JoyPro's drawing of the device for the numbered inset of a sheet beside a photo (CalloutBeside).
+    public static readonly StyledProperty<DeviceSchematic?> InsetSchematicProperty =
+        AvaloniaProperty.Register<CalloutSheetCanvas, DeviceSchematic?>(nameof(InsetSchematic));
+
+    public DeviceSchematic? InsetSchematic { get => GetValue(InsetSchematicProperty); set => SetValue(InsetSchematicProperty, value); }
 
     public static readonly StyledProperty<DeviceCanvasMode> ModeProperty =
         AvaloniaProperty.Register<CalloutSheetCanvas, DeviceCanvasMode>(nameof(Mode));
@@ -170,7 +178,7 @@ public sealed class CalloutSheetCanvas : Control
                 newLive.Changed += OnLiveInputChanged;
             OnLiveInputChanged(this, EventArgs.Empty);
         }
-        else if (change.Property == SourceProperty || change.Property == SchematicProperty || change.Property == ModeProperty ||
+        else if (change.Property == SourceProperty || change.Property == SchematicProperty || change.Property == InsetSchematicProperty || change.Property == ModeProperty ||
                  change.Property == HeaderGameProperty || change.Property == HeaderPlaneProperty || change.Property == ShowGridProperty ||
                  change.Property == SheetStyleProperty)
         {
@@ -271,6 +279,39 @@ public sealed class CalloutSheetCanvas : Control
 
     private double RowText(double fraction) => Math.Min(0.8, fraction * TextScale);
 
+    // The width (view) of a text on one line; size in sheet units.
+    private double TextWidth(string text, Typeface typeface, double size)
+    {
+        if (string.IsNullOrEmpty(text))
+            return 0;
+        using TextLayout layout = new(text, typeface, Math.Max(1, size * zoom), Brushes.Black, TextAlignment.Left, TextWrapping.NoWrap, TextTrimming.None);
+        return layout.WidthIncludingTrailingWhitespace;
+    }
+
+    // (2.7.7) The photo with its plain light backdrop keyed out for the dark page (cached per photo); null = none.
+    private Bitmap? keyedSource;
+    private IImage? keyedFor;
+
+    private Bitmap? KeyedForDark(Bitmap photo)
+    {
+        if (ReferenceEquals(keyedFor, photo))
+            return keyedSource;
+        keyedFor = photo;
+        keyedSource = null;
+        if (JoyPro.Gui.ViewModels.DeviceReferenceViewModel.PixelsOf(photo) is not { } px)
+            return null;
+        if (!PhotoBackdrop.KeyOut(px.Pixels, px.Width, px.Height, px.Width * 4))
+            return null;
+        WriteableBitmap keyed = new(new PixelSize(px.Width, px.Height), photo.Dpi, Avalonia.Platform.PixelFormat.Bgra8888, Avalonia.Platform.AlphaFormat.Unpremul);
+        using (ILockedFramebuffer buffer = keyed.Lock())
+        {
+            for (int y = 0; y < px.Height; y++)
+                System.Runtime.InteropServices.Marshal.Copy(px.Pixels, y * px.Width * 4, buffer.Address + y * buffer.RowBytes, px.Width * 4);
+        }
+        keyedSource = keyed;
+        return keyed;
+    }
+
     private static readonly Palette DarkPalette = new(Color.Parse("#2B3038"), Color.Parse("#F7F7F7"), Color.Parse("#D5DAE1"), Color.Parse("#E9ECF0"),
         Color.Parse("#0E1116"), Color.Parse("#9AA1AB"), Color.Parse("#0E1116"), Color.Parse("#8A919B"), Color.Parse("#E6E8EB"),
         Color.Parse("#15181D"), Color.Parse("#F2F4F7"), Color.Parse("#F7F7F7"), Color.Parse("#3B82F6"), Color.Parse("#C7DBFF"));
@@ -298,12 +339,17 @@ public sealed class CalloutSheetCanvas : Control
 
         Rect picture = ToView([sheet.PictureX, sheet.PictureY, sheet.PictureWidth, sheet.PictureHeight]);
         if (Source is { } image && image.Size.Width > 0)
-            context.DrawImage(image, new Rect(image.Size), picture);
+        {
+            // (2.7.7) A photo on a plain white backdrop on the dark page: the backdrop keyed out (PhotoBackdrop).
+            IImage shown = IsDark && image is Bitmap photo ? KeyedForDark(photo) ?? image : image;
+            context.DrawImage(shown, new Rect(shown.Size), picture);
+        }
         else if (Schematic is { Width: > 0 } schematic)
         {
             context.FillRectangle(new SolidColorBrush(IsDark ? Color.Parse("#0B1220") : Color.Parse("#EEF2F7")), picture);
+            // (2.7.7) only the controls a table with a line names; the others are under "Other controls"
             using (context.PushClip(picture))
-                schematicPainter.Draw(context, schematic, picture, IsDark);
+                schematicPainter.Draw(context, schematic.ShownBy(sheet), picture, IsDark);
         }
 
         if (ShowGrid && Mode == DeviceCanvasMode.EditMarkers && vm.GridSize > 1)
@@ -323,6 +369,8 @@ public sealed class CalloutSheetCanvas : Control
         Typeface regular = new(font, FontStyle.Normal, SheetStyle?.IsBold == true ? FontWeight.Bold : FontWeight.Normal), bold = new(font, FontStyle.Normal, FontWeight.Bold);
         Typeface plain = new(font);
         DrawLines(context, sheet, vm, pal);
+        if (sheet.HasInset)
+            DrawInset(context, sheet, pal, bold);
         foreach (CalloutTable table in sheet.Tables)
             DrawTable(context, sheet, vm, table, pal, regular, bold);
         if (sheet.OtherY >= 0)
@@ -340,6 +388,33 @@ public sealed class CalloutSheetCanvas : Control
             context.DrawLine(pen, from, new Point(to.X, from.Y));
             context.DrawLine(pen, new Point(to.X, from.Y), to);
             context.DrawEllipse(new SolidColorBrush(pal.Accent), null, to, 5, 5);
+        }
+    }
+
+    // The inset of a sheet beside a photo: JoyPro's drawing with a numbered mark at each control the tables list.
+    private void DrawInset(DrawingContext context, CalloutSheet sheet, Palette pal, Typeface bold)
+    {
+        Rect box = ToView([sheet.InsetX, sheet.InsetY, sheet.InsetWidth, sheet.InsetHeight]);
+        context.FillRectangle(new SolidColorBrush(IsDark ? Color.Parse("#0B1220") : Color.Parse("#EEF2F7")), box);
+        if (InsetSchematic is { Width: > 0 } schematic)
+        {
+            using (context.PushClip(box))
+                schematicPainter.Draw(context, schematic, box, IsDark);
+        }
+        context.DrawRectangle(null, new Pen(new SolidColorBrush(pal.Border), Math.Max(1, sheet.RowHeight * 0.04 * zoom)), box);
+        if (sheet.InsetTitle.Length > 0)
+            DrawText(context, T(sheet.InsetTitle), bold, sheet.RowHeight * 0.42, new SolidColorBrush(pal.OtherText),
+                ToView([sheet.InsetX, sheet.InsetY - sheet.TitleHeight, Math.Max(sheet.InsetWidth, sheet.PictureWidth), sheet.TitleHeight]));
+        double r = sheet.RowHeight * 0.36 * zoom;
+        // (the accent with white numbers: readable on the light and the dark drawing)
+        IBrush fill = new SolidColorBrush(pal.Accent), ink = Brushes.White;
+        IPen ring = new Pen(new SolidColorBrush(pal.Page), Math.Max(1, r * 0.18));
+        foreach (CalloutBadge badge in sheet.Badges)
+        {
+            Point c = ToView(badge.X, badge.Y);
+            context.DrawEllipse(fill, ring, c, r, r);
+            DrawText(context, badge.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), bold, sheet.RowHeight * 0.36, ink,
+                new Rect(c.X - r, c.Y - r, r * 2, r * 2), center: true);
         }
     }
 
@@ -371,6 +446,22 @@ public sealed class CalloutSheetCanvas : Control
                 context.DrawEllipse(new SolidColorBrush(Color.FromArgb((byte)(70 + 110 * pulse), liveColor.R, liveColor.G, liveColor.B)), null, points[0], r * (2.4 + pulse), r * (2.4 + pulse));
             context.DrawEllipse(new SolidColorBrush(isLive ? liveColor : isSelected ? pal.Accent : pal.Line), new Pen(new SolidColorBrush(pal.Border), Math.Max(1, width * 0.8)), points[0], r, r);
         }
+        // (2.7.7) A grouped list of keys that stand apart: a dot on each key, joined to the end of the table's line.
+        IPen memberPen = new Pen(new SolidColorBrush(pal.Line), Math.Max(0.8, width * 0.65));
+        IBrush memberDot = new SolidColorBrush(pal.Line);
+        foreach (CalloutTable t in sheet.Tables.Where(t => t.Known && t.Members.Count > 1))
+        {
+            CalloutLine? line = sheet.LineOf(t.Id);
+            if (line == null || line.Points.Count == 0)
+                continue;
+            Point hub = ToView(line.Points[0][0], line.Points[0][1]);
+            foreach (double[] m in t.Members)
+            {
+                Point p = ToView(sheet.PictureX + m[0] * sheet.PictureWidth, sheet.PictureY + m[1] * sheet.PictureHeight);
+                context.DrawLine(memberPen, hub, p);
+                context.DrawEllipse(memberDot, new Pen(new SolidColorBrush(pal.Border), Math.Max(0.8, width * 0.6)), p, r * 0.75, r * 0.75);
+            }
+        }
         // Spots of tables without a line (removed by the user): a small ring, so the part stays visible.
         foreach (CalloutTable t in sheet.Tables.Where(t => t.Known && sheet.LineOf(t.Id) == null))
             context.DrawEllipse(null, new Pen(new SolidColorBrush(pal.Line), Math.Max(1, width)), ToView(sheet.SpotOf(t)[0], sheet.SpotOf(t)[1]), r, r);
@@ -390,7 +481,7 @@ public sealed class CalloutSheetCanvas : Control
         bool isSelected = ReferenceEquals(table, vm.SelectedTable);
         context.FillRectangle(new SolidColorBrush(pal.Table), rect);
         context.FillRectangle(new SolidColorBrush(pal.Title), new Rect(rect.X, rect.Y, rect.Width, th));
-        string title = table.Title + (table.Pinned && Mode == DeviceCanvasMode.EditMarkers ? "  (pinned)" : string.Empty);
+        string title = table.ShownTitle + (table.Pinned && Mode == DeviceCanvasMode.EditMarkers ? "  (pinned)" : string.Empty);
         List<CalloutRow> rows = table.VisibleRows();
         double modWidth = sheet.ModColumnWidth(table) * zoom;
         int columns = sheet.ModColumnCount(table);
@@ -445,14 +536,36 @@ public sealed class CalloutSheetCanvas : Control
                     context.DrawLine(new Pen(new SolidColorBrush(pal.Grid, 0.35), Math.Max(0.5, rh * 0.02)), new Point(cell.X + rh * 0.3, cell.Y), new Point(cell.Right - rh * 0.3, cell.Y));
                 }
                 string label = row.Label + ":";
-                double labelWidth = DrawText(context, label, bold, sheet.RowHeight * RowText(0.36), faint, new Rect(cell.X + rh * 0.15, cell.Y, cell.Width * 0.4, rh));
-                DrawText(context, main, regular, sheet.RowHeight * RowText(0.5), text, new Rect(cell.X + rh * 0.2 + labelWidth, cell.Y, cell.Width - labelWidth - rh * 0.3, rh));
+                // A grouped list (one key per line): the labels in a column of their own, the names aligned.
+                double labelWidth;
+                if (table.Columns == 1)
+                {
+                    labelWidth = Math.Min(cell.Width * 0.55, rows.Max(x => TextWidth(x.Label + ":", bold, sheet.RowHeight * RowText(0.36))));
+                    DrawText(context, label, bold, sheet.RowHeight * RowText(0.36), faint, new Rect(cell.X + rh * 0.15, cell.Y, labelWidth + 2, rh));
+                }
+                else
+                {
+                    labelWidth = DrawText(context, label, bold, sheet.RowHeight * RowText(0.36), faint, new Rect(cell.X + rh * 0.15, cell.Y, cell.Width * 0.55, rh));
+                }
+                // (2.7.7) a key whose input number is not known says so, like a list row without an input
+                if (main.Length == 0 && row.NoNumber)
+                    DrawText(context, T("not mapped: click to map it"), regular, sheet.RowHeight * 0.38, faint, new Rect(cell.X + rh * 0.2 + labelWidth, cell.Y, cell.Width - labelWidth - rh * 0.3, rh));
+                else
+                    DrawText(context, main, regular, sheet.RowHeight * RowText(0.5), text, new Rect(cell.X + rh * 0.2 + labelWidth, cell.Y, cell.Width - labelWidth - rh * 0.3, rh));
                 continue;
             }
             if (i > 0)
                 context.DrawLine(gridPen, new Point(rect.X, cell.Y), new Point(rect.Right, cell.Y));
             DrawIcon(context, row, new Rect(cell.X, cell.Y, rh, rh), pal, bold);
             Rect textRect = new(cell.X + rh * 1.08, cell.Y, cell.Width - rh * 1.2, rh);
+            // (2.7.7) a number from binds, its control not confirmed: "not confirmed" at the cell's end
+            if (row.Unsure)
+            {
+                string tag = T("not confirmed");
+                double tagWidth = Math.Min(textRect.Width * 0.45, TextWidth(tag, regular, sheet.RowHeight * 0.34) + rh * 0.15);
+                DrawText(context, tag, regular, sheet.RowHeight * 0.34, faint, new Rect(textRect.Right - tagWidth, cell.Y, tagWidth, rh));
+                textRect = new Rect(textRect.X, textRect.Y, Math.Max(0, textRect.Width - tagWidth), textRect.Height);
+            }
             if (main.Length > 0)
                 DrawText(context, main, regular, sheet.RowHeight * RowText(0.5), text, textRect);
             else if (row.Input.Length == 0 && row.Icon != "zone")
@@ -579,7 +692,8 @@ public sealed class CalloutSheetCanvas : Control
         }
     }
 
-    // Text in a box, vertically centred, cut with an ellipsis; size in sheet units. Returns the drawn width (view).
+    // Text in a box, vertically centred; size in sheet units. Returns the drawn width (view). (2.7.7) Too long: smaller,
+    // then on two lines, as printed (EngineCalloutRenderer.DrawFit); an ellipsis only when even that does not fit.
     private double DrawText(DrawingContext context, string text, Typeface typeface, double size, IBrush brush, Rect box, bool center = false)
     {
         if (string.IsNullOrEmpty(text) || box.Width <= 2 || box.Height <= 2)
@@ -587,10 +701,28 @@ public sealed class CalloutSheetCanvas : Control
         double viewSize = Math.Max(1, size * zoom);
         if (viewSize < 3)
             return 0;
-        using TextLayout layout = new(text, typeface, viewSize, brush, center ? TextAlignment.Center : TextAlignment.Left,
-            TextWrapping.NoWrap, TextTrimming.CharacterEllipsis, maxWidth: box.Width, maxHeight: box.Height);
-        double y = box.Y + (box.Height - layout.Height) / 2;
-        layout.Draw(context, new Point(box.X, y));
+        TextAlignment align = center ? TextAlignment.Center : TextAlignment.Left;
+        foreach (double f in new[] { 1.0, 0.9, 0.8 })
+        {
+            using TextLayout probe = new(text, typeface, viewSize * f, brush, align, TextWrapping.NoWrap, TextTrimming.None);
+            if (probe.WidthIncludingTrailingWhitespace <= box.Width + 0.5)
+            {
+                using TextLayout fits = new(text, typeface, viewSize * f, brush, align, TextWrapping.NoWrap, TextTrimming.None, maxWidth: box.Width, maxHeight: box.Height * 1.4);
+                fits.Draw(context, new Point(box.X, box.Y + (box.Height - fits.Height) / 2));
+                return Math.Min(box.Width, fits.WidthIncludingTrailingWhitespace);
+            }
+        }
+        for (double f = 0.72; f >= 0.5 - 1e-9; f -= 0.04)
+        {
+            using TextLayout two = new(text, typeface, viewSize * f, brush, align, TextWrapping.Wrap, TextTrimming.None, maxWidth: box.Width);
+            if (two.Height <= box.Height * 1.04 && two.WidthIncludingTrailingWhitespace <= box.Width + 0.5)
+            {
+                two.Draw(context, new Point(box.X, box.Y + (box.Height - two.Height) / 2));
+                return box.Width;
+            }
+        }
+        using TextLayout layout = new(text, typeface, viewSize * 0.8, brush, align, TextWrapping.NoWrap, TextTrimming.CharacterEllipsis, maxWidth: box.Width, maxHeight: box.Height * 1.4);
+        layout.Draw(context, new Point(box.X, box.Y + (box.Height - layout.Height) / 2));
         return Math.Min(box.Width, layout.WidthIncludingTrailingWhitespace);
     }
 

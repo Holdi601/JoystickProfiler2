@@ -31,6 +31,7 @@ public static class EngineProgressParser
 {
     public const string StatusPrefix = "[engine-status] ";
     public const string ProgressPrefix = "[engine-progress] ";
+    public const string WriteBlockedPrefix = "[engine-write-blocked] ";
     public const string CancelPrefix = "[engine-cancel] ";
 
     private static readonly Regex ProgressLine = new(@"^(?<current>\d+)/(?<total>\d+|\?) (?<phase>[^:]+?)(?:: (?<item>.*))?$",
@@ -106,7 +107,9 @@ public static class EngineProgressParser
             // The empty piece after the last newline is no line.
             if (i == lines.Length - 1 && line.Length == 0)
                 break;
-            if (line.StartsWith(ProgressPrefix, StringComparison.Ordinal) || line.StartsWith(CancelPrefix, StringComparison.Ordinal))
+            // The refused-write line is for the app (its folder question); the plain sentence next to it is the user's.
+            if (line.StartsWith(ProgressPrefix, StringComparison.Ordinal) || line.StartsWith(CancelPrefix, StringComparison.Ordinal) ||
+                line.StartsWith(WriteBlockedPrefix, StringComparison.Ordinal))
                 continue;
             if (!keepStatus && line.StartsWith(StatusPrefix, StringComparison.Ordinal))
                 continue;

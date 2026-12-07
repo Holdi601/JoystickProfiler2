@@ -109,7 +109,7 @@ namespace JoyPro.Engine.Games
             new[] { "Pad_WingmanRight", "Wingman order right (D-pad right)", "button", "Gamepad_DPad_Right" },
             // Two controls at once, no pad key of their own: the pad's auto setup presses them for the relation's button
             // (PadChords: flares = L3 + R3, unconfirmed; PadHolds: High-G turn = LT + RT full).
-            new[] { "Pad_Flares", "Flares (left + right stick click, not confirmed in game)", "button", "" },
+            new[] { "Pad_Flares", "Flares (left + right stick click together)", "button", "" },
             new[] { "Pad_HighGTurn", "High-G turn (both triggers full)", "button", "" }
         };
 
@@ -129,7 +129,7 @@ namespace JoyPro.Engine.Games
 
         public static string SavePath()
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BANDAI NAMCO Entertainment", "ACE COMBAT 8", "Saved", "SaveGames", "System.sav");
+            return Path.Combine(KnownFolders.LocalAppData(), "BANDAI NAMCO Entertainment", "ACE COMBAT 8", "Saved", "SaveGames", "System.sav");
         }
 
         public List<string> DiscoverConfigPaths(List<string> warnings)
@@ -156,7 +156,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (IOException ex)
                 {
-                    result.Warnings.Add(path + " could not be read: " + ex.Message);
+                    result.Warnings.Add(path + " could not be read: " + WriteProblems.Text(ex));
                 }
             }
             if (keys.Count == 0)

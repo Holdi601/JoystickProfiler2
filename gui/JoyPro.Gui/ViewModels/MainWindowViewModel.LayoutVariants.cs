@@ -71,7 +71,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            LayoutEditorStatus = ex.Message;
+            LayoutEditorStatus = UiErrors.Text(ex);
             return;
         }
         LayoutVariantStore.Choice? earlier = LayoutVariantStore.ChoiceOf(device);
@@ -148,7 +148,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            LayoutEditorStatus = ex.Message;
+            LayoutEditorStatus = UiErrors.Text(ex);
             return;
         }
         OpenExternal("explorer.exe", "\"" + CommunityLayoutFolder + "\"");

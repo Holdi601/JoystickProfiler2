@@ -658,6 +658,119 @@ and the new relation form, so the page always opens in its normal state.
 [Group by description](natural-language-grouping.md) (several relations from one sentence). Auto Assign ("Put
 relations on my buttons automatically") is on the Binds page.
 
+## Expand my relations to a new aircraft or game
+
+Relations page > **Expand to a new aircraft or game...** (and the Start page card "New module found" when JoyPro sees
+an installed DCS module or game the profile has nothing of). Pick the target in the game -> aircraft -> seat tree
+(several at once), then **Make the plan**. Nothing changes before **Apply**.
+
+- **Joins your relation**: a relation of yours whose function the target has too gets the target's command as one more
+  action (the function catalog as Auto Group uses it, then the suggestions; with "Also ask the local AI" the model's
+  pick as a second path, shown unticked when it is the only one). The relation keeps its name, groups, modifiers and
+  input. A command fits one relation only; a join that would make the relation's input do two things in the target is
+  shown unticked with the reason. Relations that are a button position (a different function per aircraft) are never
+  joined: they are listed as left to you.
+- **New relation on an input**: the target's functions no relation has get new relations from the Setup wizard's
+  planner, on the inputs that are free in the target (an input is shared with relations of other aircraft, never
+  within one aircraft), in your style learned from the profile: the control you use for each function (same function,
+  same control), the device you put each kind of function on, as many modifiers as your binds use on your own
+  modifier buttons (none when you use none; a modifier button never gets a function of its own), your name prefix of
+  the game ("SC - ") and the group most of your relations of that kind carry. Your relations are never moved, rebound
+  or renamed; an unbound one stays unbound.
+- **Not placed**: the target's functions without a free input, with the planner's reason; the important ones (flight
+  controls, weapons, countermeasures and sensors used often) are marked.
+
+The plan view lists the lines per kind of function with a tick each, the coverage of the target's important functions
+before and after (it follows the ticks) and what JoyPro learned from your profile. The plan's summary line follows the
+ticks too, so it always says what Apply does; Apply writes exactly the ticked lines (the engine reports
+`Relations Joined: N of N ticked`, `Relations Created: N of N ticked`, and the reason for any line that could not be
+applied because the profile changed since the plan). Apply is one version in the profile history (one Undo); then the
+export of the target's game is offered.
+
+### New aircraft
+<a id="new-aircraft"></a>
+
+Aircraft, modules and game versions that come out after your JoyPro version work too:
+
+- **Read the controls.** A module installed after JoyPro last read DCS is listed under the target tree ("Installed,
+  but JoyPro has not read its controls yet") and on the Start page card; **Read the controls** (or **Missing an
+  aircraft or game? Read the controls again** in the window) runs the command list refresh of every game that needs
+  it (DCS headless: DCS is not started), then the module is in the tree and the Start page card offers the expansion.
+  Engine: `relations expand targets` lists them as `NotRead`; `db check-updates` notices a new module folder.
+- **Matching by titles** (`engine/EngineCatalogFallback.cs`, no AI). The function catalog knows the commands of its
+  time. A command list newer than the catalog is matched by the titles of the commands: a catalog row whose id is gone
+  is found again by the title it had (`DB/Functions/catalog-titles.tsv`, written by `db catalog-titles`; a game update
+  that renamed its ids keeps every join), and an aircraft the catalog does not know gets the function of each command
+  whose title a catalogued aircraft of the game has too (when at least 60 % of those aircraft agree; then the same
+  words in another order). The function map's rules (synonyms, game terms, categories) fill the rest, as for every
+  game without a table. Auto Group, the Setup wizard, the important functions and the target list all use it.
+
+Tested with a copy of the F/A-18C's list under a new name with every id changed (a new aircraft) and with the F/A-18C's
+own list with every id changed (an update): the F-16C profile gets about as many joins and important functions on an
+input as for the F/A-18C today.
+
+Engine: `relations expand --target <aircraft or game> [--out-plan <file>]` (the plan as JSON: `Lines` with `Id`,
+`Kind` join / new / unplaced, `Relation`, `InputText`, `Commands`, `Why`, `Selected`, `Essential`; `Important`;
+`Coverage`; `Style`), `relations expand --apply --plan-file <file> [--skip j3,n2] [--only ...] [--dry-run]`,
+`relations expand targets` (every aircraft and game with how much of it the profile has; `NewTargets` = installed and
+not in the profile). Code: `engine/EngineRelationExpand.cs` (joins from `EngineRelationFill`, new relations from
+`SetupPlanner` with the profile's relations kept as they are). Test: `engine/tests/smoke/relationexpand.ps1` (F-16C
+profile to the F/A-18C and to Falcon BMS, Elite Dangerous to Star Citizen, a small HOTAS with a shift button, a new
+aircraft and the F/A-18C with new ids; applied = ticked in every case).
+
+### Another grip on the base (2.7.7)
+
+When a target is flown with another grip than the profile's aircraft (the Expand window asks "Which grip do you fly the
+F/A-18C with?"; `--grip "<device>@<aircraft>=<grip id>"`), the plan maps each relation by its function and the role of
+the control it is bound to: the relation's control on the old grip (e.g. the DMS hat up) is looked up on the new grip,
+or the new grip's control at the real aircraft's place of that function. A moved function becomes a new relation
+"<name> [<aircraft>]" on that input with the same modifier and groups ("your ... moved for the ...: ... is Button N
+there"); a function the new grip has no control for is not placed, with the reason. Relations of the other grip are not
+joined, and the binds of the other aircraft never change. Apply keeps the grip answers in the profile.
+
+### Automatic expand
+<a id="automatic-expand"></a>
+
+**Automatically expand new aircraft and new commands** (a tick in the Expand window and in Settings > Games, the same
+setting; off until you switch it on; it survives a restart). When it is on, JoyPro does the Expand plan above by
+itself whenever something new turns up:
+
+- **What counts as new**: an aircraft, module or game installed since the last look (a DCS module folder, Falcon BMS
+  installed, ...), and new commands of an aircraft or game your profile already has (a game update that added
+  commands). Switching the option on makes what is installed at that moment the start: an aircraft you have had for
+  years is not "new"; use the Expand window for it.
+- **When JoyPro looks**: with the look at the games JoyPro makes anyway (at the start, after the config watcher saw a
+  game change, after reading a game's controls again). There is no extra polling; the look and the expand run below
+  normal priority, so a running game does not notice them.
+- **What it does**: the same plan as the window (no second implementation). The sure lines are applied: a relation of
+  yours that does the same gets the command (its name, groups, modifiers and input stay), new relations go on inputs
+  that are free there, in your style. Lines that are not sure (medium or ambiguous matches, unticked lines, inputs that
+  would do two things) and functions without a free input are not applied; they wait in a review plan.
+- **The notice**: "XF-88 Raven added: 101 commands placed, 9 to check", with **Review** (the Expand window with that
+  aircraft ticked and what is left as its plan; tick and Apply as usual), **Undo** (takes the automatic expand back in
+  one step, while it is the last change; otherwise use the history) and **Export now** (the normal export of the games
+  that changed, with its usual questions). It never takes the focus; when JoyPro is in the background the taskbar
+  button flashes.
+- **Layouts**: the overlay and the HUD show the new aircraft at once (they read the profile). If you make cheat sheets
+  per aircraft into a folder (Layout page), the new aircraft's sheets are drawn there for the devices that have a
+  picture. The kneeboard pages come with the export.
+- **Nothing is written into a game** by the automatic expand: only the profile changes (one version in the history).
+  The game gets it with your next export or **Export now**.
+- What was undone stays undone: the next look does not expand it again.
+
+Where JoyPro keeps what it knew at the last look: `<JoyPro data folder>\AutoExpand\<profile id>.json` (per profile;
+the data folder is `%LOCALAPPDATA%\JoyPro2`), the review plans next to it. A damaged or missing file is a new start.
+
+Engine: `relations expand targets --known <file>` (the look; its JSON has `AutoExpand` with `Changes`: `Target`,
+`Kind` new-target / new-commands, `Count`; a missing file is written as the start, a look with nothing new keeps the
+file in step with the games) and `relations expand auto [--known <file>] [--baseline] [--dry-run] [--grip ...]` (plans
+and applies; `Targets` with `Placed`, `ToCheck`, `NotPlaced`, `ReviewPlan` per aircraft, `Games` for the export).
+A new aircraft that the profile load already switched on in relations whose commands it shares ("Updated to the new
+command lists", a history step of its own) still counts as new. Code: `engine/EngineAutoExpand.cs`,
+`gui/JoyPro.Gui/ViewModels/MainWindowViewModel.AutoExpand.cs`. Tests: `engine/tests/smoke/autoexpand.ps1` (a sandbox DCS
+install, a new aircraft with every id new and new F-16C commands, Falcon BMS installed later, undo byte for byte),
+`gui/JoyPro.Gui.Tests/AutoExpandRealEngineTests.cs` (the same through the Start page's look, off does nothing).
+
 ## Function map
 
 `DB/Functions/function-map.json` is JoyPro's own knowledge of what an action does (no AI, deterministic, shipped with

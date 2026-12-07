@@ -179,6 +179,42 @@ public sealed class DevicePictureBarTests : IDisposable
         });
     }
 
+    // (2.7.7 tester report) A device JoyPro has no model for (a panel not in the catalog, a base before its grip is picked):
+    // "Use my own picture..." in the setup wizard said "not a picture JoyPro can read" for every PNG. It takes the picture
+    // (a cut-out PNG with transparency, as GIMP exports it), keeps it after a restart, and the Layout page's generic model
+    // of that device finds it, also when its HID name differs from the Windows name.
+    [Fact]
+    public void OwnPicture_OfADeviceWithoutAModel_IsTaken_AndTheLayoutPageFindsIt()
+    {
+        AvaloniaRenderThread.Run(() =>
+        {
+            const string device = "F-16C SSC {F7864510-7D7A-11f1-8037-444553540000}";
+            DevicePictureItem item = DevicePictures.Create(device, "F-16C SSC", string.Empty, _ => null);
+            string cutOut = Path.Combine(temp, "gimp", "grip.png");
+            Directory.CreateDirectory(Path.GetDirectoryName(cutOut)!);
+            using (SKBitmap bitmap = new(new SKImageInfo(300, 400, SKColorType.Rgba8888, SKAlphaType.Unpremul)))
+            {
+                using (SKCanvas canvas = new(bitmap))
+                {
+                    canvas.Clear(SKColors.Transparent);
+                    using SKPaint paint = new() { Color = new SKColor(60, 60, 60) };
+                    canvas.DrawOval(new SKRect(90, 40, 210, 380), paint);
+                }
+                using SKImage image = SKImage.FromBitmap(bitmap);
+                using SKData data = image.Encode(SKEncodedImageFormat.Png, 100);
+                File.WriteAllBytes(cutOut, data.ToArray());
+            }
+            Assert.True(DevicePictures.UseOwnPicture(item, cutOut), item.Status);
+            Assert.False(item.StatusIsError);
+            Assert.True(item.ShowsOwn);
+
+            DevicePictureItem again = DevicePictures.Create(device, "F-16C SSC", string.Empty, _ => null);
+            Assert.True(again.ShowsOwn);
+            // The Layout page's generic model is named after the HID product ("RS Keyboard"): it still finds the picture.
+            Assert.Equal(item.OwnFile, DeviceReferenceService.UserPhoto("generic-rs-keyboard", device));
+        });
+    }
+
     // The Layout page shows what the model's choice says (also when it was made in another place), and the bar's pick
     // there switches the canvas: the own picture, then JoyPro's drawing.
     [Fact]

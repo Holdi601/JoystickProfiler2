@@ -930,7 +930,7 @@ namespace JoyPro.Engine.Games
             {
                 if (ex is OutOfMemoryException)
                     throw;
-                result.Warnings.Add("Could not add the new actions to JoyPro's " + DisplayName + " command list: " + ex.Message);
+                result.Warnings.Add("Could not add the new actions to JoyPro's " + DisplayName + " command list: " + WriteProblems.Text(ex));
             }
         }
 

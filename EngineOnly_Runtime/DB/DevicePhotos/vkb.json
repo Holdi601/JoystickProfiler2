@@ -7,7 +7,8 @@
       "page": "https://vkbsimcontrollers.com/products/blackbox-mk2",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260306033743id_/https://vkbsimcontrollers.com/cdn/shop/files/23_Blackbox_02.webp",
-      "sha256": "d960404a5f07ece7757c8f7da6cdca699677d05c51e6c2521e10bc7e1e1d9c15"
+      "sha256": "d960404a5f07ece7757c8f7da6cdca699677d05c51e6c2521e10bc7e1e1d9c15",
+      "sha256Alt": ["3d54e978dfc4214b00c5d332ba85159084f3d91a9c433817db2a3a15b68a514d"]
     },
     {
       "model": "vkb-blackbox-mk2",
@@ -25,7 +26,8 @@
       "page": "https://vkbsimcontrollers.com/products/blackbox-mk3-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260306034239id_/https://vkbsimcontrollers.com/cdn/shop/files/Blackbox_MK3_1200_02.webp",
-      "sha256": "b5bb190abb23faf92128abb75ec862d82ce7c3a05898e442605bc1740ec692e6"
+      "sha256": "b5bb190abb23faf92128abb75ec862d82ce7c3a05898e442605bc1740ec692e6",
+      "sha256Alt": ["c9036d8b9ce8a84d3250127c6363000e1bf80e245f30c134d7aa71b24aeb82df"]
     },
     {
       "model": "vkb-blackbox-mk3",
@@ -365,7 +367,8 @@
       "page": "https://vkbsimcontrollers.com/products/gnx-fsm-ga-front-switchboard-module-general-aviation-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260306033609id_/https://vkbsimcontrollers.com/cdn/shop/files/16_FSM-GA_4SH_750_1.webp",
-      "sha256": "3d8c979e201091fdf5319d0ab26244387291146427dd502a817223c38afb0df6"
+      "sha256": "3d8c979e201091fdf5319d0ab26244387291146427dd502a817223c38afb0df6",
+      "sha256Alt": ["8d17477a4b194fbbb7fb4dee092e65af9e1c427ef16efd6dc83696ac265d7f30"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-left",
@@ -374,7 +377,8 @@
       "page": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-left-hand-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260306211137id_/https://vkbsimcontrollers.com/cdn/shop/files/GNE_SCG-L_01.webp",
-      "sha256": "75b5b4d0a779ec46b0c4c234983b059eda7327726e1a2dd2d45e6751a4c1c0a5"
+      "sha256": "75b5b4d0a779ec46b0c4c234983b059eda7327726e1a2dd2d45e6751a4c1c0a5",
+      "sha256Alt": ["08c9f7f314a6405d3ae39aa0ab440ee3795cc63ba9c66aa116592cf9adf59a6d"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-left",
@@ -502,7 +506,8 @@
       "page": "https://vkb-sim.com.au/products/gladiator-evo-omni-throttle",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20240211055114id_/https://vkb-sim.com.au/cdn/shop/products/73_GNX-EVO_OMNI-THRT-L-P_1024_3-nologo.jpg",
-      "sha256": "abeced1d37f3fc627fd4e89f1d563333fa84993232ec4564e5519ef26d296f92"
+      "sha256": "abeced1d37f3fc627fd4e89f1d563333fa84993232ec4564e5519ef26d296f92",
+      "sha256Alt": ["197ca2c493fd90fbc68ea0bc33508bef9c7d1799aa3a192dda4523303118cd1b"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-omni-throttle-left",
@@ -570,7 +575,8 @@
       "page": "https://vkb-sim.com.au/products/gladiator-evo-omni-throttle",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20240211055044id_/https://vkb-sim.com.au/cdn/shop/products/74_GNX-EVO_OMNI-THRT-R-P_1024_3-nologo.jpg",
-      "sha256": "84cae5c8ed06bd3462abf9d0b7af964eda69b7480c2a207cc92380d89453596e"
+      "sha256": "84cae5c8ed06bd3462abf9d0b7af964eda69b7480c2a207cc92380d89453596e",
+      "sha256Alt": ["372c74cc1c5eeacfef41df2413482be4c83a6cdcd78a81ed8918b81ac6405ed9"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-omni-throttle-right",
@@ -603,7 +609,8 @@
       "page": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-omni-throttle-right-hand-us",
       "sha256": "fa08da110e977d25e4f05d17763dd7c3f15fb184f88e664cc42a9417a07f44bb",
       "confidence": "medium",
-      "shows": ["stick.button.index.1", "stick.button.index.2", "stick.button.thumb.1", "stick.pinky.button", "stick.trigger"]
+      "shows": ["stick.button.index.1", "stick.button.index.2", "stick.button.thumb.1", "stick.pinky.button", "stick.trigger"],
+      "sha256Alt": ["ed008fe335e7904819e4ef768f95f7661ada52a7e1ad1b5e3592adc94808185d"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-right",
@@ -628,7 +635,8 @@
       "page": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260415172157id_/https://vkbsimcontrollers.com/cdn/shop/files/Base__EN_bab65e69-f0f4-4940-b285-120c62160b76.webp",
-      "sha256": "68d77b149c70de8a32b83bbb832f141ce47cb5c918ff482a15f788a6ea342686"
+      "sha256": "68d77b149c70de8a32b83bbb832f141ce47cb5c918ff482a15f788a6ea342686",
+      "sha256Alt": ["cfe423c726af91ada0699f58df9aec9e650fc893267c3c29960eb1331311243d"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-right",
@@ -637,7 +645,8 @@
       "page": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260331203350id_/https://vkbsimcontrollers.com/cdn/shop/files/GNE_SCG-R_01.webp",
-      "sha256": "0336e4f9882f9f9e74019f1e60134377e78064c77aba291fb00e9db85c28a5a2"
+      "sha256": "0336e4f9882f9f9e74019f1e60134377e78064c77aba291fb00e9db85c28a5a2",
+      "sha256Alt": ["090018c7601bc39776b4530fcc4e885f300a166caad2d26743a0918460d1cd73"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-right",
@@ -653,7 +662,8 @@
       "page": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260331195545id_/https://vkbsimcontrollers.com/cdn/shop/files/GNE_SCG-R_03.webp",
-      "sha256": "a551f53397848793a7a3f7e57f48dc21c414997379cad0863c9ff0cfb7731df4"
+      "sha256": "a551f53397848793a7a3f7e57f48dc21c414997379cad0863c9ff0cfb7731df4",
+      "sha256Alt": ["b297870360359011a961db0a9831d3846f14f5727390a8b2de23c06f3fea4553"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-right",
@@ -669,7 +679,8 @@
       "page": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260331195420id_/https://vkbsimcontrollers.com/cdn/shop/files/GNE_SCG-R_04.webp",
-      "sha256": "0427259f55892ec3a74d97ee86790fecd114fc9dfef03daf0c76b976f32eadc5"
+      "sha256": "0427259f55892ec3a74d97ee86790fecd114fc9dfef03daf0c76b976f32eadc5",
+      "sha256Alt": ["315eb38b9088b1ff01b27d8722409220f2f62759c47f7fa74cf63981b383e422"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-right",
@@ -685,7 +696,8 @@
       "page": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260331233857id_/https://vkbsimcontrollers.com/cdn/shop/files/GNE_SCG-R_05.webp",
-      "sha256": "459669449c023d3daa4eb222d68ab7f6fbfab9ba55c68921ef85b11fb61f2d20"
+      "sha256": "459669449c023d3daa4eb222d68ab7f6fbfab9ba55c68921ef85b11fb61f2d20",
+      "sha256Alt": ["d63df6f99ed256c7127b9e9715fbb6cf1279defe7c9ec695b99e4400d6da4f30"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-right",
@@ -694,7 +706,8 @@
       "page": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260331193933id_/https://vkbsimcontrollers.com/cdn/shop/files/GNE_SCG-R_P_01.webp",
-      "sha256": "2782a2568f243166cc9312970a6c7d31f96a27210bfa25d6e3cd0bb01d75a2cb"
+      "sha256": "2782a2568f243166cc9312970a6c7d31f96a27210bfa25d6e3cd0bb01d75a2cb",
+      "sha256Alt": ["9200970695d801cb4ec9aad3bb48a52e4037fc6ea9cd811142fa12f3aec07945"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-right",
@@ -703,7 +716,8 @@
       "page": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260415180139id_/https://vkbsimcontrollers.com/cdn/shop/files/GNE_SCG-R_P_03.webp",
-      "sha256": "17b6ad737c42dccedce1afaf042db474e96f979123083bc8f8f7fdfbbafa4193"
+      "sha256": "17b6ad737c42dccedce1afaf042db474e96f979123083bc8f8f7fdfbbafa4193",
+      "sha256Alt": ["fc9fbbffe11115c4ceb037eed9a8f1fd5e2ae8fa0915c47ca016e8bcac482c07"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-right",
@@ -712,7 +726,8 @@
       "page": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260331210500id_/https://vkbsimcontrollers.com/cdn/shop/files/GNE_SCG-R_P_05.webp",
-      "sha256": "f8a7654199cf7828f7bda419ff348b841d478178a48e5f96afc966704437f77a"
+      "sha256": "f8a7654199cf7828f7bda419ff348b841d478178a48e5f96afc966704437f77a",
+      "sha256Alt": ["85f3dd868fc435f28f3c8e9091ebc5b2c8645477489a9edfcdd502110e1d7dbc"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-right",
@@ -741,7 +756,8 @@
       "page": "https://vkb-sim.com.au/products/gladiator-gnx-evo-premium",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250519071953id_/https://vkb-sim.com.au/cdn/shop/files/70_GNX-EVO_SCG-P_R_1024_2_-_no_logo.jpg",
-      "sha256": "66bb5e26ba2799bb39e529921d653867da26ea17a3aaa656ce6337d0c65bdaca"
+      "sha256": "66bb5e26ba2799bb39e529921d653867da26ea17a3aaa656ce6337d0c65bdaca",
+      "sha256Alt": ["5d62cb6d6b08c62008670b90acd35465b3964ab311e97ecc191960ed15e9b20c"]
     },
     {
       "model": "vkb-gnx-evo-scg-premium-right",
@@ -750,7 +766,8 @@
       "page": "https://vkb-sim.com.au/products/gladiator-gnx-evo-premium",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250816060015id_/https://vkb-sim.com.au/cdn/shop/products/70_GNX-EVO_SCG-P_R_1024_3-nologo.jpg",
-      "sha256": "63f8afe55a4fc0a4bea1bcef3e619606205048ce32b167ecabc519ccd77044ee"
+      "sha256": "63f8afe55a4fc0a4bea1bcef3e619606205048ce32b167ecabc519ccd77044ee",
+      "sha256Alt": ["c0bbd7da04cb76f9873e566f9d297bea4cea2eb4edc3dbd8e480eb26ef26879f"]
     },
     {
       "model": "vkb-gnx-evo-scg-standard",
@@ -811,7 +828,8 @@
       "page": "https://vkb-sim.com.au/products/gladiator-evo-space-combat-edition-standard",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20231020010720id_/https://vkb-sim.com.au/cdn/shop/products/67_GNX-EVO_SCG-L_1024_1-nologo.jpg",
-      "sha256": "ebb5de19be0fa6fb6d696c6af2af28bc9145c6a068e07fb55f0922240ac4eb79"
+      "sha256": "ebb5de19be0fa6fb6d696c6af2af28bc9145c6a068e07fb55f0922240ac4eb79",
+      "sha256Alt": ["47c493f7aa89cc0abb2e4585c318ad817770012d568fbc700665e7d4c39b5d62"]
     },
     {
       "model": "vkb-gnx-evo-scg-standard-left",
@@ -837,7 +855,8 @@
       "page": "https://vkb-sim.com.au/products/gladiator-evo-space-combat-edition-standard",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20231020010726id_/https://vkb-sim.com.au/cdn/shop/products/67_GNX-EVO_SCG-L_1024_2-nologo.jpg",
-      "sha256": "b817096397ae9ef11a4511b4726069653940e5411a4674f413062f2f92b77ec8"
+      "sha256": "b817096397ae9ef11a4511b4726069653940e5411a4674f413062f2f92b77ec8",
+      "sha256Alt": ["6416ceef1db468e14fbd647ba708f46675a15ab1d3ae17b96385f0057313fb1d"]
     },
     {
       "model": "vkb-gnx-fsm-ga",
@@ -864,7 +883,8 @@
       "page": "https://vkb-sim.com.au/products/gnx-front-switchboard-module-general-aviation-fsm-ga",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250822234253id_/https://vkb-sim.com.au/cdn/shop/files/16_FSM-GA_4SH_1024_1-nologo.jpg",
-      "sha256": "21776083d37c789d979bd5eb1fb40dfd6974dda6f9963b20077fb92f52c9aa29"
+      "sha256": "21776083d37c789d979bd5eb1fb40dfd6974dda6f9963b20077fb92f52c9aa29",
+      "sha256Alt": ["7cfa435eed6dc0c73748bc03966cb12c23038ef3c05cff7f5ad8af91162a94a0"]
     },
     {
       "model": "vkb-gnx-mfh",
@@ -930,7 +950,8 @@
       "view": "main",
       "page": "https://vkbsimcontrollers.com/products/gnx-sem-side-extension-module-us",
       "sha256": "6cfa77cb310ad9b94388e6d84774517e85f87a01d97e2be172aa3a922e13df23",
-      "confidence": "medium"
+      "confidence": "medium",
+      "sha256Alt": ["a872546b4d0001d9e971527837a8f497ab4784e33e567ba5e273cea85dac8e9e"]
     },
     {
       "model": "vkb-gnx-sem",
@@ -939,7 +960,8 @@
       "page": "https://vkb-sim.com.au/products/gnx-side-extension-module-gnx-sem",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250830173115id_/https://vkb-sim.com.au/cdn/shop/products/DSC07512-cropped.jpg",
-      "sha256": "c4160b9830725db085e8625beeecc47f8156eaf88b02cb25694cfb4234b32e1e"
+      "sha256": "c4160b9830725db085e8625beeecc47f8156eaf88b02cb25694cfb4234b32e1e",
+      "sha256Alt": ["16d1acb01fad84ba396c0cece7a2e6d177b2d579b85b76ded4a82d8effc22434"]
     },
     {
       "model": "vkb-gnx-sem",
@@ -977,7 +999,8 @@
       "page": "https://vkbsimcontrollers.com/products/gnx-sem-v-side-extension-module-vertical-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260306034039id_/https://vkbsimcontrollers.com/cdn/shop/files/17_SEM-V_4SH_1024_1.webp",
-      "sha256": "18b69cc269bc4e32b4902713a0958f37095887888fc829d4af32665de2769b7b"
+      "sha256": "18b69cc269bc4e32b4902713a0958f37095887888fc829d4af32665de2769b7b",
+      "sha256Alt": ["9b0c365b52bec0afcbe47b72ca4eb43d41b2d4bc94a0d243c662d50770cb3fba"]
     },
     {
       "model": "vkb-gnx-sem-v",
@@ -1000,7 +1023,8 @@
       "page": "https://vkb-sim.com.au/products/gnx-side-extension-module-vertical-gnx-sem-v",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250822235234id_/https://vkb-sim.com.au/cdn/shop/files/17_SEM-V_4SH_1024_2-nologo.jpg",
-      "sha256": "0b10dd63dd0471dfd0d7e1da5f7078031df9734582588d0196056ac3c993b392"
+      "sha256": "0b10dd63dd0471dfd0d7e1da5f7078031df9734582588d0196056ac3c993b392",
+      "sha256Alt": ["465260e29bd7e0f341f0a3666bd93e7b00210de99a83538f60782a62d22c8f02"]
     },
     {
       "model": "vkb-gnx-sem-v",
@@ -1019,7 +1043,8 @@
       "page": "https://vkb-sim.com.au/products/throttle-quadrant-thq-extension-module",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20231115225843id_/https://vkb-sim.com.au/cdn/shop/products/DSC07557-cropped.jpg",
-      "sha256": "ab0827d17ba014869d0bf001e3f5246ed4aeb27d9e76d8d431b5e76779c07c1c"
+      "sha256": "ab0827d17ba014869d0bf001e3f5246ed4aeb27d9e76d8d431b5e76779c07c1c",
+      "sha256Alt": ["0479c015f3423aaefc5df356cc67083d859ce4892eb06e3439d618dc94a0a4dc"]
     },
     {
       "model": "vkb-gnx-thq",
@@ -1082,7 +1107,8 @@
       "page": "https://vkb-sim.com.au/products/throttle-quadrant-thq-extension-module",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20231115230307id_/https://vkb-sim.com.au/cdn/shop/products/DSC07561-cropped.jpg",
-      "sha256": "42d0a84c8bddc4c046c9c5c21cdefd01a9166121ac024f490fe70ec8d2d972dd"
+      "sha256": "42d0a84c8bddc4c046c9c5c21cdefd01a9166121ac024f490fe70ec8d2d972dd",
+      "sha256Alt": ["db61aea58bb6f7c82c2b2ec12d5f19f7b76d2281276e2caca9fa7c1147f24914"]
     },
     {
       "model": "vkb-gnx-thq",
@@ -1147,7 +1173,8 @@
       "page": "https://vkb-sim.com.au/products/gnx-wwii-throttle-grip-gnx-wwii-grip",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20231020010935id_/https://vkb-sim.com.au/cdn/shop/products/WWII_Grip_for_THQ_1024_2nologo.jpg",
-      "sha256": "4a5daa6d5e73a585894cf6dd32a5a9aa65695100023eb7d7d91d4c89408def47"
+      "sha256": "4a5daa6d5e73a585894cf6dd32a5a9aa65695100023eb7d7d91d4c89408def47",
+      "sha256Alt": ["08d6399ed0c4e1bcaf0f6df9e4ece8fe14885f380b8b1a4813ce81b8eb7fd753"]
     },
     {
       "model": "vkb-gnx-wwii-throttle-grip",
@@ -1265,7 +1292,8 @@
       "page": "https://vkbsimcontrollers.com/products/f-14-add-on-grip-for-gunfighter-mk-iv-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260306034004id_/https://vkbsimcontrollers.com/cdn/shop/files/F-14_For_GF_1200_03_5085154e-7d0c-4ab3-aac2-207f73a4dfa0.webp",
-      "sha256": "703b58e4d0b521202838625ae64faaf625d64a3f6bf6e57d5ccbed8560b4e52b"
+      "sha256": "703b58e4d0b521202838625ae64faaf625d64a3f6bf6e57d5ccbed8560b4e52b",
+      "sha256Alt": ["f34c2f22d303afc3309fcf080eab90c86a0fbcebe20c7853e14d7a30172cd52a"]
     },
     {
       "model": "vkb-gunfighter-f14",
@@ -1680,7 +1708,8 @@
       "page": "https://vkb-sim.com.au/products/gunfighter-mk-iv-modern-combat-edition-ultimate-with-twist",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20260215171852id_/https://vkb-sim.com.au/cdn/shop/files/GF_MKIV_MCG_Ultimate_EN_1200_02_-_no_logo.jpg",
-      "sha256": "277c0ceffcc117997cdc3ad909a31f2a08c514faf6d531c9b2ff5f75acd44b1c"
+      "sha256": "277c0ceffcc117997cdc3ad909a31f2a08c514faf6d531c9b2ff5f75acd44b1c",
+      "sha256Alt": ["c3c3f46b47f78f04dd93af75a824d49e335c3438f3d99e89236ec61f80918322"]
     },
     {
       "model": "vkb-gunfighter-scg-premium-left",
@@ -1689,7 +1718,8 @@
       "page": "https://vkbsimcontrollers.com/products/gunfighter-iv-space-combat-edition-tabletop-left-hand-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260306033610id_/https://vkbsimcontrollers.com/cdn/shop/files/GF_MKIV_SCG-L_1200_02.webp",
-      "sha256": "9fe3eac513b661b3f618c709816d7c7dcb14c6fe995511274562613e7bd18e3e"
+      "sha256": "9fe3eac513b661b3f618c709816d7c7dcb14c6fe995511274562613e7bd18e3e",
+      "sha256Alt": ["09894d037752aa3d799f6a7469c576708942397c0a5b824e0d75836367aa42d9"]
     },
     {
       "model": "vkb-gunfighter-scg-premium-left",
@@ -1869,7 +1899,8 @@
       "page": "https://vkbsimcontrollers.com/products/gunfighter-iv-space-combat-edition-tabletop-right-hand-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260306033912id_/https://vkbsimcontrollers.com/cdn/shop/files/GF_MKIV_SCG-R_1200_03.webp",
-      "sha256": "28bfc285498128926e4f643e5474bb205e338099aa31cd3a58fd9c647cc589f8"
+      "sha256": "28bfc285498128926e4f643e5474bb205e338099aa31cd3a58fd9c647cc589f8",
+      "sha256Alt": ["86edb913498a6a7a21803dd42570849603586282a979a085899d3e3e0bd1ae7f"]
     },
     {
       "model": "vkb-gunfighter-scg-premium-right",
@@ -1972,7 +2003,8 @@
       "page": "https://vkbsimcontrollers.com/products/scg-add-on-grip-for-gunfighter-mk-iv-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260416065421id_/https://vkbsimcontrollers.com/cdn/shop/files/SCG-L_For_GF_1200_03_9f169de7-9cde-4fea-87a9-71cadabc4ffc.webp",
-      "sha256": "1f47fc3b6faa180e9605a619df85d4642fdfc8bfb6f71e2f2ce63c128eb9ada1"
+      "sha256": "1f47fc3b6faa180e9605a619df85d4642fdfc8bfb6f71e2f2ce63c128eb9ada1",
+      "sha256Alt": ["49f4171286c8a76f9ef0a3fd41d57a133a4a535e37c5d946d8054791bb5e4073"]
     },
     {
       "model": "vkb-gunfighter-scg-standard",
@@ -2161,7 +2193,8 @@
       "page": "https://vkb-sim.com.au/products/thrustmaster-adapter-for-gunfighter-base",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20231020010912id_/https://vkb-sim.com.au/cdn/shop/products/TMAdapterkit.jpg",
-      "sha256": "1552d1ba4bc514736b9f12383da2292a7c530e6032ee6d165e2f7634a35a076a"
+      "sha256": "1552d1ba4bc514736b9f12383da2292a7c530e6032ee6d165e2f7634a35a076a",
+      "sha256Alt": ["c2bf9d95e4f5b1188dbf47c9be6e1b289e6728a13a0e6740e365a16263d9062c"]
     },
     {
       "model": "vkb-gunfighter-tm-grip",
@@ -2179,7 +2212,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-throttle-system-mk-ii-max-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260306034019id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS_Max_Mk2_1200_02.webp",
-      "sha256": "b64ecdf5436ef70105d50579a14aa3d0a92884b5864a0096fd79ed2f7619855e"
+      "sha256": "b64ecdf5436ef70105d50579a14aa3d0a92884b5864a0096fd79ed2f7619855e",
+      "sha256Alt": ["d9067eb8eaf8657c81c21d13475a60523d2d82b96bfd6478a9704fe7a873da30"]
     },
     {
       "model": "vkb-stecs-mts-max",
@@ -2188,7 +2222,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-throttle-system-mk-ii-max-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260416094609id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS_Max_Mk2_1200_01.webp",
-      "sha256": "faea117609f141da579b46869fbc6b1597c0958d16b65e5a97cfad6cfbd53b9e"
+      "sha256": "faea117609f141da579b46869fbc6b1597c0958d16b65e5a97cfad6cfbd53b9e",
+      "sha256Alt": ["7b90e8170d4ee3c0eddd272e7adfe399a7af41db91840d0005534c82e78fd2ca"]
     },
     {
       "model": "vkb-stecs-mts-max",
@@ -2197,7 +2232,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-throttle-system-mk-ii-max-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260416092148id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS_Max_Mk2_1200_03.webp",
-      "sha256": "c1abd534c993db6893d0a6e1216e927aa373d778d5d62488719fb7726ca80740"
+      "sha256": "c1abd534c993db6893d0a6e1216e927aa373d778d5d62488719fb7726ca80740",
+      "sha256Alt": ["8b2399f8ae345e3ea4e903c43bc085e127428db81666581962044c3543384213"]
     },
     {
       "model": "vkb-stecs-mts-max",
@@ -2206,7 +2242,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-throttle-system-mk-ii-max-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260416070809id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS_Max_Mk2_1200_05.webp",
-      "sha256": "718d2c3561c02d9c08f604176cf7a7c6911073e7f0e25299289739582ddbba38"
+      "sha256": "718d2c3561c02d9c08f604176cf7a7c6911073e7f0e25299289739582ddbba38",
+      "sha256Alt": ["86dc31589f34d9c28fe34dbc8d24837ef97ef315eff63af02ebc4bd3a437d29b"]
     },
     {
       "model": "vkb-stecs-mts-max",
@@ -2238,7 +2275,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-throttle-system-mk-ii-mini",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250816114051id_/https://vkb-sim.com.au/cdn/shop/files/STECS_Mini_Mk2_1200_02.jpg",
-      "sha256": "f75a756629cd7335e4e633080aba9356fafb73bb6b1e58d2d30c6188c8bfa7f5"
+      "sha256": "f75a756629cd7335e4e633080aba9356fafb73bb6b1e58d2d30c6188c8bfa7f5",
+      "sha256Alt": ["69b8ddf6bdf32b22f22f0bc181cc4ec1624ab924327876f46425efa885216dd5"]
     },
     {
       "model": "vkb-stecs-mts-mini",
@@ -2247,7 +2285,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-throttle-system-mk-ii-mini-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260306034306id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS_Mini_Mk2_1200_04.webp",
-      "sha256": "60f1eaf5c4e2d9d585e9821b6edd9425d69d9a9eaeaeee8bc01dd26fa48433b9"
+      "sha256": "60f1eaf5c4e2d9d585e9821b6edd9425d69d9a9eaeaeee8bc01dd26fa48433b9",
+      "sha256Alt": ["29d966bc0a81fd2794b19d31406f9102f91ea94a4323af895807206002daa7ce"]
     },
     {
       "model": "vkb-stecs-mts-mini",
@@ -2255,7 +2294,8 @@
       "view": "front",
       "page": "https://vkbsimcontrollers.com/products/stecs-throttle-system-mk-ii-mini-us",
       "sha256": "bcd57d84038b8512f8e308892b647cc088d20c93c8083f9b20eb7427747dcd78",
-      "confidence": "medium"
+      "confidence": "medium",
+      "sha256Alt": ["a1f5f719879aeb219e06ef3dc81a3c1f33d4b1005d4b8375b9383812b028a816"]
     },
     {
       "model": "vkb-stecs-mts-mini",
@@ -2295,7 +2335,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-throttle-system-mk-ii-mini",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250816114540id_/https://vkb-sim.com.au/cdn/shop/files/STECS_Mini_Mk2_1200_03.jpg",
-      "sha256": "db51fca84db434a63494a9d9d78b2d4f55a22fc64e8c71bf0a3d29ef76dfcf36"
+      "sha256": "db51fca84db434a63494a9d9d78b2d4f55a22fc64e8c71bf0a3d29ef76dfcf36",
+      "sha256Alt": ["8b2747806dc23634ab345bf250a519f7974260c020c1319674fdebbcb28e440f"]
     },
     {
       "model": "vkb-stecs-mts-miniplus",
@@ -2356,7 +2397,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-throttle-system-mk-ii-mini-plus",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250831011507id_/https://vkb-sim.com.au/cdn/shop/files/STECS_Mini_Plus_Mk2_1200_03.jpg",
-      "sha256": "d42e6f7a44ab2c7053c8e430a2ae73c6690735e714654154ae4ceac8a5718c45"
+      "sha256": "d42e6f7a44ab2c7053c8e430a2ae73c6690735e714654154ae4ceac8a5718c45",
+      "sha256Alt": ["393f758de88c43c2651bea4af89b2abe971140e14127ad16e35889c26ffc166d"]
     },
     {
       "model": "vkb-stecs-mts-standard",
@@ -2372,7 +2414,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-throttle-system-mk-ii-standard-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260306033929id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS_Standard_Mk2_1200_04.webp",
-      "sha256": "83cfc524f596b986eb6d486f28b71dacbe6615bc11fcc6f21c1373c60dea37f2"
+      "sha256": "83cfc524f596b986eb6d486f28b71dacbe6615bc11fcc6f21c1373c60dea37f2",
+      "sha256Alt": ["68b7ba19d55eaccf29333b20eb375791933f8bbb946fa7ab634e02305ce0d1b5"]
     },
     {
       "model": "vkb-stecs-mts-standard",
@@ -2412,7 +2455,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-throttle-system-mk-ii-standard",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20260215172236id_/https://vkb-sim.com.au/cdn/shop/files/STECS_Standard_Mk2_1200_04_-_no_logo.jpg",
-      "sha256": "4a936a4e1730f1900ffe1dba83a321bb1416497fa17eb7df81515c7ca30a9c17"
+      "sha256": "4a936a4e1730f1900ffe1dba83a321bb1416497fa17eb7df81515c7ca30a9c17",
+      "sha256Alt": ["a0f4cf0dd5ae325e4d9adc6cf8d2e3cac97564eae5748b0d1b184b04a15a1ab3"]
     },
     {
       "model": "vkb-stecs-mts-standard",
@@ -2430,7 +2474,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-max-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260427190522id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MAX-STG-L_02_1200.webp",
-      "sha256": "cae4a0c3decaa0463a830681d3f2f16994e1e0a7d904f6737f307a4f6ec1adfd"
+      "sha256": "cae4a0c3decaa0463a830681d3f2f16994e1e0a7d904f6737f307a4f6ec1adfd",
+      "sha256Alt": ["d0dcef581f238478cc6edc600fb90b75d6ad367224f515a30fbd7635390335ef"]
     },
     {
       "model": "vkb-stecs-stg-max-left",
@@ -2463,7 +2508,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-space-throttle-stg-system-mk-ii-max",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250822235718id_/https://vkb-sim.com.au/cdn/shop/files/STG-L_02_59fe543e-3ea0-4bc8-9eea-41276832bf04.jpg",
-      "sha256": "91b0f4a4f5ea6a6cd93e316d8aa702bea352ee36110074883bde032c58092a88"
+      "sha256": "91b0f4a4f5ea6a6cd93e316d8aa702bea352ee36110074883bde032c58092a88",
+      "sha256Alt": ["dfcae1442635971c0e93bcf4b8505262125a04e52ef8cd204bbe5c0bad81e04e"]
     },
     {
       "model": "vkb-stecs-stg-max-left",
@@ -2481,7 +2527,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-space-throttle-stg-system-mk-ii-max",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20251015134248id_/https://vkb-sim.com.au/cdn/shop/files/STG-R_01_1200_8dc01f6c-2881-4096-ae12-38a514a4ceba.jpg",
-      "sha256": "5e7cf5c84941d7928cbb297e3bbd9d92eeb2c63439b28792a6dd211ab343a81b"
+      "sha256": "5e7cf5c84941d7928cbb297e3bbd9d92eeb2c63439b28792a6dd211ab343a81b",
+      "sha256Alt": ["7e555d7181c1974593339456a1df59343a133f3ce89268d5a7862f6381e63874"]
     },
     {
       "model": "vkb-stecs-stg-max-right",
@@ -2490,7 +2537,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-space-throttle-stg-system-mk-ii-max",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20251015132316id_/https://vkb-sim.com.au/cdn/shop/files/STG-R_02_1200_fe0bec58-5011-4337-892e-91a9a025717a.jpg",
-      "sha256": "01eed058ae476ad39f7e15cb88a30450b1ee29e40cdcc98f81ebdb072321d063"
+      "sha256": "01eed058ae476ad39f7e15cb88a30450b1ee29e40cdcc98f81ebdb072321d063",
+      "sha256Alt": ["7dfcf1b700b891ab0646aa0084296f66098cdaf4cd1baf064c29340f6e25b42d"]
     },
     {
       "model": "vkb-stecs-stg-max-right",
@@ -2499,7 +2547,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-space-throttle-stg-system-mk-ii-max",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20251015132904id_/https://vkb-sim.com.au/cdn/shop/files/STG-R_04_1200_3112e4e3-a918-4a3e-9c40-f6e98d413865.jpg",
-      "sha256": "56156f09b4e93f2f3e7bf64efcf53bb64939936dcd904856e5930e8e5bc974ef"
+      "sha256": "56156f09b4e93f2f3e7bf64efcf53bb64939936dcd904856e5930e8e5bc974ef",
+      "sha256Alt": ["d375c032087803a2e60a2500822260617de1dfd60a17a4f9bb0786dc98fa403f"]
     },
     {
       "model": "vkb-stecs-stg-max-right",
@@ -2532,7 +2581,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-stg-throttle-system-mk-ii-mini",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250822234314id_/https://vkb-sim.com.au/cdn/shop/files/STG-L_02_1200.jpg",
-      "sha256": "f48c0901111d288d5a6e6411fc58896402b56fece4df26b87eb5d7c34e4cc6fa"
+      "sha256": "f48c0901111d288d5a6e6411fc58896402b56fece4df26b87eb5d7c34e4cc6fa",
+      "sha256Alt": ["b1308ba0e9c28e5ef6fc66173aab4823d4234a138475264d7829148b843ce47c"]
     },
     {
       "model": "vkb-stecs-stg-mini-left",
@@ -2607,7 +2657,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-stg-throttle-system-mk-ii-mini",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250822233829id_/https://vkb-sim.com.au/cdn/shop/files/STG-L_03_1200.jpg",
-      "sha256": "54237347b1846a0bcc69dc0a795c191546c75ed177771d51f76ff7cbda274f7d"
+      "sha256": "54237347b1846a0bcc69dc0a795c191546c75ed177771d51f76ff7cbda274f7d",
+      "sha256Alt": ["cf2220d575bad3fa1fb9260d4676902debb64e37a18939e23dc815068e5a952b"]
     },
     {
       "model": "vkb-stecs-stg-mini-left",
@@ -2674,7 +2725,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-space-throttle-stg-system-mk-ii-mini-plus",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250823003144id_/https://vkb-sim.com.au/cdn/shop/files/STG-L_02_1200_ddebc728-e330-47a7-8004-32c1bbac0ebb.jpg",
-      "sha256": "f89e6e6b2c7d0f6ddcf9848894ccb21805812f7b44589ac770259e706de1b96b"
+      "sha256": "f89e6e6b2c7d0f6ddcf9848894ccb21805812f7b44589ac770259e706de1b96b",
+      "sha256Alt": ["949dc74b2ef5bc331870e5536343b5e1bff8ad463592dc7186e962ae4ff02e68"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-left",
@@ -2683,7 +2735,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154232id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-L_03_1200.webp",
-      "sha256": "5151593e10cbca4060679070e605540b65920e148637381670b375ccb04da55d"
+      "sha256": "5151593e10cbca4060679070e605540b65920e148637381670b375ccb04da55d",
+      "sha256Alt": ["c434708f8a010f6fda2f7d08d18f09204d58838de21acdd8d930ce526acd14d3"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-left",
@@ -2692,7 +2745,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154336id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-R_04_1200.jpg",
-      "sha256": "2e126b85214b92d8b5435779507f77a559c0ef1ba7a88ee120b5c88c0d63249f"
+      "sha256": "2e126b85214b92d8b5435779507f77a559c0ef1ba7a88ee120b5c88c0d63249f",
+      "sha256Alt": ["98fc93a23f9ebabc7181cb2037006d602f257b27df689a573ed7d515b11ae07a"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-left",
@@ -2701,7 +2755,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154215id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-R_05_1200.webp",
-      "sha256": "11c307aabe125725fed9893e3d3c5589df3ffbf00c14fdda535f857f11f98ca2"
+      "sha256": "11c307aabe125725fed9893e3d3c5589df3ffbf00c14fdda535f857f11f98ca2",
+      "sha256Alt": ["ad771c59aa9317de87a7844e6abf64405e178872edc51ef75e1994263449a664"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-left",
@@ -2710,7 +2765,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154407id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-R_02_1200.webp",
-      "sha256": "16c0acfe4167555ec61147d0384249f09d8cc8a58ba72d1c9227a379a3499285"
+      "sha256": "16c0acfe4167555ec61147d0384249f09d8cc8a58ba72d1c9227a379a3499285",
+      "sha256Alt": ["c6f298c5bbea38ef3769549e50e252c97573f1fb4d0b5d89d3171e6b32e3ead3"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-left",
@@ -2719,7 +2775,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154223id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-L_05_1200.webp",
-      "sha256": "23392e0537d7ef99895a4dce9fb8d313af58df50f455a12891871d1de3498394"
+      "sha256": "23392e0537d7ef99895a4dce9fb8d313af58df50f455a12891871d1de3498394",
+      "sha256Alt": ["38aa40b06bf56bac42e0b00f90dba8538608db5dd26d488b51336cbd77ed3c9c"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-left",
@@ -2728,7 +2785,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154426id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-L_02_1200.webp",
-      "sha256": "744875b7dc707c209632674a6738287f661defca976d087505e0c7f9678e7fa4"
+      "sha256": "744875b7dc707c209632674a6738287f661defca976d087505e0c7f9678e7fa4",
+      "sha256Alt": ["b76bcdcad63f67ab123fa1f82ae8f2f7a896148c353c15953337bedf69aa4b57"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-left",
@@ -2744,7 +2802,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154143id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-R_03_1200.jpg",
-      "sha256": "54efeb8f48b27ae5fb022c800d53a423c279793159d79f06fafeed6bf6002daf"
+      "sha256": "54efeb8f48b27ae5fb022c800d53a423c279793159d79f06fafeed6bf6002daf",
+      "sha256Alt": ["284efe30bb079a6097219a7a07ad402cfd112a136034f4718a52bad1aa12cf07"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-left",
@@ -2753,7 +2812,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154218id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-R_01_1200.jpg",
-      "sha256": "a6aa18abf26179029c0a365a531dbacda108aed45f682717a46d3cfa140b3fa3"
+      "sha256": "a6aa18abf26179029c0a365a531dbacda108aed45f682717a46d3cfa140b3fa3",
+      "sha256Alt": ["7957038d3ab740cfacd7d1fd9fb17f65ddd7577ee13ff38a94f4ca65dfb1b957"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-left",
@@ -2762,7 +2822,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-space-throttle-stg-system-mk-ii-mini-plus",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250823002943id_/https://vkb-sim.com.au/cdn/shop/files/STG-L_03_1200_8d5c2e9d-acce-4f29-8462-2ebf99e6e38c.jpg",
-      "sha256": "d6ea22628749cb4d8f73362ed6aa1355b4a2f86692a60a070e76fe2c130f4151"
+      "sha256": "d6ea22628749cb4d8f73362ed6aa1355b4a2f86692a60a070e76fe2c130f4151",
+      "sha256Alt": ["6360fab94392190e3cd61d6d6895d6781161b6c11ac4d13b69911edc1a1abd8b"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-left",
@@ -2795,7 +2856,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154218id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-R_01_1200.jpg",
-      "sha256": "a6aa18abf26179029c0a365a531dbacda108aed45f682717a46d3cfa140b3fa3"
+      "sha256": "a6aa18abf26179029c0a365a531dbacda108aed45f682717a46d3cfa140b3fa3",
+      "sha256Alt": ["7957038d3ab740cfacd7d1fd9fb17f65ddd7577ee13ff38a94f4ca65dfb1b957"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-right",
@@ -2804,7 +2866,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154407id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-R_02_1200.webp",
-      "sha256": "16c0acfe4167555ec61147d0384249f09d8cc8a58ba72d1c9227a379a3499285"
+      "sha256": "16c0acfe4167555ec61147d0384249f09d8cc8a58ba72d1c9227a379a3499285",
+      "sha256Alt": ["c6f298c5bbea38ef3769549e50e252c97573f1fb4d0b5d89d3171e6b32e3ead3"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-right",
@@ -2813,7 +2876,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154143id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-R_03_1200.jpg",
-      "sha256": "54efeb8f48b27ae5fb022c800d53a423c279793159d79f06fafeed6bf6002daf"
+      "sha256": "54efeb8f48b27ae5fb022c800d53a423c279793159d79f06fafeed6bf6002daf",
+      "sha256Alt": ["284efe30bb079a6097219a7a07ad402cfd112a136034f4718a52bad1aa12cf07"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-right",
@@ -2822,7 +2886,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154336id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-R_04_1200.jpg",
-      "sha256": "2e126b85214b92d8b5435779507f77a559c0ef1ba7a88ee120b5c88c0d63249f"
+      "sha256": "2e126b85214b92d8b5435779507f77a559c0ef1ba7a88ee120b5c88c0d63249f",
+      "sha256Alt": ["98fc93a23f9ebabc7181cb2037006d602f257b27df689a573ed7d515b11ae07a"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-right",
@@ -2831,7 +2896,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-plus-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426154215id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-MiniP-STG-R_05_1200.webp",
-      "sha256": "11c307aabe125725fed9893e3d3c5589df3ffbf00c14fdda535f857f11f98ca2"
+      "sha256": "11c307aabe125725fed9893e3d3c5589df3ffbf00c14fdda535f857f11f98ca2",
+      "sha256Alt": ["ad771c59aa9317de87a7844e6abf64405e178872edc51ef75e1994263449a664"]
     },
     {
       "model": "vkb-stecs-stg-miniplus-right",
@@ -2863,7 +2929,8 @@
       "page": "https://vkbsimcontrollers.com/products/stecs-space-throttle-system-standard-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260427190350id_/https://vkbsimcontrollers.com/cdn/shop/files/STECS-Standard-STG-L_03_1200.webp",
-      "sha256": "5620a184f1b6890520180478a4dae6617f5e49767a6c58543fa73c55d71e090c"
+      "sha256": "5620a184f1b6890520180478a4dae6617f5e49767a6c58543fa73c55d71e090c",
+      "sha256Alt": ["447d4c26cdaea5051fc6e6fa8c88ce445cd46d1108e364464ef3fa3961f29be7"]
     },
     {
       "model": "vkb-stecs-stg-standard-left",
@@ -2928,7 +2995,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-space-throttle-stg-system-mk-ii-standard",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250822234309id_/https://vkb-sim.com.au/cdn/shop/files/STG-L_03_1200_5689c02b-33de-449d-a794-2e106cf6e522.jpg",
-      "sha256": "94c5aaa8a4e837f13c55a90c470f4657eb5496f309e4a0f5dd81d3cc3d8ec7fa"
+      "sha256": "94c5aaa8a4e837f13c55a90c470f4657eb5496f309e4a0f5dd81d3cc3d8ec7fa",
+      "sha256Alt": ["d933e529ed3069a80901a2dbd7ecb6ef73aab6c29061b403d2b5680851b65a75"]
     },
     {
       "model": "vkb-stecs-stg-standard-left",
@@ -2947,7 +3015,8 @@
       "page": "https://vkb-sim.com.au/products/stecs-space-throttle-stg-system-mk-ii-standard",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20250823001947id_/https://vkb-sim.com.au/cdn/shop/files/STG-L_04_1200_64041cf6-d2e1-458b-a6ee-cd21475f7d06.jpg",
-      "sha256": "813041cc4c782f96a6c52298007d9b436ecbfd9f1f8ff9bdfd1b83f326e4c3e6"
+      "sha256": "813041cc4c782f96a6c52298007d9b436ecbfd9f1f8ff9bdfd1b83f326e4c3e6",
+      "sha256Alt": ["3bcb8084da171ac79fce5c018a030ff5d811679653eb9e005437144b778d90f1"]
     },
     {
       "model": "vkb-stecs-stg-standard-right",
@@ -3047,7 +3116,8 @@
       "page": "https://vkbsimcontrollers.com/products/t-rudders-mk-v-rudder-pedals-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426120336id_/https://vkbsimcontrollers.com/cdn/shop/files/T-Rudder_1200_01.webp",
-      "sha256": "5aaa1b9b67fa17dbb890d62c17785e0495e6832f6017e573613853d6a031a604"
+      "sha256": "5aaa1b9b67fa17dbb890d62c17785e0495e6832f6017e573613853d6a031a604",
+      "sha256Alt": ["be72223679b0a32229ddf300333d4af6ef5c00b5999cd59b925ef853a23f0ed5"]
     },
     {
       "model": "vkb-t-rudder-mk5",
@@ -3065,7 +3135,8 @@
       "page": "https://vkbsimcontrollers.com/products/t-rudders-mk-v-rudder-pedals-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426120304id_/https://vkbsimcontrollers.com/cdn/shop/files/T-Rudder_1200_02.webp",
-      "sha256": "7cb32974828dd23be2f57c58b07032c924c3b6fccd337c47bf78fbfc66bcbbef"
+      "sha256": "7cb32974828dd23be2f57c58b07032c924c3b6fccd337c47bf78fbfc66bcbbef",
+      "sha256Alt": ["517f1ae5737acbfbae5ff89a2afad299f4d8a02f4ce89a4c9aedc18d02951f6a"]
     },
     {
       "model": "vkb-t-rudder-mk5",
@@ -3083,7 +3154,8 @@
       "page": "https://vkbsimcontrollers.com/products/t-rudders-mk-v-rudder-pedals-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426120031id_/https://vkbsimcontrollers.com/cdn/shop/files/T-Rudder_1200_05.webp",
-      "sha256": "66abe4dd503cc6c6adad762823c694b1aa5afd50eb19e4e51146c0afda3fa77a"
+      "sha256": "66abe4dd503cc6c6adad762823c694b1aa5afd50eb19e4e51146c0afda3fa77a",
+      "sha256Alt": ["b73fce0b8a60f56351edf32dd425fac21e7c5c84b46b9661da22e96c1676fc25"]
     },
     {
       "model": "vkb-t-rudder-mk5",
@@ -3092,7 +3164,8 @@
       "page": "https://vkbsimcontrollers.com/products/t-rudders-mk-v-rudder-pedals-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426120052id_/https://vkbsimcontrollers.com/cdn/shop/files/T-Rudder_1200_06.webp",
-      "sha256": "7a8206a2bea4ecd5bcbe5e00a83ddccd3ab53595c600a84c98a523614a1b0910"
+      "sha256": "7a8206a2bea4ecd5bcbe5e00a83ddccd3ab53595c600a84c98a523614a1b0910",
+      "sha256Alt": ["740a369aad242f243832c782e1e27ce8fa6816ca5dd9c2c2eaa7fbb97f12b850"]
     },
     {
       "model": "vkb-t-rudder-mk5",
@@ -3101,7 +3174,8 @@
       "page": "https://vkbsimcontrollers.com/products/t-rudders-mk-v-rudder-pedals-us",
       "confidence": "medium",
       "archive": "https://web.archive.org/web/20260426120315id_/https://vkbsimcontrollers.com/cdn/shop/files/T-Rudder_1200_07.webp",
-      "sha256": "0b66053f24384e8b24d599c30e4a705cc6a5115d7ba142672e03957bc01ad285"
+      "sha256": "0b66053f24384e8b24d599c30e4a705cc6a5115d7ba142672e03957bc01ad285",
+      "sha256Alt": ["6f1aa71b1d0b09b91f9648a53739815aced97a656dbd350bb8f7d5d9cb34afcc"]
     },
     {
       "model": "vkb-t-rudder-mk5",
@@ -3112,6 +3186,68 @@
       "confidence": "medium",
       "shows": ["pedals.axis.rudder"],
       "archive": "https://web.archive.org/web/20260915182543id_/https://vkbsimcontrollers.com/cdn/shop/files/T-Rudder_1200_03.webp?v=1769348192"
+    },
+    {
+      "model": "vkb-black-mamba",
+      "url": "http://vkb-sim.pro/wp-content/uploads/2015/01/BM_mk1_1-400x284.jpg",
+      "view": "three-quarter",
+      "page": "http://vkb-sim.pro/project/black-mamba-mk1/",
+      "confidence": "low",
+      "archive": "https://web.archive.org/web/20210428100746id_/https://vkb-sim.pro/wp-content/uploads/2015/01/BM_mk1_1-400x284.jpg",
+      "sha256": "d0e3c867084f7279a295f8bbd8da508b4ae9fc96a27be30700e50d50e7b1d70f"
+    },
+    {
+      "model": "vkb-t-rudder-mk2",
+      "url": "http://vkb-sim.pro/wp-content/uploads/2015/01/T-RDR-2-400x284.jpg",
+      "view": "front",
+      "page": "http://vkb-sim.pro/project/t-rudder-mk1-2/",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20210428084028id_/https://vkb-sim.pro/wp-content/uploads/2015/01/T-RDR-2-400x284.jpg",
+      "sha256": "2b1e7ba9361a772d06e83285d9db2f0d8a94827e7ea399a9d6492d9d050e97f6"
+    },
+    {
+      "model": "vkb-tinybox",
+      "url": "http://vkb-sim.pro/wp-content/uploads/2015/01/TinyBox.jpg",
+      "view": "three-quarter",
+      "page": "http://vkb-sim.pro/project/t-rudder-mk1-2/",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20200227105631id_/http://vkb-sim.pro/wp-content/uploads/2015/01/TinyBox.jpg",
+      "sha256": "9a6cd07197f0212fc4aa1a18c8bd8f02bbaebc5311f565465b89abecf8224306"
+    },
+    {
+      "model": "vkb-throttlebox",
+      "url": "http://vkb-sim.pro/wp-content/uploads/2015/01/ThrottleBox-400x284.jpg",
+      "view": "three-quarter",
+      "page": "http://vkb-sim.pro/project/t-rudder-mk1-2/",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20210426123338id_/https://vkb-sim.pro/wp-content/uploads/2015/01/ThrottleBox-400x284.jpg",
+      "sha256": "dced4a91306b1d60abb0491301880f4b0c9f4a22ec1d25645abd8fde474322ad"
+    },
+    {
+      "model": "vkb-gladiator-nxt-left",
+      "url": "https://vkbcontrollers.com/wp-content/uploads/2020/08/SCG-L_750-1.jpg",
+      "view": "three-quarter",
+      "page": "https://web.archive.org/web/20200822035133/https://vkbcontrollers.com/?product=gladiator-nxt",
+      "sha256": "4ca492378835f91c93567fc3f0db5248cfb04e81d134636e8fa503ed483aae8b",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20211010065336id_/https://i2.wp.com/vkbcontrollers.com/wp-content/uploads/2020/08/SCG-L_750-1.jpg",
+      "site": "vkbcontrollers.com (archived)",
+      "width": 750,
+      "height": 750,
+      "shows": "VKB Gladiator NXT (non-EVO, Aug 2020 product page) with SCG grip, LEFT hand, standard. The page's WooCommerce variation data maps variant 'GNX Standard Left' to image 'SCG-L_750' (Right = SCG-R_750, Premium Left = SCG-L-P_750). Uploaded 2020-08, before the EVO (2022)."
+    },
+    {
+      "model": "vkb-gladiator-nxt-left",
+      "url": "https://vkbcontrollers.com/wp-content/uploads/2020/08/SCG-L_DSC06566_750.jpg",
+      "view": "side",
+      "page": "https://web.archive.org/web/20200822035133/https://vkbcontrollers.com/?product=gladiator-nxt",
+      "sha256": "49b111e1244df52d4401ba1cb57b8dc44a17a79edc04dc4064f001e493e121ee",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20211010065320id_/https://i2.wp.com/vkbcontrollers.com/wp-content/uploads/2020/08/SCG-L_DSC06566_750.jpg",
+      "site": "vkbcontrollers.com (archived)",
+      "width": 750,
+      "height": 750,
+      "shows": "Gallery photo from the same non-EVO Gladiator NXT page; filename prefix SCG-L_ (standard left, same naming as the variant image). Medium because only the filename, not variation data, ties it to the left grip."
     }
   ]
 }

@@ -97,7 +97,7 @@ namespace JoyPro.Engine
                 catch (Exception ex)
                 {
                     Send('O', new byte[0]);
-                    Send('E', Utf8.GetBytes("engine error: bad server request: " + ex.Message));
+                    Send('E', Utf8.GetBytes("engine error: bad server request: " + WriteProblems.Text(ex)));
                     Send('X', Utf8.GetBytes("1"));
                     continue;
                 }
@@ -201,8 +201,22 @@ namespace JoyPro.Engine
             {
                 JoyPro.Logging.JoyProLog.Warn("Server", "Could not put back the engine's last-profile note after the warm-up", ex);
             }
-            if (File.Exists(emptyProfile))
-                File.Delete(emptyProfile);
+            // (2.7.7, a tester's server crashed here: "being used by another process", e.g. a virus scanner reading the fresh
+            // temp file) The throwaway profile is removed when it can be; a locked one stays in Temp, never a crash.
+            for (int attempt = 0; attempt < 5 && File.Exists(emptyProfile); attempt++)
+            {
+                try
+                {
+                    File.Delete(emptyProfile);
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    if (attempt == 4)
+                        JoyPro.Logging.JoyProLog.Warn("Server", "The warm-up's temporary profile stays in Temp (in use by another program)", ex);
+                    else
+                        System.Threading.Thread.Sleep(100 * (attempt + 1));
+                }
+            }
             JoyPro.Logging.JoyProLog.Info("Server", "Warm-up done in " + watch.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture) + " ms");
         }
 
@@ -554,7 +568,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                Console.WriteLine("load corrections: self-test failed: " + ex.Message);
+                Console.WriteLine("load corrections: self-test failed: " + WriteProblems.Text(ex));
                 return false;
             }
             finally
@@ -617,7 +631,7 @@ namespace JoyPro.Engine
                 // Program.Execute handles the command's own errors; this is the server's.
                 try
                 {
-                    stderr.WriteLine("engine error: " + ex.Message);
+                    stderr.WriteLine("engine error: " + WriteProblems.Text(ex));
                 }
                 catch (Exception)
                 {

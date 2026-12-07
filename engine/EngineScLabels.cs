@@ -106,7 +106,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Error = "global.ini could not be read from " + archive + ": " + ex.Message;
+                result.Error = "global.ini could not be read from " + archive + ": " + WriteProblems.Text(ex);
                 return result;
             }
             if (ini == null)

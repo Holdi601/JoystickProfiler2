@@ -110,7 +110,7 @@ public sealed partial class DeviceReferenceViewModel
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            result = new DeviceImageCache.DownloadResult(null, T("The download failed: {0}", ex.Message));
+            result = new DeviceImageCache.DownloadResult(null, T("The download failed: {0}", UiErrors.Text(ex)));
         }
         finally
         {
@@ -156,7 +156,7 @@ public sealed partial class DeviceReferenceViewModel
         }
         catch (Exception ex)
         {
-            ReferencePhotoStatus = T("Could not open {0}: {1}", "Explorer", ex.Message);
+            ReferencePhotoStatus = T("Could not open {0}: {1}", "Explorer", UiErrors.Text(ex));
         }
     }
 

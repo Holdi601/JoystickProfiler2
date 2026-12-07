@@ -127,8 +127,9 @@ public static class DeviceLayoutReset
             if (Directory.Exists(backup.Folder) && !Directory.EnumerateFiles(backup.Folder, "*", SearchOption.AllDirectories).Any())
                 Directory.Delete(backup.Folder, recursive: true);
         }
-        catch (IOException)
+        catch (IOException writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
         }
         DeviceReferenceService.Reload();
         return restored;

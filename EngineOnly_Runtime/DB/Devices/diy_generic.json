@@ -170,13 +170,14 @@
    "hand": "none",
    "identify": {
     "vidPids": [
-     "1DD2:1001"
+     "1DD2:1001",
+     "16C0:05BA"
     ],
     "names": [
      "BU0836A Interface",
      "Leo Bodnar BU0836A"
     ],
-    "note": "DIY/generic board: no fixed layout, every function depends on the builder's wiring. 8 axes (12-bit), 32 buttons, 8-way hat. PID unverified."
+    "note": "DIY/generic board: no fixed layout, every function depends on the builder's wiring. 8 axes (12-bit), 32 buttons, 8-way hat. MobiFlight's BU0836A definition (matched on real boards by VID:PID + name) gives 16C0:05BA with the name 'BU0836A Interface'. The older catalog id 1DD2:1001 has no source and stays only until a second source confirms or removes it."
    },
    "productUrl": "https://www.leobodnar.com/products/BU0836A/",
    "sources": [
@@ -347,13 +348,14 @@
    "hand": "none",
    "identify": {
     "vidPids": [
-     "1DD2:1002"
+     "1DD2:1002",
+     "1DD2:22A0"
     ],
     "names": [
      "BU0836X Interface",
      "Leo Bodnar BU0836X"
     ],
-    "note": "DIY/generic board: no fixed layout, every function depends on the builder's wiring. 12-bit, 8 axes, 32 buttons. PID unverified."
+    "note": "DIY/generic board: no fixed layout, every function depends on the builder's wiring. 12-bit, 8 axes, 32 buttons. MobiFlight's BU0836X definition gives 1DD2:22A0 with the name 'BU0836X Interface'. The older catalog id 1DD2:1002 has no source and stays only until a second source confirms or removes it."
    },
    "productUrl": "https://www.leobodnar.com/shop/index.php?main_page=product_info&products_id=180",
    "sources": [
@@ -1554,6 +1556,31 @@
    ],
    "confidence": "medium",
    "axes": [],
+   "controls": [],
+   "virtual": true
+  },
+  {
+   "id": "simhub-controller-remapper-bridge",
+   "name": "SimHub Controller Remapper Bridge (virtual)",
+   "vendor": "SimHub",
+   "kind": "other",
+   "hand": "none",
+   "virtual": true,
+   "identify": {
+    "vidPids": [
+     "8888:9778"
+    ],
+    "names": [
+     "SimHub Controller Remapper Bridge"
+    ],
+    "note": "Virtual device of SimHub's Controller Remapper: it passes on the inputs of a real device (which SimHub hides from the games), one bridge per remapped device. No hardware: JoyPro asks per bridge which real device it stands for and uses that device's layout and picture. 8888:9778 and the name seen in a tester's support file (2026-12, three bridges: MOZA MTP, MOZA AB9 stick, WinWing KA-50 collective)."
+   },
+   "productUrl": "https://www.simhubdash.com/",
+   "sources": [
+    "https://www.simhubdash.com/"
+   ],
+   "confidence": "medium",
+   "axes": [],
    "controls": []
   },
   {
@@ -2176,7 +2203,10 @@
    "kind": "controller",
    "hand": "none",
    "identify": {
-    "note": "DIY/generic board: no fixed layout, every function depends on the builder's wiring. Original BU0836 board with through-hole connectors: 8 analog inputs (12-bit), 32 buttons / 16 encoders, 8-way POV hat input. Vendor id 1DD2; product id not published."
+    "note": "DIY/generic board: no fixed layout, every function depends on the builder's wiring. Original BU0836 board with through-hole connectors: 8 analog inputs (12-bit), 32 buttons / 16 encoders, 8-way POV hat input. 16C0:05B5 'BU0836' per usb.ids (the original board used the shared V-USB/VOTI vendor id 16C0, later boards Leo Bodnar's own 1DD2). HID product name not verified. Leo Bodnar's pages publish no USB ids.",
+    "vidPids": [
+     "16C0:05B5"
+    ]
    },
    "productUrl": "https://www.leobodnar.com/shop/index.php?main_page=product_info&cPath=94&products_id=203",
    "sources": [
@@ -3007,6 +3037,305 @@
     }
    ],
    "vendor": "DIY / Generic"
+  },
+  {
+   "id": "teensy-flightsim-controls",
+   "name": "Teensy board, USB type 'Flight Sim Controls' / 'Flight Sim Controls + Joystick' (Teensyduino)",
+   "kind": "controller",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "16C0:0488"
+    ],
+    "names": [
+     "Teensy Flight Sim Controls"
+    ],
+    "note": "DIY/generic board: no fixed layout, every function depends on the builder's wiring. PJRC's Teensyduino core (usb_desc.h) gives both USB types VID 16C0, PID 0488, manufacturer 'Teensyduino', product 'Teensy Flight Sim Controls' (usb.ids: 'Teensyduino Flight Sim Controls'). Plain 'Flight Sim Controls' talks to the X-Plane plugin only and has no game controller; 'Flight Sim Controls + Joystick' adds the standard Teensy joystick (usb_desc.c report descriptor): 32 buttons, one 8-way hat (POV 1, not listed as a control), X, Y, Z, Rz and two sliders (10-bit). Inputs below are that descriptor's order; which switch or lever sits on them depends on the sketch. Other Teensy USB types with a joystick use other PIDs (0482 Keyboard+Mouse+Joystick, 0487 Serial+Keyboard+Mouse+Joystick)."
+   },
+   "productUrl": "https://www.pjrc.com/teensy/td_flightsim.html",
+   "sources": [
+    "https://github.com/PaulStoffregen/cores/blob/master/teensy4/usb_desc.h",
+    "https://github.com/PaulStoffregen/cores/blob/master/teensy4/usb_desc.c",
+    "http://www.linux-usb.org/usb.ids"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "panel.axis.1"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "panel.axis.2"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "panel.axis.3"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "panel.axis.4"
+    },
+    {
+     "input": "JOY_SLIDER1",
+     "control": "panel.axis.5"
+    },
+    {
+     "input": "JOY_SLIDER2",
+     "control": "panel.axis.6"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "panel.button.1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "panel.button.3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "panel.button.4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "panel.button.5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "panel.button.6",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "panel.button.7",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "panel.button.8",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "panel.button.9",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "panel.button.10",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "panel.button.11",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "panel.button.12",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "panel.button.13",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "panel.button.14",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "panel.button.15",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "panel.button.16",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "panel.button.17",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "panel.button.18",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "panel.button.19",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "panel.button.20",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.button.21",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.button.22",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.button.23",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.button.24",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.button.25",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.button.26",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "panel.button.27",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "panel.button.28",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "panel.button.29",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "panel.button.30",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "panel.button.31",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "panel.button.32",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "lufa-joystick-demo",
+   "name": "LUFA Joystick Demo firmware (AVR USB, reused by DIY builds)",
+   "kind": "controller",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "03EB:2043"
+    ],
+    "names": [
+     "LUFA Joystick Demo"
+    ],
+    "note": "DIY/generic board: no fixed layout, every function depends on the builder's wiring. 03EB:2043 is the LUFA library's Joystick demo id (Atmel VID; usb.ids 'LUFA Joystick Demo Application'); manufacturer 'LUFA Library', product 'LUFA Joystick Demo'. The stock demo reports X, Y, Z (8-bit) and 2 buttons (Demos/Device/ClassDriver/Joystick); DIY builds that keep the id often change the descriptor, so the inputs below are the stock demo only. Early Virpil firmware also used LUFA demo ids (03EB:2042-2054, see virpil.json); 2043 was not seen on a Virpil device."
+   },
+   "productUrl": "https://www.fourwalledcubicle.com/LUFA.php",
+   "sources": [
+    "https://github.com/abcminiuser/lufa/blob/master/Demos/Device/ClassDriver/Joystick/Descriptors.c",
+    "https://github.com/abcminiuser/lufa/blob/master/LUFA/Drivers/USB/Class/Common/HIDClassCommon.h",
+    "http://www.linux-usb.org/usb.ids"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "panel.axis.1"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "panel.axis.2"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "panel.axis.3"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "panel.button.1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.2",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "footcontrol-usb-3pedal",
+   "name": "Footcontrol USB 3-pedal foot switch (dictation foot control, VID 0911)",
+   "kind": "buttonbox",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "0911:1844"
+    ],
+    "names": [
+     "Footcontrol USB"
+    ],
+    "note": "Three-pedal USB foot switch made for dictation/transcription; VID 0911 is Philips Speech Processing (usb.ids), PID 1844 is not in usb.ids, so the exact Philips model (LFH 2210/2310/2320/2330 family) is not verified. HID name 'Footcontrol USB' and the button numbers from a community Elite Dangerous button map of a real unit: button 1 left pedal, 2 right pedal, 3 middle pedal (left to right: 1, 3, 2). Pedals are plain buttons, no axes."
+   },
+   "sources": [
+    "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/09111844.buttonMap",
+    "http://www.linux-usb.org/usb.ids"
+   ],
+   "confidence": "medium",
+   "axes": [],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "panel.button.1",
+     "label": "left pedal",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "panel.button.2",
+     "label": "middle pedal",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.3",
+     "label": "right pedal",
+     "type": "momentary"
+    }
+   ]
   }
  ]
 }

@@ -186,6 +186,7 @@ public sealed class DevicePhotoList
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
+            JoyPro.Gui.Services.UiErrors.Note(ex);
             return Outcome.Rejected;
         }
         finally
@@ -197,6 +198,7 @@ public sealed class DevicePhotoList
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
+                JoyPro.Gui.Services.UiErrors.Note(ex);
             }
         }
     }

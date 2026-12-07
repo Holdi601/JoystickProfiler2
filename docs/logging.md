@@ -214,7 +214,8 @@ it was `Documents\JoyPro2 Problem Reports`: at the first start of 2.5.0 (and bef
 into the new folder once (`ProblemReporter.MigrateOldFolder`); a file whose name the new folder already has stays in
 the old one, the old folder goes when it is empty, and the GUI log says how many moved and stayed.
 
-Nothing is uploaded automatically and JoyPro has no upload endpoint. The zip is the support file (table above) plus:
+The zip is never uploaded (the automatic problem reports below are separate, short and only with the user's yes). The
+zip is the support file (table above) plus:
 
 | Entry | Content |
 |---|---|
@@ -229,6 +230,38 @@ All text entries are scrubbed. Reading a report: start with `report.txt` (what t
 the report time, follow `Call gui-N` into the engine log (`c:gui-N`), and check `WARN`/`ERROR` lines and the
 `[Output] stderr` blocks.
 
+## Automatic problem reports
+
+2.7.7 (`Services\AutoReports.cs`, `Services\AutoReportSender.cs`, `MainWindowViewModel.AutoReports.cs`; the relay:
+`tools/report-relay`, its setup `tools/report-relay/SETUP.md`). Three kinds, each one JSON file in
+`<data>\Reports\pending` (the relay's schema 1, scrubbed already on disk):
+
+| Kind | Made by | Holds |
+|---|---|---|
+| `crash` | `CrashReporter.Write` (UI thread, unobserved tasks, the AppDomain's unhandled exceptions, the main loop), synchronously before the process may end; engine crashes (`CrashReports\engine-*.txt` of engines the app started) are taken over at the next send (`ImportEngineCrashes`; the first time the reports already there are only noted, `Reports\engine-crashes-queued.txt`) | exception type, message, frames and text (an AggregateException / TargetInvocationException with one inner exception: that one), context, the last engine activity, the touched files (the engine's `read:` / `written:` lines, the exception's file) |
+| `error` | `UiErrors.Text`: a write Windows refused, once per folder and problem in a session (as the folder question) | the folder, the problem (`blocked`, `access-denied`, `full`, ...), the exception |
+| `wrong-detection` | `WrongDetection.Queue` ("Wrong device?") | the device's VID:PID, HID name, inputs, guess and pick (`wrong-detection-*.json`, its own field names) |
+
+Every report also carries the version, Windows, .NET, the language and the connected devices (name, VID:PID, model).
+The same problem is queued once per session; at most 50 wait. `AutoReports.BuildPayload` makes the relay's JSON: the
+user's box "Also send the contents of these files" adds up to 10,000 characters of each touched file (30,000 together),
+everything is scrubbed (`LogScrubber`) and cut to 60 KB (the relay takes 64 KB).
+
+Sending (`AutoReportSender`): only with the user's yes (`<data>\Reports\settings.json` `consent`: ask / yes / no) or on
+**Send now**. No polling: a run at the start (after the devices are known) and one after each new report; at most 10
+reports a run. The relay's answer `{ "ok": true, "issue": n }` moves the file to `Reports\sent\<name>-issue-<n>.json`;
+400 / 404 / 413 / 415 / 422 (the relay will never take it) to `Reports\rejected`; offline, 429 and 5xx keep it, with one
+retry later (1, 5, 15, 60 minutes, the relay's `Retry-After` wins; the next start sends anyway). A crash that ends the
+process is not sent from the dying process (a send cut off halfway would come twice); the next start sends it. The
+relay's address is `url` in `DB\Reports\relay.json` (only https; empty until the relay is set up: then everything stays
+queued).
+
+The relay (Cloudflare Worker) checks the schema and size, limits per address and per day, scrubs again, finds
+duplicates by a fingerprint (crash / error: exception type + top frames, JoyPro's own first + version; wrong device:
+VID:PID + name + picked model) and comments "Seen again (N reports so far)" on the open issue instead of a new one
+(the first five, then every tenth). `tools/report-relay/pull_open_reports.ps1` lists the open `auto-report` issues by
+kind (read-only, `gh`); the engine smoke test and `tools/publish_release.ps1` print it as an information step.
+
 ## Tests
 
 - `gui\JoyPro.Ffb.Core.Tests\LoggingTests.cs`: retention (old files deleted, recent kept, settings files kept), the
@@ -236,6 +269,10 @@ the report time, follow `Call gui-N` into the engine log (`c:gui-N`), and check 
   header and line format with correlation ids, level filtering, rolling at the size cap and the daily limit, rate
   limiting, and the scrubbing rules (paths, user and PC name, e-mail, secrets kept apart from ordinary words, Steam
   and account ids).
+- `gui\JoyPro.Gui.Tests\AutoReportTests.cs`: the automatic problem reports (queued once and scrubbed, refused writes,
+  engine crashes, the "Wrong device?" payload, file contents only when ticked, under 60 KB; the sender against a local
+  fake relay: nothing without the yes, Send now, offline / 429 / 503 keep the reports, 400 puts them aside; the answer
+  surviving a restart, the Start page and welcome question). The relay: `npm test` in `tools/report-relay`.
 - `gui\JoyPro.Gui.Tests\AppServicesTests.cs`: the problem report zip (recent logs only, crash reports, engine output,
   optional profile, scrubbed contents, the issue link without secrets).
 - `engine\tests\engine_smoke_test.ps1` sends every engine and JoyPro.Ffb log of the run to a temp folder

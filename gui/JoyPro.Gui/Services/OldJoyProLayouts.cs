@@ -154,8 +154,9 @@ public static class OldJoyProLayouts
                 File.SetLastWriteTimeUtc(destination, File.GetLastWriteTimeUtc(source));
                 copied++;
             }
-            catch (Exception)
+            catch (Exception writeError)
             {
+                JoyPro.Gui.Services.UiErrors.Note(writeError);
                 // A file that cannot be read is left out.
             }
         }

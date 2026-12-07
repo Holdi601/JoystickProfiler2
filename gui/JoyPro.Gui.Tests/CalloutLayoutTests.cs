@@ -149,6 +149,58 @@ public sealed class CalloutLayoutTests
         }
     }
 
+    // (2.7.7, a tester's FSSB with the Tianhang F-16 grip: the drawing showed 2 thumb buttons and 38 base buttons without a
+    // table) A drawing shows only controls that have a table with a line; a control without a known number gets a table
+    // that says so; spare, attached-panel and unconfirmed inputs are listed under "Other controls" and are not drawn.
+    [Fact]
+    public void Drawings_ShowOnlyControlsWithATableAndALine()
+    {
+        DeviceCatalog catalog = Catalog;
+        List<string> bad = [];
+        int hidden = 0;
+        foreach (RefDevice model in catalog.Devices)
+        {
+            (DeviceSchematic schematic, Dictionary<string, double[]> known) = Drawing(catalog, model);
+            CalloutSheet sheet = CalloutLayouter.Arrange(schematic, known, schematic.Width, schematic.Height, null);
+            HashSet<string> spotted = sheet.SpottedParts();
+            DeviceSchematic shown = schematic.ShownBy(sheet);
+            bad.AddRange(shown.Shapes.Where(s => s.Part.Length > 0 && !spotted.Contains(s.Part)).Select(s => model.Id + ": " + s.Part + " drawn without a table").Distinct());
+            bad.AddRange(schematic.Markers.Where(m => (m.HasInputs || m.Inputs.Any(i => i.Control.Length > 0)) && !CalloutLayouter.NoSwitchOfItsOwn(m) && !spotted.Contains(m.Id))
+                .Select(m => model.Id + ": " + m.Id + " has no table"));
+            if (shown.Shapes.Count < schematic.Shapes.Count)
+                hidden++;
+        }
+        Assert.True(bad.Count == 0, string.Join("; ", bad.Take(20)));
+        Assert.InRange(hidden, 1, 10);
+
+        // The Tianhang F-16 grip: its unconfirmed thumb buttons and the base's spare inputs are not drawn.
+        RefDevice tianhang = catalog.Find("tianhang-f16-grip")!;
+        (DeviceSchematic grip, Dictionary<string, double[]> gripKnown) = Drawing(catalog, tianhang);
+        CalloutSheet gripSheet = CalloutLayouter.Arrange(grip, gripKnown, grip.Width, grip.Height, null);
+        List<string> left = grip.Shapes.Select(s => s.Part).Except(grip.ShownBy(gripSheet).Shapes.Select(s => s.Part)).Distinct().ToList();
+        Assert.NotEmpty(left);
+        Assert.All(left, p => Assert.True(CalloutLayouter.NoSwitchOfItsOwn(grip.Markers.Single(m => m.Id == p)), p));
+    }
+
+    // (2.7.7, MOZA FMP18 DDI) A knob push without a known number has a row that says so; a number taken from binds only is
+    // marked "not confirmed".
+    [Fact]
+    public void FmpDdi_KnobPushes_NoNumberAndUnconfirmedRows()
+    {
+        DeviceCatalog catalog = Catalog;
+        foreach (string id in new[] { "moza-fmp18-ddi", "moza-fmp18-ddi-right" })
+        {
+            (DeviceSchematic schematic, Dictionary<string, double[]> known) = Drawing(catalog, catalog.Find(id)!);
+            List<CalloutTable> tables = CalloutLayouter.BuildTables(schematic, known);
+            CalloutRow brt = tables.Single(t => t.Parts.Contains("panel.encoder.1")).Rows.Single(r => r.Label == "Press");
+            Assert.True(brt.NoNumber, id);
+            Assert.Equal(string.Empty, brt.Input);
+            CalloutRow cont = tables.Single(t => t.Parts.Contains("panel.encoder.2")).Rows.Single(r => r.Input == "JOY_BTN29");
+            Assert.True(cont.Unsure, id);
+            Assert.False(cont.NoNumber, id);
+        }
+    }
+
     [Fact]
     public void GenericButtonBox_GetsAButtonBankGrid()
     {
@@ -229,6 +281,38 @@ public sealed class CalloutLayoutTests
         return (set, SchematicBuilder.Build(model, catalog.BaseOf(model)));
     }
 
+    // (2.7.7) A keypad on a close-up photo (the ICP's keys sit too far apart for the search) is a grid the layout
+    // defines (CalloutSheet.Grids): arranging keeps it, the shipped sheet is shown as it is, a split still works.
+    [Fact]
+    public void LayoutDefinedGrid_IsKeptByArrangingAndShowing()
+    {
+        DeviceCatalog catalog = Catalog;
+        (DeviceLayoutSet set, DeviceSchematic schematic) = Shipped(catalog, "simgears-f16-icp-pro.front.json");
+        CalloutSheet saved = set.Callouts!;
+        Assert.Equal(3, saved.Grids.Count);
+        Assert.Equal(3, CalloutSheet.Parse(saved.ToJson())!.Grids.Count);
+
+        // Without the definition the keys are single tables; with it one 4 x 3 keypad.
+        Assert.DoesNotContain(CalloutLayouter.Arrange(schematic, set.Markers, saved.PictureWidth, saved.PictureHeight, null).Tables, t => t.Parts.Contains("panel.button.7") && t.IsGrid);
+        CalloutSheet arranged = CalloutLayouter.Arrange(schematic, set.Markers, saved.PictureWidth, saved.PictureHeight, saved);
+        CalloutTable keypad = arranged.Table("grid:panel.button.7")!;
+        Assert.Equal(12, keypad.Parts.Count);
+        Assert.Equal(4, keypad.Columns);
+        Assert.Contains(keypad.Rows, r => r.Part == "panel.button.17" && r.GridRow == 0 && r.GridCol == 3);
+        Assert.Equal(3, arranged.Grids.Count);
+
+        CalloutSheetViewModel vm = new();
+        vm.Show(schematic, set.Markers, saved.PictureWidth, saved.PictureHeight, saved);
+        Assert.Equal(saved.ToJson(), vm.Sheet!.ToJson());
+        vm.SplitGroup(vm.Sheet.Table("grid:panel.button.7")!);
+        Assert.Null(vm.Sheet!.Table("grid:panel.button.7"));
+        Assert.Contains(vm.Sheet.Tables, t => t.Parts.Count == 1 && t.Parts[0] == "panel.button.17");
+        vm.Regroup();
+        Assert.NotNull(vm.Sheet!.Table("grid:panel.button.7"));
+        vm.ResetLayout();
+        Assert.NotNull(vm.Sheet!.Table("grid:panel.button.7"));
+    }
+
     // Keypads get ONE grid table per block of keys, laid out like the keys, with ONE line each; names do not matter.
     [Theory]
     [InlineData("winwing-pfp-4.main.json", 60)]
@@ -257,7 +341,13 @@ public sealed class CalloutLayoutTests
             // Every cell holds one key; a key's lines (a switch's up and down) share its cell.
             Assert.Equal(grid.Parts.Count, grid.Rows.Select(r => (r.GridRow, r.GridCol)).Distinct().Count());
             Assert.All(grid.Rows.GroupBy(r => r.Part), g => Assert.Single(g.Select(r => (r.GridRow, r.GridCol)).Distinct()));
-            // Down a column the keys go down on the picture.
+            // Down a column the keys go down on the picture (a grouped list of keys that are no keypad: reading order,
+            // a dot on every key).
+            if (grid.Members.Count > 0)
+            {
+                Assert.Equal(grid.Parts.Count, grid.Members.Count);
+                continue;
+            }
             foreach (IGrouping<int, CalloutRow> column in grid.Rows.Where(r => r.Sub == 0).GroupBy(r => r.GridCol))
             {
                 List<double> ys = column.OrderBy(r => r.GridRow).Select(r => set.Markers[r.Part][1]).ToList();
@@ -301,6 +391,7 @@ public sealed class CalloutLayoutTests
     {
         string folder = DevicePhotoDb.LayoutFolderOf(DeviceReferenceTests.ShippedCatalog);
         int good = 0, all = 0;
+        List<string> poor = [];
         foreach (string file in Directory.GetFiles(folder, "*.json"))
         {
             DeviceLayoutSet set = DeviceLayoutSet.Parse(File.ReadAllText(file), file);
@@ -312,9 +403,11 @@ public sealed class CalloutLayoutTests
             Assert.True(check.Crossings <= 12, Path.GetFileName(file) + ": " + check.Crossings + " crossings");
             if (check.Crossings <= 4 && check.Shared == 0)
                 good++;
+            else
+                poor.Add(Path.GetFileName(file) + " (" + check.Crossings + " crossings, " + check.Shared + " shared)");
         }
         Assert.True(all >= 290, all + " shipped sheets");
-        Assert.True(good >= all - 8, good + " of " + all + " shipped sheets are good");
+        Assert.True(good >= all - 8, good + " of " + all + " shipped sheets are good; poor: " + string.Join(", ", poor));
     }
 
     [Fact]

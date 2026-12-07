@@ -65,7 +65,7 @@ namespace JoyPro.Engine.Games
 
         public static string IniPath()
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BANDAI NAMCO Entertainment", "ACE COMBAT 7", "Config", "Input.ini");
+            return Path.Combine(KnownFolders.LocalAppData(), "BANDAI NAMCO Entertainment", "ACE COMBAT 7", "Config", "Input.ini");
         }
 
         public List<string> DiscoverConfigPaths(List<string> warnings)
@@ -481,7 +481,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                errors.Add("Input.ini could not be read: " + ex.Message);
+                errors.Add("Input.ini could not be read: " + WriteProblems.Text(ex));
                 return false;
             }
             Ac7Ini result = new Ac7Ini();
@@ -551,7 +551,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                error = "Input.ini could not be written: " + ex.Message;
+                error = "Input.ini could not be written: " + WriteProblems.Text(ex);
                 return false;
             }
         }

@@ -433,7 +433,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                map.Warnings.Add("Function map could not be read: " + ex.Message);
+                map.Warnings.Add("Function map could not be read: " + WriteProblems.Text(ex));
                 return map;
             }
             map.Version = (int)Number(Get(root, "version"), 1);

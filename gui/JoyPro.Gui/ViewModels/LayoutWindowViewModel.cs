@@ -206,7 +206,7 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
-            Status = T("The layout could not be read: {0}", ex.Message);
+            Status = T("The layout could not be read: {0}", UiErrors.Text(ex));
         }
         finally
         {
@@ -222,7 +222,18 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
         if (planFile != null)
             args.AddRange(["--plan", planFile]);
         else
+        {
             args.Add("--from-profile");
+            // (2.7.7) the grip picked for each base: the aircraft with a grip of their own (kept in the profile) show
+            // theirs, the others this one
+            foreach (KeyValuePair<string, string> choice in DeviceReferenceService.AllChoices())
+            {
+                if (choice.Key.Contains('|') || choice.Key.Contains('=') || choice.Value.Length == 0 ||
+                    choice.Value.StartsWith(DeviceReferenceService.ClassChoicePrefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                args.AddRange(["--grip", choice.Key + "=" + choice.Value]);
+            }
+        }
         return args;
     }
 
@@ -379,7 +390,7 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or IOException or ArgumentException)
         {
-            Status = T("The layout could not be drawn: {0}", ex.Message);
+            Status = T("The layout could not be drawn: {0}", UiErrors.Text(ex));
         }
         finally
         {

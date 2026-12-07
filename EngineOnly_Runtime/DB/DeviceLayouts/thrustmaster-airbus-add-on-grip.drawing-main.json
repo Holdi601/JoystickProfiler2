@@ -30,7 +30,7 @@
  "confidence": "medium",
  "callouts": {
   "version": 1,
-  "width": 3039,
+  "width": 3866,
   "height": 1142,
   "picture": [
    868,
@@ -43,6 +43,87 @@
   "modWidth": 280,
   "otherY": -1,
   "tables": [
+   {
+    "id": "stick.hat.trim",
+    "title": "Trim hat",
+    "parts": [
+     "stick.hat.trim"
+    ],
+    "side": "left",
+    "x": 41,
+    "y": 191.5,
+    "width": 765,
+    "modifier": true,
+    "spot": [
+     0.2286,
+     0.2009
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.hat.trim"
+     },
+     {
+      "input": "",
+      "label": "Up",
+      "icon": "up",
+      "part": "stick.hat.trim",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.trigger",
+    "title": "Trigger",
+    "parts": [
+     "stick.trigger"
+    ],
+    "side": "right",
+    "x": 3060,
+    "y": 308.5,
+    "width": 765,
+    "modifier": true,
+    "spot": [
+     0.7512,
+     0.3113
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "First stage",
+      "icon": "button",
+      "part": "stick.trigger",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.axis.twist",
+    "title": "Twist",
+    "parts": [
+     "stick.axis.twist"
+    ],
+    "side": "left",
+    "x": 41,
+    "y": 508.5,
+    "width": 765,
+    "modifier": true,
+    "spot": [
+     0.2512,
+     0.5
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Axis",
+      "icon": "axis",
+      "part": "stick.axis.twist",
+      "noNumber": true
+     }
+    ]
+   },
    {
     "id": "stick.gimbal",
     "title": "Stick (roll / pitch)",
@@ -76,6 +157,32 @@
   ],
   "lines": [
    {
+    "table": "stick.hat.trim",
+    "points": [
+     [
+      1354.9,
+      254
+     ],
+     [
+      806,
+      254
+     ]
+    ]
+   },
+   {
+    "table": "stick.axis.twist",
+    "points": [
+     [
+      1403.1,
+      571
+     ],
+     [
+      806,
+      571
+     ]
+    ]
+   },
+   {
     "table": "stick.gimbal",
     "points": [
      [
@@ -85,6 +192,19 @@
      [
       806,
       751
+     ]
+    ]
+   },
+   {
+    "table": "stick.trigger",
+    "points": [
+     [
+      2468.1,
+      371
+     ],
+     [
+      3060,
+      371
      ]
     ]
    }

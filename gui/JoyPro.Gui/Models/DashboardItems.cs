@@ -80,6 +80,23 @@ public static class DisplayText
         return alias.Length > 0 ? alias : RealShortDevice(device);
     }
 
+    // (2.7.7) The name with the end of its instance GUID for one of several devices of the same name ("MOZA AB9 FFB Base
+    // · 8002": the AB9 and the MTP on its RJ11 port, three SimHub bridges), so the lists tell them apart; an alias wins.
+    public static string ShortDeviceTagged(string device)
+    {
+        string shown = ShortDevice(device);
+        if (DeviceAliases.Shown(device).Length > 0)
+            return shown;
+        try
+        {
+            return Services.DeviceTwins.IsTwin(device) && Services.DeviceTwins.Tag(device) is { Length: >= 4 } tag ? shown + " · " + tag[^4..].ToUpperInvariant() : shown;
+        }
+        catch (Exception)
+        {
+            return shown;
+        }
+    }
+
     // The device's real name without the instance GUID (never the alias).
     public static string RealShortDevice(string device)
     {

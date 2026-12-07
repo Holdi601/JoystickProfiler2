@@ -223,7 +223,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    report.Warnings.Add("Game data migration failed: " + ex.Message);
+                    report.Warnings.Add("Game data migration failed: " + WriteProblems.Text(ex));
                 }
                 finally
                 {
@@ -298,7 +298,7 @@ namespace JoyPro.Engine
                     }
                     catch (Exception ex)
                     {
-                        report.Warnings.Add("Could not copy " + part + " to the game-data folder: " + ex.Message);
+                        report.Warnings.Add("Could not copy " + part + " to the game-data folder: " + WriteProblems.Text(ex));
                     }
                 }
             }
@@ -339,7 +339,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    report.Warnings.Add("Could not correct the titles of " + Path.Combine(part, "actions.tsv") + ": " + ex.Message);
+                    report.Warnings.Add("Could not correct the titles of " + Path.Combine(part, "actions.tsv") + ": " + WriteProblems.Text(ex));
                 }
             }
         }

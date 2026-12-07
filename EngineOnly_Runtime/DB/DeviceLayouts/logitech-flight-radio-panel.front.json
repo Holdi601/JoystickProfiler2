@@ -55,14 +55,22 @@
   "note": "The panel has two identical rows (upper and lower radio), each with a mode selector, a dual encoder and an ACT/STBY button; the catalog lists only one of each. Placed on the upper row (radio 1); the lower row has no catalog parts. The selector labels on the photo are COM1/COM2/NAV1/NAV2/ADF/DME (+ IDT); the catalog lists 7 positions incl. XPDR.",
   "callouts": {
     "version": 1,
-    "width": 787,
+    "width": 1435,
     "height": 588,
-    "picture": [16, 16, 755, 556],
+    "picture": [340, 16, 755, 556],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "panel.selector.1", "title": "Selector 1", "parts": ["panel.selector.1"], "side": "left", "x": 16, "y": 246.1, "width": 300, "modifier": true, "spot": [0.191, 0.457], "rows": [{"input": "", "label": "1", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "2", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "3", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "4", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "5", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "6", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "7", "icon": "pos", "part": "panel.selector.1", "noNumber": true}]},
+      {"id": "panel.encoder.1", "title": "Encoder 1", "parts": ["panel.encoder.1"], "side": "right", "x": 1119, "y": 266.6, "width": 300, "modifier": true, "spot": [0.741, 0.457], "rows": [{"input": "", "label": "Clockwise", "icon": "right", "part": "panel.encoder.1", "noNumber": true}, {"input": "", "label": "Counter-clockwise", "icon": "left", "part": "panel.encoder.1", "noNumber": true}]},
+      {"id": "panel.button.1", "title": "ACT/STBY", "parts": ["panel.button.1"], "side": "right", "x": 1119, "y": 226.6, "width": 300, "modifier": true, "spot": [0.822, 0.459], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.1", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "panel.selector.1", "points": [[484.2, 270.1], [316, 270.1]]},
+      {"table": "panel.button.1", "points": [[960.6, 271.2], [960.6, 250.6], [1119, 250.6]]},
+      {"table": "panel.encoder.1", "points": [[899.5, 270.1], [899.5, 290.6], [1119, 290.6]]}
+    ]
   }
 }

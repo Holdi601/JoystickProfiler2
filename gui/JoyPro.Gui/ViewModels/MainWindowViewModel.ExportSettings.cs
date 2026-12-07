@@ -344,7 +344,11 @@ public sealed partial class MainWindowViewModel
             game.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(ExportGameItem.IsSelected))
+                {
                     RememberGameTick(game);
+                    // The line above the tiles counts the ticks: keep it in step with the boxes.
+                    ExportGamesStatus = ExportTilesStatus(ExportGames.Where(g => g.Installed).ToList());
+                }
             };
             foreach (ExportPlaneItem plane in game.Planes)
             {

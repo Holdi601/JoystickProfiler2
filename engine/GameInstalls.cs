@@ -43,13 +43,17 @@ namespace JoyPro.Engine
             // The installation for a picked path when the markers alone cannot find it (a Knossos mod three folders below
             // the Knossos folder the user picked); null = not found.
             public Func<string, string> Resolve;
+            // Folder names of the game when it was installed by hand (no Steam, no registry key): looked for on every
+            // drive, in its Games folder, Program Files, Epic Games and GOG folders ("Falcon BMS*": any folder starting
+            // so). Empty: the game's name (without ":" and "™").
+            public string[] FolderNames = new string[0];
         }
 
         private static readonly List<Spec> Specs = new List<Spec>
         {
-            new Spec { GameId = "DCS", Name = "DCS World", SteamApps = new[] { 223750 }, Markers = new[] { @"bin\DCS.exe", @"bin-mt\DCS.exe" },
+            new Spec { GameId = "DCS", FolderNames = new[] { @"DCS World", @"DCS World OpenBeta", @"Eagle Dynamics\DCS World", @"Eagle Dynamics\DCS World OpenBeta", @"DCSWorld" }, Name = "DCS World", SteamApps = new[] { 223750 }, Markers = new[] { @"bin\DCS.exe", @"bin-mt\DCS.exe" },
                 UninstallNames = new[] { "DCS World" }, Places = w => GamePathDiscovery.DetectDcsInstallPaths(w) },
-            new Spec { GameId = "IL2Game", Name = "IL-2 Sturmovik: Great Battles", SteamApps = new[] { 307960 }, Markers = new[] { @"bin\game\Il-2.exe" },
+            new Spec { GameId = "IL2Game", FolderNames = new[] { @"IL-2 Sturmovik Great Battles", @"IL-2 Sturmovik Battle of Stalingrad", @"IL-2 Sturmovik Battle of Moscow", @"IL-2 Sturmovik" }, Name = "IL-2 Sturmovik: Great Battles", SteamApps = new[] { 307960 }, Markers = new[] { @"bin\game\Il-2.exe" },
                 UninstallNames = new[] { "IL-2 Sturmovik" }, Places = w => GamePathDiscovery.DetectIl2InstallPaths(w) },
             // Steam: steamapps\common\IL2Series. Standalone (1C Game Studios' Inno Setup installer, AppId
             // {222bc1b4-be6e-4451-9291-ef5aeb7c64a2}, shown as "Korea. IL2 Series"): the chosen folder (default Program
@@ -58,76 +62,76 @@ namespace JoyPro.Engine
             new Spec { GameId = "IL2Korea", Name = "IL-2 Series: Korea", SteamApps = new[] { 247970 }, Markers = new[] { @"bin\game\IL2Series.exe" },
                 UninstallNames = new[] { "Korea. IL2 Series", "Korea. IL-2 Series", "Korea IL2 Series", "Korea IL-2 Series", "IL-2 Series", "IL2 Series" },
                 UninstallKeys = new[] { "{222bc1b4-be6e-4451-9291-ef5aeb7c64a2}_is1", "Steam App 247970" }, Places = Il2KoreaPlaces },
-            new Spec { GameId = "StarCitizen", Name = "Star Citizen", Markers = new[] { @"LIVE\Bin64\StarCitizen.exe", @"PTU\Bin64\StarCitizen.exe", @"Bin64\StarCitizen.exe" },
+            new Spec { GameId = "StarCitizen", FolderNames = new[] { @"Roberts Space Industries\StarCitizen", @"RSI\StarCitizen", @"StarCitizen" }, Name = "Star Citizen", Markers = new[] { @"LIVE\Bin64\StarCitizen.exe", @"PTU\Bin64\StarCitizen.exe", @"Bin64\StarCitizen.exe" },
                 UninstallNames = new[] { "Star Citizen" }, Places = w => GamePathDiscovery.DetectStarCitizenInstallPaths(w) },
             // MSFS and X-Plane: one game per version (side by side, each with its own installation and config files).
-            new Spec { GameId = "MSFS2024", Name = "Microsoft Flight Simulator 2024", SteamApps = new[] { 2537590 },
+            new Spec { GameId = "MSFS2024", FolderNames = new[] { @"Microsoft Flight Simulator 2024", @"MSFS2024" }, Name = "Microsoft Flight Simulator 2024", SteamApps = new[] { 2537590 },
                 Markers = new[] { "FlightSimulator2024.exe", "UserCfg.opt", @"LocalCache\UserCfg.opt" },
                 UninstallNames = new[] { "Microsoft Flight Simulator 2024" }, Places = w => MsfsPlaces(2024) },
-            new Spec { GameId = "MSFS2020", Name = "Microsoft Flight Simulator 2020", SteamApps = new[] { 1250410 },
+            new Spec { GameId = "MSFS2020", FolderNames = new[] { @"Microsoft Flight Simulator", @"MicrosoftFlightSimulator" }, Name = "Microsoft Flight Simulator 2020", SteamApps = new[] { 1250410 },
                 Markers = new[] { "FlightSimulator.exe", "UserCfg.opt", @"LocalCache\UserCfg.opt" },
                 UninstallNames = new[] { "Microsoft Flight Simulator" }, Places = w => MsfsPlaces(2020) },
-            new Spec { GameId = "XPlane12", Name = "X-Plane 12", SteamApps = new[] { 2014780 }, Markers = new[] { "X-Plane.exe" },
+            new Spec { GameId = "XPlane12", FolderNames = new[] { @"X-Plane 12" }, Name = "X-Plane 12", SteamApps = new[] { 2014780 }, Markers = new[] { "X-Plane.exe" },
                 UninstallNames = new[] { "X-Plane 12" }, Places = w => XPlaneIntegration.InstallLogRoots(12) },
-            new Spec { GameId = "XPlane11", Name = "X-Plane 11", SteamApps = new[] { 269950 }, Markers = new[] { "X-Plane.exe" },
+            new Spec { GameId = "XPlane11", FolderNames = new[] { @"X-Plane 11" }, Name = "X-Plane 11", SteamApps = new[] { 269950 }, Markers = new[] { "X-Plane.exe" },
                 UninstallNames = new[] { "X-Plane 11" }, Places = w => XPlaneIntegration.InstallLogRoots(11) },
-            new Spec { GameId = "WarThunder", Name = "War Thunder", SteamApps = new[] { 236390 }, Markers = new[] { @"win64\aces.exe", "launcher.exe", "aces.exe" },
+            new Spec { GameId = "WarThunder", FolderNames = new[] { @"War Thunder", @"WarThunder" }, Name = "War Thunder", SteamApps = new[] { 236390 }, Markers = new[] { @"win64\aces.exe", "launcher.exe", "aces.exe" },
                 UninstallNames = new[] { "War Thunder" }, Places = w => Existing(Path.Combine(LocalAppData(), "WarThunder"), Path.Combine(ProgramFiles(), "War Thunder")) },
-            new Spec { GameId = "Arma3", Name = "Arma 3", SteamApps = new[] { 107410 }, Markers = new[] { "arma3_x64.exe", "arma3.exe" },
+            new Spec { GameId = "Arma3", FolderNames = new[] { @"Arma 3", @"Bohemia Interactive\Arma 3" }, Name = "Arma 3", SteamApps = new[] { 107410 }, Markers = new[] { "arma3_x64.exe", "arma3.exe" },
                 UninstallNames = new[] { "Arma 3" }, Places = w => RegistryFolders(@"SOFTWARE\Bohemia Interactive\ArmA 3", "main") },
-            new Spec { GameId = "Arma2", Name = "Arma 2", SteamApps = new[] { 33900, 33910 }, Markers = new[] { "arma2.exe" },
+            new Spec { GameId = "Arma2", FolderNames = new[] { @"Arma 2", @"Bohemia Interactive\Arma 2" }, Name = "Arma 2", SteamApps = new[] { 33900, 33910 }, Markers = new[] { "arma2.exe" },
                 UninstallNames = new[] { "Arma 2" }, Places = w => RegistryFolders(@"SOFTWARE\Bohemia Interactive Studio\ArmA 2", "main") },
-            new Spec { GameId = "Arma2OA", Name = "Arma 2: Operation Arrowhead", SteamApps = new[] { 33930 }, Markers = new[] { "ArmA2OA.exe", "arma2oa.exe" },
+            new Spec { GameId = "Arma2OA", FolderNames = new[] { @"Arma 2 Operation Arrowhead", @"Bohemia Interactive\Arma 2 Operation Arrowhead" }, Name = "Arma 2: Operation Arrowhead", SteamApps = new[] { 33930 }, Markers = new[] { "ArmA2OA.exe", "arma2oa.exe" },
                 UninstallNames = new[] { "Arma 2: Operation Arrowhead", "Arma 2 Operation Arrowhead" }, Places = w => RegistryFolders(@"SOFTWARE\Bohemia Interactive Studio\ArmA 2 OA", "main") },
             new Spec { GameId = "ArmaReforger", Name = "Arma Reforger", SteamApps = new[] { 1874880 }, Markers = new[] { "ArmaReforgerSteam.exe", "ArmaReforger.exe", "ArmaReforger_BE.exe" },
                 UninstallNames = new[] { "Arma Reforger" } },
             new Spec { GameId = "Wardogs", Name = "WARDOGS", SteamApps = new[] { 1867240 }, Markers = new[] { "WardogsLauncher-Shipping.exe", @"Wardogs\Binaries\Win64" },
                 UninstallNames = new[] { "WARDOGS" } },
-            new Spec { GameId = "HLLVietnam", Name = "Hell Let Loose: Vietnam", SteamApps = new[] { 3079210 }, Markers = new[] { "HLLVietnam.exe", "Launch_HLL.exe" },
+            new Spec { GameId = "HLLVietnam", FolderNames = new[] { @"Hell Let Loose Vietnam", @"HLLVietnam" }, Name = "Hell Let Loose: Vietnam", SteamApps = new[] { 3079210 }, Markers = new[] { "HLLVietnam.exe", "Launch_HLL.exe" },
                 UninstallNames = new[] { "Hell Let Loose: Vietnam", "Hell Let Loose - Vietnam" } },
-            new Spec { GameId = "Battlefield6", Name = "Battlefield 6", SteamApps = new[] { 2807960 }, Markers = new[] { "bf6.exe" },
+            new Spec { GameId = "Battlefield6", FolderNames = new[] { @"Battlefield 6", @"EA Games\Battlefield 6" }, Name = "Battlefield 6", SteamApps = new[] { 2807960 }, Markers = new[] { "bf6.exe" },
                 UninstallNames = new[] { "Battlefield 6", "Battlefield™ 6" } },
-            new Spec { GameId = "Battlefield2042", Name = "Battlefield 2042", SteamApps = new[] { 1517290 }, Markers = new[] { "BF2042.exe" },
+            new Spec { GameId = "Battlefield2042", FolderNames = new[] { @"Battlefield 2042", @"EA Games\Battlefield 2042" }, Name = "Battlefield 2042", SteamApps = new[] { 1517290 }, Markers = new[] { "BF2042.exe" },
                 UninstallNames = new[] { "Battlefield 2042", "Battlefield™ 2042" } },
-            new Spec { GameId = "AceCombat8", Name = "ACE COMBAT 8: Wings of Theve", SteamApps = new[] { 2288340 }, Markers = new[] { @"Game\Binaries\Win64\AceCombat8.exe", "start_protected_game.exe" },
+            new Spec { GameId = "AceCombat8", FolderNames = new[] { @"ACE COMBAT 8", @"ACE COMBAT 8 Wings of Theve" }, Name = "ACE COMBAT 8: Wings of Theve", SteamApps = new[] { 2288340 }, Markers = new[] { @"Game\Binaries\Win64\AceCombat8.exe", "start_protected_game.exe" },
                 UninstallNames = new[] { "ACE COMBAT 8", "ACE COMBAT™ 8" } },
-            new Spec { GameId = "AceCombat7", Name = "ACE COMBAT 7: Skies Unknown", SteamApps = new[] { 502500 }, Markers = new[] { "Ace7Game.exe", @"Ace7Game\Binaries\Win64" },
+            new Spec { GameId = "AceCombat7", FolderNames = new[] { @"ACE COMBAT 7", @"ACE COMBAT 7 SKIES UNKNOWN" }, Name = "ACE COMBAT 7: Skies Unknown", SteamApps = new[] { 502500 }, Markers = new[] { "Ace7Game.exe", @"Ace7Game\Binaries\Win64" },
                 UninstallNames = new[] { "ACE COMBAT 7", "ACE COMBAT™ 7: SKIES UNKNOWN" } },
             new Spec { GameId = "ProjectWingman", Name = "Project Wingman", SteamApps = new[] { 895870 }, Markers = new[] { "ProjectWingman.exe", @"ProjectWingman\Binaries\Win64\ProjectWingman-Win64-Shipping.exe" },
                 UninstallNames = new[] { "Project Wingman" } },
-            new Spec { GameId = "X4", Name = "X4: Foundations", SteamApps = new[] { 392160 }, Markers = new[] { "X4.exe" },
+            new Spec { GameId = "X4", FolderNames = new[] { @"X4 Foundations", @"Egosoft\X4 Foundations" }, Name = "X4: Foundations", SteamApps = new[] { 392160 }, Markers = new[] { "X4.exe" },
                 UninstallNames = new[] { "X4: Foundations", "X4 Foundations" } },
             // A Knossos (FreeSpace Open) mod: the installation is the mod folder <library>\FotG_2\FotG_2-<version> with its mod.json,
             // in a portable kn_portable\Library on any drive or the library of the installed launcher (FsoInstall).
             new Spec { GameId = "FateOfTheGalaxy", Name = "Fate of the Galaxy", Markers = new[] { "mod.json" },
                 Places = w => Games.FreeSpaceOpen.FsoInstall.ModFolders(FsoMod.FateOfTheGalaxy.ModId, w), Resolve = p => Games.FreeSpaceOpen.FsoInstall.ResolveModFolder(p, FsoMod.FateOfTheGalaxy.ModId) },
-            new Spec { GameId = "EliteDangerous", Name = "Elite Dangerous", SteamApps = new[] { 359320 }, Markers = new[] { "EDLaunch.exe", @"Products\elite-dangerous-odyssey-64\EliteDangerous64.exe", @"Products\elite-dangerous-64\EliteDangerous64.exe" },
+            new Spec { GameId = "EliteDangerous", FolderNames = new[] { @"Elite Dangerous", @"EliteDangerous", @"Frontier\EDLaunch" }, Name = "Elite Dangerous", SteamApps = new[] { 359320 }, Markers = new[] { "EDLaunch.exe", @"Products\elite-dangerous-odyssey-64\EliteDangerous64.exe", @"Products\elite-dangerous-64\EliteDangerous64.exe" },
                 UninstallNames = new[] { "Elite Dangerous" }, Places = w => Existing(Path.Combine(ProgramFilesX86(), "Frontier", "EDLaunch"), Path.Combine(ProgramFiles(), "Frontier", "EDLaunch")) },
-            new Spec { GameId = "FalconBMS", Name = "Falcon BMS", Markers = new[] { @"Bin\x64\Falcon BMS.exe", "Launcher.exe" },
+            new Spec { GameId = "FalconBMS", FolderNames = new[] { @"Falcon BMS*" }, Name = "Falcon BMS", Markers = new[] { @"Bin\x64\Falcon BMS.exe", "Launcher.exe" },
                 UninstallNames = new[] { "Falcon BMS" }, Places = BmsPlaces },
-            new Spec { GameId = "VTOLVR", Name = "VTOL VR (BYOJoystick mod)", SteamApps = new[] { 667970 }, Markers = new[] { "VTOLVR.exe" }, UninstallNames = new[] { "VTOL VR" } },
-            new Spec { GameId = "VTOLVRNative", Name = "VTOL VR (native rudder and brakes)", SteamApps = new[] { 667970 }, Markers = new[] { "VTOLVR.exe" }, UninstallNames = new[] { "VTOL VR" } },
+            new Spec { GameId = "VTOLVR", FolderNames = new[] { @"VTOL VR" }, Name = "VTOL VR (BYOJoystick mod)", SteamApps = new[] { 667970 }, Markers = new[] { "VTOLVR.exe" }, UninstallNames = new[] { "VTOL VR" } },
+            new Spec { GameId = "VTOLVRNative", FolderNames = new[] { @"VTOL VR" }, Name = "VTOL VR (native rudder and brakes)", SteamApps = new[] { 667970 }, Markers = new[] { "VTOLVR.exe" }, UninstallNames = new[] { "VTOL VR" } },
             new Spec { GameId = "GRebels", Name = "G-Rebels", SteamApps = new[] { 2445980 }, Markers = new[] { "G_Rebels.exe", @"G_Rebels\Binaries\Win64\G_Rebels-Win64-Shipping.exe" }, UninstallNames = new[] { "G-Rebels" } },
             new Spec { GameId = "TinyCombatArena", Name = "Tiny Combat Arena", SteamApps = new[] { 1347550 }, Markers = new[] { "Arena.exe", @"Arena_Data\Managed\Rewired_Core.dll" }, UninstallNames = new[] { "Tiny Combat Arena" } },
             new Spec { GameId = "NuclearOption", Name = "Nuclear Option", SteamApps = new[] { 2168680 }, Markers = new[] { "NuclearOption.exe" }, UninstallNames = new[] { "Nuclear Option" } },
             // IL-2 1946 / Cliffs of Dover / FSX / Prepar3D: docs/games/il2-1946.md, il2-cliffs-of-dover.md, fsx-p3d.md.
-            new Spec { GameId = "IL21946", Name = "IL-2 Sturmovik: 1946", SteamApps = new[] { 15320 }, Markers = new[] { "il2fb.exe" },
+            new Spec { GameId = "IL21946", FolderNames = new[] { @"IL-2 Sturmovik 1946", @"IL2 1946", @"IL-2 1946" }, Name = "IL-2 Sturmovik: 1946", SteamApps = new[] { 15320 }, Markers = new[] { "il2fb.exe" },
                 UninstallNames = new[] { "IL-2 Sturmovik: 1946", "IL-2 Sturmovik 1946", "IL 2 Sturmovik 1946" } },
-            new Spec { GameId = "IL2CoD", Name = "IL-2 Sturmovik: Cliffs of Dover", SteamApps = new[] { 63950 }, Markers = new[] { "Launcher.exe", "Launcher64.exe" },
+            new Spec { GameId = "IL2CoD", FolderNames = new[] { @"IL-2 Sturmovik Cliffs of Dover" }, Name = "IL-2 Sturmovik: Cliffs of Dover", SteamApps = new[] { 63950 }, Markers = new[] { "Launcher.exe", "Launcher64.exe" },
                 UninstallNames = new[] { "IL-2 Sturmovik: Cliffs of Dover" } },
-            new Spec { GameId = "IL2CoDBlitz", Name = "IL-2 Sturmovik: Cliffs of Dover Blitz", SteamApps = new[] { 754530 }, Markers = new[] { "Launcher64.exe" },
+            new Spec { GameId = "IL2CoDBlitz", FolderNames = new[] { @"IL-2 Sturmovik Cliffs of Dover Blitz", @"IL-2 Sturmovik Cliffs of Dover - Blitz" }, Name = "IL-2 Sturmovik: Cliffs of Dover Blitz", SteamApps = new[] { 754530 }, Markers = new[] { "Launcher64.exe" },
                 UninstallNames = new[] { "IL-2 Sturmovik: Cliffs of Dover Blitz", "IL-2 Sturmovik: Cliffs of Dover Blitz Edition" } },
-            new Spec { GameId = "FSX", Name = "Microsoft Flight Simulator X", Markers = new[] { "fsx.exe" },
+            new Spec { GameId = "FSX", FolderNames = new[] { @"Microsoft Flight Simulator X", @"Microsoft Games\Microsoft Flight Simulator X", @"FSX" }, Name = "Microsoft Flight Simulator X", Markers = new[] { "fsx.exe" },
                 UninstallNames = new[] { "Microsoft Flight Simulator X" },
                 Places = w => RegistryFolders(@"SOFTWARE\Microsoft\Microsoft Games\Flight Simulator\10.0", "SetupPath").Concat(RegistryFolders(@"SOFTWARE\Microsoft\Microsoft Games\Flight Simulator\10.0", "AppPath")) },
-            new Spec { GameId = "FSXSE", Name = "Microsoft Flight Simulator X: Steam Edition", SteamApps = new[] { 314160 }, Markers = new[] { "fsx.exe" },
+            new Spec { GameId = "FSXSE", FolderNames = new[] { @"FSX", @"Microsoft Flight Simulator X Steam Edition" }, Name = "Microsoft Flight Simulator X: Steam Edition", SteamApps = new[] { 314160 }, Markers = new[] { "fsx.exe" },
                 UninstallNames = new[] { "Microsoft Flight Simulator X: Steam Edition" },
                 Places = w => RegistryFolders(@"SOFTWARE\Microsoft\Microsoft Games\Flight Simulator - Steam Edition\10.0", "AppPath") },
-            new Spec { GameId = "P3D4", Name = "Prepar3D v4", Markers = new[] { "Prepar3D.exe" }, UninstallNames = new[] { "Lockheed Martin Prepar3D v4", "Prepar3D v4" },
+            new Spec { GameId = "P3D4", FolderNames = new[] { @"Prepar3D v4", @"Lockheed Martin\Prepar3D v4" }, Name = "Prepar3D v4", Markers = new[] { "Prepar3D.exe" }, UninstallNames = new[] { "Lockheed Martin Prepar3D v4", "Prepar3D v4" },
                 Places = w => RegistryFolders(@"SOFTWARE\Lockheed Martin\Prepar3D v4", "SetupPath") },
-            new Spec { GameId = "P3D5", Name = "Prepar3D v5", Markers = new[] { "Prepar3D.exe" }, UninstallNames = new[] { "Lockheed Martin Prepar3D v5", "Prepar3D v5" },
+            new Spec { GameId = "P3D5", FolderNames = new[] { @"Prepar3D v5", @"Lockheed Martin\Prepar3D v5" }, Name = "Prepar3D v5", Markers = new[] { "Prepar3D.exe" }, UninstallNames = new[] { "Lockheed Martin Prepar3D v5", "Prepar3D v5" },
                 Places = w => RegistryFolders(@"SOFTWARE\Lockheed Martin\Prepar3D v5", "SetupPath") },
-            new Spec { GameId = "P3D6", Name = "Prepar3D v6", Markers = new[] { "Prepar3D.exe" }, UninstallNames = new[] { "Lockheed Martin Prepar3D v6", "Prepar3D v6" },
+            new Spec { GameId = "P3D6", FolderNames = new[] { @"Prepar3D v6", @"Lockheed Martin\Prepar3D v6" }, Name = "Prepar3D v6", Markers = new[] { "Prepar3D.exe" }, UninstallNames = new[] { "Lockheed Martin Prepar3D v6", "Prepar3D v6" },
                 Places = w => RegistryFolders(@"SOFTWARE\Lockheed Martin\Prepar3D v6", "SetupPath") },
         };
 
@@ -213,6 +217,7 @@ namespace JoyPro.Engine
         public static void ResetCache()
         {
             cache = null;
+            folderListings.Clear();
         }
 
         public static GameInstall Find(string game, List<string> warnings)
@@ -228,6 +233,7 @@ namespace JoyPro.Engine
                 return install;
             }
             install.Markers = spec.Markers.ToList();
+            install.FolderNames = HandInstallNames(spec).ToList();
             install.ConfigInInstallation = ConfigInInstallation.Contains(spec.GameId);
             string configOverride;
             if (ConfigOverrides().TryGetValue(spec.GameId, out configOverride) && !string.IsNullOrWhiteSpace(configOverride))
@@ -439,7 +445,7 @@ namespace JoyPro.Engine
             catch (Exception ex)
             {
                 JoyPro.Logging.JoyProLog.Warn("Installs", gameId + " config paths", ex);
-                warnings?.Add(gameId + " config paths: " + ex.Message);
+                warnings?.Add(gameId + " config paths: " + WriteProblems.Text(ex));
             }
             List<string> distinct = paths.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             JoyPro.Logging.JoyProLog.Debug("Installs", gameId + " config paths: " + (distinct.Count == 0 ? "(none found)" : string.Join(" ; ", distinct)) +
@@ -640,12 +646,15 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add(spec.Name + ": " + ex.Message);
+                warnings?.Add(spec.Name + ": " + WriteProblems.Text(ex));
             }
             foreach (string folder in places)
                 yield return new KeyValuePair<string, string>(folder, "known place");
             foreach (string folder in UninstallFolders(spec.UninstallNames, spec.UninstallKeys))
                 yield return new KeyValuePair<string, string>(folder, "Windows apps list");
+            // Installed by hand on any drive without a registry entry (or the entry is gone after a Windows reinstall).
+            foreach (string folder in DriveFolders(spec, warnings))
+                yield return new KeyValuePair<string, string>(folder, "game folder");
         }
 
         // IL-2 Korea outside Steam: the standalone installer's default folder (Program Files\IL2Series) and the usual
@@ -674,7 +683,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("IL-2 Korea drive probe failed: " + ex.Message);
+                warnings?.Add("IL-2 Korea drive probe failed: " + WriteProblems.Text(ex));
             }
             try
             {
@@ -683,7 +692,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("IL-2 Korea Steam libraries: " + ex.Message);
+                warnings?.Add("IL-2 Korea Steam libraries: " + WriteProblems.Text(ex));
             }
             return folders.Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists).ToList();
         }
@@ -747,7 +756,12 @@ namespace JoyPro.Engine
             values.TryGetValue("InstallLocation", out location);
             values.TryGetValue("Inno Setup: App Path", out innoPath);
             display = display ?? string.Empty;
-            bool ours = names.Any(n => display.StartsWith(n, StringComparison.OrdinalIgnoreCase)) ||
+            string matched = names.Where(n => display.StartsWith(n, StringComparison.OrdinalIgnoreCase)).OrderByDescending(n => n.Length).FirstOrDefault();
+            // "IL-2 Sturmovik: Cliffs of Dover Blitz" starts with Cliffs of Dover's name too: an entry belongs to the
+            // game with the longest matching name.
+            if (matched != null && Specs.Any(o => o.UninstallNames.Any(n => n.Length > matched.Length && display.StartsWith(n, StringComparison.OrdinalIgnoreCase))))
+                matched = null;
+            bool ours = matched != null ||
                         keys.Any(k => string.Equals(k, keyName, StringComparison.OrdinalIgnoreCase));
             if (!ours)
                 return string.Empty;
@@ -801,7 +815,7 @@ namespace JoyPro.Engine
                 }
                 return folders;
             }
-            if (TestDrives() != null)
+            if (RegistryOff())
                 return folders;
             string[] roots = { @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" };
             foreach (RegistryHive hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
@@ -846,6 +860,8 @@ namespace JoyPro.Engine
         private static IEnumerable<string> RegistryFolders(string keyPath, string valueName)
         {
             List<string> folders = new List<string>();
+            if (RegistryOff())
+                return folders;
             foreach (RegistryView view in new[] { RegistryView.Registry32, RegistryView.Registry64 })
             {
                 try
@@ -869,7 +885,7 @@ namespace JoyPro.Engine
         private static IEnumerable<string> BmsPlaces(List<string> warnings)
         {
             List<string> folders = new List<string>();
-            foreach (RegistryView view in new[] { RegistryView.Registry32, RegistryView.Registry64 })
+            foreach (RegistryView view in RegistryOff() ? new RegistryView[0] : new[] { RegistryView.Registry32, RegistryView.Registry64 })
             {
                 try
                 {
@@ -893,11 +909,11 @@ namespace JoyPro.Engine
                 {
                 }
             }
-            foreach (DriveInfo drive in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady))
+            foreach (string drive in FixedDriveRoots())
             {
                 try
                 {
-                    folders.AddRange(Directory.GetDirectories(drive.RootDirectory.FullName, "Falcon BMS*").OrderByDescending(d => d, StringComparer.OrdinalIgnoreCase));
+                    folders.AddRange(Directory.GetDirectories(drive, "Falcon BMS*").OrderByDescending(d => d, StringComparer.OrdinalIgnoreCase));
                 }
                 catch (Exception)
                 {
@@ -911,10 +927,117 @@ namespace JoyPro.Engine
         private static IEnumerable<string> MsfsPlaces(int sim)
         {
             string packages = Path.Combine(LocalAppData(), "Packages");
-            string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string roaming = KnownFolders.RoamingAppData();
             return sim == 2020
                 ? Existing(Path.Combine(packages, "Microsoft.FlightSimulator_8wekyb3d8bbwe"), Path.Combine(roaming, "Microsoft Flight Simulator"))
                 : Existing(Path.Combine(packages, "Microsoft.Limitless_8wekyb3d8bbwe"), Path.Combine(roaming, "Microsoft Flight Simulator 2024"));
+        }
+
+        // Test fixtures: fake drives (TestDrivesVariable) or fake known folders (KnownFolders): no registry key of this PC
+        // is read (game keys, Steam, the Windows apps list), so a test sees only its fixture ("missing registry keys").
+        internal static bool RegistryOff()
+        {
+            return TestDrives() != null || KnownFolders.IsTest;
+        }
+
+        // False while only fake drives are set: the real Program Files / AppData folders are not looked at either.
+        internal static bool KnownFoldersUsable()
+        {
+            return TestDrives() == null || KnownFolders.IsTest;
+        }
+
+        // Parent folders a game is installed into by hand, relative to a drive root.
+        private static readonly string[] HandInstallParents =
+        {
+            string.Empty, "Games", "Program Files", "Program Files (x86)", @"Program Files\Epic Games", "Epic Games",
+            "GOG Games", @"Program Files (x86)\GOG Galaxy\Games", @"Program Files\EA Games", "EA Games"
+        };
+
+        // The folder names under a parent folder, read once per run (a few listings per drive instead of a probe per
+        // game and name).
+        private static readonly Dictionary<string, string[]> folderListings = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+
+        private static string[] FolderNamesIn(string parent)
+        {
+            lock (folderListings)
+            {
+                string[] names;
+                if (folderListings.TryGetValue(parent, out names))
+                    return names;
+                try
+                {
+                    names = Directory.Exists(parent) ? Directory.GetDirectories(parent).Select(Path.GetFileName).ToArray() : new string[0];
+                }
+                catch (Exception)
+                {
+                    names = new string[0];
+                }
+                folderListings[parent] = names;
+                return names;
+            }
+        }
+
+        internal static IEnumerable<string> FolderNamesOf(string gameId)
+        {
+            Spec spec = Specs.FirstOrDefault(s => s.GameId == Resolve(gameId));
+            return spec == null ? Enumerable.Empty<string>() : HandInstallNames(spec);
+        }
+
+        private static IEnumerable<string> HandInstallNames(Spec spec)
+        {
+            if (spec.FolderNames.Length > 0)
+                return spec.FolderNames;
+            string plain = spec.Name.Replace("\u2122", string.Empty);
+            List<string> names = new List<string> { plain.Replace(":", string.Empty).Replace("  ", " ").Trim() };
+            int colon = plain.IndexOf(':');
+            if (colon > 0)
+                names.Add(plain.Substring(0, colon).Trim());
+            names.Add(spec.GameId);
+            return names.Where(n => n.Length > 0 && n.IndexOfAny(Path.GetInvalidFileNameChars()) < 0).Distinct(StringComparer.OrdinalIgnoreCase);
+        }
+
+        // The game's folder on any drive (by its folder names), for a game without Steam manifest or registry key.
+        private static IEnumerable<string> DriveFolders(Spec spec, List<string> warnings)
+        {
+            List<string> found = new List<string>();
+            if (spec.Markers.Length == 0 || spec.Resolve != null)
+                return found;
+            try
+            {
+                foreach (string drive in FixedDriveRoots())
+                {
+                    foreach (string parentName in HandInstallParents)
+                    {
+                        string parent = parentName.Length == 0 ? drive : Path.Combine(drive, parentName);
+                        foreach (string name in HandInstallNames(spec))
+                        {
+                            string head = name;
+                            string rest = string.Empty;
+                            int slash = name.IndexOf('\\');
+                            if (slash > 0)
+                            {
+                                head = name.Substring(0, slash);
+                                rest = name.Substring(slash + 1);
+                            }
+                            bool prefix = head.EndsWith("*", StringComparison.Ordinal);
+                            string stem = prefix ? head.TrimEnd('*') : head;
+                            foreach (string child in FolderNamesIn(parent)
+                                         .Where(c => prefix ? c.StartsWith(stem, StringComparison.OrdinalIgnoreCase) : string.Equals(c, stem, StringComparison.OrdinalIgnoreCase))
+                                         .OrderByDescending(c => c, StringComparer.OrdinalIgnoreCase))
+                            {
+                                string folder = rest.Length == 0 ? Path.Combine(parent, child) : Path.Combine(parent, child, rest);
+                                if (!found.Contains(folder, StringComparer.OrdinalIgnoreCase) && Directory.Exists(folder))
+                                    found.Add(folder);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                warnings?.Add(spec.Name + " drive probe: " + WriteProblems.Text(ex));
+            }
+            return found;
         }
 
         private static IEnumerable<string> Existing(params string[] folders)
@@ -924,17 +1047,17 @@ namespace JoyPro.Engine
 
         private static string LocalAppData()
         {
-            return Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            return KnownFolders.LocalAppData();
         }
 
         private static string ProgramFiles()
         {
-            return Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            return KnownFolders.ProgramFiles();
         }
 
         private static string ProgramFilesX86()
         {
-            return Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+            return KnownFolders.ProgramFilesX86();
         }
 
         public static string ToText(List<GameInstall> installs)
@@ -968,6 +1091,8 @@ namespace JoyPro.Engine
         public bool MarkerFound { get; set; }
         // The files (relative to the installation folder) that prove a folder is the game's installation.
         public List<string> Markers { get; set; }
+        // Folder names JoyPro looks for on every drive when the game has no Steam manifest or registry entry.
+        public List<string> FolderNames { get; set; }
         // The user said they do not have the game (counts as not installed).
         public bool Disabled { get; set; }
         // The controls are kept in the installation folder (the config location follows the installation).
@@ -988,6 +1113,7 @@ namespace JoyPro.Engine
             Actions = -1;
             GameId = Name = InstallPath = Source = Note = ConfigOverride = ActionsNote = string.Empty;
             Markers = new List<string>();
+            FolderNames = new List<string>();
             ConfigPaths = new List<string>();
         }
     }

@@ -446,7 +446,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                warnings?.Add("HID product names could not be read: " + ex.Message);
+                warnings?.Add("HID product names could not be read: " + WriteProblems.Text(ex));
             }
             finally
             {
@@ -687,7 +687,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                warnings?.Add("Could not read the axes/buttons of device " + instanceGuid + ": " + ex.Message);
+                warnings?.Add("Could not read the axes/buttons of device " + instanceGuid + ": " + WriteProblems.Text(ex));
                 return false;
             }
             finally

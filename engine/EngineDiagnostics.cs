@@ -66,7 +66,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                text = "Environment of " + id + ": could not be read (" + ex.Message + ")";
+                text = "Environment of " + id + ": could not be read (" + WriteProblems.Text(ex) + ")";
             }
             lock (Gate)
                 EnvironmentTexts.Add(text);
@@ -86,7 +86,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex) when (!(ex is OutOfMemoryException))
             {
-                sb.AppendLine("  install: unknown (" + ex.Message + ")");
+                sb.AppendLine("  install: unknown (" + WriteProblems.Text(ex) + ")");
             }
             if (install != null)
                 sb.AppendLine("  install: " + (install.Installed ? InstallKind(install) + ", " + install.InstallPath : "not found") + " (source " + (install.Source ?? "-") + ")" +
@@ -122,7 +122,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex) when (!(ex is OutOfMemoryException))
                 {
-                    sb.AppendLine("  connected devices: unknown (" + ex.Message + ")");
+                    sb.AppendLine("  connected devices: unknown (" + WriteProblems.Text(ex) + ")");
                 }
             }
             lock (Gate)
@@ -176,7 +176,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException)
             {
-                sb.Append(" (" + ex.Message + ")");
+                sb.Append(" (" + WriteProblems.Text(ex) + ")");
             }
             return sb.ToString();
         }
@@ -218,7 +218,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException)
             {
-                return "not readable (" + ex.Message + ")";
+                return "not readable (" + WriteProblems.Text(ex) + ")";
             }
         }
 

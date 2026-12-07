@@ -8,7 +8,9 @@
   "support.virpil.com",
   "eu.winctrl.com",
   "vkbsimcontrollers.com",
-  "support.thrustmaster.com"
+  "support.thrustmaster.com",
+  "virpil-controls.com",
+  "cdn.shopify.com/s/files/1/0950/8264/3722/"
  ],
  "devices": [
   {
@@ -219,6 +221,9 @@
      "finger": "thumb",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -355,6 +360,9 @@
      "finger": "thumb",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -476,6 +484,9 @@
      "finger": "thumb",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -600,6 +611,9 @@
      "finger": "thumb",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -720,6 +734,9 @@
      "finger": "pinky",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -840,6 +857,9 @@
      "finger": "pinky",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -960,6 +980,9 @@
      "finger": "pinky",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -1081,6 +1104,9 @@
      "finger": "pinky",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -1201,6 +1227,9 @@
      "finger": "pinky",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -1213,13 +1242,18 @@
     "names": [
      "Rhino FFB Joystick"
     ],
-    "note": "Button/hat numbering of this grip on the Rhino is set by the Rhino firmware/VPforce Configurator Button Mapping tab and differs from the grip's native base numbering (VPforce docs, community); factory numbers could not be verified from documentation -> controls listed without input. Native Rhino mount with analog axes and LED support. Control list is a generic approximation of the grip layout, not a verified map."
+    "note": "Button/hat numbering of this grip on the Rhino is set by the Rhino firmware/VPforce Configurator Button Mapping tab and differs from the grip's native base numbering (VPforce docs, community); factory numbers could not be verified from documentation -> controls listed without input. Native Rhino mount with analog axes and LED support. Control list is a generic approximation of the grip layout, not a verified map. VPforce names this grip only 'AH-64' (also 'UH-60'). Virpil's AH-64 style cyclic grip is the Archer-SF Cyclic Grip (SKU VPC-024, catalog virpil-archer-sf-cyclic-grip, sold to pair with the Dual-SF collective); Virpil sells no other AH-64 cyclic. Its AH-64 and UH-60 style collective grips (Dual-SF, ex Apache-64; Hawk-60) fit stick bases too, so which grip VPforce means is not stated."
    },
    "sources": [
     "https://docs.vpforce.eu/products/grip-adapters/",
-    "https://virpil-controls.eu/"
+    "https://virpil-controls.eu/",
+    "https://github.com/walmis/VPforce-Docs/blob/main/docs/rhino/getting-started.md",
+    "https://virpil-controls.eu/archer-sf-cyclic-grip.html"
    ],
    "confidence": "low",
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
+   ],
    "axes": [
     {
      "input": "JOY_X",
@@ -1401,6 +1435,9 @@
      "finger": "pinky",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -1502,6 +1539,9 @@
      "finger": "pinky",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -1636,6 +1676,9 @@
      "finger": "thumb",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -1745,6 +1788,9 @@
      "finger": "thumb",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -1839,6 +1885,9 @@
      "finger": "pinky",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -1898,6 +1947,9 @@
      "finger": "thumb",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {
@@ -1959,6 +2011,9 @@
      "control": "stick.button.thumb.8",
      "type": "momentary"
     }
+   ],
+   "fitsBases": [
+    "vpforce-rhino-diy-kit"
    ]
   },
   {

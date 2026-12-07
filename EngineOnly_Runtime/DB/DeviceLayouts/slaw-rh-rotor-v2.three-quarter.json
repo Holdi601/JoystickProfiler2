@@ -48,14 +48,22 @@
   "note": "Left/right from the viewing direction: the pedal faces and the Slaw label face the lower right (pilot's side), so the front (photo-left) pedal is the left one. Toe brakes are marked on the upper part of each plate (the plate tilts on the roller below it), the rudder on the central mechanism with the damper.",
   "callouts": {
     "version": 1,
-    "width": 1660,
-    "height": 1060,
-    "picture": [30, 30, 1600, 1000],
+    "width": 2892,
+    "height": 1171,
+    "picture": [646, 141, 1600, 1000],
     "rowHeight": 38,
     "mainWidth": 323,
     "modWidth": 209,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "right", "x": 2292, "y": 625, "width": 570, "modifier": true, "spot": [0.515, 0.53], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 30, "y": 420, "width": 570, "modifier": true, "spot": [0.28, 0.325], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "top", "x": 1378.6, "y": 30, "width": 570, "modifier": true, "spot": [0.636, 0.165], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.brake_left", "points": [[1094, 466], [600, 466]]},
+      {"table": "pedals.axis.rudder", "points": [[1470, 671], [2292, 671]]},
+      {"table": "pedals.axis.brake_right", "points": [[1663.6, 306], [1663.6, 95]]}
+    ]
   }
 }

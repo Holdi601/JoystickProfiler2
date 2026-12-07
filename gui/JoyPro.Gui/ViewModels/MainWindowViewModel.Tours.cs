@@ -227,6 +227,7 @@ public sealed partial class MainWindowViewModel
     {
         IsHelpModeOn = false;
         BuildWelcomeOptions();
+        PrepareWelcomeReportQuestion();
         IsWelcomeOpen = true;
     }
 
@@ -385,6 +386,9 @@ public sealed partial class MainWindowViewModel
         toursState.EveryFeature = WelcomeEveryFeature;
         ToursEveryFeature = WelcomeEveryFeature;
         SaveUiSettings();
+        // The welcome's "Send problem reports automatically?" (no answer: no); not asked in it: once on the Start page.
+        SaveWelcomeReportAnswer();
+        UpdateReportConsentQuestion();
     }
 
     // ---- tours ----

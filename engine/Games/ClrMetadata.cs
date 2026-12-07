@@ -65,7 +65,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is IndexOutOfRangeException || ex is ArgumentException)
             {
-                warnings?.Add("Could not read " + path + ": " + ex.Message);
+                warnings?.Add("Could not read " + path + ": " + WriteProblems.Text(ex));
                 return null;
             }
         }

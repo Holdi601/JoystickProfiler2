@@ -648,7 +648,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Could not write Star Citizen game settings '" + path + "': " + ex.Message);
+                result.Errors.Add("Could not write Star Citizen game settings '" + path + "': " + WriteProblems.Text(ex));
             }
         }
     }

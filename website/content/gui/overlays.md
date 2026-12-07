@@ -119,6 +119,10 @@ goes on with it. With **Do not ask again** ticked, this question is answered lik
 A second way of going on, shown only where a question has one (for example "Export first" before an import, so changes
 made in JoyPro are not lost). Its text says what it does.
 
+<!-- entry: click:ThirdClicked -->
+A further way, shown only where a question has one: **Open Windows Security** when Windows' Controlled folder access
+blocks JoyPro's folder (allow JoyPro there), or **Start as administrator** when only the permission is missing.
+
 <!-- entry: click:CancelClicked -->
 Closes the question; nothing happens (also Esc).
 
@@ -182,6 +186,28 @@ Closes the update message that has nothing to install (for example "JoyPro is up
 Shown only on questions you may switch off. Tick it and confirm with the main answer: from then on JoyPro does this
 without asking (with **Cancel** the tick is not kept). Settings > Confirmations lists these questions and **Ask
 everything again** turns them back on.
+
+<!-- entry: ReviewAutoExpandCommand -->
+<!-- easy: Shows what JoyPro left for you to check. -->
+**Review** (the automatic expand's notice, bottom right): opens the Expand window with that aircraft or game ticked
+and what the automatic expand left open as its plan (lines that were not sure, inputs that would do two things,
+functions without a free input). Tick what you want and press **Apply**. See
+[[page:how-do-i/expand-to-new-aircraft.html|Give a new aircraft my buttons]].
+
+<!-- entry: UndoAutoExpandCommand -->
+<!-- easy: Takes the automatic expand back. -->
+**Undo** (the automatic expand's notice): takes everything the automatic expand did back in one step, while it is the
+last change of the profile. After other changes the notice says to use the history in the top bar. What was taken back
+is not expanded again.
+
+<!-- entry: ExportAutoExpandCommand -->
+<!-- easy: Puts the new buttons into the game. -->
+**Export now** (the automatic expand's notice): the normal export of the games the automatic expand changed, with its
+usual questions. The automatic expand itself never writes into a game.
+
+<!-- entry: CloseAutoExpandNoticeCommand -->
+<!-- easy: Hides the notice. -->
+**Close** (the automatic expand's notice): hides it. The profile keeps what was done; Undo is still in the top bar.
 
 <!-- entry: TakeOverGameChangesCommand -->
 Puts the ticked changes the game made into the relations chosen in each row (or a **New relation** with the name you

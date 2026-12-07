@@ -37,7 +37,7 @@ namespace JoyPro.Engine.Games
         public List<string> DiscoverConfigPaths(List<string> warnings)
         {
             List<string> paths = new List<string>();
-            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string local = KnownFolders.LocalAppData();
             string path = Path.Combine(local, "Wardogs", "Saved", "Config", "WindowsClient", "GameUserSettings.ini");
             if (File.Exists(path))
                 paths.Add(path);

@@ -46,10 +46,10 @@ public sealed partial class MainWindowViewModel
     private void OnDevicePictureChoiceChanged(string modelId)
     {
         if (LayoutDevicePicture is { } layout && string.Equals(layout.ModelId, modelId, StringComparison.OrdinalIgnoreCase) && deviceReference != null &&
-            DevicePictureChoice.ModeOfKind(deviceReference.PictureKind) != DevicePictureChoice.ModeOf(modelId))
+            DevicePictureChoice.ModeOfKind(deviceReference.PictureKind) != DevicePictureChoice.ModeOf(modelId, layout.Device))
         {
             DevicePictures.Refresh(layout);
-            _ = ApplyLayoutPictureModeAsync(layout, DevicePictureChoice.ModeOf(modelId));
+            _ = ApplyLayoutPictureModeAsync(layout, DevicePictureChoice.ModeOf(modelId, layout.Device));
         }
         if (HudDevicePicture is { } hud && string.Equals(hud.ModelId, modelId, StringComparison.OrdinalIgnoreCase))
             DevicePictures.Refresh(hud, 600);
@@ -152,7 +152,7 @@ public sealed partial class MainWindowViewModel
             item = card.PictureChoice;
             DevicePictures.Refresh(item, 240);
         }
-        if (DevicePictureChoice.ModeOf(card.ModelId).Length == 0)
+        if (DevicePictureChoice.ModeOf(card.ModelId, card.Device).Length == 0)
             return false;
         if (item.ShownPicture is { } picture)
         {
@@ -172,8 +172,8 @@ public sealed partial class MainWindowViewModel
     // photo (the HUD draws no drawings: its button grid shows).
     internal static string HudPhotoSourceOf(HudDevice device, string image)
     {
-        string mode = DevicePictureChoice.ModeOf(device.ModelId);
-        if (mode == DevicePictureChoice.Own && DeviceReferenceService.UserPhoto(device.ModelId) is { } own)
+        string mode = DevicePictureChoice.ModeOf(device.ModelId, device.Device);
+        if (mode == DevicePictureChoice.Own && DeviceReferenceService.UserPhoto(device.ModelId, device.Device) is { } own)
             return own;
         return mode == DevicePictureChoice.Drawing ? string.Empty : image;
     }

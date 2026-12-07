@@ -97,7 +97,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("The profile history could not be read: " + ex.Message);
+                warnings.Add("The profile history could not be read: " + WriteProblems.Text(ex));
                 return steps;
             }
             HashSet<string> reviewed = new HashSet<string>(InternalDataManagement.ReviewedAutoAdds ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
@@ -128,7 +128,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings.Add("History version " + version.Id.ToString(CultureInfo.InvariantCulture) + " could not be read: " + ex.Message);
+                    warnings.Add("History version " + version.Id.ToString(CultureInfo.InvariantCulture) + " could not be read: " + WriteProblems.Text(ex));
                     continue;
                 }
                 if (before == null || after == null)

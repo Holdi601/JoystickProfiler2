@@ -36,14 +36,19 @@
   "note": "the catalog lists a throttle twist on this base, but the photo shows a plain tube and the user manual and product page mention only the collective axis (the twist belongs to the Rotor TCS PLUS base). Reported, catalog unchanged.",
   "callouts": {
     "version": 1,
-    "width": 1038,
-    "height": 1038,
-    "picture": [19, 19, 1000, 1000],
+    "width": 1426,
+    "height": 1122,
+    "picture": [407, 19, 1000, 1000],
     "rowHeight": 24,
     "mainWidth": 204,
     "modWidth": 132,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 1038,
+    "tables": [
+      {"id": "collective.axis.main", "title": "Collective", "parts": ["collective.axis.main"], "side": "left", "x": 19, "y": 360, "width": 360, "modifier": true, "spot": [0.27, 0.37], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "collective.axis.main", "noNumber": true}]},
+      {"id": "collective.axis.throttle_twist", "title": "Throttle twist", "parts": ["collective.axis.throttle_twist"], "side": "other", "x": 19, "y": 1062, "width": 360, "modifier": true, "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "collective.axis.throttle_twist", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "collective.axis.main", "points": [[677, 389], [379, 389]]}
+    ]
   }
 }

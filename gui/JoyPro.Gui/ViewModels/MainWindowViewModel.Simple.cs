@@ -139,6 +139,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            JoyPro.Gui.Services.UiErrors.Note(ex);
             return null;
         }
     }

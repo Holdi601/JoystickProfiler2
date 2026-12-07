@@ -61,7 +61,7 @@ public partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            StatusText = T("JoyPro 1's profile could not be copied: {0}", ex.Message);
+            StatusText = T("JoyPro 1's profile could not be copied: {0}", UiErrors.Text(ex));
             return;
         }
         await FlushAutosaveAsync();

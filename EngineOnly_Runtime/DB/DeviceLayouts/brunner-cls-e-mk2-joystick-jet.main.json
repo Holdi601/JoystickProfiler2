@@ -74,18 +74,26 @@
   "note": "Parts are identified by colour/shape (red and green buttons, hat, trigger), so which part is which control is certain; the DirectInput button numbers are not published by Brunner. In standalone mode (no CLS2Sim) the hat is hardware trim.",
   "callouts": {
     "version": 1,
-    "width": 1426,
-    "height": 1038,
-    "picture": [407, 19, 1000, 1000],
+    "width": 1814,
+    "height": 1203,
+    "picture": [407, 184, 1000, 1000],
     "rowHeight": 24,
     "mainWidth": 204,
     "modWidth": 132,
     "otherY": -1,
     "tables": [
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 19, "y": 460, "width": 360, "modifier": true, "spot": [0.5, 0.47], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.hat.trim", "title": "Hat (hardware trim in standalone mode)", "parts": ["stick.hat.trim"], "side": "top", "x": 885.5, "y": 19, "width": 360, "modifier": true, "spot": [0.495, 0.105], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.trim"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.trim", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "left", "x": 19, "y": 400, "width": 360, "modifier": true, "spot": [0.425, 0.245], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 19, "y": 625, "width": 360, "modifier": true, "spot": [0.5, 0.47], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.button.thumb.1", "title": "Red button (left of the hat)", "parts": ["stick.button.thumb.1"], "side": "top", "x": 518.5, "y": 115, "width": 360, "modifier": true, "spot": [0.455, 0.105], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.2", "title": "Green button (right of the hat)", "parts": ["stick.button.thumb.2"], "side": "right", "x": 1435, "y": 275, "width": 360, "modifier": true, "spot": [0.575, 0.12], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.2", "noNumber": true}]}
     ],
     "lines": [
-      {"table": "stick.gimbal", "points": [[907, 489], [379, 489]]}
+      {"table": "stick.trigger", "points": [[832, 429], [379, 429]]},
+      {"table": "stick.gimbal", "points": [[907, 654], [379, 654]]},
+      {"table": "stick.button.thumb.2", "points": [[982, 304], [1435, 304]]},
+      {"table": "stick.button.thumb.1", "points": [[862, 289], [862, 170], [698.5, 170], [698.5, 156]]},
+      {"table": "stick.hat.trim", "points": [[902, 289], [902, 170], [1065.5, 170], [1065.5, 156]]}
     ]
   }
 }

@@ -87,7 +87,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex)
                 {
-                    warnings.Add("X4.exe's control name tables could not be read (" + ex.Message + "); ids come from order.tsv only.");
+                    warnings.Add("X4.exe's control name tables could not be read (" + WriteProblems.Text(ex) + "); ids come from order.tsv only.");
                 }
                 foreach (Tuple<string, int, string> control in result.ExeControls)
                 {
@@ -237,7 +237,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex)
                 {
-                    errors.Add("Could not read X4's archives in " + source + ": " + ex.Message);
+                    errors.Add("Could not read X4's archives in " + source + ": " + WriteProblems.Text(ex));
                     return null;
                 }
             }

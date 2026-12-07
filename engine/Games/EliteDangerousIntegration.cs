@@ -77,7 +77,7 @@ namespace JoyPro.Engine.Games
         public List<string> DiscoverConfigPaths(List<string> warnings)
         {
             List<string> paths = new List<string>();
-            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            string folder = Path.Combine(KnownFolders.LocalAppData(),
                 "Frontier Developments", "Elite Dangerous", "Options", "Bindings");
             if (!Directory.Exists(folder))
                 return paths;
@@ -806,7 +806,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex)
                 {
-                    result.Warnings.Add("Skipped " + file + ": " + ex.Message);
+                    result.Warnings.Add("Skipped " + file + ": " + WriteProblems.Text(ex));
                     continue;
                 }
                 if (root == null)
@@ -859,7 +859,7 @@ namespace JoyPro.Engine.Games
                 return files;
             }
 
-            string userFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            string userFolder = Path.Combine(KnownFolders.LocalAppData(),
                 "Frontier Developments", "Elite Dangerous", "Options", "Bindings");
             if (Directory.Exists(userFolder))
                 files.AddRange(Directory.GetFiles(userFolder, "*.binds").OrderBy(f => f, StringComparer.OrdinalIgnoreCase));
@@ -1155,7 +1155,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex)
                 {
-                    errors.Add("Elite Dangerous binds file is not valid XML: " + ex.Message);
+                    errors.Add("Elite Dangerous binds file is not valid XML: " + WriteProblems.Text(ex));
                     return false;
                 }
                 result.newline = text.Contains("\r\n") ? "\r\n" : "\n";

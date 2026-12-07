@@ -2044,13 +2044,15 @@
       "hand": "right",
       "identify": {
         "vidPids": [
-          "231D:0200"
+          "231D:0200",
+          "231D:0204"
         ],
         "names": [
           "VKBsim Gladiator NXT R",
-          "VKB-Sim Gladiator NXT R"
+          "VKB-Sim Gladiator NXT R",
+          "VKBsim Gladiator NXT R SEM"
         ],
-        "note": "Non-EVO Gladiator NXT with SCG grip, right hand. 231D:0200 with HID name 'VKBsim Gladiator NXT R' verified by linux-hardware.org USB probes (firmware 2.025/2.088; Star Citizen exports also show 'VKB-Sim Gladiator NXT R'). The PID is shared with the Gladiator NXT EVO SCG (name 'VKBsim Gladiator EVO R'), so the HID name tells them apart; with a SEM attached the PID becomes 0204 ('VKBsim Gladiator NXT R SEM'). Button numbering from the MobiFlight 'VKBsim Gladiator NXT R' definition: identical to the EVO SCG Premium except that the NXT base has EN1 23/24 and EN2 25/26 (EVO: Sw1); A1 push = 30. MobiFlight lists buttons only: the A1 hat as POV1 and the A1 ministick on RX/RY follow the EVO maps (EDCD 231D0200, joystick-mapper) and are assumed, not verified for the non-EVO NXT. Non-EVO NXT reports some axes inverted vs EVO (subs-curated-bindings)."
+        "note": "Non-EVO Gladiator NXT with SCG grip, right hand. 231D:0200 with HID name 'VKBsim Gladiator NXT R' verified by linux-hardware.org USB probes (firmware 2.025/2.088; Star Citizen exports also show 'VKB-Sim Gladiator NXT R'). The PID is shared with the Gladiator NXT EVO SCG (name 'VKBsim Gladiator EVO R'), so the HID name tells them apart; with a SEM attached the PID becomes 0204 ('VKBsim Gladiator NXT R SEM'). Button numbering from the MobiFlight 'VKBsim Gladiator NXT R' definition: identical to the EVO SCG Premium except that the NXT base has EN1 23/24 and EN2 25/26 (EVO: Sw1); A1 push = 30. MobiFlight lists buttons only: the A1 hat as POV1 and the A1 ministick on RX/RY follow the EVO maps (EDCD 231D0200, joystick-mapper) and are assumed, not verified for the non-EVO NXT. Non-EVO NXT reports some axes inverted vs EVO (subs-curated-bindings). 231D:0204 'VKBsim Gladiator NXT R SEM' is confirmed by a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:231d-0204); the SEM's own inputs then follow the stick's 40 (see vkb-gnx-sem)."
       },
       "productUrl": "https://vkb-sim.com.au/products/gladiator-nxt-to-evo-upgrade-kit",
       "sources": [

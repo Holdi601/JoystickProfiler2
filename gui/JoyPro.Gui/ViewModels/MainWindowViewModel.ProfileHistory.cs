@@ -307,8 +307,8 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex)
         {
-            EndProfileWrite(false, ex.Message);
-            StatusText = T("{0} failed: {1}", what, ex.Message);
+            EndProfileWrite(false, UiErrors.Text(ex));
+            StatusText = T("{0} failed: {1}", what, UiErrors.Text(ex));
             return;
         }
         finally
@@ -498,7 +498,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            StatusText = T("Could not keep the version: {0}", ex.Message);
+            StatusText = T("Could not keep the version: {0}", UiErrors.Text(ex));
             return;
         }
         if (done)
@@ -526,7 +526,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            StatusText = T("Clean-up failed: {0}", ex.Message);
+            StatusText = T("Clean-up failed: {0}", UiErrors.Text(ex));
         }
         RefreshHistoryState();
         RefreshHistoryUsage();
@@ -640,7 +640,7 @@ public sealed partial class MainWindowViewModel
                 ProfileHistory.Move(backup, target);
                 TryDeleteFile(backup);
             }
-            StatusText = T("Renaming failed: {0}", ex.Message);
+            StatusText = T("Renaming failed: {0}", UiErrors.Text(ex));
             return false;
         }
         ProfileHistory.Move(old, target);
@@ -678,7 +678,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return ex.Message;
+            return UiErrors.Text(ex);
         }
     }
 
@@ -690,6 +690,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            JoyPro.Gui.Services.UiErrors.Note(ex);
             JoyPro.Logging.JoyProLog.Warn("Profile", "Could not remove " + path, ex);
         }
     }

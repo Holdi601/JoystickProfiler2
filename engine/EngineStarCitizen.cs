@@ -442,7 +442,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    AddUnique(result.Warnings, "Could not save the Star Citizen ownership file: " + ex.Message);
+                    AddUnique(result.Warnings, "Could not save the Star Citizen ownership file: " + WriteProblems.Text(ex));
                 }
             }
             ApplyGameSettings(paths.ProfileDirectory, result);
@@ -1527,7 +1527,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                AddUnique(warnings, "Star Citizen action file parse failed ('" + path + "'): " + ex.Message);
+                AddUnique(warnings, "Star Citizen action file parse failed ('" + path + "'): " + WriteProblems.Text(ex));
                 return false;
             }
         }
@@ -1671,7 +1671,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                AddUnique(warnings, "Could not parse Star Citizen metadata file '" + metadataPath + "': " + ex.Message);
+                AddUnique(warnings, "Could not parse Star Citizen metadata file '" + metadataPath + "': " + WriteProblems.Text(ex));
             }
 
             return output;
@@ -2098,7 +2098,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Could not write Star Citizen file '" + (path ?? string.Empty) + "': " + ex.Message);
+                result.Errors.Add("Could not write Star Citizen file '" + (path ?? string.Empty) + "': " + WriteProblems.Text(ex));
                 return false;
             }
         }
@@ -2152,7 +2152,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    AddUnique(warnings, "Could not create Star Citizen profile directory '" + profileDir + "': " + ex.Message);
+                    AddUnique(warnings, "Could not create Star Citizen profile directory '" + profileDir + "': " + WriteProblems.Text(ex));
                 }
             }
 
@@ -2931,7 +2931,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                AddUnique(warnings, "Could not read keyboard conversion file '" + path + "': " + ex.Message);
+                AddUnique(warnings, "Could not read keyboard conversion file '" + path + "': " + WriteProblems.Text(ex));
                 return;
             }
 

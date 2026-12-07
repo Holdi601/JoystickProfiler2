@@ -73,7 +73,7 @@ namespace JoyPro.Engine.Games
 
         private string SettingsRoot()
         {
-            string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string documents = KnownFolders.Documents();
             return Path.Combine(documents, version == 6 ? "Battlefield 6" : "Battlefield 2042", "settings");
         }
 
@@ -98,7 +98,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                warnings?.Add(DisplayName + " settings could not be listed: " + ex.Message);
+                warnings?.Add(DisplayName + " settings could not be listed: " + WriteProblems.Text(ex));
             }
             // The multiplayer profile first (BF6: PROFSAVEbf6mp_profile), then the newest.
             return found.OrderByDescending(f => Path.GetFileName(f).IndexOf("mp_profile", StringComparison.OrdinalIgnoreCase) >= 0)
@@ -886,7 +886,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                errors.Add("Battlefield profile could not be read: " + ex.Message);
+                errors.Add("Battlefield profile could not be read: " + WriteProblems.Text(ex));
                 return false;
             }
             if (text.IndexOf(Prefix, StringComparison.Ordinal) < 0)
@@ -1019,7 +1019,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                error = ex.Message;
+                error = WriteProblems.Text(ex);
                 return false;
             }
         }
@@ -1168,7 +1168,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                warnings.Add(game.DisplayName + " joystick table " + file + " could not be read: " + ex.Message);
+                warnings.Add(game.DisplayName + " joystick table " + file + " could not be read: " + WriteProblems.Text(ex));
                 return false;
             }
             return byName.Count > 0;

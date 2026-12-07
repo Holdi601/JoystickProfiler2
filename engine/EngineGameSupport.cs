@@ -165,7 +165,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Cockpit database not read: " + ex.Message);
+                warnings.Add("Cockpit database not read: " + WriteProblems.Text(ex));
             }
 
             List<KeyValuePair<string, IGameIntegration>> games = BuiltIn.Select(id => new KeyValuePair<string, IGameIntegration>(id, null)).ToList();
@@ -370,7 +370,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                report.Errors.Add("The notes could not be read: " + ex.Message);
+                report.Errors.Add("The notes could not be read: " + WriteProblems.Text(ex));
                 report.Rows = code;
                 return report;
             }
@@ -388,7 +388,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                report.Errors.Add("The notes are not valid JSON: " + ex.Message);
+                report.Errors.Add("The notes are not valid JSON: " + WriteProblems.Text(ex));
                 report.Rows = code;
                 return report;
             }

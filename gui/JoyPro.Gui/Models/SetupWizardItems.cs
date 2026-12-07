@@ -340,6 +340,17 @@ public sealed partial class SetupDeviceItem : ObservableObject
 
     public bool NeedsGrip => Device.NeedsGrip && SelectedGrip == null;
 
+    // (2.7.7) "I swap grips on this base between aircraft": a base with a choice of grips (unticked by default).
+    public bool CanSwapGrips => HasGrips && Grips.Count > 1;
+
+    [ObservableProperty]
+    private bool swapsGrips;
+
+    // The user ticked or unticked the switch (not set while the row is built).
+    public Action? SwapPicked { get; set; }
+
+    partial void OnSwapsGripsChanged(bool value) => SwapPicked?.Invoke();
+
     public bool IsChanged => SelectedRole != null && SelectedRole.Id != Device.ProposedRole;
 
     [ObservableProperty]
@@ -352,6 +363,9 @@ public sealed partial class SetupDeviceItem : ObservableObject
 
     public Action? Changed { get; set; }
 
+    // The user picked a grip (not set while the row is built): remembered for the device, the list detected again.
+    public Action? GripPicked { get; set; }
+
     partial void OnSelectedRoleChanged(SetupRoleOption? value)
     {
         if (value != null)
@@ -363,6 +377,8 @@ public sealed partial class SetupDeviceItem : ObservableObject
     {
         Device.Grip = value?.Id ?? string.Empty;
         Changed?.Invoke();
+        if (value != null)
+            GripPicked?.Invoke();
     }
 }
 
@@ -723,6 +739,9 @@ public sealed record SetupSheetItem(string Device, string Title, string File)
     public double SpotsAspect { get; init; }
 
     public IReadOnlyList<SetupSpot> Spots { get; init; } = [];
+
+    // (2.7.7) Drawn on the device's original / own picture (setup render --photo): the tables are on or beside it.
+    public bool OnPhoto { get; init; }
 }
 
 // A numbered spot on the review's device picture: X / Y from 0 to 1 on the picture; the inputs of its control group.
@@ -834,5 +853,50 @@ public sealed partial class SetupActionStyleRow : ObservableObject
     {
         if (!silent)
             Changed?.Invoke();
+    }
+}
+
+// (2.7.7) "Which grip do you fly the F/A-18C with?": one aircraft of the priority list on a base that takes several grips
+// (a grip per aircraft, docs/setup-wizard.md "A grip per aircraft"); IsAlways: the one row of a base whose grip is the
+// same for every aircraft ("Always this grip": not asked per aircraft).
+public sealed partial class SetupAircraftGripItem : ObservableObject
+{
+    public SetupAircraftGripItem(string device, string deviceName, string aircraft, string aircraftName, IReadOnlyList<SetupRoleOption> grips, string? gripId, bool always)
+    {
+        Device = device;
+        DeviceName = deviceName;
+        Aircraft = aircraft;
+        AircraftName = aircraftName;
+        Grips = grips;
+        IsAlways = always;
+        selectedGrip = grips.FirstOrDefault(g => string.Equals(g.Id, gripId, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public string Device { get; }
+
+    public string DeviceName { get; }
+
+    public string Aircraft { get; }
+
+    public string AircraftName { get; }
+
+    public IReadOnlyList<SetupRoleOption> Grips { get; }
+
+    public bool IsAlways { get; }
+
+    public bool IsPerAircraft => !IsAlways;
+
+    public string Question => IsAlways ? T("Always this grip on the {0}:", DeviceName) : T("Which grip do you fly the {0} with?", AircraftName);
+
+    [ObservableProperty]
+    private SetupRoleOption? selectedGrip;
+
+    // The user picked another grip (not set while the row is built).
+    public Action<SetupAircraftGripItem>? Picked { get; set; }
+
+    partial void OnSelectedGripChanged(SetupRoleOption? value)
+    {
+        if (value != null)
+            Picked?.Invoke(this);
     }
 }

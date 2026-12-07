@@ -315,7 +315,7 @@ public sealed class CockpitPicturePacks
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or IOException or UnauthorizedAccessException)
         {
-            throw new CockpitPicturePackException(T("Could not reach JoyPro's picture packs (no internet?): {0}", ex.Message));
+            throw new CockpitPicturePackException(T("Could not reach JoyPro's picture packs (no internet?): {0}", UiErrors.Text(ex)));
         }
         if (status == HttpStatusCode.NotFound)
             throw new CockpitPicturePackException(T("No picture packs are published yet."));
@@ -436,7 +436,7 @@ public sealed class CockpitPicturePacks
             }
             catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or IOException or UnauthorizedAccessException)
             {
-                throw new CockpitPicturePackException(T("The download of the pictures failed: {0}", ex.Message));
+                throw new CockpitPicturePackException(T("The download of the pictures failed: {0}", UiErrors.Text(ex)));
             }
             cancellationToken.ThrowIfCancellationRequested();
             await Task.Run(() => Install(pack, zip, force), cancellationToken);
@@ -450,8 +450,9 @@ public sealed class CockpitPicturePacks
                 if (Directory.Exists(work) && !Directory.EnumerateFileSystemEntries(work).Any())
                     Directory.Delete(work);
             }
-            catch (Exception)
+            catch (Exception writeError)
             {
+                JoyPro.Gui.Services.UiErrors.Note(writeError);
             }
         }
     }
@@ -496,8 +497,9 @@ public sealed class CockpitPicturePacks
             {
                 Directory.Move(temp, target);
             }
-            catch (Exception)
+            catch (Exception writeError)
             {
+                JoyPro.Gui.Services.UiErrors.Note(writeError);
                 if (old != null && !Directory.Exists(target))
                     Directory.Move(old, target);
                 throw;
@@ -610,8 +612,9 @@ public sealed class CockpitPicturePacks
             if (File.Exists(file))
                 File.Delete(file);
         }
-        catch (Exception)
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
         }
     }
 
@@ -622,8 +625,9 @@ public sealed class CockpitPicturePacks
             if (Directory.Exists(folder))
                 Directory.Delete(folder, true);
         }
-        catch (Exception)
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
         }
     }
 }

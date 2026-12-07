@@ -108,7 +108,7 @@ namespace JoyPro.Engine.Games
 
         public static string UserFolder(bool modFolder)
         {
-            string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string documents = KnownFolders.Documents();
             return Path.Combine(documents, "1C SoftClub", UserFolderName + (modFolder ? " - MOD" : string.Empty));
         }
 

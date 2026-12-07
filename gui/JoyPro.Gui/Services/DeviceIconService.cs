@@ -78,8 +78,9 @@ public static class DeviceIconService
                 if (File.Exists(old.File))
                     File.Delete(old.File);
             }
-            catch (IOException)
+            catch (IOException writeError)
             {
+                JoyPro.Gui.Services.UiErrors.Note(writeError);
             }
         }
     }

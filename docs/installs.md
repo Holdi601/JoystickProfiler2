@@ -64,6 +64,57 @@ feedback process and the support file (`engine/JoyProDataFolder.cs`).
 - `%LOCALAPPDATA%\JoyPro2\data-migration.json` records what happened (status, files moved, files still in use,
   conflicts).
 
+## When JoyPro cannot write its folders
+
+Windows can refuse a write even to an administrator: **Controlled folder access** (Windows Security > Virus & threat
+protection > Ransomware protection) protects Documents, Pictures, Desktop and some other folders from programs it does
+not know. Windows then reports the refused folder as "not found" (`ERROR_FILE_NOT_FOUND`). A disconnected drive, a
+OneDrive folder while OneDrive is not running, a full or read-only drive and missing permissions end the same way.
+
+At every start the GUI checks each folder it writes (`JoyProFolders.CheckAll`): the data folder, the logs, the game
+backups, the profiles and the settings; a missing folder is made. Before a save into the profile's folder it checks
+that folder again (a passed check counts for 5 minutes), and an engine run that was refused a write prints
+`[engine-write-blocked] <problem> <folder>` after its plain message (no stack trace, no crash report). Each of them
+leads to the same question, once:
+
+- **Use the suggested folder**: the profiles (and problem reports, cockpit pages) go into the data folder
+  `%LOCALAPPDATA%\JoyPro2`, which Controlled folder access does not protect; for the data folder itself the suggestion
+  is `%USERPROFILE%\JoyPro2`.
+- **Pick another folder...**: any folder JoyPro can write.
+- **Open Windows Security** (only for Controlled folder access): there, allow `JoyPro.Gui.exe` and
+  `engine\engine.exe`. Running as administrator does not help against it, so JoyPro does not offer it then.
+- **Start as administrator** (only for a plain permission problem, when JoyPro is not elevated already).
+- **Not now**: nothing changes; the status line says why the save failed.
+
+The choice is kept in `location.json` (`{"DocumentsFolder": "...", "DataFolder": "..."}`) in the data folder (or in
+`%APPDATA%\JoyPro2` when the data folder itself cannot be written); with `JOYPRO_DATA_DIR` only in that folder. Every
+process reads it (`engine/JoyProLocations.cs`): the GUI, the engine (MSFS import files), the tray helper. What is in
+the old folder moves along (a rename on one drive, a checked copy across drives; a file in use stays). A new data
+folder is used by every part after the next start. Settings > Startup shows the folder of JoyPro's files and changes
+it at any time (**Change folder...**).
+
+The Documents folder is always the Windows known folder (`Environment.SpecialFolder.MyDocuments`), also when it was
+moved to OneDrive or another drive; JoyPro never builds it from `%USERPROFILE%\Documents`.
+
+**Every other write.** The same applies to everything else JoyPro writes, in the app and in the engine: game exports
+(also into a game's own folder), backups, layout pictures and PDFs, kneeboard pages, cockpit pages, settings files,
+problem reports, caches, the DB refresh and temporary files. Every error text shown to the user goes through one
+function (`JoyProLocations.ErrorText` in the engine, `UiErrors.Text` in the app): a refused write becomes the plain
+sentence with the folder and the `[engine-write-blocked]` line, never Windows' raw "Access to the path ... is denied"
+or "Could not find a part of the path". A write that fails quietly (a settings file, a cache) asks the folder question
+once per folder and session. A refused write that reaches the app's last error handler is no crash report: the status
+line says it plainly and the folder question follows. Logs in a refused folder are skipped; the command still works.
+Tests: `engine/tests/smoke/unwritable.ps1` (real deny rules on a Documents folder, then on the data folder: new
+profile, save, DCS export, layout pictures, kneeboard, cockpit PDF, logs, Settings > Games folder) and
+`gui/JoyPro.Gui.Tests/UnwritableFoldersWalkTests.cs` (the app's side of the same walk).
+
+**The engine's own files.** Up to 2.7.6 the engine kept `engine.meta.json` and `last.pr0file` in
+`Documents\JoyPro`, JoyPro 1's folder: it opened JoyPro 1's last profile when it was given none, and it failed every
+save where Windows protected Documents. Since 2.7.7 they are in `<data>\Engine`; writing them is best effort (a
+failure never stops a command); `Documents\JoyPro` is only read (JoyPro 1's profiles: import, support file). An engine
+the app starts (`JOYPRO_CALLER=gui`) without `--profile` has no profile; only on the command line does it go on with
+the last opened one.
+
 ## Game data
 
 The command lists JoyPro builds from your games are your data, not part of the program. They live in the game-data
@@ -170,6 +221,27 @@ A linked folder is the game's installation everywhere: import, export, scan, DB 
    - Arma: Bohemia's registry keys;
    - IL-2 Korea standalone: `Program Files\IL2Series` and `<drive>:\IL2Series`, `<drive>:\Games\IL2Series` (and a few other usual names) on every fixed drive.
 4. **Windows' apps list:** uninstall entries with the game's name (or a known uninstall key, e.g. the IL-2 Korea installer's `{222bc1b4-be6e-4451-9291-ef5aeb7c64a2}_is1`) and install folder (`InstallLocation`, or Inno Setup's `Inno Setup: App Path`).
+5. **The game's folder on every fixed drive** (also without any registry key or Steam entry, e.g. after a Windows
+   reinstall): `<drive>:\<folder>`, `<drive>:\Games\<folder>`, `Program Files`, `Program Files (x86)`, `Epic Games`,
+   `GOG Games` and `EA Games` on each drive, with the game's usual folder names (`DCS World`, `DCS World OpenBeta`,
+   `IL-2 Sturmovik Battle of Stalingrad`, `StarCitizen`, `X-Plane 12`, `Falcon BMS 4.38`, ...). When two games share
+   the start of a name (FSX and FSX Steam Edition, Cliffs of Dover and its Blitz edition, MSFS 2020 and 2024), the
+   longest matching name wins.
+
+Steam is found without its registry key too: `<drive>:\Steam`, `<drive>:\Games\Steam`, `<drive>:\Program Files (x86)\Steam`
+and `<drive>:\Program Files\Steam` count when they hold `steamapps\libraryfolders.vdf`, and every library listed there
+is searched (also `<drive>:\Games\SteamLibrary`). Saved Games and Documents are always the Windows known folders
+(`SHGetKnownFolderPath`), so a Saved Games or Documents folder moved to another drive or to OneDrive is found; the
+old `%USERPROFILE%\Saved Games` is only a fallback when Windows has no Saved Games folder, and a stale copy there never
+wins over the real one. The DCS and IL-2 paths of the import, export and layout steps use the same detection (also a
+standalone IL-2 found on a drive gives its `data\input` folder).
+
+Test: `engine/tests/smoke/gamedetection.ps1` builds a fixture per game and scenario in the sandbox (Steam library
+without registry, standalone with uninstall entry, plain folder on another drive, moved Saved Games, OneDrive
+Documents) and checks `games installs` and the config paths. Hooks: `JOYPRO_TEST_KNOWN_FOLDERS=<root>` (each known
+folder is `<root>\<Name>`, e.g. `SavedGames`, `Documents`; also `JOYPRO_TEST_KNOWN_FOLDER_<NAME>`),
+`JOYPRO_TEST_DRIVES` (the fixed drives) and `JOYPRO_TEST_UNINSTALL_FILE` (the apps list); with any of them set the
+registry is not read.
 
 A folder found in steps 3 and 4 must contain the game's executable (for example `bin\DCS.exe`, `X-Plane.exe`, `arma3_x64.exe`). A Steam manifest is enough on its own. A folder you set counts even without the executable; the list then notes that the executable is missing.
 

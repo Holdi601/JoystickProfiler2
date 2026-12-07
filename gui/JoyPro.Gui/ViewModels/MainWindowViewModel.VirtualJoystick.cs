@@ -920,7 +920,7 @@ public sealed partial class MainWindowViewModel
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             vjoyHost = null;
-            VirtualJoystickMessage = T("JoyPro.VJoy could not be started: {0}", ex.Message);
+            VirtualJoystickMessage = T("JoyPro.VJoy could not be started: {0}", UiErrors.Text(ex));
             await RestoreVirtualJoystickHidHideAsync();
             return false;
         }

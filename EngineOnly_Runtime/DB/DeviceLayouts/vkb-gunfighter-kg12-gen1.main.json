@@ -87,18 +87,28 @@
   "note": "physical identification is mine from the product page list: bomb release = round button on top of the head, 4-way hat = cap in the angled housing on the left of the head (seen at an angle), pinky button = small round button at the lower front of the grip (seen edge-on; gallery-3 shows it from the side at 0.515 0.645). Unlike the Gen.2 (vkb-gunfighter-kg12) there is no pinky lever and no side button. add-on grip only: the gimbal marker sits on the grip connector, the base is not on the photo.",
   "callouts": {
     "version": 1,
-    "width": 632,
-    "height": 710,
-    "picture": [16, 16, 600, 600],
+    "width": 1280,
+    "height": 768,
+    "picture": [340, 74, 600, 600],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
     "tables": [
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "bottom", "x": 196, "y": 640, "width": 300, "modifier": true, "spot": [0.55, 0.86], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.weapon_release", "title": "Bomb release button", "parts": ["stick.weapon_release"], "side": "top", "x": 475, "y": 16, "width": 300, "modifier": true, "spot": [0.475, 0.16], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.weapon_release", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Folding metal trigger", "parts": ["stick.trigger"], "side": "left", "x": 16, "y": 281, "width": 300, "modifier": true, "spot": [0.34, 0.37], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.pinky.button", "title": "Profile shift pinky button", "parts": ["stick.pinky.button"], "side": "left", "x": 16, "y": 431, "width": 300, "modifier": true, "spot": [0.458, 0.635], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.pinky.button", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Lockable twist adapter (MaRS)", "parts": ["stick.axis.twist"], "side": "right", "x": 964, "y": 350, "width": 300, "modifier": true, "spot": [0.57, 0.5], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.twist", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "bottom", "x": 520, "y": 698, "width": 300, "modifier": true, "spot": [0.55, 0.86], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.hat.1", "title": "4-way hat", "parts": ["stick.hat.1"], "side": "left", "x": 16, "y": 161, "width": 300, "modifier": true, "spot": [0.41, 0.2], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.1", "noNumber": true}]}
     ],
     "lines": [
-      {"table": "stick.gimbal", "points": [[346, 532], [346, 640]]}
+      {"table": "stick.hat.1", "points": [[586, 194], [328, 194], [328, 185], [316, 185]]},
+      {"table": "stick.trigger", "points": [[544, 296], [328, 296], [328, 305], [316, 305]]},
+      {"table": "stick.pinky.button", "points": [[614.8, 455], [316, 455]]},
+      {"table": "stick.axis.twist", "points": [[682, 374], [964, 374]]},
+      {"table": "stick.weapon_release", "points": [[625, 170], [625, 50]]},
+      {"table": "stick.gimbal", "points": [[670, 590], [670, 698]]}
     ]
   }
 }

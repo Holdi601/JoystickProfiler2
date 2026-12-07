@@ -37,14 +37,20 @@
   "note": "the engine idle button (small button at the outer end of the twist handle, 0.12 0.21) is bindable per the manual but has no part in this base's catalog entry (the Dual-SF grip lists it as its button 1).",
   "callouts": {
     "version": 1,
-    "width": 1038,
+    "width": 1426,
     "height": 1038,
-    "picture": [19, 19, 1000, 1000],
+    "picture": [407, 19, 1000, 1000],
     "rowHeight": 24,
     "mainWidth": 204,
     "modWidth": 132,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "collective.axis.main", "title": "Collective", "parts": ["collective.axis.main"], "side": "left", "x": 19, "y": 495, "width": 360, "modifier": true, "spot": [0.43, 0.505], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "collective.axis.main", "noNumber": true}]},
+      {"id": "collective.axis.throttle_twist", "title": "Throttle twist", "parts": ["collective.axis.throttle_twist"], "side": "left", "x": 19, "y": 340, "width": 360, "modifier": true, "spot": [0.22, 0.35], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "collective.axis.throttle_twist", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "collective.axis.throttle_twist", "points": [[627, 369], [379, 369]]},
+      {"table": "collective.axis.main", "points": [[837, 524], [379, 524]]}
+    ]
   }
 }

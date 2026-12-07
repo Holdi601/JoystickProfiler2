@@ -287,14 +287,47 @@
   "note": "Which of the two vertical rockers on the left handle is rocker A vs B, and which horizontal rocker on the right handle is 1 vs 2, is not documented: those spots are hidden candidates (map=low). From the top the two right-handle rockers are seen as one block (upper/lower part). The left-handle trigger on the back side is not visible from above. The yoke centre bar hides the NAV and STROBE light switches and part of TAXI. yoke.rocker.3/4 duplicate yoke.switch.3/4 (same controls), so they are not placed; panel.toggle.4 is a generic LIGHTS entry, the five light switches are panel.toggle.6-10. yoke.button.2 (left handle button 2) is not identifiable as a separate button (as on the Alpha).",
   "callouts": {
     "version": 1,
-    "width": 2076,
-    "height": 2076,
-    "picture": [38, 38, 2000, 2000],
+    "width": 4468,
+    "height": 2439,
+    "picture": [1652, 38, 2000, 2000],
     "rowHeight": 48,
     "mainWidth": 408,
     "modWidth": 264,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 2076,
+    "tables": [
+      {"id": "grid:panel.toggle.2", "title": "Switches MASTER ALT O - AVIONICS BUS 2 O", "parts": ["panel.toggle.2", "panel.toggle.1", "panel.toggle.3", "panel.toggle.5"], "side": "left", "x": 38, "y": 806, "width": 1556, "grid": true, "columns": 4, "modifier": false, "spot": [0.3365, 0.482], "rows": [{"input": "", "label": "MASTER ALT O up", "icon": "up", "part": "panel.toggle.2", "cell": [0, 0, 0], "noNumber": true}, {"input": "", "label": "MASTER ALT O dn", "icon": "down", "part": "panel.toggle.2", "cell": [0, 0, 1], "noNumber": true}, {"input": "", "label": "MASTER BAT O up", "icon": "up", "part": "panel.toggle.1", "cell": [0, 1, 0], "noNumber": true}, {"input": "", "label": "MASTER BAT O dn", "icon": "down", "part": "panel.toggle.1", "cell": [0, 1, 1], "noNumber": true}, {"input": "", "label": "AVIONICS BUS 1 O up", "icon": "up", "part": "panel.toggle.3", "cell": [0, 2, 0], "noNumber": true}, {"input": "", "label": "AVIONICS BUS 1 O dn", "icon": "down", "part": "panel.toggle.3", "cell": [0, 2, 1], "noNumber": true}, {"input": "", "label": "AVIONICS BUS 2 O up", "icon": "up", "part": "panel.toggle.5", "cell": [0, 3, 0], "noNumber": true}, {"input": "", "label": "AVIONICS BUS 2 O dn", "icon": "down", "part": "panel.toggle.5", "cell": [0, 3, 1], "noNumber": true}]},
+      {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "left", "x": 874, "y": 951, "width": 720, "modifier": true, "spot": [0.5, 0.495], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "yoke.column", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "yoke.column", "noNumber": true}]},
+      {"id": "yoke.hat.1", "title": "Left 8-way POV", "parts": ["yoke.hat.1"], "side": "left", "x": 874, "y": 408.5, "width": 720, "modifier": true, "spot": [0.205, 0.272], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "yoke.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "yoke.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "yoke.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "yoke.hat.1", "noNumber": true}]},
+      {"id": "yoke.button.1", "title": "Left handle white button (top, next to the hat)", "parts": ["yoke.button.1"], "side": "left", "x": 874, "y": 697.5, "width": 720, "modifier": true, "spot": [0.237, 0.302], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.button.1", "noNumber": true}]},
+      {"id": "yoke.button.2", "title": "Left handle button 2", "parts": ["yoke.button.2"], "side": "other", "x": 38, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.button.2", "noNumber": true}]},
+      {"id": "yoke.button.3", "title": "Left handle white trigger (back side)", "parts": ["yoke.button.3"], "side": "other", "x": 772, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.button.3", "noNumber": true}]},
+      {"id": "yoke.button.4", "title": "Right handle white button", "parts": ["yoke.button.4"], "side": "right", "x": 3710, "y": 608.5, "width": 720, "modifier": true, "spot": [0.765, 0.303], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.button.4", "noNumber": true}]},
+      {"id": "yoke.button.5", "title": "Right handle red button", "parts": ["yoke.button.5"], "side": "right", "x": 3710, "y": 511.5, "width": 720, "modifier": true, "spot": [0.802, 0.278], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.button.5", "noNumber": true}]},
+      {"id": "yoke.rocker.1", "title": "Left handle rocker A", "parts": ["yoke.rocker.1"], "side": "other", "x": 1506, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Up", "icon": "up", "part": "yoke.rocker.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "yoke.rocker.1", "noNumber": true}]},
+      {"id": "yoke.rocker.2", "title": "Left handle rocker B", "parts": ["yoke.rocker.2"], "side": "other", "x": 2240, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Up", "icon": "up", "part": "yoke.rocker.2", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "yoke.rocker.2", "noNumber": true}]},
+      {"id": "yoke.rocker.3", "title": "Right horizontal rocker 1", "parts": ["yoke.rocker.3"], "side": "other", "x": 2974, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Up", "icon": "up", "part": "yoke.rocker.3", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "yoke.rocker.3", "noNumber": true}]},
+      {"id": "yoke.rocker.4", "title": "Right horizontal rocker 2", "parts": ["yoke.rocker.4"], "side": "other", "x": 3708, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Up", "icon": "up", "part": "yoke.rocker.4", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "yoke.rocker.4", "noNumber": true}]},
+      {"id": "panel.toggle.4", "title": "LIGHTS", "parts": ["panel.toggle.4"], "side": "other", "x": 38, "y": 2270, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.4", "noNumber": true}]},
+      {"id": "panel.toggle.6", "title": "BCN O", "parts": ["panel.toggle.6"], "side": "left", "x": 874, "y": 1096, "width": 720, "modifier": true, "spot": [0.23, 0.556], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.6", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.6", "noNumber": true}]},
+      {"id": "panel.toggle.7", "title": "LAND O", "parts": ["panel.toggle.7"], "side": "left", "x": 874, "y": 1241, "width": 720, "modifier": true, "spot": [0.271, 0.556], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.7", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.7", "noNumber": true}]},
+      {"id": "panel.toggle.8", "title": "TAXI O", "parts": ["panel.toggle.8"], "side": "right", "x": 3710, "y": 1188.5, "width": 720, "modifier": true, "spot": [0.312, 0.55], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.8", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.8", "noNumber": true}]},
+      {"id": "panel.toggle.9", "title": "NAV O", "parts": ["panel.toggle.9"], "side": "other", "x": 772, "y": 2270, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.9", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.9", "noNumber": true}]},
+      {"id": "panel.toggle.10", "title": "STROBE O", "parts": ["panel.toggle.10"], "side": "other", "x": 1506, "y": 2270, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.10", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.toggle.10", "noNumber": true}]},
+      {"id": "yoke.switch.3", "title": "Right handle horizontal rocker 1", "parts": ["yoke.switch.3"], "side": "other", "x": 2240, "y": 2270, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Right", "icon": "right", "part": "yoke.switch.3", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "yoke.switch.3", "noNumber": true}]},
+      {"id": "yoke.switch.4", "title": "Right handle horizontal rocker 2", "parts": ["yoke.switch.4"], "side": "other", "x": 2974, "y": 2270, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Right", "icon": "right", "part": "yoke.switch.4", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "yoke.switch.4", "noNumber": true}]},
+      {"id": "panel.selector.1", "title": "IGNITION", "parts": ["panel.selector.1"], "side": "right", "x": 3710, "y": 899.5, "width": 720, "modifier": true, "spot": [0.742, 0.515], "rows": [{"input": "", "label": "1", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "2", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "3", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "4", "icon": "pos", "part": "panel.selector.1", "noNumber": true}, {"input": "", "label": "5", "icon": "pos", "part": "panel.selector.1", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "yoke.hat.1", "points": [[2062, 582], [1623, 582], [1623, 467.5], [1594, 467.5]]},
+      {"table": "yoke.button.1", "points": [[2126, 642], [1623, 642], [1623, 756.5], [1594, 756.5]]},
+      {"table": "grid:panel.toggle.2", "points": [[2325, 1002], [1623, 1002], [1623, 865], [1594, 865]]},
+      {"table": "yoke.column", "points": [[2652, 1028], [1623, 1028], [1623, 1010], [1594, 1010]]},
+      {"table": "panel.toggle.6", "points": [[2112, 1150], [2112, 1155], [1594, 1155]]},
+      {"table": "panel.toggle.7", "points": [[2194, 1150], [2194, 1300], [1594, 1300]]},
+      {"table": "yoke.button.5", "points": [[3256, 594], [3681, 594], [3681, 570.5], [3710, 570.5]]},
+      {"table": "yoke.button.4", "points": [[3182, 644], [3681, 644], [3681, 667.5], [3710, 667.5]]},
+      {"table": "panel.selector.1", "points": [[3136, 1068], [3681, 1068], [3681, 958.5], [3710, 958.5]]},
+      {"table": "panel.toggle.8", "points": [[2276, 1138], [3681, 1138], [3681, 1247.5], [3710, 1247.5]]}
+    ]
   }
 }

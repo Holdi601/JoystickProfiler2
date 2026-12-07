@@ -127,18 +127,33 @@
   "note": "The model is 'either' hand; this photo is the left-hand grip (mirror of the right). Many gallery photos (gallery-7..11, 17..21, 23, 24: SCG-L-P / SCG-R-P) show the PREMIUM grip with the rapid-fire lever, not this model; main is a Standard photo. The Standard's A1 is a 4-way hat (textured cap, no ministick). The catalog's 'second' and 'third' hats have no defined order, so A1 and A4 are kept as hidden candidates (map=low). 'Fourth button' = C1 by elimination (VKB spec: 4 buttons = A2, B1, C1, D1).",
   "callouts": {
     "version": 1,
-    "width": 632,
-    "height": 710,
-    "picture": [16, 16, 600, 600],
+    "width": 1280,
+    "height": 800,
+    "picture": [340, 16, 600, 600],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": -1,
+    "otherY": 710,
     "tables": [
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "bottom", "x": 226, "y": 640, "width": 300, "modifier": true, "spot": [0.6, 0.845], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.weapon_release", "title": "A2", "parts": ["stick.weapon_release"], "side": "right", "x": 964, "y": 193.9, "width": 300, "modifier": true, "spot": [0.573, 0.31], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.weapon_release", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Dual-action trigger stage 2", "parts": ["stick.trigger"], "side": "left", "x": 16, "y": 247, "width": 300, "modifier": true, "spot": [0.386, 0.425], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}, {"input": "", "label": "Second stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.pinky.button", "title": "D1 pinky button", "parts": ["stick.pinky.button"], "side": "other", "x": 16, "y": 730, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.pinky.button", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Lockable twist (MaRS sensor)", "parts": ["stick.axis.twist"], "side": "right", "x": 964, "y": 309.6, "width": 300, "modifier": true, "spot": [0.54, 0.52], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.twist", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "bottom", "x": 550, "y": 640, "width": 300, "modifier": true, "spot": [0.6, 0.845], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.hat.1", "title": "A3 hat", "parts": ["stick.hat.1"], "side": "right", "x": 964, "y": 133.9, "width": 300, "modifier": true, "spot": [0.508, 0.263], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.1", "noNumber": true}]},
+      {"id": "stick.hat.2", "title": "Second 4-way hat with push (Standard has no ministick)", "parts": ["stick.hat.2"], "side": "other", "x": 322, "y": 730, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.2"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.2", "noNumber": true}]},
+      {"id": "stick.hat.3", "title": "Third 4-way hat with push", "parts": ["stick.hat.3"], "side": "other", "x": 628, "y": 730, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.3"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.3", "noNumber": true}]},
+      {"id": "stick.button.thumb.1", "title": "B1 side button", "parts": ["stick.button.thumb.1"], "side": "left", "x": 16, "y": 187, "width": 300, "modifier": true, "spot": [0.272, 0.325], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.2", "title": "Fourth button", "parts": ["stick.button.thumb.2"], "side": "right", "x": 964, "y": 269.6, "width": 300, "modifier": true, "spot": [0.649, 0.472], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.2", "noNumber": true}]}
     ],
     "lines": [
-      {"table": "stick.gimbal", "points": [[376, 523], [376, 640]]}
+      {"table": "stick.button.thumb.1", "points": [[503.2, 211], [316, 211]]},
+      {"table": "stick.trigger", "points": [[571.6, 271], [316, 271]]},
+      {"table": "stick.hat.1", "points": [[644.8, 173.8], [952, 173.8], [952, 157.9], [964, 157.9]]},
+      {"table": "stick.weapon_release", "points": [[683.8, 202], [952, 202], [952, 217.9], [964, 217.9]]},
+      {"table": "stick.button.thumb.2", "points": [[729.4, 299.2], [952, 299.2], [952, 293.6], [964, 293.6]]},
+      {"table": "stick.axis.twist", "points": [[664, 328], [952, 328], [952, 333.6], [964, 333.6]]},
+      {"table": "stick.gimbal", "points": [[700, 523], [700, 640]]}
     ]
   }
 }

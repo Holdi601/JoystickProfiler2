@@ -1,0 +1,50 @@
+# Catalog entries added or completed in 2.7.7 (device DB fill): engine setup eval --random N --random-pool @<this file>
+# builds each random setup around one of them (seeded order, the other devices drawn from the whole catalog).
+brunner-cls-e-vpc-alpha
+teensy-flightsim-controls
+lufa-joystick-demo
+footcontrol-usb-3pedal
+saitek-st90
+saitek-st200
+saitek-st330
+saitek-cyborg-graphite
+logitech-wingman-extreme-joystick
+moza-fmp18-fpp
+moza-fmp18-ddi
+# moza-fmp18-ddi-right: not alone - one DDI is always taken as the left one (devicereports277 checks the pair)
+moza-ampcd
+sony-dualshock-4
+sony-dualsense
+sony-dualsense-edge
+3dconnexion-spacenavigator
+3dconnexion-spacemouse-compact
+3dconnexion-spacemouse-wireless
+3dconnexion-spacemouse-pro
+3dconnexion-spacemouse-enterprise
+3dconnexion-spacepilot
+3dconnexion-space-explorer
+hoowalt-d107-v2-throttle-quadrant
+# hoowalt-d202-tiller: left out - no nosewheel tiller axis function in the planner yet and its numbering is unpublished (open item)
+hoowalt-d303-cyclic
+flitesim-cls-yoke
+flitesim-cls-rudder-pedals
+realsim-fssb-tm-warthog-grip
+realsim-fssb-tm-cougar-grip
+realsim-f16sgrh
+realsim-f18cgrh
+simgears-f16-icp-pro
+simgears-f16-icp-lt
+simgears-f16-icp-se
+thrustmaster-tca-sky-quadrant
+tianhang-f16-grip
+tianhang-a10c-grip
+tianhang-fa18-grip
+tianhang-f35-grip
+tianhang-ah64d-cyclic-grip
+tianhang-b8-grip
+virpil-dual-sf-collective-grip
+virpil-warbrd-grip
+virpil-mongoost-50cm2-grip
+virpil-vfx-grip
+virpil-vfx-grip-nt
+winwing-orion-metal-rudder-pedals

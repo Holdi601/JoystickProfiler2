@@ -107,7 +107,7 @@ public sealed class ElevatedInstallerRunner : IInstallerRunner
         }
         catch (Win32Exception ex)
         {
-            return new InstallerRun(false, ex.NativeErrorCode, false, T("The installer did not start: {0}", ex.Message));
+            return new InstallerRun(false, ex.NativeErrorCode, false, T("The installer did not start: {0}", UiErrors.Text(ex)));
         }
         if (process == null)
             return new InstallerRun(false, -1, false, T("The installer did not start."));
@@ -192,7 +192,7 @@ public static class ComponentInstaller
             catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException)
             {
                 TryDelete(part);
-                return new ComponentInstallResult { FailedAt = ComponentInstallStage.Download, Message = "Download of " + spec.Name + " failed: " + ex.Message + " Check the internet connection and try again." };
+                return new ComponentInstallResult { FailedAt = ComponentInstallStage.Download, Message = "Download of " + spec.Name + " failed: " + UiErrors.Text(ex) + " Check the internet connection and try again." };
             }
             File.Move(part, target, true);
         }
@@ -206,7 +206,7 @@ public static class ComponentInstaller
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new ComponentInstallResult { FailedAt = ComponentInstallStage.Verify, Message = "The downloaded file cannot be opened: " + ex.Message };
+            return new ComponentInstallResult { FailedAt = ComponentInstallStage.Verify, Message = "The downloaded file cannot be opened: " + UiErrors.Text(ex) };
         }
         using (locked)
         {
@@ -357,6 +357,7 @@ public static class ComponentInstaller
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            JoyPro.Gui.Services.UiErrors.Note(ex);
         }
     }
 }

@@ -1,0 +1,44 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "virpil-vector-flight-yoke-base",
+  "photo": {"kind": "vendor", "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VectorYoke_01.jpg", "sha256": "0873cbd081d6778ac580ceb8bced9063416352985bce961d5183bf0d96925662", "view": "main"},
+  "markers": {
+    "yoke.column": [0.64, 0.51]
+  },
+  "parts": {
+    "yoke.column": {
+      "type": "gimbal",
+      "name": "Yoke (roll / pitch)",
+      "inputs": [
+        {"input": "", "control": "yoke.axis.roll"},
+        {"input": "", "control": "yoke.axis.pitch"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "chrome yoke shaft at the base collar (roll / pitch)"
+    }
+  },
+  "unplaced": {},
+  "candidates": {},
+  "source": "JoyPro curated on the maker's photo (2026-10-11), yoke base seen from the front-right, yoke shaft pointing towards the camera to the right, no handle mounted Positions carried over from the same picture on the old shop (virpil-controls.eu), re-published by the new shop.",
+  "mappingSource": "catalog sources https://virpil-controls.eu/vector-flight-yoke-base.html and https://support.virpil.com/en/support/solutions/articles/47001301491-vector-flight-yoke-base-user-manual (roll + pitch; no axis numbering published, catalog has no input ids)",
+  "confidence": "medium",
+  "note": "the yoke column (roll = shaft rotation, pitch = shaft in/out) is marked where the chrome shaft leaves the base collar.",
+  "callouts": {
+    "version": 1,
+    "width": 1715,
+    "height": 1246,
+    "picture": [23, 23, 1200, 1200],
+    "rowHeight": 29,
+    "mainWidth": 246,
+    "modWidth": 160,
+    "otherY": -1,
+    "tables": [
+      {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "right", "x": 1257, "y": 599.5, "width": 435, "modifier": true, "spot": [0.64, 0.51], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "yoke.column", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "yoke.column", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "yoke.column", "points": [[791, 635], [1257, 635]]}
+    ]
+  }
+}

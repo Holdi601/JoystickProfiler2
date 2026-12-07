@@ -246,7 +246,7 @@
       {"id": "stick.hat.trim", "title": "Trim hat", "parts": ["stick.hat.trim"], "side": "top", "x": 1260, "y": 30, "width": 570, "modifier": true, "spot": [0.555, 0.13], "rows": [{"input": "JOY_BTN20", "label": "Press", "icon": "button", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "stick.hat.trim"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "stick.hat.trim"}]},
       {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "other", "x": 30, "y": 2072, "width": 570, "modifier": true, "rows": [{"input": "JOY_BTN21", "label": "First stage", "icon": "button", "part": "stick.trigger"}]},
       {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "right", "x": 2314, "y": 775, "width": 570, "modifier": true, "spot": [0.525, 0.33], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "stick.axis.twist"}]},
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 2314, "y": 1159.5, "width": 570, "modifier": true, "spot": [0.52, 0.605], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "right", "x": 2314, "y": 1190.1, "width": 570, "modifier": true, "spot": [0.52, 0.605], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
       {"id": "stick.axis.slider", "title": "Slider", "parts": ["stick.axis.slider"], "side": "left", "x": 30, "y": 1511, "width": 570, "modifier": true, "spot": [0.304, 0.79], "rows": [{"input": "JOY_SLIDER1", "label": "SLIDER1", "icon": "axis", "part": "stick.axis.slider"}]},
       {"id": "stick.button.thumb.1", "title": "Button thumb 1", "parts": ["stick.button.thumb.1"], "side": "right", "x": 2314, "y": 543, "width": 570, "modifier": true, "spot": [0.658, 0.185], "rows": [{"input": "JOY_BTN22", "label": "Press", "icon": "button", "part": "stick.button.thumb.1"}]},
       {"id": "stick.base.button.1", "title": "Base button 1", "parts": ["stick.base.button.1"], "side": "left", "x": 30, "y": 1085.4, "width": 570, "modifier": true, "spot": [0.36, 0.578], "rows": [{"input": "JOY_BTN1", "label": "Press", "icon": "button", "part": "stick.base.button.1"}]},
@@ -256,13 +256,13 @@
       {"id": "stick.base.button.5", "title": "Base button 5", "parts": ["stick.base.button.5"], "side": "left", "x": 30, "y": 1237.4, "width": 570, "modifier": true, "spot": [0.293, 0.63], "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "stick.base.button.5"}]},
       {"id": "stick.base.button.6", "title": "Base button 6", "parts": ["stick.base.button.6"], "side": "left", "x": 30, "y": 1313.4, "width": 570, "modifier": true, "spot": [0.333, 0.636], "rows": [{"input": "JOY_BTN6", "label": "Press", "icon": "button", "part": "stick.base.button.6"}]},
       {"id": "stick.base.button.7", "title": "Base button 7", "parts": ["stick.base.button.7"], "side": "left", "x": 30, "y": 1389.4, "width": 570, "modifier": true, "spot": [0.322, 0.66], "rows": [{"input": "JOY_BTN7", "label": "Press", "icon": "button", "part": "stick.base.button.7"}]},
-      {"id": "stick.base.button.8", "title": "Base button 8", "parts": ["stick.base.button.8"], "side": "right", "x": 2314, "y": 1425.5, "width": 570, "modifier": true, "spot": [0.726, 0.752], "rows": [{"input": "JOY_BTN8", "label": "Press", "icon": "button", "part": "stick.base.button.8"}]},
-      {"id": "stick.base.button.9", "title": "Base button 9", "parts": ["stick.base.button.9"], "side": "right", "x": 2314, "y": 1273.5, "width": 570, "modifier": true, "spot": [0.693, 0.708], "rows": [{"input": "JOY_BTN9", "label": "Press", "icon": "button", "part": "stick.base.button.9"}]},
-      {"id": "stick.base.button.10", "title": "Base button 10", "parts": ["stick.base.button.10"], "side": "right", "x": 2314, "y": 1501.5, "width": 570, "modifier": true, "spot": [0.711, 0.77], "rows": [{"input": "JOY_BTN10", "label": "Press", "icon": "button", "part": "stick.base.button.10"}]},
-      {"id": "stick.base.button.11", "title": "Base button 11", "parts": ["stick.base.button.11"], "side": "right", "x": 2314, "y": 1349.5, "width": 570, "modifier": true, "spot": [0.673, 0.728], "rows": [{"input": "JOY_BTN11", "label": "Press", "icon": "button", "part": "stick.base.button.11"}]},
-      {"id": "stick.base.button.12", "title": "Base button 12", "parts": ["stick.base.button.12"], "side": "right", "x": 2314, "y": 1653.5, "width": 570, "modifier": true, "spot": [0.64, 0.805], "rows": [{"input": "JOY_BTN12", "label": "Press", "icon": "button", "part": "stick.base.button.12"}]},
-      {"id": "stick.base.button.13", "title": "Base button 13", "parts": ["stick.base.button.13"], "side": "right", "x": 2314, "y": 1577.5, "width": 570, "modifier": true, "spot": [0.601, 0.764], "rows": [{"input": "JOY_BTN13", "label": "Press", "icon": "button", "part": "stick.base.button.13"}]},
-      {"id": "stick.base.button.14", "title": "Base button 14", "parts": ["stick.base.button.14"], "side": "bottom", "x": 1285.6, "y": 1939, "width": 570, "modifier": true, "spot": [0.571, 0.785], "rows": [{"input": "JOY_BTN14", "label": "Press", "icon": "button", "part": "stick.base.button.14"}]}
+      {"id": "stick.base.button.8", "title": "Base button 8", "parts": ["stick.base.button.8"], "side": "right", "x": 2314, "y": 1456.1, "width": 570, "modifier": true, "spot": [0.726, 0.752], "rows": [{"input": "JOY_BTN8", "label": "Press", "icon": "button", "part": "stick.base.button.8"}]},
+      {"id": "stick.base.button.9", "title": "Base button 9", "parts": ["stick.base.button.9"], "side": "right", "x": 2314, "y": 1304.1, "width": 570, "modifier": true, "spot": [0.693, 0.708], "rows": [{"input": "JOY_BTN9", "label": "Press", "icon": "button", "part": "stick.base.button.9"}]},
+      {"id": "stick.base.button.10", "title": "Base button 10", "parts": ["stick.base.button.10"], "side": "right", "x": 2314, "y": 1532.1, "width": 570, "modifier": true, "spot": [0.711, 0.77], "rows": [{"input": "JOY_BTN10", "label": "Press", "icon": "button", "part": "stick.base.button.10"}]},
+      {"id": "stick.base.button.11", "title": "Base button 11", "parts": ["stick.base.button.11"], "side": "right", "x": 2314, "y": 1380.1, "width": 570, "modifier": true, "spot": [0.673, 0.728], "rows": [{"input": "JOY_BTN11", "label": "Press", "icon": "button", "part": "stick.base.button.11"}]},
+      {"id": "stick.base.button.12", "title": "Base button 12", "parts": ["stick.base.button.12"], "side": "right", "x": 2314, "y": 1608.1, "width": 570, "modifier": true, "spot": [0.64, 0.805], "rows": [{"input": "JOY_BTN12", "label": "Press", "icon": "button", "part": "stick.base.button.12"}]},
+      {"id": "stick.base.button.13", "title": "Base button 13", "parts": ["stick.base.button.13"], "side": "bottom", "x": 1600.1, "y": 1939, "width": 570, "modifier": true, "spot": [0.601, 0.764], "rows": [{"input": "JOY_BTN13", "label": "Press", "icon": "button", "part": "stick.base.button.13"}]},
+      {"id": "stick.base.button.14", "title": "Base button 14", "parts": ["stick.base.button.14"], "side": "bottom", "x": 1019.1, "y": 1939, "width": 570, "modifier": true, "spot": [0.571, 0.785], "rows": [{"input": "JOY_BTN14", "label": "Press", "icon": "button", "part": "stick.base.button.14"}]}
     ],
     "lines": [
       {"table": "stick.base.button.1", "points": [[1233, 1217.8], [634, 1217.8], [634, 1131.4], [600, 1131.4]]},
@@ -273,15 +273,15 @@
       {"table": "stick.axis.slider", "points": [[1143.4, 1557], [600, 1557]]},
       {"table": "stick.button.thumb.1", "points": [[1709.8, 589], [2314, 589]]},
       {"table": "stick.axis.twist", "points": [[1497, 821], [2314, 821]]},
-      {"table": "stick.gimbal", "points": [[1489, 1261], [2280, 1261], [2280, 1205.5], [2314, 1205.5]]},
-      {"table": "stick.base.button.9", "points": [[1765.8, 1425.8], [2280, 1425.8], [2280, 1319.5], [2314, 1319.5]]},
-      {"table": "stick.base.button.11", "points": [[1733.8, 1457.8], [2291, 1457.8], [2291, 1395.5], [2314, 1395.5]]},
-      {"table": "stick.base.button.8", "points": [[1818.6, 1496.2], [2280, 1496.2], [2280, 1471.5], [2314, 1471.5]]},
-      {"table": "stick.base.button.10", "points": [[1794.6, 1525], [1794.6, 1547.5], [2314, 1547.5]]},
-      {"table": "stick.base.button.13", "points": [[1618.6, 1515.4], [1618.6, 1623.5], [2314, 1623.5]]},
-      {"table": "stick.base.button.12", "points": [[1681, 1581], [2280, 1581], [2280, 1699.5], [2314, 1699.5]]},
+      {"table": "stick.gimbal", "points": [[1489, 1261], [2280, 1261], [2280, 1236.1], [2314, 1236.1]]},
+      {"table": "stick.base.button.9", "points": [[1765.8, 1425.8], [2280, 1425.8], [2280, 1350.1], [2314, 1350.1]]},
+      {"table": "stick.base.button.11", "points": [[1733.8, 1457.8], [2291, 1457.8], [2291, 1426.1], [2314, 1426.1]]},
+      {"table": "stick.base.button.8", "points": [[1818.6, 1496.2], [2280, 1496.2], [2280, 1502.1], [2314, 1502.1]]},
+      {"table": "stick.base.button.10", "points": [[1794.6, 1525], [2280, 1525], [2280, 1578.1], [2314, 1578.1]]},
+      {"table": "stick.base.button.12", "points": [[1681, 1581], [2280, 1581], [2280, 1654.1], [2314, 1654.1]]},
       {"table": "stick.hat.trim", "points": [[1545, 501], [1545, 247]]},
-      {"table": "stick.base.button.14", "points": [[1570.6, 1549], [1570.6, 1939]]}
+      {"table": "stick.base.button.14", "points": [[1570.6, 1549], [1570.6, 1916], [1304.1, 1916], [1304.1, 1939]]},
+      {"table": "stick.base.button.13", "points": [[1618.6, 1515.4], [1618.6, 1916], [1885.1, 1916], [1885.1, 1939]]}
     ]
   }
 }

@@ -1,0 +1,8 @@
+# JoyPro device	VID	PID	HID product string	axes	buttons	hats
+# The flight devices of the same tester (his DCS binds, other sessions): the AB9 and the MTP throttle on its RJ11 port both as
+# "MOZA AB9 FFB Base" (the MTP: JOY_RY = Thrust), MFG Crosswind, WinCtrl base with the KA-50 collective grip. Names exactly;
+# GUIDs replaced (instance suffix kept); USB ids of the catalog (the WinCtrl base: none known, left empty); inputs assumed (the AB9 reports 8 axes / 128 buttons / 1 hat).
+MOZA AB9 FFB Base {3c0d0000-0000-0000-0000-000000008001}	346E	1000	MOZA AB9 FFB Base	SLIDER1,SLIDER2,RZ,RY,RX,Z,Y,X	128	1
+MOZA AB9 FFB Base {3c0d0000-0000-0000-0000-000000008002}	346E	1000	MOZA AB9 FFB Base	SLIDER1,SLIDER2,RZ,RY,RX,Z,Y,X	128	1
+MFG Crosswind V2/3 {3c0d0000-0000-0000-0000-000000008004}	16D0	0A38	MFG Crosswind V2/3	X,Y,RZ	0	0
+WINCTRL THROTTLE BASE3 + CGRIP-KA50 {3c0d0000-0000-0000-0000-000000008005}			WINCTRL THROTTLE BASE3 + CGRIP-KA50	X,Y,Z,RX,RY,RZ	64	1

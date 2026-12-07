@@ -99,6 +99,118 @@ public sealed partial class MainWindowViewModel
 
     public bool HasDeviceCards => DeviceCards.Count > 0;
 
+    // (2.7.7) Settings > Devices: the connected devices first; the devices that are only in the binds in a group of their
+    // own (collapsed), with a way to remove them all at once.
+    public ObservableCollection<DeviceCardItem> ConnectedDeviceCards { get; } = [];
+
+    public ObservableCollection<DeviceCardItem> OldDeviceCards { get; } = [];
+
+    public bool HasConnectedDeviceCards => ConnectedDeviceCards.Count > 0;
+
+    public bool HasOldDeviceCards => OldDeviceCards.Count > 0;
+
+    public string ConnectedDevicesHeader => T("Connected: {0}", ConnectedDeviceCards.Count);
+
+    public string OldDevicesHeader => T("Not connected (only in your binds): {0}", OldDeviceCards.Count);
+
+    // The Start page: one line for them.
+    public string OldDevicesStartText => T("More in your binds, not connected: {0}", OldDeviceCards.Count);
+
+    [ObservableProperty]
+    private bool oldDevicesExpanded;
+
+    // "Remove the ones not connected...": the preview list (all ticked) and its panel.
+    public ObservableCollection<OldDeviceChoice> OldDeviceChoices { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RemoveOldDevicesText))]
+    private bool removeOldDevicesOpen;
+
+    public string RemoveOldDevicesText => T("Remove ticked: {0}", OldDeviceChoices.Count(c => c.IsChecked));
+
+    [RelayCommand]
+    private void OpenRemoveOldDevices()
+    {
+        foreach (OldDeviceChoice old in OldDeviceChoices)
+            old.PropertyChanged -= OnOldDeviceChoiceChanged;
+        OldDeviceChoices.Clear();
+        foreach (DeviceCardItem card in OldDeviceCards)
+        {
+            OldDeviceChoice choice = new(ProfileNameOf(card), card.Title, card.ProfileText + " · " + card.InputsText);
+            choice.PropertyChanged += OnOldDeviceChoiceChanged;
+            OldDeviceChoices.Add(choice);
+        }
+        OldDevicesExpanded = true;
+        RemoveOldDevicesOpen = OldDeviceChoices.Count > 0;
+        OnPropertyChanged(nameof(RemoveOldDevicesText));
+    }
+
+    private void OnOldDeviceChoiceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => OnPropertyChanged(nameof(RemoveOldDevicesText));
+
+    [RelayCommand]
+    private void CancelRemoveOldDevices() => RemoveOldDevicesOpen = false;
+
+    // The ticked devices leave the profile in one step (one version of the profile history: Undo brings them back); a copy
+    // of the profile is kept first. The game files are not touched until the user exports.
+    [RelayCommand]
+    private async Task RemoveOldDevicesAsync()
+    {
+        List<string> devices = OldDeviceChoices.Where(c => c.IsChecked).Select(c => c.Device).ToList();
+        if (devices.Count == 0)
+        {
+            RemoveOldDevicesOpen = false;
+            return;
+        }
+        BackupProfileBeforeChange("before-device-remove");
+        List<PendingModifierDefinition> modifiersBefore = SnapshotProfileModifiers();
+        List<string> args = ["devices", "remove"];
+        foreach (string device in devices)
+            args.AddRange(["--device", device]);
+        args.AddRange(["--confirm", "false"]);
+        EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: N("Removing device references..."));
+        RemoveOldDevicesOpen = false;
+        if (result?.ExitCode == 0)
+        {
+            await RefreshDevicesAsync();
+            await RefreshAndKeepModifiersAsync(modifiersBefore, devices[0]);
+            await LoadDeviceCardsAsync();
+            StatusText = T("Removed from your profile: {0}. Undo brings them back.", devices.Count);
+        }
+    }
+
+    // The Start page's line: Settings > Devices with the group open.
+    [RelayCommand]
+    private void ShowOldDevices()
+    {
+        OldDevicesExpanded = true;
+        OpenSettingsSection("devices");
+    }
+
+    // Where a device only in the binds comes from: its binds and their games.
+    private (int Binds, string Source) DeviceBindSource(string device)
+    {
+        List<BindListItem> binds = AllBoundInputs().Where(b => b.HasBind && SameDevice(b.Device, device)).ToList();
+        List<string> games = binds.Select(b => allRelations.FirstOrDefault(r => string.Equals(r.Name, b.RelationName, StringComparison.OrdinalIgnoreCase)))
+            .OfType<RelationListItem>().SelectMany(r => r.GameList).Where(g => g.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(g => g, StringComparer.OrdinalIgnoreCase).ToList();
+        string source = games.Count == 0 ? T("From your profile") : T("From your {0} binds", string.Join(", ", games));
+        return (binds.Count, source);
+    }
+
+    private void SplitDeviceCards()
+    {
+        ConnectedDeviceCards.Clear();
+        OldDeviceCards.Clear();
+        foreach (DeviceCardItem card in DeviceCards)
+            (card.Connected ? ConnectedDeviceCards : OldDeviceCards).Add(card);
+        foreach (string name in new[]
+                 {
+                     nameof(HasConnectedDeviceCards), nameof(HasOldDeviceCards), nameof(ConnectedDevicesHeader), nameof(OldDevicesHeader), nameof(OldDevicesStartText)
+                 })
+            OnPropertyChanged(name);
+        if (OldDeviceCards.Count == 0)
+            RemoveOldDevicesOpen = false;
+    }
+
     // Connected devices without a card of their own: "Wooting Two HE (ARM) (5 interfaces)".
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasOtherDevices))]
@@ -116,6 +228,8 @@ public sealed partial class MainWindowViewModel
         List<string> args = HudDevicesArguments();
         // The grip set for a base (Layout page or HUD designer): the engine names the model and its inputs with it.
         Dictionary<string, string> hudGrips = HudGrips();
+        // (devices of one name - an AB9 and the MTP on its RJ11 port, SimHub bridges - keep their answers per device)
+        DeviceTwins.Note(ConnectedDevices.Where(d => !IsPseudoDevice(d)));
         foreach (string device in ConnectedDevices.Where(d => d.Contains('{')))
         {
             if (ConfiguredGripOf(device, hudGrips) is { Length: > 0 } grip)
@@ -143,7 +257,7 @@ public sealed partial class MainWindowViewModel
             catalog = new DeviceCatalog();
         }
         Dictionary<string, string> hudGrips = HudGrips();
-        DeviceCardSet set = BuildDeviceCards(lastHudDevices, ProfileDevices.ToList(), device => ConfiguredGripOf(device, hudGrips), catalog);
+        DeviceCardSet set = BuildDeviceCards(lastHudDevices, ProfileDevices.ToList(), device => ConfiguredGripOf(device, hudGrips), catalog, DeviceReferenceBindings, DeviceBindSource);
 
         DeviceCards.Clear();
         foreach (DeviceCardItem card in set.Cards)
@@ -154,6 +268,7 @@ public sealed partial class MainWindowViewModel
             DeviceCards.Add(card);
         }
         OtherDevicesText = set.Others;
+        SplitDeviceCards();
         OnPropertyChanged(nameof(HasDeviceCards));
         deviceCardsLoadedOnce = true;
         RefreshOpenWelcome();
@@ -233,17 +348,69 @@ public sealed partial class MainWindowViewModel
 
     internal static bool IsVirtualDevice(HudDeviceInfo info) =>
         string.Equals(info.VidPid, "1234:BEAD", StringComparison.OrdinalIgnoreCase) ||
-        info.Device.Contains("vJoy", StringComparison.OrdinalIgnoreCase) || info.Name.Contains("vJoy", StringComparison.OrdinalIgnoreCase);
+        info.Device.Contains("vJoy", StringComparison.OrdinalIgnoreCase) || info.Name.Contains("vJoy", StringComparison.OrdinalIgnoreCase) ||
+        // (2.7.7) SimHub's Controller Remapper bridges (and other devices the catalog marks virtual)
+        string.Equals(info.VidPid, "8888:9778", StringComparison.OrdinalIgnoreCase) ||
+        info.Name.Contains("SimHub", StringComparison.OrdinalIgnoreCase) || info.Device.Contains("Remapper Bridge", StringComparison.OrdinalIgnoreCase) ||
+        (info.ModelId.Length > 0 && DeviceReferenceService.Catalog.Find(info.ModelId) is { Virtual: true });
+
+    // (2.7.7) The models of the user's real devices - connected (the user's answer, else the identification) and in the
+    // profile (by name) - with the add-ons that report under a base's name: what a virtual device may stand for.
+    internal static List<RefDevice> RelatedModels(IReadOnlyList<HudDeviceInfo> connected, IReadOnlyList<string> profileDevices, Func<string, string?> gripOf, DeviceCatalog catalog)
+    {
+        List<RefDevice> models = [];
+        void Add(RefDevice? model)
+        {
+            if (model == null || model.Virtual || models.Any(m => string.Equals(m.Id, model.Id, StringComparison.OrdinalIgnoreCase)))
+                return;
+            models.Add(model);
+            foreach (RefDevice addOn in model.AddOns.Select(catalog.Find).OfType<RefDevice>())
+                Add(addOn);
+        }
+        IEnumerable<(string Device, DeviceProbe Probe)> devices = connected.Where(i => !IsVirtualDevice(i))
+            .Select(i => (i.Device, new DeviceProbe { VidPid = i.VidPid, ProductName = i.Name, InstanceName = i.Device }))
+            .Concat(profileDevices.Where(d => !connected.Any(c => SameDevice(c.Device, d))).Select(d => (d, new DeviceProbe { InstanceName = d })));
+        foreach ((string device, DeviceProbe probe) in devices)
+        {
+            try
+            {
+                string? answer = gripOf(device);
+                RefDevice? model = answer is { Length: > 0 } && !answer.StartsWith(DeviceReferenceService.ClassChoicePrefix, StringComparison.OrdinalIgnoreCase) ? catalog.Find(answer) : null;
+                if (model == null)
+                {
+                    DeviceMatch match = DeviceIdentifier.Identify(catalog, probe);
+                    if (match.Method == "partial")
+                        continue;
+                    model = match.Model ?? match.BaseModel;
+                    if (match.Model != null && match.BaseModel != null && match.Model.IsGrip)
+                        Add(match.BaseModel);
+                }
+                if (model != null && (model.Kind == "other" || DeviceClasses.Of(model) is "wheel" or "keyboard" or "gamepad" or "virtual"))
+                    continue;
+                Add(model);
+            }
+            catch (Exception)
+            {
+                // A device JoyPro cannot read: not offered.
+            }
+        }
+        return models;
+    }
 
     // The cards for the connected devices (engine hud devices) and the profile's devices that are not connected; the
     // model of each from the device reference (a grip picked for a base first, then the engine's model, then the
     // reference's own identification by VID:PID, HID name and inputs).
-    internal static DeviceCardSet BuildDeviceCards(IReadOnlyList<HudDeviceInfo> connected, IReadOnlyList<string> profileDevices, Func<string, string?> gripOf, DeviceCatalog catalog)
+    internal static DeviceCardSet BuildDeviceCards(IReadOnlyList<HudDeviceInfo> connected, IReadOnlyList<string> profileDevices, Func<string, string?> gripOf, DeviceCatalog catalog,
+                                                   Func<string, Dictionary<string, string>>? bindsOf = null, Func<string, (int Binds, string Source)>? sourceOf = null)
     {
         DeviceCardSet set = new();
         bool InProfile(string device) => profileDevices.Any(d => SameDevice(d, device));
         List<(DeviceCardItem Card, DevicePicturePlan Plan, int Rank)> cards = [];
         List<HudDeviceInfo> others = [];
+        List<HudDeviceInfo> real = connected.Where(i => !IsPseudoDevice(i.Device)).ToList();
+        // (2.7.7) The models of the user's devices (connected and in the profile, with the add-ons on their ports): what a
+        // virtual device may stand for.
+        Lazy<List<RefDevice>> related = new(() => RelatedModels(real, profileDevices, gripOf, catalog));
         foreach (HudDeviceInfo info in connected)
         {
             if (IsPseudoDevice(info.Device))
@@ -260,8 +427,16 @@ public sealed partial class MainWindowViewModel
                 InstanceName = info.Device,
                 Buttons = info.Buttons,
                 Hats = info.Hats,
-                Axes = info.Axes.Where(a => a.Length > 0).ToList()
+                Axes = info.Axes.Where(a => a.Length > 0).ToList(),
+                // (2.7.7) Others of its name (an AB9 and the MTP on its RJ11 port), what it may stand for, its binds.
+                Twins = real.Count(o => !string.Equals(o.Device, info.Device, StringComparison.OrdinalIgnoreCase) &&
+                                        string.Equals(DeviceProbe.RemoveGuid(o.Device), DeviceProbe.RemoveGuid(info.Device), StringComparison.OrdinalIgnoreCase))
             };
+            if (isVirtual || probe.Twins > 0)
+            {
+                probe.Related = related.Value;
+                probe.Binds = bindsOf?.Invoke(info.Device);
+            }
 
             // The same identification as the Layout page: the user's answer to "Which one is it?" (a grip, a model or a
             // kind of device), else the engine's model, else the reference's identification; a guessed grip (a base
@@ -276,6 +451,13 @@ public sealed partial class MainWindowViewModel
                 chosenClass = answer[DeviceReferenceService.ClassChoicePrefix.Length..];
             else if (answer is { Length: > 0 })
                 model = catalog.Find(answer);
+            // (2.7.7) The user said it is the base (one of several devices of the AB9's name): its grip is asked next.
+            if (model is { Kind: "base" } && catalog.GripsOf(model.Id).Count > 1)
+            {
+                needsAnswer = true;
+                questionKind = "grip";
+                baseOnly = model;
+            }
             if (model == null && chosenClass.Length == 0)
             {
                 DeviceMatch match;
@@ -289,16 +471,27 @@ public sealed partial class MainWindowViewModel
                 {
                     match = new DeviceMatch();
                 }
-                DeviceQuestion? question = isVirtual ? null : DeviceChoices.Question(match, probe, catalog);
-                if (match.Model != null)
+                // (2.7.7) A virtual device asks which real device it stands for (shown as a virtual device until then).
+                DeviceQuestion? question = isVirtual ? DeviceChoices.VirtualQuestion(probe, catalog) : DeviceChoices.Question(match, probe, catalog);
+                if (question is { ForVirtual: true })
+                {
+                    needsAnswer = true;
+                    questionKind = "virtual";
+                    model = null;
+                    question = null;
+                }
+                if (match.Model != null && !isVirtual)
                     model = match.Model;
                 else if (question is { Candidates.Count: > 0 })
                     model = question.Candidates[0].Model;
                 if (question is { Kind: "grip" or "model" })
                 {
                     needsAnswer = true;
-                    questionKind = question.Kind;
+                    questionKind = question.Ask.Length > 0 && question.Kind == "model" ? "twin" : question.Kind;
                     baseOnly = question.Base;
+                    // (one of several of one name: the best fit - the binds first - is shown until the user answers)
+                    if (questionKind == "twin" && question.Candidates.Count > 0)
+                        model = question.Candidates[0].Model;
                 }
                 else if (question is { Kind: "unknown" })
                 {
@@ -313,7 +506,8 @@ public sealed partial class MainWindowViewModel
             if (model is { Kind: "other" } && !(modelClass is "keyboard" or "virtual" or "gamepad" && (info.Axes.Count > 0 || info.Hats > 0)))
                 model = null;
             modelClass = model == null ? string.Empty : DeviceClasses.Of(model);
-            if (isVirtual)
+            // (a virtual device that stands for a real one the user named shows that device)
+            if (isVirtual && model == null)
                 chosenClass = "virtual";
             // A base whose grip is not known shows the base and asks "Which grip?" (the Layout page asks with photos).
             RefDevice? shown = needsAnswer && baseOnly != null ? baseOnly : model;
@@ -411,7 +605,8 @@ public sealed partial class MainWindowViewModel
             // A name without GUID of a device that has a card already.
             if (!HasInstanceGuid(text) && connected.Any(c => string.Equals(DeviceProbe.RemoveGuid(c.Device), text, StringComparison.OrdinalIgnoreCase)))
                 continue;
-            set.Cards.Add(new DeviceCardItem(text, text, string.Empty, string.Empty, 0, 0, 0, connected: false, inProfile: true));
+            (int binds, string source) = sourceOf?.Invoke(text) ?? (0, string.Empty);
+            set.Cards.Add(new DeviceCardItem(text, text, string.Empty, string.Empty, 0, 0, 0, connected: false, inProfile: true) { BindCount = binds, SourceText = source });
         }
 
         set.Others = string.Join(", ", others
@@ -590,7 +785,7 @@ public sealed partial class MainWindowViewModel
             string? photo = null;
             try
             {
-                photo = plan.ModelId.Length > 0 ? DeviceReferenceService.UserPhoto(plan.ModelId) : null;
+                photo = plan.ModelId.Length > 0 ? DeviceReferenceService.UserPhoto(plan.ModelId, card.Device) : null;
             }
             catch (Exception)
             {
@@ -653,20 +848,12 @@ public sealed partial class MainWindowViewModel
     }
 
     // The Layout page's device reference: a grip picked for a base is kept, and the cards show it.
+    // (2.7.7) While an aircraft is shown: for that aircraft only or for all aircraft (OnLayoutGripChosenAsync).
     private void OnReferenceGripChosen(string device, RefDevice grip)
     {
         if (string.IsNullOrWhiteSpace(device))
             return;
-        try
-        {
-            DeviceReferenceService.SetGrip(device, grip.Id);
-        }
-        catch (Exception)
-        {
-            return;
-        }
-        if (lastHudDevices.Count > 0)
-            _ = RebuildDeviceCardsAsync();
+        _ = OnLayoutGripChosenAsync(device, grip);
     }
 
     // A card: the Layout page with the device (its picture, markers and binds).

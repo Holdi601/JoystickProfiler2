@@ -63,7 +63,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or SecurityException)
         {
-            AutostartStatus = T("Windows did not let JoyPro2 change its startup entry: {0}", ex.Message);
+            AutostartStatus = T("Windows did not let JoyPro2 change its startup entry: {0}", UiErrors.Text(ex));
         }
         SaveUiSettings();
     }
@@ -90,7 +90,7 @@ public sealed partial class MainWindowViewModel
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or SecurityException)
             {
-                AutostartStatus = T("Windows did not let JoyPro2 write its startup entry: {0}", ex.Message);
+                AutostartStatus = T("Windows did not let JoyPro2 write its startup entry: {0}", UiErrors.Text(ex));
                 return;
             }
         }

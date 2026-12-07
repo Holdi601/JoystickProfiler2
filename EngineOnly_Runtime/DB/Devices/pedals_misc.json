@@ -56,9 +56,11 @@
           "16D0:0A38"
         ],
         "names": [
-          "MFG Crosswind V2"
+          "MFG Crosswind V2",
+          "MFG Crosswind V2/3",
+          "MFG Crosswind V2_3"
         ],
-        "note": "Read from a real set of these pedals via JoyPro engine devices list: VID:PID 16D0:0A38, HID name 'MFG Crosswind V2', axes JOY_RZ, JOY_Y, JOY_X, 2 buttons, 0 hats. Axis roles: JOY_RZ = rudder, JOY_X / JOY_Y = toe brakes (rudder on the third axis and brakes on X/Y per IL-2 forum users); which of X/Y is left or right brake was not verified (assumed X left, Y right). The 2 buttons are not documented (probably calibration/config)."
+        "note": "Read from a real set of these pedals via JoyPro engine devices list: VID:PID 16D0:0A38, HID name 'MFG Crosswind V2', axes JOY_RZ, JOY_Y, JOY_X, 2 buttons, 0 hats. Axis roles: JOY_RZ = rudder, JOY_X / JOY_Y = toe brakes (rudder on the third axis and brakes on X/Y per IL-2 forum users); which of X/Y is left or right brake was not verified (assumed X left, Y right). The 2 buttons are not documented (probably calibration/config). Newer firmware reports 'MFG Crosswind V2/3' (DirectInput: 'MFG Crosswind V2_3') for V2 and V3 alike; the inputs are the same, so that name is this entry."
       },
       "productUrl": "https://mfg-sim.com/",
       "sources": [
@@ -203,7 +205,7 @@
       "kind": "pedals",
       "hand": "none",
       "identify": {
-        "note": "Specs not researched in detail: standard 3-axis rudder pedals assumed; VID:PID unknown. The 'Gladiator pedals' entry is a placeholder for a product the request flagged with '?'."
+        "note": "Specs not researched in detail: standard 3-axis rudder pedals assumed; VID:PID unknown. The 'Gladiator pedals' entry is a placeholder for a product the request flagged with '?'. 2026-12-06: simgears.net no longer resolves, and Simgears (simgears.com, Rome; F-16 ICP / DED / RWR / Deskpit) lists no rudder pedals, so the product behind this entry is not confirmed."
       },
       "productUrl": "https://www.simgears.net/",
       "sources": [

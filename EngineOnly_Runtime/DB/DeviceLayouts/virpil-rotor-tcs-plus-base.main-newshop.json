@@ -1,0 +1,56 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "virpil-rotor-tcs-plus-base",
+  "photo": {"kind": "vendor", "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-rotor-tcs-plus-base-upgraded.1038.jpg", "sha256": "ae094b898ce4c3b3396c166e7fb26219c535ce6256d202fb936f8b527bafd748", "view": "main"},
+  "markers": {
+    "collective.axis.main": [0.43, 0.505],
+    "collective.axis.throttle_twist": [0.22, 0.35]
+  },
+  "parts": {
+    "collective.axis.main": {
+      "type": "lever",
+      "name": "Collective",
+      "inputs": [
+        {"input": "", "control": "collective.axis.main"}
+      ],
+      "mapping": "high",
+      "confidence": "medium",
+      "note": "collective shaft between the twist handle and the axis housing (the whole lever)"
+    },
+    "collective.axis.throttle_twist": {
+      "type": "twist",
+      "name": "Throttle twist",
+      "inputs": [
+        {"input": "", "control": "collective.axis.throttle_twist"}
+      ],
+      "mapping": "high",
+      "confidence": "medium",
+      "note": "twist throttle handle with the long slots"
+    }
+  },
+  "unplaced": {},
+  "candidates": {},
+  "source": "JoyPro curated on the maker's photo (2026-10-11), collective base seen from above and the side: twist throttle handle with the engine idle button at its end to the upper left, collective shaft and axis housing centre, mounting bracket to the right; no grip mounted Positions carried over from the same picture on the old shop (virpil-controls.eu), re-published by the new shop.",
+  "mappingSource": "catalog (sources: product page https://virpil-controls.eu/vpc-rotor-tcs-plus-base-upgraded.html, user manual https://support.virpil.com/en/support/solutions/articles/47001258794-rotor-plus-tcs-base-upgraded-user-manual, which describes the throttle twist, the engine idle stop button and its lock switch); the catalog sets no DirectInput axis for either part",
+  "confidence": "high",
+  "note": "the engine idle button (small button at the outer end of the twist handle, 0.12 0.21) is bindable per the manual but has no part in this base's catalog entry (the Dual-SF grip lists it as its button 1).",
+  "callouts": {
+    "version": 1,
+    "width": 1426,
+    "height": 1038,
+    "picture": [407, 19, 1000, 1000],
+    "rowHeight": 24,
+    "mainWidth": 204,
+    "modWidth": 132,
+    "otherY": -1,
+    "tables": [
+      {"id": "collective.axis.main", "title": "Collective", "parts": ["collective.axis.main"], "side": "left", "x": 19, "y": 495, "width": 360, "modifier": true, "spot": [0.43, 0.505], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "collective.axis.main", "noNumber": true}]},
+      {"id": "collective.axis.throttle_twist", "title": "Throttle twist", "parts": ["collective.axis.throttle_twist"], "side": "left", "x": 19, "y": 340, "width": 360, "modifier": true, "spot": [0.22, 0.35], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "collective.axis.throttle_twist", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "collective.axis.throttle_twist", "points": [[627, 369], [379, 369]]},
+      {"table": "collective.axis.main", "points": [[837, 524], [379, 524]]}
+    ]
+  }
+}

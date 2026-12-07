@@ -57,6 +57,43 @@ the device reports. It checks them against the catalog (`DB/Devices`, 340 models
    - `This is not my device`: asked like an unknown device; until the user picks, the device is kept as its kind;
    - `Undo the last model choice`: the earlier answer (or JoyPro's own identification) comes back.
 
+6a. **Devices of one name (2.7.7, `Services/DeviceTwins`):** when several connected devices report the same name (two
+   "MOZA AB9 FFB Base": the AB9 and the MTP on its RJ11 port; three "SimHub Controller Remapper Bridge"), every answer
+   is that device's own: the model (grips.json, key = the device with its instance GUID, never the name alone nor USB
+   id + name), the picture choice (picture-mode.json `@<device>`, the model's choice stays the default), the own photo
+   (`Photos\<model>@<last 8 hex digits of the GUID>.<ext>`) and the binds shown. A name once seen twice is kept in
+   `twins.json`, so a restart never hands a sibling's answer over. The lists add the end of the GUID ("· 8002"). A
+   single device keeps the per-name / per-model choice (Windows gives a device a new GUID now and then).
+   - A base whose add-ons can report under its name (catalog `identify.reports` = what the base itself reports,
+     `identify.addOns`): another input shape is the add-on that fits (MTP: axes, MTLP: no axes); the same shape twice
+     asks "Which MOZA device is this?" (`DeviceChoices.MakerQuestion`), the binds' suggestion first. The engine's
+     roster keeps the first as the base and leaves the others out until they are answered (never two stick bases).
+   - A virtual device (`"virtual": true`: SimHub Controller Remapper Bridge, vJoy) asks "Which real device does this
+     stand for?" (`DeviceChoices.VirtualQuestion`): the user's other devices (connected, in the profile, the add-ons
+     on their ports), ranked by what its binds do in the games (`DeviceBindHints`: throttle, stick, collective, pedal
+     functions). The answer makes it that device everywhere (layout, picture, Setup wizard).
+
+7. **Matching rules (2.7.7, `DeviceMatchRules`, the same in the engine's roster and the Layout page):**
+   - VID first, the maker must match: a name never picks a model of another maker than the one the device's USB vendor
+     id belongs to (WinWing pedals reporting a generic name were shown as Thrustmaster TFRP). A name of generic words only
+     ("Rudder Pedals", "T.Flight Rudder Pedals") never matches by a part of the name.
+   - Rudder pedals JoyPro cannot name are still pedals: "Rudder pedals (model unknown): <name>", laid out as pedals.
+   - Grips on another maker's adapter (`fitsBases`: WinWing, Virpil and Thrustmaster grips on the MOZA AB9) are never
+     told apart by their button numbers: the AB9 reports 8 axes, 128 buttons and a hat whatever grip is on it. The AB9
+     asks for its grip, MOZA's grips first. A grip entry never carries its base's name or USB id.
+   - A device whose HID name joins parts with "+" (`Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R`) is the
+     catalog's set of those parts (`combines`): both F-15EX handles, CarrierAce UFC + HUD, FCU + EFIS L / R. Its controls
+     are the parts' controls (their numbers do not overlap).
+   - Several devices of one model (WinWing MFD L / C / R) are named with their own HID name in the Setup wizard.
+8. **Wrong device?** (2.7.7, wrong-detection): every device card (Setup wizard, Start, Settings > Devices) and the
+   Layout page's `Model...` menu have `Wrong device?`. The user picks the real device from the catalog (search). JoyPro
+   remembers it in `grips.json` by the device name (with and without GUID) and by `VID:PID|name`; the Setup wizard
+   passes every remembered answer to the engine (`--grip`), so the wizard, the cards and the Layout page show the same
+   model (a grip picked in the wizard is kept the same way). A report (VID:PID, HID name, axes / buttons / hats, what
+   JoyPro guessed, what the user picked; nothing else) is written to `<data>\Reports\pending\wrong-detection-*.json`.
+   `WrongDetection.SubmitWrongDetection` hands it to the automatic problem reports (docs/logging.md "Automatic problem
+   reports"): with the user's yes it becomes a GitHub issue (label `wrong-detection`), else it waits in the queue.
+
 ### Reset to default
 
 `Reset to JoyPro's default...` (a device's `Model...` menu on the Layout page, and `Reset to default...` in the Edit
@@ -474,6 +511,18 @@ in a second column. The same sheet is what the cheat sheets print.
 More: `device-reference/callouts-warthog-stick-dark.png`, `callouts-takeoff-panel-light.png` (JoyPro's drawings,
 `engine layout callouts --sample`), and the Layout page in `ui/layout-tables-*.png`.
 
+### A photo without known spots (2.7.7)
+
+The tables never vanish when the user shows the maker's photo or an own picture. On a photo JoyPro has the controls'
+spots for (`DB/DeviceLayouts`, by the photo's SHA-256, or the key JoyPro's photo list gives it when the maker's server
+sends it re-encoded; for a combined set also its parts' photos) the tables stand on it with their lines. On any other
+photo `CalloutBeside` puts the tables beside the photo, numbered in reading order, and a small JoyPro drawing of the
+device (the inset) carries the same numbers at the controls - like the Setup wizard's review. Guessed marks on a photo
+are never drawn. The Layout page shows it read-only (`LayoutCalloutsBeside`); the Setup wizard's review and its pictures
+pass the shown picture to the engine (`engine setup render --photo <device>=<file> [--photo-key <device>=<sha256>]`; a
+WebP photo goes as a PNG copy). `PhotoTablesTests` checks every catalog model with a photo. 75 shipped sets had an
+empty sheet (e.g. the Razer Tartarus drawing): they are arranged when shown.
+
 ### What is automatic
 
 `CalloutLayouter` (`engine/DeviceReference/CalloutLayout.cs`, shared by the engine and the GUI, no LLM) does:
@@ -495,6 +544,9 @@ More: `device-reference/callouts-warthog-stick-dark.png`, `callouts-takeoff-pane
        cell, or a sparse grid of eight keys or more: columns by the order within each row. A sparse small cluster is no
        keypad. Gaps of two pitches split a cluster into blocks, then the widest gaps until each block has at most 6
        columns and 8 rows (an MCDU's line select keys, function keys and letters become a few tables);
+     - **grids the layout defines** (sheet field `"grids"`: per grid its rows of part ids as the keys sit on the
+       device, `""` = no key there) come first and are kept as they are: a close-up photo of a panel (the F-16 ICP's
+       keypad) has its keys further apart than the search allows;
    - **parts on one spot** (a knob's push, pull, turn and axis; at most four within 1.5 % of the diagonal) share one
      table and one line;
    - **Split into single tables** (Edit mode) turns a grid or a shared table back into one table per part; the sheet
@@ -521,6 +573,12 @@ More: `device-reference/callouts-warthog-stick-dark.png`, `callouts-takeoff-pane
 5. **Canvas.** The gutters are sized from the lanes, the columns from the widest table; the picture sits in the
    middle; the canvas grows to hold everything. Tables of parts without a known position go into **Other controls**
    below, without a line.
+
+Drawn only with a table (2.7.7): a drawing shows a control only when its table has a line to it. A control whose
+number is not known keeps its table with rows that say "number not known" (the Layout page: "not mapped: click to
+map it"); a number known only from binds is marked "not confirmed" at the row's end. Spare inputs of a base, an
+attached panel's inputs and unconfirmed contacts are listed under **Other controls** and their glyphs are not drawn
+(`DeviceSchematic.ShownBy`). Lines avoid the spots of other controls where a side without them exists (side choice).
 
 Look: the row height follows the picture (2.4 % of its longest side, 20 to 56 px), the main text column 8.5 rows wide,
 the modifier column 5.5.
@@ -590,7 +648,8 @@ input under exactly those modifiers (a bind with Shift A + Shift B is not shown 
 ```
 
 Table fields beyond these: `grid` and `columns` (a key grid; its rows carry `"cell": [row, column, line]`), `zones`,
-`pinned`, `resized`, `noLine`, `hidden` (rows by input). Sheet field `ungrouped`: parts split out of their grid.
+`pinned`, `resized`, `noLine`, `hidden` (rows by input). Sheet fields `ungrouped`: parts split out of their grid;
+`grids`: key grids the layout defines (rows of part ids).
 Line field: `manual` (bent by the user).
 
 ### JoyPro 1 layouts
@@ -610,7 +669,11 @@ the toolbar switches to the markers with labels.
   `All devices.png`).
 - `engine layout callouts --model <id> | --layout <file>` arranges (or reads) a sheet, checks it and prints the tables;
   `--png` draws it (the same picture as `layout render`), `--save` writes the shareable file, `--sample` fills the rows
-  with the input names, `--check-all [query]` checks every catalog model.
+  with the input names, `--check-all [query]` checks every catalog model (`--drawings`: JoyPro's drawings as the
+  Layout page shows them, and the drawings that leave controls out because they have no table with a line).
+  `--rearrange-shipped <out> [--only <text>] [--keep-pins]` arranges the shipped sheets again (`--keep-pins` keeps the
+  hand-placed tables and lines and frees only the tables whose rows changed); `--sweep-photos` also counts lines that
+  run over other controls (`linesOverControls`).
 - `engine layout titles --device <name>`: the menu titles of the device's binds per game and aircraft.
 
 ### Kneeboard
@@ -1016,6 +1079,55 @@ plain background, cropped square around the device (256 px PNG in `<data>\Device
 `icons.json`, by device name without its GUID). The device cards (Start page, Settings > Devices, the Binds page's
 detail), the bind list's device chips and the HUD designer's widget list show it; without a choice they show what the
 order above picks. Code: `Services/DeviceIconService.cs`, `MainWindowViewModel.DeviceIcons.cs`.
+
+### Devices only in the binds (2.7.7)
+
+Settings > Devices lists the connected devices first. The devices the profile's binds use that are not connected now
+are in the closed group "Not connected (only in your binds): N"; each card says where it comes from (the games of its
+binds: "From your DCS World binds", else "From your profile") and how many binds it has. "Remove the ones not
+connected..." opens a list of them, all ticked; "Remove ticked" runs `engine devices remove --device a --device b ...`
+(one version of the profile history; a copy of the profile is kept first; Undo restores the profile byte for byte).
+The game files are not touched until the next export. The Start page lists the connected devices and one line "More in
+your binds, not connected: N" that opens that group. Code: `MainWindowViewModel.DeviceCenter.cs` (SplitDeviceCards,
+RemoveOldDevicesAsync), `Models/OldDeviceChoice.cs`.
+
+## A grip per aircraft
+
+A base that takes several grips (Thrustmaster Warthog base with the F-16C Viper and the F/A-18C Hornet add-on grips,
+RealSim's F16SGRH / F18CGRH) can be flown with another grip in each aircraft. The profile keeps the answers
+(`Pr0file.AircraftGrips`: `"<device>@<aircraft>"` -> grip id, `"<device>@*"` -> the grip for every aircraft, "Always
+this grip"); an older profile has none and every aircraft uses the base's one grip as before. Which grip counts for an
+aircraft: its own answer, else the grip picked for the base (Layout page, `grips.json`), else "Always", else (a base
+with grips only per aircraft, e.g. after "For the F-16C only") the grip known on that base, the one most aircraft fly
+when there are several (`EngineAircraftGrips.Assumed`; the plan and Expand say so in a warning: never a bare base in
+silence). A second seat flies with the grip of its aircraft.
+
+Asked per aircraft only for a base whose owner swaps grips: **I swap grips on this base between aircraft** next to the
+grip picker (Setup wizard Devices step, Layout page), unticked by default, kept in the profile (`Pr0file.GripSwapBases`;
+`engine devices grips swap <device> on|off`; the list's `SwapBases`). A grip of its own for an aircraft ticks it (also
+when an older profile is loaded); unticking forgets the base's grips per aircraft ("Always this grip" stays), so no
+hidden answer changes a plan. Unticked, the wizard, Expand and the Layout page behave as for a base with one grip.
+
+- **Asked where it is used**: the Setup wizard's Priorities step ("Which grip for which aircraft?" per ticked aircraft,
+  the base's grip preselected, "Always this grip", "Ask per aircraft"); Auto Setup opens the same wizard; the Expand
+  window ("Which grip do you fly the F/A-18C with?" per ticked target and base; one question for all when many are
+  ticked); the Layout page's grip picker ("For the ... only" / "For all aircraft" while the tables show an aircraft,
+  "Use the grip of all aircraft" for an aircraft with its own).
+- **Read everywhere**: the Layout page shows the shown aircraft's grip (its tables are kept under
+  `"<device>@<aircraft>"` in `Layouts\devices.json`); the cheat sheets and the kneeboard pass `--layout-map
+  "<device>@<aircraft>=<sheet>"` and the engine draws the grip itself for an aircraft without one; the HUD passes
+  `--plane` of the flown aircraft and reads its devices again when the grip changes; "Where is what?" and the Setup
+  plan's pictures draw each aircraft with its grip.
+- **Planned per grip**: `setup plan` groups the aircraft by the grips they fly with and plans each group on its grip's
+  inputs (`AircraftGrips` in the plan); `relations expand` maps the profile's binds to a target flown with another grip
+  by function and control role (EngineExpandGrips: the role of the bound control, e.g. `stick.hat.dms.up`, on the
+  target grip; never the raw button number), lists what that grip has no control for as not placed with the reason,
+  and never changes the binds of another aircraft.
+- Engine: `engine devices grips [list] | set <device> --aircraft <aircraft|*> --grip <id> | clear`, and `--grip
+  "<device>@<aircraft>=<grip id>"` on `setup plan`, `setup preview`, `relations expand`, `hud devices`. Code:
+  `engine/EngineAircraftGrips.cs`, `EngineSetupPerGrip.cs`, `EngineExpandGrips.cs`; GUI
+  `MainWindowViewModel.AircraftGrips.cs`, `SetupWizardViewModel.AircraftGrips.cs`, `MainWindowViewModel.ExpandGrips.cs`.
+  Test: `gui/JoyPro.Gui.Tests/AircraftGripsTests.cs`.
 
 ## How the system covers devices JoyPro never saw
 

@@ -58,7 +58,7 @@ namespace JoyPro.Engine.Games
 
         public List<string> DiscoverConfigPaths(List<string> warnings)
         {
-            string saves = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", "WarThunder", "Saves");
+            string saves = Path.Combine(KnownFolders.Documents(), "My Games", "WarThunder", "Saves");
             if (!Directory.Exists(saves))
                 return new List<string>();
             // Saves\<uid> is the account the game loads (Saves\lastlogin.blk "uid:i64=<uid>"); Saves\last is a copy the
@@ -1075,7 +1075,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Could not read War Thunder's archives in " + gameFolder + ": " + ex.Message);
+                result.Errors.Add("Could not read War Thunder's archives in " + gameFolder + ": " + WriteProblems.Text(ex));
                 return null;
             }
         }

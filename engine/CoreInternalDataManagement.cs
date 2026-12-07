@@ -48,6 +48,10 @@ namespace JoyPro
         public static List<string> SyncedGames = new List<string>();
         // Pr0file.ReviewedAutoAdds (EngineAutoAddRepair).
         public static List<string> ReviewedAutoAdds = new List<string>();
+        // Pr0file.AircraftGrips (EngineAircraftGrips): "<device>@<aircraft>" -> grip id.
+        public static Dictionary<string, string> AircraftGrips = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        // Pr0file.GripSwapBases (EngineAircraftGrips.SwapsGrips): the bases asked for a grip per aircraft.
+        public static List<string> GripSwapBases = new List<string>();
         public static bool OverwriteExistingRelationOnInsertInEngine = false;
         public static bool EnableLegacyLoadCorrections = true;
         public static bool AutoAddDbItemsOnLoad = true;
@@ -248,6 +252,8 @@ namespace JoyPro
             DismissedSuggestions = new List<string>();
             SyncedGames = new List<string>();
             ReviewedAutoAdds = new List<string>();
+            AircraftGrips = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            GripSwapBases = new List<string>();
             LoadCorrectionChanges = new List<string>();
             SetLoadedDatabasePlanes(null);
             CurrentDatabaseFingerprint = string.Empty;
@@ -733,6 +739,12 @@ namespace JoyPro
             ExportSkipMarks = profile.ExportSkipMarks == null ? new List<string>() : profile.ExportSkipMarks.Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.Ordinal).ToList();
             DismissedSuggestions = profile.DismissedSuggestions == null ? new List<string>() : profile.DismissedSuggestions.Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             SyncedGames = profile.SyncedGames == null ? new List<string>() : profile.SyncedGames.Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            AircraftGrips = profile.AircraftGrips == null
+                ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, string>(profile.AircraftGrips.Where(g => !string.IsNullOrWhiteSpace(g.Key) && !string.IsNullOrWhiteSpace(g.Value)).ToDictionary(g => g.Key, g => g.Value, StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
+            GripSwapBases = profile.GripSwapBases == null ? new List<string>() : profile.GripSwapBases.Where(k => !string.IsNullOrWhiteSpace(k)).Select(k => k.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            // (a profile from before the switch: a base with a grip of its own for some aircraft swaps grips)
+            EngineAircraftGrips.SwapForAnswers();
 
             LocalJoysticks = AllBinds.Values
                 .Where(b => b != null && !string.IsNullOrWhiteSpace(b.Joystick))
@@ -828,6 +840,8 @@ namespace JoyPro
             public List<string> ExportSkipMarks;
             public List<string> DismissedSuggestions;
             public List<string> SyncedGames;
+            public Dictionary<string, string> AircraftGrips;
+            public List<string> GripSwapBases;
             public List<LoadCorrectionReportEntry> Entries;
             public List<string> Messages;
             // What the DB part changed (LoadCorrectionChanges) and the lists' aircraft it saw.
@@ -879,6 +893,8 @@ namespace JoyPro
                 ExportSkipMarks = ExportSkipMarks,
                 DismissedSuggestions = DismissedSuggestions,
                 SyncedGames = SyncedGames,
+                AircraftGrips = AircraftGrips,
+                GripSwapBases = GripSwapBases,
                 Entries = entries.Skip(Math.Min(entriesBefore, entries.Count)).ToList(),
                 Messages = messages ?? new List<string>()
             };
@@ -939,6 +955,8 @@ namespace JoyPro
             ExportSkipMarks = state.ExportSkipMarks ?? new List<string>();
             DismissedSuggestions = state.DismissedSuggestions ?? new List<string>();
             SyncedGames = state.SyncedGames ?? new List<string>();
+            AircraftGrips = state.AircraftGrips ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            GripSwapBases = state.GripSwapBases ?? new List<string>();
             foreach (LoadCorrectionReportEntry entry in state.Entries ?? new List<LoadCorrectionReportEntry>())
             {
                 entry.TimestampUtc = DateTime.MinValue;
@@ -3005,7 +3023,7 @@ namespace JoyPro
             }
             catch (Exception ex)
             {
-                ReportLoadCorrectionMessage("Load correction: connected joystick query failed: " + ex.Message);
+                ReportLoadCorrectionMessage("Load correction: connected joystick query failed: " + WriteProblems.Text(ex));
             }
         }
 
@@ -4315,6 +4333,11 @@ namespace JoyPro
             List<string> planes = DatabasePlanesToSave();
             profile.DatabasePlanes = planes == null ? null : planes.Select(p => new string(p.ToCharArray())).ToList();
             profile.ReviewedAutoAdds = ReviewedAutoAdds == null || ReviewedAutoAdds.Count == 0 ? null : ReviewedAutoAdds.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
+            // (null when empty: a profile without a grip per aircraft saves the same bytes as before 2.7.7)
+            profile.AircraftGrips = AircraftGrips == null || AircraftGrips.Count == 0 ? null
+                : AircraftGrips.OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Value, StringComparer.OrdinalIgnoreCase);
+            // (null when none: a profile without the switch ticked saves the same bytes as before)
+            profile.GripSwapBases = GripSwapBases == null || GripSwapBases.Count == 0 ? null : GripSwapBases.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
             return profile;
         }
     }

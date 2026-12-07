@@ -10,6 +10,50 @@
       "licence": "(c) Pro Flight Trainer; maker's product photo, linked only, not redistributed",
       "width": 2500,
       "height": 1927
+    },
+    {
+      "model": "pft-puma-x",
+      "url": "https://pro-flight-trainer.com/wp-content/uploads/2022/08/overview-of-buttons.png",
+      "view": "sheet",
+      "page": "https://pro-flight-trainer.com/product/puma-x-2025-inspired-by-bell-helicopter-and-fixed-wing-usb-joystick/",
+      "sha256": "dc0cd21ef492a16e8ffe8abb713afc819a992be44dc23fb83ba8d0b7180658df",
+      "confidence": "medium",
+      "licence": "(c) Pro Flight Trainer; maker's product photo, linked only, not redistributed",
+      "width": 3807,
+      "height": 2665
+    },
+    {
+      "model": "pft-puma-x",
+      "url": "https://pro-flight-trainer.com/wp-content/uploads/2022/08/Single-Engine-1.png",
+      "view": "side",
+      "page": "https://pro-flight-trainer.com/product/puma-x-2025-inspired-by-bell-helicopter-and-fixed-wing-usb-joystick/",
+      "sha256": "eaa63cf2deadaa4a3e533bacf063b33194a2537b69b8f52fefc166f739d16e53",
+      "confidence": "medium",
+      "licence": "(c) Pro Flight Trainer; maker's product photo, linked only, not redistributed",
+      "width": 1000,
+      "height": 700
+    },
+    {
+      "model": "pft-puma-x2",
+      "url": "https://pro-flight-trainer.com/wp-content/uploads/2022/08/Twin-Engine-1.png",
+      "view": "side",
+      "page": "https://pro-flight-trainer.com/product/puma-x-2025-inspired-by-bell-helicopter-and-fixed-wing-usb-joystick/",
+      "sha256": "f09d4984defdea8791dd3c5bd31812e384c8b3464bd9a11c78e549658c2f0075",
+      "confidence": "medium",
+      "licence": "(c) Pro Flight Trainer; maker's product photo, linked only, not redistributed",
+      "width": 1000,
+      "height": 700
+    },
+    {
+      "model": "pft-puma-x",
+      "url": "https://pro-flight-trainer.com/wp-content/uploads/2025/04/Puma-X2_001-web.png",
+      "view": "three-quarter",
+      "page": "https://pro-flight-trainer.com/product/puma-x-2025-inspired-by-bell-helicopter-and-fixed-wing-usb-joystick/",
+      "sha256": "df969116dc23079d6f8b62b9e6303038f27f469f0bc60126b13bafe0a3788699",
+      "confidence": "high",
+      "licence": "(c) Pro Flight Trainer; maker's product photo, linked only, not redistributed",
+      "width": 2500,
+      "height": 1927
     }
   ]
 }

@@ -43,7 +43,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                errors.Add("Phrase file not readable: " + ex.Message);
+                errors.Add("Phrase file not readable: " + WriteProblems.Text(ex));
                 return list;
             }
             foreach (KeyValuePair<string, object> pair in json)

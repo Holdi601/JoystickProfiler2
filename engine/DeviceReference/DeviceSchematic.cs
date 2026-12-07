@@ -26,6 +26,8 @@ namespace JoyPro.DeviceReference
         public string Role = "body";
         public string Text = string.Empty;
         public double FontSize = 20;
+        // (2.7.7) The part this shape draws (a control's glyph); empty for the device's body, frames and labels.
+        public string Part = string.Empty;
     }
 
     // One DirectInput input of a marker, with its own point (a hat direction sits on that side of the hat).
@@ -78,6 +80,22 @@ namespace JoyPro.DeviceReference
         // The drawn device's bounds, 0..1 of the picture (left, top, right, bottom): what a photo's content is
         // aligned to.
         public double[] Body = { 0, 0, 1, 1 };
+
+        // (2.7.7) The drawing as a sheet shows it: a control is drawn only when a table with a line names it. Parts
+        // without a spot on the sheet (spare inputs a base reports, contacts whose switch is not confirmed, a hat the base
+        // copies) are listed under "Other controls" only, so their glyphs go; the device's body stays. The drawing itself
+        // when the sheet has no tables.
+        public DeviceSchematic ShownBy(CalloutSheet sheet)
+        {
+            if (sheet == null || sheet.Tables.Count == 0 || !Shapes.Any(s => s.Part.Length > 0))
+                return this;
+            HashSet<string> spotted = sheet.SpottedParts();
+            if (Shapes.All(s => s.Part.Length == 0 || spotted.Contains(s.Part)))
+                return this;
+            DeviceSchematic copy = (DeviceSchematic)MemberwiseClone();
+            copy.Shapes = Shapes.Where(s => s.Part.Length == 0 || spotted.Contains(s.Part)).ToList();
+            return copy;
+        }
 
         public SchematicMarker MarkerOf(string input)
         {
@@ -359,7 +377,10 @@ namespace JoyPro.DeviceReference
             int number = 0;
             foreach (Element element in elements.OrderBy(e => e.Order).ThenBy(e => e.SortKey, StringComparer.Ordinal))
             {
+                int first = canvas.Shapes.Count;
                 canvas.Glyph(element);
+                for (int i = first; i < canvas.Shapes.Count; i++)
+                    canvas.Shapes[i].Part = element.Id;
                 schematic.Markers.Add(ToMarker(element, ++number, canvas));
             }
             // The device's bounds: its outline and every part sticking out of it (a trigger in front of the grip).

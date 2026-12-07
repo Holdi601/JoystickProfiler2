@@ -1,0 +1,695 @@
+{
+ "vendor": "Simgears",
+ "officialHosts": [
+  "simgears.com"
+ ],
+ "devices": [
+  {
+   "id": "simgears-f16-icp-pro",
+   "name": "Simgears F16 ICP PRO (F-16 Integrated Control Panel)",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "04D8:E6EE"
+    ],
+    "names": [
+     "Simgears ICP PRO (IT)"
+    ],
+    "note": "USB 04D8:E6EE and HID name 'Simgears ICP PRO (IT)' from a tester's Windows support file (2026-12-06): axes X, RX, RY, RZ, 32 buttons, 1 hat. 04D8 is Microchip's vendor id (the ICP uses a PIC18F chip), shared by many small makers, so the PID and the name tell it apart. A name like 'F-16C ICP' is a user's own rename in Windows, not the device name. Replica of the F-16 Block 30-52 ICP: COM1 / COM2 / IFF / LIST / A-A / A-G, keypad 0-9 with RCL / ENTR, WX key, up/down rocker below the keypad, FLIR rocker, DRIFT C/O - NORM - WARN RESET switch, GAIN / LVL / AUTO switch, OTTO T4 dobber (DCS UP / DN / SEQ / RTN) and four thumbwheels SYM / BRT (left) and RET DEPR / CONT (right). Numbers from one user's binds of one unit (not the maker): the DCS F-16C binds (every key bound to its own ICP command: COM1 1, COM2 2, IFF 3, LIST 4, A-A 5, A-G 6, keys 1-9 = 7-15, 0 = 16, RCL 17, ENTR 18, DED increment / decrement 19 / 20, FLIR polarity (WX) 21, FLIR up / down 22 / 23, DRIFT C/O 24, WARN RESET 25, NORM 26, DCS SEQ 27, UP 28, RTN 29, DOWN 30, GAIN 31, AUTO 32, LVL = hat 1 up) and the same unit's Falcon BMS bindings agree on 1-30 (SimICPDEDSEQ 27, SimICPDEDUP 28, SimICPResetDED 29, SimICPDEDDOWN 30). The ICP LT's community key file has the dobber's UP and DOWN the other way round (28 DOWN, 30 UP); the PRO is another model id, so its own binds win here. Wheels: DCS has the HUD symbology knob on RX, reticle depression on RZ, raster contrast on X and the HMCS knob on RY; BMS has HUD brightness on RX, reticle depression on RZ, HMS on RY and FLIR brightness on X. RX = SYM and RZ = RET DEPR are therefore clear; X is taken as CONT and RY as BRT, but which of these two wheels is which is not certain (DCS puts raster contrast on X, BMS FLIR brightness). Hat 1 right / down / left are not used by any control."
+   },
+   "image": "https://www.simgears.com/wp-content/uploads/2022/06/Simgears-F16-ICP-LT-Product-001-2023.jpg",
+   "productUrl": "https://www.simgears.com/products/f16-icp-pro-usb-controller/",
+   "sources": [
+    "https://www.simgears.com/products/f16-icp-pro-usb-controller/",
+    "https://www.simgears.com/simgears-products/f16-icp-replica/",
+    "user binds, one unit: DCS F-16C and Falcon BMS bind files of a tester (support file 2026-12-06)"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_RX",
+     "control": "panel.axis.1",
+     "label": "SYM"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "panel.axis.2",
+     "label": "BRT"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "panel.axis.3",
+     "label": "RET DEPR"
+    },
+    {
+     "input": "JOY_X",
+     "control": "panel.axis.4",
+     "label": "CONT"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "panel.button.1",
+     "label": "COM1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.2",
+     "label": "COM2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "panel.button.3",
+     "label": "IFF",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "panel.button.4",
+     "label": "LIST",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "panel.button.5",
+     "label": "A-A",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "panel.button.6",
+     "label": "A-G",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "panel.button.7",
+     "label": "1 T-ILS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "panel.button.8",
+     "label": "2 ALOW",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "panel.button.9",
+     "label": "3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "panel.button.10",
+     "label": "4 STPT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "panel.button.11",
+     "label": "5 CRUS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "panel.button.12",
+     "label": "6 TIME",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "panel.button.13",
+     "label": "7 MARK",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "panel.button.14",
+     "label": "8 FIX",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "panel.button.15",
+     "label": "9 A-CAL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "panel.button.16",
+     "label": "0 M-SEL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "panel.button.17",
+     "label": "RCL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "panel.button.18",
+     "label": "ENTR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "panel.toggle.1.up",
+     "label": "DED rocker up",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "panel.toggle.1.down",
+     "label": "DED rocker down",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.button.19",
+     "label": "WX",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.toggle.2.up",
+     "label": "FLIR UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.toggle.2.down",
+     "label": "FLIR DN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.toggle3.1.up",
+     "label": "DRIFT C/O",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.toggle3.1.down",
+     "label": "WARN RESET",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.toggle3.1.center",
+     "label": "DRIFT NORM",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "panel.button.20",
+     "label": "DCS SEQ",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "panel.button.21",
+     "label": "DCS DN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "panel.button.22",
+     "label": "DCS RTN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "panel.button.23",
+     "label": "DCS UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "panel.toggle3.2.up",
+     "label": "FLIR GAIN",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "panel.toggle3.2.down",
+     "label": "FLIR AUTO",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN_POV1_U",
+     "control": "panel.toggle3.2.center",
+     "label": "FLIR LVL",
+     "type": "latched"
+    }
+   ]
+  },
+  {
+   "id": "simgears-f16-icp-lt",
+   "name": "Simgears F16 ICP LT (F-16 Integrated Control Panel, discontinued)",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "04D8:E6F1"
+    ],
+    "names": [
+     "Simgears ICP LT IT",
+     "Simgears (IT)"
+    ],
+    "note": "USB 04D8:E6F1 and name 'Simgears ICP LT IT' from a Falcon BMS DeviceSorting.txt of a real unit (DirectInput GUID {E6F104D8-0000-0000-0000-504944564944}, PID first). 'Simgears (IT)' is the name Simgears itself says the ICP LT shows in the Windows control panel (comment on its plug-in guide, older units). 04D8 is Microchip's shared vendor id. Buttons 1-32 from the same user's BMS keyfile section 'Simgears ICP LT IT' (BMS numbers are 0-based, +1 here): each ICP key is bound to its ICP callback (SimICPCom1 ... SimICPEnter, SimICPNext / SimICPPrevious = the up/down rocker below the keypad, SimSetWX = WX, SimFlirLevelUp / Down = FLIR rocker, SimDriftCOOn / SimWarnReset / SimDriftCOOff = DRIFT C/O / WARN RESET / NORM, SimICPDEDSEQ / DEDDOWN / ResetDED (RTN) / DEDUP = the dobber); 31 / 32 are the GAIN / AUTO positions (the user rebound them to flaps, the user's comment names them ICP GAIN UP / DOWN) and the LVL middle position reports as hat 1 up (the same comment and User.cfg: POV2 = ICP hat 1). Hat right / down / left not known. The four thumbwheels SYM / BRT / RET DEPR / CONT are analog wheels; their axis letters are not in a source (Simgears' guide: the lower-right wheel can drive the panel light on the LT), so the axes have no input. A community bind file, not a manual: verify on a device."
+   },
+   "image": "https://www.simgears.com/wp-content/uploads/2020/11/simgears-f16icp-lt-replica-for-flight-simulations-600x400-no-sh-lite.png",
+   "productUrl": "https://www.simgears.com/simgears-products/f16-icp-replica/",
+   "sources": [
+    "https://github.com/tpn/falconbms/blob/main/User/Config/Tomcatto/DeviceSorting.txt",
+    "https://github.com/tpn/falconbms/blob/main/User/Config/Tomcatto/BMS%20-%20Auto.key",
+    "https://github.com/tpn/falconbms/blob/main/User/Config/Tomcatto/Falcon%20BMS%20User.cfg",
+    "https://www.simgears.com/how-to-plug-in-the-icp-lt-and-how-the-device-is-recognized-by-os/",
+    "https://www.simgears.com/simgears-products/f16-icp-replica/"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "control": "panel.axis.1",
+     "label": "SYM"
+    },
+    {
+     "control": "panel.axis.2",
+     "label": "BRT"
+    },
+    {
+     "control": "panel.axis.3",
+     "label": "RET DEPR"
+    },
+    {
+     "control": "panel.axis.4",
+     "label": "CONT"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "panel.button.1",
+     "label": "COM1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.2",
+     "label": "COM2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "panel.button.3",
+     "label": "IFF",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "panel.button.4",
+     "label": "LIST",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "panel.button.5",
+     "label": "A-A",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "panel.button.6",
+     "label": "A-G",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "panel.button.7",
+     "label": "1 T-ILS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "panel.button.8",
+     "label": "2 ALOW",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "panel.button.9",
+     "label": "3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "panel.button.10",
+     "label": "4 STPT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "panel.button.11",
+     "label": "5 CRUS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "panel.button.12",
+     "label": "6 TIME",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "panel.button.13",
+     "label": "7 MARK",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "panel.button.14",
+     "label": "8 FIX",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "panel.button.15",
+     "label": "9 A-CAL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "panel.button.16",
+     "label": "0 M-SEL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "panel.button.17",
+     "label": "RCL",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "panel.button.18",
+     "label": "ENTR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "panel.toggle.1.up",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "panel.toggle.1.down",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.button.19",
+     "label": "WX",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.toggle.2.up",
+     "label": "FLIR UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.toggle.2.down",
+     "label": "FLIR DN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.toggle3.1.up",
+     "label": "DRIFT C/O",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.toggle3.1.down",
+     "label": "WARN RESET",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.toggle3.1.center",
+     "label": "DRIFT NORM",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "panel.button.20",
+     "label": "DCS SEQ",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "panel.button.21",
+     "label": "DCS DN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "panel.button.22",
+     "label": "DCS RTN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "panel.button.23",
+     "label": "DCS UP",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "panel.toggle3.2.up",
+     "label": "FLIR GAIN",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "panel.toggle3.2.down",
+     "label": "FLIR AUTO",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN_POV1_U",
+     "control": "panel.toggle3.2.center",
+     "label": "FLIR LVL",
+     "type": "latched"
+    }
+   ]
+  },
+  {
+   "id": "simgears-f16-icp-se",
+   "name": "Simgears F16 ICP SE (F-16 Integrated Control Panel)",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "note": "VID:PID and HID name not published (unverified): no bind file or dump of an SE found. Simgears: the SE 'inherits its core electronic foundation from the LT model' (PIC18F), standard 4-way switch instead of the PRO's OTTO dobber, same controls as the LT / PRO; it may report like the LT (04D8:E6F1) but that is not confirmed. Button numbers unknown."
+   },
+   "image": "https://www.simgears.com/wp-content/uploads/2022/06/Simgears-F16-ICP-LT-Product-001-2023.jpg",
+   "productUrl": "https://www.simgears.com/products/f16-icp-se-usb-controller/",
+   "sources": [
+    "https://www.simgears.com/products/f16-icp-se-usb-controller/",
+    "https://www.simgears.com/simgears-products/f16-icp-replica/"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "panel.axis.1",
+     "label": "SYM"
+    },
+    {
+     "control": "panel.axis.2",
+     "label": "BRT"
+    },
+    {
+     "control": "panel.axis.3",
+     "label": "RET DEPR"
+    },
+    {
+     "control": "panel.axis.4",
+     "label": "CONT"
+    }
+   ],
+   "controls": [
+    {
+     "control": "panel.button.1",
+     "label": "COM1",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.2",
+     "label": "COM2",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.3",
+     "label": "IFF",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.4",
+     "label": "LIST",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.5",
+     "label": "A-A",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.6",
+     "label": "A-G",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.7",
+     "label": "1 T-ILS",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.8",
+     "label": "2 ALOW",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.9",
+     "label": "3",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.10",
+     "label": "4 STPT",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.11",
+     "label": "5 CRUS",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.12",
+     "label": "6 TIME",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.13",
+     "label": "7 MARK",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.14",
+     "label": "8 FIX",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.15",
+     "label": "9 A-CAL",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.16",
+     "label": "0 M-SEL",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.17",
+     "label": "RCL",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.18",
+     "label": "ENTR",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.toggle.1.up",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.toggle.1.down",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.19",
+     "label": "WX",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.toggle.2.up",
+     "label": "FLIR UP",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.toggle.2.down",
+     "label": "FLIR DN",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.toggle3.1.up",
+     "label": "DRIFT C/O",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.1.down",
+     "label": "WARN RESET",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.toggle3.1.center",
+     "label": "DRIFT NORM",
+     "type": "latched"
+    },
+    {
+     "control": "panel.button.20",
+     "label": "DCS SEQ",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.21",
+     "label": "DCS DN",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.22",
+     "label": "DCS RTN",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.23",
+     "label": "DCS UP",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.toggle3.2.up",
+     "label": "FLIR GAIN",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.2.down",
+     "label": "FLIR AUTO",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.2.center",
+     "label": "FLIR LVL",
+     "type": "latched"
+    }
+   ]
+  }
+ ]
+}

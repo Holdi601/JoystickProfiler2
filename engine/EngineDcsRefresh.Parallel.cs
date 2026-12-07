@@ -23,7 +23,19 @@ namespace JoyPro.Engine
         internal const string LuaChunkVariable = "JOYPRO_DCS_LUA_CHUNK";
         private const int MaxLuaWorkers = 16;
         private const int MaxFakeParts = 8;
+        // Runs per aircraft in all: a run that failed is repeated (RunLuaJobs), one that crashed more often.
         private const int LuaRunAttempts = 3;
+        private const int LuaCrashAttempts = 5;
+        // The pause before a crashed run is repeated (the repeats run one after the other).
+        private const int LuaCrashRetryPauseMs = 500;
+        internal const string DefaultProfilesJobName = "DCS default profiles";
+        // The units of DCS's default profiles (Scripts/Input/ProfileDatabase.lua createDefaultProfilesSet): their
+        // folders are made before a run, as the aircraft's (PrepareLuaRunFolders).
+        private static readonly string[] DcsDefaultProfileUnits =
+        {
+            "Default", "UiLayer", "CameraFree", "GeoTerrain", "CameraObject", "CameraRoom", "VoiceChat", "JFT binocular", "JFT camera",
+            "JFT global", "Explorations", "CommandMenu", "TrainingWaitForUser"
+        };
         // Memory one run may need (MB): an ID run of a few aircraft stays below 500 MB, a clean run with ~60 fake
         // sticks below 1 GB.
         private const long IdRunMemoryMb = 700;
@@ -49,6 +61,15 @@ namespace JoyPro.Engine
             // The runs that replaced this one after it failed (RunLuaJobs' retry).
             public List<DcsLuaJob> Retries = new List<DcsLuaJob>();
             public string LastProgress = string.Empty;
+            // 1 = the first run of these aircraft, 2 = its first repeat, ...
+            public int Attempt = 1;
+            // How many luae.exe ran at once when this one started (the log says it).
+            public int AtOnce = 1;
+            // The process ended by itself with a Windows crash code (0xC0000005, 0xC000041D, 0xC0000374, ...).
+            public bool Crashed;
+            public int ExitCode;
+            // Folders the Lua stub had to make with cmd.exe (JOYPRO_MKDIR): a repeat gets them made beforehand.
+            public List<string> MkdirFallbacks = new List<string>();
 
             public bool Ok;
             public int Succeeded;
@@ -124,15 +145,14 @@ namespace JoyPro.Engine
 
         // The runs of a refresh: DCS's default profiles in a run of their own, then the aircraft. The clean refresh gives
         // every aircraft a run of its own (a run starts in 0.3 s, one aircraft with ~100 fake sticks takes up to a
-        // minute and a half); the ID refresh packs a few aircraft into a run (starting a run costs about a second there),
-        // about three runs per worker. The aircraft that took longest last time (LoadLuaCosts) start first, so a slow
+        // minute and a half), and so does the ID refresh (luae.exe crashed in runs of several aircraft). The aircraft that took longest last time (LoadLuaCosts) start first, so a slow
         // one does not hold up the end. The jobs come in the order they start; Order is the merge order (aircraft order).
         private static DcsLuaPlan PlanLuaJobs(List<DcsHeadlessProfileCandidate> candidates, bool exportHtml, Dictionary<string, double> costs = null)
         {
             DcsLuaPlan plan = new DcsLuaPlan();
             int count = candidates.Count;
             int bound = LuaWorkerBound(exportHtml ? IdRunMemoryMb : CleanRunMemoryMb);
-            DcsLuaJob defaults = new DcsLuaJob { Order = 0, Name = "DCS default profiles", WithDefaults = true };
+            DcsLuaJob defaults = new DcsLuaJob { Order = 0, Name = DefaultProfilesJobName, WithDefaults = true };
             List<List<int>> runs = new List<List<int>>();
             int forced = PositiveEnvironmentInt(LuaChunkVariable);
             double[] weights = new double[count];
@@ -160,7 +180,11 @@ namespace JoyPro.Engine
                     if (weights[i] <= 0)
                         weights[i] = fallback;
                 }
-                int perRun = exportHtml ? 6 : 1;
+                // One aircraft per run in both refreshes. The ID refresh packed up to six (a run starts in about a
+                // second): luae.exe then crashed (0xC0000005) in about one run in ten while it exported the second or a
+                // later aircraft of a run, never in a run of one aircraft (stress test 2026-12-06: 0 of 688 runs), and
+                // the refresh was as fast or faster without the repeats.
+                int perRun = 1;
                 double target = weights.Sum() / (bound * 3.0);
                 List<double> loads = new List<double>();
                 // First fit, heaviest first.
@@ -378,6 +402,7 @@ namespace JoyPro.Engine
             {
                 foreach (DcsLuaJob job in jobs)
                 {
+                    PrepareLuaRunFolders(job, exportHtml);
                     string script = BuildHeadlessLuaRefreshScript(job.SavedGames, allCandidates, exportHtml, job.DeviceTemplates, job.AssignedIndexes, job.WithDefaults, job.ExportPath, job.FakePart, job.FakeParts, options.InputCommandsRoot);
                     job.ScriptPath = Path.Combine(Path.GetTempPath(), "joypro_dcs_headless_refresh_" + (exportHtml ? "id_" : "clean_") + Guid.NewGuid().ToString("N") + ".lua");
                     // Lua 5.1 opens files with the ANSI code page, so embedded paths must use it too.
@@ -386,17 +411,28 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Failed writing headless Lua " + modeLabel + " refresh script: " + ex.Message);
+                result.Errors.Add("Failed writing headless Lua " + modeLabel + " refresh script: " + WriteProblems.Text(ex));
                 DeleteLuaScripts(jobs, result);
                 return false;
             }
 
+            int threadCount = Math.Max(1, Math.Min(workers, jobs.Count));
             ReportStatus(options, "Headless Lua " + modeLabel + " refresh: " + jobs.Count.ToString(CultureInfo.InvariantCulture) + " luae.exe run(s), " +
-                                  Math.Min(workers, jobs.Count).ToString(CultureInfo.InvariantCulture) + " at once.");
+                                  threadCount.ToString(CultureInfo.InvariantCulture) + " at once.");
             int next = -1;
             int abort = 0;
             EngineCancelledException cancelled = null;
             object gate = new object();
+            Func<bool> aborted = () => Volatile.Read(ref abort) != 0;
+            Action<EngineCancelledException> stop = ex =>
+            {
+                lock (gate)
+                {
+                    if (cancelled == null)
+                        cancelled = ex;
+                }
+                Interlocked.Exchange(ref abort, 1);
+            };
             ThreadStart work = () =>
             {
                 while (Volatile.Read(ref abort) == 0)
@@ -405,57 +441,23 @@ namespace JoyPro.Engine
                     if (index >= jobs.Count)
                         return;
                     DcsLuaJob job = jobs[index];
+                    job.AtOnce = threadCount;
                     try
                     {
-                        RunLuaJob(luaePath, workingDirectory, job, exportHtml, progress, what, () => Volatile.Read(ref abort) != 0);
-                        // luae.exe sometimes crashes (0xC000041D) or fails on one module: the run is repeated at once
-                        // by this worker (retry: the replacement runs, e.g. one aircraft each), without its progress.
-                        // A replacement that fails is repeated too, up to LuaRunAttempts runs per aircraft in all; a crash
-                        // comes now and then, a module that cannot be cleared fails every time.
-                        List<DcsLuaJob> failedRuns = new List<DcsLuaJob> { job };
-                        for (int attempt = 1; attempt < LuaRunAttempts && retry != null && Volatile.Read(ref abort) == 0; attempt++)
-                        {
-                            List<DcsLuaJob> stillFailed = new List<DcsLuaJob>();
-                            foreach (DcsLuaJob failedRun in failedRuns.Where(r => !r.Ok))
-                            foreach (DcsLuaJob again in retry(failedRun))
-                            {
-                                job.Retries.Remove(failedRun);
-                                job.Retries.Add(again);
-                                stillFailed.Add(again);
-                                again.ScriptPath = Path.Combine(Path.GetTempPath(), "joypro_dcs_headless_refresh_retry_" + Guid.NewGuid().ToString("N") + ".lua");
-                                try
-                                {
-                                    File.WriteAllText(again.ScriptPath, BuildHeadlessLuaRefreshScript(again.SavedGames, allCandidates, exportHtml, again.DeviceTemplates, again.AssignedIndexes, again.WithDefaults, again.ExportPath, again.FakePart, again.FakeParts, options.InputCommandsRoot), Encoding.Default);
-                                    RunLuaJob(luaePath, workingDirectory, again, exportHtml, null, what, () => Volatile.Read(ref abort) != 0);
-                                }
-                                finally
-                                {
-                                    try { File.Delete(again.ScriptPath); } catch (Exception) { }
-                                }
-                            }
-                            failedRuns = stillFailed;
-                            if (failedRuns.All(r => r.Ok))
-                                break;
-                        }
+                        RunLuaJob(luaePath, workingDirectory, job, exportHtml, progress, what, aborted);
                     }
                     catch (EngineCancelledException ex)
                     {
-                        lock (gate)
-                        {
-                            if (cancelled == null)
-                                cancelled = ex;
-                        }
-                        Interlocked.Exchange(ref abort, 1);
+                        stop(ex);
                     }
                     catch (Exception ex)
                     {
-                        job.Errors.Add("Headless Lua " + modeLabel + " refresh failed: " + ex.Message);
+                        job.Errors.Add("Headless Lua " + modeLabel + " refresh failed: " + WriteProblems.Text(ex));
                     }
                 }
             };
             try
             {
-                int threadCount = Math.Max(1, Math.Min(workers, jobs.Count));
                 List<Thread> threads = new List<Thread>();
                 for (int i = 0; i < threadCount; i++)
                 {
@@ -465,6 +467,32 @@ namespace JoyPro.Engine
                 }
                 foreach (Thread thread in threads)
                     thread.Join();
+
+                // luae.exe crashes now and then (0xC0000005, 0xC000041D, 0xC0000374, ... on a busy PC) or fails on one
+                // module: the failed runs are repeated after the others, one at a time (a PC short of memory or handles
+                // still finishes), each by its replacement (retry: e.g. one aircraft per run), without progress. A run
+                // that crashed gets up to LuaCrashAttempts runs per aircraft in all, any other failure LuaRunAttempts
+                // (a module that cannot be read fails every time).
+                if (retry != null && cancelled == null)
+                {
+                    foreach (DcsLuaJob job in jobs.Where(j => !j.Ok))
+                    {
+                        if (Volatile.Read(ref abort) != 0)
+                            break;
+                        try
+                        {
+                            RetryLuaJob(options, luaePath, workingDirectory, allCandidates, job, exportHtml, what, retry, aborted);
+                        }
+                        catch (EngineCancelledException ex)
+                        {
+                            stop(ex);
+                        }
+                        catch (Exception ex)
+                        {
+                            job.Errors.Add("Headless Lua " + modeLabel + " refresh failed: " + WriteProblems.Text(ex));
+                        }
+                    }
+                }
             }
             finally
             {
@@ -474,6 +502,156 @@ namespace JoyPro.Engine
                 throw new EngineCancelledException(cancelled.Message);
             EngineProgress.ThrowIfCancelled(what);
             return jobs.All(j => j.Ok);
+        }
+
+        // Repeats a failed run (its replacements, retry) one run at a time until every aircraft of it worked or ran out
+        // of attempts. job.Retries ends as the last run of each of its aircraft.
+        private static void RetryLuaJob(DcsRefreshOptions options, string luaePath, string workingDirectory, List<DcsHeadlessProfileCandidate> allCandidates,
+            DcsLuaJob job, bool exportHtml, string what, Func<DcsLuaJob, List<DcsLuaJob>> retry, Func<bool> aborted)
+        {
+            List<DcsLuaJob> failedRuns = new List<DcsLuaJob> { job };
+            while (!aborted())
+            {
+                List<DcsLuaJob> repeat = failedRuns.Where(r => !r.Ok && r.Attempt < (r.Crashed ? LuaCrashAttempts : LuaRunAttempts)).ToList();
+                if (repeat.Count == 0)
+                    return;
+                List<DcsLuaJob> again = new List<DcsLuaJob>();
+                foreach (DcsLuaJob failedRun in repeat)
+                {
+                    if (failedRun.Crashed)
+                        Thread.Sleep(LuaCrashRetryPauseMs);
+                    foreach (DcsLuaJob replacement in retry(failedRun))
+                    {
+                        job.Retries.Remove(failedRun);
+                        job.Retries.Add(replacement);
+                        again.Add(replacement);
+                        replacement.Attempt = failedRun.Attempt + 1;
+                        replacement.AtOnce = 1;
+                        PrepareLuaRunFolders(replacement, exportHtml);
+                        MakeFallbackFolders(failedRun, replacement);
+                        replacement.ScriptPath = Path.Combine(Path.GetTempPath(), "joypro_dcs_headless_refresh_retry_" + Guid.NewGuid().ToString("N") + ".lua");
+                        try
+                        {
+                            File.WriteAllText(replacement.ScriptPath, BuildHeadlessLuaRefreshScript(replacement.SavedGames, allCandidates, exportHtml, replacement.DeviceTemplates,
+                                replacement.AssignedIndexes, replacement.WithDefaults, replacement.ExportPath, replacement.FakePart, replacement.FakeParts, options.InputCommandsRoot), Encoding.Default);
+                            RunLuaJob(luaePath, workingDirectory, replacement, exportHtml, null, what, aborted);
+                        }
+                        finally
+                        {
+                            try { File.Delete(replacement.ScriptPath); } catch (Exception) { }
+                        }
+                    }
+                }
+                // The runs of this round that worked stay in the list (nothing to repeat), the others are repeated.
+                failedRuns = failedRuns.Where(r => r.Ok && !repeat.Contains(r)).Concat(again).ToList();
+            }
+        }
+
+        // The folders DCS's Lua writes into, made before a run: DCS's lfs.mkdir starts cmd.exe (os.execute; see
+        // AppendHeadlessPrelude), and luae.exe crashed (0xC0000005) soon after such a cmd.exe once DCS's Input modules
+        // were loaded, in every second or third run of a refresh. The ID refresh: <export>\InputLayoutsTxt\<unit>
+        // (MakeLayoutText.makeHtml); the clean refresh: <scratch Saved Games>\Config\Input\<unit>\<device type>
+        // (Data.saveChanges). The run of DCS's default profiles gets the default profiles' folders.
+        private static void PrepareLuaRunFolders(DcsLuaJob job, bool exportHtml)
+        {
+            List<string> units = job.Assigned.Select(c => c.UnitName ?? string.Empty).ToList();
+            if (job.WithDefaults)
+                units.AddRange(DcsDefaultProfileUnits);
+            foreach (string unit in units.Where(u => u.Trim().Length > 0).Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    if (exportHtml)
+                    {
+                        if (!string.IsNullOrEmpty(job.ExportPath))
+                            Directory.CreateDirectory(Path.Combine(job.ExportPath, "InputLayoutsTxt", unit));
+                    }
+                    else if (!string.IsNullOrEmpty(job.SavedGames))
+                    {
+                        string folder = DcsUserFolderName(unit);
+                        if (folder.Trim().Length == 0)
+                            continue;
+                        string unitFolder = Path.Combine(job.SavedGames, "Config", "Input", folder);
+                        foreach (string deviceFolder in DcsInputDeviceFolderNames)
+                            Directory.CreateDirectory(Path.Combine(unitFolder, deviceFolder));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // A unit name Windows cannot take as a folder: DCS's own mkdir makes it (or fails) as before.
+                    JoyPro.Logging.JoyProLog.Debug("DcsRefresh", "Could not make the folder of '" + unit + "' before the luae.exe run: " + ex.Message);
+                }
+            }
+        }
+
+        // The temporary folder a run writes into: the ID refresh's export folder, the clean refresh's scratch Saved Games.
+        private static string LuaRunWriteRoot(DcsLuaJob job)
+        {
+            return !string.IsNullOrEmpty(job.ExportPath) ? job.ExportPath : job.SavedGames;
+        }
+
+        // The folders a failed run had to make with cmd.exe, made for its replacement in the replacement's own folder.
+        private static void MakeFallbackFolders(DcsLuaJob failed, DcsLuaJob replacement)
+        {
+            string from = LuaRunWriteRoot(failed);
+            string to = LuaRunWriteRoot(replacement);
+            if (string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to) || failed.MkdirFallbacks.Count == 0)
+                return;
+            string root = from.Replace('/', '\\').TrimEnd('\\') + "\\";
+            foreach (string path in failed.MkdirFallbacks)
+            {
+                string folder = (path ?? string.Empty).Replace('/', '\\');
+                if (!folder.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                string relative = folder.Substring(root.Length).Trim('\\');
+                if (relative.Length == 0 || relative.Split('\\').Any(part => part == ".."))
+                    continue;
+                try
+                {
+                    Directory.CreateDirectory(Path.Combine(to, relative));
+                }
+                catch (Exception ex)
+                {
+                    JoyPro.Logging.JoyProLog.Debug("DcsRefresh", "Could not make '" + relative + "' for the repeated luae.exe run: " + ex.Message);
+                }
+            }
+        }
+
+        private static void AddKeptPrevious(DcsRefreshResult result, string name)
+        {
+            if (!string.IsNullOrWhiteSpace(name) && !result.KeptPrevious.Contains(name, StringComparer.OrdinalIgnoreCase))
+                result.KeptPrevious.Add(name);
+        }
+
+        // The one warning of a refresh that could not read some aircraft (the GUI shows one quiet line from KeptPrevious).
+        internal static string KeptPreviousWarning(List<string> kept)
+        {
+            return kept.Count.ToString(CultureInfo.InvariantCulture) + (kept.Count == 1 ? " aircraft keeps its" : " aircraft keep their") +
+                   " previous DCS data, the next update tries again: " + string.Join(", ", kept) + ".";
+        }
+
+        // A Windows crash code (NTSTATUS with the error bit, e.g. 0xC0000005): luae.exe ended without Lua's os.exit.
+        internal static bool IsLuaCrashExitCode(int exitCode)
+        {
+            return exitCode < 0 && exitCode != -1;
+        }
+
+        internal static string DescribeLuaExitCode(int exitCode)
+        {
+            string hex = "0x" + unchecked((uint)exitCode).ToString("X8", CultureInfo.InvariantCulture);
+            switch (unchecked((uint)exitCode))
+            {
+                case 0xC0000005: return hex + " (access violation)";
+                case 0xC000041D: return hex + " (exception in a callback)";
+                case 0xC0000374: return hex + " (heap corruption)";
+                case 0xC0000409: return hex + " (stack buffer overrun)";
+                case 0xC00000FD: return hex + " (stack overflow)";
+                case 0xC0000017: return hex + " (out of memory)";
+                case 0xC000001D: return hex + " (illegal instruction)";
+                case 0xC0000142: return hex + " (DLL initialization failed)";
+                case 0x80000003: return hex + " (breakpoint)";
+                default: return hex;
+            }
         }
 
         private static void DeleteLuaScripts(List<DcsLuaJob> jobs, DcsRefreshResult result)
@@ -487,7 +665,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    result.Warnings.Add("Failed deleting temporary headless refresh script: " + ex.Message);
+                    result.Warnings.Add("Failed deleting temporary headless refresh script: " + WriteProblems.Text(ex));
                 }
             }
         }
@@ -550,7 +728,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    job.Errors.Add("Failed launching luae.exe for headless " + modeLabel + " refresh: " + ex.Message);
+                    job.Errors.Add("Failed launching luae.exe for headless " + modeLabel + " refresh: " + WriteProblems.Text(ex));
                     return;
                 }
                 // Below normal priority: the PC stays usable while the runs take every core.
@@ -621,6 +799,8 @@ namespace JoyPro.Engine
                             job.InputCommandFiles.Add(line.Substring("JOYPRO_INPUTCOMMANDS|".Length).Trim());
                         else if (line.StartsWith("JOYPRO_INPUTCOMMANDS_ERR|", StringComparison.Ordinal))
                             job.Warnings.Add("[headless-lua] InputCommands file could not be merged (DCS shows an error for it too): " + line.Substring("JOYPRO_INPUTCOMMANDS_ERR|".Length));
+                        else if (line.StartsWith("JOYPRO_MKDIR|", StringComparison.Ordinal))
+                            job.MkdirFallbacks.Add(line.Substring("JOYPRO_MKDIR|".Length).Trim());
                         else if (line.StartsWith("JOYPRO_FASTCLEAR|", StringComparison.Ordinal))
                             job.FastClear = line.EndsWith("|1", StringComparison.Ordinal);
                         else if (line.StartsWith("JOYPRO_DONE|", StringComparison.Ordinal))
@@ -647,19 +827,27 @@ namespace JoyPro.Engine
                     }
                 }
 
+                job.ExitCode = process.ExitCode;
+                job.Crashed = IsLuaCrashExitCode(process.ExitCode);
                 if (!job.SawDone)
                     job.Warnings.Add("Headless Lua run did not emit completion marker.");
                 if (process.ExitCode != 0 && job.Errors.Count == 0)
-                    job.Errors.Add("Headless Lua " + modeLabel + " refresh failed with exit code " + process.ExitCode.ToString(CultureInfo.InvariantCulture) + ".");
+                    job.Errors.Add("Headless Lua " + modeLabel + " refresh failed with exit code " + process.ExitCode.ToString(CultureInfo.InvariantCulture) +
+                                   (job.Crashed ? " (luae.exe crashed, " + DescribeLuaExitCode(process.ExitCode) + ")" : string.Empty) + ".");
                 // The run of DCS's default profiles has no aircraft of its own.
                 if (job.Succeeded <= 0 && job.Errors.Count == 0 && job.Assigned.Count > 0)
                     job.Errors.Add(exportHtml ? "Headless Lua refresh did not export any profile HTML." : "Headless Lua clean refresh did not clear/save any profile assignments.");
                 if (job.Failed > 0)
                     job.Warnings.Add("Headless Lua " + modeLabel + " refresh reported " + job.Failed.ToString(CultureInfo.InvariantCulture) + " profile error(s).");
                 job.Ok = job.Errors.Count == 0;
+                // For the support file: the crash code, the attempt, how many ran at once and the memory left.
                 JoyPro.Logging.JoyProLog.Debug("DcsRefresh", "luae.exe " + modeLabel + " run '" + job.Name + "' (" + job.Assigned.Count.ToString(CultureInfo.InvariantCulture) +
-                                                             " aircraft) took " + clock.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture) + " ms, exit code " +
-                                                             process.ExitCode.ToString(CultureInfo.InvariantCulture) + (job.Ok ? string.Empty : " (" + (job.SawDone ? "after" : "before") + " its end marker, last step: " + job.LastProgress + ", last line: " + (outputLines.Count > 0 ? outputLines[outputLines.Count - 1] : "") + "): " + string.Join(" ", job.Errors)));
+                                                             " aircraft, attempt " + job.Attempt.ToString(CultureInfo.InvariantCulture) + ", " +
+                                                             job.AtOnce.ToString(CultureInfo.InvariantCulture) + " at once, " + AvailablePhysicalMemoryMb().ToString(CultureInfo.InvariantCulture) +
+                                                             " MB free) took " + clock.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture) + " ms, exit code " +
+                                                             process.ExitCode.ToString(CultureInfo.InvariantCulture) + (job.Crashed ? " = crash " + DescribeLuaExitCode(process.ExitCode) : string.Empty) +
+                                                             (job.MkdirFallbacks.Count > 0 ? ", " + job.MkdirFallbacks.Count.ToString(CultureInfo.InvariantCulture) + " folder(s) made with cmd.exe: " + string.Join(" ", job.MkdirFallbacks) : string.Empty) +
+                                                             (job.Ok ? string.Empty : " (" + (job.SawDone ? "after" : "before") + " its end marker, last step: " + job.LastProgress + ", last line: " + (outputLines.Count > 0 ? outputLines[outputLines.Count - 1] : "") + "): " + string.Join(" ", job.Errors)));
             }
         }
 

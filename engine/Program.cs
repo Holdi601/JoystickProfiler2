@@ -101,6 +101,10 @@ namespace JoyPro.Engine
             Stopwatch runClock = Stopwatch.StartNew();
             int exitCode = 1;
             TestSandbox.ResetRun();
+            // A refused write anywhere in the command (a raw Windows message turned into a plain sentence by
+            // JoyProLocations.ErrorText) also prints the machine line the GUI answers with its folder question.
+            JoyPro.Logging.JoyProLocations.ForgetTold();
+            JoyPro.Logging.JoyProLocations.WriteBlocked = probe => Console.Error.WriteLine("[engine-write-blocked] " + probe.Problem + " " + probe.Folder);
             try
             {
                 exitCode = Run(args ?? new string[0]);
@@ -110,14 +114,14 @@ namespace JoyPro.Engine
             }
             catch (TestSandboxViolationException ex)
             {
-                Console.Error.WriteLine("engine error: " + ex.Message);
+                Console.Error.WriteLine("engine error: " + WriteProblems.Text(ex));
                 exitCode = TestSandbox.ViolationExitCode;
                 return exitCode;
             }
             catch (EngineUsageException ex)
             {
                 // A wrong value or argument the user can fix: the message, no stack trace and no crash report.
-                Console.Error.WriteLine("engine error: " + ex.Message);
+                Console.Error.WriteLine("engine error: " + WriteProblems.Text(ex));
                 JoyPro.Logging.JoyProLog.Warn("Engine", "Usage error: " + ex.Message);
                 exitCode = ex.ExitCode;
                 return exitCode;
@@ -126,14 +130,23 @@ namespace JoyPro.Engine
             {
                 // The user cancelled at a safe point (EngineProgress): nothing is half written.
                 EngineProgress.WriteCancelled();
-                Console.Error.WriteLine("engine error: " + ex.Message);
+                Console.Error.WriteLine("engine error: " + WriteProblems.Text(ex));
                 JoyPro.Logging.JoyProLog.Warn("Engine", "Command cancelled by the user: " + ex.Message);
                 exitCode = EngineProgress.CancelledExitCode;
                 return exitCode;
             }
+            catch (Exception ex) when (JoyPro.Logging.JoyProLocations.WriteFailureIn(ex) != null)
+            {
+                // Windows did not let JoyPro write a folder (Controlled folder access, no permission, a full or missing
+                // drive): a plain message and the marker the GUI answers with its folder question, no crash report.
+                Console.Error.WriteLine("engine error: " + DescribeWriteFailure(ex));
+                JoyPro.Logging.JoyProLog.Warn("Engine", "Write refused", ex);
+                exitCode = 1;
+                return 1;
+            }
             catch (Exception ex)
             {
-                Console.Error.WriteLine("engine error: " + ex.Message);
+                Console.Error.WriteLine("engine error: " + WriteProblems.Text(ex));
                 Console.Error.WriteLine(ex.ToString());
                 MainStructure.NoteError(ex);
                 JoyPro.Logging.JoyProLog.Error("Engine", "Unexpected engine error", ex);
@@ -564,9 +577,13 @@ namespace JoyPro.Engine
                     if (!quietAutoSave)
                         Console.WriteLine("Auto-saved profile: " + profilePath);
                 }
+                catch (Exception ex) when (JoyPro.Logging.JoyProLocations.IsWriteFailure(ex))
+                {
+                    return Fail("Profile auto-save failed: " + DescribeWriteFailure(ex));
+                }
                 catch (Exception ex)
                 {
-                    return Fail("Profile auto-save failed: " + ex.Message);
+                    return Fail("Profile auto-save failed: " + WriteProblems.Text(ex));
                 }
             }
 
@@ -633,6 +650,8 @@ namespace JoyPro.Engine
                     return AssistantRelations(command, outPath, textOutput);
                 case "plan":
                     return RelationPlanCommand(command, outPath, textOutput);
+                case "expand":
+                    return RelationExpandCommand(command, outPath, textOutput);
                 case "ai-matrix":
                     return AiMatrixCommand(command, outPath, textOutput);
                 case "phrase-check":
@@ -1050,6 +1069,18 @@ namespace JoyPro.Engine
                 return RunDbCheckUpdates(args, outPath, textOutput);
             if (action == "paths")
                 return RunDbPaths(args, outPath, textOutput);
+            if (action == "catalog-titles")
+            {
+                // (maintenance) the title of every catalog row's command, so a newer list with other ids finds it again
+                string file = PopOptionValue(args, "--out-file") ?? Path.Combine(EngineSetupWizard.FunctionsFolder(), EngineCatalogFallback.TitlesFileName);
+                if (args.Count > 0)
+                    return Fail("Unknown db catalog-titles argument(s): " + string.Join(" ", args));
+                List<string> titleWarnings = new List<string>();
+                int written;
+                EngineCatalogFallback.WriteTitles(EngineSetupWizard.FunctionsFolder(), file, titleWarnings, out written);
+                EmitPayload("Catalog titles: " + written.ToString(CultureInfo.InvariantCulture) + " -> " + file + Environment.NewLine, outPath);
+                return 0;
+            }
 
             bool keyboardRequested = PopFlag(args, "--keyboard");
             bool noKeyboardRequested = PopFlag(args, "--no-keyboard");
@@ -1488,7 +1519,7 @@ namespace JoyPro.Engine
             catch (Exception ex)
             {
                 result.Success = false;
-                result.Error = "Could not write Star Citizen DB files: " + ex.Message;
+                result.Error = "Could not write Star Citizen DB files: " + WriteProblems.Text(ex);
             }
 
             return result;
@@ -1683,7 +1714,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                AddUnique(warnings, "Could not enumerate Star Citizen path '" + normalized + "': " + ex.Message);
+                AddUnique(warnings, "Could not enumerate Star Citizen path '" + normalized + "': " + WriteProblems.Text(ex));
                 return;
             }
 
@@ -2215,7 +2246,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    error = "Could not parse Star Citizen XML '" + candidate.FilePath + "': " + ex.Message;
+                    error = "Could not parse Star Citizen XML '" + candidate.FilePath + "': " + WriteProblems.Text(ex);
                     return false;
                 }
             }
@@ -2256,7 +2287,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = "Could not read Star Citizen archive source '" + candidate.ArchivePath + "::" + entryPath + "': " + ex.Message;
+                error = "Could not read Star Citizen archive source '" + candidate.ArchivePath + "::" + entryPath + "': " + WriteProblems.Text(ex);
                 return false;
             }
         }
@@ -2334,7 +2365,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = "Could not decode Star Citizen XML bytes (" + sourceLabel + "): " + ex.Message;
+                error = "Could not decode Star Citizen XML bytes (" + sourceLabel + "): " + WriteProblems.Text(ex);
                 return false;
             }
 
@@ -2355,7 +2386,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = "Could not parse Star Citizen XML text from " + sourceLabel + ": " + ex.Message;
+                error = "Could not parse Star Citizen XML text from " + sourceLabel + ": " + WriteProblems.Text(ex);
                 return false;
             }
         }
@@ -2595,7 +2626,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = ex.Message;
+                error = WriteProblems.Text(ex);
                 return false;
             }
         }
@@ -2769,7 +2800,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = ex.Message;
+                error = WriteProblems.Text(ex);
                 return false;
             }
         }
@@ -2842,7 +2873,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = "Could not read Star Citizen archive entry '" + archivePath + "::" + normalizedEntryPath + "': " + ex.Message;
+                error = "Could not read Star Citizen archive entry '" + archivePath + "::" + normalizedEntryPath + "': " + WriteProblems.Text(ex);
                 return false;
             }
         }
@@ -2992,7 +3023,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = "Could not decompress Star Citizen P4K entry '" + (entryPath ?? string.Empty) + "': " + ex.Message;
+                error = "Could not decompress Star Citizen P4K entry '" + (entryPath ?? string.Empty) + "': " + WriteProblems.Text(ex);
                 return false;
             }
 
@@ -3581,7 +3612,7 @@ namespace JoyPro.Engine
                 }
                 catch (ArgumentException ex) when (!IsMissingOptionValue(ex))
                 {
-                    return Fail(ex.Message);
+                    return Fail(WriteProblems.Text(ex));
                 }
                 EmitPayload(supportPayload, outPath);
                 return supportExit;
@@ -3661,7 +3692,7 @@ namespace JoyPro.Engine
                     }
                     catch (ArgumentException ex) when (!IsMissingOptionValue(ex))
                     {
-                        return Fail(ex.Message);
+                        return Fail(WriteProblems.Text(ex));
                     }
                 }
                 changed.ConfigPaths = GameInstalls.ConfigPaths(changed.GameId, warnings);
@@ -4452,7 +4483,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Star Citizen's names of the controls were not read: " + ex.Message);
+                warnings?.Add("Star Citizen's names of the controls were not read: " + WriteProblems.Text(ex));
             }
         }
 
@@ -6709,7 +6740,10 @@ namespace JoyPro.Engine
                             return Fail("dcs refresh id failed: " + string.Join(" | ", refresh.Errors));
                         if (!options.DryRun)
                         {
-                            DbUpdateCheck.RecordCurrent("DCS", null);
+                            // Aircraft DCS's Lua could not read keep their previous lists: the DB is not marked current,
+                            // so the next update (the Start page notice, the background update) tries them again.
+                            if (refresh.KeptPrevious == null || refresh.KeptPrevious.Count == 0)
+                                DbUpdateCheck.RecordCurrent("DCS", null);
                             // The commands found in the user's bind files that the new lists have are now DCS's own;
                             // the others stay known without asking for another rebuild (DcsFoundCommands).
                             DcsFoundCommands.AfterRefresh(options.PlaneFilter);
@@ -6747,7 +6781,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Failed creating backup folder '" + backupPath + "': " + ex.Message);
+                result.Errors.Add("Failed creating backup folder '" + backupPath + "': " + WriteProblems.Text(ex));
                 return result;
             }
 
@@ -6758,7 +6792,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Failed listing DCS aircraft modules at '" + aircraftRoot + "': " + ex.Message);
+                result.Errors.Add("Failed listing DCS aircraft modules at '" + aircraftRoot + "': " + WriteProblems.Text(ex));
                 return result;
             }
 
@@ -6781,7 +6815,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    result.Errors.Add("Failed listing input folders for '" + aircraftName + "': " + ex.Message);
+                    result.Errors.Add("Failed listing input folders for '" + aircraftName + "': " + WriteProblems.Text(ex));
                     continue;
                 }
 
@@ -6806,7 +6840,7 @@ namespace JoyPro.Engine
                     catch (Exception ex)
                     {
                         result.Errors.Add(
-                            "Failed creating backup joystick folder '" + backupJoystickDir + "': " + ex.Message);
+                            "Failed creating backup joystick folder '" + backupJoystickDir + "': " + WriteProblems.Text(ex));
                         continue;
                     }
 
@@ -6817,7 +6851,7 @@ namespace JoyPro.Engine
                     }
                     catch (Exception ex)
                     {
-                        result.Errors.Add("Failed listing files in '" + joystickDir + "': " + ex.Message);
+                        result.Errors.Add("Failed listing files in '" + joystickDir + "': " + WriteProblems.Text(ex));
                         continue;
                     }
 
@@ -6847,7 +6881,7 @@ namespace JoyPro.Engine
                             }
                             catch (Exception ex)
                             {
-                                result.Errors.Add("Failed copying default file '" + sourceFile + "': " + ex.Message);
+                                result.Errors.Add("Failed copying default file '" + sourceFile + "': " + WriteProblems.Text(ex));
                             }
                             continue;
                         }
@@ -6862,7 +6896,7 @@ namespace JoyPro.Engine
                         }
                         catch (Exception ex)
                         {
-                            result.Errors.Add("Failed moving stick-specific file '" + sourceFile + "': " + ex.Message);
+                            result.Errors.Add("Failed moving stick-specific file '" + sourceFile + "': " + WriteProblems.Text(ex));
                         }
                     }
                 }
@@ -6901,7 +6935,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Failed listing backup folders in '" + backupPath + "': " + ex.Message);
+                result.Errors.Add("Failed listing backup folders in '" + backupPath + "': " + WriteProblems.Text(ex));
                 return result;
             }
 
@@ -6926,7 +6960,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    result.Errors.Add("Failed restoring backup for '" + aircraftName + "': " + ex.Message);
+                    result.Errors.Add("Failed restoring backup for '" + aircraftName + "': " + WriteProblems.Text(ex));
                 }
             }
 
@@ -7118,7 +7152,7 @@ namespace JoyPro.Engine
             }
             catch (ArgumentException ex) when (!IsMissingOptionValue(ex))
             {
-                return Fail(ex.Message);
+                return Fail(WriteProblems.Text(ex));
             }
 
             if (args.Count > 0)
@@ -8453,7 +8487,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                return Fail("relations mass export failed: " + ex.Message);
+                return Fail("relations mass export failed: " + WriteProblems.Text(ex));
             }
 
             RelationMassResult result = new RelationMassResult();
@@ -8790,7 +8824,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is FormatException)
             {
-                error = sourcePath + " is not a " + kind + " file of engine " + kind + " export: " + ex.Message;
+                error = sourcePath + " is not a " + kind + " file of engine " + kind + " export: " + WriteProblems.Text(ex);
                 return null;
             }
         }
@@ -8923,7 +8957,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is NotSupportedException)
                 {
-                    throw new EngineUsageException("The folder of " + outPath + " could not be created: " + ex.Message);
+                    throw new EngineUsageException("The folder of " + outPath + " could not be created: " + WriteProblems.Text(ex));
                 }
             }
             try
@@ -8932,7 +8966,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                throw new EngineUsageException(outPath + " could not be written: " + ex.Message);
+                throw new EngineUsageException(outPath + " could not be written: " + WriteProblems.Text(ex));
             }
             Console.WriteLine("Wrote file: " + outPath);
         }
@@ -9350,7 +9384,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = ex.Message;
+                error = WriteProblems.Text(ex);
                 return false;
             }
 
@@ -9401,7 +9435,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = ex.Message;
+                error = WriteProblems.Text(ex);
                 return false;
             }
 
@@ -9454,7 +9488,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                error = ex.Message;
+                error = WriteProblems.Text(ex);
                 return false;
             }
 
@@ -11246,6 +11280,9 @@ namespace JoyPro.Engine
                 case "alias":
                 case "aliases":
                     return RunDevicesAlias(command.Skip(1).ToList(), outPath, textOutput);
+                case "grips":
+                    // (2.7.7) the grip per aircraft of a grip-taking base (EngineAircraftGrips)
+                    return RunDevicesGrips(command.Skip(1).ToList(), outPath, textOutput);
                 default:
                     return Fail("Unknown devices action: " + action);
             }
@@ -11390,6 +11427,81 @@ namespace JoyPro.Engine
             return 0;
         }
 
+        // engine devices grips [list] | set <device> --aircraft <aircraft|*> --grip <grip id> | clear <device> [--aircraft <aircraft|*>]
+        //                      | swap <device> on|off   ("I swap grips on this base between aircraft"; off forgets its grips per aircraft)
+        private static int RunDevicesGrips(List<string> args, string outPath, bool textOutput)
+        {
+            string action = args.Count == 0 ? "list" : args[0].ToLowerInvariant();
+            List<string> rest = args.Skip(1).ToList();
+            List<string> warnings = new List<string>();
+            if (action == "list")
+            {
+                if (rest.Count > 0)
+                    return Fail("Unknown devices grips list argument(s): " + string.Join(" ", rest));
+            }
+            else if (action == "swap")
+            {
+                string device = rest.Count > 0 && !rest[0].StartsWith("--", StringComparison.Ordinal) ? rest[0] : null;
+                if (device != null)
+                    rest.RemoveAt(0);
+                device = PopOptionValue(rest, "--device") ?? device;
+                bool on = PopFlag(rest, "--on");
+                bool off = PopFlag(rest, "--off");
+                if (rest.Count == 1 && (string.Equals(rest[0], "on", StringComparison.OrdinalIgnoreCase) || string.Equals(rest[0], "off", StringComparison.OrdinalIgnoreCase)))
+                {
+                    on |= string.Equals(rest[0], "on", StringComparison.OrdinalIgnoreCase);
+                    off |= string.Equals(rest[0], "off", StringComparison.OrdinalIgnoreCase);
+                    rest.Clear();
+                }
+                if (rest.Count > 0)
+                    return Fail("Unknown devices grips swap argument(s): " + string.Join(" ", rest));
+                if (string.IsNullOrWhiteSpace(device) || on == off)
+                    return Fail("engine devices grips swap <device> on|off");
+                EngineAircraftGrips.SetSwap(device, on);
+                EngineProfileHistory.Note = on ? "Grips swapped between aircraft: " + JoyPro.DeviceReference.DeviceProbe.RemoveGuid(device.Trim())
+                                               : "One grip for every aircraft: " + JoyPro.DeviceReference.DeviceProbe.RemoveGuid(device.Trim());
+            }
+            else if (action == "set" || action == "clear")
+            {
+                string device = rest.Count > 0 && !rest[0].StartsWith("--", StringComparison.Ordinal) ? rest[0] : null;
+                if (device != null)
+                    rest.RemoveAt(0);
+                device = PopOptionValue(rest, "--device") ?? device;
+                string aircraft = PopOptionValue(rest, "--aircraft") ?? PopOptionValue(rest, "--plane");
+                string grip = PopOptionValue(rest, "--grip") ?? PopOptionValue(rest, "--model");
+                if (rest.Count > 0)
+                    return Fail("Unknown devices grips " + action + " argument(s): " + string.Join(" ", rest));
+                if (string.IsNullOrWhiteSpace(device))
+                    return Fail("engine devices grips " + action + " <device> --aircraft <aircraft|*>" + (action == "set" ? " --grip <grip id>" : string.Empty));
+                if (action == "set")
+                {
+                    if (string.IsNullOrWhiteSpace(aircraft) || string.IsNullOrWhiteSpace(grip))
+                        return Fail("engine devices grips set <device> --aircraft <aircraft|*> --grip <grip id>");
+                    if (EngineDeviceKb.Find(grip.Trim(), warnings) == null)
+                        return Fail("Grip '" + grip.Trim() + "' is not in the device catalog.");
+                    EngineAircraftGrips.Set(device, aircraft, grip);
+                    EngineProfileHistory.Note = "Grip for " + (aircraft.Trim() == EngineAircraftGrips.Always ? "every aircraft" : EngineAircraftGrips.NormalizeAircraft(aircraft)) + ": " + grip.Trim();
+                }
+                else if (string.IsNullOrWhiteSpace(aircraft))
+                {
+                    EngineAircraftGrips.Forget(device);
+                    EngineProfileHistory.Note = "Grips per aircraft forgotten";
+                }
+                else
+                {
+                    EngineAircraftGrips.Set(device, aircraft, null);
+                    EngineProfileHistory.Note = "Grip for " + EngineAircraftGrips.NormalizeAircraft(aircraft) + " forgotten";
+                }
+            }
+            else
+            {
+                return Fail("engine devices grips [list] | set <device> --aircraft <aircraft|*> --grip <grip id> | clear <device> [--aircraft <aircraft|*>] | swap <device> on|off");
+            }
+            List<EngineAircraftGrips.Entry> entries = EngineAircraftGrips.List(warnings);
+            EmitPayload(textOutput ? EngineAircraftGrips.ToText(entries) : EngineSerialization.ToJson(new { Grips = entries, SwapBases = EngineAircraftGrips.SwapBases() }), outPath);
+            return 0;
+        }
+
         private static int RunDevicesRemove(List<string> args, string outPath, bool textOutput)
         {
             string positional = null;
@@ -11414,14 +11526,40 @@ namespace JoyPro.Engine
 
             if (requested.Count == 0)
                 return Fail("devices remove requires <device-name> or --device <name>.");
-            if (requested.Count > 1)
-                return Fail("devices remove accepts one target device at a time.");
             if (args.Count > 0)
                 return Fail("Unknown devices remove argument(s): " + string.Join(" ", args));
 
             List<DeviceCandidate> profileCandidates = BuildProfileDeviceCandidates();
             if (profileCandidates.Count == 0)
                 return Fail("No profile-referenced devices are available to remove.");
+
+            // (2.7.7, Settings > Devices "Remove the ones not connected...") Several devices at once: one run, one version
+            // in the profile history (one Undo); every device must be found first, nothing is removed otherwise.
+            if (requested.Count > 1)
+            {
+                List<string> resolvedDevices = new List<string>();
+                foreach (string wanted in requested)
+                {
+                    if (!TryResolveDeviceToken(wanted, profileCandidates, confirmSuggestions, "devices remove", out string found, out string resolveError))
+                        return Fail(resolveError);
+                    if (!resolvedDevices.Contains(found, StringComparer.OrdinalIgnoreCase))
+                        resolvedDevices.Add(found);
+                }
+                List<DeviceRemoveResult> results = new List<DeviceRemoveResult>();
+                foreach (string device in resolvedDevices)
+                {
+                    DeviceRemoveResult one = RemoveDeviceReferences(device);
+                    one.RequestedDevice = requested.FirstOrDefault(r => string.Equals(r, device, StringComparison.OrdinalIgnoreCase)) ?? device;
+                    one.ConfirmSuggestions = confirmSuggestions;
+                    results.Add(one);
+                }
+                if (results.Sum(r => r.TotalChanges) == 0)
+                    return Fail("No profile references were removed for the " + resolvedDevices.Count.ToString(CultureInfo.InvariantCulture) + " devices.");
+                EngineProfileHistory.Note = "Removed " + resolvedDevices.Count.ToString(CultureInfo.InvariantCulture) + " devices that are not connected";
+                EmitPayload(textOutput ? string.Join(Environment.NewLine, results.Select(ToText)) :
+                    EngineSerialization.ToJson(new { Devices = results, TotalChanges = results.Sum(r => r.TotalChanges), RemovedBinds = results.Sum(r => r.RemovedBinds) }), outPath);
+                return 0;
+            }
 
             string requestedDevice = requested[0];
             if (!TryResolveDeviceToken(requestedDevice, profileCandidates, confirmSuggestions, "devices remove", out string resolvedDevice, out string error))
@@ -11998,7 +12136,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Could not read keyboard conversion file '" + path + "': " + ex.Message);
+                warnings?.Add("Could not read keyboard conversion file '" + path + "': " + WriteProblems.Text(ex));
                 return;
             }
 
@@ -12126,6 +12264,9 @@ namespace JoyPro.Engine
 
         private static List<string> BuildConnectedJoystickList(List<string> warnings)
         {
+            // Test hook (JOYPRO_FAKE_DEVICES): "devices list --connected" lists the fake devices too, not this PC's.
+            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(JoyPro.Engine.Games.GameDeviceDirectory.FakeDevicesEnvironmentVariable)))
+                return BuildConnectedJoystickListBestEffort(warnings);
             if (TryGetConnectedJoystickCache(warnings, out List<string> cached))
                 return cached;
 
@@ -12247,7 +12388,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                AddUnique(warnings, "joy.cpl device query failed: " + ex.Message);
+                AddUnique(warnings, "joy.cpl device query failed: " + WriteProblems.Text(ex));
                 return false;
             }
         }
@@ -12277,7 +12418,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                AddUnique(warnings, "Connected joystick query failed: " + ex.Message);
+                AddUnique(warnings, "Connected joystick query failed: " + WriteProblems.Text(ex));
                 return false;
             }
         }
@@ -12672,6 +12813,7 @@ namespace JoyPro.Engine
             result.UpdatedJoystickFfb = MoveDeviceInstanceKeyEntries(InternalDataManagement.JoystickFFB, result.OldDevice, result.NewDevice);
             result.UpdatedJoystickFfb += MoveFfbOverrideDevice(result.OldDevice, result.NewDevice);
             result.UpdatedJoystickActivity = MoveDeviceInstanceKeyEntries(InternalDataManagement.JoystickActivity, result.OldDevice, result.NewDevice);
+            EngineAircraftGrips.Rename(result.OldDevice, result.NewDevice);
             result.UpdatedLocalJoysticks = ReplaceLocalJoystickInstance(result.OldDevice, result.NewDevice);
 
             result.UpdatedRelations = result.UpdatedRelations
@@ -12845,6 +12987,16 @@ namespace JoyPro.Engine
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(v => v, StringComparer.OrdinalIgnoreCase)
                 .ToList();
+            // (2.7.7) its grips per aircraft go with it (only this device's: another of its name keeps its own)
+            if (InternalDataManagement.AircraftGrips != null)
+            {
+                foreach (string key in InternalDataManagement.AircraftGrips.Keys.Where(k =>
+                         {
+                             string d, a;
+                             return EngineAircraftGrips.TrySplit(k, out d, out a) && string.Equals(d, result.Device, StringComparison.OrdinalIgnoreCase);
+                         }).ToList())
+                    InternalDataManagement.AircraftGrips.Remove(key);
+            }
             return result;
         }
 
@@ -13057,7 +13209,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                AddUnique(warnings, "DCS device lookup failed: " + ex.Message);
+                AddUnique(warnings, "DCS device lookup failed: " + WriteProblems.Text(ex));
                 return output.OrderBy(v => v, StringComparer.OrdinalIgnoreCase).ToList();
             }
 
@@ -13118,7 +13270,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("IL2 device lookup failed: " + ex.Message);
+                warnings?.Add("IL2 device lookup failed: " + WriteProblems.Text(ex));
                 return output.OrderBy(v => v).ToList();
             }
 
@@ -14038,6 +14190,8 @@ namespace JoyPro.Engine
                     sb.AppendLine("  - " + merged);
             }
             sb.AppendLine("Preview Image: " + (string.IsNullOrWhiteSpace(result.PreviewImagePath) ? "<none>" : result.PreviewImagePath));
+            if (result.KeptPrevious != null && result.KeptPrevious.Count > 0)
+                sb.AppendLine("Kept Previous: " + string.Join(", ", result.KeptPrevious));
 
             if (result.Clicks != null && result.Clicks.Count > 0)
             {
@@ -14696,26 +14850,31 @@ namespace JoyPro.Engine
             return Games.GameRegistry.TryResolve(area, out game) ? game.GameId : string.Empty;
         }
 
-        // engine hud devices [--grip <device>=<catalog id>]...: pictures, inputs and button positions of the connected devices.
+        // engine hud devices [--grip <device>=<catalog id>]... [--plane <aircraft>]: pictures, inputs and button positions of
+        // the connected devices; with --plane the grip that aircraft is flown with (EngineAircraftGrips).
         private static int RunHud(List<string> command, string outPath, bool textOutput)
         {
             string action = command.Count == 0 ? "devices" : command[0].ToLowerInvariant();
             if (action != "devices")
-                return Fail("engine hud devices [--grip <device>=<catalog id>]... [--no-device-photos]");
+                return Fail("engine hud devices [--grip <device>=<catalog id>]... [--grip <device>@<aircraft>=<catalog id>]... [--plane <aircraft>] [--no-device-photos]");
             List<string> args = command.Skip(1).ToList();
             // The user said no to the makers' photos (GUI: Settings > Privacy "Never"): their addresses are not even named.
             // The engine never downloads a device photo itself; the GUI does, per device, after the user's yes.
             bool noDevicePhotos = PopFlag(args, "--no-device-photos");
             Dictionary<string, string> grips = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string> perAircraft = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (string grip in PopOptionValues(args, "--grip"))
             {
-                int split = grip.LastIndexOf('=');
-                if (split <= 0 || split == grip.Length - 1)
-                    return Fail("--grip needs <device>=<catalog id>.");
-                grips[grip.Substring(0, split).Trim()] = grip.Substring(split + 1).Trim();
+                string gripError = EngineAircraftGrips.AddOption(grip, grips, perAircraft);
+                if (gripError != null)
+                    return Fail(gripError);
             }
+            string hudPlane = PopOptionValue(args, "--plane");
             if (args.Count > 0)
                 return Fail("Unknown hud devices argument(s): " + string.Join(" ", args));
+            // (2.7.7) the grips of the aircraft shown (the profile's, the command line's on top)
+            string hudGame = hudPlane == null || hudPlane.IndexOfAny(new[] { ':', '|' }) <= 0 ? "DCS" : hudPlane.Substring(0, hudPlane.IndexOfAny(new[] { ':', '|' })).Trim();
+            grips = EngineAircraftGrips.For(grips, perAircraft, hudGame, hudPlane == null ? null : EngineAircraftGrips.NormalizeAircraft(hudPlane));
             EngineHudResult result = EngineHud.Devices(grips, new List<string>());
             if (noDevicePhotos)
             {
@@ -14998,6 +15157,10 @@ namespace JoyPro.Engine
                         return !command.Any(a => string.Equals(a, "--show-prompt", StringComparison.OrdinalIgnoreCase));
                     if (action == "plan")
                         return command.Count > 1 && string.Equals(command[1], "apply", StringComparison.OrdinalIgnoreCase) && !command.Any(a => string.Equals(a, "--dry-run", StringComparison.OrdinalIgnoreCase));
+                    if (action == "expand")
+                        return (command.Any(a => string.Equals(a, "--apply", StringComparison.OrdinalIgnoreCase)) ||
+                                (command.Count > 1 && string.Equals(command[1], "auto", StringComparison.OrdinalIgnoreCase) && !command.Any(a => string.Equals(a, "--baseline", StringComparison.OrdinalIgnoreCase)))) &&
+                               !command.Any(a => string.Equals(a, "--dry-run", StringComparison.OrdinalIgnoreCase));
                     if (action == "aircraft")
                         return command.Count > 1 && string.Equals(command[1], "set", StringComparison.OrdinalIgnoreCase);
                     if (action == "check-aircraft")
@@ -15091,6 +15254,8 @@ namespace JoyPro.Engine
                            action == "remove" ||
                            action == "purge" ||
                            action == "clear" ||
+                           (action == "grips" && command.Count > 1 && (string.Equals(command[1], "set", StringComparison.OrdinalIgnoreCase) || string.Equals(command[1], "clear", StringComparison.OrdinalIgnoreCase) ||
+                                                                         string.Equals(command[1], "swap", StringComparison.OrdinalIgnoreCase))) ||
                            (action == "alias" || action == "aliases") && command.Count > 1 &&
                            !string.Equals((command[1] ?? string.Empty).Trim(), "list", StringComparison.OrdinalIgnoreCase);
                 case "profile":
@@ -15213,6 +15378,13 @@ namespace JoyPro.Engine
             }
         }
 
+        // The plain sentence for a refused write, and the machine line "[engine-write-blocked] <problem> <folder>" on
+        // stderr: the GUI asks where JoyPro should keep its files instead (or how to allow it).
+        internal static string DescribeWriteFailure(Exception ex)
+        {
+            return JoyPro.Logging.JoyProLocations.ErrorText(ex);
+        }
+
         private static int Fail(string message)
         {
             JoyPro.Logging.JoyProLog.Warn("Engine", "Command failed: " + message);
@@ -15292,6 +15464,7 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine db check [filter] [--keyboard] [--no-keyboard] [--strict-names]   (like db summary, plus the aircraft without a clean profile; exit 1 when one is missing)");
             Console.WriteLine("  engine db games [filter]");
             Console.WriteLine("  engine db check-updates [--accept <game>] [--accept-all] [--no-record]   (games updated since their DB was built)");
+            Console.WriteLine("  engine db catalog-titles [--out-file <tsv>]   (maintenance: the titles of the function catalog's commands, for newer lists with other ids)");
             Console.WriteLine("  engine db planes [filter] [--game <name>]");
             Console.WriteLine("  engine db fingerprint");
             Console.WriteLine("  engine db paths   (where the lists are read from: the game-data folder for everything built from your games, the program folder for JoyPro's own data: DB\\" + string.Join(", DB\\", GameDataPaths.ShippedDbFolderNames) + ")");
@@ -15305,7 +15478,7 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine version");
             Console.WriteLine("  engine games integrations");
             Console.WriteLine("  engine games support [--markdown | --html | --json] [--notes <file>]   (how far JoyPro supports each game: the feature matrix from the code plus the verification notes, docs/games/support.md; exit 1 when the notes miss a game or claim more than the code)");
-            Console.WriteLine("  engine hud devices [--grip <device>=<catalog id>]... [--no-device-photos]   (connected devices for the HUD: product picture address, axes with their role, buttons, hats, layout picture with button positions; --no-device-photos leaves the makers' photo addresses out; the engine downloads no device photo, the GUI does per device after the user's yes)");
+            Console.WriteLine("  engine hud devices [--grip <device>=<catalog id>]... [--grip <device>@<aircraft>=<catalog id>]... [--plane <aircraft>] [--no-device-photos]   (connected devices for the HUD; --plane: the grip that aircraft is flown with on a grip-taking base; product picture address, axes with their role, buttons, hats, layout picture with button positions; --no-device-photos leaves the makers' photo addresses out; the engine downloads no device photo, the GUI does per device after the user's yes)");
             Console.WriteLine("  engine overlay map [--game <id>] [--plane <name>] [--unit <DCS unit type>]   (bound buttons with modifiers and titles, for the overlay; warnings also in the --text output)");
             Console.WriteLine("  engine overlay dcs-hook status|install|remove [--path <Saved Games\\DCS>] [--dry-run]   (Export.lua addition that tells JoyPro the aircraft; backed up)");
             Console.WriteLine("  engine media [games|aircraft|sources] [--no-internet-pictures]   (official pictures: game covers from Steam on this PC, else downloaded once from Steam's store or the publisher's site, else the game's executable icon; DCS aircraft pictures from the modules; sources = the web source per game; warnings also in the --text output)");
@@ -15380,9 +15553,9 @@ namespace JoyPro.Engine
                     Console.WriteLine("      refresh-db also lists the installed aircraft in DB\\" + registryGame.DbFolder + "\\aircraft.tsv (engine db planes --game " + registryGame.GameId + "; --node " + registryGame.GameId + ":<action>:<aircraft key> limits a relation to one);" +
                                       " the game's presets apply to every aircraft, so export writes the relations for all aircraft plus, with --aircraft <aircraft-key>, those limited to that aircraft");
             }
-            Console.WriteLine("  engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] " + SheetStyleUsage + " [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)");
+            Console.WriteLine("  engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--layout-map <joystick>@<aircraft>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] " + SheetStyleUsage + " [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; <joystick>@<aircraft> = the layout of the grip that aircraft is flown with on a grip-taking base; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)");
             Console.WriteLine("  engine layout callouts (--model <catalog id> | --layout <device-layout.json>) [--picture <file>] [--schematic] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>] [--arrange] [--device <name>] [--game <name> --plane <name>] [--sample] [--png <file>] [--light] [--print-width <px>] [--save <file.json>] " + SheetStyleUsage + "   (tables around the device picture with orthogonal lines; exit code 1 when the sheet check finds problems, the picture and file are written all the same; --check-all [query] checks every model)");
-            Console.WriteLine("  engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] " + SheetStyleUsage + " [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>]   (kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\\DCS*\\Kneeboard\\<aircraft>\\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\\<game>\\<aircraft>\\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)");
+            Console.WriteLine("  engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--layout-map <joystick>@<aircraft>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] " + SheetStyleUsage + " [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>]   (kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\\DCS*\\Kneeboard\\<aircraft>\\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\\<game>\\<aircraft>\\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)");
             Console.WriteLine("  engine layout titles --device <name>   (the game's own menu titles of the device's binds, per game and aircraft)");
             Console.WriteLine("  engine layout image <device> [--set <layout file>|--clear]   (the layout file the profile uses for a device; --clear: JoyPro's picture again, --set puts one back)");
             Console.WriteLine("  engine layout multiview <file.json> [--views <folder>] [--png <file>] [--device <name>] [--game <g> --plane <p>] [--light] [--print-width <px>] " + SheetStyleUsage + "   (a page with several views of a device: each view as view-<n>.png, the page as one picture; layout render draws it when --layout-map points to it)");
@@ -15396,7 +15569,8 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine devices replace <old-device> <new-device> [--old <name>] [--new <name>] [--mode auto|same|layout] [--map OLD=NEW]... [--merge add|keep|replace] [--grip <device>=<grip id>]... [--dry-run]   (moves binds and modifiers input by input: same = the same input ids, layout = by the part on the device (device catalog), auto = same for the same product, else layout; --merge where the new device already has a bind on the input: add = both stay (default), keep = the new device's bind wins, replace = the old device's bind wins; --old/--from and --new/--to name the devices instead of the positions; --dry-run previews)");
             Console.WriteLine("  engine devices copy-to <device-A> <device-B> [--mode auto|same|layout] [--map OLD=NEW]... [--grip <device>=<grip id>]... [--merge skip|add] [--dry-run]   (not with --multi-bind off: every bind of A gets the matching input of B as one more input of the same relation, matched like devices replace; A keeps its binds; an input of B another relation uses is left out unless --merge add; --dry-run previews; one undo step)");
             Console.WriteLine("  engine devices auto-remap [--dry-run]   (alias: remap; a profile device that is not connected gets the connected device of the same product with a new GUID)");
-            Console.WriteLine("  engine devices remove <device-name> [--device <name>] [--confirm true|false]   (aliases: purge, clear)");
+            Console.WriteLine("  engine devices remove <device-name> [--device <name>]... [--devices <a,b>] [--confirm true|false]   (aliases: purge, clear; several devices: one history step)");
+            Console.WriteLine("  engine devices grips [list] | set <device> --aircraft <aircraft|*> --grip <grip id> | clear <device> [--aircraft <aircraft|*>] | swap <device> on|off   (the grip per aircraft on a grip-taking base, kept in the profile; * = every aircraft, do not ask again; swap off: one grip for every aircraft, its grips per aircraft are forgotten)");
             Console.WriteLine("  engine devices alias list | set <device> <alias> | clear <device>   (a name of your own for a device; display only, exports use the real device)");
             Console.WriteLine("  engine relations list [filter] [--titles]   (--titles: each relation with the titles of its actions)");
             Console.WriteLine("  engine relations show <relation-name>");
@@ -15461,6 +15635,10 @@ namespace JoyPro.Engine
             Console.WriteLine("      \"remove War Thunder from Throttle\", \"rename Throttle to Throttle ALL\". --show-prompt prints the prompt and grammar only.");
             Console.WriteLine("  engine relations plan ask \"<request>\" [--relation <name>] [--llm auto|on|off]   (Manage / Edit with AI: the request as a plan of relation steps (create, delete, rename, add, remove, aircraft, groups, tuning, fill, check), each checked against the profile and the catalog; offline rules first, the local model when they do not cover it; a question gets an answer and no steps; nothing changes)");
             Console.WriteLine("  engine relations plan apply (--file <plan.json> | <json>) [--relation <name>] [--only 0,2,3] [--dry-run]   (runs the plan's steps, or only the numbered ones (from 0), in one history step; --relation limits it to that relation; --dry-run reports without changing the profile)");
+            Console.WriteLine("  engine relations expand --target <aircraft or game>[,...] [--out-plan <plan.json>] [--llm off|auto|on] [--modifiers 0..8] [--placement same-button|real-aircraft|0..1] [--role ...] [--grip ...] [--grip <device>@<aircraft>=<grip id>]... [--add-device ...]   (Expand my relations to a new aircraft or game: which of your relations get the target's command (same function), which new relations go on free inputs in your style, what is not placed and why, with the coverage of its important functions; a target flown with another grip on a base gets your relations by function and control role, never by button number; changes nothing)");
+            Console.WriteLine("  engine relations expand --apply --plan-file <plan.json> [--skip <line ids>] [--only <line ids>] [--dry-run]   (writes the plan's ticked lines in one history step; your relations keep their names, groups, modifiers and inputs)");
+            Console.WriteLine("  engine relations expand targets [--known <file>]   (every aircraft and game JoyPro can expand to, with how many of its actions the profile has and which installed ones are new; --known: also what is new for the automatic expand since that file, which follows the games when nothing is new)");
+            Console.WriteLine("  engine relations expand auto [--known <file>] [--baseline] [--dry-run] [--llm off|auto|on] [--modifiers 0..8] [--grip ...]   (Automatic expand: new aircraft, vehicles, modules and games and the new commands of the profile's aircraft since the last look get the Expand plan; the sure lines are applied in one history step, the rest is left in a review plan; --baseline: what JoyPro knows now is the start)");
             Console.WriteLine("  engine relations ai-matrix [--games g1|g2] [--paths p1|p2] [--examples N]   (test of every AI path of the Relations page with typical requests per game, on the loaded profile in memory; each answer is judged (right game only, readable, an answer at all); nothing is saved; --examples N shows the answers cut to N characters)");
             Console.WriteLine("  engine relations phrase-check --file <phrases.json> [--entries search|catalog|assistant|plan|describe] [--functions id1|id2] [--kinds phrases|descriptions|de] [--failures N]   (offline test: does every phrase of the file find its function on each entry point; nothing changes; lists up to N failures (default 40); exit 1 on errors)");
             Console.WriteLine("  engine relations rename <relation> <new name>");
@@ -15544,7 +15722,7 @@ namespace JoyPro.Engine
             Console.WriteLine("      Setup wizard (docs/setup-wizard.md): the connected devices with the proposed role (main-stick, heli-stick, left-stick,");
             Console.WriteLine("      throttle, collective, pedals, panel, keyboard-joystick, virtual, unused) and the rules the plan follows");
             Console.WriteLine("  engine setup aircraft --games <g1,g2>   (the aircraft / games for the priority list; Parent, SeatName, PseudoSeat and Groups fold seats and variants)");
-            Console.WriteLine("  engine setup plan --games <g1,g2> [--priorities \"A>B|C>D\"] [--priority \"B|C\"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]");
+            Console.WriteLine("  engine setup plan --games <g1,g2> [--priorities \"A>B|C>D\"] [--priority \"B|C\"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--grip <device>@<aircraft>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]");
             Console.WriteLine("      (--out-plan, also --plan-file: where the plan is saved for setup check / apply / render; --seed: the seed of the plan's local search (default 1);");
             Console.WriteLine("      --replace-existing: your bound relations are laid out again (else they keep their binds); --phase-layers: two combat phases on a latched mode");
             Console.WriteLine("      switch: on, off or auto (default: when the inputs are too few); --cockpit-file: cockpit entries (JSON) besides DB/Cockpits; --role / --grip / --add-device as for setup devices)");
@@ -15563,7 +15741,7 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine setup check --plan <plan.json> [--modifiers N]   (the rules every plan keeps: conflicts, modifiers, trigger/pinky, MFD OSB order, panel labels, slew vs TMS, CMS, one device per hand, phase layers; E1-E9 input economy, wheel brakes, pedals, not-placed list, readable names, notes match the placement; exit code 1 when a rule fails)");
             Console.WriteLine("  engine setup coverage --plan <plan.json> [--modifiers 0,1,2,3] [--json]   (the plan made again with 0..3 modifier buttons: per game and aircraft the essentials and all functions placed, in %)");
             Console.WriteLine("  engine setup apply --plan <plan.json> [--dry-run] [--force]   (writes the plan's relations, binds and modifiers in one step)");
-            Console.WriteLine("  engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--spots] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a callout sheet per device; --aircraft: only the binds of that aircraft, labelled with its function names; --width: picture width, default 1800; --spots: also the picture alone with a numbered spot per control group that has a function; the --drawing-* options paint JoyPro's drawings of the devices, default: the GUI's settings)");
+            Console.WriteLine("  engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--spots] [--photo <device or catalog id>=<picture file>]... [--photo-key <device or catalog id>=<SHA-256>]... [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a callout sheet per device; --aircraft: only the binds of that aircraft, labelled with its function names; --width: picture width, default 1800; --spots: also the picture alone with a numbered spot per control group that has a function; --photo: show that device on its photo (the maker's or your own): the tables on the photo where JoyPro knows the spots on exactly that photo, else beside it with a small numbered drawing; --photo-key: the SHA-256 JoyPro's photo list gives that picture (the maker's server may send it re-encoded); the --drawing-* options paint JoyPro's drawings of the devices, default: the GUI's settings)");
             Console.WriteLine("  engine setup games [--games <ids>] [--path <game>=<config folder>]... [--status-only]   (per game: empty = nothing assigned, game = binds of your own in the game (import first, then fill the gaps), profile = already in the profile; the Start page's auto setup; only reads the game's control files)");
             Console.WriteLine("  engine setup preview (--plan <plan.json> | --from-profile) [--game <id>] [--aircraft <key>] [--out-dir <folder>] [--live-data] [--light] [--width <px>]   (the layout window: the games and aircraft with binds; with --aircraft and --out-dir one sheet per device, or with --live-data each device's drawing, callout sheet and row texts)");
             Console.WriteLine("  engine setup eval [--random N] [--seed N] [--setups popular|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--no-stress] [--out-dir <folder>] [--baseline <results.json>] [--min-coverage <pct>] [--min-ergonomics <pct>] [--min-popular-coverage <pct>] [--min-row-coverage <pct>] [--min-flight <pct>] [--no-pipeline] [--min-pipeline-coverage <pct>] [--max-wrong N] [--no-persona] [--no-typical] [--no-pad-alone] [--head-tracking yes|no] [--placement same-button|real-aircraft|0..1] [--placement-sweep <positions>] [--min-hard-pass <pct>] [--min-popular-hard-pass <pct>] [--max-destructive N] [--popular-zero-gates <gates>] [--min-typical-hard-pass <pct>] [--min-pad-hard-pass <pct>] [--min-regression-hard-pass <pct>] [--min-pipeline-hard-pass <pct>] [--max-pipeline-destructive N] [--max-pipeline-lost N] [--max-all-games-lost N] [--pipeline-zero-gates <gates>] [--min-all-games-hard-pass <pct>] [--gate-baseline <json>] [--write-gate-baseline <json>]   (setup eval --help prints this)");

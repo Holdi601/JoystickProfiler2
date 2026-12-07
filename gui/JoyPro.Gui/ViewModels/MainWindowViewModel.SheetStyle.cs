@@ -301,7 +301,7 @@ public sealed partial class MainWindowViewModel
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     {
-                        LayoutEditorStatus = T("The tables could not be saved: {0}", ex.Message);
+                        LayoutEditorStatus = T("The tables could not be saved: {0}", UiErrors.Text(ex));
                     }
                 }
                 break;

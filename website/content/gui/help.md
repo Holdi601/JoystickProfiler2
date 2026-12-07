@@ -205,6 +205,18 @@ for later.
 <!-- easy: A long tour that shows everything. -->
 **Every feature**: the tour you pick shows every step, also the extras.
 
+<!-- entry: bind:WelcomeReportsYes -->
+<!-- easy: Yes: problem reports are sent by themselves. -->
+**Send problem reports automatically?** in the welcome (only until you answered it once): **Yes, send them** sends a
+short report when JoyPro crashes, cannot write a file or you mark a device with **Wrong device?**; it becomes a public
+issue on JoyPro's GitHub page. Sent: the error text, versions, your devices with their USB ids, the names of the files
+JoyPro touched. Not sent: your profile, binds, name or user folder. Settings > Privacy changes it.
+
+<!-- entry: bind:WelcomeReportsNo -->
+<!-- easy: No: problem reports stay on this PC. -->
+**No, keep them on this PC**: nothing is sent; the reports wait in Settings > Report a problem, where **Send now**
+sends them when you want. Not answering is the same as No.
+
 <!-- entry: StartWelcomeChoiceCommand -->
 <!-- easy: Starts what you picked. -->
 **Start** begins the way you picked: its tour, the quick setup, or nothing for **No tour**. The welcome then counts as

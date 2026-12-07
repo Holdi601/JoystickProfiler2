@@ -71,6 +71,10 @@ public sealed partial class MainWindowViewModel
         startupChecksStarted = true;
         CrashReporter.ContextProvider = () => RecentActivityText;
         CheckRequirements();
+        // Every folder JoyPro writes (profiles, data, logs, backups, settings): one plain question when Windows refuses
+        // one (Controlled folder access, a missing drive), never an error at the first save.
+        if (persistUiFiles)
+            await CheckJoyProFoldersAsync();
         await CheckEngineStartsAsync();
         await RefreshGameInstallsAsync();
         // A new user sees ONE prompt (docs/ui/first-start.md): the welcome; its answers lead through the games (the
@@ -101,6 +105,8 @@ public sealed partial class MainWindowViewModel
         await AutoApplyDcsDefaultsAsync();
         // The Start page's connected devices (with their pictures).
         await LoadDeviceCardsAsync();
+        // Automatic problem reports: the queue, the one question, a send in the background with the user's yes.
+        StartAutoReports();
         await StartGameConfigWatcherAsync();
         // The usage recording (always on): catches up with the games' logs, then follows them live.
         _ = StartUsageRecordingAsync();
@@ -155,7 +161,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            StatusText = T("The log setting could not be saved: {0}", ex.Message);
+            StatusText = T("The log setting could not be saved: {0}", UiErrors.Text(ex));
         }
     }
 
@@ -198,7 +204,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            ProblemReportStatus = T("The report could not be created: {0}", ex.Message);
+            ProblemReportStatus = T("The report could not be created: {0}", UiErrors.Text(ex));
             return;
         }
         EngineCommandResult? made = await RunEngineAsync(SupportBundleArguments(false, zip), includeProfile: withProfile, mutatesProfile: false, busyLabel: T("Saving the support file..."));
@@ -217,7 +223,7 @@ public sealed partial class MainWindowViewModel
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             JoyProLog.Error("Report", "The problem report could not be created", ex);
-            ProblemReportStatus = T("The report could not be created: {0}", ex.Message);
+            ProblemReportStatus = T("The report could not be created: {0}", UiErrors.Text(ex));
         }
     }
 
@@ -236,7 +242,7 @@ public sealed partial class MainWindowViewModel
         catch (Exception ex)
         {
             JoyProLog.Error("Report", "The problem report could not be created", ex);
-            ProblemReportStatus = T("The report could not be created: {0}", ex.Message);
+            ProblemReportStatus = T("The report could not be created: {0}", UiErrors.Text(ex));
         }
     }
 
@@ -320,6 +326,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            JoyPro.Gui.Services.UiErrors.Note(ex);
         }
         OpenExternal(folder);
     }
@@ -427,7 +434,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex)
         {
-            StatusText = T("Could not open {0}: {1}", target, ex.Message);
+            StatusText = T("Could not open {0}: {1}", target, UiErrors.Text(ex));
         }
     }
 }

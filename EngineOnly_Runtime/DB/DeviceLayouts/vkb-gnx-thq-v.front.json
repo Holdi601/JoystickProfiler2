@@ -136,14 +136,36 @@
   "note": "parts have no input numbers in the catalog; buttons are placed at their printed labels for the user's own bindings. On the THQ-V the order is mirrored compared with the THQ: seen from the front A4/B2 are on the left and A1/B1 on the right (top row B2 C2 C1 B1). lever axes Left/Center/Right (template \"Axes\", no leader lines): the centre lever is certain; which outer lever is \"Left\" and which is \"Right\" is not documented - because the button order is mirrored, the lever on the A1 side (right in the photo) may be the THQ's \"left\" axis. Both outer levers are candidates only.",
   "callouts": {
     "version": 1,
-    "width": 632,
-    "height": 632,
-    "picture": [16, 16, 600, 600],
+    "width": 1280,
+    "height": 760,
+    "picture": [340, 74, 600, 600],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 690,
+    "tables": [
+      {"id": "quadrant.axis.lever.1", "title": "Left lever", "parts": ["quadrant.axis.lever.1"], "side": "other", "x": 16, "y": 710, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.1", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.2", "title": "Centre lever", "parts": ["quadrant.axis.lever.2"], "side": "right", "x": 964, "y": 437, "width": 300, "modifier": true, "spot": [0.515, 0.645], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.2", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.3", "title": "Right lever", "parts": ["quadrant.axis.lever.3"], "side": "other", "x": 322, "y": 710, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.3", "noNumber": true}]},
+      {"id": "quadrant.button.1", "title": "A1", "parts": ["quadrant.button.1"], "side": "right", "x": 964, "y": 289.5, "width": 300, "modifier": true, "spot": [0.728, 0.425], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "quadrant.button.1", "noNumber": true}]},
+      {"id": "quadrant.button.2", "title": "A2", "parts": ["quadrant.button.2"], "side": "right", "x": 964, "y": 329.5, "width": 300, "modifier": true, "spot": [0.6, 0.44], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "quadrant.button.2", "noNumber": true}]},
+      {"id": "quadrant.button.3", "title": "A3", "parts": ["quadrant.button.3"], "side": "left", "x": 16, "y": 329.5, "width": 300, "modifier": true, "spot": [0.418, 0.44], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "quadrant.button.3", "noNumber": true}]},
+      {"id": "quadrant.button.4", "title": "A4", "parts": ["quadrant.button.4"], "side": "left", "x": 16, "y": 289.5, "width": 300, "modifier": true, "spot": [0.283, 0.425], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "quadrant.button.4", "noNumber": true}]},
+      {"id": "quadrant.button.5", "title": "B1", "parts": ["quadrant.button.5"], "side": "right", "x": 964, "y": 200.4, "width": 300, "modifier": true, "spot": [0.725, 0.283], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "quadrant.button.5", "noNumber": true}]},
+      {"id": "quadrant.button.6", "title": "C1", "parts": ["quadrant.button.6"], "side": "right", "x": 964, "y": 240.4, "width": 300, "modifier": true, "spot": [0.597, 0.285], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "quadrant.button.6", "noNumber": true}]},
+      {"id": "quadrant.button.7", "title": "C2", "parts": ["quadrant.button.7"], "side": "top", "x": 439, "y": 16, "width": 300, "modifier": true, "spot": [0.415, 0.285], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "quadrant.button.7", "noNumber": true}]},
+      {"id": "quadrant.button.8", "title": "B2", "parts": ["quadrant.button.8"], "side": "left", "x": 16, "y": 219.8, "width": 300, "modifier": true, "spot": [0.287, 0.283], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "quadrant.button.8", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "quadrant.button.8", "points": [[512.2, 243.8], [316, 243.8]]},
+      {"table": "quadrant.button.4", "points": [[509.8, 329], [509.8, 313.5], [316, 313.5]]},
+      {"table": "quadrant.button.3", "points": [[590.8, 338], [590.8, 353.5], [316, 353.5]]},
+      {"table": "quadrant.button.5", "points": [[775, 243.8], [775, 224.4], [964, 224.4]]},
+      {"table": "quadrant.button.6", "points": [[698.2, 245], [698.2, 264.4], [964, 264.4]]},
+      {"table": "quadrant.button.1", "points": [[776.8, 329], [776.8, 313.5], [964, 313.5]]},
+      {"table": "quadrant.button.2", "points": [[700, 338], [700, 353.5], [964, 353.5]]},
+      {"table": "quadrant.axis.lever.2", "points": [[649, 461], [964, 461]]},
+      {"table": "quadrant.button.7", "points": [[589, 245], [589, 50]]}
+    ]
   }
 }

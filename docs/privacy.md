@@ -1,9 +1,13 @@
 # Privacy
 
-JoyPro has no account, no telemetry and no analytics. Your profiles, game configurations, logs and crash reports stay
-on your PC. A problem report is a zip file that JoyPro only creates when you press "Create Report"; it stays on your
-PC and you decide whether to send it (see "Problem report" below). User name, e-mail addresses and passwords are
-removed from it.
+JoyPro has no account, no telemetry and no analytics. Your profiles, game configurations and logs stay on your PC. A
+problem report is a zip file that JoyPro only creates when you press "Create Report"; it stays on your PC and you decide
+whether to send it (see "Problem report" below). User name, e-mail addresses and passwords are removed from it.
+
+**Automatic problem reports** (asked once; Settings > Privacy and Settings > Report a problem): only when you said yes,
+a crash, a file JoyPro could not write, or a device you marked with "Wrong device?" is sent as a short report that
+becomes a public issue on JoyPro's GitHub page. Without your yes nothing is sent; the reports wait on your PC and
+Settings > Report a problem lists them ("Send now"). See "Automatic problem reports" below.
 
 **Telemetry recording** (Settings > Telemetry recording, off by default; [telemetry-recording.md](telemetry-recording.md))
 records your games' telemetry into files in a folder you pick. It connects to nothing on the internet: it only listens
@@ -34,6 +38,7 @@ site it contacts (as any browser visit does). The site's own privacy policy appl
 | Optional drivers (vJoy, HidHide, ViGEmBus) | only after you tick "I have read ..." and press Install on a Components card (Settings > Components, Virtual Joystick page; docs/components.md) | GitHub release downloads (`github.com`: jshafer817/vJoy, nefarius/HidHide, nefarius/ViGEmBus) | IP address, user agent `JoyPro2/<version>` |
 | .NET Framework 4.8 installer | only when it is missing and you press Install | Microsoft (`go.microsoft.com`) | IP address |
 | Report a problem | only when you press "Open GitHub Issue Page" | GitHub, in your browser | what you type there |
+| Automatic problem reports | only after your yes (the welcome, or the question on the Start page; Settings > Privacy "Send problem reports automatically"), or when you press "Send now" in Settings > Report a problem: at the start and right after a crash, a refused write or a "Wrong device?" pick | JoyPro's report relay (a small web service on Cloudflare Workers whose address ships in `DB\Reports\relay.json`); it opens the issue on GitHub (JoyPro's repository) | the report below; IP address (the relay keeps only a daily-salted hash of it for its rate limit), user agent `JoyPro2/<version>` |
 
 ### Problem report (Settings > Report a problem)
 
@@ -55,6 +60,27 @@ Your user folder becomes `%USERPROFILE%`, your Windows user name `<user>` and th
 passwords and tokens are removed and Steam ids replaced by a hash, in every text and also inside the copies of the
 profile and its history. Only the copies in the zip are changed, never your files. Your usage statistics are not in it.
 You can open the zip and look at everything before you send it. Details: [logging.md](logging.md#support-file).
+
+### Automatic problem reports
+
+Asked once: in the welcome of a new user (no answer counts as no), or on the Start page for a user who answered the
+welcome before 2.7.7 ("Send problem reports automatically?", Yes / No). Settings > Privacy and Settings > Report a
+problem change it (`<data>\Reports\settings.json`, kept over a restart). What a report holds:
+
+- **sent**: the error or crash text (exception type, message and stack), JoyPro's version, the Windows and .NET
+  version, the language, your connected devices with their USB ids (VID:PID) and the model JoyPro took them for, and the
+  paths of the files JoyPro touched in that run (with `%USERPROFILE%` in place of your user folder); for a refused
+  write the folder and what Windows answered; for "Wrong device?" the device's USB id, name, inputs, JoyPro's guess and
+  your pick;
+- **not sent**: your profile and binds, the contents of any file (unless you tick "Also send the contents of these
+  files" in Settings > Report a problem: then up to 10,000 characters of each touched file, scrubbed), your user name,
+  PC name, e-mail addresses, passwords and tokens (removed by the same rules as the logs, and again by the relay).
+
+The report becomes a **public** GitHub issue (labels `auto-report`, `crash` / `error` / `wrong-detection` and the
+version); the same problem again adds a short "seen again" comment to the open issue. The reports wait in
+`<data>\Reports\pending` (one JSON file each, readable) and move to `Reports\sent` with the issue number. Offline they
+stay; without your yes nothing leaves the PC. The app holds no token: the relay holds the GitHub token
+(`tools/report-relay`).
 
 ### Device photos (asked per device)
 

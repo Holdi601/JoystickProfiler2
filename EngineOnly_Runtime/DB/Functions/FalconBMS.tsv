@@ -20,6 +20,7 @@ FalconBMS	canopy_close	AFCanopyClose	new	panel	occasional	left wall: canopy clos
 FalconBMS	canopy_open	AFCanopyOpen	new	panel	occasional	left wall: canopy open (shortcut)
 FalconBMS	cms_aft_panic_or_just_chaff	SimCMSDown	new	stick	frequent	stick: CMS aft
 FalconBMS	cms_depress_ecm	SimECMOn	new	panel	occasional	shortcut: toggle jammer
+FalconBMS	cms_dispense_button	SimSlapSwitch	new	panel	rare	left wall: SLAP switch (dispenses CMDS program 5)
 FalconBMS	cms_fwd_start_program_or_just_flare	SimCMSUp	new	stick	frequent	stick: CMS forward
 FalconBMS	cms_left	SimCMSLeft	new	stick	occasional	stick: CMS left
 FalconBMS	cms_right	SimCMSRight	new	stick	occasional	stick: CMS right
@@ -76,6 +77,7 @@ FalconBMS	lights_in_instrument1_2	SimPrimaryConsoleLightCW	new	panel	rare	LIGHTI
 FalconBMS	lights_in_instrument3	SimDedBrightnessCCW	new	panel	rare	LIGHTING panel: DED primary knob down
 FalconBMS	lights_in_instrument3_2	SimDedBrightnessCW	new	panel	rare	LIGHTING panel: DED primary knob up
 FalconBMS	lights_in_instrument_2	SimInstrumentLightCW	new	panel	rare	LIGHTING panel: INST PNL primary knob up
+FalconBMS	man_range_axis	axis/Range_Knob	new	throttle	occasional	throttle: MAN RNG knob (axis)
 FalconBMS	master_arm_off	SimSafeMasterArm	new	panel	frequent	MISC panel: MASTER ARM switch OFF
 FalconBMS	master_arm_on	SimArmMasterArm	new	panel	frequent	MISC panel: MASTER ARM switch ON
 FalconBMS	master_arm_toggle	SimStepMasterArm	new	panel	frequent	MISC panel: MASTER ARM switch cycle
@@ -270,7 +272,7 @@ FalconBMS	flaps_notch_up	AFDecFlap	new	panel	occasional	profile style 2026-11-04
 FalconBMS	mode_nav	SimICPNav	new	panel	frequent	profile style 2026-11-04
 FalconBMS	pitch_down_button	AFElevatorDown	new	panel	occasional	profile style 2026-11-04
 FalconBMS	pitch_up_button	AFElevatorUp	new	panel	occasional	profile style 2026-11-04
-FalconBMS	radar_elevation_axis	axis/Radar_Antenna_Elevation	new	none	occasional	profile style 2026-11-04
+FalconBMS	radar_elevation_axis	axis/Radar_Antenna_Elevation	new	throttle	occasional	throttle: ANT ELEV knob (axis)
 FalconBMS	roll_left_button	AFAileronLeft	new	panel	occasional	profile style 2026-11-04
 FalconBMS	roll_right_button	AFAileronRight	new	panel	occasional	profile style 2026-11-04
 FalconBMS	throttleright	axis/Throttle_Right	new	throttle	constant	profile style 2026-11-04

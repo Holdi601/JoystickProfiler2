@@ -30,6 +30,7 @@ namespace JoyPro.Setup
         public int Buttons;
         public int Hats;
         public int Axes;
+        public int KnownInputs;                   // inputs JoyPro knows of it (catalog layout of the model / picked grip and base)
         public int ProfileUses;                   // binds of the profile on this product (the user's own layout)
         public string Role = string.Empty;        // the role the plan uses (proposed, or the user's choice)
         public string ProposedRole = string.Empty;
@@ -294,6 +295,20 @@ namespace JoyPro.Setup
         public List<SetupVariantChoice> Variants = new List<SetupVariantChoice>();
         public List<string> Notes = new List<string>();
         public List<string> Warnings = new List<string>();
+        // (2.7.7) A grip per aircraft: the aircraft planned with another grip on a base than Devices / Inputs show, with
+        // that grip's inputs (the pictures and tables of those aircraft use them).
+        public List<SetupAircraftGrip> AircraftGrips = new List<SetupAircraftGrip>();
+        // The answers the plan was made with ("<device>@<aircraft>" -> grip id, "<device>@*" = every aircraft): setup apply
+        // keeps them in the profile.
+        public Dictionary<string, string> GripAnswers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        // The inputs of a device for one aircraft: the grip it is flown with there.
+        public List<SetupInput> InputsFor(string device, string aircraft)
+        {
+            SetupAircraftGrip own = AircraftGrips.FirstOrDefault(g => g.Device == device && g.Aircraft.Any(a => string.Equals(a, aircraft, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(a, AircraftGrouping.PlaneOf("DCS", aircraft ?? string.Empty), StringComparison.OrdinalIgnoreCase)));
+            return own != null ? own.Inputs : Inputs.Where(i => i.Device == device).ToList();
+        }
 
         public IEnumerable<SetupPlanRelation> Placed { get { return Relations.Where(r => r.Device.Length > 0 && !r.Removed); } }
     }
@@ -335,6 +350,16 @@ namespace JoyPro.Setup
         // What it may share an input with across a DCS input layer (SetupPlanner.ShareKey): the same function, or an axis
         // of the same kind ("ax:throttle|right|"). Two relations of one real aircraft never share.
         public string Share = string.Empty;
+    }
+
+    // (2.7.7) The grip a base is flown with in some aircraft, other than the plan's device list shows.
+    public sealed class SetupAircraftGrip
+    {
+        public string Device = string.Empty;
+        public string Grip = string.Empty;            // catalog id
+        public string Model = string.Empty;           // catalog name
+        public List<string> Aircraft = new List<string>();
+        public List<SetupInput> Inputs = new List<SetupInput>();
     }
 
     public sealed class SetupPlanModifier

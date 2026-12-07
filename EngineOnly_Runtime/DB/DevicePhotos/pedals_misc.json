@@ -618,6 +618,23 @@
       "view": "three-quarter",
       "page": "https://slawdevice.com/en/",
       "confidence": "high"
+    },
+    {
+      "model": "mfg-simm8rge",
+      "url": "https://mfg-sim.com/84-thickbox_default/mfg-simm8rge-usb-joystick-controller.jpg",
+      "view": "three-quarter",
+      "page": "https://mfg-sim.com/en/rudder-spare-parts/19-mfg-simm8rge-usb-joystick-controller.html",
+      "confidence": "medium",
+      "sha256": "893f040377d37b364569e79599c897f3e10bdd1f16de8324a7a8e36c281580b3"
+    },
+    {
+      "model": "slaw-rh-rotor",
+      "url": "https://media2.slawdevice.com/200-large_default/pre-order-rh-rotor-rudder-pedals.jpg",
+      "view": "three-quarter",
+      "page": "https://slawdevice.com/en/rudder-pedals/19-pre-order-rh-rotor-rudder-pedals.html",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20221031164949id_/https://media2.slawdevice.com/200-large_default/pre-order-rh-rotor-rudder-pedals.jpg",
+      "sha256": "addf69688fcd63a6e65dff60070e69ff409d9db7a8e3557293475e2c55ea50f2"
     }
   ]
 }

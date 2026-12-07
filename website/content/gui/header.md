@@ -281,8 +281,8 @@ add another profile, the engine and profile paths, and how a profile is repaired
 of it.
 
 <!-- entry: SaveLastProfileCommand -->
-Options panel: saves the open profile as the engine's own last profile (`last.pr0file`), the one engine commands use
-when no profile is given. Your profile file is not changed. Engine: [[cli:profile save-last]].
+Options panel: saves the open profile as the engine's own last profile (`last.pr0file`), the one engine commands typed
+on the command line use when no profile is given. Your profile file is not changed. Engine: [[cli:profile save-last]].
 
 <!-- entry: CleanUpHistoryCommand -->
 History panel: thins out the old versions of all profiles now: all of the last day, then one per hour for 7 days, one

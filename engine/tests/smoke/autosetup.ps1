@@ -65,6 +65,20 @@ try {
     $asTwin = @($asResults.Setups | Where-Object { $_.Id -eq "space-dual-t16000m" })[0]
     Assert-True (@($asTwin.Roles | Where-Object { $_ -match "= left-stick" }).Count -eq 1) "the second of two identical T.16000M must be the left stick."
 
+    # --- New and completed catalog devices (2.7.7 device DB fill): random setups built around devices of
+    # engine/tests/fixtures/setup-eval-pool-277.txt (a fresh seed every run, named in the output; a failing one goes into
+    # the regression set as above); every pool device must get at least one bind in its setup. ----------------------------
+    $asPoolDir = Join-Path $asDir "pool-eval"
+    $asPoolRegression = Join-Path $asDir "setup-eval-regression-pool.tsv"
+    Copy-Item -Path (Join-Path $engineDir "tests\fixtures\setup-eval-regression.tsv") -Destination $asPoolRegression
+    $asPool = Run-Engine @("setup", "eval", "--random", "12", "--random-pool", ("@" + (Join-Path $engineDir "tests\fixtures\setup-eval-pool-277.txt")), "--pool-must-bind",
+        "--regression-file", $asPoolRegression, "--setups", "random", "--games", "DCS,MSFS2024,StarCitizen", "--families", "F-16C_50,UH-1H",
+        "--no-stress", "--no-pipeline", "--no-persona", "--no-typical", "--no-pad-alone", "--max-destructive", "0", "--out-dir", $asPoolDir, "--text")
+    Assert-True ($asPool.ExitCode -eq 0) ("a new catalog device got no bind or a destructive one (the seed and the setups are named below):" + [Environment]::NewLine + $asPool.Output)
+    Assert-Match $asPool.Output "(?m)^Random \(seed \d+, repeat with --seed \d+\)" ("the pool eval did not name its seed: " + $asPool.Output)
+    $asPoolResults = Get-Content -Path (Join-Path $asPoolDir "results.json") -Raw | ConvertFrom-Json
+    Assert-True (@($asPoolResults.PoolBinds.PSObject.Properties).Count -eq 12) ("the pool eval should report 12 pool devices, got: " + ($asPoolResults.PoolBinds | ConvertTo-Json -Compress))
+
     # --- Every game the wizard plans flies (review 6 B7 / L26): on typical stick + throttle setups each wizard game - the
     # 34 games of EngineSetupEval.WizardGames, FSX / P3D, IL-2 1946, Cliffs of Dover, Tiny Combat Arena, G-Rebels, Project
     # Wingman, Battlefield and HLL Vietnam included - reaches pitch, roll and throttle (or its collective / thrust); the

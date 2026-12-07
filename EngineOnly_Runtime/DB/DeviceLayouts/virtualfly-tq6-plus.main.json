@@ -81,14 +81,28 @@
   "note": "the catalog's inputs are placeholders (=1..=6); the left/right = engine 1/2 assignment is convention, not documented by Virtual Fly.",
   "callouts": {
     "version": 1,
-    "width": 1064,
-    "height": 723,
-    "picture": [20, 20, 1024, 683],
+    "width": 1874,
+    "height": 796,
+    "picture": [425, 93, 1024, 683],
     "rowHeight": 25,
     "mainWidth": 212,
     "modWidth": 138,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "quadrant.axis.lever.1", "title": "Throttle 1", "parts": ["quadrant.axis.lever.1"], "side": "left", "x": 20, "y": 130.8, "width": 375, "modifier": true, "spot": [0.235, 0.1], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.1", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.2", "title": "Throttle 2", "parts": ["quadrant.axis.lever.2"], "side": "top", "x": 447.9, "y": 20, "width": 375, "modifier": true, "spot": [0.305, 0.09], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.2", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.3", "title": "Propeller 1", "parts": ["quadrant.axis.lever.3"], "side": "top", "x": 830.9, "y": 20, "width": 375, "modifier": true, "spot": [0.48, 0.22], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.3", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.4", "title": "Propeller 2", "parts": ["quadrant.axis.lever.4"], "side": "right", "x": 1479, "y": 198.2, "width": 375, "modifier": true, "spot": [0.56, 0.22], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.4", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.5", "title": "Mixture 1", "parts": ["quadrant.axis.lever.5"], "side": "right", "x": 1479, "y": 300.2, "width": 375, "modifier": true, "spot": [0.74, 0.31], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.5", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.6", "title": "Mixture 2", "parts": ["quadrant.axis.lever.6"], "side": "right", "x": 1479, "y": 249.2, "width": 375, "modifier": true, "spot": [0.82, 0.29], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.6", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "quadrant.axis.lever.1", "points": [[665.6, 161.3], [395, 161.3]]},
+      {"table": "quadrant.axis.lever.4", "points": [[998.4, 243.3], [1464, 243.3], [1464, 228.7], [1479, 228.7]]},
+      {"table": "quadrant.axis.lever.6", "points": [[1264.7, 291.1], [1464, 291.1], [1464, 279.7], [1479, 279.7]]},
+      {"table": "quadrant.axis.lever.5", "points": [[1182.8, 304.7], [1464, 304.7], [1464, 330.7], [1479, 330.7]]},
+      {"table": "quadrant.axis.lever.2", "points": [[737.3, 154.5], [737.3, 78], [635.4, 78], [635.4, 63]]},
+      {"table": "quadrant.axis.lever.3", "points": [[916.5, 243.3], [916.5, 78], [1018.4, 78], [1018.4, 63]]}
+    ]
   }
 }

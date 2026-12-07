@@ -1,0 +1,6 @@
+# grips-rogue-tm.tsv with the panels unplugged (takeoff panel, ICP, the MOZA DDIs and AMPCD): their binds stay in the profile.
+# JoyPro device	VID	PID	HID product string	axes	buttons	hats
+MOZA FMP18 FPP {488BAF70-8D9A-11f1-8001-444553540000}	346E	1300	MOZA FMP18 FPP	SLIDER1,RZ,RY,RX,Z,Y,X	128	0
+F-16C TQS {9C8CBE80-7DB8-11f1-8004-444553540000}	044F	0412	Viper TQS	Z,Y,X,RY,RX,RZ	64	0
+Rudder {91296660-7DB8-11f1-8003-444553540000}	044F	B68F	T-Pendular-Rudder	Z,Y,X	0	0
+Joystick - HOTAS Warthog {0C5B2A10-7D7A-11f1-8001-444553540000}	044F	0402	Joystick - HOTAS Warthog	Y,X	19	1

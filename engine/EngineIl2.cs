@@ -88,7 +88,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Could not create IL2 input path: " + ex.Message);
+                result.Errors.Add("Could not create IL2 input path: " + WriteProblems.Text(ex));
                 return result;
             }
 
@@ -1912,7 +1912,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Failed writing '" + filePath + "': " + ex.Message);
+                result.Errors.Add("Failed writing '" + filePath + "': " + WriteProblems.Text(ex));
             }
         }
 
@@ -1946,7 +1946,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Failed writing '" + filePath + "': " + ex.Message);
+                result.Errors.Add("Failed writing '" + filePath + "': " + WriteProblems.Text(ex));
             }
         }
 
@@ -1990,7 +1990,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Failed writing '" + filePath + "': " + ex.Message);
+                result.Errors.Add("Failed writing '" + filePath + "': " + WriteProblems.Text(ex));
             }
         }
 
@@ -2079,7 +2079,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Could not read actions file '" + filePath + "': " + ex.Message);
+                warnings?.Add("Could not read actions file '" + filePath + "': " + WriteProblems.Text(ex));
                 return actions;
             }
 
@@ -2261,7 +2261,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Could not read devices file '" + filePath + "': " + ex.Message);
+                warnings?.Add("Could not read devices file '" + filePath + "': " + WriteProblems.Text(ex));
                 return map;
             }
 
@@ -2340,7 +2340,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Could not read responses file '" + filePath + "': " + ex.Message);
+                warnings?.Add("Could not read responses file '" + filePath + "': " + WriteProblems.Text(ex));
                 return output;
             }
 
@@ -2406,7 +2406,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Could not read keyboard conversion file '" + path + "': " + ex.Message);
+                warnings.Add("Could not read keyboard conversion file '" + path + "': " + WriteProblems.Text(ex));
                 return;
             }
 

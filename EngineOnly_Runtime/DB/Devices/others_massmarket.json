@@ -2,6 +2,7 @@
  "vendor": "Others (Hori, PXN, Speedlink, Trust, Genius, Microsoft)",
  "officialHosts": [
   "d7qztf2ityad6.cloudfront.net",
+  "d1gb7gicmr8iau.cloudfront.net",
   "cdn.shopify.com/s/files/1/0593/9265/5532/",
   "horiusa.com",
   "hori.jp",
@@ -14,7 +15,12 @@
   "fulcrumsim.com",
   "hori.co.uk",
   "horieurope.com",
-  "hoowalt.com"
+  "hoowalt.com",
+  "playstation.com",
+  "3dconnexion.com",
+  "flitesim.com",
+  "images.squarespace-cdn.com/content/v1/6696c04f5213c069cd6eb976/",
+  "iidb.pro"
  ],
  "devices": [
   {
@@ -560,7 +566,7 @@
    "id": "virtualfly-tq6-plus",
    "name": "Virtual Fly TQ6 / TQ6+ Throttle Quadrant",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "vidPids": [
      "16D0:0DA2",
@@ -610,7 +616,7 @@
    "id": "virtualfly-tq3-plus",
    "name": "Virtual Fly TQ3+ Throttle Quadrant",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "vidPids": [
      "16D0:0DA1",
@@ -646,7 +652,7 @@
    "id": "virtualfly-tq-neo",
    "name": "Virtual Fly TQ Neo Throttle Quadrant",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "vidPids": [
      "16D0:10AC"
@@ -3141,9 +3147,13 @@
      "IIDB Steering Tiller A32x CPT",
      "IIDB Steering Tiller A32x FO"
     ],
-    "note": "Airbus A320-family nose wheel steering tiller, captain (99DB:0102) and first officer (99DB:0103) units. USB ids, USB names and button 1 = PEDAL DISC from MobiFlight's device definitions (iidb_tiller_a32x_cpt/fo); the tiller axis letter is not given there, so the axis has no input. No maker photo on record."
+    "note": "Airbus A320-family nose wheel steering tiller, captain (99DB:0102) and first officer (99DB:0103) units. USB ids, USB names and button 1 = PEDAL DISC from MobiFlight's device definitions (iidb_tiller_a32x_cpt/fo); the tiller axis letter is not given there, so the axis has no input. Maker photos and product pages: iidb.pro (captain and first officer units; the old combined page steering-tiller-cpt-fo is gone)."
    },
+   "image": "https://iidb.pro/wp-content/uploads/2024/07/IIDB-Steering-Tiller-CPT.png",
+   "productUrl": "https://iidb.pro/steering-tiller-cpt/",
    "sources": [
+    "https://iidb.pro/steering-tiller-cpt/",
+    "https://iidb.pro/steering-tiller-fo/",
     "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/iidb/iidb_tiller_a32x_cpt.joystick.json",
     "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/iidb/iidb_tiller_a32x_fo.joystick.json"
    ],
@@ -3162,6 +3172,2529 @@
      "type": "momentary"
     }
    ]
+  },
+  {
+   "id": "sony-dualshock-4",
+   "name": "Sony DualShock 4 Wireless Controller (CUH-ZCT1 / CUH-ZCT2, USB or Bluetooth, or through the DualShock 4 USB Wireless Adaptor)",
+   "kind": "gamepad",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "054C:05C4",
+     "054C:09CC",
+     "054C:0BA0"
+    ],
+    "names": [
+     "Wireless Controller",
+     "DUALSHOCK®4 USB Wireless Adaptor"
+    ],
+    "note": "054C:05C4 = first model (CUH-ZCT1x), 054C:09CC = second model (CUH-ZCT2x), 054C:0BA0 = Sony's DUALSHOCK 4 USB Wireless Adaptor (a DS4 paired to it). Windows names the pad 'Wireless Controller' (both models; the DualSense has the same name, its USB id tells them apart) and the adaptor 'DUALSHOCK®4 USB Wireless Adaptor'. Gamepad, held with both hands. Windows (DirectInput, without Steam Input / DS4Windows / DSX) reports: X/Y = left stick, Z = right stick left/right, Rz = right stick up/down, Rx = L2 and Ry = R2 as two separate trigger axes (no combined trigger axis as on the Xbox pad), buttons 1 square, 2 cross, 3 circle, 4 triangle, 5 L1, 6 R1, 7 L2, 8 R2 (digital), 9 SHARE, 10 OPTIONS, 11 L3, 12 R3, 13 PS, 14 touch pad press, the directional buttons as POV 1. Same layout over USB and Bluetooth. With Steam Input, DS4Windows or DSX the pad shows up as a virtual Xbox controller instead (microsoft-xbox-controller). The Setup wizard uses it only when no joystick, HOTAS or yoke is connected."
+   },
+   "image": "https://gmedia.playstation.com/is/image/SIEPDC/dualshock-controller-product-thumbnail-01-en-14sep21",
+   "productUrl": "https://www.playstation.com/en-us/accessories/dualshock-4-wireless-controller/",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/mdqinc/SDL_GameControllerDB/blob/master/gamecontrollerdb.txt",
+    "https://github.com/libretro/retroarch-joypad-autoconfig/blob/master/dinput/DUALSHOCK_4.cfg",
+    "https://github.com/libretro/retroarch-joypad-autoconfig/blob/master/dinput/Wireless%20Controller.cfg",
+    "https://github.com/libretro/retroarch-joypad-autoconfig/blob/master/dinput/DUALSHOCK_4_USB_Wireless_Adaptor.cfg",
+    "https://github.com/richardbuckle/EDRefCard/blob/dev/bindings/Defaults%20ODY%20patch%208/DeviceMappings.xml"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll",
+     "label": "left stick left/right"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch",
+     "label": "left stick up/down"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "throttle.axis.ministick.x",
+     "label": "right stick left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "throttle.axis.ministick.y",
+     "label": "right stick up/down"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "pedals.axis.brake_left",
+     "label": "L2 trigger (analog)"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "pedals.axis.brake_right",
+     "label": "R2 trigger (analog)"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "input": "JOY_BTN6",
+     "type": "momentary",
+     "label": "R1",
+     "finger": "index"
+    },
+    {
+     "control": "stick.weapon_release",
+     "input": "JOY_BTN5",
+     "type": "momentary",
+     "label": "L1",
+     "finger": "index"
+    },
+    {
+     "control": "stick.button.thumb.1",
+     "input": "JOY_BTN2",
+     "type": "momentary",
+     "label": "cross button",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.2",
+     "input": "JOY_BTN3",
+     "type": "momentary",
+     "label": "circle button",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.3",
+     "input": "JOY_BTN1",
+     "type": "momentary",
+     "label": "square button",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.4",
+     "input": "JOY_BTN4",
+     "type": "momentary",
+     "label": "triangle button",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.5",
+     "input": "JOY_BTN11",
+     "type": "momentary",
+     "label": "left stick press (L3)",
+     "finger": "thumb"
+    },
+    {
+     "control": "throttle.ministick.press",
+     "input": "JOY_BTN12",
+     "type": "momentary",
+     "label": "right stick press (R3)",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.index.1",
+     "input": "JOY_BTN7",
+     "type": "momentary",
+     "label": "L2 trigger pulled (digital)",
+     "finger": "index"
+    },
+    {
+     "control": "stick.button.index.2",
+     "input": "JOY_BTN8",
+     "type": "momentary",
+     "label": "R2 trigger pulled (digital)",
+     "finger": "index"
+    },
+    {
+     "control": "stick.base.button.1",
+     "input": "JOY_BTN9",
+     "type": "momentary",
+     "label": "SHARE"
+    },
+    {
+     "control": "stick.base.button.2",
+     "input": "JOY_BTN10",
+     "type": "momentary",
+     "label": "OPTIONS"
+    },
+    {
+     "control": "stick.base.button.3",
+     "input": "JOY_BTN13",
+     "type": "momentary",
+     "label": "PS button"
+    },
+    {
+     "control": "stick.base.button.4",
+     "input": "JOY_BTN14",
+     "type": "momentary",
+     "label": "touch pad press"
+    },
+    {
+     "control": "stick.hat.1.up",
+     "input": "JOY_BTN_POV1_U",
+     "type": "momentary",
+     "label": "directional button up",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.right",
+     "input": "JOY_BTN_POV1_R",
+     "type": "momentary",
+     "label": "directional button right",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.down",
+     "input": "JOY_BTN_POV1_D",
+     "type": "momentary",
+     "label": "directional button down",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.left",
+     "input": "JOY_BTN_POV1_L",
+     "type": "momentary",
+     "label": "directional button left",
+     "finger": "thumb"
+    }
+   ]
+  },
+  {
+   "id": "sony-dualsense",
+   "name": "Sony DualSense Wireless Controller (PS5, USB or Bluetooth)",
+   "kind": "gamepad",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "054C:0CE6"
+    ],
+    "names": [
+     "Wireless Controller"
+    ],
+    "note": "Windows names it 'Wireless Controller' (the same name as the DualShock 4; the USB id 054C:0CE6 tells them apart). The DualSense Edge (054C:0DF2) has its own entry. Gamepad, held with both hands. Windows (DirectInput, without Steam Input / DS4Windows / DSX) reports: X/Y = left stick, Z = right stick left/right, Rz = right stick up/down, Rx = L2 and Ry = R2 as two separate trigger axes (no combined trigger axis as on the Xbox pad), buttons 1 square, 2 cross, 3 circle, 4 triangle, 5 L1, 6 R1, 7 L2, 8 R2 (digital), 9 create, 10 options, 11 L3, 12 R3, 13 PS, 14 touch pad press, 15 mute, the directional buttons as POV 1. Same layout over USB and Bluetooth. With Steam Input, DS4Windows or DSX the pad shows up as a virtual Xbox controller instead (microsoft-xbox-controller). The Setup wizard uses it only when no joystick, HOTAS or yoke is connected."
+   },
+   "image": "https://gmedia.playstation.com/is/image/SIEPDC/dualsense-controller-product-thumbnail-01-en-14sep21",
+   "productUrl": "https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/054C0CE6.buttonMap",
+    "https://github.com/mdqinc/SDL_GameControllerDB/blob/master/gamecontrollerdb.txt",
+    "https://github.com/libretro/retroarch-joypad-autoconfig/blob/master/dinput/DualSense5.cfg"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll",
+     "label": "left stick left/right"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch",
+     "label": "left stick up/down"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "throttle.axis.ministick.x",
+     "label": "right stick left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "throttle.axis.ministick.y",
+     "label": "right stick up/down"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "pedals.axis.brake_left",
+     "label": "L2 trigger (analog)"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "pedals.axis.brake_right",
+     "label": "R2 trigger (analog)"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "input": "JOY_BTN6",
+     "type": "momentary",
+     "label": "R1",
+     "finger": "index"
+    },
+    {
+     "control": "stick.weapon_release",
+     "input": "JOY_BTN5",
+     "type": "momentary",
+     "label": "L1",
+     "finger": "index"
+    },
+    {
+     "control": "stick.button.thumb.1",
+     "input": "JOY_BTN2",
+     "type": "momentary",
+     "label": "cross button",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.2",
+     "input": "JOY_BTN3",
+     "type": "momentary",
+     "label": "circle button",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.3",
+     "input": "JOY_BTN1",
+     "type": "momentary",
+     "label": "square button",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.4",
+     "input": "JOY_BTN4",
+     "type": "momentary",
+     "label": "triangle button",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.5",
+     "input": "JOY_BTN11",
+     "type": "momentary",
+     "label": "left stick press (L3)",
+     "finger": "thumb"
+    },
+    {
+     "control": "throttle.ministick.press",
+     "input": "JOY_BTN12",
+     "type": "momentary",
+     "label": "right stick press (R3)",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.index.1",
+     "input": "JOY_BTN7",
+     "type": "momentary",
+     "label": "L2 trigger pulled (digital)",
+     "finger": "index"
+    },
+    {
+     "control": "stick.button.index.2",
+     "input": "JOY_BTN8",
+     "type": "momentary",
+     "label": "R2 trigger pulled (digital)",
+     "finger": "index"
+    },
+    {
+     "control": "stick.base.button.1",
+     "input": "JOY_BTN9",
+     "type": "momentary",
+     "label": "create button"
+    },
+    {
+     "control": "stick.base.button.2",
+     "input": "JOY_BTN10",
+     "type": "momentary",
+     "label": "options button"
+    },
+    {
+     "control": "stick.base.button.3",
+     "input": "JOY_BTN13",
+     "type": "momentary",
+     "label": "PS button"
+    },
+    {
+     "control": "stick.base.button.4",
+     "input": "JOY_BTN14",
+     "type": "momentary",
+     "label": "touch pad press"
+    },
+    {
+     "control": "stick.base.button.5",
+     "input": "JOY_BTN15",
+     "type": "momentary",
+     "label": "mute button"
+    },
+    {
+     "control": "stick.hat.1.up",
+     "input": "JOY_BTN_POV1_U",
+     "type": "momentary",
+     "label": "directional button up",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.right",
+     "input": "JOY_BTN_POV1_R",
+     "type": "momentary",
+     "label": "directional button right",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.down",
+     "input": "JOY_BTN_POV1_D",
+     "type": "momentary",
+     "label": "directional button down",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.left",
+     "input": "JOY_BTN_POV1_L",
+     "type": "momentary",
+     "label": "directional button left",
+     "finger": "thumb"
+    }
+   ]
+  },
+  {
+   "id": "sony-dualsense-edge",
+   "name": "Sony DualSense Edge Wireless Controller (PS5, USB or Bluetooth)",
+   "kind": "gamepad",
+   "hand": "none",
+   "identify": {
+    "vidPids": [
+     "054C:0DF2"
+    ],
+    "names": [
+     "DualSense Edge Wireless Controller"
+    ],
+    "note": "DirectInput shows the same 15 buttons as the DualSense; the back buttons and Fn buttons report no DirectInput buttons of their own (the controller's profiles put the back buttons on other buttons). Gamepad, held with both hands. Windows (DirectInput, without Steam Input / DS4Windows / DSX) reports: X/Y = left stick, Z = right stick left/right, Rz = right stick up/down, Rx = L2 and Ry = R2 as two separate trigger axes (no combined trigger axis as on the Xbox pad), buttons 1 square, 2 cross, 3 circle, 4 triangle, 5 L1, 6 R1, 7 L2, 8 R2 (digital), 9 create, 10 options, 11 L3, 12 R3, 13 PS, 14 touch pad press, 15 mute, the directional buttons as POV 1. Same layout over USB and Bluetooth. With Steam Input, DS4Windows or DSX the pad shows up as a virtual Xbox controller instead (microsoft-xbox-controller). The Setup wizard uses it only when no joystick, HOTAS or yoke is connected."
+   },
+   "image": "https://gmedia.playstation.com/is/image/SIEPDC/dualsense-edge-listing-thumb-01-en-23aug22",
+   "productUrl": "https://www.playstation.com/en-us/accessories/dualsense-edge-wireless-controller/",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/054C0DF2.buttonMap",
+    "https://github.com/mdqinc/SDL_GameControllerDB/blob/master/gamecontrollerdb.txt",
+    "https://github.com/libretro/retroarch-joypad-autoconfig/blob/master/dinput/DualSense%20Edge%20Wireless%20Controller.cfg"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.roll",
+     "label": "left stick left/right"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.pitch",
+     "label": "left stick up/down"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "throttle.axis.ministick.x",
+     "label": "right stick left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "throttle.axis.ministick.y",
+     "label": "right stick up/down"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "pedals.axis.brake_left",
+     "label": "L2 trigger (analog)"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "pedals.axis.brake_right",
+     "label": "R2 trigger (analog)"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "input": "JOY_BTN6",
+     "type": "momentary",
+     "label": "R1",
+     "finger": "index"
+    },
+    {
+     "control": "stick.weapon_release",
+     "input": "JOY_BTN5",
+     "type": "momentary",
+     "label": "L1",
+     "finger": "index"
+    },
+    {
+     "control": "stick.button.thumb.1",
+     "input": "JOY_BTN2",
+     "type": "momentary",
+     "label": "cross button",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.2",
+     "input": "JOY_BTN3",
+     "type": "momentary",
+     "label": "circle button",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.3",
+     "input": "JOY_BTN1",
+     "type": "momentary",
+     "label": "square button",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.4",
+     "input": "JOY_BTN4",
+     "type": "momentary",
+     "label": "triangle button",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.5",
+     "input": "JOY_BTN11",
+     "type": "momentary",
+     "label": "left stick press (L3)",
+     "finger": "thumb"
+    },
+    {
+     "control": "throttle.ministick.press",
+     "input": "JOY_BTN12",
+     "type": "momentary",
+     "label": "right stick press (R3)",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.index.1",
+     "input": "JOY_BTN7",
+     "type": "momentary",
+     "label": "L2 trigger pulled (digital)",
+     "finger": "index"
+    },
+    {
+     "control": "stick.button.index.2",
+     "input": "JOY_BTN8",
+     "type": "momentary",
+     "label": "R2 trigger pulled (digital)",
+     "finger": "index"
+    },
+    {
+     "control": "stick.base.button.1",
+     "input": "JOY_BTN9",
+     "type": "momentary",
+     "label": "create button"
+    },
+    {
+     "control": "stick.base.button.2",
+     "input": "JOY_BTN10",
+     "type": "momentary",
+     "label": "options button"
+    },
+    {
+     "control": "stick.base.button.3",
+     "input": "JOY_BTN13",
+     "type": "momentary",
+     "label": "PS button"
+    },
+    {
+     "control": "stick.base.button.4",
+     "input": "JOY_BTN14",
+     "type": "momentary",
+     "label": "touch pad press"
+    },
+    {
+     "control": "stick.base.button.5",
+     "input": "JOY_BTN15",
+     "type": "momentary",
+     "label": "mute button"
+    },
+    {
+     "control": "stick.hat.1.up",
+     "input": "JOY_BTN_POV1_U",
+     "type": "momentary",
+     "label": "directional button up",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.right",
+     "input": "JOY_BTN_POV1_R",
+     "type": "momentary",
+     "label": "directional button right",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.down",
+     "input": "JOY_BTN_POV1_D",
+     "type": "momentary",
+     "label": "directional button down",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.left",
+     "input": "JOY_BTN_POV1_L",
+     "type": "momentary",
+     "label": "directional button left",
+     "finger": "thumb"
+    }
+   ]
+  },
+  {
+   "id": "3dconnexion-spacenavigator",
+   "name": "3Dconnexion SpaceNavigator (USB)",
+   "kind": "other",
+   "hand": "either",
+   "identify": {
+    "vidPids": [
+     "046D:C626"
+    ],
+    "names": [
+     "SpaceNavigator"
+    ],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). 2 buttons: 1 = left, 2 = right (report descriptor dump: X/Y/Z relative in report 1, Rx/Ry/Rz in report 2, buttons usage 1-2 in report 3). USB product string 'SpaceNavigator' (manufacturer '3Dconnexion'). The 'SpaceNavigator for Notebooks' is 046D:C628, its own entry (3dconnexion-spacenavigator-notebooks)."
+   },
+   "productUrl": "https://3dconnexion.com/us/product/spacenavigator/",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/AndunHH/spacemouse/blob/main/SpaceNavigator.md",
+    "https://github.com/JakubAndrysek/PySpaceMouse/blob/master/pyspacemouse/devices.toml",
+    "https://github.com/FreeSpacenav/spacenavd/issues/27",
+    "https://github.com/FreeSpacenav/spacenavd/issues/86",
+    "https://forum.dcs.world/topic/110986-did-i-waste-money-on-a-3dconnexion-mouse/"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.button.thumb.1",
+     "input": "JOY_BTN1",
+     "type": "momentary",
+     "label": "left button"
+    },
+    {
+     "control": "stick.button.thumb.2",
+     "input": "JOY_BTN2",
+     "type": "momentary",
+     "label": "right button"
+    }
+   ]
+  },
+  {
+   "id": "3dconnexion-spacenavigator-notebooks",
+   "name": "3Dconnexion SpaceNavigator for Notebooks (USB)",
+   "kind": "other",
+   "hand": "either",
+   "identify": {
+    "vidPids": [
+     "046D:C628"
+    ],
+    "names": [
+     "SpaceNavigator for Notebooks"
+    ],
+    "note": "Smaller travel version of the SpaceNavigator (two thirds the size, half the weight, with a travel case), same inputs: 6-DoF 3D mouse (HID multi-axis controller), Windows lists it as a game controller and DirectInput games see it. All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. 2 buttons on the sides of the base: 1 = left, 2 = right. spacenavd handles it like the SpaceNavigator (same axis flags, device class DEV_SNAVNB). USB product string 'SpaceNavigator for Notebooks' (linux-hardware.org probes of usb:046d-c628); usb.ids: '3Dconnexion Space Navigator for Notebooks'. The 046D:C626 SpaceNavigator is 3dconnexion-spacenavigator."
+   },
+   "productUrl": "https://3dconnexion.com/us/product/spacenavigator-for-notebooks/",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://linux-hardware.org/?id=usb:046d-c628",
+    "https://web.archive.org/web/20180110061426/https://www.3dconnexion.com/products/spacemouse/spacenavigator-for-notebooks.html",
+    "https://3dconnexion.com/us/product/spacenavigator-for-notebooks/"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.button.thumb.1",
+     "input": "JOY_BTN1",
+     "type": "momentary",
+     "label": "left button"
+    },
+    {
+     "control": "stick.button.thumb.2",
+     "input": "JOY_BTN2",
+     "type": "momentary",
+     "label": "right button"
+    }
+   ]
+  },
+  {
+   "id": "3dconnexion-spacemouse-compact",
+   "name": "3Dconnexion SpaceMouse Compact",
+   "kind": "other",
+   "hand": "either",
+   "identify": {
+    "vidPids": [
+     "256F:C635"
+    ],
+    "names": [
+     "SpaceMouse Compact"
+    ],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). 2 buttons: 1 = left, 2 = right (Linux reports 6 relative axes and 2 buttons from usage 1, spacenavd issue 102; PySpaceMouse report map; a firmware 4.37 descriptor on the 3Dconnexion forum has Rx/Ry/Rz in report 2). USB product string 'SpaceMouse Compact'."
+   },
+   "image": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2020/04/3Dconnexion_SpaceMouse-Compact.png",
+   "productUrl": "https://3dconnexion.com/us/product/spacemouse-compact/",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/FreeSpacenav/spacenavd/issues/102",
+    "https://github.com/JakubAndrysek/PySpaceMouse/blob/master/pyspacemouse/devices.toml",
+    "https://github.com/openantz/antz/wiki/3D-Mouse#device-list",
+    "https://forum.3dconnexion.com/viewtopic.php?p=80252"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.button.thumb.1",
+     "input": "JOY_BTN1",
+     "type": "momentary",
+     "label": "left button"
+    },
+    {
+     "control": "stick.button.thumb.2",
+     "input": "JOY_BTN2",
+     "type": "momentary",
+     "label": "right button"
+    }
+   ]
+  },
+  {
+   "id": "3dconnexion-spacemouse-wireless",
+   "name": "3Dconnexion SpaceMouse Wireless (first model, on its cable or its own receiver)",
+   "kind": "other",
+   "hand": "either",
+   "identify": {
+    "vidPids": [
+     "256F:C62E",
+     "256F:C62F"
+    ],
+    "names": [
+     "SpaceMouse Wireless",
+     "SpaceMouse Wireless Receiver"
+    ],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). 256F:C62E = on its USB cable, 256F:C62F = through its own wireless receiver (both logged by spacenavd with these product strings). 2 buttons: 1 = left, 2 = right (report descriptor dump of the cabled unit: X..Rz absolute in report 1, buttons usage 1-2 in report 3). The Bluetooth Edition has its own entry."
+   },
+   "productUrl": "https://3dconnexion.com/us/product/spacemouse-wireless/",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/AndunHH/spacemouse/blob/main/SpaceMouseWireless.md",
+    "https://github.com/FreeSpacenav/spacenavd/issues/3",
+    "https://github.com/JakubAndrysek/PySpaceMouse/blob/master/pyspacemouse/devices.toml",
+    "https://github.com/blender/blender/blob/main/intern/ghost/intern/GHOST_NDOFManager.cc"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.button.thumb.1",
+     "input": "JOY_BTN1",
+     "type": "momentary",
+     "label": "left button"
+    },
+    {
+     "control": "stick.button.thumb.2",
+     "input": "JOY_BTN2",
+     "type": "momentary",
+     "label": "right button"
+    }
+   ]
+  },
+  {
+   "id": "3dconnexion-spacemouse-wireless-bt",
+   "name": "3Dconnexion SpaceMouse Wireless Bluetooth Edition (on its USB-C cable)",
+   "kind": "other",
+   "hand": "either",
+   "identify": {
+    "vidPids": [
+     "256F:C63A"
+    ],
+    "names": [],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). 256F:C63A = the Bluetooth Edition on its cable (spacenavd, PySpaceMouse); through the 3Dconnexion Universal Receiver it is 256F:C652 (own entry); its id over Bluetooth and its product string are not documented. 2 buttons: 1 = left, 2 = right; same 12-byte motion report as the first model (PySpaceMouse), axis usages taken from the first model's descriptor."
+   },
+   "image": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2020/01/SpaceMouse-Wireless-Bluetooth-Edition_gallery_01.webp",
+   "productUrl": "https://3dconnexion.com/us/product/spacemouse-wireless/",
+   "sources": [
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/JakubAndrysek/PySpaceMouse/blob/master/pyspacemouse/devices.toml"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.button.thumb.1",
+     "input": "JOY_BTN1",
+     "type": "momentary",
+     "label": "left button"
+    },
+    {
+     "control": "stick.button.thumb.2",
+     "input": "JOY_BTN2",
+     "type": "momentary",
+     "label": "right button"
+    }
+   ]
+  },
+  {
+   "id": "3dconnexion-spacemouse-pro",
+   "name": "3Dconnexion SpaceMouse Pro (cabled)",
+   "kind": "other",
+   "hand": "either",
+   "incomplete": true,
+   "identify": {
+    "vidPids": [
+     "046D:C62B"
+    ],
+    "names": [],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). 15 buttons (MENU, FIT, T, R, F, rotate 90°, 1-4, ESC, ALT, SHIFT, CTRL, rotation lock). Their HID usages are 1, 2, 3, 5, 6, 9, 13-16, 23-26 and 27 (spacenavd, Blender and PySpaceMouse agree); the usages have gaps and Linux reports only 15 buttons, so the DirectInput button numbers (gap-free 1-15, order not documented) are unverified -> buttons without input. Two 6-byte motion reports as on the SpaceNavigator (ANTz, PySpaceMouse). USB product string not confirmed."
+   },
+   "image": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2020/07/3Dconnexion_SpaceMouse-Pro.png",
+   "productUrl": "https://3dconnexion.com/us/product/spacemouse-pro/",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/FreeSpacenav/spacenavd/issues/117",
+    "https://github.com/JakubAndrysek/PySpaceMouse/blob/master/pyspacemouse/devices.toml",
+    "https://github.com/blender/blender/blob/main/intern/ghost/intern/GHOST_NDOFManager.cc",
+    "https://github.com/openantz/antz/wiki/3D-Mouse#device-list",
+    "https://forum.dcs.world/topic/110986-did-i-waste-money-on-a-3dconnexion-mouse/"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.base.button.1",
+     "type": "momentary",
+     "label": "MENU"
+    },
+    {
+     "control": "stick.base.button.2",
+     "type": "momentary",
+     "label": "FIT"
+    },
+    {
+     "control": "stick.base.button.3",
+     "type": "momentary",
+     "label": "T"
+    },
+    {
+     "control": "stick.base.button.4",
+     "type": "momentary",
+     "label": "R"
+    },
+    {
+     "control": "stick.base.button.5",
+     "type": "momentary",
+     "label": "F"
+    },
+    {
+     "control": "stick.base.button.6",
+     "type": "momentary",
+     "label": "rotate 90° button"
+    },
+    {
+     "control": "stick.base.button.7",
+     "type": "momentary",
+     "label": "1"
+    },
+    {
+     "control": "stick.base.button.8",
+     "type": "momentary",
+     "label": "2"
+    },
+    {
+     "control": "stick.base.button.9",
+     "type": "momentary",
+     "label": "3"
+    },
+    {
+     "control": "stick.base.button.10",
+     "type": "momentary",
+     "label": "4"
+    },
+    {
+     "control": "stick.base.button.11",
+     "type": "momentary",
+     "label": "ESC"
+    },
+    {
+     "control": "stick.base.button.12",
+     "type": "momentary",
+     "label": "ALT"
+    },
+    {
+     "control": "stick.base.button.13",
+     "type": "momentary",
+     "label": "SHIFT"
+    },
+    {
+     "control": "stick.base.button.14",
+     "type": "momentary",
+     "label": "CTRL"
+    },
+    {
+     "control": "stick.base.button.15",
+     "type": "momentary",
+     "label": "rotation lock button"
+    }
+   ]
+  },
+  {
+   "id": "3dconnexion-spacemouse-pro-wireless",
+   "name": "3Dconnexion SpaceMouse Pro Wireless (first model, on its cable or its own receiver)",
+   "kind": "other",
+   "hand": "either",
+   "incomplete": true,
+   "identify": {
+    "vidPids": [
+     "256F:C631",
+     "256F:C632"
+    ],
+    "names": [
+     "SpaceMouse Pro Wireless"
+    ],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). 256F:C631 = on its cable (USB product string 'SpaceMouse Pro Wireless', lsusb in spacenavd issue 90), 256F:C632 = through its own receiver (product string not confirmed). 15 buttons (MENU, FIT, T, R, F, rotate 90°, 1-4, ESC, ALT, SHIFT, CTRL, rotation lock). Their HID usages are 1, 2, 3, 5, 6, 9, 13-16, 23-26 and 27 (spacenavd, Blender and PySpaceMouse agree); the usages have gaps and Linux reports only 15 buttons, so the DirectInput button numbers (gap-free 1-15, order not documented) are unverified -> buttons without input. The Bluetooth Edition has its own entry."
+   },
+   "productUrl": "https://3dconnexion.com/us/product/spacemouse-pro-wireless/",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/FreeSpacenav/spacenavd/issues/90",
+    "https://github.com/JakubAndrysek/PySpaceMouse/blob/master/pyspacemouse/devices.toml",
+    "https://github.com/blender/blender/blob/main/intern/ghost/intern/GHOST_NDOFManager.cc",
+    "https://github.com/AndunHH/spacemouse/blob/main/spacemouse-keys/SpaceMouseHID.h"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.base.button.1",
+     "type": "momentary",
+     "label": "MENU"
+    },
+    {
+     "control": "stick.base.button.2",
+     "type": "momentary",
+     "label": "FIT"
+    },
+    {
+     "control": "stick.base.button.3",
+     "type": "momentary",
+     "label": "T"
+    },
+    {
+     "control": "stick.base.button.4",
+     "type": "momentary",
+     "label": "R"
+    },
+    {
+     "control": "stick.base.button.5",
+     "type": "momentary",
+     "label": "F"
+    },
+    {
+     "control": "stick.base.button.6",
+     "type": "momentary",
+     "label": "rotate 90° button"
+    },
+    {
+     "control": "stick.base.button.7",
+     "type": "momentary",
+     "label": "1"
+    },
+    {
+     "control": "stick.base.button.8",
+     "type": "momentary",
+     "label": "2"
+    },
+    {
+     "control": "stick.base.button.9",
+     "type": "momentary",
+     "label": "3"
+    },
+    {
+     "control": "stick.base.button.10",
+     "type": "momentary",
+     "label": "4"
+    },
+    {
+     "control": "stick.base.button.11",
+     "type": "momentary",
+     "label": "ESC"
+    },
+    {
+     "control": "stick.base.button.12",
+     "type": "momentary",
+     "label": "ALT"
+    },
+    {
+     "control": "stick.base.button.13",
+     "type": "momentary",
+     "label": "SHIFT"
+    },
+    {
+     "control": "stick.base.button.14",
+     "type": "momentary",
+     "label": "CTRL"
+    },
+    {
+     "control": "stick.base.button.15",
+     "type": "momentary",
+     "label": "rotation lock button"
+    }
+   ]
+  },
+  {
+   "id": "3dconnexion-spacemouse-pro-wireless-bt",
+   "name": "3Dconnexion SpaceMouse Pro Wireless Bluetooth Edition (on its USB-C cable)",
+   "kind": "other",
+   "hand": "either",
+   "incomplete": true,
+   "identify": {
+    "vidPids": [
+     "256F:C638"
+    ],
+    "names": [],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). 256F:C638 = the Bluetooth Edition on its cable (spacenavd, PySpaceMouse, Blender); through the 3Dconnexion Universal Receiver it is 256F:C652 (own entry); product string not confirmed. 15 buttons (MENU, FIT, T, R, F, rotate 90°, 1-4, ESC, ALT, SHIFT, CTRL, rotation lock). Their HID usages are 1, 2, 3, 5, 6, 9, 13-16, 23-26 and 27 (spacenavd, Blender and PySpaceMouse agree); the usages have gaps and Linux reports only 15 buttons, so the DirectInput button numbers (gap-free 1-15, order not documented) are unverified -> buttons without input. "
+   },
+   "image": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2023/11/SpaceMouse-Pro-Wireless-BT_gallery_02.webp",
+   "productUrl": "https://3dconnexion.com/us/product/spacemouse-pro-wireless/",
+   "sources": [
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/JakubAndrysek/PySpaceMouse/blob/master/pyspacemouse/devices.toml",
+    "https://github.com/blender/blender/blob/main/intern/ghost/intern/GHOST_NDOFManager.cc"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.base.button.1",
+     "type": "momentary",
+     "label": "MENU"
+    },
+    {
+     "control": "stick.base.button.2",
+     "type": "momentary",
+     "label": "FIT"
+    },
+    {
+     "control": "stick.base.button.3",
+     "type": "momentary",
+     "label": "T"
+    },
+    {
+     "control": "stick.base.button.4",
+     "type": "momentary",
+     "label": "R"
+    },
+    {
+     "control": "stick.base.button.5",
+     "type": "momentary",
+     "label": "F"
+    },
+    {
+     "control": "stick.base.button.6",
+     "type": "momentary",
+     "label": "rotate 90° button"
+    },
+    {
+     "control": "stick.base.button.7",
+     "type": "momentary",
+     "label": "1"
+    },
+    {
+     "control": "stick.base.button.8",
+     "type": "momentary",
+     "label": "2"
+    },
+    {
+     "control": "stick.base.button.9",
+     "type": "momentary",
+     "label": "3"
+    },
+    {
+     "control": "stick.base.button.10",
+     "type": "momentary",
+     "label": "4"
+    },
+    {
+     "control": "stick.base.button.11",
+     "type": "momentary",
+     "label": "ESC"
+    },
+    {
+     "control": "stick.base.button.12",
+     "type": "momentary",
+     "label": "ALT"
+    },
+    {
+     "control": "stick.base.button.13",
+     "type": "momentary",
+     "label": "SHIFT"
+    },
+    {
+     "control": "stick.base.button.14",
+     "type": "momentary",
+     "label": "CTRL"
+    },
+    {
+     "control": "stick.base.button.15",
+     "type": "momentary",
+     "label": "rotation lock button"
+    }
+   ]
+  },
+  {
+   "id": "3dconnexion-universal-receiver",
+   "name": "3Dconnexion Universal Receiver (a SpaceMouse Wireless / Pro Wireless Bluetooth Edition through the receiver)",
+   "kind": "other",
+   "hand": "either",
+   "incomplete": true,
+   "identify": {
+    "vidPids": [
+     "256F:C652"
+    ],
+    "names": [
+     "3Dconnexion Universal Receiver"
+    ],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). The receiver of the Bluetooth Edition mice (and the CadMouse); the 6 axes X..Rz come as absolute axes 0-5 (spacenavd logs). Its buttons depend on the mouse paired to it: 2 for a SpaceMouse Wireless, 15 for a SpaceMouse Pro Wireless (spacenavd issue 90); their DirectInput numbers through the receiver are not documented -> no buttons listed."
+   },
+   "productUrl": "https://3dconnexion.com/us/product/3dconnexion-universal-receiver/",
+   "sources": [
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/FreeSpacenav/spacenavd/issues/71",
+    "https://github.com/FreeSpacenav/spacenavd/issues/85",
+    "https://github.com/FreeSpacenav/spacenavd/issues/90",
+    "https://github.com/JakubAndrysek/PySpaceMouse/blob/master/pyspacemouse/devices.toml",
+    "https://github.com/blender/blender/blob/main/intern/ghost/intern/GHOST_NDOFManager.cc",
+    "http://www.linux-usb.org/usb.ids"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": []
+  },
+  {
+   "id": "3dconnexion-spacemouse-enterprise",
+   "name": "3Dconnexion SpaceMouse Enterprise",
+   "kind": "other",
+   "hand": "either",
+   "identify": {
+    "vidPids": [
+     "256F:C633"
+    ],
+    "names": [
+     "SpaceMouse Enterprise"
+    ],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). 31 buttons. The Enterprise declares one button range of 255 usages (Linux reports 255 buttons, spacenavd issue 78), so its DirectInput button number is the HID usage: MENU 1, FIT 2, T 3, R 5, F 6, rotate 9, ISO 11, 1-10 = 13-22, ESC 23, ALT 24, SHIFT 25, CTRL 26, rotation lock 27, ENTER 36, DELETE 37, 11 = 77, 12 = 78, V1-V3 = 103-105 (usages from spacenavd's Enterprise map, the first ones also in PySpaceMouse; the step usage -> DirectInput number is inferred from the gap-free range, not seen in a Windows dump). TAB (175) and SPACE (176) lie above DirectInput's 128 buttons. Absolute axes 0-5 = X..Rz (spacenavd log). USB product string 'SpaceMouse Enterprise'."
+   },
+   "image": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2020/07/3Dconnexion_SpaceMouse-Enterprise.png",
+   "productUrl": "https://3dconnexion.com/us/product/spacemouse-enterprise/",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/FreeSpacenav/spacenavd/issues/78",
+    "https://github.com/JakubAndrysek/PySpaceMouse/blob/master/pyspacemouse/devices.toml",
+    "https://github.com/openantz/antz/wiki/3D-Mouse#device-list"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.base.button.1",
+     "input": "JOY_BTN1",
+     "type": "momentary",
+     "label": "MENU"
+    },
+    {
+     "control": "stick.base.button.2",
+     "input": "JOY_BTN2",
+     "type": "momentary",
+     "label": "FIT"
+    },
+    {
+     "control": "stick.base.button.3",
+     "input": "JOY_BTN3",
+     "type": "momentary",
+     "label": "T"
+    },
+    {
+     "control": "stick.base.button.4",
+     "input": "JOY_BTN5",
+     "type": "momentary",
+     "label": "R"
+    },
+    {
+     "control": "stick.base.button.5",
+     "input": "JOY_BTN6",
+     "type": "momentary",
+     "label": "F"
+    },
+    {
+     "control": "stick.base.button.6",
+     "input": "JOY_BTN9",
+     "type": "momentary",
+     "label": "rotate 90° button"
+    },
+    {
+     "control": "stick.base.button.7",
+     "input": "JOY_BTN11",
+     "type": "momentary",
+     "label": "ISO"
+    },
+    {
+     "control": "stick.base.button.8",
+     "input": "JOY_BTN13",
+     "type": "momentary",
+     "label": "1"
+    },
+    {
+     "control": "stick.base.button.9",
+     "input": "JOY_BTN14",
+     "type": "momentary",
+     "label": "2"
+    },
+    {
+     "control": "stick.base.button.10",
+     "input": "JOY_BTN15",
+     "type": "momentary",
+     "label": "3"
+    },
+    {
+     "control": "stick.base.button.11",
+     "input": "JOY_BTN16",
+     "type": "momentary",
+     "label": "4"
+    },
+    {
+     "control": "stick.base.button.12",
+     "input": "JOY_BTN17",
+     "type": "momentary",
+     "label": "5"
+    },
+    {
+     "control": "stick.base.button.13",
+     "input": "JOY_BTN18",
+     "type": "momentary",
+     "label": "6"
+    },
+    {
+     "control": "stick.base.button.14",
+     "input": "JOY_BTN19",
+     "type": "momentary",
+     "label": "7"
+    },
+    {
+     "control": "stick.base.button.15",
+     "input": "JOY_BTN20",
+     "type": "momentary",
+     "label": "8"
+    },
+    {
+     "control": "stick.base.button.16",
+     "input": "JOY_BTN21",
+     "type": "momentary",
+     "label": "9"
+    },
+    {
+     "control": "stick.base.button.17",
+     "input": "JOY_BTN22",
+     "type": "momentary",
+     "label": "10"
+    },
+    {
+     "control": "stick.base.button.18",
+     "input": "JOY_BTN77",
+     "type": "momentary",
+     "label": "11"
+    },
+    {
+     "control": "stick.base.button.19",
+     "input": "JOY_BTN78",
+     "type": "momentary",
+     "label": "12"
+    },
+    {
+     "control": "stick.base.button.20",
+     "input": "JOY_BTN23",
+     "type": "momentary",
+     "label": "ESC"
+    },
+    {
+     "control": "stick.base.button.21",
+     "input": "JOY_BTN24",
+     "type": "momentary",
+     "label": "ALT"
+    },
+    {
+     "control": "stick.base.button.22",
+     "input": "JOY_BTN25",
+     "type": "momentary",
+     "label": "SHIFT"
+    },
+    {
+     "control": "stick.base.button.23",
+     "input": "JOY_BTN26",
+     "type": "momentary",
+     "label": "CTRL"
+    },
+    {
+     "control": "stick.base.button.24",
+     "input": "JOY_BTN27",
+     "type": "momentary",
+     "label": "rotation lock button"
+    },
+    {
+     "control": "stick.base.button.25",
+     "input": "JOY_BTN36",
+     "type": "momentary",
+     "label": "ENTER"
+    },
+    {
+     "control": "stick.base.button.26",
+     "input": "JOY_BTN37",
+     "type": "momentary",
+     "label": "DELETE"
+    },
+    {
+     "control": "stick.base.button.27",
+     "input": "JOY_BTN103",
+     "type": "momentary",
+     "label": "V1"
+    },
+    {
+     "control": "stick.base.button.28",
+     "input": "JOY_BTN104",
+     "type": "momentary",
+     "label": "V2"
+    },
+    {
+     "control": "stick.base.button.29",
+     "input": "JOY_BTN105",
+     "type": "momentary",
+     "label": "V3"
+    },
+    {
+     "control": "stick.base.button.30",
+     "type": "momentary",
+     "label": "TAB"
+    },
+    {
+     "control": "stick.base.button.31",
+     "type": "momentary",
+     "label": "SPACE"
+    }
+   ]
+  },
+  {
+   "id": "3dconnexion-spacepilot-pro",
+   "name": "3Dconnexion SpacePilot Pro",
+   "kind": "other",
+   "hand": "either",
+   "incomplete": true,
+   "identify": {
+    "vidPids": [
+     "046D:C629"
+    ],
+    "names": [
+     "SpacePilot PRO"
+    ],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). Up to 31 button usages in a 32-bit report (ANTz). Blender's shared 3Dconnexion map and PySpaceMouse disagree on the usages of the 1-5 keys, so no buttons are listed. USB product string 'SpacePilot PRO' (spacenavd issue 41)."
+   },
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/FreeSpacenav/spacenavd/issues/41",
+    "https://github.com/JakubAndrysek/PySpaceMouse/blob/master/pyspacemouse/devices.toml",
+    "https://github.com/blender/blender/blob/main/intern/ghost/intern/GHOST_NDOFManager.cc",
+    "https://github.com/openantz/antz/wiki/3D-Mouse#device-list"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": []
+  },
+  {
+   "id": "3dconnexion-spacepilot",
+   "name": "3Dconnexion SpacePilot (first model, with LCD)",
+   "kind": "other",
+   "hand": "either",
+   "incomplete": true,
+   "identify": {
+    "vidPids": [
+     "046D:C625"
+    ],
+    "names": [
+     "SpacePilot"
+    ],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). 21 buttons in one gap-free range (Linux: 21 buttons from usage 1, spacenavd issue 110): 1-6, T, L, R, F, ESC, ALT, SHIFT, CTRL, FIT, PANEL, then + and - (17/18: Blender says + then -, PySpaceMouse - then + -> no input), DOM 19, 3D lock 20, CONFIG 21 (Blender and PySpaceMouse). Linux reports 6 relative axes. USB product string 'SpacePilot'."
+   },
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/FreeSpacenav/spacenavd/issues/110",
+    "https://github.com/JakubAndrysek/PySpaceMouse/blob/master/pyspacemouse/devices.toml",
+    "https://github.com/blender/blender/blob/main/intern/ghost/intern/GHOST_NDOFManager.cc",
+    "https://github.com/openantz/antz/wiki/3D-Mouse#device-list"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.base.button.1",
+     "input": "JOY_BTN1",
+     "type": "momentary",
+     "label": "1"
+    },
+    {
+     "control": "stick.base.button.2",
+     "input": "JOY_BTN2",
+     "type": "momentary",
+     "label": "2"
+    },
+    {
+     "control": "stick.base.button.3",
+     "input": "JOY_BTN3",
+     "type": "momentary",
+     "label": "3"
+    },
+    {
+     "control": "stick.base.button.4",
+     "input": "JOY_BTN4",
+     "type": "momentary",
+     "label": "4"
+    },
+    {
+     "control": "stick.base.button.5",
+     "input": "JOY_BTN5",
+     "type": "momentary",
+     "label": "5"
+    },
+    {
+     "control": "stick.base.button.6",
+     "input": "JOY_BTN6",
+     "type": "momentary",
+     "label": "6"
+    },
+    {
+     "control": "stick.base.button.7",
+     "input": "JOY_BTN7",
+     "type": "momentary",
+     "label": "T"
+    },
+    {
+     "control": "stick.base.button.8",
+     "input": "JOY_BTN8",
+     "type": "momentary",
+     "label": "L"
+    },
+    {
+     "control": "stick.base.button.9",
+     "input": "JOY_BTN9",
+     "type": "momentary",
+     "label": "R"
+    },
+    {
+     "control": "stick.base.button.10",
+     "input": "JOY_BTN10",
+     "type": "momentary",
+     "label": "F"
+    },
+    {
+     "control": "stick.base.button.11",
+     "input": "JOY_BTN11",
+     "type": "momentary",
+     "label": "ESC"
+    },
+    {
+     "control": "stick.base.button.12",
+     "input": "JOY_BTN12",
+     "type": "momentary",
+     "label": "ALT"
+    },
+    {
+     "control": "stick.base.button.13",
+     "input": "JOY_BTN13",
+     "type": "momentary",
+     "label": "SHIFT"
+    },
+    {
+     "control": "stick.base.button.14",
+     "input": "JOY_BTN14",
+     "type": "momentary",
+     "label": "CTRL"
+    },
+    {
+     "control": "stick.base.button.15",
+     "input": "JOY_BTN15",
+     "type": "momentary",
+     "label": "FIT"
+    },
+    {
+     "control": "stick.base.button.16",
+     "input": "JOY_BTN16",
+     "type": "momentary",
+     "label": "PANEL"
+    },
+    {
+     "control": "stick.base.button.17",
+     "type": "momentary",
+     "label": "+"
+    },
+    {
+     "control": "stick.base.button.18",
+     "type": "momentary",
+     "label": "-"
+    },
+    {
+     "control": "stick.base.button.19",
+     "input": "JOY_BTN19",
+     "type": "momentary",
+     "label": "DOM"
+    },
+    {
+     "control": "stick.base.button.20",
+     "input": "JOY_BTN20",
+     "type": "momentary",
+     "label": "3D"
+    },
+    {
+     "control": "stick.base.button.21",
+     "input": "JOY_BTN21",
+     "type": "momentary",
+     "label": "CONFIG"
+    }
+   ]
+  },
+  {
+   "id": "3dconnexion-space-explorer",
+   "name": "3Dconnexion SpaceExplorer",
+   "kind": "other",
+   "hand": "either",
+   "identify": {
+    "vidPids": [
+     "046D:C627"
+    ],
+    "names": [
+     "SpaceExplorer"
+    ],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). 15 buttons in one range (16-bit report, ANTz): 1 '1', 2 '2', 3 T, 4 L, 5 R, 6 F, 7 ESC, 8 ALT, 9 SHIFT, 10 CTRL, 11 FIT, 12 PANEL, 13 +, 14 -, 15 2D (Blender and PySpaceMouse agree). USB product string 'SpaceExplorer' (OpenBSD log, spacenavd issue 72)."
+   },
+   "productUrl": "https://3dconnexion.com/us/product/spaceexplorer/",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/FreeSpacenav/spacenavd/issues/72",
+    "https://github.com/JakubAndrysek/PySpaceMouse/blob/master/pyspacemouse/devices.toml",
+    "https://github.com/blender/blender/blob/main/intern/ghost/intern/GHOST_NDOFManager.cc",
+    "https://github.com/openantz/antz/wiki/3D-Mouse#device-list"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "input": "JOY_X",
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "input": "JOY_Z",
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "input": "JOY_Y",
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "input": "JOY_RX",
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "input": "JOY_RY",
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "input": "JOY_RZ",
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.base.button.1",
+     "input": "JOY_BTN1",
+     "type": "momentary",
+     "label": "1"
+    },
+    {
+     "control": "stick.base.button.2",
+     "input": "JOY_BTN2",
+     "type": "momentary",
+     "label": "2"
+    },
+    {
+     "control": "stick.base.button.3",
+     "input": "JOY_BTN3",
+     "type": "momentary",
+     "label": "T"
+    },
+    {
+     "control": "stick.base.button.4",
+     "input": "JOY_BTN4",
+     "type": "momentary",
+     "label": "L"
+    },
+    {
+     "control": "stick.base.button.5",
+     "input": "JOY_BTN5",
+     "type": "momentary",
+     "label": "R"
+    },
+    {
+     "control": "stick.base.button.6",
+     "input": "JOY_BTN6",
+     "type": "momentary",
+     "label": "F"
+    },
+    {
+     "control": "stick.base.button.7",
+     "input": "JOY_BTN7",
+     "type": "momentary",
+     "label": "ESC"
+    },
+    {
+     "control": "stick.base.button.8",
+     "input": "JOY_BTN8",
+     "type": "momentary",
+     "label": "ALT"
+    },
+    {
+     "control": "stick.base.button.9",
+     "input": "JOY_BTN9",
+     "type": "momentary",
+     "label": "SHIFT"
+    },
+    {
+     "control": "stick.base.button.10",
+     "input": "JOY_BTN10",
+     "type": "momentary",
+     "label": "CTRL"
+    },
+    {
+     "control": "stick.base.button.11",
+     "input": "JOY_BTN11",
+     "type": "momentary",
+     "label": "FIT"
+    },
+    {
+     "control": "stick.base.button.12",
+     "input": "JOY_BTN12",
+     "type": "momentary",
+     "label": "PANEL"
+    },
+    {
+     "control": "stick.base.button.13",
+     "input": "JOY_BTN13",
+     "type": "momentary",
+     "label": "+"
+    },
+    {
+     "control": "stick.base.button.14",
+     "input": "JOY_BTN14",
+     "type": "momentary",
+     "label": "-"
+    },
+    {
+     "control": "stick.base.button.15",
+     "input": "JOY_BTN15",
+     "type": "momentary",
+     "label": "2D"
+    }
+   ]
+  },
+  {
+   "id": "3dconnexion-spacemouse-plus-xt",
+   "name": "3Dconnexion SpaceMouse Plus XT (USB)",
+   "kind": "other",
+   "hand": "either",
+   "incomplete": true,
+   "identify": {
+    "vidPids": [
+     "046D:C603"
+    ],
+    "names": [],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). Legacy model, about 10 buttons (ANTz device list). USB id from usb.ids and spacenavd; its product string, the HID usages of its axes and its button numbering are not documented -> axes without input, no buttons listed. spacenavd does not swap Y/Z for it (unlike the later models), so its axis order differs."
+   },
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/openantz/antz/wiki/3D-Mouse#device-list"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": []
+  },
+  {
+   "id": "3dconnexion-spacemouse-classic",
+   "name": "3Dconnexion SpaceMouse Classic (USB)",
+   "kind": "other",
+   "hand": "either",
+   "incomplete": true,
+   "identify": {
+    "vidPids": [
+     "046D:C606"
+    ],
+    "names": [],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). Legacy model, 8 buttons (ANTz device list). USB id from usb.ids and spacenavd; its product string, the HID usages of its axes and its button numbering are not documented -> axes without input, no buttons listed. spacenavd does not swap Y/Z for it (unlike the later models), so its axis order differs."
+   },
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/openantz/antz/wiki/3D-Mouse#device-list"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": []
+  },
+  {
+   "id": "3dconnexion-space-traveller",
+   "name": "3Dconnexion Space Traveller",
+   "kind": "other",
+   "hand": "either",
+   "incomplete": true,
+   "identify": {
+    "vidPids": [
+     "046D:C623"
+    ],
+    "names": [],
+    "note": "6-DoF 3D mouse (HID multi-axis controller, usage page 1 / usage 8): Windows lists it as a game controller and DirectInput games see it (DCS shows a device column for it). All six axes spring back to centre: X = cap slid left/right, Y = pushed forward/back, Z = pushed down/pulled up, Rx = tilted forward/back, Ry = tilted left/right, Rz = twisted. Older models declare the axes as relative HID values, which some games read poorly (3DxWare's game support or a vJoy mapper helps). Legacy model, 8 buttons (ANTz device list). USB id from usb.ids and spacenavd; its product string, the HID usages of its axes and its button numbering are not documented -> axes without input, no buttons listed."
+   },
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://github.com/FreeSpacenav/spacenavd/blob/master/src/dev.c",
+    "https://github.com/openantz/antz/wiki/3D-Mouse#device-list"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "control": "stick.axis.ministick.x",
+     "label": "cap slid left/right"
+    },
+    {
+     "control": "stick.axis.ministick.y",
+     "label": "cap pushed down/pulled up"
+    },
+    {
+     "control": "stick.axis.ministick2.y",
+     "label": "cap pushed forward/pulled back"
+    },
+    {
+     "control": "stick.axis.pitch",
+     "label": "cap tilted forward/back"
+    },
+    {
+     "control": "stick.axis.roll",
+     "label": "cap tilted left/right"
+    },
+    {
+     "control": "stick.axis.twist",
+     "label": "cap twisted"
+    }
+   ],
+   "controls": []
+  },
+  {
+   "id": "hoowalt-d107-v2-throttle-quadrant",
+   "name": "Hoowalt D107 V2 A32X Motorized Throttle Quadrant (Airbus A320-family pedestal, near 1:1)",
+   "kind": "quadrant",
+   "hand": "either",
+   "identify": {
+    "vidPids": [],
+    "names": [],
+    "note": "Near full-scale A320-family pedestal (V2 on sale since August 2026; V1 earlier): two thrust levers with reverse and idle detents and a red pushbutton on each lever, speed brake lever with arming, flap lever, ENG 1 / ENG 2 master switches, ENG MODE selector (CRANK / NORM / IGN START), RUD TRIM knob, PARK BRK handle and dual-motor pitch trim wheels; FIRE FAULT lights are indicators. The maker's FAQ says the input part is a HID game controller with axes and buttons assigned in the simulator, while MobiFlight drives only the backlight and the motorised trim; it has two USB data cables (which cable carries the HID inputs is not stated). Controls from the maker's description and product photos. The USB id, the USB name and every input number are not published (no owner dump found by 2026-12-06), so no part carries an input. Incomplete: numbering; whether the speed brake, flap lever and trim wheel report as axes or as detent buttons; the RUD TRIM RESET button and the arming switch are not confirmed."
+   },
+   "image": "https://hoowalt.com/cdn/shop/files/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant-with-adjustable-damping-for-flight-sim-backlit-full-range-motion-compatible-with-msfs2020-2024-x-plane-fenix-fbw-toliss-wind_e42f98d2-7ece-4324-8a9c-670c9b7cdbad.jpg",
+   "productUrl": "https://hoowalt.com/products/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant",
+   "sources": [
+    "https://hoowalt.com/products/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant",
+    "https://web.archive.org/web/20261010062555/https://hoowalt.com/products/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant",
+    "https://msfsaddons.com/developer/hoowalt/"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "quadrant.axis.lever.1",
+     "label": "thrust lever 1 (with reverse range)"
+    },
+    {
+     "control": "quadrant.axis.lever.2",
+     "label": "thrust lever 2 (with reverse range)"
+    },
+    {
+     "control": "quadrant.axis.lever.3",
+     "label": "speed brake lever (axis or detent buttons not verified)"
+    },
+    {
+     "control": "quadrant.axis.lever.4",
+     "label": "flap lever (axis or detent buttons not verified)"
+    },
+    {
+     "control": "quadrant.axis.lever.5",
+     "label": "pitch trim wheels, motorised (axis or encoder not verified)"
+    }
+   ],
+   "controls": [
+    {
+     "control": "quadrant.button.1",
+     "type": "momentary",
+     "label": "red pushbutton on thrust lever 1",
+     "finger": "thumb"
+    },
+    {
+     "control": "quadrant.button.2",
+     "type": "momentary",
+     "label": "red pushbutton on thrust lever 2",
+     "finger": "thumb"
+    },
+    {
+     "control": "quadrant.button.3",
+     "type": "momentary",
+     "label": "speed brake arming switch (lever pulled up)"
+    },
+    {
+     "control": "quadrant.toggle.1.on",
+     "type": "latched",
+     "label": "ENG 1 ON"
+    },
+    {
+     "control": "quadrant.toggle.1.off",
+     "type": "latched",
+     "label": "ENG 1 OFF"
+    },
+    {
+     "control": "quadrant.toggle.2.on",
+     "type": "latched",
+     "label": "ENG 2 ON"
+    },
+    {
+     "control": "quadrant.toggle.2.off",
+     "type": "latched",
+     "label": "ENG 2 OFF"
+    },
+    {
+     "control": "quadrant.toggle.3.crank",
+     "type": "selector",
+     "label": "ENG MODE CRANK"
+    },
+    {
+     "control": "quadrant.toggle.3.norm",
+     "type": "selector",
+     "label": "ENG MODE NORM"
+    },
+    {
+     "control": "quadrant.toggle.3.ign_start",
+     "type": "selector",
+     "label": "ENG MODE IGN/START"
+    },
+    {
+     "control": "quadrant.toggle.4.left",
+     "type": "momentary",
+     "label": "RUD TRIM NOSE L"
+    },
+    {
+     "control": "quadrant.toggle.4.right",
+     "type": "momentary",
+     "label": "RUD TRIM NOSE R"
+    },
+    {
+     "control": "quadrant.toggle.5.on",
+     "type": "latched",
+     "label": "PARK BRK ON"
+    },
+    {
+     "control": "quadrant.toggle.5.off",
+     "type": "latched",
+     "label": "PARK BRK OFF"
+    }
+   ]
+  },
+  {
+   "id": "hoowalt-d202-tiller",
+   "name": "Hoowalt D202 Flight Sim Nosewheel Tiller (airliner steering tiller)",
+   "kind": "panel",
+   "hand": "left",
+   "identify": {
+    "vidPids": [],
+    "names": [],
+    "note": "Airliner nose wheel steering tiller: one rotary axis, +/-75 degrees with an angle sensor, spring-centred, plug and play without a driver (maker listing). A PEDAL DISC push button sits in the centre of the handle (maker photos). The USB id, the USB name, the axis letter and the button number are not published (no owner dump found by 2026-12-06), so no part carries an input. Incomplete: axis letter and button number not verified. The maker's older URL 'flight-sim-yoke-controller-for-msfs-2020-2024-and-x-plane-airliners' shows the same tiller."
+   },
+   "image": "https://hoowalt.com/cdn/shop/files/flight-sim-yoke-controller-for-msfs-2020-2024-and-x-plane-airliners-1.jpg",
+   "productUrl": "https://hoowalt.com/products/hoowalt-flight-sim-nosewheel-tiller-for-msfs-2020-2024-and-x-plane-airliners",
+   "sources": [
+    "https://hoowalt.com/products/hoowalt-flight-sim-nosewheel-tiller-for-msfs-2020-2024-and-x-plane-airliners",
+    "https://web.archive.org/web/20260505015950/https://hoowalt.com/products/hoowalt-flight-sim-nosewheel-tiller-for-msfs-2020-2024-and-x-plane-airliners"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "panel.axis.1",
+     "type": "centring",
+     "label": "tiller (spring-centred, +/-75 degrees)"
+    }
+   ],
+   "controls": [
+    {
+     "control": "panel.button.1",
+     "type": "momentary",
+     "label": "PEDAL DISC",
+     "finger": "thumb"
+    }
+   ]
+  },
+  {
+   "id": "hoowalt-d303-cyclic",
+   "name": "Hoowalt D303 Helicopter Cyclic Control Stick (70 cm floor-standing)",
+   "kind": "stick",
+   "hand": "right",
+   "identify": {
+    "vidPids": [],
+    "names": [],
+    "note": "Floor-standing helicopter cyclic (pre-order from 2026-11-01, shipping in about 25-30 days): pitch and roll on Hall sensors (+/-12 degrees each), friction hold or optional spring centring, resin grip with four physical buttons, one of them two-stage, and a 4-way hat; USB, no driver (msfsaddons 2026-11-01 and simFlight 2026-11-02 release notes; maker page linked there). The USB id, the USB name and the input numbers are not published, so no part carries an input. Incomplete: numbering, the place of each button on the grip and whether the hat reports as POV or buttons are not verified."
+   },
+   "image": "https://hoowalt.com/cdn/shop/files/hoowalt-d303-helicopter-cyclic-control-stick-6.jpg?v=1793598846",
+   "productUrl": "https://hoowalt.com/products/hoowalt-d303-helicopter-cyclic-control-stick",
+   "sources": [
+    "https://hoowalt.com/products/hoowalt-d303-helicopter-cyclic-control-stick",
+    "https://msfsaddons.com/2026/11/01/hoowalts-first-helicopter-cyclic-is-a-70-cm-floor-standing-stick-that-stays-where-you-leave-it/",
+    "https://www.simflight.com/2026/11/02/precise-helicopter-stick-hoowalt-d303-pre-order-helicopter/"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "stick.axis.roll",
+     "label": "cyclic roll"
+    },
+    {
+     "control": "stick.axis.pitch",
+     "label": "cyclic pitch"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "type": "momentary",
+     "label": "two-stage button, first stage",
+     "finger": "index"
+    },
+    {
+     "control": "stick.trigger.stage2",
+     "type": "momentary",
+     "label": "two-stage button, second stage",
+     "finger": "index"
+    },
+    {
+     "control": "stick.button.thumb.1",
+     "type": "momentary",
+     "label": "grip push button 1",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.2",
+     "type": "momentary",
+     "label": "grip push button 2",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.button.thumb.3",
+     "type": "momentary",
+     "label": "grip push button 3",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.up",
+     "type": "momentary",
+     "label": "4-way hat up",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.right",
+     "type": "momentary",
+     "label": "4-way hat right",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.down",
+     "type": "momentary",
+     "label": "4-way hat down",
+     "finger": "thumb"
+    },
+    {
+     "control": "stick.hat.1.left",
+     "type": "momentary",
+     "label": "4-way hat left",
+     "finger": "thumb"
+    }
+   ]
+  },
+  {
+   "id": "flitesim-cls-yoke",
+   "name": "FliteSim.com CLS-60 / CLS-120 Force Feedback Yoke (Cessna 172-style, GEN1 and GEN2)",
+   "kind": "yoke",
+   "hand": "none",
+   "identify": {
+    "vidPids": [],
+    "names": [
+     "CLS-60 / 120"
+    ],
+    "note": "Force feedback control-loading yoke, 60 N (CLS-60) or 120 N (CLS-120, also FO edition) pitch force, the same handle and electronics family (the CLS-60 upgrades to 120 N by motor and board swap); GEN2 (2026, removable mounting tabs) replaces GEN1 (2024). Handle per the maker's spec: 1 electric trim switch, 3 button switches and 1 eight-direction switch. The maker's MSFS 2024 binding guide names them pilot transmitter switch, autopilot disengage switch, trim switch (nose down / nose up), spare switch and 8-way hat switch with a press, and binds aileron = 'Joystick L-Axis X', elevator = 'Joystick L-Axis Y'. The guide gives switch positions 1-5 but no button numbers. Incomplete: button 1, the spare switch and the hat press. The optional Boeing 737 handle (2026) fits the same base with split trim switches, 2 side and 2 back buttons; not covered here. (2.7.7) X-Plane 12 ships 'Flitesim.com CLS-60-120' (name 'CLS-60 / 120', USB 0483:572C - 0483 is STMicroelectronics' vendor id, shared by many devices, so only the name identifies it): button 2 autopilot disengage, 3 trim nose down, 4 trim nose up, the hat POV 1; button 1 (probably the transmitter switch), the spare switch and the hat press are not bound there, so they stay without a number."
+   },
+   "image": "https://images.squarespace-cdn.com/content/v1/6696c04f5213c069cd6eb976/8cb3eda5-f178-4b85-b9d9-cdac10a17172/CLS-UnderTableMount.jpg",
+   "productUrl": "https://www.flitesim.com/shop/p/cls-60",
+   "sources": [
+    "https://www.flitesim.com/shop/p/cls-60",
+    "https://www.flitesim.com/shop/p/cls-120",
+    "https://help.flitesim.com/en/articles/10166872-msfs2024-cls-60-120-force-feedback-yoke-bindings",
+    "https://fselite.net/content/flitessim-dot-com-fsexpo-2026/",
+    "X-Plane 12 stock joystick profile 'Flitesim.com CLS-60-120 - Windows.joy' (shipped with the game, named for the maker): buttons 2-4, hat POV 1"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "yoke.axis.roll",
+     "input": "JOY_X",
+     "label": "aileron (Joystick L-Axis X in the maker guide)"
+    },
+    {
+     "control": "yoke.axis.pitch",
+     "input": "JOY_Y",
+     "label": "elevator (Joystick L-Axis Y in the maker guide)"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN3",
+     "control": "yoke.rocker.1.down",
+     "type": "momentary",
+     "label": "electric trim switch, nose down",
+     "finger": "thumb"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "yoke.rocker.1.up",
+     "type": "momentary",
+     "label": "electric trim switch, nose up",
+     "finger": "thumb"
+    },
+    {
+     "control": "yoke.button.1",
+     "type": "momentary",
+     "label": "pilot transmitter switch",
+     "finger": "index"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "yoke.button.2",
+     "type": "momentary",
+     "label": "autopilot disengage switch",
+     "finger": "thumb"
+    },
+    {
+     "control": "yoke.button.3",
+     "type": "momentary",
+     "label": "spare switch",
+     "finger": "thumb"
+    },
+    {
+     "input": "JOY_BTN_POV1_U",
+     "control": "yoke.hat.1.up",
+     "type": "momentary",
+     "label": "8-way hat up",
+     "finger": "thumb"
+    },
+    {
+     "input": "JOY_BTN_POV1_R",
+     "control": "yoke.hat.1.right",
+     "type": "momentary",
+     "label": "8-way hat right",
+     "finger": "thumb"
+    },
+    {
+     "input": "JOY_BTN_POV1_D",
+     "control": "yoke.hat.1.down",
+     "type": "momentary",
+     "label": "8-way hat down",
+     "finger": "thumb"
+    },
+    {
+     "input": "JOY_BTN_POV1_L",
+     "control": "yoke.hat.1.left",
+     "type": "momentary",
+     "label": "8-way hat left",
+     "finger": "thumb"
+    },
+    {
+     "control": "yoke.hat.1.press",
+     "type": "momentary",
+     "label": "8-way hat press",
+     "finger": "thumb"
+    }
+   ]
+  },
+  {
+   "id": "flitesim-cls-rudder-pedals",
+   "name": "FliteSim.com CLS Force Feedback Rudder Pedals",
+   "kind": "pedals",
+   "hand": "none",
+   "identify": {
+    "vidPids": [],
+    "names": [
+     "CLS-Rudder"
+    ],
+    "note": "Force feedback rudder pedals with toe brakes (brake pedal travel 20 degrees, maker spec), dual-pedal synchronisation and a 'No Centering' effect. Incomplete: axis letters. (2.7.7) X-Plane 12 ships 'Flitesim.com CLS-Rudder' (name 'CLS-Rudder', USB 0483:5734 - STMicroelectronics' shared vendor id, so only the name identifies it): 3 axes in the order right toe brake, left toe brake, rudder; X-Plane's axis numbers do not give the DirectInput letters, so the axes still carry no input."
+   },
+   "image": "https://images.squarespace-cdn.com/content/v1/6696c04f5213c069cd6eb976/1737876994791-KZV0AJKZR8JUSZP8TP6A/FFB+Rudder+2+%282%29.png",
+   "productUrl": "https://www.flitesim.com/shop/p/ffb-rudder-pedals",
+   "sources": [
+    "https://www.flitesim.com/shop/p/ffb-rudder-pedals",
+    "X-Plane 12 stock joystick profile 'Flitesim.com CLS-Rudder - Windows.joy' (shipped with the game, named for the maker): axis order only"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "pedals.axis.rudder",
+     "label": "rudder"
+    },
+    {
+     "control": "pedals.axis.brake_left",
+     "label": "left toe brake"
+    },
+    {
+     "control": "pedals.axis.brake_right",
+     "label": "right toe brake"
+    }
+   ],
+   "controls": []
   }
  ]
 }

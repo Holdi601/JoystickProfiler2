@@ -1,0 +1,6 @@
+# JoyPro device	VID	PID	HID product string	axes	buttons	hats
+# Pedals of one maker reporting a generic or another maker's name: never a different maker's model (2.7.7).
+Rudder Pedals {3c0d0000-0000-0000-0000-000000000011}	4098	BEF1	Rudder Pedals	X,Y,Z	0	0
+T-Rudder {3c0d0000-0000-0000-0000-000000000012}	4098	BEF2	T-Rudder	X,Y,Z	0	0
+T.Flight Rudder Pedals {3c0d0000-0000-0000-0000-000000000013}	044F	B678	T.Flight Rudder Pedals	X,Y,RZ	0	0
+WINWING Rudder Pedals {3c0d0000-0000-0000-0000-000000000014}	1209	0001	WINWING Rudder Pedals	X,Y,Z	0	0

@@ -37,7 +37,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                warnings?.Add("Ignored unreadable JoyPro ownership file '" + path + "': " + ex.Message);
+                warnings?.Add("Ignored unreadable JoyPro ownership file '" + path + "': " + WriteProblems.Text(ex));
             }
 
             return owned;

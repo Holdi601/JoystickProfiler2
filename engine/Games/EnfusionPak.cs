@@ -87,7 +87,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException)
                 {
-                    warnings.Add("Could not read " + pak + ": " + ex.Message);
+                    warnings.Add("Could not read " + pak + ": " + WriteProblems.Text(ex));
                 }
             }
             return files;

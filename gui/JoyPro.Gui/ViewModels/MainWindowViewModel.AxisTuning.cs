@@ -1220,7 +1220,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            AxisTuningLiveText = T("Live position unavailable: {0}", ex.Message);
+            AxisTuningLiveText = T("Live position unavailable: {0}", UiErrors.Text(ex));
         }
     }
 

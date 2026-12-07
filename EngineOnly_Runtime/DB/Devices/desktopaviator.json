@@ -1,7 +1,8 @@
 {
  "vendor": "Desktop Aviator",
  "officialHosts": [
-  "desktopaviator.com"
+  "desktopaviator.com",
+  "desktopaviator.us"
  ],
  "devices": [
   {
@@ -150,35 +151,32 @@
    "kind": "panel",
    "hand": "none",
    "identify": {
-    "note": "USB flaps panel: a 4-position lever switch with a Cessna-style knob, incremental settings from fully retracted to fully extended (maker text). Position labels and button numbers not published; positions 1 and 4 are the end stops. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
+    "names": [
+     "Flaps Desktop Aviator"
+    ],
+    "note": "USB flaps panel: a 4-position lever switch with a Cessna-style knob on a faceplate printed UP / 10 / 20 / FULL. The maker's instructions (Availability/2530/instructions.pdf) and its Windows game controller screenshot ('Flaps Desktop Aviator', 2 buttons): the lever is incremental - one notch down presses one button (bind 'flaps extend incrementally'), one notch up the other ('flaps retract incrementally'); the positions are not buttons of their own. Which of the two is button 1 is not published, so neither carries a number. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
    },
-   "productUrl": "https://www.desktopaviator.com/Products/Model_2530/index.htm",
+   "image": "https://desktopaviator.us/cdn/shop/files/wer.jpg?v=1785254778",
+   "productUrl": "https://desktopaviator.us/products/flaps-controller-panel",
    "sources": [
     "https://www.desktopaviator.com/Pages/Panels/index.html",
-    "https://www.desktopaviator.com/Products/Model_2530/index.htm"
+    "https://www.desktopaviator.com/Products/Model_2530/index.htm",
+    "https://desktopaviator.us/products/flaps-controller-panel",
+    "https://www.desktopaviator.com/Availability/2530/instructions.pdf"
    ],
    "confidence": "low",
+   "incomplete": true,
    "axes": [],
    "controls": [
     {
-     "control": "panel.lever.flaps.up",
-     "label": "FLAPS lever position 1 (fully retracted)",
-     "type": "latched"
-    },
-    {
-     "control": "panel.lever.flaps.mid",
-     "label": "FLAPS lever position 2",
-     "type": "latched"
-    },
-    {
-     "control": "panel.selector.1.pos.3",
-     "label": "FLAPS lever position 3",
-     "type": "latched"
-    },
-    {
      "control": "panel.lever.flaps.down",
-     "label": "FLAPS lever position 4 (fully extended)",
-     "type": "latched"
+     "label": "FLAPS lever down one notch (flaps extend one step)",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.lever.flaps.up",
+     "label": "FLAPS lever up one notch (flaps retract one step)",
+     "type": "momentary"
     }
    ],
    "vendor": "Desktop Aviator"

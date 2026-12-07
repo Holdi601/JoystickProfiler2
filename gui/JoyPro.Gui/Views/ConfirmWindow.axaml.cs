@@ -50,6 +50,17 @@ public partial class ConfirmWindow : Window
                     ConfirmButton.Tag = export;
             }
         }
+        if (request.ThirdLabel.Length > 0)
+        {
+            ThirdButton.Content = request.ThirdLabel;
+            ThirdButton.IsVisible = true;
+            Grid.SetRow(ConfirmButtons, 1);
+            Grid.SetColumn(ConfirmButtons, 0);
+            Grid.SetColumnSpan(ConfirmButtons, 2);
+            Width = 640;
+        }
+        if (request.CancelLabel.Length > 0)
+            CancelButton.Content = request.CancelLabel;
         if (request.IsDanger && this.TryFindResource("Icon.Warning", out object? warning) && warning is Geometry geometry)
         {
             QuestionIcon.Data = geometry;
@@ -69,6 +80,13 @@ public partial class ConfirmWindow : Window
     {
         if (request != null)
             request.SecondaryChosen = true;
+        Close(true);
+    }
+
+    private void ThirdClicked(object? sender, RoutedEventArgs e)
+    {
+        if (request != null)
+            request.ThirdChosen = true;
         Close(true);
     }
 

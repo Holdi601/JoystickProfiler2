@@ -222,7 +222,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex)
         {
-            MultiViewStatus = T("The picture could not be read: {0}", ex.Message);
+            MultiViewStatus = T("The picture could not be read: {0}", UiErrors.Text(ex));
             return;
         }
         multiView.Items.Add(new MultiViewItem { Image = kept, Title = Path.GetFileNameWithoutExtension(file), Width = width, Height = height, Scale = 1 });
@@ -303,7 +303,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MultiViewStatus = T("The page could not be saved: {0}", ex.Message);
+            MultiViewStatus = T("The page could not be saved: {0}", UiErrors.Text(ex));
         }
         OnPropertyChanged(nameof(MultiViewButtonLabel));
         OnPropertyChanged(nameof(HasMultiViewPage));

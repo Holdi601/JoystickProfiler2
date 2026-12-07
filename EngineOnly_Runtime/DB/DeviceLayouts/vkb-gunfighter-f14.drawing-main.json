@@ -46,11 +46,11 @@
  "confidence": "medium",
  "callouts": {
   "version": 1,
-  "width": 1018,
-  "height": 1041,
+  "width": 1794,
+  "height": 1134,
   "picture": [
-   19,
-   19,
+   407,
+   112,
    980,
    910
   ],
@@ -60,14 +60,152 @@
   "otherY": -1,
   "tables": [
    {
+    "id": "stick.hat.trim",
+    "title": "Trim hat up (ND); hat also NU/LWD/RWD + push",
+    "parts": [
+     "stick.hat.trim"
+    ],
+    "side": "top",
+    "x": 407,
+    "y": 19,
+    "width": 360,
+    "modifier": true,
+    "spot": [
+     0.3224,
+     0.088
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.hat.trim"
+     },
+     {
+      "input": "",
+      "label": "Up",
+      "icon": "up",
+      "part": "stick.hat.trim",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.weapon_release",
+    "title": "Red button (weapon release)",
+    "parts": [
+     "stick.weapon_release"
+    ],
+    "side": "top",
+    "x": 774,
+    "y": 43,
+    "width": 360,
+    "modifier": true,
+    "spot": [
+     0.4121,
+     0.111
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.weapon_release",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.trigger",
+    "title": "Trigger second stage",
+    "parts": [
+     "stick.trigger"
+    ],
+    "side": "right",
+    "x": 1415,
+    "y": 378.8,
+    "width": 360,
+    "modifier": true,
+    "spot": [
+     0.6101,
+     0.3251
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "First stage",
+      "icon": "button",
+      "part": "stick.trigger",
+      "noNumber": true
+     },
+     {
+      "input": "",
+      "label": "Second stage",
+      "icon": "button",
+      "part": "stick.trigger",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.pinky.lever",
+    "title": "Paddle switch",
+    "parts": [
+     "stick.pinky.lever"
+    ],
+    "side": "left",
+    "x": 19,
+    "y": 410.8,
+    "width": 360,
+    "modifier": true,
+    "spot": [
+     0.1834,
+     0.3602
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.pinky.lever",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.pinky.button",
+    "title": "Pinky switch",
+    "parts": [
+     "stick.pinky.button"
+    ],
+    "side": "right",
+    "x": 1415,
+    "y": 664.2,
+    "width": 360,
+    "modifier": true,
+    "spot": [
+     0.7747,
+     0.6387
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.pinky.button",
+      "noNumber": true
+     }
+    ]
+   },
+   {
     "id": "stick.gimbal",
     "title": "Stick (roll / pitch)",
     "parts": [
      "stick.gimbal"
     ],
     "side": "bottom",
-    "x": 599,
-    "y": 957,
+    "x": 987,
+    "y": 1050,
     "width": 360,
     "modifier": true,
     "spot": [
@@ -88,19 +226,176 @@
       "part": "stick.gimbal"
      }
     ]
+   },
+   {
+    "id": "stick.button.thumb.1",
+    "title": "Weapon select push (positions SP/PH, SW, GUN, OFF)",
+    "parts": [
+     "stick.button.thumb.1"
+    ],
+    "side": "left",
+    "x": 19,
+    "y": 131.2,
+    "width": 360,
+    "modifier": true,
+    "spot": [
+     0.1471,
+     0.053
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.button.thumb.1",
+      "noNumber": true
+     }
+    ]
+   },
+   {
+    "id": "stick.button.thumb.2",
+    "title": "Side button",
+    "parts": [
+     "stick.button.thumb.2"
+    ],
+    "side": "left",
+    "x": 19,
+    "y": 526.5,
+    "width": 360,
+    "modifier": true,
+    "spot": [
+     0.178,
+     0.4874
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.button.thumb.2",
+      "noNumber": true
+     }
+    ]
    }
   ],
   "lines": [
    {
+    "table": "stick.button.thumb.1",
+    "points": [
+     [
+      551.2,
+      160.2
+     ],
+     [
+      379,
+      160.2
+     ]
+    ]
+   },
+   {
+    "table": "stick.pinky.lever",
+    "points": [
+     [
+      586.7,
+      439.8
+     ],
+     [
+      379,
+      439.8
+     ]
+    ]
+   },
+   {
+    "table": "stick.button.thumb.2",
+    "points": [
+     [
+      581.4,
+      555.5
+     ],
+     [
+      379,
+      555.5
+     ]
+    ]
+   },
+   {
+    "table": "stick.trigger",
+    "points": [
+     [
+      1004.9,
+      407.8
+     ],
+     [
+      1415,
+      407.8
+     ]
+    ]
+   },
+   {
+    "table": "stick.pinky.button",
+    "points": [
+     [
+      1166.2,
+      693.2
+     ],
+     [
+      1415,
+      693.2
+     ]
+    ]
+   },
+   {
+    "table": "stick.hat.trim",
+    "points": [
+     [
+      723,
+      192.1
+     ],
+     [
+      723,
+      98
+     ],
+     [
+      587,
+      98
+     ],
+     [
+      587,
+      84
+     ]
+    ]
+   },
+   {
+    "table": "stick.weapon_release",
+    "points": [
+     [
+      810.9,
+      213
+     ],
+     [
+      810.9,
+      98
+     ],
+     [
+      954,
+      98
+     ],
+     [
+      954,
+      84
+     ]
+    ]
+   },
+   {
     "table": "stick.gimbal",
     "points": [
      [
-      779,
-      891
+      1167,
+      984
      ],
      [
-      779,
-      957
+      1167,
+      1050
      ]
     ]
    }

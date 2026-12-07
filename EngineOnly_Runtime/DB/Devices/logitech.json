@@ -1920,7 +1920,8 @@
      "06A3:0464",
      "06A3:35BE",
      "06A3:FFB5",
-     "06A3:353E"
+     "06A3:353E",
+     "06A3:051E"
     ],
     "names": [
      "Cyborg 3D Digital Stick II",
@@ -1932,7 +1933,7 @@
      "Saitek Cyborg evo Wireless",
      "Saitek Cyborg Evo Force"
     ],
-    "note": "Family entry: several models with different button counts. Evo ids per devicehunt: 0464 and 35BE Cyborg Evo, FFB5 Evo Force, 353E Evo Wireless. Buttons 1-12 and the POV hat per the FlightGear Cyborg Evo map (written for Saitek Cyborg USB Stick / Cyborg Evo / Evo Wireless / Evo Force; FlightGear index + 1 = DirectInput number): 1 trigger, 2 middle / 3 left / 4 right below the hat, 5 / 6 left / right of the hat, F1 7, F2 8, F3 9, F4 10, left ^ 11, right ^ 12. The older Cyborg 3D Digital / Force / Rumble models of this family entry may number differently (not verified)."
+    "note": "Family entry: several models with different button counts. Evo ids per devicehunt: 0464 and 35BE Cyborg Evo, FFB5 Evo Force, 353E Evo Wireless. Buttons 1-12 and the POV hat per the FlightGear Cyborg Evo map (written for Saitek Cyborg USB Stick / Cyborg Evo / Evo Wireless / Evo Force; FlightGear index + 1 = DirectInput number): 1 trigger, 2 middle / 3 left / 4 right below the hat, 5 / 6 left / right of the hat, F1 7, F2 8, F3 9, F4 10, left ^ 11, right ^ 12. The older Cyborg 3D Digital / Force / Rumble models of this family entry may number differently (not verified). 06A3:051E 'Cyborg Digital II Stick' (usb.ids) is the Cyborg 3D Digital Stick II under a second PID (06A3:801E is 'Cyborg 3D Digital Stick II'); its numbering is not verified either."
    },
    "productUrl": "https://www.logitechg.com/en-us/shop/c/simulation",
    "sources": [
@@ -2284,12 +2285,14 @@
    "kind": "stick",
    "hand": "right",
    "identify": {
-    "vidPids": [],
+    "vidPids": [
+     "046D:C213"
+    ],
     "names": [
      "Logitech Freedom 2.4 Cordless Joystick",
      "Freedom 2.4"
     ],
-    "note": "Discontinued wireless stick; VID:PID not found, numbering not verified. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
+    "note": "Discontinued 2.4 GHz cordless stick. 046D:C213 'J-UH16 (Freedom 2.4 Cordless Joystick)' per usb.ids. FlightGear's Freedom 2.4 map (names 'Logitech Freedom 2.4', 'Logitech Logitech Freedom 2.4') binds 10 buttons, X/Y, a throttle slider, twist and the hat, but by function, not by printed label, so the button numbering is not taken from it. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
    },
    "productUrl": "https://www.logitechg.com/en-us/shop/c/simulation",
    "sources": [
@@ -2742,7 +2745,7 @@
    "id": "logitech-pro-flight-throttle-quadrant",
    "name": "Saitek / Logitech G Pro Flight Throttle Quadrant",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "vidPids": [
      "06A3:0C2D"
@@ -3497,7 +3500,7 @@
    "id": "logitech-pro-flight-tpm",
    "name": "Saitek / Mad Catz Pro Flight TPM System (Throttle, Prop, Mixture)",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "vidPids": [
      "06A3:0B4D"
@@ -5091,7 +5094,7 @@
     "names": [
      "Logitech WingMan Extreme Joystick with Throttle"
     ],
-    "note": "'WingMan Extreme Joystick with Throttle' per usb.ids (046D:0200 'WingMan Extreme Joystick' is probably the throttle-less variant, not listed). Discontinued; numbering not documented. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
+    "note": "'WingMan Extreme Joystick with Throttle' 046D:C201 per usb.ids. usb.ids also lists 046D:0200 'WingMan Extreme Joystick'; that id has its own entry (logitech-wingman-extreme-joystick) because no source says which product it is. Discontinued; numbering not documented. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
    },
    "productUrl": "https://www.logitechg.com/en-us/shop/c/simulation",
    "sources": [
@@ -5139,6 +5142,313 @@
     {
      "control": "stick.hat.1.left",
      "label": "Hat",
+     "finger": "thumb",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "saitek-st90",
+   "name": "Saitek ST90 USB Stick (folding tripod stick with digital throttle)",
+   "kind": "stick",
+   "hand": "right",
+   "identify": {
+    "vidPids": [
+     "06A3:0422"
+    ],
+    "names": [
+     "Saitek ST90",
+     "Saitek ST90 USB Stick"
+    ],
+    "note": "06A3:0422 'ST90 Joystick' per usb.ids; linux-hardware.org probes (5 computers) show the same id with the USB strings 'Saitek ST90 USB Stick'. The Saitek manual says Windows lists it as 'Saitek ST90' in Game Controllers. Per Saitek's product page (reviews quoted there) and the iFixit teardown: pull trigger, two fire buttons on the head, '+' and '-' digital throttle buttons above the thumb (5 throttle steps shown by 4 green LEDs), fold-out tripod legs. Whether the digital throttle is reported as an axis or as buttons, and the DirectInput numbering, are not documented. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
+   },
+   "productUrl": "https://web.archive.org/web/20031004145326/http://www.saitek.com/uk/prod/st90.htm",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://linux-hardware.org/?id=usb:06a3-0422",
+    "https://www.manualsdir.com/manuals/135483/saitek-st90.html",
+    "https://web.archive.org/web/20031004145326/http://www.saitek.com/uk/prod/st90.htm",
+    "https://www.ifixit.com/Guide/Saitek+ST90+PS22+Disassembly+Guide/221141"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "stick.axis.roll"
+    },
+    {
+     "control": "stick.axis.pitch"
+    },
+    {
+     "control": "stick.axis.slider",
+     "label": "digital throttle (+ and - buttons, 5 steps)"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "label": "trigger",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.button.thumb.1",
+     "label": "fire button 1 (head)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.button.thumb.2",
+     "label": "fire button 2 (head)",
+     "finger": "thumb",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "saitek-st200",
+   "name": "Saitek ST200 USB Control Stick & Throttle",
+   "kind": "stick",
+   "hand": "either",
+   "identify": {
+    "vidPids": [
+     "06A3:0502"
+    ],
+    "names": [],
+    "note": "06A3:0502 'ST200 Stick' per usb.ids. Per the Saitek manual Windows lists it only as the generic 'HID Game Controller' ('3 axis 4 button joystick'), so no product name is used for matching. Controls per manual and Saitek's product page: rapid-fire finger trigger, 3 thumb fire buttons on the head, lever throttle that can be moved to either side of the base; ambidextrous grip. Which button number is which is not documented. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
+   },
+   "productUrl": "https://web.archive.org/web/20020617081301/http://www.saitek.com/uk/prod/st200.htm",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://www.manualsdir.com/manuals/147384/saitek-st200.html",
+    "https://web.archive.org/web/20020617081301/http://www.saitek.com/uk/prod/st200.htm"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "stick.axis.roll"
+    },
+    {
+     "control": "stick.axis.pitch"
+    },
+    {
+     "control": "stick.axis.slider",
+     "label": "lever throttle"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "label": "trigger",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.button.thumb.1",
+     "label": "fire button 1 (head)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.button.thumb.2",
+     "label": "fire button 2 (head)",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.button.thumb.3",
+     "label": "fire button 3 (head)",
+     "finger": "thumb",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "saitek-st330",
+   "name": "Saitek ST330 Rumble Stick (ST 330 Rumble Force)",
+   "kind": "stick",
+   "hand": "either",
+   "identify": {
+    "vidPids": [
+     "06A3:FF17"
+    ],
+    "names": [
+     "ST 330 Rumble Force Stick (USB)"
+    ],
+    "note": "06A3:FF17 'ST 330 Rumble Force Stick' per usb.ids; the name 'ST 330 Rumble Force Stick (USB)' is the device name of Saitek's Windows driver (driver listing, not seen in a dump). Per Saitek's product page (2002): Immersion TouchSense rumble, rapid-fire finger trigger, 3 fire buttons, lever throttle, ambidextrous. Not the Cyborg 3D Rumble Force (06A3:FF52, saitek-cyborg-evo). DirectInput numbering not documented. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
+   },
+   "productUrl": "https://web.archive.org/web/20020617081209/http://www.saitek.com/uk/prod/st330.htm",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://web.archive.org/web/20020617081209/http://www.saitek.com/uk/prod/st330.htm",
+    "https://www.driverscape.com/download/st-330-rumble-force-stick-%28usb%29"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "stick.axis.roll"
+    },
+    {
+     "control": "stick.axis.pitch"
+    },
+    {
+     "control": "stick.axis.slider",
+     "label": "lever throttle"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "label": "trigger",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.button.thumb.1",
+     "label": "fire button 1",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.button.thumb.2",
+     "label": "fire button 2",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.button.thumb.3",
+     "label": "fire button 3",
+     "finger": "thumb",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "saitek-cyborg-graphite",
+   "name": "Saitek Cyborg Graphite Stick (PS21)",
+   "kind": "stick",
+   "hand": "either",
+   "identify": {
+    "vidPids": [
+     "06A3:0471"
+    ],
+    "names": [],
+    "note": "06A3:0471 'Cyborg Graphite Stick' per usb.ids; Windows/HID product name not found in a dump. Budget stick of the adjustable, ambidextrous Cyborg line; retail listings (not the maker) give 4 fire buttons, an 8-way hat and a throttle that fits left or right. Button count, hat type (POV or buttons) and numbering are not verified from a maker source. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source). (2.7.7) X-Plane 12's stock profile 'Cyborg Graphite' (Windows and Mac, default profile by the game): button 1 is the trigger, the hat reports as POV 1 (8 directions), 4 buttons, the throttle is an axis; which head button is 2, 3 or 4 is not named, and the axis letters are not in the file."
+   },
+   "productUrl": "https://support.logi.com/hc/en-us/articles/41853926808215-Saitek-Driver-and-Software-Downloads",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids",
+    "https://woot.com/offers/saitek-cyborg-graphite-joystick-jun-09",
+    "X-Plane 12 stock joystick profile 'Cyborg Graphite - Windows.joy' / '- Mac.joy' (default profile by the game, not the maker): trigger button 1, hat POV 1"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "stick.axis.roll"
+    },
+    {
+     "control": "stick.axis.pitch"
+    },
+    {
+     "control": "stick.axis.slider",
+     "label": "throttle"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "stick.trigger.stage1",
+     "label": "trigger",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_U",
+     "control": "stick.hat.1.up",
+     "label": "hat",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_R",
+     "control": "stick.hat.1.right",
+     "label": "hat",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_D",
+     "control": "stick.hat.1.down",
+     "label": "hat",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN_POV1_L",
+     "control": "stick.hat.1.left",
+     "label": "hat",
+     "finger": "thumb",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "logitech-wingman-extreme-joystick",
+   "name": "Logitech WingMan Extreme Joystick (USB id 046D:0200)",
+   "kind": "stick",
+   "hand": "right",
+   "identify": {
+    "vidPids": [
+     "046D:0200"
+    ],
+    "names": [],
+    "note": "usb.ids lists 046D:0200 'WingMan Extreme Joystick' separately from 046D:C201 'WingMan Extreme Joystick with Throttle' (logitech-wingman-extreme). No probe, dump or manual names the physical product behind 0200, so this entry only keeps the id apart; no product name is used for matching. Controls are the common WingMan Extreme set (trigger, hat); numbering not documented. Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
+   },
+   "productUrl": "https://www.logitechg.com/en-us/shop/c/simulation",
+   "sources": [
+    "http://www.linux-usb.org/usb.ids"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "stick.axis.roll"
+    },
+    {
+     "control": "stick.axis.pitch"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "label": "trigger",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.1.up",
+     "label": "hat",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.1.right",
+     "label": "hat",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.1.down",
+     "label": "hat",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.1.left",
+     "label": "hat",
      "finger": "thumb",
      "type": "momentary"
     }

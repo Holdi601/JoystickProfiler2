@@ -283,9 +283,9 @@ namespace JoyPro.Engine
                     }
                     catch (Exception ex)
                     {
-                        report.Add(new { Game = game, Set = set, Error = ex.Message });
+                        report.Add(new { Game = game, Set = set, Error = WriteProblems.Text(ex) });
                         if (textOutput)
-                            Console.WriteLine(game + "/" + set + ": FAILED " + ex.Message);
+                            Console.WriteLine(game + "/" + set + ": FAILED " + WriteProblems.Text(ex));
                     }
                 }
             }

@@ -35,6 +35,9 @@ public static class LayoutPicturesPdf
                 }
                 pages.Add((picture, bitmap));
             }
+            string? folder = Path.GetDirectoryName(Path.GetFullPath(pdfFile));
+            if (!string.IsNullOrEmpty(folder))
+                Directory.CreateDirectory(folder);
             string temp = pdfFile + ".tmp";
             using (FileStream stream = File.Create(temp))
             using (SKDocument document = SKDocument.CreatePdf(stream, new SKDocumentPdfMetadata

@@ -195,7 +195,8 @@ JoyPro), **Check for updates at start**, and **Offer it again** for a version yo
 ![Settings > Privacy](shot:settings-privacy)
 
 JoyPro has no account and no telemetry. It goes online only for update checks, makers' product photos (after you said
-yes), game covers missing on this PC, the optional AI model download, optional drivers and a missing .NET Framework.
+yes), game covers missing on this PC, the optional AI model download, optional drivers, a missing .NET Framework and,
+only with your yes, problem reports.
 
 - **Makers' product photos**: Ask for each device (default), Always download, Never (only JoyPro's drawings). **Ask
   again for every device** forgets your per-device answers.
@@ -206,6 +207,12 @@ yes), game covers missing on this PC, the optional AI model download, optional d
   [[page:gui/cockpits.html|Cockpits]] page and the 3D device views of the Layout page.
 - **Game covers from the internet**: covers Steam has no picture of on this PC are downloaded once. Takes effect at the
   next start.
+- **Send problem reports automatically (crashes, errors, wrong devices)**: your answer to the question of the first
+  start. On: a crash, a file JoyPro could not write, or a device you marked with **Wrong device?** is sent as a short
+  report that becomes a public issue on JoyPro's GitHub page. Sent: the error or crash text, the JoyPro and Windows
+  version, your devices with their USB ids and the names of the files JoyPro touched. Not sent: your profile and binds,
+  your name, e-mail addresses, or folder paths with your user name. Off: nothing leaves this PC; the reports wait in
+  **Report a problem**.
 
 ### Usage statistics
 
@@ -256,7 +263,20 @@ back. One device alone: the Layout page, its **Model...** menu. The drawing cont
    per game its folders and JoyPro's backups; with **Include my open profile and its history** also your profile, its
    history and the games' current bind files) and shows it in Explorer. Your user name, e-mail addresses and passwords
    are removed.
-3. Attach the zip to a GitHub issue (**Open GitHub Issue Page**) or send it to the developer. Nothing is sent by itself.
+3. Attach the zip to a GitHub issue (**Open GitHub Issue Page**) or send it to the developer. The zip is never sent by
+   itself.
+
+**Automatic problem reports**: crashes, files JoyPro could not write and **Wrong device?** picks become short reports.
+
+- **Send problem reports automatically**: the same switch as in Privacy. On: each report is sent in the background
+  when it happens (offline it waits and goes later) and becomes a public issue on JoyPro's GitHub page; the same
+  problem again only counts on the open issue. Off: nothing leaves this PC.
+- **Also send the contents of these files (for example your binds files)**: off by default; then only the names of
+  the files JoyPro touched are sent. On: also up to 10,000 characters of each, with your user name and e-mail
+  addresses removed.
+- The list shows the reports that wait on this PC (**Delete** takes one out), how many were sent and their issue
+  numbers. **Send now** sends the list at once, also when the switch is off. **Open Folder** shows the reports: one
+  JSON file each, so you can read exactly what would be sent.
 
 **Keep background logs for** n days (default 30; at most 200 MB together) and **Open Log Folder** are below.
 
@@ -291,7 +311,14 @@ on this PC only while you use it.
 ![Settings > Devices](shot:settings-devices)
 
 **Look again** shows a card per connected stick, throttle and pedals and per device your profile uses: its picture
-(click it to open the device on the Layout page), name, connected or not, and how many binds it has.
+(click it to open the device on the Layout page), name, connected or not, and how many binds it has. The connected
+devices come first. The devices that are only in your binds (an old stick, a sold device, an unplugged panel) are in the
+group **Not connected (only in your binds)** below, closed, with their number; each card says where it comes from
+("From your DCS World binds") and how many binds it has.
+
+- **Remove the ones not connected...** (in that group) lists them all, ticked: untick what you want to keep, then
+  **Remove ticked**. Their binds and modifiers leave the profile, the relations stay. JoyPro keeps a copy of the
+  profile first and it is one step: **Undo** brings them all back. Your game files are not touched until you export.
 
 - **Device names**: show the alias you gave on the Layout page, or the device's real name.
 - **Use its axes for follow input and recording**: for analog keyboards, whose keys also report as axes.
@@ -910,6 +937,15 @@ whether to take the changes into your profile ([[page:gui/overlays.html|the game
 exported to or imported from and ticked for watching on the Start page. Off: no game is watched. Kept for the next
 start.
 
+<!-- entry: bind:AutoExpandNew -->
+<!-- easy: New aircraft get your buttons by themselves. -->
+**Automatically expand new aircraft and new commands**: off until you switch it on (the same tick as in the Expand
+window; kept for the next start). When a new aircraft, module or game is installed, or a game update gives one of your
+aircraft new commands, JoyPro makes the [[page:how-do-i/expand-to-new-aircraft.html|Expand]] plan by itself: the sure
+lines go on your devices in your style, the rest waits in a plan for you to check. A notice says what was done, with
+**Review**, **Undo** and **Export now**. Switching it on makes what is installed now the start. In the game: nothing
+changes before you export.
+
 <!-- entry: bind:ReadWarThunderArchives -->
 On by default: when JoyPro builds the War Thunder command list, it unpacks the game's `gui.vromfs.bin` and
 `lang.vromfs.bin` (read-only) for every aircraft and helicopter action. Off: JoyPro uses only its own list of the War
@@ -974,6 +1010,15 @@ Puts the pages of the bottom bar back in JoyPro's order and shows every page aga
 On by default: JoyPro opens the profile you had open last, right after its window shows; its path is shown below.
 Unticked: JoyPro starts with no profile open. Kept for the next start.
 
+<!-- entry: ChangeJoyProFilesFolderCommand -->
+<!-- easy: Puts your profiles into another folder. -->
+Picks the folder for your profiles, problem reports and cockpit pages (the default is `JoyPro2` in your Documents
+folder). What is in the old folder moves along, and the open profile follows. Useful when Windows does not let JoyPro
+write to Documents (Controlled folder access). The choice is kept in `location.json` ([[doc:installs]]).
+
+<!-- entry: OpenJoyProFilesFolderCommand -->
+Opens the folder with your profiles and JoyPro's files in Explorer.
+
 <!-- entry: bind:StartWithWindows -->
 Off by default. On: the small tray helper starts by itself when you sign in to Windows and keeps watching your games;
 JoyPro's window does not open. Ticking it also ticks **Close to tray**. No administrator rights are needed; unticking
@@ -1032,6 +1077,28 @@ On by default: **Create Report** also puts your open profile, its history and th
 binds and device names) into the zip, which helps most to find a problem. Off: the report leaves them out. Kept for
 the next start.
 
+<!-- entry: bind:AutoSendReports -->
+<!-- easy: On: problem reports are sent by themselves. Off: they stay on this PC. -->
+**Send problem reports automatically (crashes, errors, wrong devices)**: on, a crash, a file JoyPro could not write or a
+**Wrong device?** pick is sent as a short report and becomes a public issue on JoyPro's GitHub page (the error text,
+versions, your devices with their USB ids and the names of the touched files; never your profile, binds, name or user
+folder). Off: nothing leaves this PC; the reports wait in Settings > Report a problem. Kept for the next start.
+
+<!-- entry: bind:ReportFileContents -->
+Off by default: a problem report names the files JoyPro touched but holds nothing of them. On: it also holds up to
+10,000 characters of each (for example the game's binds file), with your user name and e-mail addresses removed.
+
+<!-- entry: SendReportsNowCommand -->
+Sends the waiting problem reports now, also when automatic sending is off. The line below says how many went and
+their issue numbers; offline they stay in the list.
+
+<!-- entry: OpenReportQueueFolderCommand -->
+Opens the folder of the waiting problem reports (`Reports\pending` in JoyPro's data folder): one JSON file each, the
+exact text that would be sent.
+
+<!-- entry: DeletePendingReportCommand -->
+Takes this report out of the list; it is not sent.
+
 <!-- entry: CreateProblemReportCommand -->
 Shows what goes into the report first, then saves one zip on this PC with your text from **What happened?** and what
 is needed to find the problem (logs, errors, settings, devices, the games' folders and JoyPro's backups; the profile
@@ -1085,11 +1152,34 @@ On the card of an analog keyboard: its keys also report as axes, so typing would
 out of follow input and axis recording unless this is ticked; the keys and buttons always count. Kept for the next
 start.
 
+<!-- entry: OpenRemoveOldDevicesCommand -->
+**Remove the ones not connected...** (in the group **Not connected (only in your binds)**): shows the list of these
+devices first, each one ticked. Untick what you want to keep, then press **Remove ticked: n**. Nothing changes before
+that.
+
+<!-- entry: bind:IsChecked -->
+A device in the list of **Remove the ones not connected...**: ticked, it leaves your profile with **Remove ticked: n**;
+untick a device you want to keep (a device you only unplugged). Under its name: where its binds come from and how many
+there are.
+
+<!-- entry: RemoveOldDevicesCommand -->
+**Remove ticked: n**: the ticked devices leave your profile in one step: their binds and modifiers go, the relations
+stay. JoyPro keeps a copy of your profile first, and Undo (Ctrl+Z) brings them back. Engine: [[cli:devices remove]]. In
+the game: nothing changes until you export.
+
+<!-- entry: CancelRemoveOldDevicesCommand -->
+**Cancel** (under the list of **Remove the ones not connected...**): closes the list; nothing is removed.
+
 <!-- entry: OpenReplaceDeviceCommand -->
 **Replace...** on a card (and **Replace device...** below): opens the window that gives every bind and modifier of a
 device to another device, input by input, with a preview, for example a new stick or a profile from an old PC.
 Nothing moves until **Move binds** there, which asks first and keeps a copy of the profile next to it; Undo (Ctrl+Z)
 takes the move back.
+
+<!-- entry: ReportWrongDeviceCardCommand -->
+**Wrong device?** on a card: JoyPro took the device for the wrong model. Search the device list and pick yours; JoyPro
+remembers it for this device and shows the card again. A short report (USB id, name, inputs, what JoyPro guessed and
+what you picked; nothing else) is kept so a later version recognises the device for everyone.
 
 <!-- entry: RemoveDeviceCardCommand -->
 **Remove** on a card of a device your profile uses: removes every bind and modifier of that device from the profile;

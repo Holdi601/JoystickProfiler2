@@ -48,14 +48,22 @@
   "note": "Left/right assume the photo is taken from the pilot's seat (the Slaw label faces the camera, as on the RF Dora/RH Rotor photos where the heel side confirms it). Toe brakes are marked on the upper (toe) part of each plate, the rudder on the central mechanism.",
   "callouts": {
     "version": 1,
-    "width": 282,
+    "width": 930,
     "height": 282,
-    "picture": [16, 16, 250, 250],
+    "picture": [340, 16, 250, 250],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "left", "x": 16, "y": 137.6, "width": 300, "modifier": true, "spot": [0.5, 0.555], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]},
+      {"id": "pedals.axis.brake_left", "title": "Left toe brake", "parts": ["pedals.axis.brake_left"], "side": "left", "x": 16, "y": 97.6, "width": 300, "modifier": true, "spot": [0.27, 0.45], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_left", "noNumber": true}]},
+      {"id": "pedals.axis.brake_right", "title": "Right toe brake", "parts": ["pedals.axis.brake_right"], "side": "right", "x": 614, "y": 104.5, "width": 300, "modifier": true, "spot": [0.73, 0.45], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.brake_right", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.brake_left", "points": [[407.5, 128.5], [328, 128.5], [328, 121.6], [316, 121.6]]},
+      {"table": "pedals.axis.rudder", "points": [[465, 154.8], [328, 154.8], [328, 161.6], [316, 161.6]]},
+      {"table": "pedals.axis.brake_right", "points": [[522.5, 128.5], [614, 128.5]]}
+    ]
   }
 }

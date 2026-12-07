@@ -357,7 +357,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                return "vJoy / HidHide state not read: " + ex.GetType().Name + ": " + ex.Message;
+                return "vJoy / HidHide state not read: " + ex.GetType().Name + ": " + WriteProblems.Text(ex);
             }
         }
 
@@ -428,7 +428,7 @@ namespace JoyPro.Engine
                 {
                     paths = new List<string>();
                     name = id;
-                    sb.AppendLine(id + ": config paths not found (" + ex.Message + ")");
+                    sb.AppendLine(id + ": config paths not found (" + WriteProblems.Text(ex) + ")");
                 }
                 sb.AppendLine(EngineDiagnostics.EnvironmentText(id, paths, false));
                 sb.AppendLine();
@@ -519,7 +519,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
             {
-                bundle.Notes.Add(id + ": the game's bind files were not listed: " + ex.Message);
+                bundle.Notes.Add(id + ": the game's bind files were not listed: " + WriteProblems.Text(ex));
                 return;
             }
             if (registryKey.Length > 0)
@@ -531,7 +531,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException)
                 {
-                    text = "Registry key " + registryKey + " not read: " + ex.Message;
+                    text = "Registry key " + registryKey + " not read: " + WriteProblems.Text(ex);
                 }
                 bundle.Entries.Add(new Entry { Name = prefix + "current/registry.txt", GeneratedText = text, What = "the game's binds in the registry as they are now", Size = Encoding.UTF8.GetByteCount(text), Part = "game-binds" });
                 return;
@@ -588,7 +588,7 @@ namespace JoyPro.Engine
                     }
                     catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                     {
-                        text = "(not readable: " + ex.Message + ")";
+                        text = "(not readable: " + WriteProblems.Text(ex) + ")";
                     }
                     entries.Add(new Entry
                     {
@@ -689,7 +689,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is ArgumentException)
                 {
-                    bundle.Notes.Add(entry.Name + ": not written: " + ex.Message);
+                    bundle.Notes.Add(entry.Name + ": not written: " + WriteProblems.Text(ex));
                 }
                 return;
             }
@@ -711,7 +711,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
-                    text = "(not readable: " + ex.Message + ")";
+                    text = "(not readable: " + WriteProblems.Text(ex) + ")";
                 }
             }
             if (entry.Part == "logs")
@@ -813,7 +813,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                return "(not readable: " + ex.Message + ")";
+                return "(not readable: " + WriteProblems.Text(ex) + ")";
             }
         }
 

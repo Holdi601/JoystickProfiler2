@@ -315,7 +315,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Could not look for the " + gameId + " executable: " + ex.Message);
+                warnings?.Add("Could not look for the " + gameId + " executable: " + WriteProblems.Text(ex));
             }
             return string.Empty;
         }
@@ -339,7 +339,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Could not read the icon of " + exe + ": " + ex.Message);
+                warnings?.Add("Could not read the icon of " + exe + ": " + WriteProblems.Text(ex));
                 return string.Empty;
             }
         }

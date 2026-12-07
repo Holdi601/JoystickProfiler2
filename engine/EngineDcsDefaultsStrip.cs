@@ -151,7 +151,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Could not save the DCS default-bind settings: " + ex.Message);
+                warnings?.Add("Could not save the DCS default-bind settings: " + WriteProblems.Text(ex));
             }
         }
 
@@ -256,7 +256,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings.Add("Could not list " + folder + ": " + ex.Message);
+                    warnings.Add("Could not list " + folder + ": " + WriteProblems.Text(ex));
                     continue;
                 }
                 foreach (string file in luas.OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
@@ -302,7 +302,7 @@ namespace JoyPro.Engine
                     }
                     catch (Exception ex)
                     {
-                        warnings.Add("Could not list " + dir + ": " + ex.Message);
+                        warnings.Add("Could not list " + dir + ": " + WriteProblems.Text(ex));
                         continue;
                     }
                     foreach (string sub in subs)
@@ -459,12 +459,12 @@ namespace JoyPro.Engine
                 }
                 catch (UnauthorizedAccessException ex)
                 {
-                    result.Errors.Add("No write access to " + file + " (" + ex.Message + "). Give your Windows user write access to the DCS folder, or start JoyPro once as administrator.");
+                    result.Errors.Add("No write access to " + file + " (" + WriteProblems.Text(ex) + "). Give your Windows user write access to the DCS folder, or start JoyPro once as administrator.");
                     break;
                 }
                 catch (Exception ex)
                 {
-                    result.Errors.Add("Could not patch " + file + ": " + ex.Message);
+                    result.Errors.Add("Could not patch " + file + ": " + WriteProblems.Text(ex));
                 }
             }
 
@@ -544,7 +544,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Could not restore " + file + ": " + ex.Message);
+                result.Errors.Add("Could not restore " + file + ": " + WriteProblems.Text(ex));
             }
         }
 
@@ -620,7 +620,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("DCS default binds in the install: " + ex.Message);
+                warnings.Add("DCS default binds in the install: " + WriteProblems.Text(ex));
             }
         }
 
@@ -743,7 +743,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                errors.Add("Could not save the list of moved DCS device files: " + ex.Message);
+                errors.Add("Could not save the list of moved DCS device files: " + WriteProblems.Text(ex));
             }
         }
 
@@ -795,12 +795,12 @@ namespace JoyPro.Engine
                 }
                 catch (UnauthorizedAccessException ex)
                 {
-                    result.Errors.Add("No write access to " + file.Original + " (" + ex.Message + "). Give your Windows user write access to the DCS folder, or start JoyPro once as administrator.");
+                    result.Errors.Add("No write access to " + file.Original + " (" + WriteProblems.Text(ex) + "). Give your Windows user write access to the DCS folder, or start JoyPro once as administrator.");
                     break;
                 }
                 catch (Exception ex)
                 {
-                    result.Errors.Add("Could not move " + file.Original + ": " + ex.Message);
+                    result.Errors.Add("Could not move " + file.Original + ": " + WriteProblems.Text(ex));
                 }
             }
             DcsDefaultsState state = LoadState();
@@ -863,7 +863,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    result.Errors.Add("Could not put back " + file.Original + ": " + ex.Message);
+                    result.Errors.Add("Could not put back " + file.Original + ": " + WriteProblems.Text(ex));
                     left.Add(file);
                 }
             }
@@ -1056,7 +1056,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("The load check with DCS's luae.exe failed: " + ex.Message);
+                warnings.Add("The load check with DCS's luae.exe failed: " + WriteProblems.Text(ex));
                 fatal = true;
             }
             finally

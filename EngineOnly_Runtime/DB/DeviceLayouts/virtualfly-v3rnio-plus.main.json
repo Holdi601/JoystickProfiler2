@@ -48,14 +48,22 @@
   "note": "the catalog's inputs are placeholders (=1, =2, =3); propeller and mixture slide for coarse and rotate for fine setting (one axis each per catalog).",
   "callouts": {
     "version": 1,
-    "width": 832,
+    "width": 1156,
     "height": 832,
-    "picture": [16, 16, 800, 800],
+    "picture": [340, 16, 800, 800],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "quadrant.axis.lever.1", "title": "Throttle", "parts": ["quadrant.axis.lever.1"], "side": "left", "x": 16, "y": 500, "width": 300, "modifier": true, "spot": [0.09, 0.635], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.1", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.2", "title": "Propeller", "parts": ["quadrant.axis.lever.2"], "side": "left", "x": 16, "y": 560, "width": 300, "modifier": true, "spot": [0.23, 0.71], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.2", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.3", "title": "Mixture", "parts": ["quadrant.axis.lever.3"], "side": "left", "x": 16, "y": 612, "width": 300, "modifier": true, "spot": [0.37, 0.775], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.3", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "quadrant.axis.lever.1", "points": [[412, 524], [316, 524]]},
+      {"table": "quadrant.axis.lever.2", "points": [[524, 584], [316, 584]]},
+      {"table": "quadrant.axis.lever.3", "points": [[636, 636], [316, 636]]}
+    ]
   }
 }

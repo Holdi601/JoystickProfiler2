@@ -9,10 +9,10 @@
     "throttle.axis.rotary.2": [0.83, 0.385],
     "throttle.button.1": [0.807, 0.24],
     "throttle.button.11": [0.485, 0.185],
+    "throttle.button.13": [0.677, 0.32],
+    "throttle.button.4": [0.677, 0.32],
+    "throttle.button.5": [0.677, 0.32],
     "throttle.button.6": [0.797, 0.404],
-    "throttle.button.7": [0.677, 0.32],
-    "throttle.button.8": [0.677, 0.32],
-    "throttle.button.9": [0.677, 0.32],
     "throttle.detent.cutoff": [0.27, 0.42],
     "throttle.hat.1": [0.735, 0.255],
     "throttle.ministick": [0.7, 0.419]
@@ -20,7 +20,7 @@
   "parts": {
     "throttle.ministick": {
       "type": "ministick",
-      "name": "mini-stick push",
+      "name": "radar cursor push (ENABLE)",
       "inputs": [
         {"input": "JOY_X", "control": "throttle.axis.ministick.x"},
         {"input": "JOY_Y", "control": "throttle.axis.ministick.y"},
@@ -32,9 +32,9 @@
     },
     "throttle.axis.main": {
       "type": "lever",
-      "name": "Throttle",
+      "name": "throttle",
       "inputs": [
-        {"input": "", "control": "throttle.axis.main"}
+        {"input": "JOY_Z", "control": "throttle.axis.main"}
       ],
       "mapping": "high",
       "confidence": "medium",
@@ -60,7 +60,7 @@
     },
     "throttle.hat.1": {
       "type": "hat",
-      "name": "5-way hat",
+      "name": "COMM switch",
       "inputs": [
         {"input": "JOY_BTN1", "control": "throttle.hat.1.left"},
         {"input": "JOY_BTN2", "control": "throttle.hat.1.up"},
@@ -74,7 +74,7 @@
     },
     "throttle.axis.rotary.1": {
       "type": "knob",
-      "name": "Rotary 1",
+      "name": "MAN RNG knob",
       "inputs": [
         {"input": "JOY_RX", "control": "throttle.axis.rotary.1"}
       ],
@@ -84,7 +84,7 @@
     },
     "throttle.axis.rotary.2": {
       "type": "knob",
-      "name": "Rotary 2",
+      "name": "ANT ELEV knob",
       "inputs": [
         {"input": "JOY_RY", "control": "throttle.axis.rotary.2"}
       ],
@@ -94,7 +94,7 @@
     },
     "throttle.button.1": {
       "type": "button",
-      "name": "Rx rotary push (top knob)",
+      "name": "MAN RNG / UNCAGE knob push (RX knob)",
       "inputs": [
         {"input": "JOY_BTN6", "control": "throttle.button.1"}
       ],
@@ -102,9 +102,29 @@
       "confidence": "medium",
       "note": "push of the top-front Rx knob"
     },
+    "throttle.button.12": {
+      "type": "button",
+      "name": "DOGFIGHT switch centre (virtual button, mode B)",
+      "inputs": [
+        {"input": "JOY_BTN20", "control": "throttle.button.12"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "virtual button of the DOGFIGHT switch centre (mode B)"
+    },
+    "throttle.button.13": {
+      "type": "button",
+      "name": "speed brake centre (virtual button, mode B)",
+      "inputs": [
+        {"input": "JOY_BTN21", "control": "throttle.button.13"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "virtual button of the SPD BRK slide centre (mode B)"
+    },
     "throttle.button.2": {
       "type": "button",
-      "name": "Throttle button 2",
+      "name": "DOGFIGHT switch: DOGFIGHT",
       "inputs": [
         {"input": "JOY_BTN7", "control": "throttle.button.2"}
       ],
@@ -112,7 +132,7 @@
     },
     "throttle.button.3": {
       "type": "button",
-      "name": "Throttle button 3",
+      "name": "DOGFIGHT switch: MISSILE OVERRIDE",
       "inputs": [
         {"input": "JOY_BTN8", "control": "throttle.button.3"}
       ],
@@ -120,19 +140,23 @@
     },
     "throttle.button.4": {
       "type": "button",
-      "name": "Throttle button 4",
+      "name": "speed brake aft (extend)",
       "inputs": [
         {"input": "JOY_BTN9", "control": "throttle.button.4"}
       ],
-      "mapping": "high"
+      "mapping": "high",
+      "confidence": "medium",
+      "note": "SPD BRK slide on the handle (DCS's default profile and user binds: 9 aft / extend, 10 forward / retract, 21 centre in mode B)"
     },
     "throttle.button.5": {
       "type": "button",
-      "name": "Throttle button 5",
+      "name": "speed brake forward (retract)",
       "inputs": [
         {"input": "JOY_BTN10", "control": "throttle.button.5"}
       ],
-      "mapping": "high"
+      "mapping": "high",
+      "confidence": "medium",
+      "note": "SPD BRK slide on the handle (DCS's default profile and user binds: 9 aft / extend, 10 forward / retract, 21 centre in mode B)"
     },
     "throttle.button.6": {
       "type": "button",
@@ -150,9 +174,9 @@
       "inputs": [
         {"input": "JOY_BTN13", "control": "throttle.button.7"}
       ],
-      "mapping": "high",
+      "mapping": "low",
       "confidence": "high",
-      "note": "SPD BRK slide, first position (13)"
+      "note": "button 13: not the speed brake (that is 9 / 10); DCS's default profile binds 13-16 to the ICP DCS switch, the control is not identified"
     },
     "throttle.button.8": {
       "type": "button",
@@ -160,9 +184,9 @@
       "inputs": [
         {"input": "JOY_BTN14", "control": "throttle.button.8"}
       ],
-      "mapping": "high",
+      "mapping": "low",
       "confidence": "high",
-      "note": "SPD BRK slide, middle position (14)"
+      "note": "button 14: not the speed brake (that is 9 / 10); DCS's default profile binds 13-16 to the ICP DCS switch, the control is not identified"
     },
     "throttle.button.9": {
       "type": "button",
@@ -170,9 +194,9 @@
       "inputs": [
         {"input": "JOY_BTN15", "control": "throttle.button.9"}
       ],
-      "mapping": "high",
+      "mapping": "low",
       "confidence": "high",
-      "note": "SPD BRK slide, third position (15)"
+      "note": "button 15: not the speed brake (that is 9 / 10); DCS's default profile binds 13-16 to the ICP DCS switch, the control is not identified"
     },
     "throttle.button.10": {
       "type": "button",
@@ -191,15 +215,490 @@
       "mapping": "high",
       "confidence": "high",
       "note": "CHAFF/FLARE slap switch on top of the quadrant"
+    },
+    "throttle.base.button.22": {
+      "type": "button",
+      "name": "VIPER Panel EMER STORES JETTISON (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN22", "control": "throttle.base.button.22"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.23": {
+      "type": "button",
+      "name": "VIPER Panel MASTER ARM: ARM (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN23", "control": "throttle.base.button.23"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.24": {
+      "type": "button",
+      "name": "VIPER Panel MASTER ARM: SIMULATE (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN24", "control": "throttle.base.button.24"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.25": {
+      "type": "button",
+      "name": "VIPER Panel CMDS PROGRAM 1 (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN25", "control": "throttle.base.button.25"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.26": {
+      "type": "button",
+      "name": "VIPER Panel CMDS PROGRAM 2 (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN26", "control": "throttle.base.button.26"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.27": {
+      "type": "button",
+      "name": "VIPER Panel CMDS PROGRAM 3 (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN27", "control": "throttle.base.button.27"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.28": {
+      "type": "button",
+      "name": "VIPER Panel CMDS PROGRAM 4 (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN28", "control": "throttle.base.button.28"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.29": {
+      "type": "button",
+      "name": "VIPER Panel CMDS STBY (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN29", "control": "throttle.base.button.29"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.30": {
+      "type": "button",
+      "name": "VIPER Panel CMDS MAN (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN30", "control": "throttle.base.button.30"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.31": {
+      "type": "button",
+      "name": "VIPER Panel CMDS SEMI (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN31", "control": "throttle.base.button.31"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.32": {
+      "type": "button",
+      "name": "VIPER Panel CMDS AUTO (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN32", "control": "throttle.base.button.32"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.33": {
+      "type": "button",
+      "name": "VIPER Panel CMDS BYP (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN33", "control": "throttle.base.button.33"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.34": {
+      "type": "button",
+      "name": "VIPER Panel RWR SEARCH (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN34", "control": "throttle.base.button.34"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.35": {
+      "type": "button",
+      "name": "VIPER Panel RWR ACT/PWR (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN35", "control": "throttle.base.button.35"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.36": {
+      "type": "button",
+      "name": "VIPER Panel RWR ALTITUDE (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN36", "control": "throttle.base.button.36"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.37": {
+      "type": "button",
+      "name": "VIPER Panel RWR POWER (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN37", "control": "throttle.base.button.37"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.38": {
+      "type": "button",
+      "name": "VIPER Panel LG HANDLE UP (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN38", "control": "throttle.base.button.38"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.39": {
+      "type": "button",
+      "name": "VIPER Panel MASTER LIGHT ALL (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN39", "control": "throttle.base.button.39"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.40": {
+      "type": "button",
+      "name": "VIPER Panel MASTER LIGHT FORM (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN40", "control": "throttle.base.button.40"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.41": {
+      "type": "button",
+      "name": "VIPER Panel MASTER LIGHT NORM (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN41", "control": "throttle.base.button.41"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.42": {
+      "type": "button",
+      "name": "VIPER Panel HDG KNOB CW (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN42", "control": "throttle.base.button.42"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.43": {
+      "type": "button",
+      "name": "VIPER Panel HDG KNOB CCW (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN43", "control": "throttle.base.button.43"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.44": {
+      "type": "button",
+      "name": "VIPER Panel HDG KNOB PUSH (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN44", "control": "throttle.base.button.44"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.45": {
+      "type": "button",
+      "name": "VIPER Panel STORES CONFIG CAT I (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN45", "control": "throttle.base.button.45"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.46": {
+      "type": "button",
+      "name": "VIPER Panel RF NORM (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN46", "control": "throttle.base.button.46"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.47": {
+      "type": "button",
+      "name": "VIPER Panel RF SILENT (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN47", "control": "throttle.base.button.47"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.48": {
+      "type": "button",
+      "name": "VIPER Panel LASER ARM (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN48", "control": "throttle.base.button.48"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.49": {
+      "type": "button",
+      "name": "VIPER Panel JMR SOURCE ON (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN49", "control": "throttle.base.button.49"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.50": {
+      "type": "button",
+      "name": "VIPER Panel AP ROLL HDG SEL (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN50", "control": "throttle.base.button.50"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.51": {
+      "type": "button",
+      "name": "VIPER Panel AP ROLL STRG SEL (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN51", "control": "throttle.base.button.51"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.52": {
+      "type": "button",
+      "name": "VIPER Panel AP PITCH ALT HOLD (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN52", "control": "throttle.base.button.52"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.53": {
+      "type": "button",
+      "name": "VIPER Panel AP PITCH ATT HOLD (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN53", "control": "throttle.base.button.53"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.54": {
+      "type": "button",
+      "name": "VIPER Panel MASTER ARM: OFF (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN54", "control": "throttle.base.button.54"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.55": {
+      "type": "button",
+      "name": "VIPER Panel CMDS PROGRAM BIT (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN55", "control": "throttle.base.button.55"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.56": {
+      "type": "button",
+      "name": "VIPER Panel CMDS OFF (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN56", "control": "throttle.base.button.56"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.57": {
+      "type": "button",
+      "name": "VIPER Panel LG HANDLE DN (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN57", "control": "throttle.base.button.57"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.58": {
+      "type": "button",
+      "name": "VIPER Panel MASTER LIGHT OFF (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN58", "control": "throttle.base.button.58"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.59": {
+      "type": "button",
+      "name": "VIPER Panel STORES CONFIG CAT III (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN59", "control": "throttle.base.button.59"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.60": {
+      "type": "button",
+      "name": "VIPER Panel RF QUIET (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN60", "control": "throttle.base.button.60"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.61": {
+      "type": "button",
+      "name": "VIPER Panel LASER ARM OFF (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN61", "control": "throttle.base.button.61"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.62": {
+      "type": "button",
+      "name": "VIPER Panel JMR SOURCE OFF (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN62", "control": "throttle.base.button.62"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.63": {
+      "type": "button",
+      "name": "VIPER Panel AP ROLL ATT HOLD (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN63", "control": "throttle.base.button.63"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
+    },
+    "throttle.base.button.64": {
+      "type": "button",
+      "name": "VIPER Panel AP PITCH A/P OFF (attached panel, not planned)",
+      "inputs": [
+        {"input": "JOY_BTN64", "control": "throttle.base.button.64"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
     }
   },
   "unplaced": {
     "throttle.detent.afterburner": "small bracket under the handle front; probably the afterburner stop (manual p.6 no. 3)",
     "throttle.button.2": "ribbed lever below the hat; manual p.8 points 7/8 at this lever, 9/10 at a small knob beside it",
     "throttle.button.3": "ribbed lever below the hat; manual p.8 points 7/8 at this lever, 9/10 at a small knob beside it",
-    "throttle.button.4": "small knob beside the 7/8 lever, not distinguishable on this photo",
-    "throttle.button.5": "small knob beside the 7/8 lever, not distinguishable on this photo",
-    "throttle.button.10": "rear lever under the handle, hidden on this photo"
+    "throttle.button.7": "button 13, control not identified (not the speed brake)",
+    "throttle.button.8": "button 14, control not identified (not the speed brake)",
+    "throttle.button.9": "button 15, control not identified (not the speed brake)",
+    "throttle.button.12": "virtual DOGFIGHT centre, with the DOGFIGHT lever below the hat",
+    "throttle.button.10": "rear lever under the handle, hidden on this photo",
+    "throttle.base.button.22": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.23": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.24": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.25": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.26": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.27": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.28": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.29": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.30": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.31": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.32": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.33": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.34": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.35": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.36": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.37": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.38": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.39": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.40": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.41": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.42": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.43": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.44": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.45": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.46": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.47": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.48": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.49": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.50": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.51": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.52": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.53": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.54": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.55": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.56": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.57": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.58": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.59": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.60": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.61": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.62": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.63": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo",
+    "throttle.base.button.64": "VIPER Panel switch as the TQS reports it with the panel plugged in (mode B, DCS's default profile); the panel is not on this photo"
   },
   "candidates": {
     "throttle.button.2": [0.746, 0.327],
@@ -207,45 +706,50 @@
     "throttle.detent.afterburner": [0.605, 0.448]
   },
   "source": "JoyPro curated on the maker's photo (2026-10-11), seen from the inboard (right) side and slightly above, front of the handle to the right (same angle as manual p.6)",
-  "mappingSource": "VIPER TQS user manual (https://ts.thrustmaster.com/download/accessories/Manuals/Viper/VIPER_TQS_User_Manual.pdf) p.8 \"Mapping of buttons and axes\", mode A: hat 1-5, Rx knob + push 6, 7/8 and 9/10 two-way items, 11 button in the ANT ELEV wheel, 12 cursor mini-stick push (X/Y), 13-15 speed brake, 16 rear lever, 17 CHAFF/FLARE, 18 cut off, 19 afterburner, Ry = ANT ELEV wheel; p.6 features figure for the photo angle",
+  "mappingSource": "VIPER TQS user manual (https://ts.thrustmaster.com/download/accessories/Manuals/Viper/VIPER_TQS_User_Manual.pdf) p.8 \"Mapping of buttons and axes\", mode A: hat 1-5, Rx knob + push 6, 7/8 and 9/10 two-way items, 11 button in the ANT ELEV wheel, 12 cursor mini-stick push (X/Y), 13-15 speed brake, 16 rear lever, 17 CHAFF/FLARE, 18 cut off, 19 afterburner, Ry = ANT ELEV wheel; p.6 features figure for the photo angle. Corrected 2.7.7 from DCS's own default profile 'Viper TQS' and one user's DCS + BMS binds: the speed brake is 9 / 10 (21 centre, mode B), 7 / 8 the DOGFIGHT switch (20 centre), throttle = Z; 13-15 are not the speed brake",
   "confidence": "medium",
   "note": "Greyscale photo. The handle labels on the photo (SPD BRK, RDR CURSOR/ENABLE, ANT ELEV, CHAFF FLARE) confirm the cluster. The 7/8 and 9/10 items sit together below the hat; the photo shows one ribbed lever there, the small 9/10 knob next to it is not distinguishable. In mode B the 7/8 and 9/10 items also report virtual buttons 20/21.",
   "callouts": {
     "version": 1,
-    "width": 1460,
-    "height": 968,
-    "picture": [340, 74, 768, 768],
+    "width": 1454,
+    "height": 1288,
+    "picture": [340, 154, 768, 768],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": 858,
+    "otherY": 938,
     "tables": [
-      {"id": "stack:throttle.button.7", "title": "Throttle button 7 / Throttle button 8 / Throttle button 9", "parts": ["throttle.button.7", "throttle.button.8", "throttle.button.9"], "side": "right", "x": 1144, "y": 313.7, "width": 300, "modifier": true, "spot": [0.677, 0.32], "rows": [{"input": "JOY_BTN13", "label": "Throttle button 7 Press", "icon": "button", "part": "throttle.button.7"}, {"input": "JOY_BTN14", "label": "Throttle button 8 Press", "icon": "button", "part": "throttle.button.8"}, {"input": "JOY_BTN15", "label": "Throttle button 9 Press", "icon": "button", "part": "throttle.button.9"}]},
-      {"id": "throttle.ministick", "title": "mini-stick push", "parts": ["throttle.ministick"], "side": "right", "x": 1144, "y": 473.7, "width": 300, "modifier": true, "spot": [0.7, 0.419], "rows": [{"input": "JOY_BTN12", "label": "Press", "icon": "button", "part": "throttle.ministick"}, {"input": "JOY_X", "label": "X (X)", "icon": "axis", "part": "throttle.ministick"}, {"input": "JOY_Y", "label": "Y (Y)", "icon": "axis", "part": "throttle.ministick"}]},
-      {"id": "throttle.detent.cutoff", "title": "CUT OFF", "parts": ["throttle.detent.cutoff"], "side": "left", "x": 16, "y": 372.6, "width": 300, "modifier": true, "spot": [0.27, 0.42], "rows": [{"input": "JOY_BTN18", "label": "Press", "icon": "button", "part": "throttle.detent.cutoff"}]},
-      {"id": "throttle.detent.afterburner", "title": "AFTERBURNER", "parts": ["throttle.detent.afterburner"], "side": "other", "x": 16, "y": 878, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN19", "label": "Press", "icon": "button", "part": "throttle.detent.afterburner"}]},
-      {"id": "throttle.hat.1", "title": "5-way hat", "parts": ["throttle.hat.1"], "side": "right", "x": 1144, "y": 193.7, "width": 300, "modifier": true, "spot": [0.735, 0.255], "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "throttle.hat.1"}, {"input": "JOY_BTN2", "label": "Up", "icon": "up", "part": "throttle.hat.1"}, {"input": "JOY_BTN3", "label": "Right", "icon": "right", "part": "throttle.hat.1"}, {"input": "JOY_BTN1", "label": "Left", "icon": "left", "part": "throttle.hat.1"}, {"input": "JOY_BTN4", "label": "Down", "icon": "down", "part": "throttle.hat.1"}]},
-      {"id": "throttle.axis.rotary.1", "title": "Rotary 1", "parts": ["throttle.axis.rotary.1"], "side": "right", "x": 1144, "y": 113.7, "width": 300, "modifier": true, "spot": [0.793, 0.224], "rows": [{"input": "JOY_RX", "label": "RX", "icon": "axis", "part": "throttle.axis.rotary.1"}]},
-      {"id": "throttle.axis.rotary.2", "title": "Rotary 2", "parts": ["throttle.axis.rotary.2"], "side": "right", "x": 1144, "y": 393.7, "width": 300, "modifier": true, "spot": [0.83, 0.385], "rows": [{"input": "JOY_RY", "label": "RY", "icon": "axis", "part": "throttle.axis.rotary.2"}]},
-      {"id": "throttle.button.1", "title": "Rx rotary push (top knob)", "parts": ["throttle.button.1"], "side": "right", "x": 1144, "y": 153.7, "width": 300, "modifier": true, "spot": [0.807, 0.24], "rows": [{"input": "JOY_BTN6", "label": "Press", "icon": "button", "part": "throttle.button.1"}]},
-      {"id": "throttle.button.2", "title": "Throttle button 2", "parts": ["throttle.button.2"], "side": "other", "x": 322, "y": 878, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN7", "label": "Press", "icon": "button", "part": "throttle.button.2"}]},
-      {"id": "throttle.button.3", "title": "Throttle button 3", "parts": ["throttle.button.3"], "side": "other", "x": 628, "y": 878, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN8", "label": "Press", "icon": "button", "part": "throttle.button.3"}]},
-      {"id": "throttle.button.4", "title": "Throttle button 4", "parts": ["throttle.button.4"], "side": "other", "x": 934, "y": 878, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN9", "label": "Press", "icon": "button", "part": "throttle.button.4"}]},
-      {"id": "throttle.button.5", "title": "Throttle button 5", "parts": ["throttle.button.5"], "side": "other", "x": 16, "y": 918, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN10", "label": "Press", "icon": "button", "part": "throttle.button.5"}]},
-      {"id": "throttle.button.6", "title": "large thumb pushbutton", "parts": ["throttle.button.6"], "side": "right", "x": 1144, "y": 433.7, "width": 300, "modifier": true, "spot": [0.797, 0.404], "rows": [{"input": "JOY_BTN11", "label": "Press", "icon": "button", "part": "throttle.button.6"}]},
-      {"id": "throttle.button.10", "title": "rear lever", "parts": ["throttle.button.10"], "side": "other", "x": 322, "y": 918, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN16", "label": "Press", "icon": "button", "part": "throttle.button.10"}]},
-      {"id": "throttle.button.11", "title": "CHAFF/FLARE slap switch", "parts": ["throttle.button.11"], "side": "top", "x": 562.5, "y": 16, "width": 300, "modifier": true, "spot": [0.485, 0.185], "rows": [{"input": "JOY_BTN17", "label": "Press", "icon": "button", "part": "throttle.button.11"}]}
+      {"id": "list:attached:throttle.base.button.22", "title": "VIPER Panel inputs (only with the panel plugged in; not planned)", "parts": ["throttle.base.button.22", "throttle.base.button.23", "throttle.base.button.24", "throttle.base.button.25", "throttle.base.button.26", "throttle.base.button.27", "throttle.base.button.28", "throttle.base.button.29", "throttle.base.button.30", "throttle.base.button.31", "throttle.base.button.32", "throttle.base.button.33", "throttle.base.button.34", "throttle.base.button.35", "throttle.base.button.36", "throttle.base.button.37", "throttle.base.button.38", "throttle.base.button.39", "throttle.base.button.40", "throttle.base.button.41", "throttle.base.button.42", "throttle.base.button.43", "throttle.base.button.44", "throttle.base.button.45", "throttle.base.button.46", "throttle.base.button.47", "throttle.base.button.48", "throttle.base.button.49", "throttle.base.button.50", "throttle.base.button.51", "throttle.base.button.52", "throttle.base.button.53", "throttle.base.button.54", "throttle.base.button.55", "throttle.base.button.56", "throttle.base.button.57", "throttle.base.button.58", "throttle.base.button.59", "throttle.base.button.60", "throttle.base.button.61", "throttle.base.button.62", "throttle.base.button.63", "throttle.base.button.64"], "side": "other", "x": 16, "y": 958, "width": 680, "grid": true, "columns": 4, "modifier": false, "rows": [{"input": "JOY_BTN22", "label": "EMER STORES JETTISON", "icon": "button", "part": "throttle.base.button.22", "cell": [0, 0, 0]}, {"input": "JOY_BTN23", "label": "MASTER ARM: ARM", "icon": "button", "part": "throttle.base.button.23", "cell": [1, 0, 0]}, {"input": "JOY_BTN24", "label": "MASTER ARM: SIMULATE", "icon": "button", "part": "throttle.base.button.24", "cell": [2, 0, 0]}, {"input": "JOY_BTN25", "label": "CMDS PROGRAM 1", "icon": "button", "part": "throttle.base.button.25", "cell": [3, 0, 0]}, {"input": "JOY_BTN26", "label": "CMDS PROGRAM 2", "icon": "button", "part": "throttle.base.button.26", "cell": [4, 0, 0]}, {"input": "JOY_BTN27", "label": "CMDS PROGRAM 3", "icon": "button", "part": "throttle.base.button.27", "cell": [5, 0, 0]}, {"input": "JOY_BTN28", "label": "CMDS PROGRAM 4", "icon": "button", "part": "throttle.base.button.28", "cell": [6, 0, 0]}, {"input": "JOY_BTN29", "label": "CMDS STBY", "icon": "button", "part": "throttle.base.button.29", "cell": [7, 0, 0]}, {"input": "JOY_BTN30", "label": "CMDS MAN", "icon": "button", "part": "throttle.base.button.30", "cell": [8, 0, 0]}, {"input": "JOY_BTN31", "label": "CMDS SEMI", "icon": "button", "part": "throttle.base.button.31", "cell": [9, 0, 0]}, {"input": "JOY_BTN32", "label": "CMDS AUTO", "icon": "button", "part": "throttle.base.button.32", "cell": [10, 0, 0]}, {"input": "JOY_BTN33", "label": "CMDS BYP", "icon": "button", "part": "throttle.base.button.33", "cell": [0, 1, 0]}, {"input": "JOY_BTN34", "label": "RWR SEARCH", "icon": "button", "part": "throttle.base.button.34", "cell": [1, 1, 0]}, {"input": "JOY_BTN35", "label": "RWR ACT/PWR", "icon": "button", "part": "throttle.base.button.35", "cell": [2, 1, 0]}, {"input": "JOY_BTN36", "label": "RWR ALTITUDE", "icon": "button", "part": "throttle.base.button.36", "cell": [3, 1, 0]}, {"input": "JOY_BTN37", "label": "RWR POWER", "icon": "button", "part": "throttle.base.button.37", "cell": [4, 1, 0]}, {"input": "JOY_BTN38", "label": "LG HANDLE UP", "icon": "button", "part": "throttle.base.button.38", "cell": [5, 1, 0]}, {"input": "JOY_BTN39", "label": "MASTER LIGHT ALL", "icon": "button", "part": "throttle.base.button.39", "cell": [6, 1, 0]}, {"input": "JOY_BTN40", "label": "MASTER LIGHT FORM", "icon": "button", "part": "throttle.base.button.40", "cell": [7, 1, 0]}, {"input": "JOY_BTN41", "label": "MASTER LIGHT NORM", "icon": "button", "part": "throttle.base.button.41", "cell": [8, 1, 0]}, {"input": "JOY_BTN42", "label": "HDG KNOB CW", "icon": "button", "part": "throttle.base.button.42", "cell": [9, 1, 0]}, {"input": "JOY_BTN43", "label": "HDG KNOB CCW", "icon": "button", "part": "throttle.base.button.43", "cell": [10, 1, 0]}, {"input": "JOY_BTN44", "label": "HDG KNOB PUSH", "icon": "button", "part": "throttle.base.button.44", "cell": [0, 2, 0]}, {"input": "JOY_BTN45", "label": "STORES CONFIG CAT I", "icon": "button", "part": "throttle.base.button.45", "cell": [1, 2, 0]}, {"input": "JOY_BTN46", "label": "RF NORM", "icon": "button", "part": "throttle.base.button.46", "cell": [2, 2, 0]}, {"input": "JOY_BTN47", "label": "RF SILENT", "icon": "button", "part": "throttle.base.button.47", "cell": [3, 2, 0]}, {"input": "JOY_BTN48", "label": "LASER ARM", "icon": "button", "part": "throttle.base.button.48", "cell": [4, 2, 0]}, {"input": "JOY_BTN49", "label": "JMR SOURCE ON", "icon": "button", "part": "throttle.base.button.49", "cell": [5, 2, 0]}, {"input": "JOY_BTN50", "label": "AP ROLL HDG SEL", "icon": "button", "part": "throttle.base.button.50", "cell": [6, 2, 0]}, {"input": "JOY_BTN51", "label": "AP ROLL STRG SEL", "icon": "button", "part": "throttle.base.button.51", "cell": [7, 2, 0]}, {"input": "JOY_BTN52", "label": "AP PITCH ALT HOLD", "icon": "button", "part": "throttle.base.button.52", "cell": [8, 2, 0]}, {"input": "JOY_BTN53", "label": "AP PITCH ATT HOLD", "icon": "button", "part": "throttle.base.button.53", "cell": [9, 2, 0]}, {"input": "JOY_BTN54", "label": "MASTER ARM: OFF", "icon": "button", "part": "throttle.base.button.54", "cell": [10, 2, 0]}, {"input": "JOY_BTN55", "label": "CMDS PROGRAM BIT", "icon": "button", "part": "throttle.base.button.55", "cell": [0, 3, 0]}, {"input": "JOY_BTN56", "label": "CMDS OFF", "icon": "button", "part": "throttle.base.button.56", "cell": [1, 3, 0]}, {"input": "JOY_BTN57", "label": "LG HANDLE DN", "icon": "button", "part": "throttle.base.button.57", "cell": [2, 3, 0]}, {"input": "JOY_BTN58", "label": "MASTER LIGHT OFF", "icon": "button", "part": "throttle.base.button.58", "cell": [3, 3, 0]}, {"input": "JOY_BTN59", "label": "STORES CONFIG CAT III", "icon": "button", "part": "throttle.base.button.59", "cell": [4, 3, 0]}, {"input": "JOY_BTN60", "label": "RF QUIET", "icon": "button", "part": "throttle.base.button.60", "cell": [5, 3, 0]}, {"input": "JOY_BTN61", "label": "LASER ARM OFF", "icon": "button", "part": "throttle.base.button.61", "cell": [6, 3, 0]}, {"input": "JOY_BTN62", "label": "JMR SOURCE OFF", "icon": "button", "part": "throttle.base.button.62", "cell": [7, 3, 0]}, {"input": "JOY_BTN63", "label": "AP ROLL ATT HOLD", "icon": "button", "part": "throttle.base.button.63", "cell": [8, 3, 0]}, {"input": "JOY_BTN64", "label": "AP PITCH A/P OFF", "icon": "button", "part": "throttle.base.button.64", "cell": [9, 3, 0]}]},
+      {"id": "stack:throttle.button.4", "title": "speed brake: aft (extend) / forward (retract) / centre (virtual button, mode B)", "parts": ["throttle.button.4", "throttle.button.5", "throttle.button.13"], "side": "right", "x": 1138, "y": 345, "width": 300, "modifier": true, "spot": [0.677, 0.32], "rows": [{"input": "JOY_BTN9", "label": "speed brake aft (extend) Press", "icon": "button", "part": "throttle.button.4"}, {"input": "JOY_BTN10", "label": "speed brake forward (retract) Press", "icon": "button", "part": "throttle.button.5"}, {"input": "JOY_BTN21", "label": "speed brake centre (virtual button, mode B) Press", "icon": "button", "part": "throttle.button.13"}]},
+      {"id": "throttle.ministick", "title": "radar cursor push (ENABLE)", "parts": ["throttle.ministick"], "side": "right", "x": 1138, "y": 505, "width": 300, "modifier": true, "spot": [0.7, 0.419], "rows": [{"input": "JOY_BTN12", "label": "Press", "icon": "button", "part": "throttle.ministick"}, {"input": "JOY_X", "label": "X (X)", "icon": "axis", "part": "throttle.ministick"}, {"input": "JOY_Y", "label": "Y (Y)", "icon": "axis", "part": "throttle.ministick"}]},
+      {"id": "throttle.axis.main", "title": "throttle", "parts": ["throttle.axis.main"], "side": "left", "x": 16, "y": 406.5, "width": 300, "modifier": true, "spot": [0.47, 0.36], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "throttle.axis.main"}]},
+      {"id": "throttle.detent.cutoff", "title": "CUT OFF", "parts": ["throttle.detent.cutoff"], "side": "left", "x": 16, "y": 452.6, "width": 300, "modifier": true, "spot": [0.27, 0.42], "rows": [{"input": "JOY_BTN18", "label": "Press", "icon": "button", "part": "throttle.detent.cutoff"}]},
+      {"id": "throttle.detent.afterburner", "title": "AFTERBURNER", "parts": ["throttle.detent.afterburner"], "side": "other", "x": 702, "y": 958, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN19", "label": "Press", "icon": "button", "part": "throttle.detent.afterburner"}]},
+      {"id": "throttle.hat.1", "title": "COMM switch", "parts": ["throttle.hat.1"], "side": "top", "x": 808, "y": 16, "width": 300, "modifier": true, "spot": [0.735, 0.255], "rows": [{"input": "JOY_BTN5", "label": "Press", "icon": "button", "part": "throttle.hat.1"}, {"input": "JOY_BTN2", "label": "Up", "icon": "up", "part": "throttle.hat.1"}, {"input": "JOY_BTN3", "label": "Right", "icon": "right", "part": "throttle.hat.1"}, {"input": "JOY_BTN1", "label": "Left", "icon": "left", "part": "throttle.hat.1"}, {"input": "JOY_BTN4", "label": "Down", "icon": "down", "part": "throttle.hat.1"}]},
+      {"id": "throttle.axis.rotary.1", "title": "MAN RNG knob", "parts": ["throttle.axis.rotary.1"], "side": "right", "x": 1138, "y": 265, "width": 300, "modifier": true, "spot": [0.793, 0.224], "rows": [{"input": "JOY_RX", "label": "RX", "icon": "axis", "part": "throttle.axis.rotary.1"}]},
+      {"id": "throttle.axis.rotary.2", "title": "ANT ELEV knob", "parts": ["throttle.axis.rotary.2"], "side": "right", "x": 1138, "y": 425, "width": 300, "modifier": true, "spot": [0.83, 0.385], "rows": [{"input": "JOY_RY", "label": "RY", "icon": "axis", "part": "throttle.axis.rotary.2"}]},
+      {"id": "throttle.button.1", "title": "MAN RNG / UNCAGE knob push (RX knob)", "parts": ["throttle.button.1"], "side": "right", "x": 1138, "y": 305, "width": 300, "modifier": true, "spot": [0.807, 0.24], "rows": [{"input": "JOY_BTN6", "label": "Press", "icon": "button", "part": "throttle.button.1"}]},
+      {"id": "throttle.button.2", "title": "DOGFIGHT switch: DOGFIGHT", "parts": ["throttle.button.2"], "side": "other", "x": 1008, "y": 958, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN7", "label": "Press", "icon": "button", "part": "throttle.button.2"}]},
+      {"id": "throttle.button.3", "title": "DOGFIGHT switch: MISSILE OVERRIDE", "parts": ["throttle.button.3"], "side": "other", "x": 16, "y": 1198, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN8", "label": "Press", "icon": "button", "part": "throttle.button.3"}]},
+      {"id": "throttle.button.6", "title": "large thumb pushbutton", "parts": ["throttle.button.6"], "side": "right", "x": 1138, "y": 465, "width": 300, "modifier": true, "spot": [0.797, 0.404], "rows": [{"input": "JOY_BTN11", "label": "Press", "icon": "button", "part": "throttle.button.6"}]},
+      {"id": "throttle.button.7", "title": "Throttle button 7", "parts": ["throttle.button.7"], "side": "other", "x": 322, "y": 1198, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN13", "label": "Press", "icon": "button", "part": "throttle.button.7"}]},
+      {"id": "throttle.button.8", "title": "Throttle button 8", "parts": ["throttle.button.8"], "side": "other", "x": 628, "y": 1198, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN14", "label": "Press", "icon": "button", "part": "throttle.button.8"}]},
+      {"id": "throttle.button.9", "title": "Throttle button 9", "parts": ["throttle.button.9"], "side": "other", "x": 934, "y": 1198, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN15", "label": "Press", "icon": "button", "part": "throttle.button.9"}]},
+      {"id": "throttle.button.10", "title": "rear lever", "parts": ["throttle.button.10"], "side": "other", "x": 16, "y": 1238, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN16", "label": "Press", "icon": "button", "part": "throttle.button.10"}]},
+      {"id": "throttle.button.11", "title": "CHAFF/FLARE slap switch", "parts": ["throttle.button.11"], "side": "top", "x": 502, "y": 96, "width": 300, "modifier": true, "spot": [0.485, 0.185], "rows": [{"input": "JOY_BTN17", "label": "Press", "icon": "button", "part": "throttle.button.11"}]},
+      {"id": "throttle.button.12", "title": "DOGFIGHT switch centre (virtual button, mode B)", "parts": ["throttle.button.12"], "side": "other", "x": 322, "y": 1238, "width": 300, "modifier": true, "rows": [{"input": "JOY_BTN20", "label": "Press", "icon": "button", "part": "throttle.button.12"}]}
     ],
     "lines": [
-      {"table": "throttle.detent.cutoff", "points": [[547.4, 396.6], [316, 396.6]]},
-      {"table": "throttle.axis.rotary.1", "points": [[949, 246], [1120, 246], [1120, 137.7], [1144, 137.7]]},
-      {"table": "throttle.button.1", "points": [[959.8, 258.3], [1126, 258.3], [1126, 177.7], [1144, 177.7]]},
-      {"table": "throttle.hat.1", "points": [[904.5, 269.8], [1132, 269.8], [1132, 217.7], [1144, 217.7]]},
-      {"table": "stack:throttle.button.7", "points": [[859.9, 319.8], [1120, 319.8], [1120, 337.7], [1144, 337.7]]},
-      {"table": "throttle.axis.rotary.2", "points": [[977.4, 369.7], [1132, 369.7], [1132, 417.7], [1144, 417.7]]},
-      {"table": "throttle.button.6", "points": [[952.1, 384.3], [1126, 384.3], [1126, 457.7], [1144, 457.7]]},
-      {"table": "throttle.ministick", "points": [[877.6, 395.8], [1120, 395.8], [1120, 497.7], [1144, 497.7]]},
-      {"table": "throttle.button.11", "points": [[712.5, 216.1], [712.5, 50]]}
+      {"table": "throttle.axis.main", "points": [[701, 430.5], [316, 430.5]]},
+      {"table": "throttle.detent.cutoff", "points": [[547.4, 476.6], [316, 476.6]]},
+      {"table": "throttle.axis.rotary.1", "points": [[949, 326], [1120, 326], [1120, 289], [1138, 289]]},
+      {"table": "throttle.button.1", "points": [[959.8, 338.3], [1120, 338.3], [1120, 329], [1138, 329]]},
+      {"table": "stack:throttle.button.4", "points": [[859.9, 399.8], [1120, 399.8], [1120, 369], [1138, 369]]},
+      {"table": "throttle.axis.rotary.2", "points": [[977.4, 449.7], [1120, 449.7], [1120, 449], [1138, 449]]},
+      {"table": "throttle.button.6", "points": [[952.1, 464.3], [1126, 464.3], [1126, 489], [1138, 489]]},
+      {"table": "throttle.ministick", "points": [[877.6, 475.8], [1120, 475.8], [1120, 529], [1138, 529]]},
+      {"table": "throttle.button.11", "points": [[712.5, 296.1], [712.5, 142], [652, 142], [652, 130]]},
+      {"table": "throttle.hat.1", "points": [[904.5, 349.8], [904.5, 142], [958, 142], [958, 130]]}
     ]
   }
 }

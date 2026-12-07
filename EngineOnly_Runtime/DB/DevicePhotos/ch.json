@@ -97,6 +97,25 @@
       "confidence": "high",
       "shows": ["quadrant.axis.lever.1", "quadrant.axis.lever.2", "quadrant.axis.lever.3", "quadrant.axis.lever.4", "quadrant.axis.lever.5", "quadrant.axis.lever.6", "quadrant.button.1", "quadrant.button.10", "quadrant.button.11", "quadrant.button.12", "quadrant.button.2", "quadrant.button.3", "quadrant.button.4", "quadrant.button.5", "quadrant.button.6", "quadrant.button.7", "quadrant.button.8", "quadrant.button.9"],
       "archive": "https://web.archive.org/web/20251215165916id_/https://www.chproducts.com/Throttle-Quadrant-v13-p-180.html-!do=ZG89dGh1bWJuYWlsZXIuZ2V0JnNyYz1pbWFnZXMlMkZjaHByb2R1Y3RzJTJGcHJvZHVjdHMlMkZTaW11bGF0aW9uJTJGVFEyLmpwZyZ2ZXJzaW9uPXByb2R1Y3RzLmxpZ2h0.jpeg"
+    },
+    {
+      "model": "ch-gamestick-3d",
+      "url": "http://www.chproducts.com/media/jpeg/gamestick3dusb.jpg",
+      "view": "three-quarter",
+      "page": "http://www.chproducts.com/usb/gs3d-usb.html",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20001010081159id_/http://www.chproducts.com:80/media/jpeg/gamestick3dusb.jpg",
+      "sha256": "827b75af2de8e986e6efa4dd3644bb7deca871904a844a53385f54f8dca3c03f"
+    },
+    {
+      "model": "ch-multi-function-panel",
+      "url": "https://chproducts.com/Multi-Function-Panel-v13-d-724.html-do=thumbnailer.get&src=images-chproducts-products-Simulation-mfp.jpg&w=200&h=200&method=surface&quality=80.jpeg",
+      "view": "main",
+      "page": "https://chproducts.com/Multi-Function-Panel-v13-d-724.html",
+      "sha256": "8c1655a8ce9f3321e5d9d6ff75ad1f1b88780a77814b39899a293f4621ece651",
+      "confidence": "medium",
+      "width": 248,
+      "height": 161
     }
   ]
 }

@@ -696,7 +696,7 @@ public sealed class JoystickCaptureService : IJoystickCaptureService
         }
         catch (Exception ex)
         {
-            warnings?.Add("DirectInput capture setup failed: " + ex.Message);
+            warnings?.Add("DirectInput capture setup failed: " + UiErrors.Text(ex));
         }
         finally
         {
@@ -863,7 +863,7 @@ public sealed class JoystickCaptureService : IJoystickCaptureService
         }
         catch (Exception ex)
         {
-            error = "DirectInput device configure failed: " + ex.Message;
+            error = "DirectInput device configure failed: " + UiErrors.Text(ex);
             return false;
         }
         finally

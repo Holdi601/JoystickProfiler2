@@ -51,7 +51,7 @@ namespace JoyPro.DeviceReference
             if (model == null)
                 return "buttonbox";
             string text = (model.Id + " " + model.Name).ToLowerInvariant();
-            if (Regex.IsMatch(text, @"\bvjoy\b|virtual"))
+            if (model.Virtual || Regex.IsMatch(text, @"\bvjoy\b|virtual|simhub"))
                 return "virtual";
             if (Regex.IsMatch(text, @"keyboard|wooting|keychron|razer huntsman"))
                 return "keyboard";
@@ -74,7 +74,7 @@ namespace JoyPro.DeviceReference
             }
             if (Regex.IsMatch(text, @"xbox|gamepad|dualsense|dualshock|controller \(|game ?pad"))
                 return "gamepad";
-            if (Regex.IsMatch(text, @"\bwheel\b|g29|g920|g923|fanatec|\bmoza r\d"))
+            if (Regex.IsMatch(text, @"\bwheel\b|g29|g920|g923|fanatec|\bmoza r\d|shifter|handbrake"))
                 return "wheel";
             return "buttonbox";
         }
@@ -83,13 +83,13 @@ namespace JoyPro.DeviceReference
         public static string Guess(DeviceProbe probe)
         {
             string name = probe == null ? string.Empty : (probe.ProductName + " " + probe.InstanceName).ToLowerInvariant();
-            if (Regex.IsMatch(name, @"\bvjoy\b|virtual"))
+            if (Regex.IsMatch(name, @"\bvjoy\b|virtual|simhub|remapper bridge"))
                 return "virtual";
             if (Regex.IsMatch(name, @"keyboard|wooting|keychron"))
                 return "keyboard";
             if (Regex.IsMatch(name, @"xbox|gamepad|dualsense|dualshock|wireless controller|game ?pad|\bpad\b"))
                 return "gamepad";
-            if (Regex.IsMatch(name, @"\bwheel\b|g29|g920|g923|fanatec|racing"))
+            if (Regex.IsMatch(name, @"\bwheel\b|g29|g920|g923|fanatec|racing|shifter|handbrake"))
                 return "wheel";
             string kind = DeviceGeneric.GuessKind(probe);
             if (kind == "panel")

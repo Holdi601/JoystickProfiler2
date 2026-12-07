@@ -1,0 +1,327 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "moza-ampcd",
+  "photo": {"kind": "vendor", "url": "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/MOZAAMPCDDisplayPanel.png", "sha256": "b6d69b1310604cea3498a85eee6ffd4594b996d71fb9a2ab6136d236f1c9e79c", "view": "three-quarter"},
+  "markers": {
+    "mfd.center.osb.t1": [0.378, 0.27],
+    "mfd.center.osb.t2": [0.439, 0.269],
+    "mfd.center.osb.t3": [0.499, 0.268],
+    "mfd.center.osb.t4": [0.559, 0.267],
+    "mfd.center.osb.t5": [0.617, 0.265],
+    "mfd.center.osb.b1": [0.423, 0.776],
+    "mfd.center.osb.b2": [0.486, 0.77],
+    "mfd.center.osb.b3": [0.546, 0.763],
+    "mfd.center.osb.b4": [0.608, 0.756],
+    "mfd.center.osb.b5": [0.666, 0.749],
+    "mfd.center.osb.l1": [0.275, 0.406],
+    "mfd.center.osb.l2": [0.28, 0.472],
+    "mfd.center.osb.l3": [0.285, 0.537],
+    "mfd.center.osb.l4": [0.292, 0.606],
+    "mfd.center.osb.l5": [0.298, 0.675],
+    "mfd.center.osb.r1": [0.73, 0.384],
+    "mfd.center.osb.r2": [0.738, 0.446],
+    "mfd.center.osb.r3": [0.744, 0.508],
+    "mfd.center.osb.r4": [0.75, 0.571],
+    "mfd.center.osb.r5": [0.756, 0.634],
+    "mfd.center.rocker.daynight": [0.322, 0.253],
+    "panel.axis.1": [0.502, 0.203],
+    "mfd.center.rocker.sym": [0.662, 0.24],
+    "mfd.center.rocker.gain": [0.307, 0.761],
+    "mfd.center.rocker.cont": [0.766, 0.71]
+  },
+  "parts": {
+    "mfd.center.osb.t1": {
+      "type": "osb",
+      "name": "OSB T1",
+      "inputs": [
+        {"input": "JOY_BTN20", "control": "mfd.center.osb.T1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "top row, 1. from the left (20)"
+    },
+    "mfd.center.osb.t2": {
+      "type": "osb",
+      "name": "OSB T2",
+      "inputs": [
+        {"input": "JOY_BTN19", "control": "mfd.center.osb.T2"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "top row, 2. from the left (19)"
+    },
+    "mfd.center.osb.t3": {
+      "type": "osb",
+      "name": "OSB T3",
+      "inputs": [
+        {"input": "JOY_BTN18", "control": "mfd.center.osb.T3"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "top row, 3. from the left (18)"
+    },
+    "mfd.center.osb.t4": {
+      "type": "osb",
+      "name": "OSB T4",
+      "inputs": [
+        {"input": "JOY_BTN17", "control": "mfd.center.osb.T4"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "top row, 4. from the left (17)"
+    },
+    "mfd.center.osb.t5": {
+      "type": "osb",
+      "name": "OSB T5",
+      "inputs": [
+        {"input": "JOY_BTN16", "control": "mfd.center.osb.T5"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "top row, 5. from the left (16)"
+    },
+    "mfd.center.osb.b1": {
+      "type": "osb",
+      "name": "OSB B1",
+      "inputs": [
+        {"input": "JOY_BTN6", "control": "mfd.center.osb.B1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "bottom row, 1. from the left (6)"
+    },
+    "mfd.center.osb.b2": {
+      "type": "osb",
+      "name": "OSB B2",
+      "inputs": [
+        {"input": "JOY_BTN7", "control": "mfd.center.osb.B2"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "bottom row, 2. from the left (7)"
+    },
+    "mfd.center.osb.b3": {
+      "type": "osb",
+      "name": "OSB B3",
+      "inputs": [
+        {"input": "JOY_BTN8", "control": "mfd.center.osb.B3"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "bottom row, 3. from the left (8)"
+    },
+    "mfd.center.osb.b4": {
+      "type": "osb",
+      "name": "OSB B4",
+      "inputs": [
+        {"input": "JOY_BTN9", "control": "mfd.center.osb.B4"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "bottom row, 4. from the left (9)"
+    },
+    "mfd.center.osb.b5": {
+      "type": "osb",
+      "name": "OSB B5",
+      "inputs": [
+        {"input": "JOY_BTN10", "control": "mfd.center.osb.B5"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "bottom row, 5. from the left (10)"
+    },
+    "mfd.center.osb.l1": {
+      "type": "osb",
+      "name": "OSB L1",
+      "inputs": [
+        {"input": "JOY_BTN1", "control": "mfd.center.osb.L1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "left column, 1. from the top (1)"
+    },
+    "mfd.center.osb.l2": {
+      "type": "osb",
+      "name": "OSB L2",
+      "inputs": [
+        {"input": "JOY_BTN2", "control": "mfd.center.osb.L2"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "left column, 2. from the top (2)"
+    },
+    "mfd.center.osb.l3": {
+      "type": "osb",
+      "name": "OSB L3",
+      "inputs": [
+        {"input": "JOY_BTN3", "control": "mfd.center.osb.L3"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "left column, 3. from the top (3)"
+    },
+    "mfd.center.osb.l4": {
+      "type": "osb",
+      "name": "OSB L4",
+      "inputs": [
+        {"input": "JOY_BTN4", "control": "mfd.center.osb.L4"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "left column, 4. from the top (4)"
+    },
+    "mfd.center.osb.l5": {
+      "type": "osb",
+      "name": "OSB L5",
+      "inputs": [
+        {"input": "JOY_BTN5", "control": "mfd.center.osb.L5"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "left column, 5. from the top (5)"
+    },
+    "mfd.center.osb.r1": {
+      "type": "osb",
+      "name": "OSB R1",
+      "inputs": [
+        {"input": "JOY_BTN15", "control": "mfd.center.osb.R1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "right column, 1. from the top (15)"
+    },
+    "mfd.center.osb.r2": {
+      "type": "osb",
+      "name": "OSB R2",
+      "inputs": [
+        {"input": "JOY_BTN14", "control": "mfd.center.osb.R2"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "right column, 2. from the top (14)"
+    },
+    "mfd.center.osb.r3": {
+      "type": "osb",
+      "name": "OSB R3",
+      "inputs": [
+        {"input": "JOY_BTN13", "control": "mfd.center.osb.R3"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "right column, 3. from the top (13)"
+    },
+    "mfd.center.osb.r4": {
+      "type": "osb",
+      "name": "OSB R4",
+      "inputs": [
+        {"input": "JOY_BTN12", "control": "mfd.center.osb.R4"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "right column, 4. from the top (12)"
+    },
+    "mfd.center.osb.r5": {
+      "type": "osb",
+      "name": "OSB R5",
+      "inputs": [
+        {"input": "JOY_BTN11", "control": "mfd.center.osb.R5"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "right column, 5. from the top (11)"
+    },
+    "mfd.center.rocker.daynight": {
+      "type": "rocker",
+      "name": "DAY / NGT rocker",
+      "inputs": [
+        {"input": "JOY_BTN22", "control": "mfd.center.rocker.daynight.up"},
+        {"input": "JOY_BTN21", "control": "mfd.center.rocker.daynight.down"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "rocker at the upper left corner, DAY up / NGT down (22, 21)"
+    },
+    "panel.axis.1": {
+      "type": "knob",
+      "name": "OFF / BRT knob",
+      "inputs": [
+        {"input": "JOY_RX", "control": "panel.axis.1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "knob at the top centre, OFF / BRT (RX)"
+    },
+    "mfd.center.rocker.sym": {
+      "type": "rocker",
+      "name": "SYM rocker",
+      "inputs": [
+        {"input": "JOY_BTN24", "control": "mfd.center.rocker.sym.up"},
+        {"input": "JOY_BTN23", "control": "mfd.center.rocker.sym.down"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "rocker at the upper right corner, SYM up / down (24, 23)"
+    },
+    "mfd.center.rocker.gain": {
+      "type": "rocker",
+      "name": "GAIN rocker",
+      "inputs": [
+        {"input": "JOY_BTN26", "control": "mfd.center.rocker.gain.up"},
+        {"input": "JOY_BTN25", "control": "mfd.center.rocker.gain.down"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "rocker at the lower left corner, GAIN up / down (26, 25)"
+    },
+    "mfd.center.rocker.cont": {
+      "type": "rocker",
+      "name": "CONT rocker",
+      "inputs": [
+        {"input": "JOY_BTN28", "control": "mfd.center.rocker.cont.up"},
+        {"input": "JOY_BTN27", "control": "mfd.center.rocker.cont.down"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "rocker at the lower right corner, CONT up / down (28, 27)"
+    }
+  },
+  "unplaced": {},
+  "candidates": {},
+  "source": "JoyPro curated on the maker's AMPCD photo (2026-12-06), seen from the front-left and slightly from above; every control visible",
+  "mappingSource": "Numbers from one user's DCS F/A-18C and Falcon BMS binds of one unit (not the maker), 2026-12-06: the push buttons run clockwise from the lower left like the DDIs (1-5 left column as buttons 5-1, 6-10 top row as 20-16, 11-15 right column as 15-11, 16-20 bottom row as 10-6); 21/22 NGT/DAY, 23/24 SYM down/up, 25/26 GAIN down/up, 27/28 CONT down/up; Rx OFF/BRT knob",
+  "confidence": "medium",
+  "note": "Catalog names: T1-T5 and B1-B5 run left to right, L1-L5 and R1-R5 top to bottom (T1 = 20, B1 = 6, L1 = 1, R1 = 15).",
+  "callouts": {
+    "version": 1,
+    "width": 4402,
+    "height": 2217,
+    "picture": [1201, 179, 2000, 2000],
+    "rowHeight": 48,
+    "mainWidth": 408,
+    "modWidth": 264,
+    "otherY": -1,
+    "tables": [
+      {"id": "grid:mfd.center.osb.t1", "title": "Buttons Center OSB t1 - t5", "parts": ["mfd.center.osb.t1", "mfd.center.osb.t2", "mfd.center.osb.t3", "mfd.center.osb.t4", "mfd.center.osb.t5"], "side": "left", "x": 38, "y": 713.3, "width": 1105, "grid": true, "columns": 5, "modifier": false, "spot": [0.4984, 0.2678], "rows": [{"input": "JOY_BTN20", "label": "T1", "icon": "button", "part": "mfd.center.osb.t1", "cell": [0, 0, 0]}, {"input": "JOY_BTN19", "label": "T2", "icon": "button", "part": "mfd.center.osb.t2", "cell": [0, 1, 0]}, {"input": "JOY_BTN18", "label": "T3", "icon": "button", "part": "mfd.center.osb.t3", "cell": [0, 2, 0]}, {"input": "JOY_BTN17", "label": "T4", "icon": "button", "part": "mfd.center.osb.t4", "cell": [0, 3, 0]}, {"input": "JOY_BTN16", "label": "T5", "icon": "button", "part": "mfd.center.osb.t5", "cell": [0, 4, 0]}]},
+      {"id": "grid:mfd.center.osb.r1", "title": "Buttons Center OSB r1 - r5", "parts": ["mfd.center.osb.r1", "mfd.center.osb.r2", "mfd.center.osb.r3", "mfd.center.osb.r4", "mfd.center.osb.r5"], "side": "right", "x": 3259, "y": 1137.2, "width": 462, "grid": true, "modifier": false, "spot": [0.7436, 0.5086], "rows": [{"input": "JOY_BTN15", "label": "R1", "icon": "button", "part": "mfd.center.osb.r1", "cell": [0, 0, 0]}, {"input": "JOY_BTN14", "label": "R2", "icon": "button", "part": "mfd.center.osb.r2", "cell": [1, 0, 0]}, {"input": "JOY_BTN13", "label": "R3", "icon": "button", "part": "mfd.center.osb.r3", "cell": [2, 0, 0]}, {"input": "JOY_BTN12", "label": "R4", "icon": "button", "part": "mfd.center.osb.r4", "cell": [3, 0, 0]}, {"input": "JOY_BTN11", "label": "R5", "icon": "button", "part": "mfd.center.osb.r5", "cell": [4, 0, 0]}]},
+      {"id": "grid:mfd.center.osb.l1", "title": "Buttons Center OSB l1 - l5", "parts": ["mfd.center.osb.l1", "mfd.center.osb.l2", "mfd.center.osb.l3", "mfd.center.osb.l4", "mfd.center.osb.l5"], "side": "left", "x": 681, "y": 1198.4, "width": 462, "grid": true, "modifier": false, "spot": [0.286, 0.5392], "rows": [{"input": "JOY_BTN1", "label": "L1", "icon": "button", "part": "mfd.center.osb.l1", "cell": [0, 0, 0]}, {"input": "JOY_BTN2", "label": "L2", "icon": "button", "part": "mfd.center.osb.l2", "cell": [1, 0, 0]}, {"input": "JOY_BTN3", "label": "L3", "icon": "button", "part": "mfd.center.osb.l3", "cell": [2, 0, 0]}, {"input": "JOY_BTN4", "label": "L4", "icon": "button", "part": "mfd.center.osb.l4", "cell": [3, 0, 0]}, {"input": "JOY_BTN5", "label": "L5", "icon": "button", "part": "mfd.center.osb.l5", "cell": [4, 0, 0]}]},
+      {"id": "grid:mfd.center.osb.b1", "title": "Buttons Center OSB b1 - b5", "parts": ["mfd.center.osb.b1", "mfd.center.osb.b2", "mfd.center.osb.b3", "mfd.center.osb.b4", "mfd.center.osb.b5"], "side": "right", "x": 3259, "y": 1665.3, "width": 1105, "grid": true, "columns": 5, "modifier": false, "spot": [0.5458, 0.7628], "rows": [{"input": "JOY_BTN6", "label": "B1", "icon": "button", "part": "mfd.center.osb.b1", "cell": [0, 0, 0]}, {"input": "JOY_BTN7", "label": "B2", "icon": "button", "part": "mfd.center.osb.b2", "cell": [0, 1, 0]}, {"input": "JOY_BTN8", "label": "B3", "icon": "button", "part": "mfd.center.osb.b3", "cell": [0, 2, 0]}, {"input": "JOY_BTN9", "label": "B4", "icon": "button", "part": "mfd.center.osb.b4", "cell": [0, 3, 0]}, {"input": "JOY_BTN10", "label": "B5", "icon": "button", "part": "mfd.center.osb.b5", "cell": [0, 4, 0]}]},
+      {"id": "mfd.center.rocker.cont", "title": "CONT", "parts": ["mfd.center.rocker.cont"], "side": "right", "x": 3259, "y": 1520.3, "width": 720, "modifier": true, "spot": [0.766, 0.71], "rows": [{"input": "JOY_BTN28", "label": "Up", "icon": "up", "part": "mfd.center.rocker.cont"}, {"input": "JOY_BTN27", "label": "Down", "icon": "down", "part": "mfd.center.rocker.cont"}]},
+      {"id": "mfd.center.rocker.daynight", "title": "DAY/NGT", "parts": ["mfd.center.rocker.daynight"], "side": "left", "x": 423, "y": 568.3, "width": 720, "modifier": true, "spot": [0.322, 0.253], "rows": [{"input": "JOY_BTN22", "label": "Up", "icon": "up", "part": "mfd.center.rocker.daynight"}, {"input": "JOY_BTN21", "label": "Down", "icon": "down", "part": "mfd.center.rocker.daynight"}]},
+      {"id": "mfd.center.rocker.gain", "title": "GAIN", "parts": ["mfd.center.rocker.gain"], "side": "left", "x": 423, "y": 1642, "width": 720, "modifier": true, "spot": [0.307, 0.761], "rows": [{"input": "JOY_BTN26", "label": "Up", "icon": "up", "part": "mfd.center.rocker.gain"}, {"input": "JOY_BTN25", "label": "Down", "icon": "down", "part": "mfd.center.rocker.gain"}]},
+      {"id": "mfd.center.rocker.sym", "title": "SYM", "parts": ["mfd.center.rocker.sym"], "side": "right", "x": 3259, "y": 600, "width": 720, "modifier": true, "spot": [0.662, 0.24], "rows": [{"input": "JOY_BTN24", "label": "Up", "icon": "up", "part": "mfd.center.rocker.sym"}, {"input": "JOY_BTN23", "label": "Down", "icon": "down", "part": "mfd.center.rocker.sym"}]},
+      {"id": "panel.axis.1", "title": "OFF BRT", "parts": ["panel.axis.1"], "side": "top", "x": 1845, "y": 38, "width": 720, "modifier": true, "spot": [0.502, 0.203], "rows": [{"input": "JOY_RX", "label": "RX", "icon": "axis", "part": "panel.axis.1"}]}
+    ],
+    "lines": [
+      {"table": "mfd.center.rocker.daynight", "points": [[1845, 685], [1172, 685], [1172, 627.3], [1143, 627.3]]},
+      {"table": "grid:mfd.center.osb.t1", "points": [[2197.8, 714.6], [1172, 714.6], [1172, 772.3], [1143, 772.3]]},
+      {"table": "grid:mfd.center.osb.l1", "points": [[1773, 1257.4], [1143, 1257.4]]},
+      {"table": "mfd.center.rocker.gain", "points": [[1815, 1701], [1143, 1701]]},
+      {"table": "mfd.center.rocker.sym", "points": [[2525, 659], [3259, 659]]},
+      {"table": "grid:mfd.center.osb.r1", "points": [[2688.2, 1196.2], [3259, 1196.2]]},
+      {"table": "mfd.center.rocker.cont", "points": [[2733, 1599], [3230, 1599], [3230, 1579.3], [3259, 1579.3]]},
+      {"table": "grid:mfd.center.osb.b1", "points": [[2292.6, 1704.6], [3230, 1704.6], [3230, 1724.3], [3259, 1724.3]]},
+      {"table": "panel.axis.1", "points": [[2205, 585], [2205, 121]]}
+    ]
+  }
+}

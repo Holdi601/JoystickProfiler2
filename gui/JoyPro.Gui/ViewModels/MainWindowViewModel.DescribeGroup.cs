@@ -491,7 +491,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex)
         {
-            LlmDownloadText = T("Download failed: {0}", ex.Message);
+            LlmDownloadText = T("Download failed: {0}", Services.UiErrors.Text(ex));
         }
         finally
         {
@@ -534,7 +534,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            LlmDownloadText = T("Could not stop the download: {0}", ex.Message);
+            LlmDownloadText = T("Could not stop the download: {0}", Services.UiErrors.Text(ex));
         }
     }
 

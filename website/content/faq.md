@@ -34,6 +34,11 @@ Open **Binds**, click a game control in the list, click **Record input** and pre
 the game again: **Export**, **Export ticked games**. See [[page:how-do-i/change-one-button.html|Change one button
 later]].
 
+**JoyPro says it cannot save its files.**
+Windows does not let JoyPro write to that folder. Mostly this is Controlled folder access in Windows Security, and it
+blocks JoyPro even when you run it as administrator. Press **Use the suggested folder** in JoyPro's question, or allow
+JoyPro in Windows Security. See [[page:getting-started/install.html|Install and update]].
+
 **How do I undo the quick setup?**
 **Undo last export** on the game's card (Export page) puts the game's old buttons back. Ctrl+Z takes it back in
 JoyPro. See [[page:how-do-i/undo-quick-setup.html|Undo the quick setup]].
@@ -42,6 +47,16 @@ JoyPro. See [[page:how-do-i/undo-quick-setup.html|Undo the quick setup]].
 It still works. JoyPro sets it up like a usual one of its kind: moving the stick steers, button 1 fires, the first hat
 trims, the first lever is the throttle. Tell us about it on the [Discord](https://discord.gg/yK4gQA9xgk), with the
 support file. See [[page:getting-started/supported-devices.html|Supported devices]].
+
+**JoyPro shows the wrong model for my device.**
+Press **Wrong device?** on the device's card (Start page, Settings > Devices or the setup) and pick the real device
+from the list. JoyPro remembers it. With problem reports switched on, the next version recognises the device for
+everyone.
+
+**I use another grip on my base for some aircraft.**
+Tick **I swap grips on this base between aircraft** next to the grip list (setup or Layout page). Then JoyPro asks
+which grip you fly each aircraft with. See [[page:how-do-i/grip-per-aircraft.html|Fly each aircraft with its own
+grip]].
 
 **Where do I see my binds in the cockpit?**
 In DCS, on the kneeboard. Layout page, **Cheat sheets**, **Put on the kneeboard**. See
@@ -75,7 +90,9 @@ has to ask you for a second file.
 5. Press **Open GitHub Issue Page** and drag the zip into the issue, or post it on the
    [Discord](https://discord.gg/yK4gQA9xgk).
 
-Nothing is uploaded by JoyPro itself. Your Windows user name is replaced in every text of the file.
+The support file is never uploaded by JoyPro itself. Your Windows user name is replaced in every text of the file.
+
+Short automatic problem reports are something else: see below.
 :::
 
 :::layer advanced
@@ -89,6 +106,20 @@ files and JoyPro 1's profiles.
 :::layer technical
 The support file is made by [[cli:support bundle]] (`--list` shows the contents without writing).
 :::
+
+## Automatic problem reports
+
+JoyPro asks once, in the welcome or on the Start page: **Send problem reports automatically?**
+
+- **Yes, send them**: when JoyPro crashes, cannot write a file, or you pick the real model with **Wrong device?**,
+  JoyPro sends a short report. It becomes a public issue on JoyPro's GitHub page, so the problem gets fixed without you
+  writing anything.
+- **No, keep them on this PC**: nothing is sent. The reports wait in Settings > **Report a problem**. **Send now**
+  sends them, **Delete** throws them away.
+
+Sent: the error text, the JoyPro and Windows version, your devices with their USB ids and the names of the files
+JoyPro touched. Not sent: your profile and binds (unless you tick it), your name, e-mail addresses or folder paths with
+your user name. Settings > **Privacy** changes your answer at any time. See [[doc:privacy|Privacy]].
 
 ## The game watcher asks "Take the changes into your profile?"
 
@@ -138,7 +169,10 @@ Imports treat devices with the same name as one device. To move binds to a new d
 (Settings, the device cards of the Layout page, or the Binds page's menu for the selected bind's device).
 
 **A game is missing.**
-Settings > Games: **Detect again**, or **Choose folder...** to link a portable install. Games JoyPro does not handle
+JoyPro finds games through Steam (also a library on another drive), the game's installer and the usual folders on every
+drive, such as `D:\Games\DCS World`, also without registry entries after a Windows reinstall. A Saved Games or
+Documents folder moved to another drive or to OneDrive is found too. If a game is still missing: Settings > Games:
+**Detect again**, or **Choose folder...** to link a portable install. Games JoyPro does not handle
 yet are listed under [[page:games/support.html|Game support]].
 
 **Can I undo a change in JoyPro?**

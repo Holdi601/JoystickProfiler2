@@ -31,6 +31,10 @@ JoyPro marks the answer that fits your games as **suggested**: with games and a 
 going as quickly as possible**, the same as **Lay it out for me** on the Start page. The tour stays one click away.
 Press **Start**.
 
+The welcome also asks once: **Send problem reports automatically?** **Yes, send them** lets JoyPro report a crash or
+a wrongly detected device by itself; **No, keep them on this PC** sends nothing. See
+[[page:faq.html#automatic-problem-reports|Automatic problem reports]].
+
 **A game is missing?** opens the list of games JoyPro found. There you can link a game that is installed somewhere
 else (a portable copy, another drive). The same list: Settings > Games > **Run setup again**.
 

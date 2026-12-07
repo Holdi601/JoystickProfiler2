@@ -386,7 +386,7 @@ public sealed partial class MainWindowViewModel
             catch (JsonException ex)
             {
                 SetCatalogRows([], []);
-                CatalogStatus = T("Could not read the catalog.") + " " + ex.Message;
+                CatalogStatus = T("Could not read the catalog.") + " " + Services.UiErrors.Text(ex);
                 JoyProLog.Warn("Catalog", "relations browse --game " + game.Game + ": the output could not be read: " + ex.Message);
                 return;
             }

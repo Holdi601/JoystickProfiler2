@@ -179,7 +179,8 @@ namespace JoyPro.Setup
             "bottom", "up", "down", "fwd", "aft", "forward", "backward", "cw", "ccw", "red", "black", "white", "grey", "gray", "silver", "ring", "mode", "modes",
             "the", "of", "a", "an", "and", "or", "with", "on", "off", "in", "out", "near", "next", "to", "below", "above", "under", "behind", "at", "single",
             "dual", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "first", "second", "third", "stage", "half", "full", "small",
-            "large", "big", "round", "metal", "folding", "rotary", "momentary", "latched", "upleft", "upright", "downleft", "downright"
+            "large", "big", "round", "metal", "folding", "rotary", "momentary", "latched", "upleft", "upright", "downleft", "downright",
+            "pedal", "pedals", "foot", "footswitch", "toe", "heel"
         };
         // Control abbreviations a description writes in capitals ("8-way POV hat").
         private static readonly HashSet<string> ControlAbbreviations = new HashSet<string>(StringComparer.Ordinal) { "POV", "BTN", "TGL", "SW", "ENC", "ROT", "HAT" };
@@ -195,7 +196,8 @@ namespace JoyPro.Setup
         }
 
         // A catalog description that only says which control it is ("4-way hat Left (buttons 5-8)", "Left position button",
-        // "Mode dial position 2", "2 (middle, below the hat)"): written in lower case and every word describes the control.
+        // "Mode dial position 2", "2 (middle, below the hat)", a foot switch's "left pedal"): written in lower case and every word
+        // describes the control.
         // A word in capitals among them is printed ("POSITION left" on the MOZA MTP is the position lights knob).
         public static bool DescribesControlOnly(string label)
         {

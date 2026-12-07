@@ -292,7 +292,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                reason = ex.Message;
+                reason = WriteProblems.Text(ex);
                 return null;
             }
         }

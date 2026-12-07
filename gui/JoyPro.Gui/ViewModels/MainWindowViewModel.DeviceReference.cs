@@ -130,7 +130,8 @@ public sealed partial class MainWindowViewModel
 
     // Shows the reference of a connected device (JoyPro device name with GUID, or its name without it) with the binds
     // of the open profile.
-    public async Task ShowDeviceReferenceForAsync(string device)
+    // gripOverride (2.7.7): the grip of the aircraft shown on the Layout page, instead of the base's.
+    public async Task ShowDeviceReferenceForAsync(string device, string? gripOverride = null)
     {
         string wanted = (device ?? string.Empty).Trim();
         if (wanted.Length == 0)
@@ -138,11 +139,26 @@ public sealed partial class MainWindowViewModel
         if (!referenceDevicesLoaded)
             await LoadDeviceReferenceDevicesAsync();
         ReferenceDeviceItem? item = DeviceReferenceDevices.FirstOrDefault(d => string.Equals(d.Device, wanted, StringComparison.OrdinalIgnoreCase))
-                                    ?? DeviceReferenceDevices.FirstOrDefault(d => string.Equals(d.DisplayName, DeviceProbe.RemoveGuid(wanted), StringComparison.OrdinalIgnoreCase));
+                                    ?? (DeviceTwins.IsTwin(wanted) ? null // (one of several of this name: never its sibling)
+                                        : DeviceReferenceDevices.FirstOrDefault(d => string.Equals(d.DisplayName, DeviceProbe.RemoveGuid(wanted), StringComparison.OrdinalIgnoreCase)));
         DeviceProbe probe = item?.Probe ?? new DeviceProbe { InstanceName = wanted };
+        // (2.7.7) One of several devices of one name, or a virtual device: the others of its name, the user's other devices
+        // and its own binds tell which device it is / stands for.
+        string shownDevice = item?.Device ?? wanted;
+        probe.Twins = DeviceReferenceDevices.Count(d => !string.Equals(d.Device, shownDevice, StringComparison.OrdinalIgnoreCase) &&
+                                                        string.Equals(DeviceProbe.RemoveGuid(d.Device), DeviceProbe.RemoveGuid(shownDevice), StringComparison.OrdinalIgnoreCase));
+        bool isVirtual = DeviceReferenceService.Identify(probe) is { Model.Virtual: true } || DeviceClasses.Guess(probe) == "virtual";
+        if (probe.Twins > 0 || isVirtual)
+        {
+            List<HudDeviceInfo> connectedInfos = DeviceReferenceDevices.Select(d => new HudDeviceInfo { Device = d.Device, Name = d.Probe.ProductName, VidPid = d.Probe.VidPid, ModelId = d.ModelId }).ToList();
+            probe.Related = RelatedModels(connectedInfos, ProfileDevices.ToList(), d => DeviceReferenceService.ChoiceOf(d), DeviceReferenceService.Catalog);
+            probe.Binds = DeviceReferenceBindings(shownDevice);
+        }
         // What the user said the device is (a grip for a base, a model, or a kind of device for an unknown one; kept
         // from an earlier answer) wins over what the engine found.
-        string? grip = DeviceReferenceService.ChoiceOf(item?.Device ?? wanted);
+        string? aircraftGrip = gripOverride ?? OwnAircraftGrip(item?.Device ?? wanted, LayoutShownAircraft);
+        layoutGripAircraft = aircraftGrip != null && OwnAircraftGrip(item?.Device ?? wanted, LayoutShownAircraft) != null ? LayoutShownAircraft : string.Empty;
+        string? grip = aircraftGrip ?? DeviceReferenceService.ChoiceOf(item?.Device ?? wanted);
         if (grip != null && (grip.StartsWith(DeviceReferenceService.ClassChoicePrefix, StringComparison.OrdinalIgnoreCase) || DeviceReferenceService.Catalog.Find(grip) != null))
             await DeviceReference.ShowDeviceAsync(probe, item?.Device ?? wanted, grip, pickedGrip: true);
         else
@@ -157,12 +173,14 @@ public sealed partial class MainWindowViewModel
     public Dictionary<string, string> DeviceReferenceBindings(string device)
     {
         string name = DeviceProbe.RemoveGuid(device);
+        // (2.7.7) One of several devices of one name (two "MOZA AB9 FFB Base", three SimHub bridges): only its own binds.
+        bool own = DeviceTwins.IsTwin(device);
         Dictionary<string, string> map = new(StringComparer.OrdinalIgnoreCase);
         // Every input of a relation (its other inputs too, multi-bind).
         foreach (IGrouping<string, BindListItem> group in AllBoundInputs()
                      .Where(b => b.HasBind && b.Input.Length > 0 &&
-                                 (string.Equals(b.Device, device, StringComparison.OrdinalIgnoreCase) || string.Equals(DeviceProbe.RemoveGuid(b.Device), name, StringComparison.OrdinalIgnoreCase) ||
-                                  SameDeviceName(b.Device, device)))
+                                 (string.Equals(b.Device, device, StringComparison.OrdinalIgnoreCase) || (own ? SameDevice(b.Device, device)
+                                     : string.Equals(DeviceProbe.RemoveGuid(b.Device), name, StringComparison.OrdinalIgnoreCase) || SameDeviceName(b.Device, device))))
                      .GroupBy(b => b.Input.Trim().ToUpperInvariant()))
         {
             map[group.Key] = string.Join(" / ", group.Select(b => b.RelationName + (b.ModifiersSummary.Length > 0 && b.ModifiersSummary is not ("-" or "<none>") ? " (+" + b.ModifiersSummary + ")" : string.Empty)).Distinct());

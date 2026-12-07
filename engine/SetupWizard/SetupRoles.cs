@@ -18,6 +18,9 @@ namespace JoyPro.Setup
         public const string LeftStick = "left-stick";
         public const string Throttle = "throttle";
         public const string Collective = "collective";
+        // (2.7.7) a second throttle next to the main one (a jet throttle and an airliner quadrant): its levers and switches
+        // take extra functions where they fit, like a panel; the main throttle keeps the throttle and the collective.
+        public const string SecondThrottle = "throttle-2";
         public const string Pedals = "pedals";
         public const string Panel = "panel";
         // (owner list 2026-11-28: keypads and displays are laid out too) a UFC / ICP / CDU keypad panel, an MFD bezel panel
@@ -30,7 +33,7 @@ namespace JoyPro.Setup
         public const string Virtual = "virtual";
         public const string Unused = "unused";
 
-        public static readonly string[] All = { MainStick, HeliStick, LeftStick, Throttle, Collective, Pedals, Panel, KeypadPanel, MfdPanel, Numpad, CockpitKeyboard, KeyboardJoystick, Virtual, Unused };
+        public static readonly string[] All = { MainStick, HeliStick, LeftStick, Throttle, SecondThrottle, Collective, Pedals, Panel, KeypadPanel, MfdPanel, Numpad, CockpitKeyboard, KeyboardJoystick, Virtual, Unused };
 
         public static string Title(string role)
         {
@@ -39,7 +42,9 @@ namespace JoyPro.Setup
                 case MainStick: return "Main stick (right hand)";
                 case HeliStick: return "Stick for helicopters";
                 case LeftStick: return "Left stick (space sims)";
-                case Throttle: return "Throttle (left hand)";
+                // (2.7.7) no hand in the name: the planner does not place by the side the throttle stands on.
+                case Throttle: return "Throttle";
+                case SecondThrottle: return "Second throttle / quadrant";
                 case Collective: return "Collective (helicopters)";
                 case Pedals: return "Pedals";
                 case Panel: return "Panel / button box";
@@ -56,14 +61,14 @@ namespace JoyPro.Setup
         // Roles whose inputs the plan binds.
         public static bool Binds(string role)
         {
-            return role == MainStick || role == HeliStick || role == LeftStick || role == Throttle || role == Collective || role == Pedals || role == Panel ||
+            return role == MainStick || role == HeliStick || role == LeftStick || role == Throttle || role == SecondThrottle || role == Collective || role == Pedals || role == Panel ||
                    role == KeypadPanel || role == MfdPanel || role == Numpad || role == CockpitKeyboard;
         }
 
         // A panel role (system switches, keypads, display keys): no hand holds it in flight.
         public static bool IsPanel(string role)
         {
-            return role == Panel || role == KeypadPanel || role == MfdPanel || role == Numpad || role == CockpitKeyboard;
+            return role == Panel || role == SecondThrottle || role == KeypadPanel || role == MfdPanel || role == Numpad || role == CockpitKeyboard;
         }
 
         // A role whose inputs take only keypad / display functions (the keypad functions on a keypad panel or the keyboard,
@@ -96,7 +101,8 @@ namespace JoyPro.Setup
                     Set(device, device.Role.Length > 0 ? device.Role : Numpad, "the keyboard: the cockpit keypads' keys in the game's keyboard column (only when you choose it)");
                 else if (kind == "virtual" || Regex.IsMatch(name, @"\bvjoy\b|vigem|virtual (joystick|device|controller)") || device.VidPid.Equals("1234:BEAD", StringComparison.OrdinalIgnoreCase))
                     Set(device, Virtual, "virtual device: binds on it are kept, the plan does not use it");
-                else if (kind == "keyboard" || Regex.IsMatch(name, @"wooting|keyboard"))
+                // (tester 2026-12-06) the name word "keyboard" never outweighs a flight kind or a stick's inputs (FSSB "RS Keyboard")
+                else if (kind == "keyboard" || (!IsStickKind(kind) && kind != "throttle" && kind != "pedals" && kind != "collective" && KeyboardByName(name, device.Axes, device.Hats)))
                     Set(device, KeyboardJoystick, "keyboard with joystick mode: an extra, kept for your keyboard binds");
                 else if (kind == "wheel" || kind == "gamepad" || kind == "other")
                     Set(device, Unused, kind == "wheel" ? "racing wheel" : kind == "gamepad" ? "gamepad: a joystick is connected, which flies better" : "not a flight device");
@@ -107,6 +113,8 @@ namespace JoyPro.Setup
                 .OrderByDescending(d => d.Connected)
                 .ThenByDescending(d => d.ProfileUses)
                 .ThenByDescending(d => !d.Generic && !d.NeedsGrip)
+                // (2.7.7) the inputs JoyPro knows of it (a base with its picked grip counts the grip's), then what it reports
+                .ThenByDescending(d => d.KnownInputs)
                 .ThenByDescending(d => d.Buttons + d.Hats * 4 + d.Axes)
                 .ThenBy(d => d.Device, StringComparer.Ordinal).ToList();
 
@@ -114,8 +122,12 @@ namespace JoyPro.Setup
             TakeFirst(pedals, Pedals, "rudder pedals: yaw / rudder and toe brakes");
             List<SetupDevice> collectives = ranked(open.Where(d => d.Kind == "collective"));
             TakeFirst(collectives, Collective, "collective: the helicopters' collective and throttle");
-            List<SetupDevice> throttles = ranked(open.Where(d => d.Kind == "throttle" || d.Kind == "quadrant"));
-            TakeFirst(throttles, Throttle, "throttle: the left hand for aircraft");
+            // A jet throttle before an airliner quadrant; a second one is the second throttle (not unused).
+            List<SetupDevice> throttles = ranked(open.Where(d => d.Kind == "throttle" || d.Kind == "quadrant"))
+                .OrderByDescending(d => d.Connected).ThenByDescending(d => d.Kind == "throttle").ToList();
+            TakeFirst(throttles, Throttle, "throttle: the aircraft's throttle (and the helicopters' collective when there is no collective)");
+            if (throttles.Count > 1 && throttles[0].ProposedRole == Throttle && throttles[1].ProposedRole.Length == 0 && throttles[1].Connected)
+                Set(throttles[1], SecondThrottle, "second throttle / quadrant: its levers and switches take extra functions where they fit (flaps, speed brake, engines); the main throttle keeps the throttle");
 
             List<SetupDevice> sticks = open.Where(d => IsStickKind(d.Kind)).ToList();
             List<SetupDevice> pads = ranked(open.Where(d => d.Kind == "gamepad"));
@@ -154,7 +166,8 @@ namespace JoyPro.Setup
                 else if (kind == "gamepad")
                     Set(device, Unused, "a second gamepad: an alternative (one device for both hands)");
                 else if (kind == "throttle" || kind == "quadrant" || kind == "collective" || kind == "pedals")
-                    Set(device, Unused, "a second " + kind + ": an alternative (one device per hand)");
+                    Set(device, Unused, kind == "pedals" ? "a second set of rudder pedals: an alternative (one set for the feet)"
+                        : "a second " + kind + ": an alternative (one device per hand)");
                 else
                     Set(device, Panel, "unknown device: used like a button box");
             }
@@ -164,6 +177,14 @@ namespace JoyPro.Setup
                 if (device.Role.Length == 0 || !All.Contains(device.Role))
                     device.Role = device.ProposedRole;
             }
+        }
+
+        // A keyboard by its name: "wooting" always, the word "keyboard" only without a stick's inputs (two axes and a hat);
+        // same rule as EngineDeviceKb.KeyboardByName (the FSSB-R3L reports "RS Keyboard").
+        public static bool KeyboardByName(string name, int axes, int hats)
+        {
+            string lower = (name ?? string.Empty).ToLowerInvariant();
+            return Regex.IsMatch(lower, @"wooting") || (Regex.IsMatch(lower, @"keyboard") && !(axes >= 2 && hats > 0));
         }
 
         public static bool IsStickKind(string kind)
@@ -276,6 +297,7 @@ namespace JoyPro.Setup
             SetupDevice main = RoleDevice(devices, MainStick);
             SetupDevice heli = RoleDevice(devices, HeliStick);
             SetupDevice throttle = RoleDevice(devices, Throttle);
+            SetupDevice secondThrottle = RoleDevice(devices, SecondThrottle);
             SetupDevice collective = RoleDevice(devices, Collective);
             SetupDevice leftStick = RoleDevice(devices, LeftStick);
             SetupDevice pedals = RoleDevice(devices, Pedals);
@@ -293,6 +315,8 @@ namespace JoyPro.Setup
                 rules.Add("Space sims: translation on the left stick " + Short(leftStick) + " (X = strafe left/right, Y = forward/back, twist = up/down), its buttons for the ship.");
             else if (throttle != null)
                 rules.Add("Space sims: no left stick: translation on the throttle's mini-stick, axes and hats (" + Short(throttle) + ").");
+            if (secondThrottle != null)
+                rules.Add("Second throttle / quadrant: " + Short(secondThrottle) + " takes extra functions on its levers and switches where they fit; the throttle stays on " + (throttle != null ? Short(throttle) : "the main throttle") + ".");
             if (pedals != null)
                 rules.Add("Pedals: yaw / rudder and toe brakes on " + Short(pedals) + ".");
             if (panels.Count > 0)
@@ -305,7 +329,7 @@ namespace JoyPro.Setup
             {
                 if (device.Role == MainStick || device.Role == HeliStick || device.Role == LeftStick)
                     rules.Add("JoyPro does not know the exact model of " + Short(device) + ". It is set up like a usual joystick: moving it steers, button 1 fires, the first hat trims. Check it in the review.");
-                else if (device.Role == Throttle || device.Role == Collective)
+                else if (device.Role == Throttle || device.Role == SecondThrottle || device.Role == Collective)
                     rules.Add("JoyPro does not know the exact model of " + Short(device) + ". It is set up like a usual throttle: its first lever is the throttle, its buttons get the other functions. Check it in the review.");
                 else
                     rules.Add("JoyPro does not know the exact model of " + Short(device) + ". Its buttons get functions by their numbers. Check it in the review.");

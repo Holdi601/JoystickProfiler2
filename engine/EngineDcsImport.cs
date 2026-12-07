@@ -256,7 +256,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add("Could not check the bind files' commands against the DCS command list: " + ex.Message);
+                result.Warnings.Add("Could not check the bind files' commands against the DCS command list: " + WriteProblems.Text(ex));
             }
         }
 
@@ -298,7 +298,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Errors.Add("Failed to enumerate DCS input files: " + ex.Message);
+                result.Errors.Add("Failed to enumerate DCS input files: " + WriteProblems.Text(ex));
                 return new List<ParsedBind>();
             }
 
@@ -848,7 +848,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add("The connected devices could not be listed for their DCS defaults: " + ex.Message);
+                result.Warnings.Add("The connected devices could not be listed for their DCS defaults: " + WriteProblems.Text(ex));
             }
 
             HashSet<string> known = new HashSet<string>(pairs.Select(p => p.Plane.Trim().ToLowerInvariant() + SignatureSeparator + p.Device.Trim().ToLowerInvariant()), StringComparer.Ordinal);
@@ -988,7 +988,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add("Skipping unreadable clean profile file: " + filePath + " (" + ex.Message + ")");
+                result.Warnings.Add("Skipping unreadable clean profile file: " + filePath + " (" + WriteProblems.Text(ex) + ")");
                 return output;
             }
 
@@ -1053,7 +1053,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add("Skipping unreadable file: " + filePath + " (" + ex.Message + ")");
+                result.Warnings.Add("Skipping unreadable file: " + filePath + " (" + WriteProblems.Text(ex) + ")");
                 return;
             }
 
@@ -2120,7 +2120,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                result.Warnings.Add("Failed to read modifiers.lua for plane '" + plane + "': " + ex.Message);
+                result.Warnings.Add("Failed to read modifiers.lua for plane '" + plane + "': " + WriteProblems.Text(ex));
                 modifierLookupByPlane[plane] = empty;
                 return empty;
             }

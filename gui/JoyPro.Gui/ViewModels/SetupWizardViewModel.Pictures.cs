@@ -30,7 +30,70 @@ public sealed partial class SetupWizardViewModel
     // The picture row of the device shown in the review.
     public DevicePictureItem? SelectedDevicePicture => DevicePictures.FirstOrDefault(p => p.Device == SelectedReviewDevice?.Id);
 
-    public bool ShowsReviewPicture => SelectedDevicePicture is { HasShownPicture: true };
+    // The bare original picture over the sheet: only while the sheet on that picture is not drawn yet (2.7.7: the
+    // tables vanished when the user chose the original picture; now the engine draws them on it or beside it).
+    public bool ShowsReviewPicture => SelectedDevicePicture is { HasShownPicture: true } && !ReviewSheetOnPhoto;
+
+    // The shown sheet is drawn on the device's original / own picture.
+    public bool ReviewSheetOnPhoto { get; private set; }
+
+    internal void SetReviewSheetOnPhoto(bool value)
+    {
+        if (ReviewSheetOnPhoto == value)
+            return;
+        ReviewSheetOnPhoto = value;
+        OnPropertyChanged(nameof(ReviewSheetOnPhoto));
+        RaisePictureState();
+    }
+
+    // The pictures the engine draws the sheets on (setup render --photo / --photo-key): per device whose original or
+    // own picture is chosen, that file (a copy as PNG when the engine cannot read its format, e.g. WebP) and the key
+    // JoyPro's photo list gives it (the maker's server may send the photo re-encoded).
+    internal HashSet<string> AddPhotoArguments(List<string> args, string folder)
+    {
+        HashSet<string> devices = new(StringComparer.Ordinal);
+        foreach (DevicePictureItem item in DevicePictures)
+        {
+            string file = item.ShownFile;
+            if (file.Length == 0 || !System.IO.File.Exists(file))
+                continue;
+            string usable = EngineReadablePicture(file, folder);
+            if (usable.Length == 0)
+                continue;
+            args.AddRange(["--photo", item.Device + "=" + usable]);
+            if (item.Mode == DevicePictureChoice.Photo && item.Photos.FirstOrDefault(p => string.Equals(p.Url, item.PhotoUrl, StringComparison.OrdinalIgnoreCase)) is { Sha256.Length: > 0 } photo)
+                args.AddRange(["--photo-key", item.Device + "=" + photo.Sha256]);
+            devices.Add(item.Device);
+        }
+        return devices;
+    }
+
+    // A PNG / JPEG / BMP / GIF file as it is; another format (WebP, AVIF) as a PNG copy in the folder; "" when unreadable.
+    internal static string EngineReadablePicture(string file, string folder)
+    {
+        try
+        {
+            byte[] head = new byte[12];
+            using (System.IO.FileStream stream = System.IO.File.OpenRead(file))
+                _ = stream.Read(head, 0, head.Length);
+            bool png = head[0] == 0x89 && head[1] == 0x50, jpeg = head[0] == 0xFF && head[1] == 0xD8, bmp = head[0] == 0x42 && head[1] == 0x4D,
+                gif = head[0] == 0x47 && head[1] == 0x49;
+            if (png || jpeg || bmp || gif)
+                return file;
+            System.IO.Directory.CreateDirectory(folder);
+            string copy = System.IO.Path.Combine(folder, "photo-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(file)))[..16] + ".png");
+            if (!System.IO.File.Exists(copy))
+            {
+                using Avalonia.Media.Imaging.Bitmap bitmap = new(file);
+                bitmap.Save(copy);
+            }
+            return copy;
+        }
+        catch (Exception)
+        {
+            return string.Empty;
+        }
+    }
 
     public bool ShowsReviewDrawing => ShowsSheetPanel && !ShowsReviewPicture;
 
@@ -69,6 +132,12 @@ public sealed partial class SetupWizardViewModel
     {
         if (e.PropertyName is nameof(DevicePictureItem.Mode) or nameof(DevicePictureItem.ShownPicture) or nameof(DevicePictureItem.Picture) or nameof(DevicePictureItem.IsDownloading))
             RaisePictureState();
+        // Another picture of a device: its sheets are drawn again on it (the tables stay).
+        if (e.PropertyName is nameof(DevicePictureItem.Mode) or nameof(DevicePictureItem.ShownPicture) && Plan != null)
+        {
+            sheets.Clear();
+            _ = ShowSheetAsync();
+        }
     }
 
     // "Download all pictures": every device that has none yet.

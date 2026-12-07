@@ -97,7 +97,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
-                    warnings?.Add("Could not read " + dll + ": " + ex.Message);
+                    warnings?.Add("Could not read " + dll + ": " + WriteProblems.Text(ex));
                 }
                 break;
             }

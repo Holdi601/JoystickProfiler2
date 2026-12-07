@@ -23,6 +23,14 @@ namespace JoyPro.DeviceReference
     //      cells used) of eight keys or more: the columns follow the order within each row. A sparse small cluster is
     //      no keypad. Gaps of more than two pitches split a cluster into blocks, then the widest gaps until no block has
     //      more than 6 columns or 8 rows; each block is its own table.
+    //   4. (2.7.7) A block with gaps (more than two and more than a quarter of its lines empty: a column of option
+    //      buttons and the row under a display) is no keypad to draw: it becomes a grouped list, one key per line in
+    //      reading order (two columns from nine keys on), with a dot on
+    //      each key joined to the line's end (CalloutTable.Members) and the line at the key nearest the middle. Keys
+    //      keep their names in full; keys with the same name are numbered (OPTION SEL 1..5).
+    //   5. (2.7.7) Grids the layout defines (CalloutSheet.Grids: rows of part ids as the keys sit on the device) are taken
+    //      as they are, before the search: a close-up photo of a panel (an ICP's keypad) has its keys further apart than
+    //      the search allows. The keys still need a known spot; a sparse one becomes a grouped list as in 4.
     // Deterministic; the user can split a grid back into single tables (CalloutSheet.Ungrouped).
     internal static class KeyGrids
     {
@@ -49,9 +57,8 @@ namespace JoyPro.DeviceReference
                 double[] xy;
                 if (split.Contains(m.Id) || !known.TryGetValue(m.Id, out xy) || xy == null || xy.Length < 2)
                     continue;
-                List<SchematicInput> inputs = m.Inputs.Where(i => i.Input.Length > 0)
-                    .GroupBy(i => i.Input, StringComparer.OrdinalIgnoreCase).Select(g => g.First())
-                    .OrderBy(CalloutLayouter.DirectionOrder).ThenBy(i => DeviceVocabulary.NaturalKey(i.Input), StringComparer.Ordinal).ToList();
+                // (2.7.7 with the controls whose number is not known: CalloutLayouter.OrderedInputs)
+                List<SchematicInput> inputs = CalloutLayouter.OrderedInputs(m).ToList();
                 string kind = KindOf(m, inputs);
                 if (kind == null)
                     continue;
@@ -89,9 +96,57 @@ namespace JoyPro.DeviceReference
             return grids;
         }
 
+        // The grids the layout defines (rows of part ids, "" = no key there): a table each, with at least two keys that
+        // have a known spot and are not split out by the user.
+        public static List<CalloutTable> Defined(IEnumerable<List<List<string>>> defined, List<SchematicMarker> parts, IDictionary<string, double[]> known,
+            double pw, double ph, ICollection<string> ungrouped)
+        {
+            List<CalloutTable> grids = new List<CalloutTable>();
+            if (defined == null || known == null)
+                return grids;
+            HashSet<string> split = new HashSet<string>(ungrouped ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+            HashSet<string> taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (List<List<string>> grid in defined)
+            {
+                List<Tuple<string, Key>> block = new List<Tuple<string, Key>>();
+                for (int r = 0; r < grid.Count; r++)
+                {
+                    for (int c = 0; c < grid[r].Count; c++)
+                    {
+                        string id = grid[r][c];
+                        SchematicMarker m = string.IsNullOrEmpty(id) || split.Contains(id) || taken.Contains(id) ? null
+                            : parts.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
+                        double[] xy;
+                        if (m == null || !known.TryGetValue(m.Id, out xy) || xy == null || xy.Length < 2)
+                            continue;
+                        List<SchematicInput> inputs = CalloutLayouter.OrderedInputs(m).ToList();
+                        string kind = KindOf(m, inputs);
+                        if (kind == null)
+                            continue;
+                        block.Add(Tuple.Create(kind, new Key { Part = m, Inputs = inputs, X = xy[0] * pw, Y = xy[1] * ph, Row = r, Col = c }));
+                    }
+                }
+                if (block.Count < 2)
+                    continue;
+                List<Key> keys = block.Select(b => b.Item2).ToList();
+                // Rows and columns numbered from 0, empty ones left out.
+                List<int> usedRows = keys.Select(k => k.Row).Distinct().OrderBy(r => r).ToList();
+                List<int> usedCols = keys.Select(k => k.Col).Distinct().OrderBy(c => c).ToList();
+                foreach (Key k in keys)
+                {
+                    k.Row = usedRows.IndexOf(k.Row);
+                    k.Col = usedCols.IndexOf(k.Col);
+                    taken.Add(k.Part.Id);
+                }
+                string kinds = block.Select(b => b.Item1).Distinct().Count() == 1 ? block[0].Item1 : "key";
+                grids.Add(Table(kinds, keys.OrderBy(k => k.Row).ThenBy(k => k.Col).ToList(), pw, ph));
+            }
+            return grids;
+        }
+
         private static string KindOf(SchematicMarker m, List<SchematicInput> inputs)
         {
-            if (inputs.Count == 0 || inputs.Count > 3 || inputs.Any(i => DeviceVocabulary.InputKind(i.Input) == "axis"))
+            if (inputs.Count == 0 || inputs.Count > 3 || inputs.Any(i => CalloutLayouter.RowIcon(i) == "axis"))
                 return null;
             switch (m.Type)
             {
@@ -363,6 +418,37 @@ namespace JoyPro.DeviceReference
                 SpotX = CalloutSheet.Clamp01(block.Average(k => k.X) / pw),
                 SpotY = CalloutSheet.Clamp01(block.Average(k => k.Y) / ph)
             };
+            int cells = (block.Max(k => k.Row) + 1) * table.Columns;
+            // (the same measure as the sheet checks, in lines: a switch's up and down are two lines of its cell; more
+            // than two and more than a quarter of the lines empty)
+            int sub = block.Max(k => Math.Max(1, k.Inputs.Count));
+            int lines = cells * sub, usedLines = block.Sum(k => Math.Max(1, k.Inputs.Count));
+            bool list = lines - usedLines > Math.Max(2, lines * 0.25);
+            if (list)
+            {
+                // A grouped list: one key per line, the line at the key nearest the middle, a dot on every key.
+                double cx = block.Average(k => k.X), cy = block.Average(k => k.Y);
+                Key middle = block.OrderBy(k => (k.X - cx) * (k.X - cx) + (k.Y - cy) * (k.Y - cy)).First();
+                // More than eight keys: two columns (reading order down the first, then the second), not one tall list.
+                table.Columns = block.Count > 8 ? 2 : 1;
+                int per = (block.Count + table.Columns - 1) / table.Columns;
+                table.SpotX = CalloutSheet.Clamp01(middle.X / pw);
+                table.SpotY = CalloutSheet.Clamp01(middle.Y / ph);
+                table.Members = block.Select(k => new[] { CalloutSheet.Clamp01(k.X / pw), CalloutSheet.Clamp01(k.Y / ph) }).ToList();
+                for (int i = 0; i < block.Count; i++)
+                {
+                    block[i].Row = i % per;
+                    block[i].Col = i / per;
+                }
+            }
+            // Keys with the same name (five "OPTION SEL" buttons) numbered in reading order.
+            Dictionary<Key, string> names = new Dictionary<Key, string>();
+            foreach (IGrouping<string, Key> same in block.GroupBy(k => Name(k.Part), StringComparer.OrdinalIgnoreCase))
+            {
+                List<Key> keys = same.ToList();
+                for (int i = 0; i < keys.Count; i++)
+                    names[keys[i]] = keys.Count > 1 ? same.Key + " " + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : same.Key;
+            }
             string word = kind == "switch" ? "Switches" : kind == "encoder" ? "Encoders" : block.All(k => k.Part.Type == "key") ? "Keys" : "Buttons";
             // The words all keys' names start with ("SELECT JETT", "PARK BRK"), else the first and the last key.
             List<string[]> words = block.Select(k => CalloutLayouter.PartTitle(k.Part).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)).ToList();
@@ -384,14 +470,17 @@ namespace JoyPro.DeviceReference
                 for (int s = 0; s < k.Inputs.Count; s++)
                 {
                     SchematicInput input = k.Inputs[s];
-                    string label = k.Inputs.Count == 1 ? Name(k.Part)
-                        : subs[s].StartsWith(Name(k.Part), StringComparison.OrdinalIgnoreCase) ? subs[s] : Name(k.Part) + " " + subs[s];
+                    string label = k.Inputs.Count == 1 ? names[k]
+                        : subs[s].StartsWith(Name(k.Part), StringComparison.OrdinalIgnoreCase) ? subs[s] : names[k] + " " + subs[s];
                     table.Rows.Add(new CalloutRow
                     {
                         Input = input.Input,
-                        Label = label.Length > 14 ? label.Substring(0, 14).TrimEnd() : label,
+                        // (2.7.7: in full; "BOAT SWITC" was cut at 10 letters)
+                        Label = label,
                         Icon = CalloutLayouter.RowIcon(input),
                         Part = k.Part.Id,
+                        NoNumber = CalloutLayouter.NoNumber(k.Part, input),
+                        Unsure = CalloutLayouter.Unsure(input),
                         GridRow = k.Row,
                         GridCol = k.Col,
                         Sub = s
@@ -401,13 +490,13 @@ namespace JoyPro.DeviceReference
             return table;
         }
 
-        // The key's name on its cell: its short name or printed label, at most 10 letters.
+        // The key's name on its cell: its short name or printed label, in full (2.7.7: no cut words).
         private static string Name(SchematicMarker m)
         {
             string name = (m.Short ?? string.Empty).Trim();
             if (name.Length == 0)
                 name = CalloutLayouter.PartTitle(m);
-            return name.Length > 10 ? name.Substring(0, 10).TrimEnd() : name;
+            return name;
         }
 
         private static string Short(string direction)

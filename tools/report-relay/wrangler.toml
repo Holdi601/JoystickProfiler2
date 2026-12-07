@@ -1,0 +1,19 @@
+# JoyPro report relay (Cloudflare Worker). No secrets in this file: the GitHub token is set with
+#   wrangler secret put GITHUB_TOKEN
+# Setup in ten minutes: SETUP.md.
+name = "joypro-report-relay"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+# Counters for the rate limits and fingerprint -> issue number. Step 4 of SETUP.md prints the id to put here.
+[[kv_namespaces]]
+binding = "REPORTS"
+id = "6a8bc5464a7c438bb98f03c9eba6d525"
+
+[vars]
+# The repository the issues go to ("your GitHub name/repository").
+GITHUB_REPO = "Holdi601/JoystickProfiler2"
+# Reports one internet address may send per hour.
+PER_IP_PER_HOUR = "6"
+# Reports the relay passes on per day, all addresses together.
+PER_DAY = "150"

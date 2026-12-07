@@ -35,7 +35,7 @@ public static class ProblemReporter
     // tests point it to a temp folder.
     public static string? FolderOverride { get; set; }
 
-    public static string DefaultFolder => Path.Combine(UserFolders.Get(Environment.SpecialFolder.MyDocuments), "JoyPro2", "Problem Reports");
+    public static string DefaultFolder => Path.Combine(JoyProFolders.DocumentsRoot, "Problem Reports");
 
     // Up to 2.4.x the reports had a folder of their own in Documents (tester wish on 2.4.3: inside JoyPro2's folder).
     public static string OldDefaultFolder => Path.Combine(UserFolders.Get(Environment.SpecialFolder.MyDocuments), "JoyPro2 Problem Reports");
@@ -76,6 +76,7 @@ public static class ProblemReporter
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
+                    JoyPro.Gui.Services.UiErrors.Note(ex);
                     kept++;
                     JoyProLog.Warn("Report", "Problem report not moved: " + file + " (" + ex.Message + ")");
                 }
@@ -89,6 +90,7 @@ public static class ProblemReporter
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
+                    JoyPro.Gui.Services.UiErrors.Note(ex);
                     // An empty folder that stays does no harm.
                 }
             }
@@ -97,6 +99,7 @@ public static class ProblemReporter
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            JoyPro.Gui.Services.UiErrors.Note(ex);
             JoyProLog.Warn("Report", "Problem reports could not be moved from " + oldFolder + ": " + ex.Message);
         }
         return (moved, kept);
@@ -272,7 +275,7 @@ public static class ProblemReporter
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            text = T("(could not be read: {0})", ex.Message);
+            text = T("(could not be read: {0})", UiErrors.Text(ex));
         }
         AddText(zip, name, LogScrubber.Scrub(text));
     }

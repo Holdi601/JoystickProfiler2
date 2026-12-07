@@ -247,7 +247,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            CheatSheetStatus = T("Could not read {0}: {1}", folder, ex.Message);
+            CheatSheetStatus = T("Could not read {0}: {1}", folder, UiErrors.Text(ex));
             return;
         }
         LoadCheatSheetPreviews(folder, files);

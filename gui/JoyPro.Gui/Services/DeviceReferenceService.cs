@@ -244,7 +244,8 @@ public static class DeviceReferenceService
     private static string GripFile() => Path.Combine(DataFolder(), "grips.json");
 
     // The grip the user picked for a base that takes several (Layout page), by device: the JoyPro name with its GUID
-    // first, else the same device name without it (Windows gives a device a new GUID now and then). Null = none picked.
+    // first, else the same device name without it (Windows gives a device a new GUID now and then) - not for devices of
+    // one name (DeviceTwins: each instance has its own answer). Null = none picked.
     public static string? GripOf(string device)
     {
         Dictionary<string, string>? grips = ReadJson<Dictionary<string, string>>(GripFile());
@@ -256,9 +257,7 @@ public static class DeviceReferenceService
             if (string.Equals(grip.Key, wanted, StringComparison.OrdinalIgnoreCase) && grip.Value.Length > 0)
                 return grip.Value;
         }
-        string name = DeviceProbe.RemoveGuid(wanted);
-        return grips.Where(g => g.Value.Length > 0 && string.Equals(DeviceProbe.RemoveGuid(g.Key), name, StringComparison.OrdinalIgnoreCase))
-            .Select(g => g.Value).FirstOrDefault();
+        return grips.Where(g => g.Value.Length > 0 && DeviceTwins.KeyServes(g.Key, wanted)).Select(g => g.Value).FirstOrDefault();
     }
 
     public static void SetGrip(string device, string gripId)
@@ -268,6 +267,21 @@ public static class DeviceReferenceService
         Dictionary<string, string> grips = ReadJson<Dictionary<string, string>>(GripFile()) ?? [];
         Dictionary<string, string> clean = new(grips, StringComparer.OrdinalIgnoreCase) { [device.Trim()] = gripId.Trim() };
         WriteJson(GripFile(), clean);
+    }
+
+    // Every answer kept (device -> catalog id or "class:<class>"): the Setup wizard passes them to the engine, so the
+    // wizard, the cards and the Layout page show the same model (2.7.7: the wizard showed the MH16, the Layout page
+    // the WinWing grip the user had picked).
+    public static Dictionary<string, string> AllChoices()
+    {
+        try
+        {
+            return new Dictionary<string, string>(ReadJson<Dictionary<string, string>>(GripFile()) ?? [], StringComparer.OrdinalIgnoreCase);
+        }
+        catch (Exception)
+        {
+            return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        }
     }
 
     // What the user said a device is (the "Which one is it?" question): a catalog model id, or "class:<class>" for a
@@ -284,9 +298,8 @@ public static class DeviceReferenceService
         Dictionary<string, string>? grips = ReadJson<Dictionary<string, string>>(GripFile());
         if (grips == null)
             return;
-        string name = DeviceProbe.RemoveGuid(device.Trim());
-        Dictionary<string, string> clean = new(grips.Where(g => !string.Equals(g.Key, device.Trim(), StringComparison.OrdinalIgnoreCase) &&
-                                                                 !string.Equals(DeviceProbe.RemoveGuid(g.Key), name, StringComparison.OrdinalIgnoreCase)), StringComparer.OrdinalIgnoreCase);
+        // (a twin's answer only: its siblings keep theirs)
+        Dictionary<string, string> clean = new(grips.Where(g => !DeviceTwins.KeyServes(g.Key, device.Trim())), StringComparer.OrdinalIgnoreCase);
         WriteJson(GripFile(), clean);
     }
 
@@ -308,10 +321,7 @@ public static class DeviceReferenceService
         string wanted = device.Trim();
         string? value = choices.FirstOrDefault(c => string.Equals(c.Key, wanted, StringComparison.OrdinalIgnoreCase)).Value;
         if (value == null)
-        {
-            string name = DeviceProbe.RemoveGuid(wanted);
-            value = choices.Where(c => string.Equals(DeviceProbe.RemoveGuid(c.Key), name, StringComparison.OrdinalIgnoreCase)).Select(c => c.Value).FirstOrDefault();
-        }
+            value = choices.Where(c => DeviceTwins.KeyServes(c.Key, wanted)).Select(c => c.Value).FirstOrDefault();
         if (value == null)
             return null;
         int bar = value.IndexOf('|');
@@ -522,6 +532,11 @@ public static class DeviceReferenceService
         return map != null && key.Length > 0 && map.TryGetValue(key, out string? file) && File.Exists(file) ? file : null;
     }
 
+    // (2.7.7) The key of the sheet of an aircraft flown with a grip of its own on the base (engine devices grips): the
+    // Layout page showed that aircraft's grip; the base's own sheet stays the device's.
+    public static string AircraftCalloutKey(string device, string aircraft) =>
+        DeviceProbe.RemoveGuid(device ?? string.Empty).Trim() + "@" + (aircraft ?? string.Empty).Trim();
+
     public static void SetCalloutFileOf(string device, string file)
     {
         string key = DeviceProbe.RemoveGuid(device ?? string.Empty).Trim();
@@ -560,21 +575,40 @@ public static class DeviceReferenceService
 
     // ------------------------------------------------------------------ the user's photo
 
-    public static string? UserPhoto(string modelId)
+    // The user's own picture of a model; of one device of several of the same name (DeviceTwins) its own picture first
+    // ("<model>@<instance tag>.png"), else the model's.
+    public static string? UserPhoto(string modelId, string? device = null)
     {
         string folder = Path.Combine(DataFolder(), "Photos");
         if (!Directory.Exists(folder))
             return null;
         string slug = DeviceVocabulary.Slug(modelId);
-        return Directory.GetFiles(folder, slug + ".*").FirstOrDefault();
+        string? own = InstanceSlug(slug, device) is { } instance ? Directory.GetFiles(folder, instance + ".*").FirstOrDefault() : null;
+        own ??= Directory.GetFiles(folder, slug + ".*").FirstOrDefault();
+        // (a device without a model: the picture set in the setup wizard is kept under the device's Windows name; the Layout
+        // page's generic model may be named after the HID product name, e.g. "RS Keyboard" for a renamed FSSB)
+        if (own == null && device != null && modelId.StartsWith("generic-", StringComparison.OrdinalIgnoreCase))
+        {
+            string byName = DeviceVocabulary.Slug(UnknownDeviceKey(device));
+            if (!string.Equals(byName, slug, StringComparison.OrdinalIgnoreCase))
+                own = Directory.GetFiles(folder, byName + ".*").FirstOrDefault();
+        }
+        return own;
     }
 
-    // Copies the user's picture of a model into JoyPro's folder (the original may move); replaces an earlier one.
-    public static string SetUserPhoto(string modelId, string sourceFile)
+    // The key of a device JoyPro has no model for (the same form as the Layout page's generic model).
+    public static string UnknownDeviceKey(string device) => "generic-" + DeviceVocabulary.Slug(DeviceProbe.RemoveGuid(device ?? string.Empty).Trim() is { Length: > 0 } n ? n : "device");
+
+    private static string? InstanceSlug(string slug, string? device) =>
+        device != null && DeviceTwins.IsTwin(device) && DeviceTwins.Tag(device) is { Length: > 0 } tag ? slug + "@" + tag : null;
+
+    // Copies the user's picture of a model into JoyPro's folder (the original may move); replaces an earlier one. For a
+    // device of several of the same name the picture is that device's own.
+    public static string SetUserPhoto(string modelId, string sourceFile, string? device = null)
     {
         string folder = Path.Combine(DataFolder(), "Photos");
         Directory.CreateDirectory(folder);
-        string slug = DeviceVocabulary.Slug(modelId);
+        string slug = InstanceSlug(DeviceVocabulary.Slug(modelId), device) ?? DeviceVocabulary.Slug(modelId);
         foreach (string old in Directory.GetFiles(folder, slug + ".*"))
             File.Delete(old);
         string ext = Path.GetExtension(sourceFile).ToLowerInvariant();
@@ -586,12 +620,13 @@ public static class DeviceReferenceService
         return target;
     }
 
-    public static void RemoveUserPhoto(string modelId)
+    public static void RemoveUserPhoto(string modelId, string? device = null)
     {
         string folder = Path.Combine(DataFolder(), "Photos");
         if (Directory.Exists(folder))
         {
-            foreach (string old in Directory.GetFiles(folder, DeviceVocabulary.Slug(modelId) + ".*"))
+            string slug = InstanceSlug(DeviceVocabulary.Slug(modelId), device) ?? DeviceVocabulary.Slug(modelId);
+            foreach (string old in Directory.GetFiles(folder, slug + ".*"))
                 File.Delete(old);
         }
         RemovePictureMarkers(modelId, "user");

@@ -1,0 +1,559 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "moza-fmp18-fpp",
+  "photo": {"kind": "vendor", "url": "https://cdn.shopify.com/s/files/1/0937/0802/6176/files/FMP18-1.png", "sha256": "a542196b8ca63007cdf52a9a2aa16573e638ef23e719fa19fdce95ec0b3962f0", "view": "front"},
+  "markers": {
+    "panel.button.1": [0.388, 0.27],
+    "panel.button.2": [0.425, 0.3],
+    "panel.button.3": [0.451, 0.3],
+    "panel.button.4": [0.476, 0.3],
+    "panel.button.5": [0.425, 0.325],
+    "panel.button.6": [0.451, 0.325],
+    "panel.button.7": [0.476, 0.325],
+    "panel.button.8": [0.425, 0.35],
+    "panel.button.9": [0.451, 0.35],
+    "panel.button.10": [0.476, 0.35],
+    "panel.button.11": [0.425, 0.375],
+    "panel.button.12": [0.451, 0.375],
+    "panel.button.13": [0.476, 0.375],
+    "panel.button.14": [0.517, 0.264],
+    "panel.button.15": [0.517, 0.291],
+    "panel.button.16": [0.517, 0.318],
+    "panel.button.17": [0.517, 0.346],
+    "panel.button.18": [0.517, 0.373],
+    "panel.button.19": [0.612, 0.297],
+    "panel.button.20": [0.429, 0.415],
+    "panel.button.21": [0.453, 0.415],
+    "panel.button.22": [0.477, 0.415],
+    "panel.button.23": [0.5, 0.415],
+    "panel.button.24": [0.524, 0.415],
+    "panel.button.25": [0.548, 0.415],
+    "panel.button.26": [0.572, 0.415],
+    "panel.encoder.1": [0.391, 0.424],
+    "panel.encoder.2": [0.61, 0.424],
+    "panel.selector.1": [0.388, 0.298],
+    "panel.toggle3.1": [0.394, 0.474],
+    "panel.toggle.1": [0.479, 0.474],
+    "panel.toggle3.2": [0.564, 0.474],
+    "panel.toggle.2": [0.492, 0.513],
+    "panel.toggle3.3": [0.539, 0.513],
+    "panel.toggle.3": [0.388, 0.566],
+    "panel.toggle.4": [0.612, 0.566],
+    "panel.axis.1": [0.388, 0.332],
+    "panel.axis.2": [0.612, 0.332],
+    "panel.axis.3": [0.612, 0.269],
+    "panel.axis.4": [0.437, 0.475],
+    "panel.axis.5": [0.522, 0.475],
+    "panel.axis.6": [0.606, 0.474],
+    "panel.axis.7": [0.45, 0.515]
+  },
+  "parts": {
+    "panel.button.1": {
+      "type": "button",
+      "name": "I/P",
+      "inputs": [
+        {"input": "JOY_BTN2", "control": "panel.button.1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "I/P button, upper left (2)"
+    },
+    "panel.button.2": {
+      "type": "button",
+      "name": "Key 1",
+      "inputs": [
+        {"input": "JOY_BTN3", "control": "panel.button.2"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "keypad, row 1, 1. from the left (3)"
+    },
+    "panel.button.3": {
+      "type": "button",
+      "name": "Key 2 N",
+      "inputs": [
+        {"input": "JOY_BTN4", "control": "panel.button.3"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "keypad, row 1, 2. from the left (4)"
+    },
+    "panel.button.4": {
+      "type": "button",
+      "name": "Key 3",
+      "inputs": [
+        {"input": "JOY_BTN5", "control": "panel.button.4"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "keypad, row 1, 3. from the left (5)"
+    },
+    "panel.button.5": {
+      "type": "button",
+      "name": "Key 4 W",
+      "inputs": [
+        {"input": "JOY_BTN6", "control": "panel.button.5"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "keypad, row 2, 1. from the left (6)"
+    },
+    "panel.button.6": {
+      "type": "button",
+      "name": "Key 5",
+      "inputs": [
+        {"input": "JOY_BTN7", "control": "panel.button.6"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "keypad, row 2, 2. from the left (7)"
+    },
+    "panel.button.7": {
+      "type": "button",
+      "name": "Key 6 E",
+      "inputs": [
+        {"input": "JOY_BTN8", "control": "panel.button.7"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "keypad, row 2, 3. from the left (8)"
+    },
+    "panel.button.8": {
+      "type": "button",
+      "name": "Key 7",
+      "inputs": [
+        {"input": "JOY_BTN9", "control": "panel.button.8"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "keypad, row 3, 1. from the left (9)"
+    },
+    "panel.button.9": {
+      "type": "button",
+      "name": "Key 8 S",
+      "inputs": [
+        {"input": "JOY_BTN10", "control": "panel.button.9"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "keypad, row 3, 2. from the left (10)"
+    },
+    "panel.button.10": {
+      "type": "button",
+      "name": "Key 9",
+      "inputs": [
+        {"input": "JOY_BTN11", "control": "panel.button.10"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "keypad, row 3, 3. from the left (11)"
+    },
+    "panel.button.11": {
+      "type": "button",
+      "name": "Key CLR",
+      "inputs": [
+        {"input": "JOY_BTN12", "control": "panel.button.11"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "keypad, row 4, 1. from the left (12)"
+    },
+    "panel.button.12": {
+      "type": "button",
+      "name": "Key 0 -",
+      "inputs": [
+        {"input": "JOY_BTN13", "control": "panel.button.12"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "keypad, row 4, 2. from the left (13)"
+    },
+    "panel.button.13": {
+      "type": "button",
+      "name": "Key ENT",
+      "inputs": [
+        {"input": "JOY_BTN14", "control": "panel.button.13"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "keypad, row 4, 3. from the left (14)"
+    },
+    "panel.button.14": {
+      "type": "button",
+      "name": "OPT SEL 1",
+      "inputs": [
+        {"input": "JOY_BTN19", "control": "panel.button.14"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "round option select button 1. from the top, left of the cue windows (19)"
+    },
+    "panel.button.15": {
+      "type": "button",
+      "name": "OPT SEL 2",
+      "inputs": [
+        {"input": "JOY_BTN18", "control": "panel.button.15"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "round option select button 2. from the top, left of the cue windows (18)"
+    },
+    "panel.button.16": {
+      "type": "button",
+      "name": "OPT SEL 3",
+      "inputs": [
+        {"input": "JOY_BTN17", "control": "panel.button.16"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "round option select button 3. from the top, left of the cue windows (17)"
+    },
+    "panel.button.17": {
+      "type": "button",
+      "name": "OPT SEL 4",
+      "inputs": [
+        {"input": "JOY_BTN16", "control": "panel.button.17"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "round option select button 4. from the top, left of the cue windows (16)"
+    },
+    "panel.button.18": {
+      "type": "button",
+      "name": "OPT SEL 5",
+      "inputs": [
+        {"input": "JOY_BTN15", "control": "panel.button.18"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "round option select button 5. from the top, left of the cue windows (15)"
+    },
+    "panel.button.19": {
+      "type": "button",
+      "name": "EMCON",
+      "inputs": [
+        {"input": "JOY_BTN20", "control": "panel.button.19"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "EMCON button, right side below the UFC BRT knob (20)"
+    },
+    "panel.button.20": {
+      "type": "button",
+      "name": "A/P",
+      "inputs": [
+        {"input": "JOY_BTN21", "control": "panel.button.20"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "function button row below the keypad, 1. from the left (21)"
+    },
+    "panel.button.21": {
+      "type": "button",
+      "name": "IFF",
+      "inputs": [
+        {"input": "JOY_BTN22", "control": "panel.button.21"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "function button row below the keypad, 2. from the left (22)"
+    },
+    "panel.button.22": {
+      "type": "button",
+      "name": "TCN",
+      "inputs": [
+        {"input": "JOY_BTN23", "control": "panel.button.22"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "function button row below the keypad, 3. from the left (23)"
+    },
+    "panel.button.23": {
+      "type": "button",
+      "name": "ILS",
+      "inputs": [
+        {"input": "JOY_BTN24", "control": "panel.button.23"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "function button row below the keypad, 4. from the left (24)"
+    },
+    "panel.button.24": {
+      "type": "button",
+      "name": "D/L",
+      "inputs": [
+        {"input": "JOY_BTN25", "control": "panel.button.24"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "function button row below the keypad, 5. from the left (25)"
+    },
+    "panel.button.25": {
+      "type": "button",
+      "name": "BCN",
+      "inputs": [
+        {"input": "JOY_BTN26", "control": "panel.button.25"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "function button row below the keypad, 6. from the left (26)"
+    },
+    "panel.button.26": {
+      "type": "button",
+      "name": "ON/OFF",
+      "inputs": [
+        {"input": "JOY_BTN27", "control": "panel.button.26"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "function button row below the keypad, 7. from the left (27)"
+    },
+    "panel.encoder.1": {
+      "type": "encoder",
+      "name": "COMM 1 CHAN knob",
+      "inputs": [
+        {"input": "JOY_BTN31", "control": "panel.encoder.1.ccw"},
+        {"input": "JOY_BTN33", "control": "panel.encoder.1.cw"},
+        {"input": "JOY_BTN32", "control": "panel.encoder.1.press"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "large silver knob lower left; turn left / right, pull (31, 33, 32)"
+    },
+    "panel.encoder.2": {
+      "type": "encoder",
+      "name": "COMM 2 CHAN knob",
+      "inputs": [
+        {"input": "JOY_BTN34", "control": "panel.encoder.2.ccw"},
+        {"input": "JOY_BTN36", "control": "panel.encoder.2.cw"},
+        {"input": "JOY_BTN35", "control": "panel.encoder.2.press"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "large silver knob lower right; turn left / right, pull (34, 36, 35)"
+    },
+    "panel.selector.1": {
+      "type": "selector",
+      "name": "ADF 1 / OFF / 2",
+      "inputs": [
+        {"input": "JOY_BTN28", "control": "panel.selector.1.pos.1"},
+        {"input": "JOY_BTN29", "control": "panel.selector.1.pos.2"},
+        {"input": "JOY_BTN30", "control": "panel.selector.1.pos.3"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "ADF switch on the left, below I/P (28, 29, 30)"
+    },
+    "panel.toggle3.1": {
+      "type": "switch",
+      "name": "HUD NORM / REJ 1 / REJ 2",
+      "inputs": [
+        {"input": "JOY_BTN37", "control": "panel.toggle3.1.up"},
+        {"input": "JOY_BTN38", "control": "panel.toggle3.1.center"},
+        {"input": "JOY_BTN39", "control": "panel.toggle3.1.down"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "HUD panel, first toggle from the left (reject) (37, 38, 39)"
+    },
+    "panel.toggle.1": {
+      "type": "switch",
+      "name": "HUD DAY / NIGHT",
+      "inputs": [
+        {"input": "JOY_BTN40", "control": "panel.toggle.1.up"},
+        {"input": "JOY_BTN41", "control": "panel.toggle.1.down"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "HUD panel, DAY / NIGHT toggle (40, 41)"
+    },
+    "panel.toggle3.2": {
+      "type": "switch",
+      "name": "HUD video W/B / VID / OFF",
+      "inputs": [
+        {"input": "JOY_BTN42", "control": "panel.toggle3.2.up"},
+        {"input": "JOY_BTN43", "control": "panel.toggle3.2.center"},
+        {"input": "JOY_BTN44", "control": "panel.toggle3.2.down"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "HUD panel, W/B VID OFF toggle (42, 43, 44)"
+    },
+    "panel.toggle.2": {
+      "type": "switch",
+      "name": "ALT BARO / RDR",
+      "inputs": [
+        {"input": "JOY_BTN45", "control": "panel.toggle.2.up"},
+        {"input": "JOY_BTN46", "control": "panel.toggle.2.down"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "ALT toggle, lower row (45, 46)"
+    },
+    "panel.toggle3.3": {
+      "type": "switch",
+      "name": "ATT INS / AUTO / STBY",
+      "inputs": [
+        {"input": "JOY_BTN47", "control": "panel.toggle3.3.up"},
+        {"input": "JOY_BTN48", "control": "panel.toggle3.3.center"},
+        {"input": "JOY_BTN49", "control": "panel.toggle3.3.down"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "ATT toggle, lower row (47, 48, 49)"
+    },
+    "panel.toggle.3": {
+      "type": "switch",
+      "name": "HDG",
+      "inputs": [
+        {"input": "JOY_BTN50", "control": "panel.toggle.3.up"},
+        {"input": "JOY_BTN51", "control": "panel.toggle.3.down"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "HDG switch at the lower left; left / right (springs back) (50, 51)"
+    },
+    "panel.toggle.4": {
+      "type": "switch",
+      "name": "CRS",
+      "inputs": [
+        {"input": "JOY_BTN52", "control": "panel.toggle.4.up"},
+        {"input": "JOY_BTN53", "control": "panel.toggle.4.down"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "CRS switch at the lower right; left / right (springs back) (52, 53)"
+    },
+    "panel.axis.1": {
+      "type": "knob",
+      "name": "COMM 1 VOL",
+      "inputs": [
+        {"input": "JOY_X", "control": "panel.axis.1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "COMM 1 volume knob, left (X)"
+    },
+    "panel.axis.2": {
+      "type": "knob",
+      "name": "COMM 2 VOL",
+      "inputs": [
+        {"input": "JOY_Z", "control": "panel.axis.2"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "COMM 2 volume knob, right (Z)"
+    },
+    "panel.axis.3": {
+      "type": "knob",
+      "name": "UFC BRT",
+      "inputs": [
+        {"input": "JOY_Y", "control": "panel.axis.3"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "UFC brightness knob (BRT / DIM), upper right (Y)"
+    },
+    "panel.axis.4": {
+      "type": "knob",
+      "name": "HUD symbology BRT",
+      "inputs": [
+        {"input": "JOY_RX", "control": "panel.axis.4"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "HUD panel BRT knob (OFF / BRT) (RX)"
+    },
+    "panel.axis.5": {
+      "type": "knob",
+      "name": "HUD BLK LVL",
+      "inputs": [
+        {"input": "JOY_RY", "control": "panel.axis.5"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "HUD panel BLK LVL knob (RY)"
+    },
+    "panel.axis.6": {
+      "type": "knob",
+      "name": "HUD BAL",
+      "inputs": [
+        {"input": "JOY_RZ", "control": "panel.axis.6"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "HUD panel BAL knob (VID / SYM) (RZ)"
+    },
+    "panel.axis.7": {
+      "type": "knob",
+      "name": "AOA indexer BRT",
+      "inputs": [
+        {"input": "JOY_SLIDER1", "control": "panel.axis.7"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "AOA knob (OFF / BRT), lower row (SLIDER1)"
+    }
+  },
+  "unplaced": {},
+  "candidates": {},
+  "source": "JoyPro curated on the maker's FMP18 bundle photo seen from the front (2026-12-06). The photo shows the whole set: left DDI, FPP front panel in the centre, right DDI, AMPCD below. The markers are on the FPP only (UFC, HUD control panel, HDG and CRS switches).",
+  "mappingSource": "Numbers from one user's DCS F/A-18C and Falcon BMS binds of one unit (not the maker), 2026-12-06: 2 I/P, 3-14 keypad 1-9 CLR 0 ENT, 15-19 option select 5-1, 20 EMCON, 21-27 A/P IFF TCN ILS D/L BCN ON/OFF, 28-30 ADF 1/OFF/2, 31-33 COMM 1 knob left/pull/right, 34-36 COMM 2, 37-39 NORM/REJ 1/REJ 2, 40/41 DAY/NIGHT, 42-44 W/B/VID/OFF, 45/46 BARO/RDR, 47-49 INS/AUTO/STBY, 50/51 HDG left/right, 52/53 CRS left/right; axes X COMM 1 VOL, Z COMM 2 VOL, Y UFC BRT, Rx HUD symbology BRT, Ry BLK LVL, Rz BAL, Slider AOA",
+  "confidence": "medium",
+  "note": "Button 1 was not bound in the binds and has no known control; the option select buttons count from the top (1 = button 19).",
+  "callouts": {
+    "version": 1,
+    "width": 3948,
+    "height": 2534,
+    "picture": [1050, 371, 2000, 2000],
+    "rowHeight": 48,
+    "mainWidth": 408,
+    "modWidth": 264,
+    "otherY": -1,
+    "tables": [
+      {"id": "grid:panel.button.14", "title": "Buttons OPT SEL 1 - 5", "parts": ["panel.button.14", "panel.button.15", "panel.button.16", "panel.button.17", "panel.button.18"], "side": "top", "x": 1817.5, "y": 38, "width": 533, "grid": true, "modifier": false, "spot": [0.517, 0.3184], "rows": [{"input": "JOY_BTN19", "label": "OPT SEL 1", "icon": "button", "part": "panel.button.14", "cell": [0, 0, 0]}, {"input": "JOY_BTN18", "label": "OPT SEL 2", "icon": "button", "part": "panel.button.15", "cell": [1, 0, 0]}, {"input": "JOY_BTN17", "label": "OPT SEL 3", "icon": "button", "part": "panel.button.16", "cell": [2, 0, 0]}, {"input": "JOY_BTN16", "label": "OPT SEL 4", "icon": "button", "part": "panel.button.17", "cell": [3, 0, 0]}, {"input": "JOY_BTN15", "label": "OPT SEL 5", "icon": "button", "part": "panel.button.18", "cell": [4, 0, 0]}]},
+      {"id": "grid:panel.button.2", "title": "Buttons 1 - ENT", "parts": ["panel.button.2", "panel.button.3", "panel.button.4", "panel.button.5", "panel.button.6", "panel.button.7", "panel.button.8", "panel.button.9", "panel.button.10", "panel.button.11", "panel.button.12", "panel.button.13"], "side": "left", "x": 266, "y": 904.6, "width": 684, "grid": true, "columns": 3, "modifier": false, "spot": [0.439, 0.3624], "rows": [{"input": "JOY_BTN3", "label": "1", "icon": "button", "part": "panel.button.2", "cell": [0, 0, 0]}, {"input": "JOY_BTN4", "label": "2 N", "icon": "button", "part": "panel.button.3", "cell": [0, 1, 0]}, {"input": "JOY_BTN5", "label": "3", "icon": "button", "part": "panel.button.4", "cell": [0, 2, 0]}, {"input": "JOY_BTN6", "label": "4 W", "icon": "button", "part": "panel.button.5", "cell": [1, 0, 0]}, {"input": "JOY_BTN7", "label": "5", "icon": "button", "part": "panel.button.6", "cell": [1, 1, 0]}, {"input": "JOY_BTN8", "label": "6 E", "icon": "button", "part": "panel.button.7", "cell": [1, 2, 0]}, {"input": "JOY_BTN9", "label": "7", "icon": "button", "part": "panel.button.8", "cell": [2, 0, 0]}, {"input": "JOY_BTN10", "label": "8 S", "icon": "button", "part": "panel.button.9", "cell": [2, 1, 0]}, {"input": "JOY_BTN11", "label": "9", "icon": "button", "part": "panel.button.10", "cell": [2, 2, 0]}, {"input": "JOY_BTN12", "label": "CLR", "icon": "button", "part": "panel.button.11", "cell": [3, 0, 0]}, {"input": "JOY_BTN13", "label": "0 -", "icon": "button", "part": "panel.button.12", "cell": [3, 1, 0]}, {"input": "JOY_BTN14", "label": "ENT", "icon": "button", "part": "panel.button.13", "cell": [3, 2, 0]}]},
+      {"id": "grid:panel.button.20", "title": "Buttons A/P - ILS", "parts": ["panel.button.20", "panel.button.21", "panel.button.22", "panel.button.23"], "side": "left", "x": 38, "y": 1145.6, "width": 912, "grid": true, "columns": 4, "modifier": false, "spot": [0.4648, 0.406], "rows": [{"input": "JOY_BTN21", "label": "A/P", "icon": "button", "part": "panel.button.20", "cell": [0, 0, 0]}, {"input": "JOY_BTN22", "label": "IFF", "icon": "button", "part": "panel.button.21", "cell": [0, 1, 0]}, {"input": "JOY_BTN23", "label": "TCN", "icon": "button", "part": "panel.button.22", "cell": [0, 2, 0]}, {"input": "JOY_BTN24", "label": "ILS", "icon": "button", "part": "panel.button.23", "cell": [0, 3, 0]}]},
+      {"id": "grid:panel.button.24", "title": "Buttons D/L - ON/OFF", "parts": ["panel.button.24", "panel.button.25", "panel.button.26"], "side": "right", "x": 3136, "y": 993.8, "width": 774, "grid": true, "columns": 3, "modifier": false, "spot": [0.548, 0.406], "rows": [{"input": "JOY_BTN25", "label": "D/L", "icon": "button", "part": "panel.button.24", "cell": [0, 0, 0]}, {"input": "JOY_BTN26", "label": "BCN", "icon": "button", "part": "panel.button.25", "cell": [0, 1, 0]}, {"input": "JOY_BTN27", "label": "ON/OFF", "icon": "button", "part": "panel.button.26", "cell": [0, 2, 0]}]},
+      {"id": "grid:panel.toggle.1", "title": "Switches HUD symbology - ATT", "parts": ["panel.toggle.1", "panel.toggle3.2", "panel.toggle.2", "panel.toggle3.3"], "side": "right", "x": 3136, "y": 1380.8, "width": 603, "grid": true, "modifier": false, "spot": [0.539, 0.513], "members": [[0.479, 0.474], [0.564, 0.474], [0.492, 0.513], [0.539, 0.513]], "rows": [{"input": "JOY_BTN40", "label": "HUD symbology up", "icon": "up", "part": "panel.toggle.1", "cell": [0, 0, 0]}, {"input": "JOY_BTN41", "label": "HUD symbology dn", "icon": "down", "part": "panel.toggle.1", "cell": [0, 0, 1]}, {"input": "JOY_BTN42", "label": "HUD video up", "icon": "up", "part": "panel.toggle3.2", "cell": [1, 0, 0]}, {"input": "JOY_BTN43", "label": "HUD video mid", "icon": "mid", "part": "panel.toggle3.2", "cell": [1, 0, 1]}, {"input": "JOY_BTN44", "label": "HUD video dn", "icon": "down", "part": "panel.toggle3.2", "cell": [1, 0, 2]}, {"input": "JOY_BTN45", "label": "ALT up", "icon": "up", "part": "panel.toggle.2", "cell": [2, 0, 0]}, {"input": "JOY_BTN46", "label": "ALT dn", "icon": "down", "part": "panel.toggle.2", "cell": [2, 0, 1]}, {"input": "JOY_BTN47", "label": "ATT up", "icon": "up", "part": "panel.toggle3.3", "cell": [3, 0, 0]}, {"input": "JOY_BTN48", "label": "ATT mid", "icon": "mid", "part": "panel.toggle3.3", "cell": [3, 0, 1]}, {"input": "JOY_BTN49", "label": "ATT dn", "icon": "down", "part": "panel.toggle3.3", "cell": [3, 0, 2]}]},
+      {"id": "panel.toggle.3", "title": "HDG", "parts": ["panel.toggle.3"], "side": "left", "x": 230, "y": 1725.6, "width": 720, "modifier": true, "spot": [0.388, 0.566], "rows": [{"input": "JOY_BTN50", "label": "Up", "icon": "up", "part": "panel.toggle.3"}, {"input": "JOY_BTN51", "label": "Down", "icon": "down", "part": "panel.toggle.3"}]},
+      {"id": "panel.toggle.4", "title": "CRS", "parts": ["panel.toggle.4"], "side": "right", "x": 3136, "y": 1909.8, "width": 720, "modifier": true, "spot": [0.612, 0.566], "rows": [{"input": "JOY_BTN52", "label": "Up", "icon": "up", "part": "panel.toggle.4"}, {"input": "JOY_BTN53", "label": "Down", "icon": "down", "part": "panel.toggle.4"}]},
+      {"id": "panel.toggle3.1", "title": "HUD reject", "parts": ["panel.toggle3.1"], "side": "left", "x": 230, "y": 1435.6, "width": 720, "modifier": true, "spot": [0.394, 0.474], "rows": [{"input": "JOY_BTN37", "label": "Up", "icon": "up", "part": "panel.toggle3.1"}, {"input": "JOY_BTN38", "label": "Center", "icon": "mid", "part": "panel.toggle3.1"}, {"input": "JOY_BTN39", "label": "Down", "icon": "down", "part": "panel.toggle3.1"}]},
+      {"id": "panel.selector.1", "title": "ADF", "parts": ["panel.selector.1"], "side": "left", "x": 230, "y": 614.6, "width": 720, "modifier": true, "spot": [0.388, 0.298], "rows": [{"input": "JOY_BTN28", "label": "1", "icon": "pos", "part": "panel.selector.1"}, {"input": "JOY_BTN29", "label": "2", "icon": "pos", "part": "panel.selector.1"}, {"input": "JOY_BTN30", "label": "3", "icon": "pos", "part": "panel.selector.1"}]},
+      {"id": "panel.encoder.1", "title": "COMM 1 CHAN", "parts": ["panel.encoder.1"], "side": "left", "x": 230, "y": 1242.6, "width": 720, "modifier": true, "spot": [0.391, 0.424], "rows": [{"input": "JOY_BTN32", "label": "Press", "icon": "button", "part": "panel.encoder.1"}, {"input": "JOY_BTN33", "label": "Clockwise", "icon": "right", "part": "panel.encoder.1"}, {"input": "JOY_BTN31", "label": "Counter-clockwise", "icon": "left", "part": "panel.encoder.1"}]},
+      {"id": "panel.encoder.2", "title": "COMM 2 CHAN", "parts": ["panel.encoder.2"], "side": "right", "x": 3136, "y": 1090.8, "width": 720, "modifier": true, "spot": [0.61, 0.424], "rows": [{"input": "JOY_BTN35", "label": "Press", "icon": "button", "part": "panel.encoder.2"}, {"input": "JOY_BTN36", "label": "Clockwise", "icon": "right", "part": "panel.encoder.2"}, {"input": "JOY_BTN34", "label": "Counter-clockwise", "icon": "left", "part": "panel.encoder.2"}]},
+      {"id": "panel.axis.1", "title": "COMM 1 VOL", "parts": ["panel.axis.1"], "side": "left", "x": 230, "y": 807.6, "width": 720, "modifier": true, "spot": [0.388, 0.332], "rows": [{"input": "JOY_X", "label": "X", "icon": "axis", "part": "panel.axis.1"}]},
+      {"id": "panel.axis.2", "title": "COMM 2 VOL", "parts": ["panel.axis.2"], "side": "right", "x": 3136, "y": 896.8, "width": 720, "modifier": true, "spot": [0.612, 0.332], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "panel.axis.2"}]},
+      {"id": "panel.axis.3", "title": "UFC BRT", "parts": ["panel.axis.3"], "side": "right", "x": 3136, "y": 702.8, "width": 720, "modifier": true, "spot": [0.612, 0.269], "rows": [{"input": "JOY_Y", "label": "Y", "icon": "axis", "part": "panel.axis.3"}]},
+      {"id": "panel.axis.4", "title": "HUD BRT", "parts": ["panel.axis.4"], "side": "left", "x": 230, "y": 1628.6, "width": 720, "modifier": true, "spot": [0.437, 0.475], "rows": [{"input": "JOY_RX", "label": "RX", "icon": "axis", "part": "panel.axis.4"}]},
+      {"id": "panel.axis.5", "title": "BLK LVL", "parts": ["panel.axis.5"], "side": "bottom", "x": 2100, "y": 2413, "width": 720, "modifier": true, "pinned": true, "spot": [0.522, 0.475], "rows": [{"input": "JOY_RY", "label": "RY", "icon": "axis", "part": "panel.axis.5"}]},
+      {"id": "panel.axis.6", "title": "BAL", "parts": ["panel.axis.6"], "side": "right", "x": 3136, "y": 1283.8, "width": 720, "modifier": true, "spot": [0.606, 0.474], "rows": [{"input": "JOY_RZ", "label": "RZ", "icon": "axis", "part": "panel.axis.6"}]},
+      {"id": "panel.axis.7", "title": "AOA", "parts": ["panel.axis.7"], "side": "bottom", "x": 1224, "y": 2413, "width": 720, "modifier": true, "pinned": true, "spot": [0.45, 0.515], "rows": [{"input": "JOY_SLIDER1", "label": "SLIDER1", "icon": "axis", "part": "panel.axis.7"}]},
+      {"id": "panel.button.1", "title": "I/P", "parts": ["panel.button.1"], "side": "left", "x": 230, "y": 517.6, "width": 720, "modifier": true, "spot": [0.388, 0.27], "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "panel.button.1"}]},
+      {"id": "panel.button.19", "title": "EMCON", "parts": ["panel.button.19"], "side": "right", "x": 3136, "y": 799.8, "width": 720, "modifier": true, "spot": [0.612, 0.297], "rows": [{"input": "JOY_BTN20", "label": "Press", "icon": "button", "part": "panel.button.19"}]}
+    ],
+    "lines": [
+      {"table": "panel.button.1", "points": [[1826, 911], [1021, 911], [1021, 576.6], [950, 576.6]]},
+      {"table": "panel.selector.1", "points": [[1826, 967], [1007, 967], [1007, 673.6], [950, 673.6]]},
+      {"table": "panel.axis.1", "points": [[1826, 1035], [993, 1035], [993, 866.6], [950, 866.6]]},
+      {"table": "grid:panel.button.2", "points": [[1928, 1095.8], [979, 1095.8], [979, 963.6], [950, 963.6]]},
+      {"table": "grid:panel.button.20", "points": [[1979.6, 1183], [1021, 1183], [1021, 1204.6], [950, 1204.6]]},
+      {"table": "panel.encoder.1", "points": [[1832, 1219], [1021, 1219], [1021, 1301.6], [950, 1301.6]]},
+      {"table": "panel.toggle3.1", "points": [[1838, 1319], [1021, 1319], [1021, 1494.6], [950, 1494.6]]},
+      {"table": "panel.axis.4", "points": [[1924, 1321], [1924, 1687.6], [950, 1687.6]]},
+      {"table": "panel.toggle.3", "points": [[1826, 1503], [1021, 1503], [1021, 1784.6], [950, 1784.6]]},
+      {"table": "panel.axis.3", "points": [[2274, 909], [3079, 909], [3079, 761.8], [3136, 761.8]]},
+      {"table": "panel.button.19", "points": [[2274, 965], [3093, 965], [3093, 858.8], [3136, 858.8]]},
+      {"table": "panel.axis.2", "points": [[2274, 1035], [3107, 1035], [3107, 955.8], [3136, 955.8]]},
+      {"table": "grid:panel.button.24", "points": [[2146, 1183], [3079, 1183], [3079, 1052.8], [3136, 1052.8]]},
+      {"table": "panel.encoder.2", "points": [[2270, 1219], [3093, 1219], [3093, 1149.8], [3136, 1149.8]]},
+      {"table": "panel.axis.6", "points": [[2262, 1319], [3079, 1319], [3079, 1342.8], [3136, 1342.8]]},
+      {"table": "grid:panel.toggle.1", "points": [[2128, 1397], [3079, 1397], [3079, 1439.8], [3136, 1439.8]]},
+      {"table": "panel.toggle.4", "points": [[2274, 1503], [3079, 1503], [3079, 1968.8], [3136, 1968.8]]},
+      {"table": "grid:panel.button.14", "points": [[2084, 1007.8], [2084, 313]]},
+      {"table": "panel.axis.5", "points": [[2094, 1321], [2097, 1321], [2097, 2472], [2100, 2472]]},
+      {"table": "panel.axis.7", "points": [[1950, 1401], [1947, 1401], [1947, 2472], [1944, 2472]]}
+    ]
+  }
+}

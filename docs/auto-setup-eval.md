@@ -174,6 +174,10 @@ at every position (the trigger relations are never split by real position).
   the output names the seed and the setup's devices (`random-03 (seed 581245564, hotas: ...)`): repeat it with
   `--seed`, fix it, and add it with `--regression-file engine/tests/fixtures/setup-eval-regression.tsv`.
 - Options: `--seed N`, `--regression-file <file>`, `--no-regression`, `--min-regression-hard-pass <pct>`.
+- New devices: `--random-pool <ids>|@<file>` builds every random setup around one device of the list (each once, in a seeded
+  order; the other devices of its usual setup are drawn from the whole catalog; a 6-DoF mouse gets the left-stick role a
+  user would give it). `--pool-must-bind` fails the run when a pool device gets no bind; report.md lists per setup how many
+  of the device's inputs any plan binds. The autosetup smoke runs 12 of `engine/tests/fixtures/setup-eval-pool-277.txt`.
 
 ## Targets
 

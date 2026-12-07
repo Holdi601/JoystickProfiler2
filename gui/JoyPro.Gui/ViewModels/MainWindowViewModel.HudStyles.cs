@@ -248,7 +248,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex)
         {
-            HudStyleStatus = T("Could not export the style: {0}", ex.Message);
+            HudStyleStatus = T("Could not export the style: {0}", Services.UiErrors.Text(ex));
             return false;
         }
     }

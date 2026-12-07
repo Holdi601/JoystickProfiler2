@@ -96,7 +96,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex) when (ex is ArgumentException || ex is IOException || ex is InvalidDataException || ex is InvalidOperationException || ex is UnauthorizedAccessException)
             {
-                return Fail(ex.Message);
+                return Fail(WriteProblems.Text(ex));
             }
         }
 
@@ -119,7 +119,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings.Add("The telemetry recording settings could not be read (" + ex.Message + "); the defaults apply.");
+                    warnings.Add("The telemetry recording settings could not be read (" + WriteProblems.Text(ex) + "); the defaults apply.");
                 }
             }
             raw = raw ?? new Dictionary<string, object>();

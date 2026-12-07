@@ -77,7 +77,7 @@
   "tables": [
    {
     "id": "stack:stick.button.index.1",
-    "title": "Rapid fire trigger up / Rapid fire trigger down",
+    "title": "Rapid fire trigger: up / down",
     "parts": [
      "stick.button.index.1",
      "stick.button.index.2"
@@ -95,13 +95,13 @@
      {
       "input": "JOY_BTN26",
       "label": "Rapid fire trigger up Press",
-      "icon": "button",
+      "icon": "up",
       "part": "stick.button.index.1"
      },
      {
       "input": "JOY_BTN27",
       "label": "Rapid fire trigger down Press",
-      "icon": "button",
+      "icon": "down",
       "part": "stick.button.index.2"
      }
     ]

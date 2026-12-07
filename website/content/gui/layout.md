@@ -55,7 +55,9 @@ More: [[page:how-do-i/dcs-kneeboard.html|See my binds on the DCS kneeboard]].
   **JoyPro's drawing**, **Original picture** and **My own picture**. Where JoyPro knows no photo of your model, the
   button says **No original picture known**. Your choice counts for the model everywhere: the device cards on the Start
   page and in Settings, Bind on the picture, the HUD designer, the **Where is what?** window and the setup wizard show
-  the same buttons and the same picture.
+  the same buttons and the same picture. The tables of what each button does stay with any picture: on the photo
+  where JoyPro knows where the buttons are on it, otherwise beside the photo, numbered, with a small JoyPro drawing that
+  shows where each number is.
 - **Right: the selected input** (click a label or a row of the legend) and the **legend**: every input of the device
   with its bind, "7 of 25 inputs bound".
 
@@ -110,6 +112,17 @@ models. When it cannot tell (a base with exchangeable grips, one USB id for seve
 asks over the picture: **Which one is it?** with tiles of the candidates, **Most likely** first, **Keep the most
 likely**, **Not listed: search the catalog**, **Not now**. For an unknown device you also pick its kind. **Model... >
 Choose another model...** asks again at any time.
+
+### A grip per aircraft
+
+A base that takes several grips has a grip picker under the picture, and next to it **I swap grips on this base
+between aircraft** (unticked at first: most people own one grip, and then the picked grip counts for every aircraft).
+Ticked, and while the tables show an aircraft (the picker above the tables: "DCS · FA-18C_hornet"), the base shows the
+grip that aircraft is flown with, and the picker has two choices: **For the ... only** (the grip is kept for that aircraft in your profile) and **For all aircraft** (the
+base's grip for every aircraft without a grip of its own). An aircraft with its own grip says so, with **Use the grip
+of all aircraft** to go back. The cheat sheets, the kneeboard, the HUD and **Where is what?** use the grip of each
+aircraft; the Setup wizard and Expand ask for it when they plan. Step by step:
+[[page:how-do-i/grip-per-aircraft.html|Fly each aircraft with its own grip]].
 
 ## The marker assistant
 
@@ -252,6 +265,27 @@ markers** keeps them.
 Gives the shown device a style of its own (a copy of the global sheet style to change): colours, font and markers of
 its cheat sheet. It is stored with the device's sheet (or next to its .layout file) and travels with **Share layout...**.
 Unticked, the device uses the global style again.
+
+<!-- entry: bind:LayoutSwapsGrips -->
+<!-- easy: Tick it only if you change grips between aircraft. -->
+**I swap grips on this base between aircraft** (under the picture, for a base that takes more than one grip): tick it
+only if you own several grips for this base and change them depending on the aircraft. Then the grip picker offers
+**For the ... only** while an aircraft is shown, and the Setup wizard and Expand ask which grip each aircraft is flown
+with. Unticking it with grips kept per aircraft asks "Use one grip for every aircraft?" first; Undo brings them back.
+Kept in your profile. Engine: [[cli:devices grips]] `swap <device> on|off`.
+
+<!-- entry: bind:LayoutGripThisAircraftOnly -->
+**For the ... only** (under the grip picker, while the tables show an aircraft and the box above is ticked): a grip you
+pick now is kept for this aircraft only. The picture, the tables, the cheat sheets, the kneeboard, the HUD and **Where
+is what?** show it when you fly this aircraft.
+
+<!-- entry: bind:LayoutGripForAllAircraft -->
+**For all aircraft** (under the grip picker): a grip you pick now is the grip of this base for every aircraft without a
+grip of its own.
+
+<!-- entry: UseAllAircraftGripCommand -->
+**Use the grip of all aircraft** (under "The ... has a grip of its own on this base."): forgets the shown aircraft's
+own grip; it flies the base's grip again.
 
 <!-- entry: ChooseAnotherModelCommand -->
 Asks **Which one is it?** again for this device, with its candidates (its identification, the grips of its base, the
@@ -477,8 +511,13 @@ no game.
 [[cli:layout suggest]].
 
 <!-- entry: click:LayoutModelMenuClicked -->
-Opens the device's model menu: **Choose another model...**, **This is not my device**, **Undo the last model choice**,
-**Reset to JoyPro's default...** and, after a reset, its undo.
+Opens the device's model menu: **Choose another model...**, **This is not my device**, **Wrong device? Pick the real
+one...**, **Undo the last model choice**, **Reset to JoyPro's default...** and, after a reset, its undo.
+
+<!-- entry: ReportWrongDeviceLayoutCommand -->
+**Wrong device? Pick the real one...**: search the device list and pick your device. JoyPro shows it as that model
+everywhere from now on (**Undo the last model choice** takes it back) and keeps a short report (USB id, name, inputs,
+its guess and your pick) so a later version recognises the device for everyone.
 
 <!-- entry: ResetDeviceLayoutCommand -->
 Removes everything you changed of this device's picture: marker positions, tables and lines, renamed parts, your photo,

@@ -106,7 +106,7 @@
      "panel.button.7"
     ],
     "side": "bottom",
-    "x": 1143,
+    "x": 1328.4,
     "y": 1211,
     "width": 540,
     "modifier": true,
@@ -143,7 +143,7 @@
    },
    {
     "id": "stack:panel.button.2",
-    "title": "PARK BRK CENTER / PARK BRK PUSH / PARK BRK PULL / PARK BRK TURN RIGHT",
+    "title": "PARK BRK: CENTER / PUSH / PULL / TURN RIGHT",
     "parts": [
      "panel.button.2",
      "panel.button.3",
@@ -181,7 +181,7 @@
      {
       "input": "JOY_BTN30",
       "label": "PARK BRK TURN RIGHT Press",
-      "icon": "button",
+      "icon": "right",
       "part": "panel.button.5"
      }
     ]
@@ -224,7 +224,7 @@
     ],
     "side": "left",
     "x": 29,
-    "y": 648.5,
+    "y": 693,
     "width": 540,
     "modifier": true,
     "spot": [
@@ -282,9 +282,9 @@
     "parts": [
      "panel.toggle.7"
     ],
-    "side": "left",
-    "x": 29,
-    "y": 757.5,
+    "side": "bottom",
+    "x": 777.4,
+    "y": 1211,
     "width": 540,
     "modifier": true,
     "spot": [
@@ -662,37 +662,8 @@
       737
      ],
      [
-      591,
+      569,
       737
-     ],
-     [
-      591,
-      692.5
-     ],
-     [
-      569,
-      692.5
-     ]
-    ]
-   },
-   {
-    "table": "panel.toggle.7",
-    "points": [
-     [
-      1233,
-      757
-     ],
-     [
-      591,
-      757
-     ],
-     [
-      591,
-      801.5
-     ],
-     [
-      569,
-      801.5
      ]
     ]
    },
@@ -820,6 +791,27 @@
     ]
    },
    {
+    "table": "panel.toggle.7",
+    "points": [
+     [
+      1233,
+      757
+     ],
+     [
+      1233,
+      1189
+     ],
+     [
+      1047.4,
+      1189
+     ],
+     [
+      1047.4,
+      1211
+     ]
+    ]
+   },
+   {
     "table": "stack:panel.selector.2",
     "points": [
      [
@@ -828,6 +820,14 @@
      ],
      [
       1413,
+      1189
+     ],
+     [
+      1598.4,
+      1189
+     ],
+     [
+      1598.4,
       1211
      ]
     ]

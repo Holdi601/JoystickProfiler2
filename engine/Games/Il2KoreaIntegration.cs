@@ -324,7 +324,7 @@ namespace JoyPro.Engine.Games
                     }
                     catch (Exception ex)
                     {
-                        warnings.Add("Could not read " + known.Path + ": " + ex.Message);
+                        warnings.Add("Could not read " + known.Path + ": " + WriteProblems.Text(ex));
                     }
                 }
                 if (known.Root == null)
@@ -375,7 +375,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex)
                 {
-                    errors.Add("Could not read " + path + ": " + ex.Message);
+                    errors.Add("Could not read " + path + ": " + WriteProblems.Text(ex));
                     return false;
                 }
             }
@@ -630,7 +630,7 @@ namespace JoyPro.Engine.Games
                     }
                     catch (Exception ex)
                     {
-                        warnings.Add("Could not read " + path + ": " + ex.Message);
+                        warnings.Add("Could not read " + path + ": " + WriteProblems.Text(ex));
                     }
                 }
                 if (file.Root == null)
@@ -1380,7 +1380,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                warnings.Add("Could not read IL-2 Great Battles' key mapping files: " + ex.Message);
+                warnings.Add("Could not read IL-2 Great Battles' key mapping files: " + WriteProblems.Text(ex));
             }
             return map;
         }

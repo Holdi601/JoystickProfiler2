@@ -45,6 +45,7 @@ canopy_open	panel	panel.toggle.*.up,panel.toggle3.*.up,throttle.base.toggle.*.up
 clearradiation	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*			frequent	button		a2a	seconds
 cms_aft_panic_or_just_chaff	stick	stick.hat.cms.down,stick.hat.cms.aft,throttle.hat.cms.down,throttle.hat.*.down,throttle.button.*,stick.hat.*.down,stick.ministick.down			constant	button	cms:down	a2a|a2g	instant
 cms_depress_ecm	stick	stick.hat.cms.press,throttle.hat.cms.press,throttle.hat.*.press,stick.hat.*.press,stick.ministick.press,panel.button.*			occasional	button	cms:press	a2a|a2g	seconds
+cms_dispense_button	panel	panel.button.slap,panel.button.*		CHAFF/FLARE;CHAFF FLARE;DISPENSE	rare	button		a2a|a2g	minutes
 cms_fwd_start_program_or_just_flare	stick	stick.hat.cms.up,stick.hat.cms.fwd,throttle.hat.cms.up,throttle.hat.*.up,throttle.button.*,stick.hat.*.up,stick.ministick.up			constant	button	cms:up	a2a|a2g	instant
 cms_left	stick	stick.hat.cms.left,throttle.hat.cms.left,throttle.hat.*.left,stick.hat.*.left,stick.ministick.left,panel.button.*			occasional	button	cms:left	a2a|a2g	seconds
 cms_right	stick	stick.hat.cms.right,throttle.hat.cms.right,throttle.hat.*.right,stick.hat.*.right,stick.ministick.right,panel.button.*			occasional	button	cms:right	a2a|a2g	seconds
@@ -87,6 +88,7 @@ gunsafe	panel	panel.toggle.*.down,panel.toggle3.*.down,throttle.base.toggle.*.do
 hcu_x	throttle	throttle.axis.ministick.x,stick.axis.ministick.x,stick.axis.ministick2.x			constant	axis	hcu_axes:x	a2a|a2g	instant
 hcu_y	throttle	throttle.axis.ministick.y,stick.axis.ministick.y,stick.axis.ministick2.y			constant	axis	hcu_axes:y	a2a|a2g	instant
 hideaimingarrow	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*			occasional	button		view	minutes
+man_range_axis	throttle	throttle.knob.man_rng,throttle.axis.rotary.*,throttle.axis.wheel.*,throttle.axis.slider.*			occasional	axis		a2a|a2g	seconds
 hmd_axis	panel	panel.axis.*,throttle.axis.rotary.*,throttle.axis.slider.*			occasional	axis		a2a|a2g	minutes
 instrumentlightsaxis1	panel	panel.axis.*,throttle.axis.rotary.*,throttle.axis.slider.*		INST;CONSOLE;FLOOD;PANEL	occasional	axis		systems	minutes
 instrumentlightsaxis2	panel	panel.axis.*,throttle.axis.rotary.*,throttle.axis.slider.*		INST;CONSOLE;FLOOD;PANEL	occasional	axis		systems	minutes
@@ -280,6 +282,7 @@ radar_bars_decrease	panel	panel.button.*,throttle.base.button.*,stick.base.butto
 radar_bars_increase	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*			occasional	button		a2a	seconds
 radar_cone_change	throttle	throttle.hat.*.left,throttle.ministick.left,throttle.base.rotary.*.ccw			occasional	button		a2a	seconds
 radar_cone_change_2	throttle	throttle.hat.*.right,throttle.ministick.right,throttle.base.rotary.*.cw			occasional	button		a2a	seconds
+radar_elevation_axis	throttle	throttle.wheel.ant_elev,throttle.axis.rotary.*,throttle.axis.wheel.*,throttle.axis.slider.*			occasional	axis		a2a	seconds
 radar_elevation_auto	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*			occasional	button		a2a	minutes
 radar_elevation_down	throttle	throttle.base.rotary.1.ccw,throttle.hat.*.down,throttle.ministick.down			frequent	button	radar_elevation:down	a2a	seconds
 radar_elevation_up	throttle	throttle.base.rotary.1.cw,throttle.hat.*.up,throttle.ministick.up			frequent	button	radar_elevation:up	a2a	seconds
@@ -627,3 +630,4 @@ flaps_axis	panel	panel.axis.flaps,quadrant.axis.flaps,panel.axis.*		FLAP;FLAPS	o
 trim_axis_elevator	panel	panel.axis.trim,panel.axis.*		ELEVATOR TRIM;PITCH TRIM;TRIM WHEEL	occasional	axis		pilot	seconds
 trim_axis_rudder	panel	panel.axis.*		RUDDER TRIM	occasional	axis		pilot	seconds
 trim_axis_aileron	panel	panel.axis.*		AILERON TRIM	occasional	axis		pilot	seconds
+nosewheel_steering_axis	panel	panel.axis.tiller,panel.axis.*		TILLER;NOSE WHEEL STEERING;NOSEWHEEL STEERING;NWS;STEERING	occasional	axis		tol	seconds

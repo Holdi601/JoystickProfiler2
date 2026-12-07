@@ -120,14 +120,32 @@
   "note": "Levers are numbered by slot from the pilot's left to right (lever 1 = SPEED BRAKE slot, lever 4 = SLAT FLAP slot); this is the slot order, not a published axis order. Lever tops are exchangeable, so colours vary. The reverse detents are virtual (lever pulled past its stop), not separate controls. The gear lever is identified by its ring (wheel-shaped) knob, as on the Echo; the L ENG / R ENG toggle switches are visible but are not catalog parts (catalog note mentions engine switches).",
   "callouts": {
     "version": 1,
-    "width": 2076,
-    "height": 2076,
-    "picture": [38, 38, 2000, 2000],
+    "width": 3632,
+    "height": 2246,
+    "picture": [816, 38, 2000, 2000],
     "rowHeight": 48,
     "mainWidth": 408,
     "modWidth": 264,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 2076,
+    "tables": [
+      {"id": "quadrant.axis.lever.1", "title": "Quadrant lever 1", "parts": ["quadrant.axis.lever.1"], "side": "left", "x": 38, "y": 939, "width": 720, "modifier": true, "spot": [0.392, 0.48], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.1", "noNumber": true}]},
+      {"id": "quadrant.detent.1", "title": "Lever 1 reverse detent", "parts": ["quadrant.detent.1"], "side": "other", "x": 38, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "quadrant.detent.1", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.2", "title": "Quadrant lever 2", "parts": ["quadrant.axis.lever.2"], "side": "right", "x": 2874, "y": 922.7, "width": 720, "modifier": true, "spot": [0.473, 0.46], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.2", "noNumber": true}]},
+      {"id": "quadrant.detent.2", "title": "Lever 2 reverse detent", "parts": ["quadrant.detent.2"], "side": "other", "x": 772, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "quadrant.detent.2", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.3", "title": "Quadrant lever 3", "parts": ["quadrant.axis.lever.3"], "side": "right", "x": 2874, "y": 825.7, "width": 720, "modifier": true, "spot": [0.555, 0.42], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.3", "noNumber": true}]},
+      {"id": "quadrant.detent.3", "title": "Lever 3 reverse detent", "parts": ["quadrant.detent.3"], "side": "other", "x": 1506, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "quadrant.detent.3", "noNumber": true}]},
+      {"id": "quadrant.axis.lever.4", "title": "Quadrant lever 4", "parts": ["quadrant.axis.lever.4"], "side": "right", "x": 2874, "y": 728.7, "width": 720, "modifier": true, "spot": [0.64, 0.39], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "quadrant.axis.lever.4", "noNumber": true}]},
+      {"id": "quadrant.detent.4", "title": "Lever 4 reverse detent", "parts": ["quadrant.detent.4"], "side": "other", "x": 2240, "y": 2125, "width": 720, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "quadrant.detent.4", "noNumber": true}]},
+      {"id": "quadrant.toggle.1", "title": "Parking brake lever", "parts": ["quadrant.toggle.1"], "side": "right", "x": 2874, "y": 1079, "width": 720, "modifier": true, "spot": [0.7, 0.55], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "quadrant.toggle.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "quadrant.toggle.1", "noNumber": true}]},
+      {"id": "panel.lever.gear", "title": "Gear lever", "parts": ["panel.lever.gear"], "side": "left", "x": 38, "y": 1279, "width": 720, "modifier": true, "spot": [0.475, 0.65], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.lever.gear", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "panel.lever.gear", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "quadrant.axis.lever.1", "points": [[1600, 998], [758, 998]]},
+      {"table": "panel.lever.gear", "points": [[1766, 1338], [758, 1338]]},
+      {"table": "quadrant.axis.lever.4", "points": [[2096, 818], [2845, 818], [2845, 787.7], [2874, 787.7]]},
+      {"table": "quadrant.axis.lever.3", "points": [[1926, 878], [2845, 878], [2845, 884.7], [2874, 884.7]]},
+      {"table": "quadrant.axis.lever.2", "points": [[1762, 958], [2845, 958], [2845, 981.7], [2874, 981.7]]},
+      {"table": "quadrant.toggle.1", "points": [[2216, 1138], [2874, 1138]]}
+    ]
   }
 }

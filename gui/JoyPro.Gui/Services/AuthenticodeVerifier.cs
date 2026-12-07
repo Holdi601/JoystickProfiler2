@@ -35,7 +35,7 @@ public sealed class AuthenticodeVerifier : ISignatureVerifier
         }
         catch (Exception ex) when (ex is System.Security.Cryptography.CryptographicException or ArgumentException)
         {
-            return SignatureCheck.Invalid("The signature of " + System.IO.Path.GetFileName(file) + " could not be read: " + ex.Message);
+            return SignatureCheck.Invalid("The signature of " + System.IO.Path.GetFileName(file) + " could not be read: " + UiErrors.Text(ex));
         }
     }
 

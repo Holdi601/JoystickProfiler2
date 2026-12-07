@@ -118,7 +118,7 @@ public sealed class DeviceTurntablePacks
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or IOException or UnauthorizedAccessException or TaskCanceledException)
         {
-            throw new DeviceTurntablePackException(T("Could not reach JoyPro's 3D views (no internet?): {0}", ex.Message));
+            throw new DeviceTurntablePackException(T("Could not reach JoyPro's 3D views (no internet?): {0}", UiErrors.Text(ex)));
         }
         if (status == HttpStatusCode.NotFound)
             throw new DeviceTurntablePackException(T("No 3D views are published yet."));
@@ -220,7 +220,7 @@ public sealed class DeviceTurntablePacks
             }
             catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or IOException or UnauthorizedAccessException)
             {
-                throw new DeviceTurntablePackException(T("The download of the 3D view failed: {0}", ex.Message));
+                throw new DeviceTurntablePackException(T("The download of the 3D view failed: {0}", UiErrors.Text(ex)));
             }
             cancellationToken.ThrowIfCancellationRequested();
             await Task.Run(() => Install(pack, zip), cancellationToken);
@@ -235,8 +235,9 @@ public sealed class DeviceTurntablePacks
                 if (Directory.Exists(work) && !Directory.EnumerateFileSystemEntries(work).Any())
                     Directory.Delete(work);
             }
-            catch (Exception)
+            catch (Exception writeError)
             {
+                JoyPro.Gui.Services.UiErrors.Note(writeError);
             }
         }
     }
@@ -276,8 +277,9 @@ public sealed class DeviceTurntablePacks
             {
                 Directory.Move(temp, target);
             }
-            catch (Exception)
+            catch (Exception writeError)
             {
+                JoyPro.Gui.Services.UiErrors.Note(writeError);
                 if (old != null && !Directory.Exists(target))
                     Directory.Move(old, target);
                 throw;
@@ -323,8 +325,9 @@ public sealed class DeviceTurntablePacks
             if (Directory.Exists(folder))
                 Directory.Delete(folder, true);
         }
-        catch (Exception)
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
         }
     }
 }

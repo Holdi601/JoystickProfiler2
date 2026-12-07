@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:JoyPro.Gui.Localization"
+        xmlns:vm="using:JoyPro.Gui.ViewModels"
+        x:Class="JoyPro.Gui.Views.WrongDetectionWindow"
+        x:DataType="vm:WrongDetectionViewModel"
+        Title="{l:T 'JoyPro2 - Device wrongly detected'}"
+        Icon="/Assets/joypro2_gui.ico"
+        Width="760"
+        Height="640"
+        MinWidth="520"
+        MinHeight="420"
+        ShowInTaskbar="False"
+        Background="{DynamicResource JP.PageBackgroundBrush}"
+        WindowStartupLocation="CenterOwner">
+    <!-- "Device wrongly detected" (ViewModels/WrongDetectionViewModel.cs, Services/WrongDetection.cs): the user picks the
+         real device from the catalog; JoyPro remembers it for this device and keeps a report for the catalog. -->
+    <Grid x:Name="WrongRoot" RowDefinitions="Auto,Auto,*,Auto" Margin="18" RowSpacing="10">
+        <StackPanel Spacing="4">
+            <TextBlock Text="{l:T 'Which device is it really?'}" FontSize="{DynamicResource JP.FontSize.20}" FontWeight="Bold" />
+            <TextBlock Text="{Binding GuessText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding ReportsText}" TextWrapping="Wrap" Classes="muted" />
+            <TextBlock TextWrapping="Wrap" Opacity="0.85"
+                       Text="{l:T 'Pick your device from the list. JoyPro remembers it for this device and uses its buttons, picture and layout from now on. A short report (USB id, name, inputs, what JoyPro guessed and what you picked; nothing else) is kept so the next version recognises it for everyone.'}" />
+        </StackPanel>
+        <TextBox Grid.Row="1" x:Name="WrongSearch" Text="{Binding Query}" Watermark="{l:T 'Search by maker, model or name (e.g. WinWing Orion pedals)'}" />
+        <ListBox Grid.Row="2" x:Name="WrongList" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:WrongDetectionChoice">
+                    <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Details}" Classes="muted" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <WrapPanel Grid.Row="3" HorizontalAlignment="Right" ItemSpacing="10" LineSpacing="8">
+            <Button x:Name="WrongConfirm" Classes="accent" Content="{l:T 'This is my device'}" IsEnabled="{Binding CanConfirm}" Click="ConfirmClicked" IsDefault="True" />
+            <Button Content="{l:T 'Cancel'}" Click="CancelClicked" IsCancel="True" />
+        </WrapPanel>
+    </Grid>
+</Window>

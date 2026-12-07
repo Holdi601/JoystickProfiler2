@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -41,8 +41,24 @@ namespace JoyPro.Engine
         public List<string> Names = new List<string>();
         public List<KbControl> Axes = new List<KbControl>();
         public List<KbControl> Controls = new List<KbControl>();
+        // Other bases this grip also fits ("fitsBases": the same connector or an adapter, e.g. WinWing / Virpil grips on
+        // the MOZA AB9): offered there too, but never told apart by their button numbers (the base numbers them its way).
+        public List<string> FitsBases = new List<string>();
+        // A set of grips / units that report as ONE USB device ("combines": the F-15EX left + right handle on the Orion
+        // base, FCU + EFIS): its controls are those of the parts; picked from the HID name's "A + B" parts.
+        public List<string> Combines = new List<string>();
+        // (2.7.7) A virtual device (SimHub bridge, vJoy), what a base reports whatever is on it, and the add-ons that can
+        // report under its name (DeviceCatalog.RefDevice).
+        public bool Virtual;
+        public int[] Reports;
+        public List<string> AddOns = new List<string>();
 
         public bool IsGrip { get { return Base.Length > 0; } }
+
+        public bool FitsBase(string baseId)
+        {
+            return string.Equals(Base, baseId, StringComparison.OrdinalIgnoreCase) || FitsBases.Any(b => string.Equals(b, baseId, StringComparison.OrdinalIgnoreCase));
+        }
     }
 
     // A device of the user's setup: connected or picked from the catalog, with the layout JoyPro uses for it.
@@ -55,6 +71,9 @@ namespace JoyPro.Engine
         public bool Generic;
         public List<KbDevice> GripChoices = new List<KbDevice>();
         public string Note = string.Empty;
+        // (2.7.7) A base whose grip is not picked yet: the base's product (the one its name names, else what every base of its
+        // USB id shares, e.g. "RealSimulator FSSB-R3"), so a renamed device ("F-16C SSC") still says what it is.
+        public string BaseName = string.Empty;
         // What DirectInput reports for a connected device (empty for devices added from the catalog).
         public List<int> AxisSlots = new List<int>();
         public int ButtonCount;
@@ -118,7 +137,17 @@ namespace JoyPro.Engine
                         {
                             device.VidPids.AddRange(Strings(identify, "vidPids").Select(v => v.ToUpperInvariant()));
                             device.Names.AddRange(Strings(identify, "names"));
+                            device.AddOns.AddRange(Strings(identify, "addOns").Select(b => b.Trim()).Where(b => b.Length > 0));
+                            Dictionary<string, object> reports = identify.ContainsKey("reports") ? identify["reports"] as Dictionary<string, object> : null;
+                            int axes, buttons, hats;
+                            if (reports != null && int.TryParse(Text(reports, "axes"), NumberStyles.Integer, CultureInfo.InvariantCulture, out axes) &&
+                                int.TryParse(Text(reports, "buttons"), NumberStyles.Integer, CultureInfo.InvariantCulture, out buttons) &&
+                                int.TryParse(Text(reports, "hats"), NumberStyles.Integer, CultureInfo.InvariantCulture, out hats))
+                                device.Reports = new[] { axes, buttons, hats };
                         }
+                        device.Virtual = string.Equals(Text(item, "virtual"), "true", StringComparison.OrdinalIgnoreCase);
+                        device.FitsBases.AddRange(Strings(item, "fitsBases").Select(b => b.Trim()).Where(b => b.Length > 0));
+                        device.Combines.AddRange(Strings(item, "combines").Select(b => b.Trim()).Where(b => b.Length > 0));
                         device.Axes.AddRange(List(item, "axes").Select(ParseControl));
                         device.Controls.AddRange(List(item, "controls").Select(ParseControl));
                         if (device.Id.Length == 0)
@@ -129,7 +158,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings?.Add("Device knowledge base file '" + Path.GetFileName(file) + "' could not be read: " + ex.Message);
+                    warnings?.Add("Device knowledge base file '" + Path.GetFileName(file) + "' could not be read: " + WriteProblems.Text(ex));
                 }
             }
             cache = devices;
@@ -170,18 +199,33 @@ namespace JoyPro.Engine
         {
             List<KbDevice> kb = Load(warnings);
             List<RosterDevice> roster = new List<RosterDevice>();
+            // Devices of a base's name that report like the base (two "MOZA AB9 FFB Base"), with no answer: see below.
+            Dictionary<RosterDevice, KbDevice> twinsOf = new Dictionary<RosterDevice, KbDevice>();
+            Dictionary<RosterDevice, int> order = new Dictionary<RosterDevice, int>();
+            Dictionary<RosterDevice, Tuple<string, List<KbDevice>>> sideTwins = new Dictionary<RosterDevice, Tuple<string, List<KbDevice>>>();
             foreach (GameDevice device in directory.Devices.Where(d => d.Connected))
             {
                 if (ignored != null && ignored.Any(i => Matches(device, i)))
                     continue;
                 RosterDevice entry = new RosterDevice { JoyProName = device.JoyProName, Connected = true };
                 List<KbDevice> candidates = Candidates(device, kb);
+                List<KbDevice> bases = candidates.Where(c => c.Kind == "base").ToList();
                 List<KbDevice> grips = candidates.Where(c => c.IsGrip).ToList();
-                foreach (string baseId in candidates.Where(c => c.Kind == "base").Select(c => c.Id))
-                    grips.AddRange(kb.Where(k => string.Equals(k.Base, baseId, StringComparison.OrdinalIgnoreCase) && !grips.Contains(k)));
-                // The product name names one grip exactly (VKB reports "...Modern Combat Pro Twist"): no question.
+                foreach (KbDevice baseModel in bases)
+                    grips.AddRange(kb.Where(k => k.IsGrip && k.FitsBase(baseModel.Id) && !grips.Contains(k)));
+                // The product name names one grip exactly (VKB reports "...Modern Combat Pro Twist"): no question. (A grip
+                // must not carry its base's name when other grips report the same: 2.7.7, the MOZA MH16 carried "MOZA AB9 FFB
+                // Base" and every grip on an AB9 was taken for an MH16; the catalog test checks it.) A name of "+"-joined parts ("Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R") names the grips of its parts:
+                // the catalog's set of exactly those parts ("combines") when it has one.
                 string productName = Normalize(device.HidProductString.Length > 0 ? device.HidProductString : device.InstanceName);
+                HashSet<string> baseNames = new HashSet<string>(bases.SelectMany(b => b.Names.Concat(new[] { b.Name })).Select(Normalize), StringComparer.Ordinal);
                 List<KbDevice> named = grips.Where(g => g.Names.Any(n => Normalize(n) == productName)).ToList();
+                if (named.Count != 1)
+                {
+                    List<KbDevice> byParts = GripsByNameParts(device.HidProductString.Length > 0 ? device.HidProductString : JoyPro.DeviceReference.DeviceProbe.RemoveGuid(device.InstanceName), grips, baseNames, kb);
+                    if (byParts.Count == 1)
+                        named = byParts;
+                }
                 if (named.Count == 1)
                     grips = named;
                 // A left-hand device ("L-VPC Stick", "LEFT VPC ...") only takes left-hand or two-handed grips.
@@ -190,14 +234,22 @@ namespace JoyPro.Engine
                     grips = grips.Where(g => g.Hand == hand || g.Hand == "none" || g.Hand == "both" || g.Hand.Length == 0).ToList();
                 // The stock stick of a base that also takes other grips (Warthog stick and the F/A-18C / F-16C grips on
                 // its base report one USB id and name), and grips told apart by the inputs the device reports
-                // (DeviceIdentifier, docs/device-reference.md).
+                // (DeviceIdentifier, docs/device-reference.md). Only grips of the base's own maker with known numbers can be
+                // told apart that way (grips with unpublished numbers are left out of the comparison): another maker's grip
+                // on an adapter (WinWing / Virpil on a MOZA AB9: the base numbers its buttons its own way) could be any.
                 List<KbDevice> stock = grips.Count == 0 ? new List<KbDevice>()
                     : candidates.Where(c => !c.IsGrip && c.Kind != "base" && c.Names.Any(n => Normalize(n) == productName)).ToList();
+                // The USB id names one stock product of the base and the name none (a name the catalog does not list
+                // yet): that product, the grips offered (like DeviceIdentifier).
+                if (stock.Count == 0 && grips.Count > 0 && named.Count != 1 && candidates.Count(c => !c.IsGrip && c.Kind != "base") == 1)
+                    stock = candidates.Where(c => !c.IsGrip && c.Kind != "base").ToList();
                 List<KbDevice> fitting = new List<KbDevice>();
-                if (grips.Count > 1 || stock.Count == 1)
+                List<KbDevice> compared = stock.Count == 1 ? stock.Concat(grips).Distinct().ToList() : grips;
+                bool comparable = named.Count != 1 && compared.All(g => !g.IsGrip || bases.Count == 0 || bases.Any(b => string.Equals(g.Vendor, b.Vendor, StringComparison.OrdinalIgnoreCase)));
+                if ((grips.Count > 1 || stock.Count == 1) && comparable)
                 {
                     directory.EnsureCapabilities(device, warnings);
-                    fitting = BySignature(stock.Count == 1 ? stock.Concat(grips).Distinct().ToList() : grips, device, kb);
+                    fitting = BySignature(compared, device, kb);
                 }
                 string chosen = null;
                 if (gripChoices != null)
@@ -210,15 +262,46 @@ namespace JoyPro.Engine
                 }
 
                 KbDevice chosenModel = chosen == null ? null : kb.FirstOrDefault(k => string.Equals(k.Id, chosen, StringComparison.OrdinalIgnoreCase));
+                // (2.7.7) A base whose add-ons report under its name (the MOZA MTP / MTLP on the AB9's RJ11 port): a device of
+                // that name with other inputs than the base is the add-on its inputs fit; when none fits for sure it is left
+                // out until the user says which it is (never one more stick base).
+                KbDevice reporting = chosenModel == null ? bases.FirstOrDefault(b => b.AddOns.Count > 0 && b.Reports != null) : null;
+                bool addOnShape = false;
+                KbDevice addOn = null;
+                if (reporting != null)
+                {
+                    directory.EnsureCapabilities(device, warnings);
+                    addOnShape = !(device.AxisSlots.Count == reporting.Reports[0] && device.ButtonCount == reporting.Reports[1] && device.PovCount == reporting.Reports[2]);
+                    if (addOnShape)
+                    {
+                        List<KbDevice> fits = reporting.AddOns.Select(a => kb.FirstOrDefault(k => string.Equals(k.Id, a, StringComparison.OrdinalIgnoreCase))).Where(a => a != null)
+                            .Where(a => (device.AxisSlots.Count > 0) == (a.Axes.Count > 0) && MaxButton(a) <= device.ButtonCount).ToList();
+                        addOn = fits.Count == 1 ? fits[0] : null;
+                        if (addOn == null)
+                        {
+                            warnings?.Add(device.JoyProName + " reports under the name of the " + reporting.Name + " with other inputs: one of the devices on its port; left out until you say which (--grip).");
+                            continue;
+                        }
+                    }
+                    else
+                    {
+                        twinsOf[entry] = reporting;
+                    }
+                }
                 if (chosenModel != null)
                 {
                     entry.Model = chosenModel;
-                    entry.BaseModel = chosenModel.IsGrip ? kb.FirstOrDefault(k => string.Equals(k.Id, chosenModel.Base, StringComparison.OrdinalIgnoreCase)) : null;
+                    entry.BaseModel = BaseFor(chosenModel, bases, kb);
+                }
+                else if (addOn != null)
+                {
+                    entry.Model = addOn;
+                    entry.Note = "reports under the name of the " + reporting.Name + " with other inputs than the base: the " + addOn.Name + " on its port";
                 }
                 else if (fitting.Count == 1)
                 {
                     entry.Model = fitting[0];
-                    entry.BaseModel = fitting[0].IsGrip ? kb.FirstOrDefault(k => string.Equals(k.Id, fitting[0].Base, StringComparison.OrdinalIgnoreCase)) : null;
+                    entry.BaseModel = BaseFor(fitting[0], bases, kb);
                     entry.Note = "grip told apart by the inputs it reports";
                 }
                 else if (stock.Count == 1)
@@ -230,21 +313,34 @@ namespace JoyPro.Engine
                 else if (grips.Count > 1)
                 {
                     entry.GripChoices = fitting.Concat(grips).Distinct().ToList();
+                    // (2.7.7) The grips of the base the name names first (Orion 1 and 2 with F/A-18 handles share BE62).
+                    KbDevice namedBase = bases.FirstOrDefault(b => b.Names.Any(n => Normalize(n) == productName));
+                    if (namedBase != null)
+                        entry.GripChoices = entry.GripChoices.OrderByDescending(g => g.FitsBase(namedBase.Id) ? 1 : 0).ToList();
+                    // (2.7.7, a tester's Rhino without a picked grip got no inputs at all: no pitch and roll in any plan)
+                    // The base's own axes count until the grip is picked.
+                    entry.BaseModel = namedBase ?? bases.FirstOrDefault();
+                    entry.BaseName = namedBase != null && bases.Count(b => b.Names.Any(n => Normalize(n) == productName)) == 1 ? namedBase.Name : SharedName(kb.Where(k => k.Kind == "base" && k.VidPids.Any(v => bases.Any(b => b.VidPids.Contains(v, StringComparer.OrdinalIgnoreCase)))).Select(x => x.Name).Concat(bases.Select(x => x.Name)).ToList());
                     entry.Note = "several grips fit this base; pick one (--grip)";
                 }
                 else if (grips.Count == 1)
                 {
                     entry.Model = grips[0];
-                    entry.BaseModel = kb.FirstOrDefault(k => string.Equals(k.Id, grips[0].Base, StringComparison.OrdinalIgnoreCase));
+                    entry.BaseModel = BaseFor(grips[0], bases, kb);
                 }
                 else if (candidates.Count > 0)
                 {
                     // Several models share a VID:PID (V2/V3 of one product): the exact product name, then confidence decides.
-                    entry.Model = candidates
+                    List<KbDevice> ranked = candidates
                         .OrderByDescending(c => Normalize(c.Names.FirstOrDefault() ?? c.Name) == productName ? 1 : 0)
                         .ThenByDescending(c => ConfidenceRank(c.Confidence))
                         .ThenByDescending(c => c.Controls.Count)
-                        .ThenBy(c => c.Id, StringComparer.Ordinal).First();
+                        .ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
+                    entry.Model = ranked[0];
+                    // (tester 2026-12-06, two MOZA FMP18 DDIs) Left / right units of one product with one USB id and name:
+                    // the catalog has one entry per side; several such devices get the sides in turn (below).
+                    if (ranked.Count > 1 && ranked.All(c => c.Kind == ranked[0].Kind && !c.IsGrip))
+                        sideTwins[entry] = Tuple.Create(device.VendorId.ToString("X4") + ":" + device.ProductId.ToString("X4") + "|" + productName, ranked);
                 }
 
                 if (entry.Model == null && entry.GripChoices.Count == 0)
@@ -254,7 +350,9 @@ namespace JoyPro.Engine
                     entry.Generic = true;
                     entry.Note = "not in the device catalog; generic layout from its " + device.ButtonCount.ToString(CultureInfo.InvariantCulture) + " buttons";
                 }
-                if (entry.Model != null && entry.Model.Kind == "other")
+                // ("other" devices are listed apart and never bound; a 6-DoF mouse - 3Dconnexion, three or more numbered axes -
+                // stays in the roster so it can be planned when the user gives it a role; JoyPro still proposes "unused")
+                if (entry.Model != null && entry.Model.Kind == "other" && entry.Model.Axes.Count(a => a.Input.Length > 0) < 3)
                     continue;
                 if (entry.Model != null)
                 {
@@ -263,7 +361,36 @@ namespace JoyPro.Engine
                     entry.ButtonCount = device.ButtonCount;
                     entry.PovCount = device.PovCount;
                 }
+                order[entry] = device.EnumerationIndex;
                 roster.Add(entry);
+            }
+
+            // (2.7.7, tester: the AB9 and the MTP on its RJ11 port both reported as "MOZA AB9 FFB Base" with the same
+            // inputs) Several devices of such a base's name without an answer: the first is the base, the others are left
+            // out until the user says which device each is (Layout page / Setup wizard: "Which MOZA device is this?").
+            foreach (IGrouping<string, RosterDevice> same in twinsOf.Keys.GroupBy(r => Normalize(JoyPro.DeviceReference.DeviceProbe.RemoveGuid(r.JoyProName)), StringComparer.Ordinal).Where(g => g.Count() > 1))
+            {
+                foreach (RosterDevice other in same.OrderBy(r => order.ContainsKey(r) ? order[r] : int.MaxValue).ThenBy(r => r.JoyProName, StringComparer.Ordinal).Skip(1))
+                {
+                    roster.Remove(other);
+                    warnings?.Add(other.JoyProName + " is one of " + same.Count().ToString(CultureInfo.InvariantCulture) + " devices named like the " + twinsOf[other].Name +
+                                  ": the base or a device on its port. Left out until you say which it is (--grip).");
+                }
+            }
+
+            // Two or more identical units of a product the catalog has per side (MOZA FMP18 DDI left / right): without the
+            // user's answer they take the sides in turn (by Windows' order) and say so; the answer per device (--grip
+            // "<device {GUID}>=<model>", Layout page "Which one is it?") wins.
+            foreach (IGrouping<string, KeyValuePair<RosterDevice, Tuple<string, List<KbDevice>>>> same in sideTwins.Where(p => roster.Contains(p.Key)).GroupBy(p => p.Value.Item1, StringComparer.Ordinal).Where(g => g.Count() > 1))
+            {
+                int i = 0;
+                foreach (KeyValuePair<RosterDevice, Tuple<string, List<KbDevice>>> twin in same.OrderBy(p => order.ContainsKey(p.Key) ? order[p.Key] : int.MaxValue).ThenBy(p => p.Key.JoyProName, StringComparer.Ordinal))
+                {
+                    List<KbDevice> sides = twin.Value.Item2;
+                    twin.Key.Model = sides[i % sides.Count];
+                    twin.Key.Note = "one of " + same.Count().ToString(CultureInfo.InvariantCulture) + " identical devices: taken as the " + twin.Key.Model.Name + " by Windows' order; say which it is if not (--grip)";
+                    i++;
+                }
             }
 
             int planned = 0;
@@ -286,6 +413,62 @@ namespace JoyPro.Engine
                 });
             }
             return roster;
+        }
+
+        // The base under a grip: the connected base JoyPro identified (a WinWing grip on a MOZA AB9 has the AB9 under it,
+        // not the WinWing base it was made for), else the grip's own base.
+        // The start every name shares, ended at a word or a dash ("RealSimulator FSSB-R3 Lighting" + "RealSimulator FSSB-R3L
+        // MKII ULTRA" -> "RealSimulator FSSB-R3"); empty when it says less than maker + product.
+        internal static string SharedName(List<string> names)
+        {
+            names = names.Where(n => !string.IsNullOrWhiteSpace(n)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (names.Count == 0)
+                return string.Empty;
+            if (names.Count == 1)
+                return names[0];
+            string first = names[0];
+            int len = names.Skip(1).Aggregate(first.Length, (l, n) =>
+            {
+                int i = 0;
+                while (i < l && i < n.Length && char.ToUpperInvariant(first[i]) == char.ToUpperInvariant(n[i]))
+                    i++;
+                return i;
+            });
+            string shared = first.Substring(0, len);
+            // (cut back to a whole word when the first name goes on inside the same word)
+            if (len < first.Length && char.IsLetterOrDigit(first[len]))
+                shared = shared.Substring(0, Math.Max(0, shared.LastIndexOfAny(new[] { ' ', '-' })));
+            shared = shared.TrimEnd(' ', '-', '(', '/');
+            return shared.Contains(' ') ? shared : string.Empty;
+        }
+
+        private static KbDevice BaseFor(KbDevice model, List<KbDevice> bases, List<KbDevice> kb)
+        {
+            if (model == null || !model.IsGrip)
+                return null;
+            KbDevice identified = bases.FirstOrDefault(b => model.FitsBase(b.Id));
+            return identified ?? kb.FirstOrDefault(k => string.Equals(k.Id, model.Base, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // The grips a "+"-joined HID name names ("Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R"): one grip per
+        // part; two or more grips = the catalog's entry that combines exactly them (none = not told apart).
+        internal static List<KbDevice> GripsByNameParts(string hidName, List<KbDevice> grips, HashSet<string> baseNames, List<KbDevice> kb)
+        {
+            List<string> parts = JoyPro.DeviceReference.DeviceMatchRules.NameParts(hidName);
+            if (parts.Count < 2)
+                return new List<KbDevice>();
+            List<KbDevice> single = grips.Where(g => g.Combines.Count == 0).ToList();
+            List<KbDevice> hits = new List<KbDevice>();
+            foreach (string part in parts.Where(p => !baseNames.Contains(p)))
+            {
+                List<KbDevice> partHits = single.Where(g => g.Names.Any(n => Normalize(n) == part)).ToList();
+                if (partHits.Count == 1 && !hits.Contains(partHits[0]))
+                    hits.Add(partHits[0]);
+            }
+            if (hits.Count <= 1)
+                return hits;
+            HashSet<string> ids = new HashSet<string>(hits.Select(h => h.Id), StringComparer.OrdinalIgnoreCase);
+            return kb.Where(k => k.Combines.Count == ids.Count && k.Combines.All(ids.Contains)).Take(1).ToList();
         }
 
         // The models whose inputs fit what the device reports, the closest first (all of them when the closest is not
@@ -335,16 +518,23 @@ namespace JoyPro.Engine
             return false;
         }
 
+        private static Dictionary<string, string> claimedVids;
+
+        // The catalog models a device may be: USB VID:PID first, then the exact HID name, then a distinctive part of it;
+        // a name never picks a model of another maker than the one the device's USB vendor id belongs to.
         private static List<KbDevice> Candidates(GameDevice device, List<KbDevice> kb)
         {
-            List<KbDevice> byId = new List<KbDevice>();
-            if (device.HasVidPid)
+            if (claimedVids == null || !ReferenceEquals(claimedVidsOf, kb))
             {
-                string key = GameDeviceDirectory.VidPidKey(device.VendorId, device.ProductId).ToUpperInvariant();
-                byId = kb.Where(k => k.VidPids.Contains(key)).ToList();
+                claimedVids = JoyPro.DeviceReference.DeviceMatchRules.ClaimedVids(kb, k => k.Vendor, k => k.VidPids);
+                claimedVidsOf = kb;
             }
-            string name = Normalize(device.HidProductString.Length > 0 ? device.HidProductString : device.InstanceName);
-            List<KbDevice> byName = kb.Where(k => k.Names.Any(n => Normalize(n) == name)).ToList();
+            string key = device.HasVidPid ? GameDeviceDirectory.VidPidKey(device.VendorId, device.ProductId).ToUpperInvariant() : string.Empty;
+            List<KbDevice> byId = key.Length > 0 ? kb.Where(k => k.VidPids.Contains(key)).ToList() : new List<KbDevice>();
+            string raw = device.HidProductString.Length > 0 ? device.HidProductString : JoyPro.DeviceReference.DeviceProbe.RemoveGuid(device.InstanceName);
+            string name = Normalize(raw);
+            Func<KbDevice, bool> makerFits = k => JoyPro.DeviceReference.DeviceMatchRules.MakerFits(key, k.Vendor, k.VidPids, claimedVids);
+            List<KbDevice> byName = kb.Where(k => k.Names.Any(n => Normalize(n) == name) && makerFits(k)).ToList();
             if (byId.Count > 0 && byName.Count > 0)
             {
                 List<KbDevice> both = byId.Intersect(byName).ToList();
@@ -355,12 +545,14 @@ namespace JoyPro.Engine
                 return byId;
             if (byName.Count > 0)
                 return byName;
-            // Last resort: the catalog name is part of the device name (e.g. "MFG Crosswind" in "MFG Crosswind V2").
-            return kb.Where(k => k.Kind != "base" && k.Names.Concat(new[] { k.Name }).Select(Normalize)
-                    .Any(n => n.Length >= 6 && (name.Contains(n) || n.Contains(name))))
+            // Last resort: a distinctive catalog name is part of the device name (e.g. "MFG Crosswind" in "MFG Crosswind
+            // V2"); generic words ("Rudder Pedals") never match, and only models of the device's maker.
+            return kb.Where(k => k.Kind != "base" && makerFits(k) && k.Names.Concat(new[] { k.Name }).Any(n => JoyPro.DeviceReference.DeviceMatchRules.PartialNameFits(raw, n)))
                 .OrderByDescending(k => k.Names.Concat(new[] { k.Name }).Select(Normalize).Max(n => name.Contains(n) ? n.Length : 0))
                 .Take(1).ToList();
         }
+
+        private static List<KbDevice> claimedVidsOf;
 
         private static string HandFromName(string name)
         {
@@ -389,6 +581,20 @@ namespace JoyPro.Engine
         }
 
         // Unknown device: a layout from what DirectInput reports, its kind guessed from name and capabilities.
+        // The highest button number of a model (0 when it lists none).
+        private static int MaxButton(KbDevice model)
+        {
+            int max = 0;
+            foreach (KbControl control in model.Axes.Concat(model.Controls))
+            {
+                Match m = Regex.Match(control.Input ?? string.Empty, "^JOY_BTN([0-9]+)$", RegexOptions.IgnoreCase);
+                int n;
+                if (m.Success && int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n > max)
+                    max = n;
+            }
+            return max;
+        }
+
         public static KbDevice GenericModel(GameDevice device)
         {
             string name = (device.HidProductString + " " + device.InstanceName).ToLowerInvariant().Trim();
@@ -416,7 +622,10 @@ namespace JoyPro.Engine
                 string control = kind == "stick" ? (axis == 2 && !reported.Contains(5) ? "stick.axis.twist" : stickAxes[axis]) : kind == "throttle" ? throttleControl : kind == "pedals" ? pedalAxes[axis] :
                     kind == "collective" ? (axis == 1 || axis == 2 ? "collective.axis.main" : "collective.axis.rotary." + (axis + 1).ToString(CultureInfo.InvariantCulture)) :
                     "panel.axis." + (axis + 1).ToString(CultureInfo.InvariantCulture);
-                model.Axes.Add(new KbControl { Input = GameInputTokens.AxisToken(axis), Control = control, Type = "analog" });
+                // (2.7.7) An unknown nose wheel steering tiller (its name says so) with one axis: that axis is the tiller, so
+                // the plan puts the steering axis there (catalog slot nosewheel_steering_axis, label TILLER).
+                string axisLabel = kind == "panel" && reported.Count == 1 && Regex.IsMatch(name, @"\btiller\b|\bnws\b|nose ?wheel steer") ? "Tiller" : string.Empty;
+                model.Axes.Add(new KbControl { Input = GameInputTokens.AxisToken(axis), Control = control, Type = "analog", Label = axisLabel });
             }
             for (int b = 0; b < device.ButtonCount; b++)
             {
@@ -500,13 +709,35 @@ namespace JoyPro.Engine
             }
         }
 
+        // A keyboard by its name: "wooting" always (its gamepad mode reports axes), the word "keyboard" only when the device
+        // does not report what a stick reports (two axes and a hat): composite flight devices name their HID interface
+        // "... Keyboard" (RealSimulator FSSB "RS Keyboard").
+        public static bool KeyboardByName(string name, int axes, int hats)
+        {
+            string lower = (name ?? string.Empty).ToLowerInvariant();
+            if (Regex.IsMatch(lower, @"wooting"))
+                return true;
+            return Regex.IsMatch(lower, @"keyboard") && !(axes >= 2 && hats > 0);
+        }
+
         // Name first (keyboards, wheels, pedals, throttles, sticks, panels by their usual names), capabilities last.
         private static string GuessKind(string name, GameDevice device)
         {
-            if (Regex.IsMatch(name, @"wooting|keyboard|wheel|racing|vjoy|stream ?deck|moza r\d|\br\d+ base|fanatec|simucube|logitech g\d{2,3}\b|gamepad|xbox|dualsense|dualshock"))
-                return "other";
-            if (Regex.IsMatch(name, @"pedal|rudder|crosswind|slaw|\btpr\b|\btfrp\b"))
+            // (owner rule 2.7.7) rudder pedals are never left out: a rudder / pedal name is pedals unless it is a car's.
+            if (Regex.IsMatch(name, @"rudder|crosswind|slaw|\btpr\b|\btfrp\b") ||
+                (Regex.IsMatch(name, @"pedal") && !Regex.IsMatch(name, @"wheel|racing|clutch|\bgas\b|sr-?p\b|\bcrp\b|fanatec|simucube")))
                 return "pedals";
+            // (2.7.7) a shifter or handbrake (a generic DragonRise board named "Shifter") and virtual pass-through devices
+            // (SimHub bridges) are no flight devices of their own either.
+            if (Regex.IsMatch(name, @"shifter|handbrake|hand brake|simhub|remapper bridge|wooting|wheel|racing|vjoy|stream ?deck|moza r\d|\br\d+ base|fanatec|simucube|logitech g\d{2,3}\b|gamepad|xbox|dualsense|dualshock"))
+                return "other";
+            // (tester 2026-12-06) a name word never outweighs the real inputs: the FSSB-R3L reports "RS Keyboard" with
+            // X/Y, 64 buttons and a hat. Only a "keyboard" without stick inputs is a keyboard.
+            if (KeyboardByName(name, device.AxisSlots.Count, device.PovCount))
+                return "other";
+            // (2.7.7) button boxes by their usual names before the stick guess (Total Controls MFBB reports axes and a hat).
+            if (Regex.IsMatch(name, @"\bmfbb\b|button ?box|\bbbox\b|total controls|\bbutton board\b"))
+                return "panel";
             if (Regex.IsMatch(name, @"collective"))
                 return "collective";
             if (Regex.IsMatch(name, @"throttle|twcs|stecs|quadrant|\btqs\b|mt-50 cm(?!.*stick)|\bcm3 throttle"))

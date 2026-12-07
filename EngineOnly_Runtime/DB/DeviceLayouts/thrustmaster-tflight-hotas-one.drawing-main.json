@@ -39,10 +39,10 @@
  "callouts": {
   "version": 1,
   "width": 3866,
-  "height": 1445,
+  "height": 1697,
   "picture": [
    868,
-   344,
+   395,
    2130,
    1060
   ],
@@ -58,7 +58,7 @@
      "stick.hat.trim"
     ],
     "side": "top",
-    "x": 1214.6,
+    "x": 1155.1,
     "y": 41,
     "width": 765,
     "modifier": true,
@@ -67,6 +67,12 @@
      0.1877
     ],
     "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.hat.trim"
+     },
      {
       "input": "JOY_BTN_POV1_U",
       "label": "Up",
@@ -94,6 +100,31 @@
     ]
    },
    {
+    "id": "stick.trigger",
+    "title": "Trigger",
+    "parts": [
+     "stick.trigger"
+    ],
+    "side": "top",
+    "x": 1935.1,
+    "y": 245,
+    "width": 765,
+    "modifier": true,
+    "spot": [
+     0.6526,
+     0.2358
+    ],
+    "rows": [
+     {
+      "input": "",
+      "label": "First stage",
+      "icon": "button",
+      "part": "stick.trigger",
+      "noNumber": true
+     }
+    ]
+   },
+   {
     "id": "stick.axis.twist",
     "title": "Twist",
     "parts": [
@@ -101,7 +132,7 @@
     ],
     "side": "left",
     "x": 41,
-    "y": 635.1,
+    "y": 711,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -125,7 +156,7 @@
     ],
     "side": "left",
     "x": 41,
-    "y": 738.1,
+    "y": 814,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -147,9 +178,9 @@
     "parts": [
      "stick.gimbal"
     ],
-    "side": "left",
-    "x": 41,
-    "y": 841.1,
+    "side": "bottom",
+    "x": 1215.5,
+    "y": 1517,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -179,7 +210,7 @@
     ],
     "side": "right",
     "x": 3060,
-    "y": 741.5,
+    "y": 792.5,
     "width": 765,
     "modifier": true,
     "spot": [
@@ -202,19 +233,19 @@
     "points": [
      [
       1608,
-      724
+      775
      ],
      [
       837,
-      724
+      775
      ],
      [
       837,
-      697.6
+      773.5
      ],
      [
       806,
-      697.6
+      773.5
      ]
     ]
    },
@@ -223,40 +254,19 @@
     "points": [
      [
       1098,
-      824
+      875
      ],
      [
       837,
-      824
+      875
      ],
      [
       837,
-      800.6
+      876.5
      ],
      [
       806,
-      800.6
-     ]
-    ]
-   },
-   {
-    "table": "stick.gimbal",
-    "points": [
-     [
-      1598,
-      854
-     ],
-     [
-      837,
-      854
-     ],
-     [
-      837,
-      903.6
-     ],
-     [
-      806,
-      903.6
+      876.5
      ]
     ]
    },
@@ -265,11 +275,11 @@
     "points": [
      [
       2818,
-      804
+      855
      ],
      [
       3060,
-      804
+      855
      ]
     ]
    },
@@ -278,11 +288,53 @@
     "points": [
      [
       1597.1,
-      543
+      594
      ],
      [
       1597.1,
-      282
+      364
+     ],
+     [
+      1537.6,
+      364
+     ],
+     [
+      1537.6,
+      333
+     ]
+    ]
+   },
+   {
+    "table": "stick.trigger",
+    "points": [
+     [
+      2258,
+      644.9
+     ],
+     [
+      2258,
+      364
+     ],
+     [
+      2317.6,
+      364
+     ],
+     [
+      2317.6,
+      333
+     ]
+    ]
+   },
+   {
+    "table": "stick.gimbal",
+    "points": [
+     [
+      1598,
+      905
+     ],
+     [
+      1598,
+      1517
      ]
     ]
    }

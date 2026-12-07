@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -23,7 +23,7 @@ namespace JoyPro.Engine.Games.FreeSpaceOpen
 
         public static string DefaultUserData()
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HardLightProductions", "FreeSpaceOpen");
+            return Path.Combine(KnownFolders.RoamingAppData(), "HardLightProductions", "FreeSpaceOpen");
         }
 
         // The user data folder of a mod folder: kn_portable\HardLightProductions\FreeSpaceOpen when the mod lies in a
@@ -190,7 +190,7 @@ namespace JoyPro.Engine.Games.FreeSpaceOpen
                 if (!string.IsNullOrEmpty(basePath))
                     libraries.Add(basePath);
             }
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string appData = KnownFolders.RoamingAppData();
             foreach (string settings in new[] { Path.Combine(appData, "KnossosNET", "settings.json"), Path.Combine(appData, "knossos", "settings.json") })
             {
                 string basePath = JsonString(settings, "base_path");
@@ -223,9 +223,10 @@ namespace JoyPro.Engine.Games.FreeSpaceOpen
                 List<string> roots = new List<string>();
                 List<string> starts = new List<string>();
                 starts.AddRange(GameInstalls.FixedDriveRoots());
-                string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                foreach (string own in GameInstalls.TestDrives() != null ? new string[0] : new[] { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                                               Path.Combine(profile, "Downloads"), Path.Combine(profile, "Games"), Path.Combine(profile, "Saved Games") })
+                // The known folders (a Saved Games or Downloads folder moved to another drive), never %USERPROFILE%\<name>.
+                string profile = KnownFolders.UserProfile();
+                foreach (string own in GameInstalls.TestDrives() != null && !KnownFolders.IsTest ? new string[0] : new[] { KnownFolders.Desktop(), KnownFolders.Documents(),
+                                               KnownFolders.Downloads(), string.IsNullOrEmpty(profile) ? string.Empty : Path.Combine(profile, "Games"), KnownFolders.SavedGames() })
                 {
                     if (!string.IsNullOrEmpty(own))
                         starts.Add(own);

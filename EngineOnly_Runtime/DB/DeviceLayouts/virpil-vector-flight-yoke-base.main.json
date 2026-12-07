@@ -27,14 +27,18 @@
   "note": "the yoke column (roll = shaft rotation, pitch = shaft in/out) is marked where the chrome shaft leaves the base collar.",
   "callouts": {
     "version": 1,
-    "width": 1246,
+    "width": 1715,
     "height": 1246,
     "picture": [23, 23, 1200, 1200],
     "rowHeight": 29,
     "mainWidth": 246,
     "modWidth": 160,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "right", "x": 1257, "y": 599.5, "width": 435, "modifier": true, "spot": [0.64, 0.51], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "yoke.column", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "yoke.column", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "yoke.column", "points": [[791, 635], [1257, 635]]}
+    ]
   }
 }

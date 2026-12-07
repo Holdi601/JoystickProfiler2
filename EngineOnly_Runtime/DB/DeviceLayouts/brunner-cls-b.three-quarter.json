@@ -26,14 +26,18 @@
   "note": "The lever axis is marked on the textured hand grip of the collective arm (the lever handle), not on the motor. The small head with two toggles at the arm's end is not part of the catalog parts (grip/head varies per order).",
   "callouts": {
     "version": 1,
-    "width": 4410,
+    "width": 5318,
     "height": 4410,
     "picture": [45, 45, 4320, 4320],
     "rowHeight": 56,
     "mainWidth": 476,
     "modWidth": 308,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "collective.axis.main", "title": "Collective", "parts": ["collective.axis.main"], "side": "right", "x": 4433, "y": 905.8, "width": 840, "modifier": true, "spot": [0.68, 0.215], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "collective.axis.main", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "collective.axis.main", "points": [[2982.6, 973.8], [4433, 973.8]]}
+    ]
   }
 }

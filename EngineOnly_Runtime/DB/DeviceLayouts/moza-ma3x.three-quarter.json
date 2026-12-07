@@ -63,18 +63,24 @@
   "note": "The grip also has a small side rocker on the left of the head and an opening on the right side (both seen on gallery-1) that the catalog does not list.",
   "callouts": {
     "version": 1,
-    "width": 1426,
-    "height": 1038,
-    "picture": [407, 19, 1000, 1000],
+    "width": 1814,
+    "height": 1203,
+    "picture": [407, 184, 1000, 1000],
     "rowHeight": 24,
     "mainWidth": 204,
     "modWidth": 132,
     "otherY": -1,
     "tables": [
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 19, "y": 705, "width": 360, "modifier": true, "spot": [0.44, 0.715], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.hat.trim", "title": "Trim hat", "parts": ["stick.hat.trim"], "side": "top", "x": 931, "y": 19, "width": 360, "modifier": true, "spot": [0.583, 0.205], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.trim"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.trim", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.trim", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "right", "x": 1435, "y": 540, "width": 360, "modifier": true, "spot": [0.627, 0.385], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 19, "y": 870, "width": 360, "modifier": true, "spot": [0.44, 0.715], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.button.thumb.1", "title": "Thumb button 1", "parts": ["stick.button.thumb.1"], "side": "top", "x": 564, "y": 115, "width": 360, "modifier": true, "spot": [0.458, 0.205], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]}
     ],
     "lines": [
-      {"table": "stick.gimbal", "points": [[847, 734], [379, 734]]}
+      {"table": "stick.gimbal", "points": [[847, 899], [379, 899]]},
+      {"table": "stick.trigger", "points": [[1034, 569], [1435, 569]]},
+      {"table": "stick.button.thumb.1", "points": [[865, 389], [865, 170], [744, 170], [744, 156]]},
+      {"table": "stick.hat.trim", "points": [[990, 389], [990, 170], [1111, 170], [1111, 156]]}
     ]
   }
 }

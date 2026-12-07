@@ -38,7 +38,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Could not back up '" + fullPath + "' before export: " + ex.Message);
+                warnings?.Add("Could not back up '" + fullPath + "' before export: " + WriteProblems.Text(ex));
             }
         }
     }

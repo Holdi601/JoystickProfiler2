@@ -382,7 +382,7 @@ namespace JoyPro.Engine
                     }
                     catch (Exception ex)
                     {
-                        problems.Add(a.Id + "/" + v.Id + ": the sheets do not build: " + ex.Message);
+                        problems.Add(a.Id + "/" + v.Id + ": the sheets do not build: " + WriteProblems.Text(ex));
                     }
                 }
             }

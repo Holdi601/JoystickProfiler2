@@ -121,7 +121,7 @@ public sealed partial class DevicePictureItem : ObservableObject
             return;
         bool changed = Mode != mode;
         Mode = mode;
-        Services.DevicePictureChoice.Set(ModelId, mode);
+        Services.DevicePictureChoice.Set(ModelId, mode, Device);
         if (changed)
             ModeChosen?.Invoke(this, mode);
     }

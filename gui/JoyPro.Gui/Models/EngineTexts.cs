@@ -36,6 +36,8 @@ internal static class EngineTexts
     // The plan's notes and warnings.
     public static readonly string[] Notes =
     [
+        // (2.7.7 Expand: aircraft newer than the catalog)
+        N("Newer than JoyPro's catalog ({0}): {1} commands matched by their titles."),
         // (round 8, review 6 M1 / M5: said, never silent)
         N("Countermeasures: no grip button is left for the flares, not even behind a shift ({0}): put them on a button yourself in the review - they keep you alive."),
         N("Countermeasures behind a shift ({0}): no grip button was left for them without a modifier - hold the shift button, then press them."),
@@ -108,7 +110,15 @@ internal static class EngineTexts
         N("the keyboard: the cockpit keypads' keys in the game's keyboard column (only when you choose it)"), N("Keypads and display keys: the cockpit keypads' keys (digits on digits) and the displays' keys: {0}."), N("A panel with the role \"UFC / keypad panel\" or \"MFD bezel panel\", or the keyboard as \"Numpad (for cockpit keypads)\", lays them out."),
         N("Cockpit keypads on your keyboard: {0}"), N("They go into DCS's keyboard column. Export with \"DCS: keep keyboard defaults\" off; only DCS's default keys on these keys go, for these aircraft only, after a backup."), N("the modifier you chose for the letters of the cockpit keyboards"),
         N("a keypad panel"), N("an MFD bezel panel"), N("your numpad"),
-        N("your numpad + keyboard"), N("other panel buttons")
+        N("your numpad + keyboard"), N("other panel buttons"),
+        // (2.7.7) neutral throttle title, a second throttle / quadrant, pedals JoyPro cannot name
+        N("Throttle"), N("Second throttle / quadrant"),
+        N("throttle: the aircraft's throttle (and the helicopters' collective when there is no collective)"),
+        N("second throttle / quadrant: its levers and switches take extra functions where they fit (flaps, speed brake, engines); the main throttle keeps the throttle"),
+        N("Second throttle / quadrant: {0} takes extra functions on its levers and switches where they fit; the throttle stays on {1}."), N("the main throttle"),
+        N("a second set of rudder pedals: an alternative (one set for the feet)"), N("Rudder pedals (model unknown)"),
+        // (2.7.7) the numbered drawing beside a photo without known spots (CalloutBeside)
+        N("Where each number is (JoyPro's drawing)")
     ];
 
     // Changing the plan by hand.

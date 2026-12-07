@@ -27,14 +27,18 @@
   "note": "Base without grip; the only control is the gimbal, marked at the grip shaft where it leaves the gimbal.",
   "callouts": {
     "version": 1,
-    "width": 800,
+    "width": 1124,
     "height": 800,
-    "picture": [16, 16, 768, 768],
+    "picture": [340, 16, 768, 768],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 16, "y": 222.4, "width": 300, "modifier": true, "spot": [0.488, 0.3], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "stick.gimbal", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "stick.gimbal", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "stick.gimbal", "points": [[714.8, 246.4], [316, 246.4]]}
+    ]
   }
 }

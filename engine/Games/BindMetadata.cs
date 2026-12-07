@@ -307,7 +307,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                warnings?.Add("Ignored unreadable JoyPro metadata file '" + path + "': " + ex.Message);
+                warnings?.Add("Ignored unreadable JoyPro metadata file '" + path + "': " + WriteProblems.Text(ex));
             }
             return binds;
         }
@@ -331,7 +331,7 @@ namespace JoyPro.Engine.Games
                 }
                 catch (Exception ex)
                 {
-                    warnings?.Add("Could not remove JoyPro's old metadata file '" + legacy + "' (delete it by hand, the game reads it as its own file): " + ex.Message);
+                    warnings?.Add("Could not remove JoyPro's old metadata file '" + legacy + "' (delete it by hand, the game reads it as its own file): " + WriteProblems.Text(ex));
                 }
             }
         }

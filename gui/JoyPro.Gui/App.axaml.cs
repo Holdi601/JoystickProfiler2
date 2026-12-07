@@ -46,10 +46,18 @@ public partial class App : Application
             DisableAvaloniaDataAnnotationValidation();
             MainWindowViewModel vm = new();
             // An error in a UI handler is recorded and reported instead of closing JoyPro2.
+            // A write Windows refused anywhere in the app (a picture, a PDF, a settings file, a report): the folder question
+            // for that folder, never a raw exception (docs/installs.md "When JoyPro cannot write its folders").
+            Services.UiErrors.WriteBlocked = probe => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = vm.OfferFolderFixAsync(probe));
             Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (_, e) =>
             {
-                Services.CrashReporter.Write(e.Exception, "UI thread");
                 e.Handled = true;
+                if (Services.UiErrors.IsWriteFailure(e.Exception))
+                {
+                    vm.StatusText = Services.UiErrors.Text(e.Exception);
+                    return;
+                }
+                Services.CrashReporter.Write(e.Exception, "UI thread");
                 vm.StatusText = T("An error occurred and was recorded; please report it (Settings > Report a Problem).");
             };
             // The window, a second start, and the tray host after the window closed (docs/sync-watcher.md#tray-and-autostart).

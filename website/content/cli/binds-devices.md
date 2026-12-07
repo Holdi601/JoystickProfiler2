@@ -735,8 +735,9 @@ engine devices exchange "LEFT VPC Stick WarBRD" "L-VPC Stick WarBRD" --confirm f
 
 <!-- entry: devices remove -->
 :::layer beginner
-Removes one device from the profile: every bind on it, its modifiers and its settings. The relations stay, unbound.
-**Remove Device Refs** in Settings > Devices runs it (it asks first and keeps a copy of the profile).
+Removes a device from the profile: every bind on it, its modifiers and its settings. The relations stay, unbound.
+**Remove** on a device card and **Remove the ones not connected...** in Settings > Devices run it (they ask first and
+keep a copy of the profile).
 
 ```powershell
 engine devices remove "Throttle - HOTAS Warthog" --confirm false --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
@@ -744,8 +745,10 @@ engine devices remove "Throttle - HOTAS Warthog" --confirm false --profile "C:\U
 :::
 
 :::layer advanced
-- One device per run (positional or `--device`). With its GUID only that instance matches: a second unit of the same
-  model keeps its binds.
+- One device (positional or `--device`) or several (`--device` more than once, or `--devices a,b`): several are one
+  step of the profile history, one Undo. With its GUID only that instance matches: a second unit of the same model
+  keeps its binds.
+- The device's grips per aircraft ([[cli:devices grips]]) go with it.
 - Removed: the binds whose device it is, modifiers of that device on other binds and in the modifier list, its alias,
   layout file, force feedback settings and activity entries.
 - Several inputs per relation: an extra input on the device goes; when the main bind is on the device and the relation
@@ -759,6 +762,40 @@ engine devices remove "Throttle - HOTAS Warthog" --confirm false --profile "C:\U
 - Failures (exit `1`): `devices remove requires <device-name> or --device <name>.`, `devices remove accepts one target
   device at a time.`, `No profile references were removed for device '...'.`
 - Aliases: `devices purge`, `devices clear`. One undo step with `--profile`.
+:::
+
+<!-- entry: devices grips -->
+:::layer beginner
+The grip each aircraft is flown with on a stick base that takes several grips (a Warthog base with the F-16C and the
+F/A-18C add-on grips). The profile keeps it; the Setup wizard, Expand and the Layout page set it, and the plans,
+pictures, cheat sheets, kneeboard and HUD use it.
+
+```powershell
+engine devices grips set "Joystick - HOTAS Warthog" --aircraft FA-18C_hornet --grip thrustmaster-fa18c-hornet-grip --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+engine devices grips list --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
+```
+:::
+
+:::layer advanced
+- `list` (the default): every grip per aircraft of the profile. `set <device> --aircraft <aircraft|*> --grip <id>`:
+  `*` is the grip for every aircraft ("Always this grip": not asked again). `clear <device> [--aircraft <aircraft|*>]`
+  forgets one answer, or all of the device without `--aircraft`.
+- The aircraft is the game's aircraft id (`F-16C_50`, `FA-18C_hornet`; `DCS:` in front is fine); a second seat flies
+  with the grip of its aircraft. Games with one configuration use the game id.
+- Which grip counts for an aircraft: its own, else the grip picked for the base (`--grip <device>=<id>`), else `*`.
+- The planners take the same answers on the command line: `--grip "<device>@<aircraft>=<grip id>"` for
+  [[cli:setup plan]], [[cli:setup preview]], [[cli:relations expand]] and [[cli:hud devices]] (`--plane` picks the
+  aircraft there); `setup apply` and `relations expand --apply` keep them in the profile. An answer with the base's own
+  grip forgets the aircraft's own one.
+- [[cli:layout render]] and [[cli:layout kneeboard]] draw an aircraft with a grip of its own with that grip
+  (`--layout-map "<device>@<aircraft>=<layout>"`, else JoyPro's drawing of the grip).
+:::
+
+:::layer technical
+- Output: `{ Grips: [ { Device, Aircraft, Grip, GripName } ] }`; `--text` lists them per device. Exit code `0`.
+- Failures (exit `1`): `Grip '...' is not in the device catalog.`, a missing device or `--aircraft` / `--grip`.
+- `set` and `clear` are one step of the profile history (Undo). Kept in the profile as `AircraftGrips`
+  (`"<device>@<aircraft>" -> grip id`); older profiles have none and use one grip for every aircraft.
 :::
 
 <!-- entry: devices kb -->

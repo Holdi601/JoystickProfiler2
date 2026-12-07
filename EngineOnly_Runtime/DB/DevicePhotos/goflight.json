@@ -71,6 +71,15 @@
       "archive": "https://web.archive.org/web/20220527154324id_/https://goflightinc.com/wp-content/uploads/2019/09/Mod_TQ6-2.jpg",
       "width": 800,
       "height": 930
+    },
+    {
+      "model": "goflight-gf-lgt-ii",
+      "url": "https://goflightinc.com/wp-content/uploads/2019/10/GF-LGT-II-Red-Led-II-600x698.jpg",
+      "view": "front",
+      "page": "https://goflightinc.com/gf-lgt-ii-red-led/",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20200216110813id_/https://goflightinc.com/wp-content/uploads/2019/10/GF-LGT-II-Red-Led-II-600x698.jpg",
+      "sha256": "5107ba124b4b08d746398547fdc3d821508d7a12ac7abc9ce9417415559128d1"
     }
   ]
 }

@@ -68,11 +68,13 @@ public sealed partial class MainWindowViewModel
                 if (File.Exists(file))
                     File.Delete(file);
             }
-            catch (IOException)
+            catch (IOException writeError)
             {
+                JoyPro.Gui.Services.UiErrors.Note(writeError);
             }
-            catch (UnauthorizedAccessException)
+            catch (UnauthorizedAccessException writeError)
             {
+                JoyPro.Gui.Services.UiErrors.Note(writeError);
             }
         }
     }
@@ -140,7 +142,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            StatusText = T("Could not ask the engine to stop: {0}", ex.Message);
+            StatusText = T("Could not ask the engine to stop: {0}", UiErrors.Text(ex));
             return;
         }
         engineCancelRequested = true;

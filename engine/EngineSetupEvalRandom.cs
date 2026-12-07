@@ -38,6 +38,11 @@ namespace JoyPro.Engine
 
         // Random but real setups from the whole catalog: the shape first, then for every device a vendor and a device of
         // it (so the big catalogs do not crowd out the small vendors). Seeded: the same seed gives the same setups.
+        // --random-pool <ids>: every random setup is built around one device of the pool (new or completed catalog entries),
+        // the pool walked in a seeded order so N >= pool size covers each once; the other slots of its shape are drawn from
+        // the whole catalog as above. Unknown ids are named in the warnings.
+        internal static List<string> RandomPool;
+
         internal static List<EvalSetup> RandomSetups(int count, int seed, List<string> warnings)
         {
             // (a device whose catalog lists only part of its controls - "incomplete": true - is no fair test of the planner:
@@ -66,6 +71,8 @@ namespace JoyPro.Engine
             };
             Func<double, bool> chance = p => rng.NextDouble() < p;
             List<EvalSetup> setups = new List<EvalSetup>();
+            if (RandomPool != null && RandomPool.Count > 0)
+                return PoolSetups(count, seed, rng, kb, pick, chance, sticks, throttles, pedals, yokes, quadrants, warnings);
             for (int i = 0; i < count; i++)
             {
                 double roll = rng.NextDouble() * Shapes.Sum(s => s.Item2);
@@ -124,6 +131,73 @@ namespace JoyPro.Engine
                 setups.Add(setup);
             }
             return setups;
+        }
+
+        // One setup per pool device: the device in the slot of its kind, the rest of a typical setup around it.
+        private static List<EvalSetup> PoolSetups(int count, int seed, Random rng, List<KbDevice> kb, Func<List<KbDevice>, KbDevice> pick, Func<double, bool> chance,
+            List<KbDevice> sticks, List<KbDevice> throttles, List<KbDevice> pedals, List<KbDevice> yokes, List<KbDevice> quadrants, List<string> warnings)
+        {
+            Dictionary<string, KbDevice> byId = EngineDeviceKb.Load(warnings).Where(d => d.Id.Length > 0).GroupBy(d => d.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            List<KbDevice> pool = new List<KbDevice>();
+            foreach (string id in RandomPool.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                KbDevice device;
+                if (!byId.TryGetValue(id, out device))
+                    warnings.Add("--random-pool: " + id + " is not in the catalog");
+                else if (device.Axes.Count + device.Controls.Count == 0)
+                    warnings.Add("--random-pool: " + id + " has no inputs (a base or a bundle), left out");
+                else
+                    pool.Add(device);
+            }
+            pool = pool.OrderBy(d => d.Id, StringComparer.Ordinal).ToList();
+            // a seeded shuffle: every pool device once before any comes again
+            for (int i = pool.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                KbDevice t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+            }
+            List<EvalSetup> setups = new List<EvalSetup>();
+            for (int i = 0; i < count && pool.Count > 0; i++)
+            {
+                KbDevice d = pool[i % pool.Count];
+                List<KbDevice> chosen = new List<KbDevice>();
+                string shape;
+                switch (d.Kind)
+                {
+                    case "stick":
+                        if (d.Hand == "left") { shape = "dual sticks"; chosen.Add(pick(sticks)); chosen.Add(d); }
+                        else { shape = "stick+throttle+pedals"; chosen.Add(d); chosen.Add(pick(throttles)); chosen.Add(pick(pedals)); }
+                        break;
+                    case "hotas": shape = "hotas"; chosen.Add(d); if (chance(0.5)) chosen.Add(pick(pedals)); break;
+                    case "throttle": shape = "stick+throttle+pedals"; chosen.Add(pick(sticks)); chosen.Add(d); if (chance(0.6)) chosen.Add(pick(pedals)); break;
+                    case "pedals": shape = "stick+throttle+pedals"; chosen.Add(pick(sticks)); chosen.Add(pick(throttles)); chosen.Add(d); break;
+                    case "yoke": shape = "yoke+quadrant"; chosen.Add(d); chosen.Add(pick(quadrants)); break;
+                    case "quadrant": shape = "yoke+quadrant"; chosen.Add(pick(yokes)); chosen.Add(d); break;
+                    case "collective": shape = "helicopter"; chosen.Add(pick(sticks)); chosen.Add(d); chosen.Add(pick(pedals)); break;
+                    case "gamepad": shape = "gamepad"; chosen.Add(d); break;
+                    default: shape = "stick+throttle+panels"; chosen.Add(pick(sticks)); chosen.Add(pick(throttles)); chosen.Add(pick(pedals)); chosen.Add(d); break;
+                }
+                chosen = chosen.Where(c => c != null).GroupBy(c => c.Id, StringComparer.Ordinal).Select(g => g.First()).ToList();
+                EvalSetup setup = new EvalSetup { Id = "random-" + (i + 1).ToString("D2", CultureInfo.InvariantCulture), Kind = "random", Seed = seed, Shape = shape + " (pool: " + d.Id + ")" };
+                // (a 6-DoF mouse or another "other" device is left unused by JoyPro's proposal; the user gives it a role -
+                // the left hand's stick, as space pilots use it - and then the plan must bind it)
+                foreach (KbDevice device in chosen)
+                    setup.Devices.Add(new EvalDevice { Catalog = device.Id, Role = device == d && d.Kind == "other" ? SetupRoles.LeftStick : string.Empty });
+                setup.Name = shape + ": " + string.Join(" + ", chosen.Select(c => c.Name));
+                setups.Add(setup);
+            }
+            return setups;
+        }
+
+        // The pool device a --random-pool setup is built around (its shape names it), or "".
+        internal static string PoolDeviceOf(EvalSetup setup)
+        {
+            int at = setup == null || setup.Shape == null ? -1 : setup.Shape.IndexOf("(pool: ", StringComparison.Ordinal);
+            if (at < 0)
+                return string.Empty;
+            string rest = setup.Shape.Substring(at + 7);
+            int end = rest.IndexOf(')');
+            return end < 0 ? rest.Trim() : rest.Substring(0, end).Trim();
         }
 
         // ---- the regression set ----
@@ -267,7 +341,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                notes.Add("regression set: could not write " + file + ": " + ex.Message);
+                notes.Add("regression set: could not write " + file + ": " + WriteProblems.Text(ex));
             }
             return failures;
         }

@@ -246,7 +246,7 @@ namespace JoyPro.Engine.Games
         public static List<string> InstallLogRoots(int version)
         {
             List<string> roots = new List<string>();
-            string file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "x-plane_install_" + version.ToString(CultureInfo.InvariantCulture) + ".txt");
+            string file = Path.Combine(KnownFolders.LocalAppData(), "x-plane_install_" + version.ToString(CultureInfo.InvariantCulture) + ".txt");
             if (!File.Exists(file))
                 return roots;
             try

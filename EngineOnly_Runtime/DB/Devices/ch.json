@@ -573,12 +573,14 @@
    "hand": "none",
    "identify": {
     "vidPids": [
-     "068E:00F2"
+     "068E:00F2",
+     "068E:C0F2",
+     "068E:0501"
     ],
     "names": [
      "CH PRO PEDALS USB"
     ],
-    "note": "Per CH quick start 300-111: X = left pedal (brake), Y = right pedal (brake), Z = sliding rudder. Another source lists PID 0501 for Pro Pedals (possibly another revision)."
+    "note": "Per CH quick start 300-111: X = left pedal (brake), Y = right pedal (brake), Z = sliding rudder. 068E:00F2 is CH_PRO_PEDALS in the Linux kernel HID table (usb.ids calls 00F2 'Flight Sim Pedals'); 068E:C0F2 is the id in CH Control Manager mapped mode (Elite Dangerous DeviceMappings 'CHProPedals'); usb.ids also lists 068E:0501 'CH Pro Pedals' (later revision, no second source)."
    },
    "productUrl": "https://www.chproducts.com/",
    "sources": [
@@ -606,7 +608,7 @@
    "id": "ch-throttle-quadrant",
    "name": "CH Products Throttle Quadrant",
    "kind": "quadrant",
-   "hand": "left",
+   "hand": "either",
    "identify": {
     "vidPids": [
      "068E:00FA"
@@ -1156,20 +1158,27 @@
   },
   {
    "id": "ch-multi-function-panel",
-   "name": "CH Products Multi-Function Panel (MFP)",
+   "name": "CH Products Multi Function Panel USB (MFP, programmable key panel)",
    "kind": "panel",
    "hand": "none",
    "identify": {
+    "vidPids": [
+     "068E:00F0"
+    ],
     "names": [
      "CH MULTI-FUNCTION PANEL"
     ],
-    "note": "Discontinued panel; no quick start in the CH FS2020 set; layout unverified. VID:PID not published (unverified): the panel is identified by its name or by the marker assistant."
+    "note": "068E:00F0 'Multi-Function Panel' per usb.ids; HID product name not seen in a dump. CH calls it a fully programmable keyboard: removable, re-usable keys on a grid send keystrokes, or joystick buttons/axes when programmed in CH Control Manager (which must be installed before plugging it in, quick start 800-445). Two versions (white or green CH logo, keys not interchangeable). Number of key positions and any DirectInput numbering are not documented, so no controls are listed. The 10 key positions listed are placeholders without numbers."
    },
-   "productUrl": "https://www.chproducts.com/",
+   "productUrl": "https://chproducts.com/Multi-Function-Panel-v13-d-724.html",
    "sources": [
-    "https://www.chproducts.com/"
+    "http://www.linux-usb.org/usb.ids",
+    "https://chproducts.com/Multi-Function-Panel-v13-d-724.html",
+    "https://chproducts.com/files/chproducts/Retail-Quickstarts/MFPUSB.PDF"
    ],
    "confidence": "low",
+   "image": "https://chproducts.com/Multi-Function-Panel-v13-d-724.html-do=thumbnailer.get&src=images-chproducts-products-Simulation-mfp.jpg&w=200&h=200&method=surface&quality=80.jpeg",
+   "incomplete": true,
    "axes": [],
    "controls": [
     {

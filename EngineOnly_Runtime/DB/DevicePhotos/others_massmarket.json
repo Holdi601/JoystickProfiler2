@@ -1,6 +1,22 @@
 {
   "photos": [
     {
+      "model": "iidb-a32x-tiller",
+      "url": "https://iidb.pro/wp-content/uploads/2024/07/IIDB-Steering-Tiller-CPT.png",
+      "view": "main",
+      "page": "https://iidb.pro/steering-tiller-cpt/",
+      "sha256": "4ddcde75639ee7154af658c02554491c308010339d91b66a77152e2601b1aa24",
+      "confidence": "high"
+    },
+    {
+      "model": "iidb-a32x-tiller",
+      "url": "https://iidb.pro/wp-content/uploads/2025/01/IIDB-Steering-Tiller-FO_nowire.jpg",
+      "view": "three-quarter",
+      "page": "https://iidb.pro/steering-tiller-fo/",
+      "sha256": "842f57ee71c2ee2e614825d87e87e87c7394b6de66cddc528b093b120c01b014",
+      "confidence": "high"
+    },
+    {
       "model": "fulcrum-one-yoke",
       "url": "https://www.fulcrumsim.com/wp-content/uploads/2022/08/yoke-front.jpg",
       "view": "front",
@@ -1483,7 +1499,8 @@
       "page": "https://yawmanflight.com/products/yawman-arrow-handheld-controller",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20241228111348id_/https://yawmanflight.com/cdn/shop/files/yawman-arrow54.jpg",
-      "sha256": "38bb8acd45b5175a5267731cd844bad32100769358483d806cce0b08e031b2f4"
+      "sha256": "38bb8acd45b5175a5267731cd844bad32100769358483d806cce0b08e031b2f4",
+      "sha256Alt": ["fcf28857274e623df74eb129d2b8e5c61efc4e78131bb347abdbee7eb0c293f2"]
     },
     {
       "model": "yawman-arrow",
@@ -1492,7 +1509,8 @@
       "page": "https://yawmanflight.com/products/yawman-arrow-handheld-controller",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20241228112632id_/https://yawmanflight.com/cdn/shop/files/yawman-arrow66.jpg",
-      "sha256": "349659535e1ce50df4a97a0b56dbf08c9dcf860bd67dba56990f9a6f67dbdd07"
+      "sha256": "349659535e1ce50df4a97a0b56dbf08c9dcf860bd67dba56990f9a6f67dbdd07",
+      "sha256Alt": ["282134326e17cf1105422709794487f53497db5c57275bbe5d13b5fac929b408"]
     },
     {
       "model": "yawman-arrow",
@@ -1501,7 +1519,8 @@
       "page": "https://yawmanflight.com/products/yawman-arrow-handheld-controller",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20241228123102id_/https://yawmanflight.com/cdn/shop/files/yawman-arrow59.jpg",
-      "sha256": "8cb438d1d0fcc6af1fc3963a973388406e298b5c1997d740afc4fcf2f8144556"
+      "sha256": "8cb438d1d0fcc6af1fc3963a973388406e298b5c1997d740afc4fcf2f8144556",
+      "sha256Alt": ["2cf31e3d1a9a4194e4734f08ce91ee063ea9a371831a487cb54be912d773b390"]
     },
     {
       "model": "yawman-arrow",
@@ -1510,7 +1529,8 @@
       "page": "https://yawmanflight.com/products/yawman-arrow-handheld-controller",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20241228105147id_/https://yawmanflight.com/cdn/shop/files/yawman-arrow73.jpg",
-      "sha256": "1d6d3d25235ccf144bc00253c68144c98586dc22ae839856adfaaa48a062c63d"
+      "sha256": "1d6d3d25235ccf144bc00253c68144c98586dc22ae839856adfaaa48a062c63d",
+      "sha256Alt": ["8d01efb47d0cf1fae8a55572fefa7226470009c7e7f9c1d3f4a57a427a42227d"]
     },
     {
       "model": "yawman-arrow",
@@ -1519,7 +1539,8 @@
       "page": "https://yawmanflight.com/products/yawman-arrow-handheld-controller",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20241228110256id_/https://yawmanflight.com/cdn/shop/files/yawman-arrow83.jpg",
-      "sha256": "63fffb418daaa5464b3b938ea36da4a6609d171a18d29715bcad727b52825a7e"
+      "sha256": "63fffb418daaa5464b3b938ea36da4a6609d171a18d29715bcad727b52825a7e",
+      "sha256Alt": ["692549a8d980ac9d5e9c83f4ddc30d20962f9cc325c29f13d677b25ffd1f1baf"]
     },
     {
       "model": "yawman-arrow",
@@ -1546,7 +1567,8 @@
       "page": "https://yawmanflight.com/products/yawman-arrow-handheld-controller",
       "confidence": "high",
       "archive": "https://web.archive.org/web/20241228114734id_/https://yawmanflight.com/cdn/shop/files/yawman-arrow-desk-shot_1200x1200_7e4ca991-ed64-471a-a375-a5920fcb9626.webp",
-      "sha256": "680eacf539f27ce63897c48226d419a1a2fdc53eae3266452ae5b2fc169535d4"
+      "sha256": "680eacf539f27ce63897c48226d419a1a2fdc53eae3266452ae5b2fc169535d4",
+      "sha256Alt": ["c7bca6bb8fc4309142ee2b73da9c80db3e1df98ae94effb811008180f50d8642"]
     },
     {
       "model": "yawman-arrow",
@@ -1556,6 +1578,470 @@
       "sha256": "5d0c44d21402a4b526e16f73245b777e6dd2685f77db7ae383c6947ab6516db6",
       "confidence": "high",
       "shows": ["panel.button.1", "panel.button.11", "panel.button.12", "panel.button.2", "panel.button.3", "panel.button.4", "panel.button.5", "panel.button.6", "panel.button.7", "stick.gimbal", "stick.hat.1", "stick.hat.2"]
+    },
+    {
+      "model": "sony-dualsense",
+      "url": "https://gmedia.playstation.com/is/image/SIEPDC/dualsense-controller-product-thumbnail-01-en-14sep21",
+      "view": "front",
+      "page": "https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/",
+      "sha256": "4d62a5950dfb7b268e25637c2e3c110674e0fb8b482308ac20a90c6815c7318b",
+      "confidence": "high",
+      "width": 400,
+      "height": 225
+    },
+    {
+      "model": "sony-dualsense",
+      "url": "https://gmedia.playstation.com/is/image/SIEPDC/dualsense-controller-image-block-01-ps5-26jun20",
+      "view": "gallery-1",
+      "page": "https://www.playstation.com/en-us/accessories/dualsense-wireless-controller/",
+      "sha256": "13c8f0b8f144cc4eb752394e6aaf183cdefff5630d372e2484e4f0ef3518bf2d",
+      "confidence": "high",
+      "width": 400,
+      "height": 267
+    },
+    {
+      "model": "sony-dualsense-edge",
+      "url": "https://gmedia.playstation.com/is/image/SIEPDC/dualsense-edge-listing-thumb-01-en-23aug22",
+      "view": "front",
+      "page": "https://www.playstation.com/en-us/accessories/dualsense-edge-wireless-controller/",
+      "sha256": "736015852002346ea86c2ec0fd0202c1f0b94042b9c5ac3b15819de379e104f2",
+      "confidence": "high",
+      "width": 400,
+      "height": 225
+    },
+    {
+      "model": "sony-dualsense-edge",
+      "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualSense-Edge-image-block-02-en-24aug22",
+      "view": "side",
+      "page": "https://www.playstation.com/en-us/accessories/dualsense-edge-wireless-controller/",
+      "sha256": "4d17cd255258ecaff072d8d9233f4de56a27b2a813b4bfd3c88afae3a9ee51d9",
+      "confidence": "high",
+      "width": 400,
+      "height": 225
+    },
+    {
+      "model": "sony-dualshock-4",
+      "url": "https://gmedia.playstation.com/is/image/SIEPDC/dualshock-controller-product-thumbnail-01-en-14sep21",
+      "view": "front",
+      "page": "https://www.playstation.com/en-us/accessories/dualshock-4-wireless-controller/",
+      "sha256": "d28c21c943883d2f5d81b8649a5f557860694e0d1a895c3b5722a76119a1d63b",
+      "confidence": "medium",
+      "width": 400,
+      "height": 225
+    },
+    {
+      "model": "sony-dualshock-4",
+      "url": "https://gmedia.playstation.com/is/image/SIEPDC/ps4-accessories-ds4-jet-black-screen-01-en-28oct20",
+      "view": "gallery-1",
+      "page": "https://www.playstation.com/en-us/accessories/dualshock-4-wireless-controller/",
+      "sha256": "ff8ab211855d17ca25471628fa5ffb5a4184080bc69507f2eaa28e54d80ceeb8",
+      "confidence": "medium",
+      "width": 400,
+      "height": 225
+    },
+    {
+      "model": "sony-dualshock-4",
+      "url": "https://gmedia.playstation.com/is/image/SIEPDC/ps4-accessories-ds4-jet-black-screen-02-en-28oct20",
+      "view": "side",
+      "page": "https://www.playstation.com/en-us/accessories/dualshock-4-wireless-controller/",
+      "sha256": "8dfeb8af066de2c3d46fcffed35a6594adb97ff0b6f85a2a92b73187a68a88dd",
+      "confidence": "medium",
+      "width": 400,
+      "height": 225
+    },
+    {
+      "model": "3dconnexion-spacemouse-compact",
+      "url": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2020/04/3Dconnexion_SpaceMouse-Compact.png",
+      "view": "three-quarter",
+      "page": "https://3dconnexion.com/us/product/spacemouse-compact/",
+      "sha256": "ebbcf01d571805c3881a978f50421586aaf61d104078ac6ccb3eccf0faa00aba",
+      "confidence": "high",
+      "width": 600,
+      "height": 600
+    },
+    {
+      "model": "3dconnexion-spacemouse-enterprise",
+      "url": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2020/07/3Dconnexion_SpaceMouse-Enterprise.png",
+      "view": "top",
+      "page": "https://3dconnexion.com/us/product/spacemouse-enterprise/",
+      "sha256": "2c511197edba085fc9421d2e6b2a595889401b381d3a42339db8e134ad9043b2",
+      "confidence": "high",
+      "width": 600,
+      "height": 600
+    },
+    {
+      "model": "3dconnexion-spacemouse-pro",
+      "url": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2020/07/3Dconnexion_SpaceMouse-Pro.png",
+      "view": "top",
+      "page": "https://3dconnexion.com/us/product/spacemouse-pro/",
+      "sha256": "fa9d00362c4b7b783a9b4144a54e0cf0ec02c2102f26b98ec094768303aff190",
+      "confidence": "high",
+      "width": 600,
+      "height": 600
+    },
+    {
+      "model": "3dconnexion-spacemouse-wireless-bt",
+      "url": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2020/01/SpaceMouse-Wireless-Bluetooth-Edition_gallery_01.webp",
+      "view": "three-quarter",
+      "page": "https://3dconnexion.com/us/product/spacemouse-wireless/",
+      "sha256": "b06ab2eadc1d26bfdd1b949712131cc084ee6287a0346a44cb6e5e8c0de56527",
+      "confidence": "high",
+      "width": 1250,
+      "height": 837
+    },
+    {
+      "model": "3dconnexion-spacemouse-wireless-bt",
+      "url": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2020/01/SpaceMouse-Wireless-Bluetooth-Edition_gallery_02.webp",
+      "view": "gallery-2",
+      "page": "https://3dconnexion.com/us/product/spacemouse-wireless/",
+      "sha256": "0494380523ef82552e3e607b4345d3f5105b08b90a39402905099be0e4b4ae2b",
+      "confidence": "high",
+      "width": 1250,
+      "height": 837
+    },
+    {
+      "model": "3dconnexion-spacemouse-wireless-bt",
+      "url": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2020/01/SpaceMouse-Wireless-Bluetooth-Edition_gallery_03.webp",
+      "view": "back",
+      "page": "https://3dconnexion.com/us/product/spacemouse-wireless/",
+      "sha256": "7348ccd4d6b1a54de13dbba687c48b33035b7bc2d3ab5ff0b08e2a195da66a3e",
+      "confidence": "high",
+      "width": 1250,
+      "height": 837
+    },
+    {
+      "model": "3dconnexion-spacemouse-wireless-bt",
+      "url": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2020/01/SpaceMouse-Wireless-Bluetooth-Edition_gallery_04.webp",
+      "view": "front",
+      "page": "https://3dconnexion.com/us/product/spacemouse-wireless/",
+      "sha256": "e05d0604b056eca95a1447cf4769a57e70863eb693e4575e20b2b4d584955421",
+      "confidence": "high",
+      "width": 1250,
+      "height": 837
+    },
+    {
+      "model": "3dconnexion-spacemouse-pro-wireless-bt",
+      "url": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2023/11/SpaceMouse-Pro-Wireless-BT_gallery_02.webp",
+      "view": "three-quarter",
+      "page": "https://3dconnexion.com/us/product/spacemouse-pro-wireless/",
+      "sha256": "71d764a1f12ded5fe043515f56ba170b322c87a5ab4378f7c70172fcf7b7238a",
+      "confidence": "high",
+      "width": 1250,
+      "height": 837
+    },
+    {
+      "model": "3dconnexion-spacemouse-pro-wireless-bt",
+      "url": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2023/11/SpaceMouse-Pro-Wireless-BT_gallery_03.webp",
+      "view": "side",
+      "page": "https://3dconnexion.com/us/product/spacemouse-pro-wireless/",
+      "sha256": "cc6f3d9bece432fc940202b998d5dbd99d61ccfc40497adb8015b9533184ef1e",
+      "confidence": "high",
+      "width": 1250,
+      "height": 837
+    },
+    {
+      "model": "3dconnexion-spacemouse-pro-wireless-bt",
+      "url": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2023/11/SpaceMouse-Pro-Wireless-BT_gallery_04.webp",
+      "view": "back",
+      "page": "https://3dconnexion.com/us/product/spacemouse-pro-wireless/",
+      "sha256": "fb228d9343020bc57165eafe1cce89d89a6d7db49a32787b6156f9d2761a6bef",
+      "confidence": "high",
+      "width": 1250,
+      "height": 837
+    },
+    {
+      "model": "3dconnexion-spacenavigator",
+      "url": "https://www.3dconnexion.com/fileadmin/templates/images/assets_sn/SN_front.jpg",
+      "view": "front",
+      "page": "http://www.3dconnexion.com/products/spacemouse/spacenavigator.html",
+      "sha256": "66e72850663dc4d66587a5ec336020ad649eee61c8e1ff19394a615625cb5961",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20180116100754id_/http://www.3dconnexion.com/fileadmin/templates/images/assets_sn/SN_front.jpg",
+      "width": 296,
+      "height": 227
+    },
+    {
+      "model": "3dconnexion-spacemouse-wireless",
+      "url": "https://www.3dconnexion.com/fileadmin/templates/images/assets_sn/SMW_front.jpg",
+      "view": "front",
+      "page": "http://www.3dconnexion.com/products/spacemouse/spacenavigator.html",
+      "sha256": "7eb8641e9eeb9dabf686f1d7abfeab9dbb05145f570beb833443a67f6e88d564",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20180116100725id_/http://www.3dconnexion.com/fileadmin/templates/images/assets_sn/SMW_front.jpg",
+      "width": 296,
+      "height": 227
+    },
+    {
+      "model": "3dconnexion-spacemouse-pro-wireless",
+      "url": "https://www.3dconnexion.com/fileadmin/templates/images/space_spg/smpw_iso_right.jpg",
+      "view": "three-quarter",
+      "page": "http://www.3dconnexion.com/products/spacemouse/spacemouse-pro-wireless.html",
+      "sha256": "67896ac79cbb58798184c35398a6c2018ce24ca3bbbf4a6586aa6f0f24b61b45",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20160602203451id_/http://www.3dconnexion.com/fileadmin/templates/images/space_spg/smpw_iso_right.jpg",
+      "width": 1288,
+      "height": 886
+    },
+    {
+      "model": "3dconnexion-universal-receiver",
+      "url": "https://3dconnexion.com/us/wp-content/uploads/sites/27/2020/07/3Dconnexion_Universal-Receiver.png",
+      "view": "main",
+      "page": "https://3dconnexion.com/us/product/3dconnexion-universal-receiver/",
+      "sha256": "54831ee8c72b7a1f09aa173742e966da49557d5ea0d31a0e6eaf4920e421ecca",
+      "confidence": "high",
+      "width": 600,
+      "height": 600
+    },
+    {
+      "model": "hoowalt-d107-v2-throttle-quadrant",
+      "url": "https://hoowalt.com/cdn/shop/files/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant-with-adjustable-damping-for-flight-sim-backlit-full-range-motion-compatible-with-msfs2020-2024-x-plane-fenix-fbw-toliss-wind_e42f98d2-7ece-4324-8a9c-670c9b7cdbad.jpg",
+      "view": "main",
+      "page": "https://hoowalt.com/products/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant",
+      "sha256": "60975ac435487d53a031e5bd1a6dbe8a0b32bf67f0a2bdd781b3e00fbe6a3aad",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260326230256id_/https://hoowalt.com/cdn/shop/files/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant-with-adjustable-damping-for-flight-sim-backlit-full-range-motion-compatible-with-msfs2020-2024-x-plane-fenix-fbw-toliss-wind_e42f98d2-7ece-4324-8a9c-670c9b7cdbad.jpg",
+      "licence": "(c) Hoowalt; maker's product photo, linked only, not redistributed",
+      "width": 1100,
+      "height": 1100
+    },
+    {
+      "model": "hoowalt-d107-v2-throttle-quadrant",
+      "url": "https://hoowalt.com/cdn/shop/files/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant-with-adjustable-damping-for-flight-sim-backlit-full-range-motion-compatible-with-msfs2020-2024-x-plane-fenix-fbw-toliss-wind_09b7db43-99e4-496d-8159-74d1c679310e.jpg",
+      "view": "front",
+      "page": "https://hoowalt.com/products/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant",
+      "sha256": "b88453ec11fd3ea0125b1996ffaece16b5350c80bb623d28935706ea798219a0",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20261010064520id_/https://hoowalt.com/cdn/shop/files/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant-with-adjustable-damping-for-flight-sim-backlit-full-range-motion-compatible-with-msfs2020-2024-x-plane-fenix-fbw-toliss-wind_09b7db43-99e4-496d-8159-74d1c679310e.jpg",
+      "licence": "(c) Hoowalt; maker's product photo, linked only, not redistributed",
+      "width": 1100,
+      "height": 1100
+    },
+    {
+      "model": "hoowalt-d107-v2-throttle-quadrant",
+      "url": "https://hoowalt.com/cdn/shop/files/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant-with-adjustable-damping-for-flight-sim-backlit-full-range-motion-compatible-with-msfs2020-2024-x-plane-fenix-fbw-toliss-wind_1d252bcc-8522-49a4-853e-b6f8383b088a.jpg",
+      "view": "three-quarter",
+      "page": "https://hoowalt.com/products/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant",
+      "sha256": "63c1f092cb8246abcf4301cc6473c161d17f87db9ae99df3898b76002c88a28a",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20261010063829id_/https://hoowalt.com/cdn/shop/files/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant-with-adjustable-damping-for-flight-sim-backlit-full-range-motion-compatible-with-msfs2020-2024-x-plane-fenix-fbw-toliss-wind_1d252bcc-8522-49a4-853e-b6f8383b088a.jpg",
+      "licence": "(c) Hoowalt; maker's product photo, linked only, not redistributed",
+      "width": 1100,
+      "height": 1100
+    },
+    {
+      "model": "hoowalt-d107-v2-throttle-quadrant",
+      "url": "https://hoowalt.com/cdn/shop/files/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant-with-adjustable-damping-for-flight-sim-backlit-full-range-motion-compatible-with-msfs2020-2024-x-plane-fenix-fbw-toliss-wind_26d5aa40-7e3e-4e85-aca5-2f884fc59d64.jpg",
+      "view": "side",
+      "page": "https://hoowalt.com/products/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant",
+      "sha256": "be1a17aecdfc5c18304e20397f92da3009240dbb335c858304154b7a5e77fbac",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20261010065750id_/https://hoowalt.com/cdn/shop/files/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant-with-adjustable-damping-for-flight-sim-backlit-full-range-motion-compatible-with-msfs2020-2024-x-plane-fenix-fbw-toliss-wind_26d5aa40-7e3e-4e85-aca5-2f884fc59d64.jpg",
+      "licence": "(c) Hoowalt; maker's product photo, linked only, not redistributed",
+      "width": 1100,
+      "height": 1100
+    },
+    {
+      "model": "hoowalt-d107-v2-throttle-quadrant",
+      "url": "https://hoowalt.com/cdn/shop/files/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant-with-adjustable-damping-for-flight-sim-backlit-full-range-motion-compatible-with-msfs2020-2024-x-plane-fenix-fbw-toliss-wind_05e77c6b-b386-4447-832a-4b6bf2165584.jpg",
+      "view": "top",
+      "page": "https://hoowalt.com/products/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant",
+      "sha256": "51a9004088e7e26d8f9ab6cc86d9ae6d5a27acb5508289107d1b0eb9b7464c48",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20261010063107id_/https://hoowalt.com/cdn/shop/files/hoowalt-d107-v2-a32x-a31x-a19x-motorized-throttle-quadrant-with-adjustable-damping-for-flight-sim-backlit-full-range-motion-compatible-with-msfs2020-2024-x-plane-fenix-fbw-toliss-wind_05e77c6b-b386-4447-832a-4b6bf2165584.jpg",
+      "licence": "(c) Hoowalt; maker's product photo, linked only, not redistributed",
+      "width": 1100,
+      "height": 1100
+    },
+    {
+      "model": "hoowalt-d202-tiller",
+      "url": "https://hoowalt.com/cdn/shop/files/flight-sim-yoke-controller-for-msfs-2020-2024-and-x-plane-airliners-1.jpg",
+      "view": "main",
+      "page": "https://hoowalt.com/products/hoowalt-flight-sim-nosewheel-tiller-for-msfs-2020-2024-and-x-plane-airliners",
+      "sha256": "249754efe760174423237e3aaffeea1dea53cde68091fb6ffc2b7127d07b1c5d",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260327012959id_/https://hoowalt.com/cdn/shop/files/flight-sim-yoke-controller-for-msfs-2020-2024-and-x-plane-airliners-1.jpg",
+      "licence": "(c) Hoowalt; maker's product photo, linked only, not redistributed",
+      "width": 1100,
+      "height": 1100
+    },
+    {
+      "model": "hoowalt-d202-tiller",
+      "url": "https://hoowalt.com/cdn/shop/files/flight-sim-yoke-controller-for-msfs-2020-2024-and-x-plane-airliners-6.jpg",
+      "view": "three-quarter",
+      "page": "https://hoowalt.com/products/hoowalt-flight-sim-nosewheel-tiller-for-msfs-2020-2024-and-x-plane-airliners",
+      "sha256": "dbeace5472b3951b7338198b3c96ade4b96cc85f71beaf57e5f2d96f5e6de7b1",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260327171954id_/https://hoowalt.com/cdn/shop/files/flight-sim-yoke-controller-for-msfs-2020-2024-and-x-plane-airliners-6.jpg",
+      "licence": "(c) Hoowalt; maker's product photo, linked only, not redistributed",
+      "width": 1100,
+      "height": 1100
+    },
+    {
+      "model": "hoowalt-d202-tiller",
+      "url": "https://hoowalt.com/cdn/shop/files/flight-sim-yoke-controller-for-msfs-2020-2024-and-x-plane-airliners-15.jpg",
+      "view": "top",
+      "page": "https://hoowalt.com/products/hoowalt-flight-sim-nosewheel-tiller-for-msfs-2020-2024-and-x-plane-airliners",
+      "sha256": "beec8305b85246321629c0a4aa8c04bd19a9096a9f701bdc4c310469f4b05b55",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260505015103id_/https://hoowalt.com/cdn/shop/files/flight-sim-yoke-controller-for-msfs-2020-2024-and-x-plane-airliners-15.jpg",
+      "licence": "(c) Hoowalt; maker's product photo, linked only, not redistributed",
+      "width": 4160,
+      "height": 4160
+    },
+    {
+      "model": "hoowalt-d202-tiller",
+      "url": "https://hoowalt.com/cdn/shop/files/flight-sim-yoke-controller-for-msfs-2020-2024-and-x-plane-airliners-19.jpg",
+      "view": "front",
+      "page": "https://hoowalt.com/products/hoowalt-flight-sim-nosewheel-tiller-for-msfs-2020-2024-and-x-plane-airliners",
+      "sha256": "12afc2a4a53688b40b57b5eac7d89aff2f9db5bbf2f1a8489190a328ba9c6e8f",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20260505063613id_/https://hoowalt.com/cdn/shop/files/flight-sim-yoke-controller-for-msfs-2020-2024-and-x-plane-airliners-19.jpg",
+      "licence": "(c) Hoowalt; maker's product photo, linked only, not redistributed",
+      "width": 4160,
+      "height": 4160
+    },
+    {
+      "model": "hoowalt-d303-cyclic",
+      "url": "https://hoowalt.com/cdn/shop/files/hoowalt-d303-helicopter-cyclic-control-stick-6.jpg?v=1793598846",
+      "view": "main",
+      "page": "https://hoowalt.com/products/hoowalt-d303-helicopter-cyclic-control-stick",
+      "sha256": "66c5dc328e070edce5c7dddf25fcc3d7ace6c8a399fd006f43f3038f34031eaa",
+      "confidence": "high",
+      "licence": "(c) Hoowalt; maker's product photo, linked only, not redistributed",
+      "width": 1100,
+      "height": 1100,
+      "shows": "Hoowalt D303 helicopter cyclic, whole stick on its base (maker product page gallery, Shopify CDN)"
+    },
+    {
+      "model": "hoowalt-d303-cyclic",
+      "url": "https://hoowalt.com/cdn/shop/files/hoowalt-d303-helicopter-cyclic-control-stick-10.jpg?v=1793598846",
+      "view": "side",
+      "page": "https://hoowalt.com/products/hoowalt-d303-helicopter-cyclic-control-stick",
+      "sha256": "e0d0d12cdaf822c4eb3f7986f0ba10d165574bbdff353ae26368640eb29c0949",
+      "confidence": "high",
+      "licence": "(c) Hoowalt; maker's product photo, linked only, not redistributed",
+      "width": 1100,
+      "height": 1100,
+      "shows": "Hoowalt D303 grip from the side: red trigger, side push button, A/P REL button at the foot of the grip"
+    },
+    {
+      "model": "hoowalt-d303-cyclic",
+      "url": "https://hoowalt.com/cdn/shop/files/hoowalt-d303-helicopter-cyclic-control-stick-1.jpg?v=1793598846",
+      "view": "three-quarter",
+      "page": "https://hoowalt.com/products/hoowalt-d303-helicopter-cyclic-control-stick",
+      "sha256": "f0c29d1a0d06e714bfe8b824314b563f55f1b9118a844ba3d17aec125a9b31b1",
+      "confidence": "high",
+      "licence": "(c) Hoowalt; maker's product photo, linked only, not redistributed",
+      "width": 1100,
+      "height": 1100,
+      "shows": "Hoowalt D303 grip from the front: red button in a ring and the 4-way hat on top, FORCE TRIM button below the trigger"
+    },
+    {
+      "model": "flitesim-cls-yoke",
+      "url": "https://images.squarespace-cdn.com/content/v1/6696c04f5213c069cd6eb976/8cb3eda5-f178-4b85-b9d9-cdac10a17172/CLS-UnderTableMount.jpg",
+      "view": "main",
+      "page": "https://www.flitesim.com/shop/p/cls-60",
+      "sha256": "7b1b8f48bb1f7f521e6d242165487cbe66edc0b2320a45abf1651cadc85558bf",
+      "confidence": "high",
+      "licence": "(c) FliteSim.com; maker's product photo, linked only, not redistributed",
+      "width": 900,
+      "height": 900
+    },
+    {
+      "model": "flitesim-cls-yoke",
+      "url": "https://images.squarespace-cdn.com/content/v1/6696c04f5213c069cd6eb976/6ebee7bc-4150-481f-bacc-5a62fb9d8032/CLSYokeNew-698x840.jpg",
+      "view": "three-quarter",
+      "page": "https://www.flitesim.com/shop/p/cls-60",
+      "sha256": "f5475bc0b7535df35785c1f003cf41b6d850ca14e9c841acf4c9974666b36145",
+      "confidence": "medium",
+      "licence": "(c) FliteSim.com; maker's product photo, linked only, not redistributed",
+      "width": 698,
+      "height": 840
+    },
+    {
+      "model": "flitesim-cls-yoke",
+      "url": "https://images.squarespace-cdn.com/content/v1/6696c04f5213c069cd6eb976/50e5af6d-87cd-41e9-9140-807c61ca1702/cls_yoke+dimensions-1000x1000.jpg",
+      "view": "sheet",
+      "page": "https://www.flitesim.com/shop/p/cls-60",
+      "sha256": "bb40f6317c643f7b5a60651ed4603b53c828e93ec70ac5b7a11cec6df5abf2fa",
+      "confidence": "high",
+      "licence": "(c) FliteSim.com; maker's product photo, linked only, not redistributed",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "model": "flitesim-cls-rudder-pedals",
+      "url": "https://images.squarespace-cdn.com/content/v1/6696c04f5213c069cd6eb976/1737876994791-KZV0AJKZR8JUSZP8TP6A/FFB+Rudder+2+%282%29.png",
+      "view": "main",
+      "page": "https://www.flitesim.com/shop/p/ffb-rudder-pedals",
+      "sha256": "0ca4e80d23cf6fe635ce8b51dae14842da72566eb9737d85c403a383e61eb652",
+      "confidence": "high",
+      "licence": "(c) FliteSim.com; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 900
+    },
+    {
+      "model": "trust-gm-2600",
+      "url": "https://d1gb7gicmr8iau.cloudfront.net/Media/Images/Product/Visual/13276_pictures_product_visual_1.png",
+      "view": "three-quarter",
+      "page": "https://web.archive.org/web/20240910073243/https://www.trust.com/en/product/13276-joystick-gm-2600",
+      "sha256": "e11a8f622c4d168ed8dad2a55b24d39bec638856762aae9e8804a1b1f3eb0a29",
+      "confidence": "high",
+      "site": "trust.com (Trust product-image CDN)",
+      "width": 1262,
+      "height": 1772,
+      "shows": "Trust Joystick GM-2600, article number 13276 (also sold as 'QZ 501 Predator' per the Trust datasheet)"
+    },
+    {
+      "model": "genius-metalstrike",
+      "url": "http://geniusnet.com/geniusOnline/upload/images/product/game/MS3D/MetalStrike3D_l.jpg",
+      "view": "three-quarter",
+      "page": "https://web.archive.org/web/20100102115430/http://geniusnet.com/geniusOnline/upload/images/product/game/MS3D/MetalStrike3D_l.jpg",
+      "sha256": "d1248f89bf336ecc98d31a82f6feee5c09262cb9ebdafddd021423b1c68a4550",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20100102115430id_/http://geniusnet.com/geniusOnline/upload/images/product/game/MS3D/MetalStrike3D_l.jpg",
+      "site": "geniusnet.com (archived)",
+      "width": 425,
+      "height": 572,
+      "shows": "Genius MetalStrike 3D (variant 3D). Original http URL is dead; Wayback id_ capture verified 200 image/jpeg"
+    },
+    {
+      "model": "genius-metalstrike",
+      "url": "http://geniusnet.com/geniusOnline/upload/images/product/game/MSPro/MetalStrikePro_l.jpg",
+      "view": "three-quarter",
+      "page": "https://web.archive.org/web/20100102114821/http://geniusnet.com/geniusOnline/upload/images/product/game/MSPro/MetalStrikePro_l.jpg",
+      "sha256": "542e5db5864aef546101a083a4f111d5bb67bbdf81cd1f4ed89906457f60f3bc",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20100102114821id_/http://geniusnet.com/geniusOnline/upload/images/product/game/MSPro/MetalStrikePro_l.jpg",
+      "site": "geniusnet.com (archived)",
+      "width": 425,
+      "height": 550,
+      "shows": "Genius MetalStrike Pro (variant Pro); only use if the catalog entry covers the Pro"
+    },
+    {
+      "model": "3dconnexion-spacenavigator-notebooks",
+      "url": "https://www.3dconnexion.com/fileadmin/templates/images/SNFN_Gallery/01_iso_right.jpg",
+      "view": "three-quarter",
+      "page": "https://www.3dconnexion.com/products/spacemouse/spacenavigator-for-notebooks.html",
+      "sha256": "bf62cdc27d7806c0aff1706de9da88438a4ba61032bbcf4620d1bc41b6d74a1a",
+      "confidence": "high",
+      "licence": "(c) 3Dconnexion; maker's product photo, linked only, not redistributed",
+      "archive": "https://web.archive.org/web/20180220193520id_/https://www.3dconnexion.com/fileadmin/templates/images/SNFN_Gallery/01_iso_right.jpg",
+      "width": 1522,
+      "height": 886,
+      "shows": ["stick.axis.twist", "stick.button.thumb.2", "stick.gimbal", "stick.ministick", "stick.ministick2"]
+    },
+    {
+      "model": "3dconnexion-spacenavigator-notebooks",
+      "url": "https://www.3dconnexion.com/fileadmin/templates/images/assets_snfn/SNFN_front.jpg",
+      "view": "front",
+      "page": "https://www.3dconnexion.com/products/spacemouse/spacenavigator-for-notebooks.html",
+      "sha256": "c7e7812f2993b1f7f359d255ca752bca7f6a8228a4a3f936c618e44656c77ab5",
+      "confidence": "high",
+      "licence": "(c) 3Dconnexion; maker's product photo, linked only, not redistributed",
+      "archive": "https://web.archive.org/web/20160327094522id_/http://www.3dconnexion.com/fileadmin/templates/images/assets_snfn/SNFN_front.jpg",
+      "width": 296,
+      "height": 227
     }
   ]
 }

@@ -26,14 +26,18 @@
   "note": "the rudder axis is marked on the central rocker housing that carries both pedal bars (no toe brakes on this model).",
   "callouts": {
     "version": 1,
-    "width": 632,
+    "width": 956,
     "height": 632,
     "picture": [16, 16, 600, 600],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "right", "x": 640, "y": 274, "width": 300, "modifier": true, "spot": [0.53, 0.47], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.rudder", "points": [[334, 298], [640, 298]]}
+    ]
   }
 }

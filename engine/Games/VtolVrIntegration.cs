@@ -53,6 +53,14 @@ namespace JoyPro.Engine.Games
                 if (Directory.Exists(install))
                     paths.Add(Path.Combine(install, "SaveData"));
             }
+            // The installation the detection found (Steam's own folder name, a copy on another drive).
+            GameInstall found = GameInstalls.Find(GameId, warnings);
+            if (found.Installed && !string.IsNullOrWhiteSpace(found.InstallPath) && Directory.Exists(found.InstallPath))
+            {
+                string saveData = Path.Combine(found.InstallPath, "SaveData");
+                if (!paths.Contains(saveData, StringComparer.OrdinalIgnoreCase))
+                    paths.Add(saveData);
+            }
             return paths;
         }
 
@@ -929,7 +937,7 @@ namespace JoyPro.Engine.Games
             }
             catch (Exception ex)
             {
-                errors.Add("Could not read " + path + ": " + ex.Message);
+                errors.Add("Could not read " + path + ": " + WriteProblems.Text(ex));
                 return false;
             }
         }

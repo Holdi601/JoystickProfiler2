@@ -35,6 +35,9 @@ if ([string]::IsNullOrWhiteSpace($OutDir)) {
     $OutDir = Join-Path $root "artifacts"
 }
 
+# Informational (never stops the release): the open automatic problem reports, to compare with the release's fixes.
+try { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "report-relay\pull_open_reports.ps1") | ForEach-Object { Write-Host $_ } } catch { Write-Host ("Open auto-reports: skipped (" + $_.Exception.Message + ")") }
+
 [xml]$project = Get-Content (Join-Path $root "gui\JoyPro.Gui\JoyPro.Gui.csproj")
 $version = ($project.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
 if ([string]::IsNullOrWhiteSpace($version)) { throw "No <Version> in JoyPro.Gui.csproj." }

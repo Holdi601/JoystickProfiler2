@@ -83,7 +83,7 @@
     },
     "stick.button.index_lower": {
       "type": "button",
-      "name": "Index-lower paddle",
+      "name": "Index lever down (pulled)",
       "inputs": [
         {"input": "JOY_BTN20", "control": "stick.button.index_lower"}
       ],
@@ -170,7 +170,7 @@
     },
     "stick.button.index.1": {
       "type": "button",
-      "name": "Index paddle (up position)",
+      "name": "Index lever up",
       "inputs": [
         {"input": "JOY_BTN28", "control": "stick.button.index.1"}
       ],
@@ -208,7 +208,7 @@
       {"id": "stick.hat.dms", "title": "DMS hat", "parts": ["stick.hat.dms"], "side": "left", "x": 19, "y": 274.2, "width": 360, "modifier": true, "spot": [0.487, 0.192], "rows": [{"input": "JOY_BTN11", "label": "Press", "icon": "button", "part": "stick.hat.dms"}, {"input": "JOY_BTN12", "label": "Up", "icon": "up", "part": "stick.hat.dms"}, {"input": "JOY_BTN13", "label": "Right", "icon": "right", "part": "stick.hat.dms"}, {"input": "JOY_BTN15", "label": "Left", "icon": "left", "part": "stick.hat.dms"}, {"input": "JOY_BTN14", "label": "Down", "icon": "down", "part": "stick.hat.dms"}]},
       {"id": "stick.hat.cms", "title": "CMS hat", "parts": ["stick.hat.cms"], "side": "left", "x": 19, "y": 562.2, "width": 360, "modifier": true, "spot": [0.426, 0.409], "rows": [{"input": "JOY_BTN21", "label": "Press", "icon": "button", "part": "stick.hat.cms"}, {"input": "JOY_BTN22", "label": "Up", "icon": "up", "part": "stick.hat.cms"}, {"input": "JOY_BTN23", "label": "Right", "icon": "right", "part": "stick.hat.cms"}, {"input": "JOY_BTN25", "label": "Left", "icon": "left", "part": "stick.hat.cms"}, {"input": "JOY_BTN24", "label": "Down", "icon": "down", "part": "stick.hat.cms"}]},
       {"id": "stick.trigger", "title": "Trigger stage", "parts": ["stick.trigger"], "side": "other", "x": 19, "y": 1320, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "First stage", "icon": "button", "part": "stick.trigger"}, {"input": "JOY_BTN2", "label": "Second stage", "icon": "button", "part": "stick.trigger"}]},
-      {"id": "stick.button.index_lower", "title": "Index-lower paddle", "parts": ["stick.button.index_lower"], "side": "other", "x": 386, "y": 1320, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN20", "label": "Press", "icon": "button", "part": "stick.button.index_lower"}]},
+      {"id": "stick.button.index_lower", "title": "Index lever down (pulled)", "parts": ["stick.button.index_lower"], "side": "other", "x": 386, "y": 1320, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN20", "label": "Press", "icon": "button", "part": "stick.button.index_lower"}]},
       {"id": "stick.pinky.lever", "title": "Lever button", "parts": ["stick.pinky.lever"], "side": "left", "x": 19, "y": 754.2, "width": 360, "modifier": true, "spot": [0.405, 0.555], "rows": [{"input": "JOY_BTN27", "label": "Press", "icon": "button", "part": "stick.pinky.lever"}]},
       {"id": "stick.gimbal", "title": "Base", "parts": ["stick.gimbal"], "side": "bottom", "x": 724, "y": 1212, "width": 360, "modifier": true, "spot": [0.49, 0.9], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
       {"id": "stick.axis.brake_lever", "title": "Lever (Z)", "parts": ["stick.axis.brake_lever"], "side": "left", "x": 19, "y": 706.2, "width": 360, "modifier": true, "spot": [0.385, 0.5], "rows": [{"input": "JOY_Z", "label": "Z", "icon": "axis", "part": "stick.axis.brake_lever"}]},
@@ -217,7 +217,7 @@
       {"id": "stick.button.thumb.2", "title": "Button thumb 2", "parts": ["stick.button.thumb.2"], "side": "top", "x": 906.5, "y": 115, "width": 360, "modifier": true, "spot": [0.523, 0.085], "rows": [{"input": "JOY_BTN10", "label": "Press", "icon": "button", "part": "stick.button.thumb.2"}]},
       {"id": "stick.button.thumb.3", "title": "Button thumb 3", "parts": ["stick.button.thumb.3"], "side": "right", "x": 1442, "y": 323, "width": 360, "modifier": true, "spot": [0.533, 0.168], "rows": [{"input": "JOY_BTN16", "label": "Press", "icon": "button", "part": "stick.button.thumb.3"}]},
       {"id": "stick.button.thumb.4", "title": "Button thumb 4", "parts": ["stick.button.thumb.4"], "side": "other", "x": 1120, "y": 1320, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN26", "label": "Press", "icon": "button", "part": "stick.button.thumb.4"}]},
-      {"id": "stick.button.index.1", "title": "Index paddle (up position)", "parts": ["stick.button.index.1"], "side": "other", "x": 19, "y": 1416, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN28", "label": "Press", "icon": "button", "part": "stick.button.index.1"}]}
+      {"id": "stick.button.index.1", "title": "Index lever up", "parts": ["stick.button.index.1"], "side": "other", "x": 19, "y": 1416, "width": 360, "modifier": true, "rows": [{"input": "JOY_BTN28", "label": "Press", "icon": "button", "part": "stick.button.index.1"}]}
     ],
     "lines": [
       {"table": "stick.button.thumb.1", "points": [[799, 309], [400, 309], [400, 255.2], [379, 255.2]]},

@@ -39,10 +39,10 @@
  "callouts": {
   "version": 1,
   "width": 3795,
-  "height": 1482,
+  "height": 1538,
   "picture": [
    953,
-   377,
+   433,
    2796.7,
    1060
   ],
@@ -67,6 +67,12 @@
      0.1038
     ],
     "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "stick.hat.trim"
+     },
      {
       "input": "JOY_BTN_POV1_U",
       "label": "Up",
@@ -99,9 +105,9 @@
     "parts": [
      "stick.trigger"
     ],
-    "side": "top",
-    "x": 1810,
-    "y": 213,
+    "side": "left",
+    "x": 45,
+    "y": 513.5,
     "width": 840,
     "modifier": true,
     "spot": [
@@ -125,7 +131,7 @@
     ],
     "side": "left",
     "x": 45,
-    "y": 510,
+    "y": 626.5,
     "width": 840,
     "modifier": true,
     "spot": [
@@ -147,9 +153,9 @@
     "parts": [
      "stick.axis.twist"
     ],
-    "side": "left",
-    "x": 45,
-    "y": 623,
+    "side": "top",
+    "x": 1810,
+    "y": 269,
     "width": 840,
     "modifier": true,
     "spot": [
@@ -173,7 +179,7 @@
     ],
     "side": "left",
     "x": 45,
-    "y": 839,
+    "y": 895,
     "width": 840,
     "modifier": true,
     "spot": [
@@ -203,7 +209,7 @@
     ],
     "side": "left",
     "x": 45,
-    "y": 1049,
+    "y": 1105,
     "width": 840,
     "modifier": true,
     "spot": [
@@ -222,44 +228,44 @@
   ],
   "lines": [
    {
-    "table": "stick.button.index_lower",
+    "table": "stick.trigger",
     "points": [
      [
-      1469.6,
-      612
+      1429.6,
+      608
      ],
      [
       919,
-      612
+      608
      ],
      [
       919,
-      578
+      581.5
      ],
      [
       885,
-      578
+      581.5
      ]
     ]
    },
    {
-    "table": "stick.axis.twist",
+    "table": "stick.button.index_lower",
     "points": [
      [
-      1569.7,
-      657.1
+      1469.6,
+      668
      ],
      [
       919,
-      657.1
+      668
      ],
      [
       919,
-      691
+      694.5
      ],
      [
       885,
-      691
+      694.5
      ]
     ]
    },
@@ -268,11 +274,11 @@
     "points": [
      [
       1649.7,
-      907
+      963
      ],
      [
       885,
-      907
+      963
      ]
     ]
    },
@@ -281,11 +287,11 @@
     "points": [
      [
       1609.7,
-      1117
+      1173
      ],
      [
       885,
-      1117
+      1173
      ]
     ]
    },
@@ -294,32 +300,40 @@
     "points": [
      [
       1423.1,
-      487
+      543
+     ],
+     [
+      1423.1,
+      399
      ],
      [
       1373,
-      487
+      399
      ],
      [
       1373,
-      309
+      365
      ]
     ]
    },
    {
-    "table": "stick.trigger",
+    "table": "stick.axis.twist",
     "points": [
      [
-      1429.6,
-      552
+      1569.7,
+      713.1
+     ],
+     [
+      1569.7,
+      399
      ],
      [
       2230,
-      552
+      399
      ],
      [
       2230,
-      309
+      365
      ]
     ]
    }

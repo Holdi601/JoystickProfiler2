@@ -88,7 +88,7 @@ public static class RequirementsChecker
             }
             catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException)
             {
-                return T("Download of {0} failed: {1}", requirement.Name, ex.Message);
+                return T("Download of {0} failed: {1}", requirement.Name, UiErrors.Text(ex));
             }
 
             string signature = VerifyMicrosoftSignature(installer);
@@ -124,6 +124,7 @@ public static class RequirementsChecker
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            JoyPro.Gui.Services.UiErrors.Note(ex);
         }
     }
 

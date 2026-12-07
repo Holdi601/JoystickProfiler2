@@ -255,7 +255,7 @@ public sealed class Walk2Tests
                     CheckPlan(set, wizard.Plan);
                     // (item 4 of walkthrough 3) "the plan now" follows the plan in use at once
                     int usedNow = wizard.Plan!.Modifiers.Count(m => !m.Switch);
-                    Check(wizard.CoverageChoices.All(c => c.IsCurrent == (c.Count == usedNow || c.PlanWith == usedNow)), set,
+                    Check(wizard.CoverageChoices.Count(c => c.IsCurrent) == 1 && wizard.CoverageChoices.All(c => c.IsCurrent == (c.Count == usedNow)), set,
                           "cover more: 'the plan now' is not on the plan in use (" + usedNow + " modifiers): " + string.Join(" | ", wizard.CoverageChoices.Select(c => c.Count + (c.IsCurrent ? "[now]" : ""))));
                     log.AppendLine("After use: headline=" + wizard.PlanHeadline + " modifiers=" + string.Join(" | ", wizard.Plan!.Modifiers.Select(m => m.Name + "@" + m.Input)));
                     log.AppendLine("After use cover: " + string.Join(" | ", wizard.CoverageChoices.Select(c => c.Title + " = " + c.Text + (c.IsCurrent ? "[now]" : ""))));

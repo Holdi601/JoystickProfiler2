@@ -93,7 +93,7 @@ public sealed partial class CockpitsViewModel
     public static bool ThemeIsDark => Avalonia.Threading.Dispatcher.UIThread.CheckAccess() && Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
 
     // Where exports go (Documents\JoyPro2\Cockpits); tests set it.
-    public string ExportFolder { get; set; } = Path.Combine(UserFolders.Get(Environment.SpecialFolder.MyDocuments), "JoyPro2", "Cockpits");
+    public string ExportFolder { get; set; } = Path.Combine(JoyProFolders.DocumentsRoot, "Cockpits");
 
     private bool syncingPages;
 
@@ -279,7 +279,7 @@ public sealed partial class CockpitsViewModel
         }
         catch (Exception ex)
         {
-            ExportStatus = T("The export failed: {0}", ex.Message);
+            ExportStatus = T("The export failed: {0}", UiErrors.Text(ex));
         }
     }
 
@@ -297,7 +297,7 @@ public sealed partial class CockpitsViewModel
         }
         catch (Exception ex)
         {
-            ExportStatus = T("The export failed: {0}", ex.Message);
+            ExportStatus = T("The export failed: {0}", UiErrors.Text(ex));
         }
     }
 
@@ -309,8 +309,9 @@ public sealed partial class CockpitsViewModel
             Directory.CreateDirectory(ExportFolder);
             ExternalProcess.Start(new System.Diagnostics.ProcessStartInfo(ExportFolder) { UseShellExecute = true });
         }
-        catch (Exception)
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
             // No shell: nothing to do.
         }
     }

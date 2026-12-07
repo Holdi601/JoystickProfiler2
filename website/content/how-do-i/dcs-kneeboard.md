@@ -32,6 +32,19 @@ at the top. A device with many binds goes on to a second page.
 
 Press **Put on the kneeboard** again. JoyPro replaces its old pages with new ones.
 
+## Or with every export
+
+The Export page has a **Kneeboard** box below your games. Tick it. Now **Export ticked games** also puts the pages on
+the kneeboard of every DCS aircraft it exports. So your kneeboard always matches your buttons. **Only the kneeboard**
+writes just the pages, without your binds.
+
+## Other games
+
+Only DCS has a kneeboard of its own. For IL-2, Star Citizen, Falcon BMS, MSFS and every other game, choose **A folder
+of my choice** in the Kneeboard part of the Layout page. JoyPro puts the pages in a sub folder per game. Show that
+folder in a VR kneeboard app, for example in a Folder tab of OpenKneeboard. On the Export page the Kneeboard box then
+works for every ticked game.
+
 :::note Your own kneeboard pages stay
 JoyPro only adds or replaces its own pages. Their names start with `JoyPro_`. Your other kneeboard pages stay as they
 are.
@@ -61,7 +74,10 @@ cheat sheets.
 The pages go into `Saved Games\DCS\Kneeboard\<aircraft>\JoyPro_...png` (and the same under `DCS.openbeta`), in the
 folder name DCS uses for each aircraft (`F-16C_50`, `A-10C_2`). A game-mode copy such as `F-16C_50_easy` shares the
 kneeboard of its aircraft. Engine: [[cli:layout kneeboard]]. GUI: `ExportKneeboardCommand` on the
-[[gui:layout|Layout page]].
+[[gui:layout|Layout page]]; on the [[gui:export|Export page]] the Kneeboard target (`ExportKneeboardWithGames`, kept
+in `ui-settings.json`) runs the same command after the DCS export, for the exported aircraft. For other games the
+engine takes `--target folder --folder <folder> --game <id>`; `--target dcs` with another game is refused with that
+hint.
 :::
 
 ## Related

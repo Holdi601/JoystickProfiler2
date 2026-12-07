@@ -96,17 +96,18 @@
   "callouts": {
     "version": 1,
     "width": 3466,
-    "height": 1438,
+    "height": 1619,
     "picture": [783, 172, 1900, 1066],
     "rowHeight": 46,
     "mainWidth": 391,
     "modWidth": 253,
-    "otherY": 1275,
+    "otherY": 1456,
     "tables": [
+      {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "bottom", "x": 1445, "y": 1294, "width": 690, "modifier": true, "spot": [0.53, 0.76], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "yoke.column", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "yoke.column", "noNumber": true}]},
       {"id": "yoke.rocker.1", "title": "Electric trim", "parts": ["yoke.rocker.1"], "side": "left", "x": 37, "y": 375, "width": 690, "modifier": true, "spot": [0.246, 0.243], "rows": [{"input": "JOY_BTN2", "label": "Up", "icon": "up", "part": "yoke.rocker.1"}, {"input": "JOY_BTN1", "label": "Down", "icon": "down", "part": "yoke.rocker.1"}]},
-      {"id": "yoke.button.1", "title": "Button (left handle)", "parts": ["yoke.button.1"], "side": "other", "x": 37, "y": 1322, "width": 690, "modifier": true, "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "yoke.button.1"}]},
+      {"id": "yoke.button.1", "title": "Button (left handle)", "parts": ["yoke.button.1"], "side": "other", "x": 37, "y": 1503, "width": 690, "modifier": true, "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "yoke.button.1"}]},
       {"id": "yoke.button.2", "title": "PTT (left handle)", "parts": ["yoke.button.2"], "side": "top", "x": 979.5, "y": 37, "width": 690, "modifier": true, "spot": [0.285, 0.19], "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "yoke.button.2"}]},
-      {"id": "yoke.button.3", "title": "Button (right handle)", "parts": ["yoke.button.3"], "side": "other", "x": 741, "y": 1322, "width": 690, "modifier": true, "rows": [{"input": "JOY_BTN7", "label": "Press", "icon": "button", "part": "yoke.button.3"}]},
+      {"id": "yoke.button.3", "title": "Button (right handle)", "parts": ["yoke.button.3"], "side": "other", "x": 741, "y": 1503, "width": 690, "modifier": true, "rows": [{"input": "JOY_BTN7", "label": "Press", "icon": "button", "part": "yoke.button.3"}]},
       {"id": "yoke.button.4", "title": "AP disconnect (right handle)", "parts": ["yoke.button.4"], "side": "top", "x": 1891.5, "y": 37, "width": 690, "modifier": true, "spot": [0.765, 0.18], "rows": [{"input": "JOY_BTN8", "label": "Press", "icon": "button", "part": "yoke.button.4"}]},
       {"id": "yoke.switch.2", "title": "Electric trim", "parts": ["yoke.switch.2"], "side": "right", "x": 2739, "y": 366.5, "width": 690, "modifier": true, "spot": [0.79, 0.235], "rows": [{"input": "JOY_BTN6", "label": "Right", "icon": "right", "part": "yoke.switch.2"}, {"input": "JOY_BTN5", "label": "Left", "icon": "left", "part": "yoke.switch.2"}]}
     ],
@@ -114,7 +115,8 @@
       {"table": "yoke.rocker.1", "points": [[1250.4, 431], [727, 431]]},
       {"table": "yoke.switch.2", "points": [[2284, 422.5], [2739, 422.5]]},
       {"table": "yoke.button.2", "points": [[1324.5, 374.5], [1324.5, 116]]},
-      {"table": "yoke.button.4", "points": [[2236.5, 363.9], [2236.5, 116]]}
+      {"table": "yoke.button.4", "points": [[2236.5, 363.9], [2236.5, 116]]},
+      {"table": "yoke.column", "points": [[1790, 982.2], [1790, 1294]]}
     ]
   }
 }

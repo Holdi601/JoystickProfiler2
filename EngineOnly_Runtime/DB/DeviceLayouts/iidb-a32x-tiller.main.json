@@ -1,0 +1,56 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "iidb-a32x-tiller",
+  "photo": {"kind": "vendor", "url": "https://iidb.pro/wp-content/uploads/2024/07/IIDB-Steering-Tiller-CPT.png", "sha256": "4ddcde75639ee7154af658c02554491c308010339d91b66a77152e2601b1aa24", "view": "main"},
+  "markers": {
+    "panel.axis.1": [0.3, 0.24],
+    "panel.button.1": [0.525, 0.343]
+  },
+  "parts": {
+    "panel.axis.1": {
+      "type": "knob",
+      "name": "Tiller",
+      "inputs": [
+        {"input": "", "control": "panel.axis.1"}
+      ],
+      "mapping": "medium",
+      "confidence": "high",
+      "note": "the tiller handle; its axis letter is not published (the input is picked when binding)"
+    },
+    "panel.button.1": {
+      "type": "button",
+      "name": "PEDAL DISC",
+      "inputs": [
+        {"input": "JOY_BTN1", "control": "panel.button.1"}
+      ],
+      "mapping": "high",
+      "confidence": "high",
+      "note": "PEDAL DISC push button in the centre of the tiller, button 1 per MobiFlight's device definition"
+    }
+  },
+  "unplaced": {},
+  "candidates": {},
+  "source": "JoyPro curated on the maker's photo (2026-12-06), captain unit (CPT) seen from the front left; the first officer unit is its mirror image",
+  "mappingSource": "MobiFlight device definitions iidb_tiller_a32x_cpt / iidb_tiller_a32x_fo (button 1 = PEDAL DISC; the tiller axis letter is not given)",
+  "confidence": "high",
+  "note": "One tiller axis and one PEDAL DISC button.",
+  "callouts": {
+    "version": 1,
+    "width": 1981,
+    "height": 1137,
+    "picture": [443, 21, 1095, 1095],
+    "rowHeight": 26,
+    "mainWidth": 221,
+    "modWidth": 143,
+    "otherY": -1,
+    "tables": [
+      {"id": "panel.axis.1", "title": "Tiller", "parts": ["panel.axis.1"], "side": "left", "x": 21, "y": 251.8, "width": 390, "modifier": true, "spot": [0.3, 0.24], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "panel.axis.1", "noNumber": true}]},
+      {"id": "panel.button.1", "title": "PEDAL DISC", "parts": ["panel.button.1"], "side": "right", "x": 1570, "y": 364.6, "width": 390, "modifier": true, "spot": [0.525, 0.343], "rows": [{"input": "JOY_BTN1", "label": "Press", "icon": "button", "part": "panel.button.1"}]}
+    ],
+    "lines": [
+      {"table": "panel.axis.1", "points": [[771.5, 283.8], [411, 283.8]]},
+      {"table": "panel.button.1", "points": [[1017.9, 396.6], [1570, 396.6]]}
+    ]
+  }
+}

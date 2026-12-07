@@ -111,7 +111,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings.Add("The telemetry force feedback settings could not be read (" + ex.Message + "); the defaults apply.");
+                    warnings.Add("The telemetry force feedback settings could not be read (" + WriteProblems.Text(ex) + "); the defaults apply.");
                 }
             }
             return Normalize(raw ?? new Dictionary<string, object>());
@@ -528,7 +528,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    warnings.Add("Last status not readable: " + ex.Message);
+                    warnings.Add("Last status not readable: " + WriteProblems.Text(ex));
                 }
             }
             status.Warnings = warnings;

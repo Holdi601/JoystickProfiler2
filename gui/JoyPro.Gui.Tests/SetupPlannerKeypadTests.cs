@@ -191,6 +191,26 @@ public sealed class SetupPlannerKeypadTests
             Assert.StartsWith("panel.toggle.3.", arm.Control, StringComparison.Ordinal);
     }
 
+    // (2.7.7, Hoowalt D202 tiller had no axis function) A nose wheel steering tiller's axis takes the steering axis of the
+    // aircraft that have one (DCS C-130J nose wheel steering, CH-47F steering control knob); never a knob that stays put.
+    [Fact]
+    public void TillerAxis_TakesTheNoseWheelSteeringAxis()
+    {
+        const string Tiller = "Tiller {00000000-0000-0000-0000-0000000000b5}";
+        (List<SetupDevice> devices, List<SetupInput> inputs) = Hotas();
+        devices.Add(new() { Device = Tiller, Model = "Tiller", Kind = "panel", Connected = true, Role = SetupRoles.Panel });
+        inputs.Add(new SetupInput { Device = Tiller, Input = "JOY_X", Control = "panel.axis.1", Label = "tiller (spring-centred, +/-75 degrees)", IsAxis = true, Type = "centring" });
+        inputs.Add(Button(Tiller, 1, "panel.button.1", "PEDAL DISC"));
+        SetupPlan plan = Plan((devices, inputs), SetupKeyboard.DefaultModifier, "C-130J", "CH-47F");
+        foreach (string plane in new[] { "C-130J", "CH-47F" })
+        {
+            SetupPlanRelation? steer = On(plan, "nosewheel_steering_axis", plane);
+            Assert.NotNull(steer);
+            Assert.Equal(Tiller, steer!.Device);
+            Assert.Equal("JOY_X", steer.Input);
+        }
+    }
+
     [Fact]
     public void LabelledIcp_DigitsOnDigits()
     {
@@ -210,5 +230,33 @@ public sealed class SetupPlannerKeypadTests
             Assert.StartsWith(digit, labelOf[key.Input], StringComparison.Ordinal);
         }
         Assert.Equal("a keypad panel", plan.Quality.Single(q => q.Aircraft == "F-16C_50").KeypadWhere);
+    }
+
+    // (2.7.7) An F-16 ICP and an F/A-18 UFC in one setup: the F-16's keys all go to the ICP ("1 T-ILS" is key 1 as much as
+    // the UFC's bare "1"), the Hornet's to the UFC - the digits never split between the two keypads.
+    [Fact]
+    public void TwoKeypads_EachAircraftUsesItsOwnReplica()
+    {
+        const string ufc = "Hornet UFC {00000000-0000-0000-0000-0000000000b5}";
+        (List<SetupDevice> devices, List<SetupInput> inputs) = Hotas();
+        devices.Add(new() { Device = Icp, Model = "Simgears F16 ICP PRO (F-16 Integrated Control Panel)", Kind = "panel", Connected = true, Role = SetupRoles.KeypadPanel });
+        devices.Add(new() { Device = ufc, Model = "MOZA FMP18 FPP Front Panel Module (F/A-18 UFC + HUD control panel)", Kind = "panel", Connected = true, Role = SetupRoles.KeypadPanel });
+        string[] icp = ["COM1", "COM2", "IFF", "LIST", "A-A", "A-G", "1 T-ILS", "2 ALOW", "3", "RCL", "4 STPT", "5 CRUS", "6 TIME", "ENTR", "7 MARK", "8 FIX", "9 A-CAL", "0 M-SEL"];
+        for (int i = 0; i < icp.Length; i++)
+            inputs.Add(Button(Icp, i + 1, "panel.button." + (i + 1), icp[i]));
+        string[] keys = ["1", "2 N", "3", "4 W", "5", "6 E", "7", "8 S", "9", "CLR", "0 -", "ENT"];
+        for (int i = 0; i < keys.Length; i++)
+            inputs.Add(Button(ufc, i + 1, "panel.button." + (i + 1), keys[i]));
+        foreach ((string plane, string own) in new[] { ("F-16C_50", Icp), ("FA-18C_hornet", ufc) })
+        {
+            SetupPlan plan = Plan((devices, inputs), SetupKeyboard.DefaultModifier, plane);
+            foreach (string digit in new[] { "1", "5", "7", "9" })
+            {
+                SetupPlanRelation? key = plan.Placed.FirstOrDefault(r => r.Device != Stick && r.Device != Throttle && r.Aircraft.Contains(plane, StringComparer.OrdinalIgnoreCase) &&
+                                                                         inputs.Any(i => i.Device == r.Device && i.Input == r.Input && i.Label.Split(' ')[0] == digit));
+                Assert.NotNull(key);
+                Assert.Equal(own, key!.Device);
+            }
+        }
     }
 }

@@ -27,14 +27,18 @@
   "note": "The same photo is the shop's gallery-1. The yoke column itself is hidden behind the yoke handle; the marker sits on the handle's hub, which turns (roll) and slides (pitch) with the column. The base front carries the switch panel (NAV/BEACON/STROBE, BATT/FUEL PUMP/PITOT, SYS/ENG, knob, GEAR, FLAPS) that the catalog lists under moza-mfy, not under this model.",
   "callouts": {
     "version": 1,
-    "width": 2076,
+    "width": 2854,
     "height": 2076,
-    "picture": [38, 38, 2000, 2000],
+    "picture": [816, 38, 2000, 2000],
     "rowHeight": 48,
     "mainWidth": 408,
     "modWidth": 264,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "left", "x": 38, "y": 979, "width": 720, "modifier": true, "spot": [0.33, 0.5], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "yoke.column", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "yoke.column", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "yoke.column", "points": [[1476, 1038], [758, 1038]]}
+    ]
   }
 }

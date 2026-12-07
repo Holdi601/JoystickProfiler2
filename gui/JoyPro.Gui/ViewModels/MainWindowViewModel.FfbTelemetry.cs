@@ -227,7 +227,7 @@ public sealed partial class MainWindowViewModel
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                FfbTelemetryMessage = T("Cannot read the telemetry force feedback settings: {0}", ex.Message);
+                FfbTelemetryMessage = T("Cannot read the telemetry force feedback settings: {0}", UiErrors.Text(ex));
             }
         }
         else
@@ -349,7 +349,7 @@ public sealed partial class MainWindowViewModel
             catch (Exception ex)
             {
                 // Only a preview: a graph the evaluator cannot handle must not take the page down.
-                FfbGraphEditor.Message = T("Preview stopped: {0}", ex.Message);
+                FfbGraphEditor.Message = T("Preview stopped: {0}", UiErrors.Text(ex));
                 return;
             }
             try
@@ -390,7 +390,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (JsonException ex)
         {
-            FfbTelemetryMessage = T("The engine's telemetry force feedback status could not be read: {0}", ex.Message);
+            FfbTelemetryMessage = T("The engine's telemetry force feedback status could not be read: {0}", UiErrors.Text(ex));
         }
     }
 
@@ -556,7 +556,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            FfbTelemetryMessage = T("Cannot read the Graphs folder: {0}", ex.Message);
+            FfbTelemetryMessage = T("Cannot read the Graphs folder: {0}", UiErrors.Text(ex));
         }
 
         List<(FfbTelemetrySettingItem Item, string Value)> picks = [];
@@ -798,7 +798,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or Win32Exception or UnauthorizedAccessException or OperationCanceledException)
         {
-            FfbTelemetryDeviceInfo = T("Cannot run JoyPro.Ffb: {0}", ex.Message);
+            FfbTelemetryDeviceInfo = T("Cannot run JoyPro.Ffb: {0}", UiErrors.Text(ex));
             return;
         }
         if (result.ExitCode != 0)
@@ -815,7 +815,7 @@ public sealed partial class MainWindowViewModel
         }
         catch (JsonException ex)
         {
-            FfbTelemetryDeviceInfo = T("The device list could not be read: {0}", ex.Message);
+            FfbTelemetryDeviceInfo = T("The device list could not be read: {0}", UiErrors.Text(ex));
             return;
         }
         ApplyFfbTelemetryDevices(devices);
@@ -1094,7 +1094,7 @@ public sealed partial class MainWindowViewModel
         catch (Exception ex) when (ex is IOException or InvalidOperationException or Win32Exception or UnauthorizedAccessException)
         {
             ffbBlockedGamePid = gamePid;
-            ffbTelemetryLastFault = T("stopped - JoyPro.Ffb could not start: {0}", ex.Message);
+            ffbTelemetryLastFault = T("stopped - JoyPro.Ffb could not start: {0}", UiErrors.Text(ex));
             AppendFfbLog(ffbTelemetryLastFault);
             UpdateFfbTelemetryStatusLine();
             return;

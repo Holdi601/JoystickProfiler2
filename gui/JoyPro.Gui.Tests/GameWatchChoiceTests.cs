@@ -337,6 +337,45 @@ public sealed class GameWatchChoiceWatcherTests : IDisposable
         Assert.Equal(0, vm.GameConfigWatcherHandles);
     }
 
+    // (2.7.7, tester report) A game that changed while no profile was open (or another one, "Not now") is offered to the
+    // profile opened afterwards: opening a profile checks the watched games' open changes as the start does.
+    [Fact]
+    public async Task OpeningAProfile_OffersTheGameChangesThatWaited()
+    {
+        GameWatchChoiceTests.WatchFakeEngine fake = new()
+        {
+            Status = GameWatchChoiceTests.WatchFakeEngine.SyncStatus(Path.Combine(temp, "dcs"), Path.Combine(temp, "wt"))
+                .Replace("\"Game\":\"DCS\",\"DisplayName\":\"DCS World\",\"Installed\":true,\"Tracked\":true,\"State\":\"unchanged\"",
+                         "\"Game\":\"DCS\",\"DisplayName\":\"DCS World\",\"Installed\":true,\"Tracked\":true,\"State\":\"changed\"")
+        };
+        Assert.Contains("\"State\":\"changed\"", fake.Status);
+        MainWindowViewModel vm = GameWatchChoiceTests.CreateVm(fake, persist: false);
+        // (no UI thread here: the watcher's events run at once)
+        vm.GameSyncPost = action => action();
+        string profile = Path.Combine(temp, "y.jp");
+        File.WriteAllText(profile, "{}");
+        bool Diffed() { lock (fake.Calls) return fake.Calls.Any(c => NoviceGuiTests.Seq(c, "sync", "diff")); }
+        try
+        {
+            await vm.RefreshGameCardsCommand.ExecuteAsync(null);
+            await vm.StartGameConfigWatcherAsync();
+            // No profile: the change waits (nothing to take it into).
+            await Task.Delay(1500);
+            Assert.False(Diffed());
+
+            vm.ProfilePath = profile;
+            await vm.LoadProfileCommand.ExecuteAsync(null);
+            for (int i = 0; i < 1000 && !Diffed(); i++)
+                await Task.Delay(10);
+            string calls; lock (fake.Calls) calls = string.Join(" | ", fake.Calls.Select(c => string.Join(" ", c)));
+            Assert.True(Diffed(), "opening the profile offers the change that waited; engine calls: " + calls);
+        }
+        finally
+        {
+            vm.StopGameConfigWatcher();
+        }
+    }
+
     // The tray host with the real GameConfigWatcher: a write to the unticked game's config is never reported, one to the
     // ticked game's is; after the user ticked it in the GUI (and closed it), the other game's writes are reported too.
     [Fact]

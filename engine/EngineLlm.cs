@@ -1115,16 +1115,16 @@ namespace JoyPro.Engine
             catch (CancelledException ex)
             {
                 progress.State = "cancelled";
-                progress.Message = ex.Message;
+                progress.Message = WriteProblems.Text(ex);
                 WriteProgress(progress);
-                result.Errors.Add(ex.Message);
+                result.Errors.Add(WriteProblems.Text(ex));
             }
             catch (Exception ex)
             {
                 progress.State = "failed";
-                progress.Message = ex.Message;
+                progress.Message = WriteProblems.Text(ex);
                 WriteProgress(progress);
-                result.Errors.Add("Download failed: " + ex.Message);
+                result.Errors.Add("Download failed: " + WriteProblems.Text(ex));
             }
             return result;
         }
@@ -1816,7 +1816,7 @@ namespace JoyPro.Engine
                             session.Stop();
                         }
                     }
-                    session.Error = PlainReason(ex.Message);
+                    session.Error = PlainReason(WriteProblems.Text(ex));
                 }
                 return session;
             }
@@ -2079,7 +2079,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    call.Error = ex.Message;
+                    call.Error = WriteProblems.Text(ex);
                 }
                 watch.Stop();
                 call.DurationMs = watch.ElapsedMilliseconds;
@@ -2305,7 +2305,7 @@ namespace JoyPro.Engine
                         }
                         catch (Exception ex)
                         {
-                            Log(logFile, "error " + ex.Message);
+                            Log(logFile, "error " + WriteProblems.Text(ex));
                         }
                     }
                 }

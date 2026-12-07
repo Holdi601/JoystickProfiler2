@@ -77,7 +77,7 @@ namespace JoyPro.Engine
             }
             catch (ArgumentException ex) when (!IsMissingOptionValue(ex))
             {
-                return Fail(ex.Message);
+                return Fail(WriteProblems.Text(ex));
             }
         }
 

@@ -26,6 +26,9 @@ sealed class Program
             Services.TrayHostLauncher.EnsureRunning(names);
             return;
         }
+        // Started again as administrator (the folder question): the JoyPro before closes first.
+        if (options.WaitForPid > 0)
+            WaitForExit(options.WaitForPid);
         // One JoyPro2 per user: a second start brings the running one to the front and hands over its --review list.
         using Watch.SingleInstanceGuard? guard = Watch.SingleInstanceGuard.TryAcquire(names.Gui);
         if (guard == null)
@@ -48,7 +51,8 @@ sealed class Program
         }
         catch (Exception ex)
         {
-            Services.CrashReporter.Write(ex, "startup / main loop");
+            // (the process ends: the report is sent at the next start)
+            Services.CrashReporter.Write(ex, "startup / main loop", sendNow: false);
             throw;
         }
         finally
@@ -60,6 +64,20 @@ sealed class Program
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.
+    // Up to 30 s: the JoyPro that started this one closes itself right after.
+    private static void WaitForExit(int pid)
+    {
+        try
+        {
+            using System.Diagnostics.Process previous = System.Diagnostics.Process.GetProcessById(pid);
+            previous.WaitForExit(30000);
+        }
+        catch (Exception)
+        {
+            // Gone already.
+        }
+    }
+
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()

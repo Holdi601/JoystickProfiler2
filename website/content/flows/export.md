@@ -71,7 +71,7 @@ uses. In DCS they show per aircraft; in Star Citizen per ship action; in IL-2 in
 |---|---|
 | **Write to my game** (the quick setup) | The export of the quick setup. It writes the games it set up, with the same backup. See [[page:getting-started/quick-start.html|Quick start]]. |
 | The pretend controller (virtual Xbox pad) | ACE COMBAT 8 and Hell Let Loose: Vietnam get nothing written. Their export says so. Your stick drives a pretend controller while **Start** is on. See [[page:how-do-i/xbox-only-games.html|Xbox-only games]]. |
-| The DCS kneeboard | Not an export of binds: a page per aircraft that lists what your buttons do, in the cockpit. See [[page:how-do-i/dcs-kneeboard.html|the kneeboard]]. |
+| The DCS kneeboard | A page per aircraft that lists what your buttons do, in the cockpit. Tick **Kneeboard** below your games, and every export puts the pages there too. See [[page:how-do-i/dcs-kneeboard.html|the kneeboard]]. |
 :::
 
 :::layer advanced

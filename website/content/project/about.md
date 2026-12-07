@@ -19,8 +19,10 @@ writes one, but keep your own backups anyway. The third-party components and the
 
 JoyPro has no account and no telemetry. It goes online only for update checks (GitHub), the makers' product photos of
 your devices (only after you said yes per device), game covers missing on your PC (switchable), the optional AI model,
-the optional drivers from Settings > Components and a missing .NET Framework installer. A problem report is a file on
-your PC; nothing is uploaded unless you attach it somewhere yourself. Details: [[doc:privacy|Privacy]].
+the optional drivers from Settings > Components, a missing .NET Framework installer and, only after you said yes,
+short automatic problem reports (crashes, files it could not write, devices marked with **Wrong device?**). The
+support file (Settings > Report a problem) stays on your PC unless you attach it somewhere yourself. Details:
+[[doc:privacy|Privacy]].
 
 ## Help and community
 

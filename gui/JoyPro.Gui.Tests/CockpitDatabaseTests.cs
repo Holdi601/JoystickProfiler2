@@ -403,7 +403,10 @@ public sealed class CockpitDatabaseTests
             Assert.NotEmpty(vm.AircraftList);
             Assert.True(vm.Show("f-16", "f-16c-block-50"));
             Assert.Equal("f-16c-block-50", vm.Variant!.Id);
-            Assert.Equal(2, vm.Sheets.Count);
+            // Stick, throttle and the left console's CHAFF/FLARE slap switch (a panel sheet below the two grips).
+            Assert.Equal(3, vm.Sheets.Count);
+            Assert.Equal(2, vm.MainSheets.Count);
+            Assert.Contains(vm.ExtraSheets, s => s.Sheet.Device == "panel");
             Assert.Null(vm.Plan); // no plan of area boxes
             Assert.NotEmpty(vm.Sources);
 

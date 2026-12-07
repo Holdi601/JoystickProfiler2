@@ -400,10 +400,10 @@
  "note": "Low-resolution greyscale photo. The handle controls (MIC, speed brake, boat, china hat on the right handle's right flank; coolie and slew on the right handle's front face; LTB on the left handle's front face) face away from the camera. On the engine panel the toggles overlap in this low angle and cannot be told apart, so only the rear strip (EAC, RDR ALTM, AP engage, AP select) and the flaps lever are placed.",
  "callouts": {
   "version": 1,
-  "width": 1192,
-  "height": 1170,
+  "width": 1372,
+  "height": 1190,
   "picture": [
-   408,
+   588,
    16,
    768,
    768
@@ -425,7 +425,7 @@
     "side": "left",
     "x": 16,
     "y": 488.9,
-    "width": 368,
+    "width": 548,
     "grid": true,
     "columns": 4,
     "modifier": false,
@@ -469,7 +469,7 @@
      },
      {
       "input": "JOY_BTN25",
-      "label": "RDR ALTM N",
+      "label": "RDR ALTM NORM",
       "icon": "up",
       "part": "throttle.base.toggle.8",
       "cell": [
@@ -605,8 +605,8 @@
      "throttle.china"
     ],
     "side": "other",
-    "x": 16,
-    "y": 940,
+    "x": 934,
+    "y": 820,
     "width": 300,
     "modifier": true,
     "rows": [
@@ -625,13 +625,57 @@
     ]
    },
    {
+    "id": "throttle.coolie",
+    "title": "COOLIE SWITCH",
+    "parts": [
+     "throttle.coolie"
+    ],
+    "side": "other",
+    "x": 16,
+    "y": 940,
+    "width": 300,
+    "modifier": true,
+    "rows": [
+     {
+      "input": "",
+      "label": "Press",
+      "icon": "button",
+      "part": "throttle.coolie"
+     },
+     {
+      "input": "JOY_BTN_POV1_U",
+      "label": "Up",
+      "icon": "up",
+      "part": "throttle.coolie"
+     },
+     {
+      "input": "JOY_BTN_POV1_R",
+      "label": "Right",
+      "icon": "right",
+      "part": "throttle.coolie"
+     },
+     {
+      "input": "JOY_BTN_POV1_L",
+      "label": "Left",
+      "icon": "left",
+      "part": "throttle.coolie"
+     },
+     {
+      "input": "JOY_BTN_POV1_D",
+      "label": "Down",
+      "icon": "down",
+      "part": "throttle.coolie"
+     }
+    ]
+   },
+   {
     "id": "throttle.pinky",
     "title": "PINKY SWITCH",
     "parts": [
      "throttle.pinky"
     ],
     "side": "left",
-    "x": 84,
+    "x": 264,
     "y": 396.4,
     "width": 300,
     "modifier": true,
@@ -719,8 +763,8 @@
      "throttle.axis.slider.1"
     ],
     "side": "other",
-    "x": 16,
-    "y": 1020,
+    "x": 934,
+    "y": 940,
     "width": 300,
     "modifier": true,
     "rows": [
@@ -739,7 +783,7 @@
      "throttle.axis"
     ],
     "side": "left",
-    "x": 84,
+    "x": 264,
     "y": 336.4,
     "width": 300,
     "modifier": true,
@@ -769,8 +813,8 @@
      "throttle.button.1"
     ],
     "side": "other",
-    "x": 322,
-    "y": 1020,
+    "x": 16,
+    "y": 1060,
     "width": 300,
     "modifier": true,
     "rows": [
@@ -789,8 +833,8 @@
      "throttle.base.toggle.1"
     ],
     "side": "other",
-    "x": 628,
-    "y": 1020,
+    "x": 322,
+    "y": 1060,
     "width": 300,
     "modifier": true,
     "rows": [
@@ -809,7 +853,7 @@
      "throttle.base.toggle.2"
     ],
     "side": "other",
-    "x": 16,
+    "x": 628,
     "y": 1060,
     "width": 300,
     "modifier": true,
@@ -829,7 +873,7 @@
      "throttle.base.toggle.3"
     ],
     "side": "other",
-    "x": 322,
+    "x": 934,
     "y": 1060,
     "width": 300,
     "modifier": true,
@@ -855,8 +899,8 @@
      "throttle.base.toggle.4"
     ],
     "side": "other",
-    "x": 628,
-    "y": 1060,
+    "x": 16,
+    "y": 1120,
     "width": 300,
     "modifier": true,
     "rows": [
@@ -881,7 +925,7 @@
      "throttle.base.toggle.5"
     ],
     "side": "other",
-    "x": 16,
+    "x": 322,
     "y": 1120,
     "width": 300,
     "modifier": true,
@@ -901,7 +945,7 @@
      "throttle.base.button.1"
     ],
     "side": "other",
-    "x": 322,
+    "x": 628,
     "y": 1120,
     "width": 300,
     "modifier": true,
@@ -921,7 +965,7 @@
      "throttle.base.button.2"
     ],
     "side": "left",
-    "x": 84,
+    "x": 264,
     "y": 548.9,
     "width": 300,
     "modifier": true,
@@ -944,19 +988,19 @@
     "table": "throttle.axis",
     "points": [
      [
-      584.6,
+      764.6,
       369.3
      ],
      [
-      396,
+      576,
       369.3
      ],
      [
-      396,
+      576,
       360.4
      ],
      [
-      384,
+      564,
       360.4
      ]
     ]
@@ -965,19 +1009,19 @@
     "table": "throttle.pinky",
     "points": [
      [
-      496.3,
+      676.3,
       411.5
      ],
      [
-      396,
+      576,
       411.5
      ],
      [
-      396,
+      576,
       420.4
      ],
      [
-      384,
+      564,
       420.4
      ]
     ]
@@ -986,15 +1030,15 @@
     "table": "grid:throttle.base.toggle.6",
     "points": [
      [
-      633.2,
+      813.2,
       539.9
      ],
      [
-      633.2,
+      813.2,
       512.9
      ],
      [
-      384,
+      564,
       512.9
      ]
     ]
@@ -1003,15 +1047,15 @@
     "table": "throttle.base.button.2",
     "points": [
      [
-      696,
+      876,
       545.9
      ],
      [
-      696,
+      876,
       572.9
      ],
      [
-      384,
+      564,
       572.9
      ]
     ]

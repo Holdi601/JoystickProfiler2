@@ -227,6 +227,15 @@ public sealed partial class MainWindowViewModel
             }
         }
         string status = ExportRunStatus(games, exported, dryRun: false) + (skippedNotes.Count > 0 ? " " + string.Join(" ", skippedNotes) : string.Empty);
+        // The "Kneeboard" target: the layout pictures of the exported games as kneeboard pages (DCS's own kneeboard, or a
+        // folder of pages per game); a game without a kneeboard of its own is named.
+        if (ExportKneeboardWithGames && exported.Count > 0)
+        {
+            (bool kneeboardOk, string kneeboardStatus) = await WriteKneeboardForGamesAsync(exported);
+            ExportKneeboardStatus = kneeboardStatus;
+            if (kneeboardStatus.Length > 0)
+                status += " " + (kneeboardOk ? kneeboardStatus : T("Kneeboard: {0}", kneeboardStatus));
+        }
         LastExportedGames = exported.Select(g => g.GameId).ToList();
         await AfterExportsAsync();
         StatusText = status;

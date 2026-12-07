@@ -1,4 +1,4 @@
-﻿
+
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:JoyPro.Gui.ViewModels"
@@ -529,6 +529,23 @@
                                 </Grid>
                             </Border>
 
+                            <!-- Automatic problem reports: asked once for users who answered the welcome before (MainWindowViewModel.AutoReports.cs). -->
+                            <Border x:Name="ReportConsentCallout" Classes="callout" IsVisible="{Binding NeedsReportConsent}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                    <PathIcon Data="{StaticResource Icon.Bug}" Width="18" Height="18" Classes="info" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                    <StackPanel Grid.Column="1" Spacing="4">
+                                        <TextBlock Text="{l:T 'Send problem reports automatically?'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock TextWrapping="Wrap" Text="{l:T 'When JoyPro crashes, cannot write a file, or you tell it that a device was detected wrongly, it can send a short report so the problem gets fixed. Each report becomes a public issue on JoyPro\'s GitHub page.'}" />
+                                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{l:T 'Sent: the error or crash text, the JoyPro version, the Windows version, your devices with their USB ids, and the names of the files JoyPro touched.'}" />
+                                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{l:T 'Not sent: your profile and binds (unless you tick it in Settings &gt; Report a problem), your name, e-mail addresses, or folder paths with your user name (they become %USERPROFILE%). The report service sees your internet address like any web site and does not keep it.'}" />
+                                        <WrapPanel ItemSpacing="8" LineSpacing="6" Margin="0,4,0,0">
+                                            <Button x:Name="ReportConsentYesButton" Classes="accent" Content="{l:T 'Yes, send them'}" Command="{Binding AnswerReportConsentCommand}" CommandParameter="yes" />
+                                            <Button x:Name="ReportConsentNoButton" Content="{l:T 'No, keep them on this PC'}" Command="{Binding AnswerReportConsentCommand}" CommandParameter="no" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
                             <Border Classes="callout" IsVisible="{Binding UpdateAvailable}">
                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                                     <PathIcon Data="{StaticResource Icon.Import}" Width="18" Height="18" Classes="info" />
@@ -631,6 +648,26 @@
                                                 ToolTip.Tip="{l:T 'Shows your stick and throttle with the function on each control, per game and aircraft'}" />
                                     </Grid>
                                 </StackPanel>
+                            </Border>
+
+                            <!-- A module or game installed since: expand the relations to it (MainWindowViewModel.ExpandRelations.cs) -->
+                            <Border x:Name="NewExpandTargetCard" Classes="surface" IsVisible="{Binding HasNewExpandTargets}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="10">
+                                    <Border Classes="iconBadge large"><PathIcon Data="{StaticResource Icon.Airplane}" /></Border>
+                                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                        <TextBlock Classes="h2" Text="{l:T 'Something new to fly'}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="caption" Text="{Binding NewExpandTargetsText}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <WrapPanel Grid.Row="1" Grid.Column="1" ItemSpacing="8" LineSpacing="8">
+                                        <Button Classes="icon accent" Tag="{StaticResource Icon.Airplane}" Content="{l:T 'Expand my relations...'}" Command="{Binding OpenExpandForNewTargetsCommand}"
+                                                IsVisible="{Binding HasNewExpandTargetList}" IsEnabled="{Binding CanRun}" ToolTip.Tip="{l:T 'Opens the plan for it; nothing changes before Apply'}" />
+                                        <Button Classes="icon" Tag="{StaticResource Icon.Refresh}" Content="{l:T 'Read the controls'}" Command="{Binding ReadExpandControlsCommand}"
+                                                IsVisible="{Binding HasExpandNotRead}" IsEnabled="{Binding CanRun}"
+                                                ToolTip.Tip="{l:T 'JoyPro reads its controls from the installed game (DCS is not started); then this card offers to expand your relations to it.'}" />
+                                        <Button Classes="ghost" Content="{l:T 'Not now'}" Command="{Binding DismissNewExpandTargetsCommand}"
+                                                ToolTip.Tip="{l:T 'JoyPro does not ask again for these; the Relations page has the button any time'}" />
+                                    </WrapPanel>
+                                </Grid>
                             </Border>
 
                             <!-- Profile at a glance -->
@@ -1191,7 +1228,7 @@
                                                                     </Panel>
                                                                 </Border>
                                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
                                                                     <TextBlock Classes="caption" Text="{Binding DeviceName}" TextTrimming="CharacterEllipsis" IsVisible="{Binding ShowsDeviceName}" />
                                                                     <TextBlock Classes="caption" Text="{Binding InputsText}" />
                                                                     <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" Margin="0,2,0,0">
@@ -1210,6 +1247,10 @@
                                                         <Border Margin="2,0,2,8" IsVisible="{Binding PictureChoice, Converter={x:Static ObjectConverters.IsNotNull}}">
                                                             <controls:DevicePictureBar DataContext="{Binding PictureChoice}" Compact="True" />
                                                         </Border>
+                                                        <!-- (2.7.7) JoyPro took it for the wrong model: pick the real one (remembered, a report is kept) -->
+                                                        <Button Classes="small" Margin="0,-4,0,8" IsVisible="{Binding Connected}" Content="{l:T 'Wrong device?'}"
+                                                                Command="{Binding #RootWindow.DataContext.ReportWrongDeviceCardCommand}" CommandParameter="{Binding}"
+                                                                ToolTip.Tip="{l:T 'JoyPro took this device for the wrong model: pick the real one from the device list. JoyPro remembers it and keeps a short report so the next version recognises it.'}" />
                                                         <!-- Asked once per device before the maker's photo is downloaded (DevicePhotoConsent) -->
                                                         <Border Classes="raised" Padding="8" Margin="0,0,0,8" IsVisible="{Binding AsksPhotoConsent}">
                                                             <StackPanel Spacing="6">
@@ -1226,6 +1267,10 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
+                                            <!-- (2.7.7) The devices only in the binds: one line, Settings > Devices has them -->
+                                            <Button Classes="icon small" Tag="{StaticResource Icon.ArrowRight}" HorizontalAlignment="Left" IsVisible="{Binding HasOldDeviceCards}"
+                                                    Content="{Binding OldDevicesStartText}" Command="{Binding ShowOldDevicesCommand}"
+                                                    ToolTip.Tip="{l:T 'Settings &gt; Devices: the devices your binds use that are not connected now'}" />
                                             <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasOtherDevices}"
                                                        Text="{l:T 'Also connected (keyboards, mice and other devices JoyPro does not use): {0}', Arg0={Binding OtherDevicesText}}" />
                                             <!-- 3D views of the connected devices from JoyPro's releases (the Layout page has the same offer) -->
@@ -1644,6 +1689,11 @@
                                     <ToggleButton Classes="icon" Tag="{StaticResource Icon.Wand}" Command="{Binding ToggleOrganizeCommand}" IsChecked="{Binding IsOrganizeOpen, Mode=OneWay}"
                                                   Content="{l:T 'Auto-build relations from all my actions...'}" HorizontalAlignment="Left" Margin="0,0,8,0"
                                                   ToolTip.Tip="{l:T 'For the whole profile at once: JoyPro puts the same function of every aircraft and game into one relation (throttle, gear, flares ...), or groups what you describe. You see the result before anything changes.'}" />
+                                    <!-- Expand my relations to a new aircraft or game (MainWindowViewModel.ExpandRelations.cs); up here, not under the
+                                         list: at 1280x800 with the filters open the list kept only two rows -->
+                                    <Button x:Name="ExpandRelationsButton" Classes="icon" Tag="{StaticResource Icon.Airplane}" Content="{l:T 'Expand to a new aircraft or game...'}"
+                                            Command="{Binding OpenExpandRelationsCommand}" IsEnabled="{Binding CanRun}" IsVisible="{Binding HasAnyRelations}" Margin="0,0,8,0"
+                                            ToolTip.Tip="{l:T 'You start flying a new aircraft or play a new game: your relations get its commands where they do the same, the rest goes on free inputs in your style. You see the plan first.'}" />
                                     <!-- Edit with AI: the open relation only -->
                                     <Button Classes="icon small" Tag="{StaticResource Icon.Wand}" Content="{l:T 'Edit with AI'}" Command="{Binding ShowEditWithAiCommand}" Margin="0,0,8,0"
                                             IsVisible="{Binding SelectedRelation, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center"
@@ -4650,6 +4700,7 @@
                                                                     <MenuFlyout Placement="RightEdgeAlignedTop" HorizontalOffset="16">
                                                                         <MenuItem Header="{l:T 'Choose another model...'}" Command="{Binding #RootWindow.DataContext.ChooseAnotherModelCommand}" CommandParameter="{Binding}" />
                                                                         <MenuItem Header="{l:T 'This is not my device'}" Command="{Binding #RootWindow.DataContext.NotMyDeviceCommand}" CommandParameter="{Binding}" />
+                                                                        <MenuItem Header="{l:T 'Wrong device? Pick the real one...'}" Command="{Binding #RootWindow.DataContext.ReportWrongDeviceLayoutCommand}" CommandParameter="{Binding}" />
                                                                         <MenuItem Header="{l:T 'Undo the last model choice'}" Command="{Binding #RootWindow.DataContext.UndoModelChoiceCommand}" CommandParameter="{Binding}"
                                                                                   IsEnabled="{Binding #RootWindow.DataContext.CanUndoModelChoice}" />
                                                                         <Separator />
@@ -4900,6 +4951,7 @@
                                                                          Callouts="{Binding LayoutCallouts}"
                                                                          Source="{Binding WorkspaceImage}"
                                                                          Schematic="{Binding WorkspaceSchematic}"
+                                                                         InsetSchematic="{Binding LayoutInsetSchematic}"
                                                                          Mode="{Binding LayoutCanvasMode}"
                                                                          ShowGrid="{Binding LayoutShowGrid}"
                                                                          HeaderGame="{Binding CalloutHeaderGame}"
@@ -5112,7 +5164,8 @@
                                                               ToolTip.Tip="{l:T 'This base takes several grips: the one on it decides the picture and the names (the best fit is shown)'}">
                                                         <ComboBox.ItemTemplate>
                                                             <DataTemplate x:DataType="dr:RefDevice">
-                                                                <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                                                <!-- (a long grip name wraps, it is never cut) -->
+                                                                <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap" />
                                                             </DataTemplate>
                                                         </ComboBox.ItemTemplate>
                                                     </ComboBox>
@@ -5123,10 +5176,34 @@
                                                             <Border Width="22" Height="22" CornerRadius="4" Background="{DynamicResource JP.ImageWellBrush}" ClipToBounds="True">
                                                                 <Image Source="{Binding WorkspaceDeviceIcon}" Stretch="Uniform" />
                                                             </Border>
-                                                            <TextBlock FontSize="{DynamicResource JP.FontSize.11.5}" VerticalAlignment="Center" Text="{l:T 'Icon: {0}', Arg0={Binding WorkspaceDeviceIconTitle}}" MaxWidth="200" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock FontSize="{DynamicResource JP.FontSize.11.5}" VerticalAlignment="Center" Text="{l:T 'Icon: {0}', Arg0={Binding WorkspaceDeviceIconTitle}}" MaxWidth="200" TextWrapping="Wrap" />
                                                         </StackPanel>
                                                     </Button>
                                                 </WrapPanel>
+                                                <!-- (2.7.7) Several grips swapped between aircraft: opt-in, unticked by default (most own one grip) -->
+                                                <CheckBox x:Name="LayoutGripSwap" IsVisible="{Binding ShowLayoutGripSwap}" IsChecked="{Binding LayoutSwapsGrips}" IsEnabled="{Binding CanRun}"
+                                                          FontSize="{DynamicResource JP.FontSize.12}"
+                                                          ToolTip.Tip="{l:T 'Tick this only if you own several grips for this base and change them depending on the aircraft: JoyPro then asks which grip each aircraft is flown with'}">
+                                                    <TextBlock Text="{l:T 'I swap grips on this base between aircraft'}" TextWrapping="Wrap" />
+                                                </CheckBox>
+                                                <!-- (2.7.7) An aircraft shown: the grip picked is for it only or for all aircraft (a grip per aircraft) -->
+                                                <StackPanel x:Name="LayoutGripScope" Spacing="2" IsVisible="{Binding ShowLayoutGripScope}">
+                                                    <WrapPanel ItemSpacing="10" LineSpacing="2">
+                                                        <RadioButton IsChecked="{Binding LayoutGripThisAircraftOnly}"
+                                                                     FontSize="{DynamicResource JP.FontSize.12}"
+                                                                     ToolTip.Tip="{l:T 'A grip you pick now is kept for this aircraft only: the picture, the tables, the cheat sheets, the kneeboard and the HUD show it when you fly this aircraft'}">
+                                                            <!-- (a TextBlock: "FA-18C_hornet" keeps its underscore, no access key) -->
+                                                            <TextBlock Text="{Binding LayoutGripThisAircraftText}" />
+                                                        </RadioButton>
+                                                        <RadioButton Content="{l:T 'For all aircraft'}" IsChecked="{Binding LayoutGripForAllAircraft}"
+                                                                     FontSize="{DynamicResource JP.FontSize.12}"
+                                                                     ToolTip.Tip="{l:T 'A grip you pick now is the grip of this base for every aircraft without a grip of its own'}" />
+                                                    </WrapPanel>
+                                                    <WrapPanel ItemSpacing="6" LineSpacing="2" IsVisible="{Binding LayoutAircraftHasOwnGrip}">
+                                                        <TextBlock Text="{Binding LayoutAircraftGripText}" TextWrapping="Wrap" Classes="muted" FontSize="{DynamicResource JP.FontSize.11.5}" VerticalAlignment="Center" />
+                                                        <Button Classes="small" Content="{l:T 'Use the grip of all aircraft'}" Command="{Binding UseAllAircraftGripCommand}" />
+                                                    </WrapPanel>
+                                                </StackPanel>
                                                 <!-- The device's alias (a name of the user's own) everywhere a device name is shown; display only -->
                                                 <StackPanel x:Name="DeviceAliasRow" Orientation="Horizontal" Spacing="6">
                                                     <TextBox x:Name="DeviceAliasBox" Text="{Binding WorkspaceDeviceAlias}" Width="170" FontSize="{DynamicResource JP.FontSize.11.5}" MaxLength="60"
@@ -6359,6 +6436,27 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
+                                <!-- The "Kneeboard" target (MainWindowViewModel.Kneeboard.cs, docs/export.md "Kneeboard"): the layout pictures as
+                                     kneeboard pages of the exported DCS aircraft, with the Layout page's kneeboard options -->
+                                <Border x:Name="ExportKneeboardTile" IsVisible="{Binding ExportShowsKneeboard}" BorderBrush="{DynamicResource JP.BorderStrongBrush}" BorderThickness="1" CornerRadius="10" Padding="8">
+                                    <Grid ColumnDefinitions="Auto,64,*,Auto" ColumnSpacing="12">
+                                        <CheckBox x:Name="ExportKneeboardBox" IsChecked="{Binding ExportKneeboardWithGames}" IsEnabled="{Binding ExportKneeboardPossible}" VerticalAlignment="Center"
+                                                  ToolTip.Tip="{l:T 'Export ticked games also puts your layout pictures on the kneeboard: of each DCS aircraft it exports, or into your kneeboard folder for every game'}" />
+                                        <Border Grid.Column="1" Width="64" Height="64" CornerRadius="6" Background="{DynamicResource JP.ImageWellBrush}">
+                                            <PathIcon Data="{StaticResource Icon.Image}" Width="28" Height="28" />
+                                        </Border>
+                                        <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Text="{l:T 'Kneeboard'}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{l:T 'Your layout pictures as kneeboard pages, one set per aircraft you export. JoyPro only adds or replaces its own pages (JoyPro_...); your other pages stay.'}" TextWrapping="Wrap" Opacity="0.85" />
+                                            <TextBlock Text="{Binding ExportKneeboardGamesNote}" TextWrapping="Wrap" Opacity="0.85" IsVisible="{Binding ExportKneeboardGamesNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                            <TextBlock Text="{Binding ExportKneeboardTargetText}" TextWrapping="Wrap" Opacity="0.7" FontSize="{DynamicResource JP.FontSize.12}" />
+                                            <TextBlock Text="{Binding ExportKneeboardStatus}" TextWrapping="Wrap" Foreground="{DynamicResource JP.OkTextBrush}"
+                                                       IsVisible="{Binding ExportKneeboardStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="3" Classes="icon" Tag="{StaticResource Icon.Export}" Content="{l:T 'Only the kneeboard'}" Command="{Binding ExportKneeboardFromExportPageCommand}" IsEnabled="{Binding ExportKneeboardPossible}" VerticalAlignment="Center"
+                                                ToolTip.Tip="{l:T 'Writes the kneeboard pages now, without exporting your binds'}" />
+                                    </Grid>
+                                </Border>
                             </StackPanel>
                         </Border>
 
@@ -7415,6 +7513,11 @@
                                     <CheckBox Content="{l:T 'Watch game configs'}" IsChecked="{Binding WatchGameConfigs}"
                                               ToolTip.Tip="{l:T 'When you change controls JoyPro manages in a game, JoyPro asks after the game has closed whether to take them into your profile'}" />
                                     <TextBlock Text="{Binding GameWatchStatus}" TextWrapping="Wrap" Opacity="0.7" FontSize="{DynamicResource JP.FontSize.12}" />
+                                    <!-- The same switch as the Expand window's (MainWindowViewModel.AutoExpand.cs). -->
+                                    <CheckBox x:Name="AutoExpandNewSetting" IsChecked="{Binding AutoExpandNew}"
+                                              ToolTip.Tip="{l:T 'When a new aircraft, module or game is installed, or an aircraft of yours gets new commands, JoyPro makes the Expand plan by itself: the sure lines go on your devices in your style, the rest waits for you to check. A notice says what was done, with Undo. Nothing is written into a game before you export.'}">
+                                        <TextBlock Text="{l:T 'Automatically expand new aircraft and new commands'}" TextWrapping="Wrap" />
+                                    </CheckBox>
                                     <!-- vJoy: imports read every vJoy device (VoiceAttack and similar use them on purpose) except JoyPro's own one -->
                                     <Grid x:Name="VJoyTunnelSetting" ColumnDefinitions="Auto,140" ColumnSpacing="8">
                                         <TextBlock Text="{l:T 'vJoy device JoyPro tunnels into'}" VerticalAlignment="Center" TextWrapping="Wrap" />
@@ -7642,6 +7745,15 @@
                                     <TextBlock Text="{Binding LastProfilePath}" Opacity="0.75" TextWrapping="Wrap" />
                                     <TextBlock Classes="caption" TextWrapping="Wrap"
                                                Text="{l:T 'Every change is saved by itself, and every save is a version in the profile\'s History (top bar). Old versions are thinned out: all of the last day, then one per hour for 7 days, one per day for 60 days, one per week after that; at most 200 MB per profile and 1 GB for all. Versions you keep stay.'}" />
+                                    <!-- Where JoyPro keeps its files (MainWindowViewModel.Folders.cs, docs/installs.md) -->
+                                    <TextBlock x:Name="SettingsFilesFolderTitle" Classes="label" Margin="0,8,0,0" Text="{l:T 'Where JoyPro keeps your profiles and its files'}" />
+                                    <TextBlock Text="{Binding JoyProFilesFolder}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="caption" Text="{Binding JoyProFilesFolderNote}" TextWrapping="Wrap" />
+                                    <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                        <Button x:Name="SettingsChangeFilesFolderButton" Classes="icon" Tag="{StaticResource Icon.Folder}" Content="{l:T 'Change folder...'}" Command="{Binding ChangeJoyProFilesFolderCommand}"
+                                                ToolTip.Tip="{l:T 'Profiles, problem reports and cockpit pages go into the folder you pick; what is in the old folder moves along. Useful when Windows does not let JoyPro write to Documents.'}" />
+                                        <Button Classes="icon" Tag="{StaticResource Icon.FolderOpen}" Content="{l:T 'Open'}" Command="{Binding OpenJoyProFilesFolderCommand}" />
+                                    </WrapPanel>
                                 </StackPanel>
                             </controls:SettingsSection>
 
@@ -7723,7 +7835,7 @@
                             <controls:SettingsSection SectionId="privacy" Title="{l:T 'Privacy'}" Icon="{StaticResource Icon.Eye}">
                                 <StackPanel Spacing="6">
                                     <TextBlock TextWrapping="Wrap" Opacity="0.8"
-                                               Text="{l:T 'No account, no telemetry. JoyPro goes online only for update checks (GitHub), the makers\' product photos of your devices (the maker\'s site, only after you said yes), game covers missing on this PC (Steam\'s store, the game publisher\'s site), the optional AI model download (GitHub, Hugging Face), optional drivers and a missing .NET Framework (Microsoft). These sites see your IP address. Details: docs/privacy.md.'}" />
+                                               Text="{l:T 'No account, no telemetry. JoyPro goes online only for update checks (GitHub), the makers\' product photos of your devices (the maker\'s site, only after you said yes), game covers missing on this PC (Steam\'s store, the game publisher\'s site), the optional AI model download (GitHub, Hugging Face), optional drivers and a missing .NET Framework (Microsoft), and problem reports (JoyPro\'s report service, only after you said yes). These sites see your IP address. Details: docs/privacy.md.'}" />
                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                         <TextBlock Text="{l:T 'Makers\' product photos'}" VerticalAlignment="Center" />
                                         <ComboBox Grid.Column="1" ItemsSource="{Binding PhotoConsentModes}" SelectedItem="{Binding PhotoConsentMode}" MinWidth="220"
@@ -7749,6 +7861,13 @@
                                     </Grid>
                                     <TextBlock TextWrapping="Wrap" Opacity="0.75" FontSize="{DynamicResource JP.FontSize.12}"
                                                Text="{l:T 'The cockpit picture packs and the 3D device views come from JoyPro\'s releases on GitHub (pictures JoyPro rendered from the games and from 3D models of the devices); GitHub sees your IP address. Kept with your game data and device pictures.'}" />
+                                    <!-- Automatic problem reports (MainWindowViewModel.AutoReports.cs): the same switch as in Report a problem. -->
+                                    <CheckBox x:Name="PrivacyAutoReportsBox" IsChecked="{Binding AutoSendReports}"
+                                              ToolTip.Tip="{l:T 'Crashes, errors and the devices you marked with Wrong device? are sent to JoyPro\'s GitHub page as public issues. Off: they wait on this PC (Settings &gt; Report a problem).'}">
+                                        <TextBlock Text="{l:T 'Send problem reports automatically (crashes, errors, wrong devices)'}" TextWrapping="Wrap" />
+                                    </CheckBox>
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Margin="28,0,0,0" Text="{l:T 'Sent: the error or crash text, the JoyPro version, the Windows version, your devices with their USB ids, and the names of the files JoyPro touched.'}" />
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Margin="28,0,0,0" Text="{l:T 'Not sent: your profile and binds (unless you tick it in Settings &gt; Report a problem), your name, e-mail addresses, or folder paths with your user name (they become %USERPROFILE%). The report service sees your internet address like any web site and does not keep it.'}" />
                                     <CheckBox Content="{l:T 'Game covers from the internet'}" IsChecked="{Binding GameCoverDownloads}"
                                               ToolTip.Tip="{l:T 'Covers of games Steam has no picture of on this PC are downloaded once from Steam\'s store or the publisher\'s site (engine media sources). Off: JoyPro\'s badges and the pictures already on this PC. Takes effect at the next start.'}" />
                                 </StackPanel>
@@ -7855,6 +7974,42 @@
                                         <Button Command="{Binding OpenProblemIssuePageCommand}" Content="{l:T 'Open GitHub Issue Page'}" IsEnabled="{Binding HasProblemReport}" />
                                     </WrapPanel>
                                     <TextBlock Text="{Binding ProblemReportStatus}" TextWrapping="Wrap" />
+                                    <!-- Automatic problem reports (MainWindowViewModel.AutoReports.cs): the switch, the queue, Send now. -->
+                                    <Border x:Name="AutoReportsPanel" Classes="sunken" Padding="10,8" Margin="0,6,0,0">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Classes="h3" Text="{l:T 'Automatic problem reports'}" />
+                                            <CheckBox x:Name="ReportAutoSendBox" IsChecked="{Binding AutoSendReports}">
+                                                <TextBlock Text="{l:T 'Send problem reports automatically (crashes, errors, wrong devices)'}" TextWrapping="Wrap" />
+                                            </CheckBox>
+                                            <CheckBox x:Name="ReportFileContentsBox" IsChecked="{Binding ReportFileContents}"
+                                                      ToolTip.Tip="{l:T 'Off: only the names of the files JoyPro touched are sent. On: also up to 10,000 characters of each (for example the game\'s binds file), with your user name and e-mail addresses removed.'}">
+                                                <TextBlock Text="{l:T 'Also send the contents of these files (for example your binds files)'}" TextWrapping="Wrap" />
+                                            </CheckBox>
+                                            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding AutoReportModeText}" />
+                                            <TextBlock TextWrapping="Wrap" Text="{Binding PendingReportsSummary}" />
+                                            <ItemsControl x:Name="PendingReportsList" ItemsSource="{Binding PendingReports}" IsVisible="{Binding HasPendingReports}" MaxWidth="760" HorizontalAlignment="Left">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:PendingReportItem">
+                                                        <Border Padding="6,3" Margin="0,1" CornerRadius="6" Background="{DynamicResource JP.SurfaceAltBrush}">
+                                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                                <TextBlock Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="1" Classes="caption" Text="{Binding When}" VerticalAlignment="Center" />
+                                                                <Button Grid.Column="2" Classes="small" Content="{l:T 'Delete'}" Command="{Binding #RootWindow.DataContext.DeletePendingReportCommand}" CommandParameter="{Binding}"
+                                                                        ToolTip.Tip="{l:T 'Remove this report from the list; it is not sent'}" VerticalAlignment="Center" />
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                                <Button x:Name="SendReportsNowButton" Classes="icon accent" Tag="{StaticResource Icon.Send}" Content="{l:T 'Send now'}" Command="{Binding SendReportsNowCommand}" IsEnabled="{Binding CanSendReportsNow}"
+                                                        ToolTip.Tip="{l:T 'Send the reports of the list now (also when the automatic sending is off)'}" />
+                                                <Button Content="{l:T 'Open Folder'}" Command="{Binding OpenReportQueueFolderCommand}"
+                                                        ToolTip.Tip="{l:T 'The folder of the waiting reports (one JSON file each; open them to see what is sent)'}" />
+                                            </WrapPanel>
+                                            <TextBlock TextWrapping="Wrap" Text="{Binding AutoReportStatus}" IsVisible="{Binding AutoReportStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        </StackPanel>
+                                    </Border>
                                     <WrapPanel>
                                         <TextBlock Text="{l:T 'Keep background logs for'}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                         <NumericUpDown Value="{Binding LogRetentionDays}" Minimum="1" Maximum="365" Increment="1" FormatString="0" Width="130" Margin="0,0,8,0" />
@@ -8022,6 +8177,56 @@
                                             ToolTip.Tip="{l:T 'Your connected sticks, throttles and pedals, and the devices your profile uses'}" />
                                 </controls:SettingsSection.HeaderContent>
                                 <StackPanel Spacing="6">
+                                    <StackPanel.Resources>
+                                                    <DataTemplate x:Key="DeviceCardTile" x:DataType="models:DeviceCardItem">
+                                                        <Border Classes="tile" Width="350" Margin="0,0,8,8">
+                                                            <Grid ColumnDefinitions="112,*" ColumnSpacing="10">
+                                                                <Button Classes="deviceCard" Padding="0" Width="112" Height="112" VerticalAlignment="Top" ToolTip.Tip="{Binding Tooltip}"
+                                                                        Command="{Binding #RootWindow.DataContext.OpenDeviceCardInLayoutCommand}" CommandParameter="{Binding}">
+                                                                    <Border Width="112" Height="112" CornerRadius="6" Background="{DynamicResource JP.SurfaceAltBrush}"
+                                                                            BorderBrush="{DynamicResource JP.BorderBrush}" BorderThickness="1" ClipToBounds="True">
+                                                                        <Panel>
+                                                                            <PathIcon Data="{StaticResource Icon.Joystick}" Width="36" Height="36" Opacity="0.45" IsVisible="{Binding HasNoPicture}" />
+                                                                            <controls:DeviceThumbnail Picture="{Binding Picture}" Schematic="{Binding Schematic}" Margin="6" />
+                                                                        </Panel>
+                                                                    </Border>
+                                                                </Button>
+                                                                <StackPanel Grid.Column="1" Spacing="3">
+                                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" ToolTip.Tip="{Binding Tooltip}" />
+                                                                    <TextBlock Text="{Binding DeviceName}" FontSize="{DynamicResource JP.FontSize.11}" Foreground="{DynamicResource JP.TextMutedBrush}" TextWrapping="Wrap" IsVisible="{Binding ShowsDeviceName}" />
+                                                                    <Border Classes="chip device" HorizontalAlignment="Left" IsVisible="{Binding HasKindLabel}"><TextBlock Text="{Binding KindLabel}" /></Border>
+                                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                                        <PathIcon Data="{StaticResource Icon.Ok}" Width="13" Height="13" Classes="ok" IsVisible="{Binding Connected}" />
+                                                                        <PathIcon Data="{StaticResource Icon.Warning}" Width="13" Height="13" Classes="warn" IsVisible="{Binding NotConnected}" />
+                                                                        <TextBlock Text="{Binding InputsText}" FontSize="{DynamicResource JP.FontSize.11}" VerticalAlignment="Center" />
+                                                                    </StackPanel>
+                                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                                        <PathIcon Data="{StaticResource Icon.Link}" Width="13" Height="13" Classes="info" IsVisible="{Binding InProfile}" />
+                                                                        <TextBlock Text="{Binding ProfileText}" FontSize="{DynamicResource JP.FontSize.11}" Foreground="{DynamicResource JP.TextMutedBrush}" VerticalAlignment="Center" />
+                                                                    </StackPanel>
+                                                                    <CheckBox IsVisible="{Binding IsKeyboardLike}" IsChecked="{Binding UsesAxes}" FontSize="{DynamicResource JP.FontSize.12}"
+                                                                              Content="{l:T 'Use its axes for follow input and recording'}"
+                                                                              Command="{Binding #RootWindow.DataContext.ToggleDeviceAxesInputCommand}" CommandParameter="{Binding}"
+                                                                              ToolTip.Tip="{l:T 'An analog keyboard reports its keys as axes too: typing moves them. JoyPro leaves its axes out of follow input and axis recording unless this is ticked. Its keys and buttons always count.'}" />
+                                                                    <WrapPanel IsVisible="{Binding InProfile}">
+                                                                        <Button Content="{l:T 'Replace...'}" Classes="icon" Tag="{StaticResource Icon.Swap}" Padding="8,3" FontSize="{DynamicResource JP.FontSize.12}" Margin="0,2,4,0"
+                                                                                Command="{Binding #RootWindow.DataContext.OpenReplaceDeviceCommand}" CommandParameter="{Binding}"
+                                                                                ToolTip.Tip="{l:T 'Give this device\'s binds to another device, input by input, with a preview'}" />
+                                                                        <Button Content="{l:T 'Remove'}" Classes="icon" Tag="{StaticResource Icon.Delete}" Padding="8,3" FontSize="{DynamicResource JP.FontSize.12}" Margin="0,2,4,0"
+                                                                                Command="{Binding #RootWindow.DataContext.RemoveDeviceCardCommand}" CommandParameter="{Binding}"
+                                                                                ToolTip.Tip="{l:T 'Remove this device\'s binds from your profile (asks first)'}" />
+                                                                    </WrapPanel>
+                                                                    <Border Margin="0,4,0,0" IsVisible="{Binding PictureChoice, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                                        <controls:DevicePictureBar DataContext="{Binding PictureChoice}" Compact="True" />
+                                                                    </Border>
+                                                                    <Button Classes="small" HorizontalAlignment="Left" IsVisible="{Binding Connected}" Content="{l:T 'Wrong device?'}"
+                                                                            Command="{Binding #RootWindow.DataContext.ReportWrongDeviceCardCommand}" CommandParameter="{Binding}"
+                                                                            ToolTip.Tip="{l:T 'JoyPro took this device for the wrong model: pick the real one from the device list. JoyPro remembers it and keeps a short report so the next version recognises it.'}" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                    </StackPanel.Resources>
                                     <!-- Device names: the aliases given on the Layout page or the devices' real names -->
                                     <StackPanel x:Name="DeviceNamesSetting" Orientation="Horizontal" Spacing="12">
                                         <TextBlock Text="{l:T 'Device names:'}" VerticalAlignment="Center" FontWeight="SemiBold" />
@@ -8032,60 +8237,57 @@
                                     </StackPanel>
                                     <TextBlock Classes="hint" Text="{l:T 'Bought a new device, or Windows gave a device a new name? Move its binds to the new device. A device you sold: remove it from the profile. JoyPro asks first and keeps a copy of your profile.'}" />
                                     <TextBlock Classes="hint" Text="{l:T 'Press Look again to see your devices.'}" IsVisible="{Binding !HasDeviceCards}" />
-                                    <ItemsControl ItemsSource="{Binding DeviceCards}">
+                                    <!-- (2.7.7) The connected devices first; the devices only in the binds in a group of their own -->
+                                    <TextBlock Classes="h3" Text="{Binding ConnectedDevicesHeader}" IsVisible="{Binding HasDeviceCards}" Margin="0,4,0,0" />
+                                    <TextBlock Classes="hint" Text="{l:T 'No device is connected now.'}" IsVisible="{Binding !HasConnectedDeviceCards}" />
+                                    <ItemsControl ItemsSource="{Binding ConnectedDeviceCards}" ItemTemplate="{StaticResource DeviceCardTile}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
                                                 <WrapPanel />
                                             </ItemsPanelTemplate>
                                         </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="models:DeviceCardItem">
-                                                <Border Classes="tile" Width="350" Margin="0,0,8,8">
-                                                    <Grid ColumnDefinitions="112,*" ColumnSpacing="10">
-                                                        <Button Classes="deviceCard" Padding="0" Width="112" Height="112" VerticalAlignment="Top" ToolTip.Tip="{Binding Tooltip}"
-                                                                Command="{Binding #RootWindow.DataContext.OpenDeviceCardInLayoutCommand}" CommandParameter="{Binding}">
-                                                            <Border Width="112" Height="112" CornerRadius="6" Background="{DynamicResource JP.SurfaceAltBrush}"
-                                                                    BorderBrush="{DynamicResource JP.BorderBrush}" BorderThickness="1" ClipToBounds="True">
-                                                                <Panel>
-                                                                    <PathIcon Data="{StaticResource Icon.Joystick}" Width="36" Height="36" Opacity="0.45" IsVisible="{Binding HasNoPicture}" />
-                                                                    <controls:DeviceThumbnail Picture="{Binding Picture}" Schematic="{Binding Schematic}" Margin="6" />
-                                                                </Panel>
-                                                            </Border>
-                                                        </Button>
-                                                        <StackPanel Grid.Column="1" Spacing="3">
-                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" ToolTip.Tip="{Binding Tooltip}" />
-                                                            <TextBlock Text="{Binding DeviceName}" FontSize="{DynamicResource JP.FontSize.11}" Foreground="{DynamicResource JP.TextMutedBrush}" TextWrapping="Wrap" IsVisible="{Binding ShowsDeviceName}" />
-                                                            <Border Classes="chip device" HorizontalAlignment="Left" IsVisible="{Binding HasKindLabel}"><TextBlock Text="{Binding KindLabel}" /></Border>
-                                                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                                                <PathIcon Data="{StaticResource Icon.Ok}" Width="13" Height="13" Classes="ok" IsVisible="{Binding Connected}" />
-                                                                <PathIcon Data="{StaticResource Icon.Warning}" Width="13" Height="13" Classes="warn" IsVisible="{Binding NotConnected}" />
-                                                                <TextBlock Text="{Binding InputsText}" FontSize="{DynamicResource JP.FontSize.11}" VerticalAlignment="Center" />
-                                                            </StackPanel>
-                                                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                                                <PathIcon Data="{StaticResource Icon.Link}" Width="13" Height="13" Classes="info" IsVisible="{Binding InProfile}" />
-                                                                <TextBlock Text="{Binding ProfileText}" FontSize="{DynamicResource JP.FontSize.11}" Foreground="{DynamicResource JP.TextMutedBrush}" VerticalAlignment="Center" />
-                                                            </StackPanel>
-                                                            <CheckBox IsVisible="{Binding IsKeyboardLike}" IsChecked="{Binding UsesAxes}" FontSize="{DynamicResource JP.FontSize.12}"
-                                                                      Content="{l:T 'Use its axes for follow input and recording'}"
-                                                                      Command="{Binding #RootWindow.DataContext.ToggleDeviceAxesInputCommand}" CommandParameter="{Binding}"
-                                                                      ToolTip.Tip="{l:T 'An analog keyboard reports its keys as axes too: typing moves them. JoyPro leaves its axes out of follow input and axis recording unless this is ticked. Its keys and buttons always count.'}" />
-                                                            <WrapPanel IsVisible="{Binding InProfile}">
-                                                                <Button Content="{l:T 'Replace...'}" Classes="icon" Tag="{StaticResource Icon.Swap}" Padding="8,3" FontSize="{DynamicResource JP.FontSize.12}" Margin="0,2,4,0"
-                                                                        Command="{Binding #RootWindow.DataContext.OpenReplaceDeviceCommand}" CommandParameter="{Binding}"
-                                                                        ToolTip.Tip="{l:T 'Give this device\'s binds to another device, input by input, with a preview'}" />
-                                                                <Button Content="{l:T 'Remove'}" Classes="icon" Tag="{StaticResource Icon.Delete}" Padding="8,3" FontSize="{DynamicResource JP.FontSize.12}" Margin="0,2,4,0"
-                                                                        Command="{Binding #RootWindow.DataContext.RemoveDeviceCardCommand}" CommandParameter="{Binding}"
-                                                                        ToolTip.Tip="{l:T 'Remove this device\'s binds from your profile (asks first)'}" />
-                                                            </WrapPanel>
-                                                            <Border Margin="0,4,0,0" IsVisible="{Binding PictureChoice, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                                <controls:DevicePictureBar DataContext="{Binding PictureChoice}" Compact="True" />
-                                                            </Border>
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
                                     </ItemsControl>
+                                    <Expander x:Name="OldDevicesGroup" Header="{Binding OldDevicesHeader}" IsExpanded="{Binding OldDevicesExpanded}" IsVisible="{Binding HasOldDeviceCards}" HorizontalAlignment="Stretch">
+                                        <StackPanel Spacing="8" Margin="0,6,0,0">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <TextBlock Classes="hint" TextWrapping="Wrap" VerticalAlignment="Center"
+                                                           Text="{l:T 'Your binds still use these devices, but they are not connected now: an old stick, a device you sold, or one that is only unplugged.'}" />
+                                                <Button Grid.Column="1" Content="{l:T 'Remove the ones not connected...'}" Classes="icon" Tag="{StaticResource Icon.Delete}" IsEnabled="{Binding CanRun}"
+                                                        Command="{Binding OpenRemoveOldDevicesCommand}" ToolTip.Tip="{l:T 'Shows the list first: untick what you want to keep'}" />
+                                            </Grid>
+                                            <!-- The preview: every device ticked; one step of the profile history (Undo brings them back) -->
+                                            <Border Classes="card" IsVisible="{Binding RemoveOldDevicesOpen}">
+                                                <StackPanel Spacing="8">
+                                                    <TextBlock Text="{l:T 'Remove these devices from your profile?'}" FontWeight="SemiBold" />
+                                                    <TextBlock Classes="hint" TextWrapping="Wrap"
+                                                               Text="{l:T 'Their binds and modifiers leave your profile (the relations stay). JoyPro keeps a copy of your profile first, and Undo brings them back. Your game files are not touched until you export.'}" />
+                                                    <ItemsControl ItemsSource="{Binding OldDeviceChoices}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="models:OldDeviceChoice">
+                                                                <CheckBox IsChecked="{Binding IsChecked}" Margin="0,0,0,2">
+                                                                    <StackPanel Spacing="1">
+                                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                                        <TextBlock Text="{Binding Detail}" FontSize="{DynamicResource JP.FontSize.11}" Foreground="{DynamicResource JP.TextMutedBrush}" TextWrapping="Wrap" />
+                                                                    </StackPanel>
+                                                                </CheckBox>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                                        <Button Classes="icon danger" Tag="{StaticResource Icon.Delete}" Content="{Binding RemoveOldDevicesText}" Command="{Binding RemoveOldDevicesCommand}" IsEnabled="{Binding CanRun}" />
+                                                        <Button Content="{l:T 'Cancel'}" Command="{Binding CancelRemoveOldDevicesCommand}" />
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                            </Border>
+                                            <ItemsControl ItemsSource="{Binding OldDeviceCards}" ItemTemplate="{StaticResource DeviceCardTile}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Expander>
                                     <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding HasOtherDevices}"
                                                Text="{l:T 'Also connected (keyboards, mice and other devices JoyPro does not use): {0}', Arg0={Binding OtherDevicesText}}" />
                                     <Border Classes="card">
@@ -8731,6 +8933,46 @@
             </Grid>
         </controls:PageFit>
         </ScrollViewer>
+
+        <!-- Automatic expand (MainWindowViewModel.AutoExpand.cs): what it did, in the corner of the visible page area
+             (outside the page scroller, so it never sits below a long page and never takes rows from a list). It never
+             blocks the page and never takes the focus; Review opens the Expand window with what was left open. -->
+        <Border x:Name="AutoExpandNotice" Grid.Row="1" IsVisible="{Binding HasAutoExpandNotice}" ZIndex="99" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Width="480" MaxHeight="420" Margin="24" Padding="14" CornerRadius="12" BorderBrush="{DynamicResource JP.AccentBrush}" BorderThickness="2"
+                Background="{DynamicResource JP.SurfaceBrush}" BoxShadow="0 8 32 0 #80000000">
+            <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding AutoExpandNoticeTitle}" FontSize="{DynamicResource JP.FontSize.16}" FontWeight="Bold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="icon ghost small" Tag="{StaticResource Icon.Close}" Content="{l:T 'Close'}" Command="{Binding CloseAutoExpandNoticeCommand}" />
+                </Grid>
+                <TextBlock Grid.Row="1" Classes="caption" TextWrapping="Wrap"
+                           Text="{l:T 'Your relations got the commands where they do the same; new relations went on free inputs in your style. Nothing is in the game before you export.'}" />
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding AutoExpandNotices}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:AutoExpandNoticeItem">
+                                <Border BorderBrush="{DynamicResource JP.BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="small" Content="{l:T 'Review'}" VerticalAlignment="Center"
+                                                Command="{Binding #RootWindow.DataContext.ReviewAutoExpandCommand}" CommandParameter="{Binding}"
+                                                ToolTip.Tip="{l:T 'Opens Expand with this aircraft ticked and what was left for you to check'}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock Grid.Row="3" Text="{Binding AutoExpandNoticeStatus}" TextWrapping="Wrap" Opacity="0.85"
+                           IsVisible="{Binding AutoExpandNoticeStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <WrapPanel Grid.Row="4" ItemSpacing="8" LineSpacing="6">
+                    <Button Classes="accent" Content="{l:T 'Export now'}" Command="{Binding ExportAutoExpandCommand}" IsVisible="{Binding HasAutoExpandExportGames}" IsEnabled="{Binding CanRun}"
+                            ToolTip.Tip="{l:T 'The normal export of the games that changed, with its usual questions'}" />
+                    <Button Content="{l:T 'Undo'}" Command="{Binding UndoAutoExpandCommand}" IsVisible="{Binding CanUndoAutoExpand}" IsEnabled="{Binding CanRun}"
+                            ToolTip.Tip="{l:T 'Takes the automatic expand back in one step'}" />
+                </WrapPanel>
+            </Grid>
+        </Border>
 
         <!-- Drag to give the engine output more or less room (its height is kept in ui-layout.json, MainWindow.axaml.cs). -->
         <GridSplitter x:Name="EngineOutputSplitter"

@@ -106,14 +106,31 @@
   "note": "Two photos are tagged \"main\" (this 1920x1080 one and the 800x600 support photo); gallery-2 shows the same stick straight from behind. The two \"Head button\" and the two \"Base button\" parts are interchangeable in the catalog; assigned left to right by JoyPro only. The two base buttons are the round hex-ringed buttons left and right of the gimbal.",
   "callouts": {
     "version": 1,
-    "width": 1994,
-    "height": 1154,
-    "picture": [37, 37, 1920, 1080],
+    "width": 3486,
+    "height": 1633,
+    "picture": [783, 172, 1920, 1080],
     "rowHeight": 46,
     "mainWidth": 391,
     "modWidth": 253,
-    "otherY": -1,
-    "tables": [],
-    "lines": []
+    "otherY": 1470,
+    "tables": [
+      {"id": "stick.trigger", "title": "Trigger", "parts": ["stick.trigger"], "side": "other", "x": 37, "y": 1517, "width": 690, "modifier": true, "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "bottom", "x": 1730.8, "y": 1308, "width": 690, "modifier": true, "spot": [0.505, 0.604], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "stick.gimbal", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "stick.gimbal", "noNumber": true}]},
+      {"id": "stick.axis.slider", "title": "Thumb throttle", "parts": ["stick.axis.slider"], "side": "left", "x": 37, "y": 854.7, "width": 690, "modifier": true, "spot": [0.373, 0.684], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.slider", "noNumber": true}]},
+      {"id": "stick.hat.1", "title": "POV hat", "parts": ["stick.hat.1"], "side": "left", "x": 37, "y": 191.6, "width": 690, "modifier": true, "spot": [0.459, 0.07], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.1", "title": "Head button", "parts": ["stick.button.thumb.1"], "side": "top", "x": 1047, "y": 37, "width": 690, "modifier": true, "spot": [0.483, 0.066], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.2", "title": "Head button", "parts": ["stick.button.thumb.2"], "side": "top", "x": 1751, "y": 37, "width": 690, "modifier": true, "spot": [0.518, 0.083], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.2", "noNumber": true}]},
+      {"id": "stick.base.button.1", "title": "Base button", "parts": ["stick.base.button.1"], "side": "bottom", "x": 1026.8, "y": 1308, "width": 690, "modifier": true, "spot": [0.475, 0.694], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.base.button.1", "noNumber": true}]},
+      {"id": "stick.base.button.2", "title": "Base button", "parts": ["stick.base.button.2"], "side": "right", "x": 2759, "y": 805, "width": 690, "modifier": true, "spot": [0.58, 0.638], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.base.button.2", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "stick.hat.1", "points": [[1664.3, 247.6], [727, 247.6]]},
+      {"table": "stick.axis.slider", "points": [[1499.2, 910.7], [727, 910.7]]},
+      {"table": "stick.base.button.2", "points": [[1896.6, 861], [2759, 861]]},
+      {"table": "stick.button.thumb.1", "points": [[1710.4, 243.3], [1710.4, 144], [1392, 144], [1392, 116]]},
+      {"table": "stick.button.thumb.2", "points": [[1777.6, 261.6], [1777.6, 144], [2096, 144], [2096, 116]]},
+      {"table": "stick.base.button.1", "points": [[1695, 921.5], [1695, 1280], [1371.8, 1280], [1371.8, 1308]]},
+      {"table": "stick.gimbal", "points": [[1752.6, 824.3], [1752.6, 1280], [2075.8, 1280], [2075.8, 1308]]}
+    ]
   }
 }

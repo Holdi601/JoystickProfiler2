@@ -163,8 +163,9 @@ public sealed partial class MainWindowViewModel
             if (System.IO.File.Exists(saved))
                 System.IO.File.Delete(saved);
         }
-        catch (Exception)
+        catch (Exception writeError)
         {
+            JoyPro.Gui.Services.UiErrors.Note(writeError);
         }
         await RefreshGameInstallsAsync();
         await RefreshRegistryGamesAsync();
@@ -279,7 +280,7 @@ public sealed partial class MainWindowViewModel
         {
             // Whatever went wrong, the wizard ends on its result and the Start page keeps its games.
             JoyPro.Logging.JoyProLog.Warn("ImportWizard", "Import of " + game.GameId + " failed", ex);
-            crash = ex.Message;
+            crash = Services.UiErrors.Text(ex);
             LastExitCode = "n/a";
         }
         finally
@@ -386,8 +387,10 @@ public sealed partial class MainWindowViewModel
         if (result == null)
             return;
         game.ResultFailed = result.ExitCode != 0;
+        // DCS: aircraft its Lua could not read keep their previous list (the update still worked): one quiet line.
+        List<string> kept = result.ExitCode == 0 ? KeptPreviousAircraft(result.StandardOutput) : [];
         game.Result = result.ExitCode == 0
-            ? T("Command list updated {0}", DateTime.Now.ToString("HH:mm", CultureInfo.CurrentCulture))
+            ? kept.Count > 0 ? KeptPreviousLine(kept.Count) : T("Command list updated {0}", DateTime.Now.ToString("HH:mm", CultureInfo.CurrentCulture))
             : T("Update failed: {0}", BuildFailureStatus(result));
         if (result.ExitCode != 0)
             return;
@@ -400,6 +403,11 @@ public sealed partial class MainWindowViewModel
         InvalidateDbCaches();
         RebuildRelationNodeGameOptions();
         await RunDbUpdateCheckAsync(["db", "check-updates"], "Checking games for updates...");
+        if (kept.Count > 0)
+        {
+            StatusText = game.Name + ": " + KeptPreviousLine(kept.Count);
+            return;
+        }
         game.NeedsDbUpdate = false;
         StatusText = T("{0}: command list is up to date.", game.Name);
     }

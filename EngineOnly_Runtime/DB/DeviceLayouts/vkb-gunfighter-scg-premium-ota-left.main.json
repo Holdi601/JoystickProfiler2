@@ -171,18 +171,37 @@
   "note": "the grip is rotated 90 degrees (grip top to the right), so the face's top-left A4 appears at the top, A1 ministick at the right, C1 (thumb side) below the grip. gallery-1..3 show only the bare OTA adapter (no grip), so they add nothing. throttle.axis.main is marked on the OTA arm; the throttle movement is the Gunfighter gimbal driven through the adapter, so the gimbal and the OTA lever are physically the same motion.",
   "callouts": {
     "version": 1,
-    "width": 926,
-    "height": 694,
-    "picture": [340, 16, 570, 662],
+    "width": 1256,
+    "height": 962,
+    "picture": [340, 154, 570, 662],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": -1,
+    "otherY": 832,
     "tables": [
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 16, "y": 409.1, "width": 300, "modifier": true, "spot": [0.46, 0.63], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.weapon_release", "title": "A2 (red button)", "parts": ["stick.weapon_release"], "side": "right", "x": 940, "y": 376.1, "width": 300, "modifier": true, "spot": [0.723, 0.248], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.weapon_release", "noNumber": true}]},
+      {"id": "stick.ministick", "title": "A1 ministick", "parts": ["stick.ministick"], "side": "right", "x": 940, "y": 96.1, "width": 300, "modifier": true, "spot": [0.784, 0.189], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.ministick", "noNumber": true}, {"input": "", "label": "X", "icon": "axis", "part": "stick.ministick", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "stick.ministick", "noNumber": true}, {"input": "", "label": "Y", "icon": "axis", "part": "stick.ministick", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.ministick", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.ministick", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.ministick", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Main trigger stage", "parts": ["stick.trigger"], "side": "other", "x": 16, "y": 852, "width": 300, "modifier": true, "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}, {"input": "", "label": "Second stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.pinky.button", "title": "D1 (pinky)", "parts": ["stick.pinky.button"], "side": "other", "x": 322, "y": 852, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.pinky.button", "noNumber": true}]},
+      {"id": "stick.axis.twist", "title": "Twist", "parts": ["stick.axis.twist"], "side": "left", "x": 16, "y": 368.3, "width": 300, "modifier": true, "spot": [0.42, 0.36], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "stick.axis.twist", "noNumber": true}]},
+      {"id": "throttle.axis.main", "title": "Omni throttle lever (OTA)", "parts": ["throttle.axis.main"], "side": "left", "x": 16, "y": 480.9, "width": 300, "modifier": true, "spot": [0.3, 0.53], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "throttle.axis.main", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "left", "x": 16, "y": 547.1, "width": 300, "modifier": true, "spot": [0.46, 0.63], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.hat.1", "title": "A4 hat (top right)", "parts": ["stick.hat.1"], "side": "top", "x": 598.7, "y": 16, "width": 300, "modifier": true, "spot": [0.717, 0.088], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.1", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.1", "noNumber": true}]},
+      {"id": "stick.hat.2", "title": "A3 hat (centre)", "parts": ["stick.hat.2"], "side": "right", "x": 940, "y": 256.1, "width": 300, "modifier": true, "spot": [0.693, 0.176], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.2", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.2", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.2", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.2", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.2", "noNumber": true}]},
+      {"id": "stick.hat.3", "title": "C1 hat (thumb)", "parts": ["stick.hat.3"], "side": "right", "x": 940, "y": 416.1, "width": 300, "modifier": true, "spot": [0.59, 0.33], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.3", "noNumber": true}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.3", "noNumber": true}, {"input": "", "label": "Right", "icon": "right", "part": "stick.hat.3", "noNumber": true}, {"input": "", "label": "Left", "icon": "left", "part": "stick.hat.3", "noNumber": true}, {"input": "", "label": "Down", "icon": "down", "part": "stick.hat.3", "noNumber": true}]},
+      {"id": "stick.button.thumb.1", "title": "B1 (right side)", "parts": ["stick.button.thumb.1"], "side": "other", "x": 628, "y": 852, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]},
+      {"id": "stick.button.index.1", "title": "Rapid fire trigger up", "parts": ["stick.button.index.1"], "side": "other", "x": 934, "y": 852, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.index.1", "noNumber": true}]},
+      {"id": "stick.button.index.2", "title": "Rapid fire trigger down", "parts": ["stick.button.index.2"], "side": "other", "x": 16, "y": 912, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.index.2", "noNumber": true}]}
     ],
     "lines": [
-      {"table": "stick.gimbal", "points": [[602.2, 433.1], [316, 433.1]]}
+      {"table": "stick.axis.twist", "points": [[579.4, 392.3], [316, 392.3]]},
+      {"table": "throttle.axis.main", "points": [[511, 504.9], [316, 504.9]]},
+      {"table": "stick.gimbal", "points": [[602.2, 571.1], [316, 571.1]]},
+      {"table": "stick.ministick", "points": [[786.9, 279.1], [922, 279.1], [922, 120.1], [940, 120.1]]},
+      {"table": "stick.hat.2", "points": [[735, 270.5], [735, 276.5], [922, 276.5], [922, 280.1], [940, 280.1]]},
+      {"table": "stick.weapon_release", "points": [[752.1, 318.2], [928, 318.2], [928, 400.1], [940, 400.1]]},
+      {"table": "stick.hat.3", "points": [[676.3, 372.5], [922, 372.5], [922, 440.1], [940, 440.1]]},
+      {"table": "stick.hat.1", "points": [[748.7, 212.3], [748.7, 130]]}
     ]
   }
 }

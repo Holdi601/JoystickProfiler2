@@ -197,7 +197,7 @@ public sealed partial class ComponentItem : ObservableObject
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            Message = T("Open {0} yourself: {1}", target, ex.Message);
+            Message = T("Open {0} yourself: {1}", target, UiErrors.Text(ex));
         }
     }
 }

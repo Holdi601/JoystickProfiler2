@@ -109,7 +109,7 @@ namespace JoyPro.Engine
             catch (Exception ex)
             {
                 JoyPro.Logging.JoyProLog.Warn("Backups", "Could not back up '" + filePath + "' before changing it", ex);
-                warnings?.Add("Could not back up '" + filePath + "' before changing it: " + ex.Message);
+                warnings?.Add("Could not back up '" + filePath + "' before changing it: " + WriteProblems.Text(ex));
             }
         }
 
@@ -158,7 +158,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings?.Add("Could not back up the registry key '" + keyPath + "' before changing it: " + ex.Message);
+                warnings?.Add("Could not back up the registry key '" + keyPath + "' before changing it: " + WriteProblems.Text(ex));
                 return string.Empty;
             }
         }
@@ -263,7 +263,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    result.Errors.Add("The registry backup '" + export + "' is missing or unreadable: " + ex.Message);
+                    result.Errors.Add("The registry backup '" + export + "' is missing or unreadable: " + WriteProblems.Text(ex));
                 }
             }
             foreach (GameBackupFile file in set.Files.Where(f => f.Existed && !File.Exists(Path.Combine(folder, "files", f.Stored))))
@@ -290,7 +290,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    result.Errors.Add("Could not restore the registry key '" + snapshot.Key + "': " + ex.Message);
+                    result.Errors.Add("Could not restore the registry key '" + snapshot.Key + "': " + WriteProblems.Text(ex));
                 }
             }
             foreach (GameBackupFile file in set.Files)
@@ -329,7 +329,7 @@ namespace JoyPro.Engine
                 }
                 catch (Exception ex)
                 {
-                    result.Errors.Add("Could not restore '" + file.Original + "': " + ex.Message);
+                    result.Errors.Add("Could not restore '" + file.Original + "': " + WriteProblems.Text(ex));
                 }
             }
             JoyPro.Logging.JoyProLog.Info("Backups", "Restore of set " + set.Id + (dryRun ? " (dry run)" : string.Empty) + ": " +

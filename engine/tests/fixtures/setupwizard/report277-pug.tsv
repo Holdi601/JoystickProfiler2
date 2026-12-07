@@ -1,0 +1,7 @@
+# JoyPro device	VID	PID	HID product string	axes	buttons	hats
+# The five devices of a tester's support file (2026-12-05, devices.txt): names and USB ids exactly; GUIDs replaced.
+VPforce Rhino FFB Joystick {3c0d0000-0000-0000-0000-000000000001}	FFFF	2055	VPforce Rhino FFB Joystick	X,Y	128	1
+WINWING F18 TAKEOFF PANEL 2 {3c0d0000-0000-0000-0000-000000000002}	4098	BF05	WINWING F18 TAKEOFF PANEL 2	X,Y	45	0
+WINCTRL Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R {3c0d0000-0000-0000-0000-000000000003}	4098	BD64	WINCTRL Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R	X,Y,Z,RX,RY,RZ,SLIDER1,SLIDER2	128	0
+WINCTRL Orion Combat Rudder Pedals Metal {3c0d0000-0000-0000-0000-000000000004}	4098	BEF0	WINCTRL Orion Combat Rudder Pedals Metal	RX,RY,RZ	0	0
+Bravo Throttle Quadrant {3c0d0000-0000-0000-0000-000000000005}	294B	1901	Bravo Throttle Quadrant	X,Y,Z,RX,RY,RZ	48	0

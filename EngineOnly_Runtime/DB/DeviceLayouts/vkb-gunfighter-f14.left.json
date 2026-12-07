@@ -106,18 +106,31 @@
   "note": "The red weapon-release button sits on the right top of the head, hidden behind the head on this photo (visible on main at 0.620 0.195 and gallery-6). The DLC wheel (knurled wheel above the side plate, ~0.525 0.445) and the twist have no catalog parts; the large round disc on the left of the head is a cover, not a control. main (rear-left view) shows red button, hat, selector with its SP/PH-SW-GUN-OFF labels and the side button clearly, but trigger and paddle only edge-on and not the pinky button; this side view places 7 of 8 parts.",
   "callouts": {
     "version": 1,
-    "width": 632,
-    "height": 710,
-    "picture": [16, 16, 600, 600],
+    "width": 1280,
+    "height": 838,
+    "picture": [340, 74, 600, 600],
     "rowHeight": 20,
     "mainWidth": 170,
     "modWidth": 110,
-    "otherY": -1,
+    "otherY": 768,
     "tables": [
-      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "bottom", "x": 226, "y": 640, "width": 300, "modifier": true, "spot": [0.6, 0.895], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]}
+      {"id": "stick.hat.trim", "title": "Trim hat up (ND); hat also NU/LWD/RWD + push", "parts": ["stick.hat.trim"], "side": "right", "x": 964, "y": 155, "width": 300, "modifier": true, "spot": [0.545, 0.175], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.trim"}, {"input": "", "label": "Up", "icon": "up", "part": "stick.hat.trim", "noNumber": true}]},
+      {"id": "stick.weapon_release", "title": "Red button (weapon release)", "parts": ["stick.weapon_release"], "side": "other", "x": 16, "y": 788, "width": 300, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.weapon_release", "noNumber": true}]},
+      {"id": "stick.trigger", "title": "Trigger second stage", "parts": ["stick.trigger"], "side": "left", "x": 16, "y": 314, "width": 300, "modifier": true, "spot": [0.348, 0.44], "rows": [{"input": "", "label": "First stage", "icon": "button", "part": "stick.trigger", "noNumber": true}, {"input": "", "label": "Second stage", "icon": "button", "part": "stick.trigger", "noNumber": true}]},
+      {"id": "stick.pinky.lever", "title": "Paddle switch", "parts": ["stick.pinky.lever"], "side": "left", "x": 16, "y": 490.9, "width": 300, "modifier": true, "spot": [0.362, 0.72], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.pinky.lever", "noNumber": true}]},
+      {"id": "stick.pinky.button", "title": "Pinky switch", "parts": ["stick.pinky.button"], "side": "left", "x": 16, "y": 450.9, "width": 300, "modifier": true, "spot": [0.468, 0.683], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.pinky.button", "noNumber": true}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "bottom", "x": 550, "y": 698, "width": 300, "modifier": true, "spot": [0.6, 0.895], "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.button.thumb.1", "title": "Weapon select push (positions SP/PH, SW, GUN, OFF)", "parts": ["stick.button.thumb.1"], "side": "top", "x": 472, "y": 16, "width": 300, "modifier": true, "spot": [0.47, 0.145], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.1", "noNumber": true}]},
+      {"id": "stick.button.thumb.2", "title": "Side button", "parts": ["stick.button.thumb.2"], "side": "right", "x": 964, "y": 381.8, "width": 300, "modifier": true, "spot": [0.565, 0.553], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.button.thumb.2", "noNumber": true}]}
     ],
     "lines": [
-      {"table": "stick.gimbal", "points": [[376, 553], [376, 640]]}
+      {"table": "stick.trigger", "points": [[548.8, 338], [316, 338]]},
+      {"table": "stick.pinky.button", "points": [[620.8, 483.8], [328, 483.8], [328, 474.9], [316, 474.9]]},
+      {"table": "stick.pinky.lever", "points": [[557.2, 506], [328, 506], [328, 514.9], [316, 514.9]]},
+      {"table": "stick.hat.trim", "points": [[667, 179], [964, 179]]},
+      {"table": "stick.button.thumb.2", "points": [[679, 405.8], [964, 405.8]]},
+      {"table": "stick.button.thumb.1", "points": [[622, 161], [622, 50]]},
+      {"table": "stick.gimbal", "points": [[700, 611], [700, 698]]}
     ]
   }
 }

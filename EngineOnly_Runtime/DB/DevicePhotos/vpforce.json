@@ -210,7 +210,9 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-r_2024-008.jpg",
       "view": "front",
       "page": "https://support.virpil.com/en/support/solutions/articles/47001285236-vpc-constellation-alpha-r",
-      "confidence": "medium"
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20251222012437id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-008.jpg",
+      "sha256": "c38f8726daf548a74c0ce3af9ea8306fd8f40fcb15da48244630b2cf7f70b02d"
     },
     {
       "model": "vpforce-rhino-virpil-alpha",
@@ -218,7 +220,8 @@
       "view": "main",
       "page": "https://support.virpil.com/en/support/solutions/articles/47001285236-vpc-constellation-alpha-r",
       "sha256": "5901bb6867bfce574cffa31096c3f8d3142339fa74759f1ffda4d44f5dcdf589",
-      "confidence": "medium"
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20251222012434id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-001.jpg"
     },
     {
       "model": "vpforce-rhino-virpil-alpha",
@@ -258,7 +261,9 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-009-prime-r_2024_08v2.jpg",
       "view": "front",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-r.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251228061333id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-prime-r_2024_08v2.jpg",
+      "sha256": "8f9f8399a7906a955eb748b865cd9da90ca1905f6dbef82438b2f490525a7514"
     },
     {
       "model": "vpforce-rhino-virpil-alpha-prime",
@@ -266,7 +271,8 @@
       "view": "main",
       "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-r.html",
       "sha256": "f2bafe4028beb61c11ee606369dbcd26f0d7302541688c8ee1dab9e7e6bd7172",
-      "confidence": "medium"
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20251228061336id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-prime-r_2024_01.jpg"
     },
     {
       "model": "vpforce-rhino-virpil-alpha-prime",
@@ -307,14 +313,17 @@
       "view": "front",
       "page": "https://virpil-controls.eu/vpc-flnkr-grip.html",
       "sha256": "24520531c04c1245a4c9836ae5589bd5e3038f7062955c2b47cd629d4316fa00",
-      "confidence": "medium"
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20251217192434id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-015_08.jpg"
     },
     {
       "model": "vpforce-rhino-virpil-flnkr",
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-015_01.jpg",
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-flnkr-grip.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192428id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-015_01.jpg",
+      "sha256": "190c847387be1f95c4aee62c097645da85df9398cdc48f3684afd7020a36d4bd"
     },
     {
       "model": "vpforce-rhino-virpil-flnkr",
@@ -352,7 +361,8 @@
       "view": "main",
       "page": "https://virpil-controls.eu/vpc-vfx-grip.html",
       "sha256": "8c81940d8a4ea7f7b2be2ddea47422aa587d36743b0e3e9400d68b569eaf903f",
-      "confidence": "medium"
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20251217192854id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-001.jpg"
     },
     {
       "model": "vpforce-rhino-virpil-vfx",
@@ -392,7 +402,9 @@
       "url": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-006_2024-008_2.jpg",
       "view": "front",
       "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
-      "confidence": "high"
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226054959id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-008_2.jpg",
+      "sha256": "4c4e10ecf0f19ac67868b8c628f167c731ffab9fd2aa453e7bc93b041de55c42"
     },
     {
       "model": "vpforce-rhino-virpil-warbrd",
@@ -400,7 +412,8 @@
       "view": "three-quarter",
       "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
       "sha256": "ef251e68169de78b33fdf5482c6f1454a94abf8aeba4ff3bb60bdf68bc99d042",
-      "confidence": "medium"
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20251226055002id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-001_2.jpg"
     },
     {
       "model": "vpforce-rhino-virpil-warbrd",
@@ -518,6 +531,167 @@
       "licence": "(c) WinWing (WINCTRL); maker's product photo, linked only, not redistributed",
       "width": 1600,
       "height": 1600
+    },
+    {
+      "model": "vpforce-rhino-virpil-alpha",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-002.jpg",
+      "view": "side",
+      "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-r.html",
+      "sha256": "41c213df5146ffae142df35166fca3ec3e52573d500b0ea8f6ae540e6d7514f2",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20251222012433id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-002.jpg",
+      "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "vpforce-rhino-virpil-alpha",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-004.jpg",
+      "view": "back",
+      "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-r.html",
+      "sha256": "dd5f3673c827196b59035e66907d48350282ed1af12298eb68ef1cd6e68bb990",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20251222012438id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-004.jpg",
+      "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "vpforce-rhino-virpil-alpha",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-007.jpg",
+      "view": "three-quarter",
+      "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-r.html",
+      "sha256": "76f43b06325656d94c956b866ea6462dba040db92bfab6e1f4bfc81a0752fed4",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20251222012435id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-r_2024-007.jpg",
+      "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "vpforce-rhino-virpil-alpha-prime",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-prime-r_2024_02.jpg",
+      "view": "side",
+      "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-r.html",
+      "sha256": "fa6b5a78a78e66a29f413ac01367f5cdebe5643bd418614c6da3b656894a75e3",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251228061338id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-prime-r_2024_02.jpg",
+      "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "vpforce-rhino-virpil-alpha-prime",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-prime-r_2024_04.jpg",
+      "view": "back",
+      "page": "https://virpil-controls.eu/vpc-constellation-alpha-prime-r.html",
+      "sha256": "614b2c61ac791b9275456ce6e388278f775ea90f2a8fb936f3d69ea2e35b9288",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251228061333id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-009-prime-r_2024_04.jpg",
+      "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "vpforce-rhino-virpil-mongoost50",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-007-mongoost50cm2-01.jpg",
+      "view": "main",
+      "page": "https://support.virpil.com/en/support/solutions/articles/47001250820-vpc-mongoost-50cm2-grip",
+      "sha256": "571935b6129dffc4143d186014c8ddb9392070fb6b54697cda89582f920c2b33",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20220806031438id_/https://virpil-controls.eu/media/catalog/product/cache/41d7736a4e3c2d869ed210d519c91ad3/v/p/vpc-007-mongoost50cm2-01.jpg",
+      "width": 1000,
+      "height": 1320
+    },
+    {
+      "model": "vpforce-rhino-virpil-vfx",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-002.jpg",
+      "view": "side",
+      "page": "https://virpil-controls.eu/vpc-vfx-grip.html",
+      "sha256": "0cfc92102dc3a8ca747059820cd4e2e53674117c45f0f889b05144a245e19935",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192849id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-002.jpg",
+      "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "vpforce-rhino-virpil-vfx",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-004.jpg",
+      "view": "back",
+      "page": "https://virpil-controls.eu/vpc-vfx-grip.html",
+      "sha256": "2a5602a9fdc13bd2164740e68035337e84340f50923c814fb9c932ae68126d2b",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192850id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-004.jpg",
+      "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "vpforce-rhino-virpil-vfx",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-008.jpg",
+      "view": "front",
+      "page": "https://virpil-controls.eu/vpc-vfx-grip.html",
+      "sha256": "81b5e80469b8af3e749155d458913f12558d651582b60885b5c19039fac6db5a",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251217192852id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-008_2024-008.jpg",
+      "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "vpforce-rhino-virpil-warbrd",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-002_2.jpg",
+      "view": "side",
+      "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
+      "sha256": "1f656249911164e07da1fb4424a39bf4b5512461db5a77091c7cb1ac8f03ba52",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226054959id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-002_2.jpg",
+      "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "vpforce-rhino-virpil-warbrd",
+      "url": "https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-004_2.jpg",
+      "view": "back",
+      "page": "https://virpil-controls.eu/vpc-warbrd-grip.html",
+      "sha256": "1786a11ded514d35b4cee0cc1c1c7297a287b5a61a1766f4e35ae732aee0ad37",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20251226055000id_/https://virpil-controls.eu/media/catalog/product/cache/5f84b7b71418ef4bfd30baaf24a62b68/v/p/vpc-006_2024-004_2.jpg",
+      "licence": "(c) Virpil; maker's product photo, linked only, not redistributed",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "vpforce-rhino-virpil-alpha-prime",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-009-PRIME-R_2024_07.jpg",
+      "view": "three-quarter",
+      "page": "https://eu.virpil-controls.com/products/vpc-constellation-alpha-prime-r",
+      "sha256": "1536148bc0f61e696ce29041fc2479c95725a223f87558ef4c0d5963413176cd",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "vpforce-rhino-virpil-flnkr",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-015_02.jpg",
+      "view": "side",
+      "page": "https://eu.virpil-controls.com/products/vpc-flnkr-grip",
+      "sha256": "f76676be69d8d2328383fbcb59f4d38c640e0052f552bee6b54bf4f1716fa399",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "model": "vpforce-rhino-virpil-flnkr",
+      "url": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/VPC-015_04.jpg",
+      "view": "back",
+      "page": "https://eu.virpil-controls.com/products/vpc-flnkr-grip",
+      "sha256": "0fe6642fbd566bed39e71363f4db9c4ed91f39930ab39554ebb2ca6c90e9a595",
+      "confidence": "high",
+      "width": 1200,
+      "height": 1200
     }
   ]
 }

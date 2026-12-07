@@ -1,0 +1,632 @@
+{
+  "format": "joypro-device-layout",
+  "version": 1,
+  "model": "tianhang-f16-grip",
+  "photo": {"kind": "vendor", "url": "https://cdn.shopify.com/s/files/1/0572/2456/0717/files/20231223001057.jpg", "sha256": "4a57f4e61d6a5722755d243de82975e5ed631692dafdf7d68911cd5c871344c3", "view": "three-quarter"},
+  "markers": {
+    "stick.hat.trim": [0.671, 0.207],
+    "stick.weapon_release": [0.615, 0.137],
+    "stick.hat.tms": [0.625, 0.228],
+    "stick.hat.dms": [0.653, 0.314],
+    "stick.hat.cms": [0.48, 0.37],
+    "stick.trigger": [0.405, 0.333],
+    "stick.pinky.lever": [0.239, 0.52],
+    "stick.pinky.button": [0.29, 0.61]
+  },
+  "parts": {
+    "stick.hat.trim": {
+      "type": "hat",
+      "name": "Trim hat",
+      "inputs": [
+        {"input": "JOY_BTN11", "control": "stick.hat.trim.up"},
+        {"input": "JOY_BTN12", "control": "stick.hat.trim.right"},
+        {"input": "JOY_BTN13", "control": "stick.hat.trim.down"},
+        {"input": "JOY_BTN14", "control": "stick.hat.trim.left"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "grey ridged cone hat (NOSE DN / L WING DN printed around it), top right of the head"
+    },
+    "stick.weapon_release": {
+      "type": "release",
+      "name": "Weapon release",
+      "inputs": [
+        {"input": "JOY_BTN6", "control": "stick.weapon_release"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "red button on the top left of the head"
+    },
+    "stick.hat.tms": {
+      "type": "hat",
+      "name": "TMS hat",
+      "inputs": [
+        {"input": "JOY_BTN7", "control": "stick.hat.tms.up"},
+        {"input": "JOY_BTN8", "control": "stick.hat.tms.right"},
+        {"input": "JOY_BTN9", "control": "stick.hat.tms.down"},
+        {"input": "JOY_BTN10", "control": "stick.hat.tms.left"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "ribbed 4-way hat below the red button"
+    },
+    "stick.hat.dms": {
+      "type": "hat",
+      "name": "DMS hat",
+      "inputs": [
+        {"input": "JOY_BTN28", "control": "stick.hat.dms.up"},
+        {"input": "JOY_BTN29", "control": "stick.hat.dms.right"},
+        {"input": "JOY_BTN30", "control": "stick.hat.dms.down"},
+        {"input": "JOY_BTN31", "control": "stick.hat.dms.left"},
+        {"input": "JOY_BTN25", "control": "stick.hat.dms.press"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "cross-shaped 4-way hat below the trim hat; press (25) not confirmed"
+    },
+    "stick.hat.cms": {
+      "type": "hat",
+      "name": "CMS hat",
+      "inputs": [
+        {"input": "JOY_BTN16", "control": "stick.hat.cms.up"},
+        {"input": "JOY_BTN15", "control": "stick.hat.cms.right"},
+        {"input": "JOY_BTN18", "control": "stick.hat.cms.down"},
+        {"input": "JOY_BTN17", "control": "stick.hat.cms.left"},
+        {"input": "JOY_BTN19", "control": "stick.hat.cms.press"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "grey thumb lever on the left side of the grip; press (19) not confirmed"
+    },
+    "stick.trigger": {
+      "type": "trigger",
+      "name": "Trigger",
+      "inputs": [
+        {"input": "JOY_BTN1", "control": "stick.trigger.stage1"},
+        {"input": "JOY_BTN5", "control": "stick.trigger.stage2"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "red trigger under the head on the front of the grip"
+    },
+    "stick.button.index_lower": {
+      "type": "button",
+      "name": "NWS / A/R DISC / MSL STEP button",
+      "inputs": [
+        {"input": "JOY_BTN2", "control": "stick.button.index_lower"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "small grey button on the right front edge of the head"
+    },
+    "stick.pinky.lever": {
+      "type": "paddle",
+      "name": "Paddle switch",
+      "inputs": [
+        {"input": "JOY_BTN4", "control": "stick.pinky.lever"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "black paddle at the lower front of the grip"
+    },
+    "stick.pinky.button": {
+      "type": "button",
+      "name": "Pinky switch",
+      "inputs": [
+        {"input": "JOY_BTN3", "control": "stick.pinky.button"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "grey button at the lower front of the grip next to the paddle"
+    },
+    "stick.button.thumb.1": {
+      "type": "button",
+      "name": "Extra contact 26",
+      "inputs": [
+        {"input": "JOY_BTN26", "control": "stick.button.thumb.1"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "bound by the user, switch not known"
+    },
+    "stick.button.thumb.2": {
+      "type": "button",
+      "name": "Extra contact 27",
+      "inputs": [
+        {"input": "JOY_BTN27", "control": "stick.button.thumb.2"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "bound by the user, switch not known"
+    },
+    "stick.hat.1": {
+      "type": "hat",
+      "name": "POV 1 (FSSB copy of a grip hat)",
+      "inputs": [
+        {"input": "JOY_BTN_POV1_U", "control": "stick.hat.1.up"},
+        {"input": "JOY_BTN_POV1_R", "control": "stick.hat.1.right"},
+        {"input": "JOY_BTN_POV1_D", "control": "stick.hat.1.down"},
+        {"input": "JOY_BTN_POV1_L", "control": "stick.hat.1.left"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "not a switch of its own: the FSSB copies a grip hat here (probably the DMS), not confirmed"
+    },
+    "stick.gimbal": {
+      "type": "gimbal",
+      "name": "Stick (roll / pitch)",
+      "inputs": [
+        {"input": "JOY_X", "control": "stick.axis.roll"},
+        {"input": "JOY_Y", "control": "stick.axis.pitch"}
+      ],
+      "mapping": "medium",
+      "confidence": "medium",
+      "note": "force sensor base"
+    },
+    "stick.base.button.20": {
+      "type": "button",
+      "name": "spare input 20 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN20", "control": "stick.base.button.20"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.21": {
+      "type": "button",
+      "name": "spare input 21 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN21", "control": "stick.base.button.21"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.22": {
+      "type": "button",
+      "name": "spare input 22 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN22", "control": "stick.base.button.22"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.23": {
+      "type": "button",
+      "name": "spare input 23 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN23", "control": "stick.base.button.23"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.24": {
+      "type": "button",
+      "name": "spare input 24 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN24", "control": "stick.base.button.24"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.32": {
+      "type": "button",
+      "name": "spare input 32 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN32", "control": "stick.base.button.32"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.33": {
+      "type": "button",
+      "name": "spare input 33 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN33", "control": "stick.base.button.33"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.34": {
+      "type": "button",
+      "name": "spare input 34 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN34", "control": "stick.base.button.34"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.35": {
+      "type": "button",
+      "name": "spare input 35 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN35", "control": "stick.base.button.35"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.36": {
+      "type": "button",
+      "name": "spare input 36 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN36", "control": "stick.base.button.36"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.37": {
+      "type": "button",
+      "name": "spare input 37 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN37", "control": "stick.base.button.37"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.38": {
+      "type": "button",
+      "name": "spare input 38 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN38", "control": "stick.base.button.38"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.39": {
+      "type": "button",
+      "name": "spare input 39 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN39", "control": "stick.base.button.39"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.40": {
+      "type": "button",
+      "name": "spare input 40 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN40", "control": "stick.base.button.40"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.41": {
+      "type": "button",
+      "name": "spare input 41 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN41", "control": "stick.base.button.41"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.42": {
+      "type": "button",
+      "name": "spare input 42 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN42", "control": "stick.base.button.42"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.43": {
+      "type": "button",
+      "name": "spare input 43 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN43", "control": "stick.base.button.43"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.44": {
+      "type": "button",
+      "name": "spare input 44 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN44", "control": "stick.base.button.44"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.45": {
+      "type": "button",
+      "name": "spare input 45 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN45", "control": "stick.base.button.45"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.46": {
+      "type": "button",
+      "name": "spare input 46 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN46", "control": "stick.base.button.46"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.47": {
+      "type": "button",
+      "name": "spare input 47 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN47", "control": "stick.base.button.47"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.48": {
+      "type": "button",
+      "name": "spare input 48 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN48", "control": "stick.base.button.48"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.49": {
+      "type": "button",
+      "name": "spare input 49 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN49", "control": "stick.base.button.49"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.50": {
+      "type": "button",
+      "name": "spare input 50 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN50", "control": "stick.base.button.50"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.51": {
+      "type": "button",
+      "name": "spare input 51 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN51", "control": "stick.base.button.51"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.52": {
+      "type": "button",
+      "name": "spare input 52 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN52", "control": "stick.base.button.52"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.53": {
+      "type": "button",
+      "name": "spare input 53 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN53", "control": "stick.base.button.53"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.54": {
+      "type": "button",
+      "name": "spare input 54 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN54", "control": "stick.base.button.54"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.55": {
+      "type": "button",
+      "name": "spare input 55 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN55", "control": "stick.base.button.55"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.56": {
+      "type": "button",
+      "name": "spare input 56 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN56", "control": "stick.base.button.56"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.57": {
+      "type": "button",
+      "name": "spare input 57 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN57", "control": "stick.base.button.57"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.58": {
+      "type": "button",
+      "name": "spare input 58 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN58", "control": "stick.base.button.58"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.59": {
+      "type": "button",
+      "name": "spare input 59 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN59", "control": "stick.base.button.59"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.60": {
+      "type": "button",
+      "name": "spare input 60 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN60", "control": "stick.base.button.60"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.61": {
+      "type": "button",
+      "name": "spare input 61 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN61", "control": "stick.base.button.61"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.62": {
+      "type": "button",
+      "name": "spare input 62 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN62", "control": "stick.base.button.62"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.63": {
+      "type": "button",
+      "name": "spare input 63 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN63", "control": "stick.base.button.63"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    },
+    "stick.base.button.64": {
+      "type": "button",
+      "name": "spare input 64 (the FSSB reports it, no switch of this grip)",
+      "inputs": [
+        {"input": "JOY_BTN64", "control": "stick.base.button.64"}
+      ],
+      "mapping": "medium",
+      "confidence": "low",
+      "note": "spare input the FSSB base reports; no switch of this grip"
+    }
+  },
+  "unplaced": {
+    "stick.button.index_lower": "small grey button on the right front edge of the head (seen on the top view), hidden behind the head on this photo",
+    "stick.button.thumb.1": "extra grip contact 26: bound on one unit, which switch gives it is not known",
+    "stick.button.thumb.2": "extra grip contact 27: bound on one unit, which switch gives it is not known",
+    "stick.hat.1": "no switch of its own: the FSSB-R3 reports a copy of a grip hat as POV 1",
+    "stick.gimbal": "the photo shows the grip only; the axes are in the base",
+    "stick.base.button.20": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.21": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.22": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.23": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.24": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.32": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.33": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.34": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.35": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.36": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.37": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.38": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.39": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.40": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.41": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.42": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.43": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.44": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.45": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.46": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.47": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.48": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.49": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.50": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.51": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.52": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.53": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.54": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.55": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.56": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.57": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.58": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.59": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.60": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.61": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.62": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.63": "spare input the FSSB base reports; no switch of this grip",
+    "stick.base.button.64": "spare input the FSSB base reports; no switch of this grip"
+  },
+  "candidates": {},
+  "source": "JoyPro curated on the maker's photo (2026-12-06), the grip alone lying in its case, seen from the left; head at the top right, trigger and paddle on the front (left)",
+  "mappingSource": "one user's DCS F-16C and Falcon BMS binds of one unit on an FSSB-R3L MkII Ultra (not the maker): 1/5 trigger, 2 NWS button, 3 pinky switch, 4 paddle, 6 weapon release, 7-10 TMS, 11-14 trim, 15-18 CMS (15 right, 16 forward, 17 left, 18 aft), 28-31 DMS; 19/25/26/27 bound, switches not confirmed",
+  "confidence": "medium",
+  "note": "Hat names follow the F-16 grip: trim = cone hat with the trim markings, TMS = ribbed hat, DMS = cross hat, CMS = thumb lever on the left side. Spare base inputs (20-24, 32-64) have no spot and are listed under Other controls.",
+  "callouts": {
+    "version": 1,
+    "width": 2296,
+    "height": 1970,
+    "picture": [510, 112, 1276, 1276],
+    "rowHeight": 30,
+    "mainWidth": 255,
+    "modWidth": 165,
+    "otherY": 1412,
+    "tables": [
+      {"id": "list:unconfirmed:stick.button.thumb.1", "title": "Contacts not confirmed", "parts": ["stick.button.thumb.1", "stick.button.thumb.2"], "side": "other", "x": 24, "y": 1443, "width": 409, "grid": true, "modifier": false, "rows": [{"input": "JOY_BTN26", "label": "extra grip contact 26", "icon": "button", "part": "stick.button.thumb.1", "cell": [0, 0, 0]}, {"input": "JOY_BTN27", "label": "extra grip contact 27", "icon": "button", "part": "stick.button.thumb.2", "cell": [1, 0, 0]}]},
+      {"id": "list:spare:stick.base.button.20", "title": "Spare inputs the base reports (no switch on this grip)", "parts": ["stick.base.button.20", "stick.base.button.21", "stick.base.button.22", "stick.base.button.23", "stick.base.button.24", "stick.base.button.32", "stick.base.button.33", "stick.base.button.34", "stick.base.button.35", "stick.base.button.36", "stick.base.button.37", "stick.base.button.38", "stick.base.button.39", "stick.base.button.40", "stick.base.button.41", "stick.base.button.42", "stick.base.button.43", "stick.base.button.44", "stick.base.button.45", "stick.base.button.46", "stick.base.button.47", "stick.base.button.48", "stick.base.button.49", "stick.base.button.50", "stick.base.button.51", "stick.base.button.52", "stick.base.button.53", "stick.base.button.54", "stick.base.button.55", "stick.base.button.56", "stick.base.button.57", "stick.base.button.58", "stick.base.button.59", "stick.base.button.60", "stick.base.button.61", "stick.base.button.62", "stick.base.button.63", "stick.base.button.64"], "side": "other", "x": 442, "y": 1443, "width": 552, "grid": true, "columns": 4, "modifier": false, "rows": [{"input": "JOY_BTN20", "label": "20", "icon": "button", "part": "stick.base.button.20", "cell": [0, 0, 0]}, {"input": "JOY_BTN21", "label": "21", "icon": "button", "part": "stick.base.button.21", "cell": [1, 0, 0]}, {"input": "JOY_BTN22", "label": "22", "icon": "button", "part": "stick.base.button.22", "cell": [2, 0, 0]}, {"input": "JOY_BTN23", "label": "23", "icon": "button", "part": "stick.base.button.23", "cell": [3, 0, 0]}, {"input": "JOY_BTN24", "label": "24", "icon": "button", "part": "stick.base.button.24", "cell": [4, 0, 0]}, {"input": "JOY_BTN32", "label": "32", "icon": "button", "part": "stick.base.button.32", "cell": [5, 0, 0]}, {"input": "JOY_BTN33", "label": "33", "icon": "button", "part": "stick.base.button.33", "cell": [6, 0, 0]}, {"input": "JOY_BTN34", "label": "34", "icon": "button", "part": "stick.base.button.34", "cell": [7, 0, 0]}, {"input": "JOY_BTN35", "label": "35", "icon": "button", "part": "stick.base.button.35", "cell": [8, 0, 0]}, {"input": "JOY_BTN36", "label": "36", "icon": "button", "part": "stick.base.button.36", "cell": [9, 0, 0]}, {"input": "JOY_BTN37", "label": "37", "icon": "button", "part": "stick.base.button.37", "cell": [0, 1, 0]}, {"input": "JOY_BTN38", "label": "38", "icon": "button", "part": "stick.base.button.38", "cell": [1, 1, 0]}, {"input": "JOY_BTN39", "label": "39", "icon": "button", "part": "stick.base.button.39", "cell": [2, 1, 0]}, {"input": "JOY_BTN40", "label": "40", "icon": "button", "part": "stick.base.button.40", "cell": [3, 1, 0]}, {"input": "JOY_BTN41", "label": "41", "icon": "button", "part": "stick.base.button.41", "cell": [4, 1, 0]}, {"input": "JOY_BTN42", "label": "42", "icon": "button", "part": "stick.base.button.42", "cell": [5, 1, 0]}, {"input": "JOY_BTN43", "label": "43", "icon": "button", "part": "stick.base.button.43", "cell": [6, 1, 0]}, {"input": "JOY_BTN44", "label": "44", "icon": "button", "part": "stick.base.button.44", "cell": [7, 1, 0]}, {"input": "JOY_BTN45", "label": "45", "icon": "button", "part": "stick.base.button.45", "cell": [8, 1, 0]}, {"input": "JOY_BTN46", "label": "46", "icon": "button", "part": "stick.base.button.46", "cell": [9, 1, 0]}, {"input": "JOY_BTN47", "label": "47", "icon": "button", "part": "stick.base.button.47", "cell": [0, 2, 0]}, {"input": "JOY_BTN48", "label": "48", "icon": "button", "part": "stick.base.button.48", "cell": [1, 2, 0]}, {"input": "JOY_BTN49", "label": "49", "icon": "button", "part": "stick.base.button.49", "cell": [2, 2, 0]}, {"input": "JOY_BTN50", "label": "50", "icon": "button", "part": "stick.base.button.50", "cell": [3, 2, 0]}, {"input": "JOY_BTN51", "label": "51", "icon": "button", "part": "stick.base.button.51", "cell": [4, 2, 0]}, {"input": "JOY_BTN52", "label": "52", "icon": "button", "part": "stick.base.button.52", "cell": [5, 2, 0]}, {"input": "JOY_BTN53", "label": "53", "icon": "button", "part": "stick.base.button.53", "cell": [6, 2, 0]}, {"input": "JOY_BTN54", "label": "54", "icon": "button", "part": "stick.base.button.54", "cell": [7, 2, 0]}, {"input": "JOY_BTN55", "label": "55", "icon": "button", "part": "stick.base.button.55", "cell": [8, 2, 0]}, {"input": "JOY_BTN56", "label": "56", "icon": "button", "part": "stick.base.button.56", "cell": [9, 2, 0]}, {"input": "JOY_BTN57", "label": "57", "icon": "button", "part": "stick.base.button.57", "cell": [0, 3, 0]}, {"input": "JOY_BTN58", "label": "58", "icon": "button", "part": "stick.base.button.58", "cell": [1, 3, 0]}, {"input": "JOY_BTN59", "label": "59", "icon": "button", "part": "stick.base.button.59", "cell": [2, 3, 0]}, {"input": "JOY_BTN60", "label": "60", "icon": "button", "part": "stick.base.button.60", "cell": [3, 3, 0]}, {"input": "JOY_BTN61", "label": "61", "icon": "button", "part": "stick.base.button.61", "cell": [4, 3, 0]}, {"input": "JOY_BTN62", "label": "62", "icon": "button", "part": "stick.base.button.62", "cell": [5, 3, 0]}, {"input": "JOY_BTN63", "label": "63", "icon": "button", "part": "stick.base.button.63", "cell": [6, 3, 0]}, {"input": "JOY_BTN64", "label": "64", "icon": "button", "part": "stick.base.button.64", "cell": [7, 3, 0]}]},
+      {"id": "stick.hat.trim", "title": "trim hat", "parts": ["stick.hat.trim"], "side": "right", "x": 1822, "y": 316.9, "width": 450, "modifier": true, "spot": [0.671, 0.207], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.trim"}, {"input": "JOY_BTN11", "label": "Up", "icon": "up", "part": "stick.hat.trim"}, {"input": "JOY_BTN12", "label": "Right", "icon": "right", "part": "stick.hat.trim"}, {"input": "JOY_BTN14", "label": "Left", "icon": "left", "part": "stick.hat.trim"}, {"input": "JOY_BTN13", "label": "Down", "icon": "down", "part": "stick.hat.trim"}]},
+      {"id": "stick.weapon_release", "title": "weapon release (red button, top left)", "parts": ["stick.weapon_release"], "side": "top", "x": 1069.7, "y": 24, "width": 450, "modifier": true, "spot": [0.615, 0.137], "rows": [{"input": "JOY_BTN6", "label": "Press", "icon": "button", "part": "stick.weapon_release"}]},
+      {"id": "stick.hat.tms", "title": "TMS", "parts": ["stick.hat.tms"], "side": "left", "x": 24, "y": 311.4, "width": 450, "modifier": true, "spot": [0.625, 0.228], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.tms"}, {"input": "JOY_BTN7", "label": "Up", "icon": "up", "part": "stick.hat.tms"}, {"input": "JOY_BTN8", "label": "Right", "icon": "right", "part": "stick.hat.tms"}, {"input": "JOY_BTN10", "label": "Left", "icon": "left", "part": "stick.hat.tms"}, {"input": "JOY_BTN9", "label": "Down", "icon": "down", "part": "stick.hat.tms"}]},
+      {"id": "stick.hat.dms", "title": "DMS", "parts": ["stick.hat.dms"], "side": "right", "x": 1822, "y": 497.9, "width": 450, "modifier": true, "spot": [0.653, 0.314], "rows": [{"input": "JOY_BTN25", "label": "Press", "icon": "button", "part": "stick.hat.dms", "unsure": true}, {"input": "JOY_BTN28", "label": "Up", "icon": "up", "part": "stick.hat.dms"}, {"input": "JOY_BTN29", "label": "Right", "icon": "right", "part": "stick.hat.dms"}, {"input": "JOY_BTN31", "label": "Left", "icon": "left", "part": "stick.hat.dms"}, {"input": "JOY_BTN30", "label": "Down", "icon": "down", "part": "stick.hat.dms"}]},
+      {"id": "stick.hat.cms", "title": "CMS (side)", "parts": ["stick.hat.cms"], "side": "left", "x": 24, "y": 583.4, "width": 450, "modifier": true, "spot": [0.48, 0.37], "rows": [{"input": "JOY_BTN19", "label": "Press", "icon": "button", "part": "stick.hat.cms", "unsure": true}, {"input": "JOY_BTN16", "label": "Up", "icon": "up", "part": "stick.hat.cms"}, {"input": "JOY_BTN15", "label": "Right", "icon": "right", "part": "stick.hat.cms"}, {"input": "JOY_BTN17", "label": "Left", "icon": "left", "part": "stick.hat.cms"}, {"input": "JOY_BTN18", "label": "Down", "icon": "down", "part": "stick.hat.cms"}]},
+      {"id": "stick.trigger", "title": "trigger", "parts": ["stick.trigger"], "side": "left", "x": 24, "y": 492.4, "width": 450, "modifier": true, "spot": [0.405, 0.333], "rows": [{"input": "JOY_BTN1", "label": "First stage", "icon": "button", "part": "stick.trigger"}, {"input": "JOY_BTN5", "label": "Second stage", "icon": "button", "part": "stick.trigger"}]},
+      {"id": "stick.button.index_lower", "title": "nosewheel steering / A/R disconnect / missile step button (right front edge of the head)", "parts": ["stick.button.index_lower"], "side": "other", "x": 1003, "y": 1443, "width": 450, "modifier": true, "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "stick.button.index_lower"}]},
+      {"id": "stick.pinky.lever", "title": "paddle switch", "parts": ["stick.pinky.lever"], "side": "left", "x": 24, "y": 764.4, "width": 450, "modifier": true, "spot": [0.239, 0.52], "rows": [{"input": "JOY_BTN4", "label": "Press", "icon": "button", "part": "stick.pinky.lever"}]},
+      {"id": "stick.pinky.button", "title": "pinky switch", "parts": ["stick.pinky.button"], "side": "left", "x": 24, "y": 853.4, "width": 450, "modifier": true, "spot": [0.29, 0.61], "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "stick.pinky.button"}]},
+      {"id": "stick.gimbal", "title": "Stick (roll / pitch)", "parts": ["stick.gimbal"], "side": "other", "x": 1462, "y": 1443, "width": 450, "modifier": true, "rows": [{"input": "JOY_X", "label": "roll (X)", "icon": "axis", "part": "stick.gimbal"}, {"input": "JOY_Y", "label": "pitch (Y)", "icon": "axis", "part": "stick.gimbal"}]},
+      {"id": "stick.hat.1", "title": "POV 1", "parts": ["stick.hat.1"], "side": "other", "x": 24, "y": 1774, "width": 450, "modifier": true, "rows": [{"input": "", "label": "Press", "icon": "button", "part": "stick.hat.1"}, {"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "stick.hat.1", "unsure": true}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "stick.hat.1", "unsure": true}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "stick.hat.1", "unsure": true}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "stick.hat.1", "unsure": true}]}
+    ],
+    "lines": [
+      {"table": "stick.hat.tms", "points": [[1307.5, 402.9], [492, 402.9], [492, 348.4], [474, 348.4]]},
+      {"table": "stick.trigger", "points": [[1026.8, 536.9], [492, 536.9], [492, 529.4], [474, 529.4]]},
+      {"table": "stick.hat.cms", "points": [[1122.5, 584.1], [492, 584.1], [492, 620.4], [474, 620.4]]},
+      {"table": "stick.pinky.lever", "points": [[815, 775.5], [492, 775.5], [492, 801.4], [474, 801.4]]},
+      {"table": "stick.pinky.button", "points": [[880, 890.4], [474, 890.4]]},
+      {"table": "stick.hat.trim", "points": [[1366.2, 376.1], [1804, 376.1], [1804, 353.9], [1822, 353.9]]},
+      {"table": "stick.hat.dms", "points": [[1343.2, 512.7], [1804, 512.7], [1804, 534.9], [1822, 534.9]]},
+      {"table": "stick.weapon_release", "points": [[1294.7, 286.8], [1294.7, 76]]}
+    ]
+  }
+}

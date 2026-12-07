@@ -70,7 +70,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
             {
-                bundle.Notes.Add("profile history: not read: " + ex.Message);
+                bundle.Notes.Add("profile history: not read: " + WriteProblems.Text(ex));
             }
             if (source.HasHistory && source.Log.Versions.Count > 0)
             {
@@ -188,7 +188,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                bundle.Notes.Add("JoyPro 1 profiles: not read: " + ex.Message);
+                bundle.Notes.Add("JoyPro 1 profiles: not read: " + WriteProblems.Text(ex));
                 return;
             }
             string open = bundle.Profile == null ? string.Empty : bundle.Profile.Path;
@@ -250,7 +250,7 @@ namespace JoyPro.Engine
                 }
                 catch (InvalidDataException ex)
                 {
-                    result = new ScrubResult { Failed = true, Note = "damaged copy: " + ex.Message };
+                    result = new ScrubResult { Failed = true, Note = "damaged copy: " + WriteProblems.Text(ex) };
                 }
                 if (result.Failed)
                 {

@@ -169,14 +169,44 @@
   "note": "parts have no input numbers in the catalog; positions are placed for the user's own bindings (catalog names = printed labels, confirmed by the VKB template). SW1 and SW2 are swapped compared with the horizontal SEM: on the SEM-V \"SW 2\" is printed left of the LEFT white switch and \"SW 1\" right of the RIGHT one (template leaders agree). If the SEM numbering is reused for the SEM-V, this matters. the flaps lever carries the lever and its axis, the gear lever the lever and its axis (markers stacked on each lever).",
   "callouts": {
     "version": 1,
-    "width": 2923,
-    "height": 2275,
-    "picture": [45, 45, 2833, 2185],
+    "width": 4739,
+    "height": 2439,
+    "picture": [953, 209, 2833, 2185],
     "rowHeight": 56,
     "mainWidth": 476,
     "modWidth": 308,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "panel.lever.flaps", "title": "Flaps lever (4 positions)", "parts": ["panel.lever.flaps"], "side": "left", "x": 45, "y": 1158.9, "width": 840, "modifier": true, "spot": [0.206, 0.46], "rows": [{"input": "", "label": "Down", "icon": "down", "part": "panel.lever.flaps", "noNumber": true}]},
+      {"id": "panel.lever.gear", "title": "Landing gear lever (up / neutral / down)", "parts": ["panel.lever.gear"], "side": "left", "x": 45, "y": 424.7, "width": 840, "modifier": true, "spot": [0.215, 0.12], "rows": [{"input": "", "label": "Down", "icon": "down", "part": "panel.lever.gear", "noNumber": true}]},
+      {"id": "panel.toggle.1", "title": "SW1 (3-position)", "parts": ["panel.toggle.1"], "side": "right", "x": 3854, "y": 1655.2, "width": 840, "modifier": true, "spot": [0.579, 0.693], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle.1", "noNumber": true}]},
+      {"id": "panel.toggle3.2", "title": "SW2 (3-position)", "parts": ["panel.toggle3.2"], "side": "left", "x": 45, "y": 1655.2, "width": 840, "modifier": true, "spot": [0.447, 0.693], "rows": [{"input": "", "label": "Up", "icon": "up", "part": "panel.toggle3.2", "noNumber": true}]},
+      {"id": "panel.selector.1", "title": "MODE selector (4 positions)", "parts": ["panel.selector.1"], "side": "top", "x": 2946, "y": 45, "width": 840, "modifier": true, "spot": [0.672, 0.156], "rows": [{"input": "", "label": "1", "icon": "pos", "part": "panel.selector.1", "noNumber": true}]},
+      {"id": "panel.axis.1", "title": "Flaps lever axis", "parts": ["panel.axis.1"], "side": "left", "x": 45, "y": 1271.9, "width": 840, "modifier": true, "spot": [0.206, 0.49], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "panel.axis.1", "noNumber": true}]},
+      {"id": "panel.axis.2", "title": "Gear lever axis", "parts": ["panel.axis.2"], "side": "left", "x": 45, "y": 311.7, "width": 840, "modifier": true, "spot": [0.215, 0.088], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "panel.axis.2", "noNumber": true}]},
+      {"id": "panel.button.1", "title": "A1", "parts": ["panel.button.1"], "side": "right", "x": 3854, "y": 1478.2, "width": 840, "modifier": true, "spot": [0.813, 0.612], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.1", "noNumber": true}]},
+      {"id": "panel.button.2", "title": "A2", "parts": ["panel.button.2"], "side": "right", "x": 3854, "y": 1812.5, "width": 840, "modifier": true, "spot": [0.813, 0.765], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.2", "noNumber": true}]},
+      {"id": "panel.button.3", "title": "B1", "parts": ["panel.button.3"], "side": "left", "x": 45, "y": 932.9, "width": 840, "modifier": true, "spot": [0.383, 0.405], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.3", "noNumber": true}]},
+      {"id": "panel.button.4", "title": "B2", "parts": ["panel.button.4"], "side": "left", "x": 45, "y": 1045.9, "width": 840, "modifier": true, "spot": [0.49, 0.405], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.4", "noNumber": true}]},
+      {"id": "panel.button.5", "title": "B3", "parts": ["panel.button.5"], "side": "top", "x": 2089, "y": 45, "width": 840, "modifier": true, "spot": [0.599, 0.405], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.5", "noNumber": true}]},
+      {"id": "panel.button.6", "title": "START", "parts": ["panel.button.6"], "side": "right", "x": 3854, "y": 1025.9, "width": 840, "modifier": true, "spot": [0.734, 0.405], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.6", "noNumber": true}]},
+      {"id": "panel.button.7", "title": "C1", "parts": ["panel.button.7"], "side": "top", "x": 1232, "y": 45, "width": 840, "modifier": true, "spot": [0.47, 0.181], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "panel.button.7", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "panel.axis.2", "points": [[1562.1, 401.3], [919, 401.3], [919, 379.7], [885, 379.7]]},
+      {"table": "panel.lever.gear", "points": [[1562.1, 471.2], [919, 471.2], [919, 492.7], [885, 492.7]]},
+      {"table": "panel.button.3", "points": [[2038, 1093.9], [2038, 1000.9], [885, 1000.9]]},
+      {"table": "panel.button.4", "points": [[2341.2, 1093.9], [2341.2, 1110.9], [919, 1110.9], [919, 1113.9], [885, 1113.9]]},
+      {"table": "panel.lever.flaps", "points": [[1536.6, 1214.1], [919, 1214.1], [919, 1226.9], [885, 1226.9]]},
+      {"table": "panel.axis.1", "points": [[1536.6, 1279.6], [919, 1279.6], [919, 1339.9], [885, 1339.9]]},
+      {"table": "panel.toggle3.2", "points": [[2219.4, 1723.2], [885, 1723.2]]},
+      {"table": "panel.button.6", "points": [[3032.4, 1093.9], [3854, 1093.9]]},
+      {"table": "panel.button.1", "points": [[3256.2, 1546.2], [3854, 1546.2]]},
+      {"table": "panel.toggle.1", "points": [[2593.3, 1723.2], [3854, 1723.2]]},
+      {"table": "panel.button.2", "points": [[3256.2, 1880.5], [3854, 1880.5]]},
+      {"table": "panel.button.7", "points": [[2284.5, 604.5], [2284.5, 175], [1652, 175], [1652, 141]]},
+      {"table": "panel.button.5", "points": [[2650, 1093.9], [2650, 175], [2509, 175], [2509, 141]]},
+      {"table": "panel.selector.1", "points": [[2856.8, 549.9], [2856.8, 175], [3366, 175], [3366, 141]]}
+    ]
   }
 }

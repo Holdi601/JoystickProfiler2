@@ -26,14 +26,18 @@
   "note": "the only control is the rudder; marker on the central pivot bolt of the swinging pedal bar. The axis input is unknown (catalog has none).",
   "callouts": {
     "version": 1,
-    "width": 1038,
+    "width": 1426,
     "height": 1038,
-    "picture": [19, 19, 1000, 1000],
+    "picture": [407, 19, 1000, 1000],
     "rowHeight": 24,
     "mainWidth": 204,
     "modWidth": 132,
     "otherY": -1,
-    "tables": [],
-    "lines": []
+    "tables": [
+      {"id": "pedals.axis.rudder", "title": "Rudder", "parts": ["pedals.axis.rudder"], "side": "left", "x": 19, "y": 375, "width": 360, "modifier": true, "spot": [0.425, 0.385], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "pedals.axis.rudder", "noNumber": true}]}
+    ],
+    "lines": [
+      {"table": "pedals.axis.rudder", "points": [[832, 404], [379, 404]]}
+    ]
   }
 }

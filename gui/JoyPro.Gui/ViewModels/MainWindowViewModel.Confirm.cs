@@ -26,6 +26,15 @@ public sealed record ConfirmRequest(string Title, string Message, string Confirm
 
     // Set by the dialog: the third answer was picked (the handler returns true then).
     public bool SecondaryChosen { get; set; }
+
+    // A fourth answer, a plain button after the secondary one ("Open Windows Security"); empty: none.
+    public string ThirdLabel { get; init; } = string.Empty;
+
+    // Set by the dialog: the fourth answer was picked (the handler returns true then).
+    public bool ThirdChosen { get; set; }
+
+    // The Cancel button's text (empty: "Cancel").
+    public string CancelLabel { get; init; } = string.Empty;
 }
 
 public enum ConfirmChoice

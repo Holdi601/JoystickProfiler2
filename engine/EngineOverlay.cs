@@ -98,7 +98,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("DCS aircraft names: " + ex.Message);
+                warnings.Add("DCS aircraft names: " + WriteProblems.Text(ex));
             }
             string prefix = profilePlanes
                 .Where(p => p.StartsWith(unit, StringComparison.OrdinalIgnoreCase) || unit.StartsWith(p, StringComparison.OrdinalIgnoreCase))
@@ -163,7 +163,7 @@ namespace JoyPro.Engine
             }
             catch (Exception ex)
             {
-                warnings.Add("Command titles: " + ex.Message);
+                warnings.Add("Command titles: " + WriteProblems.Text(ex));
             }
             return titles;
         }

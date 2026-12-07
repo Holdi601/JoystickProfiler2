@@ -131,7 +131,8 @@
     "modWidth": 226,
     "otherY": 1539,
     "tables": [
-      {"id": "yoke.hat.1", "title": "Hat (left handle)", "parts": ["yoke.hat.1"], "side": "left", "x": 33, "y": 468.6, "width": 615, "modifier": true, "spot": [0.135, 0.33], "rows": [{"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "yoke.hat.1"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "yoke.hat.1"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "yoke.hat.1"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "yoke.hat.1"}]},
+      {"id": "yoke.column", "title": "Yoke (roll / pitch)", "parts": ["yoke.column"], "side": "left", "x": 33, "y": 748.5, "width": 615, "modifier": true, "spot": [0.47, 0.52], "rows": [{"input": "", "label": "Roll", "icon": "axis", "part": "yoke.column", "noNumber": true}, {"input": "", "label": "Pitch", "icon": "axis", "part": "yoke.column", "noNumber": true}]},
+      {"id": "yoke.hat.1", "title": "Hat (left handle)", "parts": ["yoke.hat.1"], "side": "left", "x": 33, "y": 468.6, "width": 615, "modifier": true, "spot": [0.135, 0.33], "rows": [{"input": "", "label": "Press", "icon": "button", "part": "yoke.hat.1"}, {"input": "JOY_BTN_POV1_U", "label": "Up", "icon": "up", "part": "yoke.hat.1"}, {"input": "JOY_BTN_POV1_R", "label": "Right", "icon": "right", "part": "yoke.hat.1"}, {"input": "JOY_BTN_POV1_L", "label": "Left", "icon": "left", "part": "yoke.hat.1"}, {"input": "JOY_BTN_POV1_D", "label": "Down", "icon": "down", "part": "yoke.hat.1"}]},
       {"id": "yoke.button.1", "title": "Button 1 (left handle)", "parts": ["yoke.button.1"], "side": "other", "x": 33, "y": 1581, "width": 615, "modifier": true, "rows": [{"input": "JOY_BTN1", "label": "Press", "icon": "button", "part": "yoke.button.1"}]},
       {"id": "yoke.button.2", "title": "Button 2 (left handle)", "parts": ["yoke.button.2"], "side": "other", "x": 660, "y": 1581, "width": 615, "modifier": true, "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "yoke.button.2"}]},
       {"id": "yoke.button.3", "title": "Button 3 (left handle)", "parts": ["yoke.button.3"], "side": "other", "x": 1287, "y": 1581, "width": 615, "modifier": true, "rows": [{"input": "JOY_BTN3", "label": "Press", "icon": "button", "part": "yoke.button.3"}]},
@@ -142,7 +143,8 @@
       {"id": "yoke.button.8", "title": "Button 8 (right handle)", "parts": ["yoke.button.8"], "side": "other", "x": 660, "y": 1747, "width": 615, "modifier": true, "rows": [{"input": "JOY_BTN8", "label": "Press", "icon": "button", "part": "yoke.button.8"}]}
     ],
     "lines": [
-      {"table": "yoke.hat.1", "points": [[927.5, 519.1], [648, 519.1]]}
+      {"table": "yoke.hat.1", "points": [[927.5, 519.1], [648, 519.1]]},
+      {"table": "yoke.column", "points": [[1497, 799], [648, 799]]}
     ]
   }
 }

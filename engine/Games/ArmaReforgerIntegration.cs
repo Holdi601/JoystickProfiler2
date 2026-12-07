@@ -92,7 +92,7 @@ namespace JoyPro.Engine.Games
 
         private static string PresetFolder()
         {
-            string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string documents = KnownFolders.Documents();
             return Path.Combine(documents, "My Games", "ArmaReforger", "profile", ".save", "settings", "customInputConfigs");
         }
 
@@ -1035,7 +1035,7 @@ namespace JoyPro.Engine.Games
             }
             catch (IOException ex)
             {
-                warnings.Add("Could not read " + path + ": " + ex.Message);
+                warnings.Add("Could not read " + path + ": " + WriteProblems.Text(ex));
                 return false;
             }
             bool bom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;

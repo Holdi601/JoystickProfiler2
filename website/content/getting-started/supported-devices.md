@@ -14,10 +14,17 @@ The list below is JoyPro's device catalog. For a device in it, JoyPro also knows
 - the names of its buttons ("Trigger", "TMS up") instead of "Button 3".
 
 A device that is not in the list still works for binding, import and export. JoyPro asks you once what it is (stick,
-throttle, pedals ...), and the Layout page draws a plain picture for it.
+throttle, pedals ...), and the Layout page draws a plain picture for it. **Use my own picture...** puts a photo of your
+device in its place.
+
+JoyPro shows the wrong model? Press **Wrong device?** on the device's card and pick the real one from the list. JoyPro
+remembers it.
+
+A stick base that takes several grips asks which grip is on it. Do you change grips between aircraft? See
+[[page:how-do-i/grip-per-aircraft.html|Fly each aircraft with its own grip]].
 
 :::tip My device is missing
-Tell us on the [Discord](https://discord.gg/yK4gQA9xgk) or in a GitHub issue. The **support file** (Settings > Help)
+Tell us on the [Discord](https://discord.gg/yK4gQA9xgk) or in a GitHub issue. The **support file** (Settings > **Report a problem**)
 lists your devices with their USB ids; that is all we need to add one.
 :::
 

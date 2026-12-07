@@ -32,6 +32,8 @@
             <Button x:Name="ConfirmButton" Classes="icon accent" Tag="{StaticResource Icon.Check}" Click="ConfirmClicked" />
             <!-- A third answer ("Export first"): another way, a plain button -->
             <Button x:Name="SecondaryButton" Classes="icon accent" Tag="{StaticResource Icon.Check}" Click="SecondaryClicked" IsVisible="False" />
+            <!-- A fourth answer ("Open Windows Security"): a plain button -->
+            <Button x:Name="ThirdButton" Classes="icon" Tag="{StaticResource Icon.Shield}" Click="ThirdClicked" IsVisible="False" />
             <Button x:Name="CancelButton" Classes="icon" Tag="{StaticResource Icon.Close}" Content="{l:T 'Cancel'}" Click="CancelClicked" IsCancel="True" />
         </WrapPanel>
         </Grid>

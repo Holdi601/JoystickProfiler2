@@ -115,6 +115,8 @@ JoyPro 1's "replace entire joystick device". Code: `engine/EngineDeviceReplace.c
   or merge relations, clear or unbind a bind, Replace with `--merge replace`) keep such modifiers the same way; only
   "Delete the ticked modifiers" deletes modifiers. `relations mass merge` keeps the bind when all merged relations are
   bound the same (one input, the same modifiers). Smoke check: `engine/tests/smoke/deviceremove.ps1`.
+- Several devices at once (`--device a --device b`, `--devices a,b`; Settings > Devices "Remove the ones not
+  connected..."): one version of the profile history. A removed device's grips per aircraft go with it.
 
 ## Device names (aliases, `engine devices alias`)
 

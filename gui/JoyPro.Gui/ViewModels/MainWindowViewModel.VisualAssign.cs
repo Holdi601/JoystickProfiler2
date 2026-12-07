@@ -332,7 +332,7 @@ public sealed partial class MainWindowViewModel
         return nameA.Length > 0 && nameA == nameB && (handA.Length == 0 || handB.Length == 0 || handA == handB);
     }
 
-    private static bool SameDevice(string? a, string? b)
+    internal static bool SameDevice(string? a, string? b)
     {
         string left = (a ?? string.Empty).Trim();
         string right = (b ?? string.Empty).Trim();

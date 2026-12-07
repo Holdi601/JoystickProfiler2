@@ -91,6 +91,8 @@ public sealed partial class MainWindowViewModel
         await RefreshRelationsAsync();
         await RefreshBindsAsync();
         await RefreshModifiersAsync();
+        // (2.7.7) the grips per aircraft the setup kept
+        await LoadAircraftGripsAsync();
         RequestAutoSetupStatus(true);
     }
 }

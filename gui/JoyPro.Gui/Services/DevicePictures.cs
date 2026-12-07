@@ -51,6 +51,10 @@ public static class DevicePictures
     public static DevicePictureItem Create(string device, string name, string modelId, Func<string, RefDevice?>? findModel = null,
         Func<Func<string, IProgress<double>?, Task<DeviceImageCache.DownloadResult>>>? download = null, int decodeWidth = 1600)
     {
+        // (2.7.7, a tester's ICP and FSSB before their grip: "not a picture JoyPro can read" for every PNG) A device JoyPro
+        // has no model for still takes the user's own picture, kept under the device's name as the Layout page does.
+        if (modelId.Length == 0 && !string.IsNullOrWhiteSpace(device))
+            modelId = DeviceReferenceService.UnknownDeviceKey(device);
         RefDevice? model = modelId.Length > 0 ? (findModel ?? FindModel)(modelId) : null;
         List<DevicePhoto> photos = ExactPhotos(model, modelId);
         DevicePictureItem item = new(device, name, modelId, photos) { PhotosSwitchedOff = SwitchedOff() };
@@ -89,7 +93,7 @@ public static class DevicePictures
         string? own = null;
         try
         {
-            own = item.ModelId.Length > 0 ? DeviceReferenceService.UserPhoto(item.ModelId) : null;
+            own = item.ModelId.Length > 0 ? DeviceReferenceService.UserPhoto(item.ModelId, item.Device) : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -104,7 +108,7 @@ public static class DevicePictures
             item.OwnPicture = Decode(own, decodeWidth);
             item.OwnFile = item.OwnPicture != null ? own : string.Empty;
         }
-        string mode = DevicePictureChoice.ModeOf(item.ModelId);
+        string mode = DevicePictureChoice.ModeOf(item.ModelId, item.Device);
         item.Mode = mode == DevicePictureChoice.Own && item.HasOwnPicture ? DevicePictureChoice.Own
             : mode == DevicePictureChoice.Photo && item.HasPicture ? DevicePictureChoice.Photo
             : DevicePictureChoice.Drawing;
@@ -152,7 +156,7 @@ public static class DevicePictures
                 }
                 catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
-                    result = new DeviceImageCache.DownloadResult(null, T("The download failed: {0}", ex.Message));
+                    result = new DeviceImageCache.DownloadResult(null, T("The download failed: {0}", UiErrors.Text(ex)));
                 }
                 if (result.File != null && File.Exists(result.File) && Decode(result.File, decodeWidth) is { } bitmap)
                 {
@@ -193,15 +197,15 @@ public static class DevicePictures
         try
         {
             // (the picture already in JoyPro's folder: kept as it is, copying it onto itself would delete it)
-            string? current = DeviceReferenceService.UserPhoto(item.ModelId);
+            string? current = DeviceReferenceService.UserPhoto(item.ModelId, item.Device);
             stored = current != null && string.Equals(Path.GetFullPath(current), Path.GetFullPath(sourceFile!), StringComparison.OrdinalIgnoreCase)
                 ? current
-                : DeviceReferenceService.SetUserPhoto(item.ModelId, sourceFile!);
+                : DeviceReferenceService.SetUserPhoto(item.ModelId, sourceFile!, item.Device);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             item.StatusIsError = true;
-            item.Status = T("The picture could not be copied: {0}", ex.Message);
+            item.Status = T("The picture could not be copied: {0}", UiErrors.Text(ex));
             return false;
         }
         item.OwnPicture = Decode(stored, decodeWidth);

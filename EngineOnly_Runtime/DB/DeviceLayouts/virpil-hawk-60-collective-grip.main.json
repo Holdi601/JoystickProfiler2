@@ -143,32 +143,35 @@
   "note": "the rear hat 2-6 sits on top of the hump at the back of the handle and shows only at its upper edge; the trigger (1) under the handle shows only its edge. The collective axis comes from the Rotor TCS base (marker on the handle); the throttle twist is on the base, not in the photo.",
   "callouts": {
     "version": 1,
-    "width": 1821,
-    "height": 1038,
-    "picture": [414, 19, 1000, 1000],
+    "width": 1814,
+    "height": 1215,
+    "picture": [407, 112, 1000, 1000],
     "rowHeight": 24,
     "mainWidth": 204,
     "modWidth": 132,
-    "otherY": -1,
+    "otherY": 1131,
     "tables": [
-      {"id": "collective.hat.1", "title": "Collective hat 1", "parts": ["collective.hat.1"], "side": "left", "x": 19, "y": 62, "width": 360, "modifier": true, "spot": [0.4, 0.232], "rows": [{"input": "JOY_BTN16", "label": "Press", "icon": "button", "part": "collective.hat.1"}, {"input": "JOY_BTN17", "label": "Up", "icon": "up", "part": "collective.hat.1"}, {"input": "JOY_BTN18", "label": "Right", "icon": "right", "part": "collective.hat.1"}, {"input": "JOY_BTN20", "label": "Left", "icon": "left", "part": "collective.hat.1"}, {"input": "JOY_BTN19", "label": "Down", "icon": "down", "part": "collective.hat.1"}]},
-      {"id": "collective.hat.2", "title": "Collective hat 2", "parts": ["collective.hat.2"], "side": "left", "x": 19, "y": 326, "width": 360, "modifier": true, "spot": [0.458, 0.322], "rows": [{"input": "JOY_BTN7", "label": "Press", "icon": "button", "part": "collective.hat.2"}, {"input": "JOY_BTN8", "label": "Up", "icon": "up", "part": "collective.hat.2"}, {"input": "JOY_BTN9", "label": "Right", "icon": "right", "part": "collective.hat.2"}, {"input": "JOY_BTN11", "label": "Left", "icon": "left", "part": "collective.hat.2"}, {"input": "JOY_BTN10", "label": "Down", "icon": "down", "part": "collective.hat.2"}]},
-      {"id": "collective.hat.3", "title": "Collective hat 3", "parts": ["collective.hat.3"], "side": "right", "x": 1442, "y": 317.5, "width": 360, "modifier": true, "spot": [0.558, 0.334], "rows": [{"input": "JOY_BTN23", "label": "Press", "icon": "button", "part": "collective.hat.3"}, {"input": "JOY_BTN24", "label": "Up", "icon": "up", "part": "collective.hat.3"}, {"input": "JOY_BTN25", "label": "Right", "icon": "right", "part": "collective.hat.3"}, {"input": "JOY_BTN27", "label": "Left", "icon": "left", "part": "collective.hat.3"}, {"input": "JOY_BTN26", "label": "Down", "icon": "down", "part": "collective.hat.3"}]},
-      {"id": "collective.hat.4", "title": "Collective hat 4", "parts": ["collective.hat.4"], "side": "right", "x": 1442, "y": 461.5, "width": 360, "modifier": true, "spot": [0.61, 0.465], "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "collective.hat.4"}, {"input": "JOY_BTN3", "label": "Up", "icon": "up", "part": "collective.hat.4"}, {"input": "JOY_BTN4", "label": "Right", "icon": "right", "part": "collective.hat.4"}, {"input": "JOY_BTN6", "label": "Left", "icon": "left", "part": "collective.hat.4"}, {"input": "JOY_BTN5", "label": "Down", "icon": "down", "part": "collective.hat.4"}]},
-      {"id": "collective.hat.5", "title": "Rocker", "parts": ["collective.hat.5"], "side": "left", "x": 19, "y": 470, "width": 360, "modifier": true, "spot": [0.358, 0.366], "rows": [{"input": "JOY_BTN12", "label": "Press", "icon": "button", "part": "collective.hat.5"}, {"input": "JOY_BTN13", "label": "Up", "icon": "up", "part": "collective.hat.5"}, {"input": "JOY_BTN14", "label": "Down", "icon": "down", "part": "collective.hat.5"}]},
-      {"id": "collective.switch.1", "title": "Toggle", "parts": ["collective.switch.1"], "side": "left", "x": 19, "y": 206, "width": 360, "modifier": true, "spot": [0.486, 0.262], "rows": [{"input": "JOY_BTN21", "label": "Up", "icon": "up", "part": "collective.switch.1"}, {"input": "JOY_BTN22", "label": "Down", "icon": "down", "part": "collective.switch.1"}]},
-      {"id": "collective.button.1", "title": "Lower/trigger button", "parts": ["collective.button.1"], "side": "left", "x": 19, "y": 566, "width": 360, "modifier": true, "spot": [0.426, 0.51], "rows": [{"input": "JOY_BTN1", "label": "Press", "icon": "button", "part": "collective.button.1"}]},
-      {"id": "collective.button.2", "title": "Collective button 2", "parts": ["collective.button.2"], "side": "left", "x": 19, "y": 278, "width": 360, "modifier": true, "spot": [0.318, 0.276], "rows": [{"input": "JOY_BTN15", "label": "Press", "icon": "button", "part": "collective.button.2"}]}
+      {"id": "collective.axis.main", "title": "Collective", "parts": ["collective.axis.main"], "side": "right", "x": 1435, "y": 703, "width": 360, "modifier": true, "spot": [0.62, 0.62], "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "collective.axis.main", "noNumber": true}]},
+      {"id": "collective.axis.throttle_twist", "title": "Throttle twist", "parts": ["collective.axis.throttle_twist"], "side": "other", "x": 19, "y": 1155, "width": 360, "modifier": true, "rows": [{"input": "", "label": "Axis", "icon": "axis", "part": "collective.axis.throttle_twist", "noNumber": true}]},
+      {"id": "collective.hat.1", "title": "Collective hat 1", "parts": ["collective.hat.1"], "side": "left", "x": 19, "y": 203.4, "width": 360, "modifier": true, "spot": [0.4, 0.232], "rows": [{"input": "JOY_BTN16", "label": "Press", "icon": "button", "part": "collective.hat.1"}, {"input": "JOY_BTN17", "label": "Up", "icon": "up", "part": "collective.hat.1"}, {"input": "JOY_BTN18", "label": "Right", "icon": "right", "part": "collective.hat.1"}, {"input": "JOY_BTN20", "label": "Left", "icon": "left", "part": "collective.hat.1"}, {"input": "JOY_BTN19", "label": "Down", "icon": "down", "part": "collective.hat.1"}]},
+      {"id": "collective.hat.2", "title": "Collective hat 2", "parts": ["collective.hat.2"], "side": "left", "x": 19, "y": 395.4, "width": 360, "modifier": true, "spot": [0.458, 0.322], "rows": [{"input": "JOY_BTN7", "label": "Press", "icon": "button", "part": "collective.hat.2"}, {"input": "JOY_BTN8", "label": "Up", "icon": "up", "part": "collective.hat.2"}, {"input": "JOY_BTN9", "label": "Right", "icon": "right", "part": "collective.hat.2"}, {"input": "JOY_BTN11", "label": "Left", "icon": "left", "part": "collective.hat.2"}, {"input": "JOY_BTN10", "label": "Down", "icon": "down", "part": "collective.hat.2"}]},
+      {"id": "collective.hat.3", "title": "Collective hat 3", "parts": ["collective.hat.3"], "side": "right", "x": 1435, "y": 410.5, "width": 360, "modifier": true, "spot": [0.558, 0.334], "rows": [{"input": "JOY_BTN23", "label": "Press", "icon": "button", "part": "collective.hat.3"}, {"input": "JOY_BTN24", "label": "Up", "icon": "up", "part": "collective.hat.3"}, {"input": "JOY_BTN25", "label": "Right", "icon": "right", "part": "collective.hat.3"}, {"input": "JOY_BTN27", "label": "Left", "icon": "left", "part": "collective.hat.3"}, {"input": "JOY_BTN26", "label": "Down", "icon": "down", "part": "collective.hat.3"}]},
+      {"id": "collective.hat.4", "title": "Collective hat 4", "parts": ["collective.hat.4"], "side": "right", "x": 1435, "y": 554.5, "width": 360, "modifier": true, "spot": [0.61, 0.465], "rows": [{"input": "JOY_BTN2", "label": "Press", "icon": "button", "part": "collective.hat.4"}, {"input": "JOY_BTN3", "label": "Up", "icon": "up", "part": "collective.hat.4"}, {"input": "JOY_BTN4", "label": "Right", "icon": "right", "part": "collective.hat.4"}, {"input": "JOY_BTN6", "label": "Left", "icon": "left", "part": "collective.hat.4"}, {"input": "JOY_BTN5", "label": "Down", "icon": "down", "part": "collective.hat.4"}]},
+      {"id": "collective.hat.5", "title": "Rocker", "parts": ["collective.hat.5"], "side": "left", "x": 19, "y": 539.4, "width": 360, "modifier": true, "spot": [0.358, 0.366], "rows": [{"input": "JOY_BTN12", "label": "Press", "icon": "button", "part": "collective.hat.5"}, {"input": "JOY_BTN13", "label": "Up", "icon": "up", "part": "collective.hat.5"}, {"input": "JOY_BTN14", "label": "Down", "icon": "down", "part": "collective.hat.5"}]},
+      {"id": "collective.switch.1", "title": "Toggle", "parts": ["collective.switch.1"], "side": "top", "x": 713, "y": 19, "width": 360, "modifier": true, "spot": [0.486, 0.262], "rows": [{"input": "JOY_BTN21", "label": "Up", "icon": "up", "part": "collective.switch.1"}, {"input": "JOY_BTN22", "label": "Down", "icon": "down", "part": "collective.switch.1"}]},
+      {"id": "collective.button.1", "title": "Lower/trigger button", "parts": ["collective.button.1"], "side": "left", "x": 19, "y": 635.4, "width": 360, "modifier": true, "spot": [0.426, 0.51], "rows": [{"input": "JOY_BTN1", "label": "Press", "icon": "button", "part": "collective.button.1"}]},
+      {"id": "collective.button.2", "title": "Collective button 2", "parts": ["collective.button.2"], "side": "left", "x": 19, "y": 347.4, "width": 360, "modifier": true, "spot": [0.318, 0.276], "rows": [{"input": "JOY_BTN15", "label": "Press", "icon": "button", "part": "collective.button.2"}]}
     ],
     "lines": [
-      {"table": "collective.hat.1", "points": [[814, 251], [400, 251], [400, 91], [379, 91]]},
-      {"table": "collective.switch.1", "points": [[900, 281], [393, 281], [393, 235], [379, 235]]},
-      {"table": "collective.button.2", "points": [[732, 295], [400, 295], [400, 307], [379, 307]]},
-      {"table": "collective.hat.2", "points": [[872, 341], [400, 341], [400, 355], [379, 355]]},
-      {"table": "collective.hat.5", "points": [[772, 385], [400, 385], [400, 499], [379, 499]]},
-      {"table": "collective.button.1", "points": [[840, 529], [400, 529], [400, 595], [379, 595]]},
-      {"table": "collective.hat.3", "points": [[972, 353], [1428, 353], [1428, 346.5], [1442, 346.5]]},
-      {"table": "collective.hat.4", "points": [[1024, 484], [1428, 484], [1428, 490.5], [1442, 490.5]]}
+      {"table": "collective.hat.1", "points": [[807, 344], [393, 344], [393, 232.4], [379, 232.4]]},
+      {"table": "collective.button.2", "points": [[725, 388], [393, 388], [393, 376.4], [379, 376.4]]},
+      {"table": "collective.hat.2", "points": [[865, 434], [393, 434], [393, 424.4], [379, 424.4]]},
+      {"table": "collective.hat.5", "points": [[765, 478], [393, 478], [393, 568.4], [379, 568.4]]},
+      {"table": "collective.button.1", "points": [[833, 622], [393, 622], [393, 664.4], [379, 664.4]]},
+      {"table": "collective.hat.3", "points": [[965, 446], [1421, 446], [1421, 439.5], [1435, 439.5]]},
+      {"table": "collective.hat.4", "points": [[1017, 577], [1421, 577], [1421, 583.5], [1435, 583.5]]},
+      {"table": "collective.axis.main", "points": [[1027, 732], [1435, 732]]},
+      {"table": "collective.switch.1", "points": [[893, 374], [893, 84]]}
     ]
   }
 }

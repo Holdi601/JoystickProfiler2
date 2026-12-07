@@ -632,6 +632,15 @@
       "width": 1000,
       "height": 1000,
       "archive": "https://web.archive.org/web/20241218161250id_/https://shop.brunner-simulation.ch/wp-content/uploads/2023/04/Brunner-Flight-Sim-Yoke.png"
+    },
+    {
+      "model": "brunner-cls-e-mk1",
+      "url": "https://www.brunner-innovation.swiss/wp-content/uploads/2017/12/GER_1160_010B_V001_Bild1.png",
+      "view": "three-quarter",
+      "page": "https://www.brunner-innovation.swiss/product/cls-e-joystick/",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20211022202653id_/https://www.brunner-innovation.swiss/wp-content/uploads/2017/12/GER_1160_010B_V001_Bild1.png",
+      "sha256": "f32499e74141d398afa50c9b28dd91d62acdf04c7c2897acb614ed789b6464d4"
     }
   ]
 }
