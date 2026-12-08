@@ -24,13 +24,13 @@
         <StackPanel Spacing="4">
             <TextBlock Text="{l:T 'Expand to a new aircraft or game'}" FontSize="{DynamicResource JP.FontSize.22}" FontWeight="Bold" />
             <TextBlock TextWrapping="Wrap" Opacity="0.85"
-                       Text="{l:T 'You start flying something new? JoyPro looks at your relations: where one of them does the same in the new aircraft or game, it gets that command (its name, groups, modifiers and input stay). What none of your relations does yet gets new relations on inputs that are free there, laid out the way you lay out yours. You see the plan first; nothing changes before Apply.'}" />
+                       Text="{l:T 'You start flying something new? JoyPro looks at your relations: where one of them does the same in the new aircraft or game, it gets that command (its name, groups, modifiers and input stay). What none of your relations does yet gets new relations on inputs that are free there, laid out the way you lay out yours. You see the plan first; nothing changes before Insert into profile.'}" />
         </StackPanel>
 
         <Grid Grid.Row="1" ColumnDefinitions="340,16,*">
             <!-- 1. The target -->
             <Border Classes="surface" Padding="12">
-                <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
                     <TextBlock Classes="h3" Text="{l:T '1. What do you start playing?'}" />
                     <controls:GameTreeView x:Name="ExpandTargetTreeView" Grid.Row="1" DataContext="{Binding ExpandTargetTree}" />
                     <!-- A module or game newer than JoyPro's command lists: read its controls, then it is in the list. -->
@@ -72,8 +72,8 @@
                             Content="{l:T 'Make the plan'}" Command="{Binding MakeExpandPlanCommand}" IsEnabled="{Binding CanMakeExpandPlan}"
                             ToolTip.Tip="{l:T 'Shows what would join your relations, which new relations go where and what does not fit. Nothing changes yet.'}" />
                     <!-- The same switch as Settings > Games (MainWindowViewModel.AutoExpand.cs). -->
-                    <CheckBox x:Name="AutoExpandNewCheckBox" Grid.Row="6" IsChecked="{Binding AutoExpandNew}" Margin="0,4,0,0"
-                              ToolTip.Tip="{l:T 'When a new aircraft, module or game is installed, or an aircraft of yours gets new commands, JoyPro makes the Expand plan by itself: the sure lines go on your devices in your style, the rest waits for you to check. A notice says what was done, with Undo. Nothing is written into a game before you export.'}">
+                    <CheckBox x:Name="AutoExpandNewCheckBox" Grid.Row="7" IsChecked="{Binding AutoExpandNew}" Margin="0,4,0,0"
+                              ToolTip.Tip="{l:T 'When a new aircraft, module or game is installed, or a game update gives one of your aircraft new commands, JoyPro prepares the Expand plan by itself; nothing changes yet. A notice says what it would add, with Insert into profile, Review and Not now. Nothing is written into a game before you export on the Export page.'}">
                         <TextBlock Text="{l:T 'Automatically expand new aircraft and new commands'}" TextWrapping="Wrap" />
                     </CheckBox>
                 </Grid>
@@ -172,23 +172,11 @@
             </ScrollViewer>
         </Grid>
 
-        <!-- After Apply: what was done and the export; otherwise the ticks and Apply. -->
+        <!-- After Insert into profile: what was done; otherwise the ticks and Apply. -->
         <Grid x:Name="ExpandFooter" Grid.Row="2" RowDefinitions="Auto,Auto" RowSpacing="8">
             <Border Classes="callout" IsVisible="{Binding ExpandApplied}">
                 <StackPanel Spacing="6">
                     <TextBlock Text="{Binding ExpandAppliedText}" TextWrapping="Wrap" FontWeight="SemiBold" />
-                    <ItemsControl ItemsSource="{Binding ExpandExportGames}" IsVisible="{Binding HasExpandExportGames}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="6" /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="models:ExportGameItem">
-                                <Button Classes="icon accent" Tag="{StaticResource Icon.Export}" Content="{l:T 'Export to {0} now', Arg0={Binding Name}}"
-                                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportAfterExpandCommand}" CommandParameter="{Binding}"
-                                        ToolTip.Tip="{l:T 'Writes your profile into the game\'s controls (a backup is made first; the Export page has the options)'}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
                 </StackPanel>
             </Border>
             <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
@@ -197,7 +185,7 @@
                     <TextBlock Text="{Binding ExpandStatus}" TextWrapping="Wrap" Foreground="{DynamicResource JP.WarnTextBrush}" />
                 </StackPanel>
                 <Button Grid.Column="1" Content="{l:T 'Close'}" Click="CloseClicked" />
-                <Button x:Name="ApplyExpandButton" Grid.Column="2" Content="{l:T 'Apply'}" Classes="accent" IsEnabled="{Binding CanApplyExpand}" Click="ApplyClicked"
+                <Button x:Name="ApplyExpandButton" Grid.Column="2" Content="{l:T 'Insert into profile'}" Classes="accent" IsEnabled="{Binding CanApplyExpand}" Click="ApplyClicked"
                         ToolTip.Tip="{l:T 'Writes the ticked lines into your profile in one step; Ctrl+Z (or Undo in the top bar) takes all of it back'}" />
             </Grid>
         </Grid>

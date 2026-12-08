@@ -214,7 +214,7 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         // (2.7.7) The user said it is the base (of several devices of the AB9's name): its grip is asked next.
         if (pickedGrip && known is { Kind: "base" } && catalog.GripsOf(known.Id).Count > 1)
         {
-            DeviceProbe single = new() { VidPid = probe.VidPid, ProductName = probe.ProductName, InstanceName = probe.InstanceName, Buttons = probe.Buttons, Hats = probe.Hats, Axes = probe.Axes };
+            DeviceProbe single = new() { VidPid = probe.VidPid, ProductName = probe.ProductName, InstanceName = probe.InstanceName, Buttons = probe.Buttons, Hats = probe.Hats, Axes = probe.Axes, Related = probe.Related };
             question = DeviceChoices.Question(new DeviceMatch { BaseModel = known, Choices = catalog.GripsOf(known.Id), Method = "choice" }, single, catalog);
         }
         // The engine's model of a USB id that several products share is as much a guess as JoyPro's own: the same question
@@ -653,6 +653,26 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
                 return positions;
             }
         }
+    }
+
+    // (2.7.8) The drawing with the names the user typed into the legend: a part with one input is called what he named
+    // that input, so the tables of the sheet carry his words. The drawing itself when he named nothing.
+    public DeviceSchematic? LegendNamedSchematic()
+    {
+        DeviceSchematic? drawing = Schematic;
+        if (drawing == null || legendTexts.Count == 0)
+            return drawing;
+        DeviceSchematic copy = (DeviceSchematic)drawing.Clone();
+        bool any = false;
+        for (int i = 0; i < copy.Markers.Count; i++)
+        {
+            SchematicMarker m = copy.Markers[i];
+            if (m.Inputs.Count != 1 || !legendTexts.TryGetValue(m.Inputs[0].Input.Length > 0 ? m.Inputs[0].Input : "#" + m.Id, out DeviceReferenceService.LegendText? text) || text.Name.Length == 0)
+                continue;
+            copy.Markers[i] = m.WithName(text.Name);
+            any = true;
+        }
+        return any ? copy : drawing;
     }
 
     private void RebuildMarkers()

@@ -270,7 +270,7 @@ Tilts and twists the device picture with the stick, as if the real stick moved.
 <!-- entry: bind:SelectedHudWidget.ShowButtons -->
 Device widget: held buttons light up (on the button grid, or on the layout picture at their place). Aircraft widget
 (**Controls light up**): the aircraft's control that your pressed button stands for lights up on its stick or
-throttle (the Warthog's TMS up lights the A-10C's TMS).
+throttle (the Warthog's TMS forward lights the A-10C's TMS).
 
 <!-- entry: bind:SelectedHudWidget.ShowChips -->
 Device widget: held buttons show as chips with their names from the device catalog ("Trigger second detent").

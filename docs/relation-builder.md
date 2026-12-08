@@ -662,7 +662,7 @@ relations on my buttons automatically") is on the Binds page.
 
 Relations page > **Expand to a new aircraft or game...** (and the Start page card "New module found" when JoyPro sees
 an installed DCS module or game the profile has nothing of). Pick the target in the game -> aircraft -> seat tree
-(several at once), then **Make the plan**. Nothing changes before **Apply**.
+(several at once), then **Make the plan**. Nothing changes before **Insert into profile**.
 
 - **Joins your relation**: a relation of yours whose function the target has too gets the target's command as one more
   action (the function catalog as Auto Group uses it, then the suggestions; with "Also ask the local AI" the model's
@@ -732,8 +732,8 @@ joined, and the binds of the other aircraft never change. Apply keeps the grip a
 <a id="automatic-expand"></a>
 
 **Automatically expand new aircraft and new commands** (a tick in the Expand window and in Settings > Games, the same
-setting; off until you switch it on; it survives a restart). When it is on, JoyPro does the Expand plan above by
-itself whenever something new turns up:
+setting; off until you switch it on; it survives a restart). When it is on, JoyPro prepares the Expand plan above by
+itself whenever something new turns up and offers it; your profile changes only when you press **Insert into profile**:
 
 - **What counts as new**: an aircraft, module or game installed since the last look (a DCS module folder, Falcon BMS
   installed, ...), and new commands of an aircraft or game your profile already has (a game update that added
@@ -742,24 +742,28 @@ itself whenever something new turns up:
 - **When JoyPro looks**: with the look at the games JoyPro makes anyway (at the start, after the config watcher saw a
   game change, after reading a game's controls again). There is no extra polling; the look and the expand run below
   normal priority, so a running game does not notice them.
-- **What it does**: the same plan as the window (no second implementation). The sure lines are applied: a relation of
+- **What it does**: the same plan as the window (no second implementation), prepared with `relations expand auto --dry-run`
+  (the profile is not touched). **Insert into profile** applies the sure lines: a relation of
   yours that does the same gets the command (its name, groups, modifiers and input stay), new relations go on inputs
   that are free there, in your style. Lines that are not sure (medium or ambiguous matches, unticked lines, inputs that
   would do two things) and functions without a free input are not applied; they wait in a review plan.
-- **The notice**: "XF-88 Raven added: 101 commands placed, 9 to check", with **Review** (the Expand window with that
-  aircraft ticked and what is left as its plan; tick and Apply as usual), **Undo** (takes the automatic expand back in
-  one step, while it is the last change; otherwise use the history) and **Export now** (the normal export of the games
-  that changed, with its usual questions). It never takes the focus; when JoyPro is in the background the taskbar
-  button flashes.
+- **The notice**: "XF-88 Raven: 101 commands ready to place, 9 to check", with **Insert into profile** (applies the sure
+  lines in one history step; the notice then shows **Undo**, which takes exactly that step back while it is the last
+  change, otherwise use the history), **Review** (the Expand window with that aircraft ticked; make the plan, tick and
+  press Insert into profile as usual) and **Not now** (closes it; the same offer is not made again, only something
+  new). After inserting it says "Export your games on the Export page when you are ready." It never takes the focus;
+  when JoyPro is in the background the taskbar button flashes.
 - **Layouts**: the overlay and the HUD show the new aircraft at once (they read the profile). If you make cheat sheets
   per aircraft into a folder (Layout page), the new aircraft's sheets are drawn there for the devices that have a
   picture. The kneeboard pages come with the export.
-- **Nothing is written into a game** by the automatic expand: only the profile changes (one version in the history).
-  The game gets it with your next export or **Export now**.
+- **Nothing is written into a game** by the automatic expand, and neither the notice nor the Expand window has an
+  export button: only the profile changes (one version in the history, and only after Insert into profile). The game
+  gets it with your next export on the Export page.
 - What was undone stays undone: the next look does not expand it again.
 
 Where JoyPro keeps what it knew at the last look: `<JoyPro data folder>\AutoExpand\<profile id>.json` (per profile;
-the data folder is `%LOCALAPPDATA%\JoyPro2`), the review plans next to it. A damaged or missing file is a new start.
+the data folder is `%LOCALAPPDATA%\JoyPro2`), the review plans and `<profile id>.offered.txt` (what the notice
+offered last, so the same offer comes once) next to it. A damaged or missing file is a new start.
 
 Engine: `relations expand targets --known <file>` (the look; its JSON has `AutoExpand` with `Changes`: `Target`,
 `Kind` new-target / new-commands, `Count`; a missing file is written as the start, a look with nothing new keeps the

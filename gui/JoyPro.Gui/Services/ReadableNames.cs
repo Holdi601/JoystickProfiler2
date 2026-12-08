@@ -7,14 +7,14 @@ using System.Linq;
 namespace JoyPro.Gui.Services;
 
 // Inputs and controls in plain words for the Auto-Assign, Setup wizard and Lay out texts: never an input token
-// ("JOY_BTN_POV1_D") or a control id ("stick.hat.tms.press"), always "Hat 1 down", "TMS hat press" or the printed label
+// ("JOY_BTN_POV1_D") or a control id ("stick.hat.tms.press"), always "Hat 1 down", "TMS hat depress" or the printed label
 // (engine/DeviceReference/DeviceVocabulary.cs). The input words go through the translations ("Button {0}", "Hat {0} down").
 public static class ReadableNames
 {
     // "JOY_BTN25" -> "Button 25", "JOY_BTN_POV1_D" -> "Hat 1 down", "JOY_X" -> "X axis"; a keyboard key stays.
     public static string Input(string? input) => Loc.Translate(DeviceVocabulary.InputName(input ?? string.Empty));
 
-    // The printed label when there is one, else the control in plain words ("TMS hat press", "Base button 25") in the
+    // The printed label when there is one, else the control in plain words ("TMS hat depress", "Base button 25") in the
     // app's language: the part ("TMS hat", "Base toggle {0}") and its direction ("press") each through the translations.
     public static string Control(string? control, string? label = null)
     {

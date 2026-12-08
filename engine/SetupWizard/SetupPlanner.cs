@@ -254,6 +254,7 @@ namespace JoyPro.Setup
             // moved other aircraft's essentials around - the F/A-18's flares lost their button to the gear toggle - and the
             // second plan was judged by the essentials placed, which a toggle in place of a pair always lowers: never taken)
             SetupOptions current = options;
+            HashSet<string> localNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // relations the local economy pass made
             if (request.Variants != null && request.Variants.Families.Count > 0)
             {
                 bool auto = SetupVariants.NormalizeStyle(options.ActionStyle) == "auto";
@@ -264,6 +265,7 @@ namespace JoyPro.Setup
                         .Where(f => (f.Kind == "a" || f.Kind == "c") && f.Family.Length > 0).ToList();
                     SetupOptions retry = Clone(current);
                     bool more = false;
+                    List<KeyValuePair<string, string>> added = new List<KeyValuePair<string, string>>();   // family, unit
                     foreach (SetupEconomyFinding finding in waste.Where(f => auto && !asked.ContainsKey(f.Family)))
                     {
                         SetupAircraft known;
@@ -271,7 +273,11 @@ namespace JoyPro.Setup
                         HashSet<string> planes;
                         if (!retry.SingleInputFor.TryGetValue(finding.Family, out planes))
                             retry.SingleInputFor[finding.Family] = planes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                        more |= planes.Add(unit);
+                        if (planes.Add(unit))
+                        {
+                            more = true;
+                            added.Add(new KeyValuePair<string, string>(finding.Family, unit));
+                        }
                     }
                     // (the gear or the flaps without any input in the chosen form while the other form exists - a toggle where
                     // only a latched switch is left: the up / down pair takes it)
@@ -289,7 +295,14 @@ namespace JoyPro.Setup
                     // lesser essential - Star Citizen's decoupled mode - moves; else the second plan must not leave more
                     // essentials of the picked aircraft without an input)
                     if (!(missingAfter < missingBefore || (missingAfter == missingBefore && after < before && EssentialGaps(again) <= EssentialGaps(plan))))
-                        break;
+                    {
+                        // (fix 2.7.8, space-dual-sticks) The second plan moved other aircraft's essentials (the F-16's, the
+                        // F/A-18's): take only the wasting aircraft's own binds from it, one aircraft at a time, where they fit
+                        // around everything else of the first plan - the other aircraft keep every place.
+                        if (added.Count == 0 || !LocalEconomy(ref plan, ref current, ref variants, again, added, request, original, localNames))
+                            break;
+                        continue;
+                    }
                     plan = again;
                     variants = second;
                     current = retry;
@@ -508,6 +521,414 @@ namespace JoyPro.Setup
                 }
             }
             return missing;
+        }
+
+        // (fix 2.7.8, space-dual-sticks: gear on two buttons for the AJS37 while its gunsight range had none, the toggle retry
+        // was never taken because the whole second plan moved the F-16's and the F/A-18's essentials) The economy retry made
+        // local: each aircraft (its seats with it) whose family went to one input takes that form from the second plan into
+        // the first one, on an input the separate buttons freed, and the functions the second plan placed for it and the first
+        // did not (MergeAircraft). Taken only when the first plan's checks find nothing new and fewer problems, and no picked
+        // aircraft loses an essential; no other aircraft's bind moves.
+        private static bool LocalEconomy(ref SetupPlan plan, ref SetupOptions current, ref SetupVariants.Result variants, SetupPlan again,
+            List<KeyValuePair<string, string>> added, SetupRequest request, List<SetupCommand> original, HashSet<string> localNames)
+        {
+            SetupOptions taken = Clone(current);
+            SetupPlan first = plan;
+            bool any = false;
+            int allowed = Math.Max(2, current.Modifiers);
+            Func<SetupPlan, HashSet<string>> problems = p => new HashSet<string>(
+                SetupPlanChecks.Check(p, request.Functions, null, allowed, original, request.Variants).Checks
+                    .SelectMany(c => c.Problems.Select(x => c.Id + "|" + x)), StringComparer.Ordinal);
+            HashSet<string> before = problems(first);
+            foreach (IGrouping<string, KeyValuePair<string, string>> unit in added.GroupBy(a => a.Value, StringComparer.OrdinalIgnoreCase))
+            {
+                HashSet<string> ids = new HashSet<string>(request.Aircraft.Where(p => string.Equals(AircraftGrouping.PlaneOf(p.Value.Game, p.Key), unit.Key, StringComparison.OrdinalIgnoreCase))
+                    .Select(p => p.Key).Concat(new[] { unit.Key }), StringComparer.OrdinalIgnoreCase);
+                List<SetupVariantFamily> families = request.Variants.Families.Where(f => unit.Any(u => string.Equals(u.Key, f.Id, StringComparison.OrdinalIgnoreCase))).ToList();
+                SetupPlan merged = MergeAircraft(first, again, ids, families, request, original);
+                if (merged == null)
+                    continue;
+                HashSet<string> after = problems(merged);
+                if (!after.IsSubsetOf(before) || after.Count >= before.Count || EssentialGaps(merged) > EssentialGaps(first))
+                    continue;
+                HashSet<string> had = new HashSet<string>(first.Relations.Select(r => r.Name), StringComparer.OrdinalIgnoreCase);
+                localNames.UnionWith(merged.Relations.Select(r => r.Name).Where(n => !had.Contains(n)));
+                first = merged;
+                before = after;
+                foreach (KeyValuePair<string, string> family in unit)
+                {
+                    HashSet<string> planes;
+                    if (!taken.SingleInputFor.TryGetValue(family.Key, out planes))
+                        taken.SingleInputFor[family.Key] = planes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    planes.Add(unit.Key);
+                }
+                any = true;
+            }
+            if (!any)
+                return false;
+            // (a relation the pass made is named for its own aircraft: "Landing gear (toggle) [AJS37, AV-8B, M-2000C]")
+            Func<IEnumerable<string>, string> label = planes => " [" + SetupText.Join(planes.Select(a =>
+            {
+                SetupAircraft known;
+                return request.Aircraft.TryGetValue(a, out known) ? AircraftGrouping.DisplayName(known.Game, known.VariantOf.Length > 0 ? known.VariantOf : a) : a;
+            }).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase), 3) + "]";
+            foreach (SetupPlanRelation relation in first.Relations.Where(r => localNames.Contains(r.Name)).ToList())
+            {
+                string bare = Regex.Replace(BareName(relation.Name), @"\s*\(\d+\)$", string.Empty);
+                string name = bare + label(relation.Aircraft);
+                string unique = name;
+                for (int i = 2; first.Relations.Any(r => r != relation && string.Equals(r.Name, unique, StringComparison.OrdinalIgnoreCase)); i++)
+                    unique = name + " (" + i.ToString(CultureInfo.InvariantCulture) + ")";
+                localNames.Remove(relation.Name);
+                localNames.Add(unique);
+                relation.Name = unique;
+                foreach (SetupPlanItem item in relation.Items)
+                    item.RelationName = unique;
+            }
+            plan = first;
+            current = taken;
+            List<SetupCommand> saved = request.Commands;
+            SetupOptions savedOptions = request.Options;
+            try
+            {
+                request.Commands = original;
+                request.Options = taken;
+                variants = SetupVariants.Apply(request, taken);
+            }
+            finally
+            {
+                request.Commands = saved;
+                request.Options = savedOptions;
+            }
+            return true;
+        }
+
+        // The plan with the aircraft ids' family forms taken from the other plan (see LocalEconomy); null when that cannot be
+        // done without touching another aircraft (the user's own binds, no free input for the family's form). The aircraft
+        // keeps every bind of the plan but the family's forms the other plan dropped; the form it has there and the functions
+        // it has placed only there go on that plan's input when it is free for the aircraft, else on an input the dropped
+        // forms freed (the family's own form first on its old input).
+        private static SetupPlan MergeAircraft(SetupPlan plan, SetupPlan other, HashSet<string> ids, List<SetupVariantFamily> families, SetupRequest request, List<SetupCommand> original)
+        {
+            Func<SetupPlanRelation, bool> mine = r => r.Aircraft.Any(ids.Contains);
+            Func<SetupPlanRelation, bool> live = r => !r.Removed && r.Device.Length > 0;
+            if (plan.Relations.Concat(other.Relations).Any(r => (r.Kept || r.Existing) && mine(r)))
+                return null;
+            Func<SetupPlanRelation, string> key = r => r.Function.Length > 0 ? r.Function : "#" + r.Name;
+            Func<SetupPlanRelation, string> where = r => r.Device + "|" + r.Input.ToUpperInvariant() + "|" + r.Modifier + "|" + r.Phase + "|" + (r.IsAxis ? "a" : "b");
+            HashSet<string> familySlots = new HashSet<string>(families.SelectMany(f => f.All), StringComparer.OrdinalIgnoreCase);
+            SetupPlan merged = CopyPlan(plan);
+            HashSet<SetupPlanRelation> copies = new HashSet<SetupPlanRelation>();
+            Dictionary<SetupPlanRelation, SetupPlanRelation> latest = new Dictionary<SetupPlanRelation, SetupPlanRelation>();   // a relation -> its copy
+            Func<SetupPlanRelation, SetupPlanRelation> writable = r =>
+            {
+                SetupPlanRelation now;
+                while (latest.TryGetValue(r, out now))
+                    r = now;
+                if (copies.Contains(r))
+                    return r;
+                SetupPlanRelation copy = CopyRelation(r);
+                merged.Relations[merged.Relations.IndexOf(r)] = copy;
+                copies.Add(copy);
+                latest[r] = copy;
+                return copy;
+            };
+            // (a part joins the relation of its function on that input, else it is a relation of its own)
+            Action<SetupPlanRelation> add = part =>
+            {
+                SetupPlanRelation into = merged.Relations.FirstOrDefault(r => !r.Kept && live(r) && key(r) == key(part) && where(r) == where(part));
+                if (into == null)
+                {
+                    string name = part.Name;
+                    for (int i = 2; merged.Relations.Any(r => string.Equals(r.Name, name, StringComparison.OrdinalIgnoreCase)); i++)
+                        name = part.Name + " (" + i.ToString(CultureInfo.InvariantCulture) + ")";
+                    part.Name = name;
+                    foreach (SetupPlanItem item in part.Items)
+                        item.RelationName = name;
+                    merged.Relations.Add(part);
+                    copies.Add(part);
+                    return;
+                }
+                into = writable(into);
+                into.Aircraft = into.Aircraft.Concat(part.Aircraft).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
+                if (into.Overlap.Count > 0 && !into.Overlap.Contains("*"))
+                    into.Overlap = into.Overlap.Concat(part.Overlap.Count > 0 ? part.Overlap : part.Aircraft).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                into.Nodes.AddRange(part.Nodes);
+                foreach (SetupPlanItem item in part.Items)
+                    item.RelationName = into.Name;
+                into.Items.AddRange(part.Items);
+                foreach (KeyValuePair<string, double> real in part.RealByAircraft)
+                    into.RealByAircraft[real.Key] = real.Value;
+            };
+            HashSet<string> modifierInputs = new HashSet<string>(plan.Modifiers.Select(m => m.Device + "|" + m.Input.ToUpperInvariant()), StringComparer.Ordinal);
+            Func<SetupPlanRelation, bool> fits = part => plan.Inputs.Any(i => i.Device == part.Device && string.Equals(i.Input, part.Input, StringComparison.OrdinalIgnoreCase) && i.IsAxis == part.IsAxis) &&
+                                                          !modifierInputs.Contains(part.Device + "|" + part.Input.ToUpperInvariant()) &&
+                                                          (part.Modifier.Length == 0 || plan.Modifiers.Any(m => m.Name == part.Modifier)) &&
+                                                          SetupPlanEdit.Conflicts(merged, part, part.Device, part.Input, part.Modifier, null).Count == 0;
+            foreach (string a in ids)
+            {
+                HashSet<string> one = new HashSet<string>(new[] { a }, StringComparer.OrdinalIgnoreCase);
+                List<SetupPlanRelation> had = plan.Relations.Where(r => live(r) && r.Aircraft.Contains(a, StringComparer.OrdinalIgnoreCase)).ToList();
+                List<SetupPlanRelation> has = other.Relations.Where(r => live(r) && r.Aircraft.Contains(a, StringComparer.OrdinalIgnoreCase)).ToList();
+                HashSet<string> otherKnows = new HashSet<string>(has.Select(key).Concat(other.NotPlaced.Where(n => n.Aircraft.Contains(a, StringComparer.OrdinalIgnoreCase)).Select(n => n.Function)), StringComparer.OrdinalIgnoreCase);
+                // (the family's forms the other plan has not for this aircraft at all: dropped with the form it has now)
+                List<SetupPlanRelation> dropped = had.Where(r => familySlots.Contains(r.Function) && !otherKnows.Contains(r.Function)).ToList();
+                HashSet<string> hadKeys = new HashSet<string>(had.Select(key), StringComparer.OrdinalIgnoreCase);
+                List<SetupPlanRelation> gained = has.Where(r => !hadKeys.Contains(key(r))).OrderByDescending(r => familySlots.Contains(r.Function) ? 1 : 0).ThenByDescending(r => r.Importance).ToList();
+                if (dropped.Count == 0 && gained.Count == 0)
+                    continue;
+                if (gained.Any(r => r.Overlap.Contains("*")))
+                    return null;
+                // (the aircraft taken out of a relation, or out of its copy made by now)
+                Action<SetupPlanRelation> strip = relation =>
+                {
+                    SetupPlanRelation copy = writable(relation);
+                    SetupPlanRelation stripped = Without(copy, one);
+                    if (stripped.Aircraft.Count == 0)
+                        merged.Relations.Remove(copy);
+                    else
+                        merged.Relations[merged.Relations.IndexOf(copy)] = stripped;
+                    copies.Add(stripped);
+                    latest[copy] = stripped;
+                };
+                foreach (SetupPlanRelation r in dropped)
+                    strip(r);
+                List<SetupPlanRelation> freed = dropped.ToList();
+                int newlyPlaced = 0, essentialPlaced = 0, familyGained = 0, familyEssential = 0;
+                string why = string.Join(", ", families.Select(f => f.Name)) + " on one input; ";
+                Func<string, bool> placedNow = f => merged.Relations.Any(r => live(r) && string.Equals(r.Function, f, StringComparison.OrdinalIgnoreCase) && r.Aircraft.Contains(a, StringComparer.OrdinalIgnoreCase));
+                HashSet<string> commandsOf = new HashSet<string>(original.Where(c => string.Equals(c.Aircraft, a, StringComparison.OrdinalIgnoreCase)).Select(c => c.Function), StringComparer.OrdinalIgnoreCase);
+                HashSet<SetupPlanRelation> done = new HashSet<SetupPlanRelation>();
+                foreach (SetupPlanRelation source in gained)
+                {
+                    if (done.Contains(source))
+                        continue;
+                    bool family = familySlots.Contains(source.Function);
+                    // (fix 2.7.8, owner review: no half pairs - rudder trim left without right) A function with a partner
+                    // (left / right, up / down, + / -, on / off ...) goes in with it: the partner the aircraft has placed
+                    // already, its place in the second plan, or a free or freed input; else neither goes in.
+                    List<KeyValuePair<SetupPlanRelation, List<SetupPlanRelation>>> group = new List<KeyValuePair<SetupPlanRelation, List<SetupPlanRelation>>>();
+                    bool whole = true;
+                    Queue<SetupPlanRelation> next = new Queue<SetupPlanRelation>(new[] { source });
+                    HashSet<string> seen = new HashSet<string>(new[] { source.Function }, StringComparer.OrdinalIgnoreCase);
+                    while (next.Count > 0 && whole)
+                    {
+                        SetupPlanRelation member = next.Dequeue();
+                        bool inGained = gained.Contains(member);
+                        List<SetupPlanRelation> spots = new List<SetupPlanRelation>();
+                        if (inGained && !family)
+                            spots.Add(member);
+                        spots.AddRange(freed.Where(f => f.IsAxis == member.IsAxis));
+                        if (inGained && family)
+                            spots.Add(member);
+                        if (!inGained)
+                            spots.AddRange(FreeSpots(plan, request, member, group.Select(g => g.Key.Device).FirstOrDefault()));
+                        group.Add(new KeyValuePair<SetupPlanRelation, List<SetupPlanRelation>>(member, spots));
+                        if (family)
+                            continue;
+                        foreach (string partner in PartnersOf(request, member.Function).Where(p => commandsOf.Contains(p) && seen.Add(p) && !placedNow(p)))
+                        {
+                            SetupPlanRelation template = gained.FirstOrDefault(r => string.Equals(r.Function, partner, StringComparison.OrdinalIgnoreCase)) ??
+                                                         plan.Relations.Concat(other.Relations).FirstOrDefault(r => !r.Kept && r.Device.Length == 0 && string.Equals(r.Function, partner, StringComparison.OrdinalIgnoreCase) &&
+                                                                                                                     r.Aircraft.Contains(a, StringComparer.OrdinalIgnoreCase));
+                            if (template == null)
+                                whole = false;
+                            else
+                                next.Enqueue(template);
+                        }
+                    }
+                    // (each member an input of its own, free for the aircraft)
+                    List<KeyValuePair<SetupPlanRelation, SetupPlanRelation>> chosen = new List<KeyValuePair<SetupPlanRelation, SetupPlanRelation>>();
+                    HashSet<string> taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (KeyValuePair<SetupPlanRelation, List<SetupPlanRelation>> member in group)
+                    {
+                        if (!whole)
+                            break;
+                        SetupPlanRelation part = Only(member.Key, a);
+                        SetupPlanRelation spot = null;
+                        foreach (SetupPlanRelation candidate in member.Value)
+                        {
+                            part.Device = candidate.Device; part.Input = candidate.Input; part.Control = candidate.Control; part.Label = candidate.Label; part.Modifier = candidate.Modifier;
+                            if (!taken.Contains(where(part)) && fits(part))
+                            {
+                                spot = candidate;
+                                break;
+                            }
+                        }
+                        if (spot == null)
+                        {
+                            whole = false;
+                            break;
+                        }
+                        taken.Add(where(part));
+                        part.Reason = why + (spot == member.Key ? "where the second plan put it" : spot.Name.Length > 0 ? "this input had " + BareName(spot.Name) : "next to the other half of its pair");
+                        chosen.Add(new KeyValuePair<SetupPlanRelation, SetupPlanRelation>(member.Key, part));
+                    }
+                    done.UnionWith(group.Select(g => g.Key));
+                    if (!whole)
+                    {
+                        // (the family's form must have an input; another function stays not placed as in the plan)
+                        if (family)
+                            return null;
+                        continue;
+                    }
+                    foreach (KeyValuePair<SetupPlanRelation, SetupPlanRelation> pick in chosen)
+                    {
+                        SetupPlanRelation member = pick.Key, part = pick.Value;
+                        freed.RemoveAll(f => f.Device == part.Device && string.Equals(f.Input, part.Input, StringComparison.OrdinalIgnoreCase) && f.Modifier == part.Modifier);
+                        // (its not-placed relation of that function no longer names it)
+                        foreach (SetupPlanRelation unplaced in merged.Relations.Where(r => !r.Kept && r.Device.Length == 0 && key(r) == key(member) && r.Aircraft.Contains(a, StringComparer.OrdinalIgnoreCase)).ToList())
+                            strip(unplaced);
+                        add(part);
+                        if (familySlots.Contains(member.Function))
+                        {
+                            familyGained++;
+                            if (EssentialRank(member.Function) < 99)
+                                familyEssential++;
+                            continue;
+                        }
+                        newlyPlaced++;
+                        if (merged.NotPlaced.Any(n => n.Function == member.Function && n.Essential && n.Aircraft.Contains(a, StringComparer.OrdinalIgnoreCase)))
+                            essentialPlaced++;
+                        merged.NotPlaced = merged.NotPlaced.Select(n => n.Function == member.Function && n.Aircraft.Contains(a, StringComparer.OrdinalIgnoreCase) ? WithoutNotPlaced(n, one) : n)
+                            .Where(n => n.Aircraft.Count > 0).ToList();
+                    }
+                }
+                // (its quality counts with the forms swapped and the functions placed now)
+                int at = merged.Quality.FindIndex(q => string.Equals(q.Aircraft, a, StringComparison.OrdinalIgnoreCase));
+                if (at >= 0)
+                {
+                    SetupQuality q = merged.Quality[at];
+                    int droppedEssential = dropped.Count(r => EssentialRank(r.Function) < 99);
+                    merged.Quality[at] = new SetupQuality
+                    {
+                        Aircraft = q.Aircraft, Game = q.Game, Tier = q.Tier, Weight = q.Weight, Score = q.Score,
+                        Placed = q.Placed - dropped.Count + familyGained + newlyPlaced, Total = q.Total - dropped.Count + familyGained,
+                        EssentialPlaced = q.EssentialPlaced - droppedEssential + familyEssential + essentialPlaced, EssentialTotal = q.EssentialTotal - droppedEssential + familyEssential,
+                        KeypadPlaced = q.KeypadPlaced, KeypadTotal = q.KeypadTotal, KeypadWhere = q.KeypadWhere
+                    };
+                }
+            }
+            return merged;
+        }
+
+        // The partners of a function (fix 2.7.8): its on / off pair of the catalog, the other buttons of a separate pair, the
+        // opposite direction of its set, and the function whose readable name differs only in left / right, up / down, + / -,
+        // increase / decrease and the like ("Gunsight range -" and "Gunsight range +").
+        private static readonly string[][] PartnerWords =
+        {
+            new[] { "left", "right" }, new[] { "up", "down" }, new[] { "+", "-" }, new[] { "increase", "decrease" }, new[] { "inc", "dec" },
+            new[] { "more", "less" }, new[] { "on", "off" }, new[] { "extend", "retract" }, new[] { "open", "close" }, new[] { "cw", "ccw" },
+            new[] { "next", "previous" }, new[] { "forward", "aft" }, new[] { "in", "out" }
+        };
+
+        internal static List<string> PartnersOf(SetupRequest request, string id)
+        {
+            List<string> partners = new List<string>();
+            SetupFunction function;
+            if (string.IsNullOrEmpty(id) || request.Functions == null || !request.Functions.TryGetValue(id, out function))
+                return partners;
+            if (function.PairGroup.Length > 0)
+                partners.AddRange(request.Functions.Values.Where(f => f.Id != id && f.PairGroup == function.PairGroup && f.PairRole != function.PairRole).Select(f => f.Id));
+            SetupVariantFamily family;
+            if (request.Variants != null && request.Variants.BySlot.TryGetValue(id, out family) && family.Separate.Contains(id, StringComparer.OrdinalIgnoreCase))
+                partners.AddRange(family.Separate.Where(s => !string.Equals(s, id, StringComparison.OrdinalIgnoreCase)));
+            string[] group = function.Group.Split(':');
+            string opposite = group.Length == 2 ? SetupPhases.Opposite(group[1]) : string.Empty;
+            if (!string.IsNullOrEmpty(opposite) && opposite != group[1])
+                partners.AddRange(request.Functions.Values.Where(f => f.Group == group[0] + ":" + opposite).Select(f => f.Id));
+            string[] words = (function.Name ?? string.Empty).Split(' ');
+            for (int i = 0; i < words.Length; i++)
+            {
+                string[] pair = PartnerWords.FirstOrDefault(p => p.Contains(words[i].ToLowerInvariant()));
+                if (pair == null)
+                    continue;
+                string[] swapped = words.ToArray();
+                swapped[i] = pair[0] == words[i].ToLowerInvariant() ? pair[1] : pair[0];
+                string name = string.Join(" ", swapped);
+                partners.AddRange(request.Functions.Values.Where(f => f.Id != id && string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase)).Select(f => f.Id));
+            }
+            return partners.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        // Free inputs a not-placed function may take next to its partner: the buttons its catalog prefers, the partner's
+        // device first (the plan's conflict check and rules still judge them).
+        private static IEnumerable<SetupPlanRelation> FreeSpots(SetupPlan plan, SetupRequest request, SetupPlanRelation relation, string device)
+        {
+            SetupFunction function;
+            if (request.Functions == null || !request.Functions.TryGetValue(relation.Function, out function) || function.Prefs.Count == 0)
+                return Enumerable.Empty<SetupPlanRelation>();
+            List<Regex> prefs = function.Prefs.Select(p => new Regex("^" + Regex.Escape(p).Replace("\\*", ".*") + "$", RegexOptions.IgnoreCase)).ToList();
+            return plan.Inputs.Where(i => i.IsAxis == relation.IsAxis && prefs.Any(p => p.IsMatch(i.Control ?? string.Empty)))
+                .OrderBy(i => i.Device == device ? 0 : 1)
+                .Select(i => new SetupPlanRelation { Device = i.Device, Input = i.Input, Control = i.Control ?? string.Empty, Label = i.Label ?? string.Empty, IsAxis = i.IsAxis });
+        }
+
+        private static bool ItemOf(SetupPlanItem item, HashSet<string> ids)
+        {
+            return item.Seat.Length > 0 ? ids.Contains(item.Seat) : ids.Contains(item.Plane);
+        }
+
+        private static SetupPlan CopyPlan(SetupPlan plan)
+        {
+            return new SetupPlan
+            {
+                Version = plan.Version, Games = plan.Games, Priorities = plan.Priorities, ModifiersWanted = plan.ModifiersWanted, PreferFewer = plan.PreferFewer,
+                Realism = plan.Realism, Seed = plan.Seed, PhaseLayers = plan.PhaseLayers, HeadTracking = plan.HeadTracking, CockpitSource = plan.CockpitSource,
+                Devices = plan.Devices, Rules = plan.Rules, Inputs = plan.Inputs, Modifiers = plan.Modifiers, Relations = plan.Relations.ToList(),
+                NotPlaced = plan.NotPlaced.ToList(), Quality = plan.Quality.ToList(), ActionStyle = plan.ActionStyle, ActionStyleFor = plan.ActionStyleFor,
+                KeyboardModifier = plan.KeyboardModifier, OnlyAircraft = plan.OnlyAircraft, Variants = plan.Variants, Notes = plan.Notes, Warnings = plan.Warnings,
+                AircraftGrips = plan.AircraftGrips, GripAnswers = plan.GripAnswers
+            };
+        }
+
+        private static SetupPlanRelation CopyRelation(SetupPlanRelation r)
+        {
+            return new SetupPlanRelation
+            {
+                Name = r.Name, Function = r.Function, FunctionName = r.FunctionName, Category = r.Category, IsAxis = r.IsAxis, Existing = r.Existing, Kept = r.Kept,
+                KeptName = r.KeptName, OwnBinds = r.OwnBinds, Removed = r.Removed, Nodes = r.Nodes.ToList(), Aircraft = r.Aircraft.ToList(), Overlap = r.Overlap.ToList(),
+                Importance = r.Importance, Device = r.Device, Input = r.Input, Control = r.Control, Label = r.Label, Modifier = r.Modifier, Score = r.Score,
+                RealMatch = r.RealMatch, RealKnown = r.RealKnown, RealByAircraft = new Dictionary<string, double>(r.RealByAircraft, StringComparer.OrdinalIgnoreCase),
+                Phase = r.Phase, Reason = r.Reason, Items = r.Items.Select(CopyItem).ToList(), Share = r.Share
+            };
+        }
+
+        private static SetupPlanItem CopyItem(SetupPlanItem i)
+        {
+            return new SetupPlanItem { Game = i.Game, Plane = i.Plane, Seat = i.Seat, Function = i.Function, RelationName = i.RelationName, Action = i.Action, GameTitle = i.GameTitle, GameDescription = i.GameDescription };
+        }
+
+        // A copy of the relation without the aircraft ids (its commands, aircraft keys and rows for them).
+        private static SetupPlanRelation Without(SetupPlanRelation r, HashSet<string> ids)
+        {
+            SetupPlanRelation copy = CopyRelation(r);
+            copy.Aircraft.RemoveAll(ids.Contains);
+            copy.Overlap.RemoveAll(ids.Contains);
+            copy.Nodes.RemoveAll(n => ids.Contains(n.Aircraft));
+            copy.Items.RemoveAll(i => ItemOf(i, ids));
+            foreach (string id in ids)
+                copy.RealByAircraft.Remove(id);
+            return copy;
+        }
+
+        // A copy of the relation for one aircraft only.
+        private static SetupPlanRelation Only(SetupPlanRelation r, string aircraft)
+        {
+            HashSet<string> one = new HashSet<string>(new[] { aircraft }, StringComparer.OrdinalIgnoreCase);
+            SetupPlanRelation copy = CopyRelation(r);
+            copy.Aircraft = new List<string> { aircraft };
+            copy.Overlap = r.Overlap.Contains("*") ? copy.Overlap : new List<string> { aircraft };
+            copy.Nodes = r.Nodes.Where(n => one.Contains(n.Aircraft)).ToList();
+            copy.Items = copy.Items.Where(i => ItemOf(i, one)).ToList();
+            copy.RealByAircraft = copy.RealByAircraft.Where(p => one.Contains(p.Key)).ToDictionary(p => p.Key, p => p.Value, StringComparer.OrdinalIgnoreCase);
+            return copy;
+        }
+
+        private static SetupNotPlaced WithoutNotPlaced(SetupNotPlaced n, HashSet<string> ids)
+        {
+            return new SetupNotPlaced { Relation = n.Relation, Function = n.Function, Category = n.Category, Importance = n.Importance, Reason = n.Reason, Essential = n.Essential,
+                                        Aircraft = n.Aircraft.Where(a => !ids.Contains(a)).ToList(), Items = n.Items.Where(i => !ItemOf(i, ids)).ToList() };
         }
 
         private static SetupPlan PlanWithVariants(SetupRequest request, SetupOptions options, List<SetupCommand> original, out SetupVariants.Result variants)

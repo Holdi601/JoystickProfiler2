@@ -75,7 +75,8 @@ More: [[page:how-do-i/dcs-kneeboard.html|See my binds on the DCS kneeboard]].
 
 Pictures of your devices with every bind written next to the buttons, to print or to keep on a second screen. Tick the
 devices, games and aircraft, choose **Overview per device** and/or **One per aircraft**, press **Create cheat sheets**.
-The pictures (PNG) go into the output folder; the preview shows them.
+The pictures (PNG) go into the output folder; the preview shows them. The device chips show the short name of each
+device; a short tail only tells two identical devices apart.
 
 ![The Cheat sheets section](shot:layout-cheat-sheets)
 
@@ -110,8 +111,21 @@ and what Edit mode works on.
 JoyPro identifies a device by its USB id, its name and the inputs it reports, against a catalog of several hundred
 models. When it cannot tell (a base with exchangeable grips, one USB id for several products, an unknown device), it
 asks over the picture: **Which one is it?** with tiles of the candidates, **Most likely** first, **Keep the most
-likely**, **Not listed: search the catalog**, **Not now**. For an unknown device you also pick its kind. **Model... >
-Choose another model...** asks again at any time.
+likely**, **Not listed: search the catalog**, **Not now**. For an unknown device you also pick its kind (the window
+**Which device is this?** lists every kind under **Not in the list?**). **Model... > Choose another model...** asks
+again at any time.
+
+- **Two products, one USB id.** The WinCtrl F/A-18 UFC with the HUD panel: the first UFC (UFC1 + HUD1, with three
+  switches along its top edge) and the CarrierAce UFC 2.0 + HUD report the same name and id. JoyPro asks which one you have; each
+  has its own keys and picture.
+- **MOZA MTP throttle and MTLP panel** together on the AB9's RJ11 port show up in Windows as one extra device named
+  like the AB9. **Which MOZA device is this?** offers **MOZA MTP Throttle + MTLP panel (on the AB9)**. The throttle's
+  controls are known; place the panel's switches with the marker assistant.
+- **A grip JoyPro cannot see** (for example a third-party grip on a MOZA AB9): JoyPro first offers grips for the hand in
+  the device's name, then grips from the maker of your other devices ("same maker as your WinCtrl F/A-18 Takeoff
+  Panel").
+- **Several devices with the same name** (a MOZA AB9 and a throttle on its port, SimHub bridges) show the part of their
+  id that differs, and each keeps its own picture.
 
 ### A grip per aircraft
 
@@ -137,7 +151,8 @@ them in a minute:
 Without the device at hand, **Now place: X** names the next input; a click puts it there, **Later** asks for it after
 the others, and the inputs without a place are chips you can drag onto the picture. **Undo** takes the last placement
 back; **Skip** goes to the next input; **Stop** pauses. **More** holds Axis, Stop, **Add control** (a control JoyPro does
-not know: button, switch, hat, mini-stick, encoder, axis) and **Remove from picture**.
+not know: button, switch, hat, mini-stick, encoder, axis) and **Remove from picture**. A hat of a generic stick is
+named "Hat 1", "Hat 2" ...
 
 ![The marker assistant on a button box JoyPro has no drawing of: place the inputs one by one](shot:layout-markers)
 
@@ -156,6 +171,10 @@ titles. In Edit mode you drag a table (it gets pinned), its right edge, a line's
 has **Modifier column**, **Row + / Row −**, **Pinned**, **Re-route line**, **Remove line**, **Split into single
 tables**, **Group again**, **Auto arrange** and **Reset**. A relation dragged from **Drag a relation onto a row** and
 dropped on a row binds it there.
+
+The names you type into the legend for a button are the headers of its table ("Weapon release" instead of "Thumb
+button 1"), also in the grouped tables. TMS, DMS and CMS hats read **forward / aft / left / right / depress**, as printed
+on the grips, in the tables, the cheat sheets and every text.
 
 ![Tables and lines on a device picture](shot:layout-tables)
 

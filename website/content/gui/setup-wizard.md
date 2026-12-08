@@ -76,7 +76,8 @@ for". Change a role in its list. The box on the right says in words how JoyPro w
 
 - **One device per hand**: a second stick for the same hand gets "unused" unless you choose otherwise.
 - **Grip:** a base that takes several grips asks for the grip (a MOZA AB9 lists MOZA's grips first, then the WinWing,
-  Virpil and Thrustmaster grips that fit it on MOZA's adapters). The grip you pick is used everywhere in JoyPro.
+  Virpil and Thrustmaster grips that fit it on MOZA's adapters). When JoyPro cannot see the grip, it first offers grips
+  from the maker of your other devices. The grip you pick is used everywhere in JoyPro.
 - **I swap grips on this base between aircraft**: tick it only if you change grips on that base between aircraft
   (unticked at first; most people own one grip). Only then the Priorities step asks which grip each aircraft is flown
   with. See [[page:how-do-i/grip-per-aircraft.html|Fly each aircraft with its own grip]].
@@ -133,6 +134,8 @@ JoyPro makes the plan. The page shows:
   ...). **Every function like this**: **Automatic** (one button when your buttons run short, one per position when
   there is room; never both), **One button (toggle or next)** or **Several buttons (one per position)**; **Per
   function** gives single functions an answer of their own. A change takes effect with **Make the plan again**.
+  Aircraft outside your list get the one-button gear or flaps toggle when that frees a button for a more important
+  function of theirs; the aircraft on your list keep every place.
 - **How JoyPro did it**: what did not fit for your aircraft and what you can do about it, by game and aircraft.
 - **Pictures of your devices**: **Download the original picture** of each device or **Use my own picture...** (see
   step 5).

@@ -725,6 +725,23 @@ public sealed class DeviceReferenceTests : IDisposable
         });
     }
 
+    // (2.7.8) A generic stick's hat is "Hat 1", never "Press (not mapped)" (the name of its press row without an input).
+    [Fact]
+    public void GenericStick_HatIsNamedAsAHat_NotByItsUnmappedPress()
+    {
+        AvaloniaRenderThread.Run(() =>
+        {
+            const string device = "Home Made Stick {11111111-0000-0000-0000-000000000002}";
+            DeviceReferenceViewModel vm = new() { VendorPhotosEnabled = false };
+            AvaloniaRenderThread.Wait(Done(vm.ShowDeviceAsync(new DeviceProbe { ProductName = "Home Made Stick", InstanceName = device, Buttons = 4, Hats = 1, Axes = ["JOY_X"] }, device)));
+            Assert.True(vm.IsGeneric);
+            ReferenceMarker hat = vm.MarkerOf("JOY_BTN_POV1_U")!;
+            Assert.DoesNotContain("not mapped", hat.Name, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("hat", hat.Name, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain(vm.Markers, m => m.Name.Contains("not mapped", StringComparison.OrdinalIgnoreCase));
+        });
+    }
+
     // ------------------------------------------------------------------ marker assistant
 
     [Fact]

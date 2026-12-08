@@ -274,7 +274,7 @@ namespace JoyPro.Engine
                     addOnShape = !(device.AxisSlots.Count == reporting.Reports[0] && device.ButtonCount == reporting.Reports[1] && device.PovCount == reporting.Reports[2]);
                     if (addOnShape)
                     {
-                        List<KbDevice> fits = reporting.AddOns.Select(a => kb.FirstOrDefault(k => string.Equals(k.Id, a, StringComparison.OrdinalIgnoreCase))).Where(a => a != null)
+                        List<KbDevice> fits = reporting.AddOns.Select(a => kb.FirstOrDefault(k => string.Equals(k.Id, a, StringComparison.OrdinalIgnoreCase))).Where(a => a != null && a.Combines.Count == 0)
                             .Where(a => (device.AxisSlots.Count > 0) == (a.Axes.Count > 0) && MaxButton(a) <= device.ButtonCount).ToList();
                         addOn = fits.Count == 1 ? fits[0] : null;
                         if (addOn == null)

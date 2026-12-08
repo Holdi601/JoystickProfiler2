@@ -121,6 +121,51 @@ try {
     Assert-True ($syncAccept.ExitCode -eq 0) ("sync accept failed: " + $syncAccept.Output)
     Assert-True ((SyncJson (Run-Engine @("sync", "status", "--game", "DCS", "--path", $syncDcsRoot)).Output).Games[0].State -eq "unchanged") "sync accept should mark the config as known."
 
+    # ---- DCS: several profiles (2.7.8, docs/sync-watcher.md#several-profiles) ------------------------------------
+    # A tester took DCS changes into a second profile; his main profile was never offered them (the record was per
+    # game). Now each profile keeps its own record: A takes the game's change, B is still offered it; another profile's
+    # export is no change made in the game; a profile that never synced with DCS is not asked (checked with the War
+    # Thunder profile below).
+    $profA = Join-Path $syncRoot "prof-a.pr0file"
+    $profB = Join-Path $syncRoot "prof-b.pr0file"
+    $profRoot = Join-Path $syncRoot "prof-saved-games"
+    foreach ($prof in @($profA, $profB)) {
+        Run-Engine @("--profile", $prof, "relations", "add", "Prof Fire", "--button", "--node", "DCS:d3001pnilunilcd2vd1vpnilvunil:F-16C_50", "--device", $syncStick, "--input", "JOY_BTN3", "--text") | Out-Null
+    }
+    Assert-True ((Run-Engine @("--profile", $profA, "dcs", "export", $profRoot, "--text")).ExitCode -eq 0) "dcs export (profile A) failed."
+    Assert-True ((Run-Engine @("--profile", $profB, "dcs", "export", $profRoot, "--text")).ExitCode -eq 0) "dcs export (profile B) failed."
+    Assert-True (@(Get-ChildItem -Path (Join-Path $env:JOYPRO_DATA_DIR "Sync\profiles") -Directory).Count -ge 2) "each exporting profile should keep its own record in <data>\Sync\profiles."
+    $profFile = @(Get-ChildItem -Path (Join-Path $profRoot "Config\Input\F-16C_50\joystick") -Filter "*.diff.lua")[0].FullName
+    $profText = [System.IO.File]::ReadAllText($profFile).Replace("`r`n", "`n")
+    $profText = $profText.Replace("  [""keyDiffs""] = {`n", "  [""keyDiffs""] = {`n    [""d3004pnilunilcd2vd1vpnilvunil""] = {`n      [""name""] = ""Game Prof"",`n      [""added""] = {`n        [1] = {`n          [""key""] = ""JOY_BTN4"",`n        },`n      },`n    },`n")
+    [System.IO.File]::WriteAllText($profFile, $profText.Replace("`n", "`r`n"), $syncUtf8)
+    $profStatusA = SyncJson (Run-Engine @("--profile", $profA, "sync", "status", "--game", "DCS", "--path", $profRoot)).Output
+    Assert-True ($profStatusA.Games[0].State -eq "changed") ("profile A should see the game's change: " + ($profStatusA.Games[0] | ConvertTo-Json -Depth 3))
+    Assert-True ([string]$profStatusA.Games[0].ChangedUtc -ne "") "sync status should say when the game wrote the changed file (ChangedUtc)."
+    $profDiffA = SyncJson (Run-Engine @("--profile", $profA, "sync", "diff", "--game", "DCS", "--path", $profRoot)).Output
+    $profAdded = @($profDiffA.Changes | Where-Object { $_.ActionId -eq "d3004pnilunilcd2vd1vpnilvunil" })
+    Assert-True ($profAdded.Count -eq 1 -and @($profDiffA.Changes).Count -eq 1) ("profile A should be offered the one new bind: " + ($profDiffA | ConvertTo-Json -Depth 3))
+    $profChoices = Join-Path $syncRoot "prof-choices.json"
+    SyncChoices $profChoices @(@{ Id = $profAdded[0].Id; Target = "new"; Name = "Game Prof" })
+    $profApply = Run-Engine @("--profile", $profA, "sync", "apply", "--game", "DCS", "--path", $profRoot, "--choices", $profChoices)
+    Assert-True ($profApply.ExitCode -eq 0) ("sync apply (profile A) failed: " + $profApply.Output)
+    Assert-True ((SyncJson (Run-Engine @("sync", "status", "--game", "DCS", "--path", $profRoot)).Output).Games[0].State -eq "unchanged") "after A took it, the game's record knows the state."
+    Assert-True ((SyncJson (Run-Engine @("--profile", $profA, "sync", "status", "--game", "DCS", "--path", $profRoot)).Output).Games[0].State -eq "unchanged") "profile A has the change now."
+    # Profile B never got it: still offered, with its own record.
+    $profStatusB = SyncJson (Run-Engine @("--profile", $profB, "sync", "status", "--game", "DCS", "--path", $profRoot)).Output
+    Assert-True ($profStatusB.Games[0].State -eq "changed" -and $profStatusB.Games[0].ProfileRecord) ("profile B should still be offered the change A took: " + ($profStatusB.Games[0] | ConvertTo-Json -Depth 3))
+    $profDiffB = SyncJson (Run-Engine @("--profile", $profB, "sync", "diff", "--game", "DCS", "--path", $profRoot)).Output
+    Assert-True (@($profDiffB.Changes | Where-Object { $_.ActionId -eq "d3004pnilunilcd2vd1vpnilvunil" -and $_.Kind -eq "added" }).Count -eq 1 -and @($profDiffB.Changes).Count -eq 1) ("profile B's diff should hold the new bind: " + ($profDiffB | ConvertTo-Json -Depth 3))
+    Assert-True ((Run-Engine @("--profile", $profB, "sync", "accept", "--game", "DCS", "--path", $profRoot)).ExitCode -eq 0) "sync accept (profile B) failed."
+    Assert-True ((SyncJson (Run-Engine @("--profile", $profB, "sync", "status", "--game", "DCS", "--path", $profRoot)).Output).Games[0].State -eq "unchanged") "after B ignored it, B is not asked again."
+    # Another profile's export is no change made in the game: B is not asked about A's export.
+    Run-Engine @("--profile", $profA, "relations", "add", "Prof Extra", "--button", "--node", "DCS:d3002pnilunilcd2vd1vpnilvunil:F-16C_50", "--device", $syncStick, "--input", "JOY_BTN8", "--text") | Out-Null
+    Assert-True ((Run-Engine @("--profile", $profA, "dcs", "export", $profRoot, "--text")).ExitCode -eq 0) "dcs export (profile A, again) failed."
+    Assert-True ((SyncJson (Run-Engine @("--profile", $profB, "sync", "status", "--game", "DCS", "--path", $profRoot)).Output).Games[0].State -eq "unchanged") "profile B must not be asked about profile A's export."
+    # A later change in the game (checked again with the War Thunder profile, which never synced with DCS).
+    [System.IO.File]::AppendAllText($profFile, "`r`n-- touched by the game`r`n")
+    Assert-True ((SyncJson (Run-Engine @("--profile", $profB, "sync", "status", "--game", "DCS", "--path", $profRoot)).Output).Games[0].State -eq "changed") "a new change in the game is offered to B again."
+
     # ---- DCS: a new bind on a button other aircraft use joins that button's relation (tester report on 2.4.1) -------
     # Only the Hornet's file changes; "Shared Btn" binds JOY_BTN5 for the F-16 only. Up to 2.4.1 the take-over only
     # looked at relations of the changed aircraft and made a relation of its own; the DCS import "add to my profile"
@@ -219,6 +264,11 @@ try {
     $syncWtStatus = SyncJson (Run-Engine @("sync", "status", "--game", "WarThunder", "--path", $syncBlk)).Output
     Assert-True ($syncWtStatus.Games[0].State -eq "unchanged") ("sync status after the War Thunder export should be unchanged: " + $syncWtStatus.Games[0].State)
     Assert-True (@($syncWtStatus.Games[0].ProcessNames) -contains "aces") "sync status should name the game's process (the watcher waits for it to exit)."
+    # The War Thunder profile never exported to nor imported from DCS: the DCS change of the several-profiles test is not
+    # offered to it (2.7.8), while the game's record still counts it as changed.
+    $profNever = SyncJson (Run-Engine @("--profile", $syncWtProfile, "sync", "status", "--game", "DCS", "--path", $profRoot)).Output
+    Assert-True ($profNever.Games[0].State -eq "unchanged" -and $profNever.Games[0].ProfileNotSynced) ("a profile that never synced with DCS must not be asked about it: " + ($profNever.Games[0] | ConvertTo-Json -Depth 3))
+    Assert-True ((SyncJson (Run-Engine @("sync", "status", "--game", "DCS", "--path", $profRoot)).Output).Games[0].State -eq "changed") "the game's record still counts the DCS change."
 
     # The game: rockets on the button both WT Shared relations use, a dead zone, the gear button removed; key order
     # and number format changes are no change (War Thunder rewrites machine.blk on exit).

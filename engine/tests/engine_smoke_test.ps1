@@ -3561,6 +3561,10 @@ return diff
         if ($smokeNeedingGameData -contains $gameSmoke.Name -and (Skip-WithoutGameData ("smoke\" + $gameSmoke.Name))) {
             continue
         }
+        # JOYPRO_SMOKE_FROM=<part.ps1>: resume a stopped run at that part (the parts before it are skipped).
+        if ($env:JOYPRO_SMOKE_FROM -and [string]::CompareOrdinal($gameSmoke.Name, $env:JOYPRO_SMOKE_FROM) -lt 0) {
+            continue
+        }
         Write-Host ("Smoke: " + $gameSmoke.Name)
         . $gameSmoke.FullName
     }

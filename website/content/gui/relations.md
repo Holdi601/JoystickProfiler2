@@ -35,6 +35,9 @@ walk-through with diagrams and the in-game meaning is on [[page:flows/relations.
 - With the **Games** filter on one aircraft ("DCS World: F-100D") the open relation still shows all its actions, so
   nothing is edited by mistake: the ones for the F-100D come first with a blue edge and **Filter: F-100D**, the rest
   is folded in **Other aircraft (n)**; a click opens it.
+- The **Games and aircraft** filter (Relations and Binds page) lists the aircraft by their names ("AV-8B N/A",
+  "F-14B(U)", "AH-64D BLK.II"); the file name is in the tooltip, and the filter box finds both. DCS input layers such
+  as Command Menu and Default are marked "not an aircraft" and come last. The chips under the bar use the same names.
 - **Suggest missing (n)** on the open relation lists what other games and aircraft lack; **More > Suggest missing
   for every relation...** does all relations at once.
 - The function chip says which function JoyPro thinks the relation is; change it if the guess is wrong (it steers the
@@ -778,16 +781,16 @@ them (another relation starts with them folded). The filter's own actions stand 
 **Expand to a new aircraft or game...** (under the relation list): opens the Expand window. Tick what you start
 playing (a DCS aircraft or some of its seats, or a whole game) and press **Make the plan**. Your relations get the
 new aircraft's command where they do the same; the rest goes on inputs that are free there, the way you lay out
-yours. Nothing changes before **Apply**. See [[page:how-do-i/expand-to-new-aircraft.html|Give a new aircraft my buttons]].
+yours. Nothing changes before **Insert into profile**. See [[page:how-do-i/expand-to-new-aircraft.html|Give a new aircraft my buttons]].
 
 <!-- entry: bind:AutoExpandNew -->
 <!-- easy: New aircraft get your buttons by themselves. -->
 **Automatically expand new aircraft and new commands**: off until you switch it on (the same tick as in the Expand
 window; kept for the next start). When a new aircraft, module or game is installed, or a game update gives one of your
-aircraft new commands, JoyPro makes the [[page:how-do-i/expand-to-new-aircraft.html|Expand]] plan by itself: the sure
-lines go on your devices in your style, the rest waits in a plan for you to check. A notice says what was done, with
-**Review**, **Undo** and **Export now**. Switching it on makes what is installed now the start. In the game: nothing
-changes before you export.
+aircraft new commands, JoyPro prepares the [[page:how-do-i/expand-to-new-aircraft.html|Expand]] plan by itself. Nothing
+changes yet: a notice says what it would add ("F-4E Phantom II: 41 commands ready to place, 3 to check") with
+**Insert into profile** (the sure lines in one step, then **Undo**), **Review** and **Not now**. Switching it on makes
+what is installed now the start. In the game: nothing changes before you export on the Export page.
 
 <!-- entry: MakeExpandPlanCommand -->
 <!-- easy: Shows what would change. Nothing changes yet. -->
@@ -832,17 +835,13 @@ Bind the ones you need yourself on the Binds page.
 **Tick all shown** (Expand window): ticks every line that is shown (the Show buttons decide which).
 
 <!-- entry: TickNoExpandLinesCommand -->
-**Untick all shown** (Expand window): unticks every line that is shown; unticked lines are left out when you apply.
+**Untick all shown** (Expand window): unticks every line that is shown; unticked lines are left out when you insert them into the profile.
 
 <!-- entry: click:ApplyClicked -->
-**Apply** (Expand window): writes the ticked lines into your profile as one change: the actions go into your relations,
-the new relations get their inputs. Ctrl+Z (or Undo in the top bar) takes all of it back. Then the window offers the
-export of the game. Engine: [[cli:relations expand]] `--apply`. In the game: after the export your buttons work in the
+**Insert into profile** (Expand window): writes the ticked lines into your profile as one change: the actions go into your relations,
+the new relations get their inputs. Ctrl+Z (or Undo in the top bar) takes all of it back. Then export the game on
+the Export page. Engine: [[cli:relations expand]] `--apply`. In the game: after the export your buttons work in the
 new aircraft or game.
 
-<!-- entry: label:Export to {0} now -->
-**Export to ... now** (Expand window, after Apply): writes your profile into that game's controls, as the Export
-page's button for one game does (a backup is made first).
-
 <!-- entry: click:CloseClicked -->
-**Close** (Expand window): closes the window. Before Apply nothing has changed.
+**Close** (Expand window): closes the window. Before Insert into profile nothing has changed.

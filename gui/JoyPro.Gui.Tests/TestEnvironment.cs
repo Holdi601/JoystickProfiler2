@@ -68,6 +68,9 @@ internal static class TestEnvironment
         // manifest. The pack tests use their own local feeds (CockpitPicturePackTests).
         System.Environment.SetEnvironmentVariable(CockpitPicturePacks.FeedVariable, Path.Combine(Path.GetTempPath(), "JoyPro2.Gui.Tests", "no-picture-feed"));
         ProblemReporter.FolderOverride = Path.Combine(Path.GetTempPath(), "JoyPro2.Gui.Tests", "problem-reports");
+        // Reports ("Send report", automatic and "Wrong device?" reports) never reach the real relay, which opens public
+        // GitHub issues (issue #10 was opened by AllViewModelCommands_ExecuteWithoutThrowing): only a test's fake relay.
+        AutoReportSender.BlockShippedRelay = true;
         // The engine the tests start keeps its data (game folders, hidden games, sync records, last profile) in
         // JOYPRO_DATA_DIR: a fresh folder per run, never the user's %LOCALAPPDATA%\JoyPro or Documents\JoyPro.
         // Tests that need their own folder set and restore it themselves.

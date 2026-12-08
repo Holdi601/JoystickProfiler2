@@ -46,8 +46,10 @@ namespace JoyPro.Gui.ViewModels
     // Automatically expand new aircraft and new commands (opt-in, Settings > Games and the Expand window): the look at the
     // games the Start page does anyway (start scan, the config watcher, a command-list refresh) also asks the engine what
     // is new since the last look (relations expand targets --known <file>); when something is, "relations expand auto"
-    // applies the sure lines of the Expand plan in one history step and leaves the rest in a review plan. A notice says
-    // what was done, with Review, Undo and Export now; nothing is written into a game here (the export stays the user's).
+    // only prepares the plan (relations expand auto --dry-run: the profile stays as it is). A notice says what it would add
+    // with Insert into profile (applies the sure lines in one history step, then Undo takes that step back), Review (the
+    // Expand window) and Not now. What was offered is kept, so the same offer does not come at every start. Nothing is
+    // written into a game here (the export is the user's, on the Export page).
     public partial class MainWindowViewModel
     {
         // Off by default; Settings and the Expand window show the same switch (ui-settings.json).
@@ -65,9 +67,12 @@ namespace JoyPro.Gui.ViewModels
         [ObservableProperty]
         private string autoExpandNoticeStatus = string.Empty;
 
-        public ObservableCollection<ExportGameItem> AutoExpandExportGames { get; } = [];
+        // The plan is ready and waits for Insert into profile (nothing is in the profile yet).
+        [ObservableProperty]
+        private bool autoExpandInsertable;
 
-        public bool HasAutoExpandExportGames => AutoExpandExportGames.Count > 0;
+        // The known file the prepared plan belongs to.
+        private string autoExpandPendingKnown = string.Empty;
 
         // A notice to the window (toast and taskbar flash, never the focus): title, text.
         public event Action<string, string>? AutoExpandNoticeRaised;
@@ -120,7 +125,97 @@ namespace JoyPro.Gui.ViewModels
                 return;
             if (!ExpandJson.Elements(check, "Changes").Any())
                 return;
-            AutoExpandTask = RunAutoExpandAsync(knownFile);
+            AutoExpandTask = PrepareAutoExpandAsync(knownFile);
+        }
+
+        // <data>\AutoExpand\<profile id>.offered.txt: what the notice offered last (so the same offer comes once).
+        private static string AutoExpandOfferedFile(string knownFile) => Path.ChangeExtension(knownFile, ".offered.txt");
+
+        // The plan only: relations expand auto --dry-run takes nothing into the profile and writes no known file.
+        internal async Task<bool> PrepareAutoExpandAsync(string knownFile)
+        {
+            if (autoExpandRunning || !HasProfile)
+                return false;
+            autoExpandRunning = true;
+            try
+            {
+                if (NeedsAutosaveFlush)
+                    await FlushAutosaveAsync();
+                List<string> args = ["relations", "expand", "auto", "--known", knownFile, "--llm", "off", "--dry-run"];
+                args.AddRange(ExpandGripArguments());
+                EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: false, busyLabel: N("Expanding to new aircraft..."),
+                    forceText: false, background: true, countsAsBusy: false, lowPriority: true);
+                if (result == null || result.ExitCode != 0)
+                {
+                    JoyPro.Logging.JoyProLog.Warn("AutoExpand", "relations expand auto --dry-run failed: " + FirstLine(result?.StandardError) + FirstLine(result?.StandardOutput));
+                    return false;
+                }
+                using JsonDocument doc = JsonDocument.Parse(ExtractJsonPayload(result.StandardOutput));
+                List<AutoExpandNoticeItem> lines = [];
+                List<string> signature = [];
+                int placedTotal = 0;
+                foreach (JsonElement target in ExpandJson.Elements(doc.RootElement, "Targets"))
+                {
+                    int placed = ExpandJson.Get(target, "Placed"), toCheck = ExpandJson.Get(target, "ToCheck");
+                    if (placed == 0 && toCheck == 0)
+                        continue;
+                    string title = ExpandJson.GetString(target, "Title");
+                    string text = T("{0}: {1}, {2} to check", title, Plural("{0} command ready to place", "{0} commands ready to place", placed), toCheck);
+                    lines.Add(new AutoExpandNoticeItem(ExpandJson.GetString(target, "Target"), title, text, string.Empty, toCheck));
+                    signature.Add(ExpandJson.GetString(target, "Target") + "|" + ExpandJson.GetString(target, "Kind") + "|" + ExpandJson.Get(target, "NewCommands"));
+                    placedTotal += placed;
+                }
+                if (lines.Count == 0)
+                    return false;
+                // The same offer is made once (Not now, or no answer, keeps it quiet until something new appears).
+                string offered = string.Join("\n", signature.Order(StringComparer.Ordinal));
+                string offeredFile = AutoExpandOfferedFile(knownFile);
+                try
+                {
+                    if (File.Exists(offeredFile) && File.ReadAllText(offeredFile) == offered)
+                        return false;
+                    Directory.CreateDirectory(Path.GetDirectoryName(offeredFile) ?? ".");
+                    File.WriteAllText(offeredFile, offered);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    JoyPro.Logging.JoyProLog.Warn("AutoExpand", "What was offered could not be kept", ex);
+                }
+                autoExpandPendingKnown = knownFile;
+                autoExpandVersionId = 0;
+                AutoExpandNotices.Clear();
+                foreach (AutoExpandNoticeItem line in lines)
+                    AutoExpandNotices.Add(line);
+                AutoExpandNoticeTitle = T("Automatic expand");
+                AutoExpandNoticeStatus = string.Empty;
+                AutoExpandInsertable = placedTotal > 0;
+                OnPropertyChanged(nameof(CanUndoAutoExpand));
+                HasAutoExpandNotice = true;
+                StatusText = string.Join("; ", lines.Select(l => l.Text));
+                AutoExpandNoticeRaised?.Invoke(AutoExpandNoticeTitle, string.Join(Environment.NewLine, lines.Select(l => l.Text)));
+                return true;
+            }
+            catch (Exception ex) when (ex is JsonException or IOException or InvalidOperationException)
+            {
+                JoyPro.Logging.JoyProLog.Warn("AutoExpand", "The automatic expand could not be read", ex);
+                return false;
+            }
+            finally
+            {
+                autoExpandRunning = false;
+            }
+        }
+
+        // Insert into profile: the prepared plan's sure lines, in one history step (Undo takes exactly that step back).
+        [RelayCommand]
+        private async Task InsertAutoExpandAsync()
+        {
+            if (!AutoExpandInsertable || autoExpandPendingKnown.Length == 0)
+                return;
+            string known = autoExpandPendingKnown;
+            AutoExpandInsertable = false;
+            if (!await RunAutoExpandAsync(known))
+                AutoExpandNoticeStatus = T("Nothing could be inserted.");
         }
 
         // The last automatic expand started by a look (tests wait for it).
@@ -203,39 +298,29 @@ namespace JoyPro.Gui.ViewModels
             return args;
         }
 
-        private async Task ShowAutoExpandNoticeAsync(List<AutoExpandNoticeItem> lines, List<string> games)
+        private Task ShowAutoExpandNoticeAsync(List<AutoExpandNoticeItem> lines, List<string> games)
         {
             AutoExpandNotices.Clear();
             foreach (AutoExpandNoticeItem line in lines)
                 AutoExpandNotices.Add(line);
             AutoExpandNoticeTitle = T("Automatic expand");
-            AutoExpandNoticeStatus = string.Empty;
-            await RefreshExportGamesAsync();
-            AutoExpandExportGames.Clear();
-            foreach (ExportGameItem game in ExportGames.Where(g => g.CanExport && games.Any(t => string.Equals(t, g.GameId, StringComparison.OrdinalIgnoreCase))))
-                AutoExpandExportGames.Add(game);
-            OnPropertyChanged(nameof(HasAutoExpandExportGames));
+            AutoExpandNoticeStatus = T("Export your games on the Export page when you are ready.");
             OnPropertyChanged(nameof(CanUndoAutoExpand));
             HasAutoExpandNotice = lines.Count > 0;
             if (lines.Count > 0)
-            {
-                StatusText = string.Join("; ", lines.Select(l => l.Text));
-                AutoExpandNoticeRaised?.Invoke(AutoExpandNoticeTitle, string.Join(Environment.NewLine, lines.Select(l => l.Text)));
-            }
+                StatusText = string.Join("; ", lines.Select(l => l.Text)) + Environment.NewLine + AutoExpandNoticeStatus;
+            return Task.CompletedTask;
         }
 
         // (tests and renders) the notice as the automatic expand shows it.
-        internal void ShowAutoExpandNoticeForTests(List<AutoExpandNoticeItem> lines, List<ExportGameItem> games, int versionId)
+        internal void ShowAutoExpandNoticeForTests(List<AutoExpandNoticeItem> lines, int versionId, bool insertable = false)
         {
             autoExpandVersionId = versionId;
             AutoExpandNotices.Clear();
             foreach (AutoExpandNoticeItem line in lines)
                 AutoExpandNotices.Add(line);
             AutoExpandNoticeTitle = T("Automatic expand");
-            AutoExpandExportGames.Clear();
-            foreach (ExportGameItem game in games)
-                AutoExpandExportGames.Add(game);
-            OnPropertyChanged(nameof(HasAutoExpandExportGames));
+            AutoExpandInsertable = insertable;
             OnPropertyChanged(nameof(CanUndoAutoExpand));
             HasAutoExpandNotice = lines.Count > 0;
         }
@@ -297,6 +382,7 @@ namespace JoyPro.Gui.ViewModels
             if (item == null)
                 return;
             HasAutoExpandNotice = false;
+            AutoExpandInsertable = false;
             await OpenExpandReviewAsync(item.Target, item.ReviewPlan);
         }
 
@@ -342,24 +428,17 @@ namespace JoyPro.Gui.ViewModels
             autoExpandVersionId = 0;
             OnPropertyChanged(nameof(CanUndoAutoExpand));
             AutoExpandNoticeStatus = T("Taken back.");
-            AutoExpandExportGames.Clear();
-            OnPropertyChanged(nameof(HasAutoExpandExportGames));
         }
 
-        // Export now: the normal export of each game the automatic expand changed (with its usual questions).
+        // Not now (and the close button): the notice goes; the same offer does not come again, only something new.
         [RelayCommand]
-        private async Task ExportAutoExpandAsync()
+        private void CloseAutoExpandNotice()
         {
-            List<string> done = [];
-            foreach (ExportGameItem game in AutoExpandExportGames.ToList())
-            {
-                await ExportGameNowCommand.ExecuteAsync(game);
-                done.Add(StatusText);
-            }
-            AutoExpandNoticeStatus = string.Join(Environment.NewLine, done.Where(d => d.Length > 0));
+            HasAutoExpandNotice = false;
+            AutoExpandInsertable = false;
         }
 
         [RelayCommand]
-        private void CloseAutoExpandNotice() => HasAutoExpandNotice = false;
+        private void NotNowAutoExpand() => CloseAutoExpandNotice();
     }
 }

@@ -182,7 +182,7 @@ public sealed class SupportFileTests : IDisposable
     }
 
     // Answers support bundle --list with two parts and writes a zip with summary.txt for --out.
-    private sealed class BundleFakeEngine : IEngineCliClient
+    internal sealed class BundleFakeEngine : IEngineCliClient
     {
         public List<IReadOnlyList<string>> Calls { get; } = [];
 

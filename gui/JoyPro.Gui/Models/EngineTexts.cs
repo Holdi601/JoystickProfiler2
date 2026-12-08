@@ -165,7 +165,7 @@ internal static class EngineTexts
     public static readonly string[] VocabularyDirections =
     [
         N("up"), N("down"), N("left"), N("right"), N("press"), N("first stage"), N("second stage"), N("clockwise"), N("counter-clockwise"),
-        N("up-right"), N("up-left"), N("down-right"), N("down-left"), N("forward"), N("back"), N("center"), N("mid"), N("push"), N("pull"), N("in"),
+        N("up-right"), N("up-left"), N("down-right"), N("down-left"), N("forward"), N("back"), N("aft"), N("depress"), N("center"), N("mid"), N("push"), N("pull"), N("in"),
         N("out"), N("X"), N("Y"), N("position {0}")
     ];
 

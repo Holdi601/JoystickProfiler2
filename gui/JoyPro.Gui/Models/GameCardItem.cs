@@ -72,6 +72,17 @@ public sealed partial class GameCardItem : ObservableObject
 
     partial void OnWatchChanged(bool value) => WatchChanged?.Invoke(this);
 
+    // Changes made in the game that the user postponed with "Not now" (2.7.8, docs/sync-watcher.md#not-now): a chip with
+    // Review on the card; no question at the start while the game stays as it was.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasChangesWaiting))]
+    [NotifyPropertyChangedFor(nameof(ChangesWaitingText))]
+    private int changesWaiting;
+
+    public bool HasChangesWaiting => ChangesWaiting > 0;
+
+    public string ChangesWaitingText => Plural("{0} change waiting", "{0} changes waiting", ChangesWaiting);
+
     [ObservableProperty]
     private Bitmap? cover;
 

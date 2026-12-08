@@ -12,7 +12,7 @@ gets new buttons, placed the way you place yours.
 1. **Relations**<br>in the bar at the bottom
 2. **Expand to a new aircraft or game...**<br>under the list
 3. **Tick it**<br>then Make the plan
-4. **Apply**<br>then Export
+4. **Insert into profile**<br>then export on the Export page
 :::
 
 :::layer beginner
@@ -27,7 +27,7 @@ gets new buttons, placed the way you place yours.
    - **New relation**: something you have no button for yet. JoyPro shows the free button it picked.
    - **Not placed**: no free button was left. The line says why.
 6. Untick what you do not want. The bar at the top shows how many important functions have a button.
-7. Press **Apply**. Then press **Export to ... now**.
+7. Press **Insert into profile**. Then open the **Export** page and export the game when you are ready.
 
 Your relations keep their names, groups, modifiers and buttons. Nothing of yours moves.
 
@@ -60,12 +60,14 @@ Not happy? Press Ctrl+Z. Everything of the expand goes back at once.
 
 Tick **Automatically expand new aircraft and new commands** at the bottom left of the window (or in **Settings** >
 **Games**). From then on, when you install a new aircraft or game, or an update gives your aircraft new commands,
-JoyPro makes the plan by itself. It puts on your buttons only what it is sure about. A notice at the bottom right says
-what it did, for example "F-4E Phantom II added: 41 commands placed, 3 to check".
+JoyPro makes the plan by itself. Nothing changes in your profile yet. A notice at the bottom right says what it would
+add, for example "F-4E Phantom II: 41 commands ready to place, 3 to check".
 
-- **Review** opens this window with what is left for you to check.
-- **Undo** takes all of it back.
-- **Export now** puts it into the game. Before that, nothing in the game changes.
+- **Insert into profile** puts the sure lines on your buttons in one step. Then **Undo** takes all of it back.
+- **Review** opens this window with the plan, so you can check every line first.
+- **Not now** closes the notice. It comes again only when something new appears.
+
+Nothing in the game changes until you export it on the **Export** page.
 
 Aircraft you had before you ticked it are not touched. For them, use the window as above.
 :::

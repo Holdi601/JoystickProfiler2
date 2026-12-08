@@ -288,8 +288,11 @@ public sealed class GameTreeTests
         ];
         filter.SetSubjects(subjects);
         FilterGameItem dcs = filter.Games.Single();
-        Assert.Equal(["F-16C_50", "Mi-24P"], dcs.PlaneGroups.Select(g => g.Label).OrderBy(l => l, StringComparer.Ordinal).ToArray());
-        FilterPlaneGroup mi24 = dcs.PlaneGroups.Single(g => g.Label == "Mi-24P");
+        // The labels are the readable aircraft names when another test (or a main window) has loaded them: this test is
+        // about the seats, so it names the aircraft the way the shared name table does right now.
+        static string Shown(string plane) => RelationListItem.AircraftNames.TryGetValue(plane, out string? name) && name.Length > 0 ? name : plane;
+        Assert.Equal(new[] { Shown("F-16C_50"), Shown("Mi-24P") }.OrderBy(l => l, StringComparer.Ordinal).ToArray(), dcs.PlaneGroups.Select(g => g.Label).OrderBy(l => l, StringComparer.Ordinal).ToArray());
+        FilterPlaneGroup mi24 = dcs.PlaneGroups.Single(g => g.Label == Shown("Mi-24P"));
         Assert.Equal(["Pilot", "Operator"], mi24.Seats.Select(s => s.Label).ToArray());
         Assert.Single(mi24.Hidden);
         mi24.IsChecked = true;

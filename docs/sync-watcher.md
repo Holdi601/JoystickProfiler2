@@ -40,16 +40,55 @@ over (Settings > Run in the background): **Start with Windows (in the tray)** an
 5. **The dialog**: one line per change with a tick box and a choice: one of the candidate relations, *(new relation)*
    with an editable name, or *(ignore)*. It comes with a notice in the window ("A game changed its controls", an
    information, not a warning); when JoyPro's window is not the active one (the user is on the desktop or already in
-   another program), its taskbar button flashes until the user switches to it. The focus is never taken. **Take over** runs `engine sync apply` (the profile is saved), **Not now** keeps
-   the changes for later (JoyPro asks again after the next change or start), **Ignore these** runs `engine sync accept`
+   another program), its taskbar button flashes until the user switches to it. The focus is never taken. Under the title
+   it names the profile the changes go into ("Into your profile 'My profile'") and when the game changed the file and
+   when JoyPro last wrote or read it ("Changed in the game on 01.11.2026 13:37 · last export from JoyPro on
+   31.10.2026 16:05"), so an old change is recognisable (2.7.8). **Take over** runs `engine sync apply` (the profile is
+   saved), **Not now** keeps the changes for later (see [Not now](#not-now)), **Ignore these** runs `engine sync accept`
    (the profile stays; the next export writes it over the game's changes).
    When taking over would remove more than 10 binds, or at least 3 and more than 20 % of the game's binds in the profile
    (`ProfileBinds` of `engine sync diff`), the dialog warns with the count that the game may have rewritten its files
    itself (a launcher or an update) and offers **Keep my JoyPro binds** (`engine sync accept`, the default button),
    **Not now** and **Take over anyway**.
-6. Changes made while JoyPro was closed are offered at the next start (once the game is not running). Changes still open (**Not now**, or no profile was open) are offered again when a profile is opened, to that profile.
+6. Changes made while JoyPro was closed are offered at the next start (once the game is not running). Changes that
+   waited because no profile was open are offered when a profile is opened, to that profile. Changes postponed with
+   **Not now** wait until the game changes its files again ([Not now](#not-now)). A profile is also offered the changes
+   another profile took over or ignored ([Several profiles](#several-profiles)).
 7. With the GUI closed, the tray host checks the same way and shows a notification ("A game changed its controls");
    clicking it (or the tray menu's Review entry) opens JoyPro2 with this dialog. See [Tray host](#tray-host).
+
+## Not now
+
+**Not now** (2.7.8) remembers the game's state for the open profile (`ui-settings.json` `snoozedGameChanges`: watch
+key + profile -> the fingerprint of `engine sync status` and the number of changes). While the game's files stay as they
+were, JoyPro does not ask again, neither at the start nor when the profile is opened; the game's card on the Start page
+shows "2 changes waiting" with **Review**, which opens the dialog at once (so does the tray's Review). When the game
+changes its files again (another fingerprint), JoyPro asks again with everything that differs. **Take over**, **Ignore
+these** and a check that finds the game unchanged drop the snooze. A snooze belongs to its profile: another profile is
+asked as usual. Up to 2.7.7 the changes stayed open and came at every start: a game that had rewritten its own file once
+after an export was offered again at each start, long after the game had last run.
+
+## Several profiles
+
+Every record JoyPro writes with a profile (export, import, `sync apply`, `sync accept`, each with `--profile`) is kept
+twice (2.7.8): as the game's record (`<data>\Sync\<game>.json`, whichever profile was open) and as the profile's own
+(`<data>\Sync\profiles\<key>\<game>.json`, `<key>` = a short hash of the profile's full path, `profile.txt` beside it
+names the profile). `sync status`, `diff`, `apply` and `pending` with `--profile` compare with the profile's own record
+when the game's last record is a take-over or an ignore (`Reason` apply / accept: changes made in the game) that this
+profile has not matched yet (another fingerprint); otherwise with the game's record. So:
+
+- A takes the game's changes over (or ignores them): B, opened later, is still offered them (`ProfileRecord: true` in
+  `sync status`), until B takes them over or ignores them too. Before 2.7.8 the game's record counted them as known
+  for every profile: DCS changes taken into a second profile never reached the main profile.
+- A exports: B is not asked about A's export (the game then holds A's binds, no change made in the game).
+- A profile that keeps sync marks (2.5.0+, `SyncedGames`) and never exported to nor imported from the game (also not
+  before 2.5.0, judged by the game's record of that export) is never asked about it: `sync status` says `unchanged`
+  with `ProfileNotSynced: true`; the game's record stays as it was, so the profiles that did sync with the game are
+  still asked.
+- A profile without a record of its own yet (everything exported before 2.7.8) uses the game's record, as before.
+
+The GUI runs `sync status` and `sync accept` with the open profile; the tray host (no profile) uses the game's record.
+Test: engine smoke `smoke\sync.ps1` ("DCS: several profiles"), GUI `GameWatchSnoozeTests`.
 
 ## Which games are watched
 
@@ -246,8 +285,10 @@ engine --profile <p> sync pending --game <id> [--path <config>]
   Planes }], Message, Warnings }`.
 
 - `status` JSON: `{ DataFolder, Games: [{ Game, DisplayName, Installed, ConfigPath, Kind (files|registry), State
-  (unchanged|changed|untracked|missing|not-installed|disabled), Disabled, Tracked, Changed, RecordedUtc, Reason (export|accept|apply),
-  Fingerprint, Files, ChangedFiles, ChangedPlanes (DCS), Watch: [{ Directory, Filters, IncludeSubdirectories }],
+  (unchanged|changed|untracked|missing|not-installed|disabled), Disabled, Tracked, Changed, RecordedUtc, Reason (export|import|accept|apply),
+  Fingerprint, ChangedUtc (when the game last wrote a changed file), ProfileRecord (the profile's own record was
+  compared), ProfileNotSynced (the profile never synced with the game: not asked), Files, ChangedFiles, ChangedPlanes
+  (DCS), Watch: [{ Directory, Filters, IncludeSubdirectories }],
   RegistryKey, ProcessNames, ProcessFolders (image path prefixes that count as the game), SettleSeconds (0: the
   watcher's default), Warnings }] }`. Tests: `JOYPRO_TEST_GAME_PROCESSES=MSFS2024=<name>[,<name>];<game>=...` replaces
   the reported process names (`MSFS2024=` for none), so a stand-in process (a copy of `PING.EXE`) plays the game and a

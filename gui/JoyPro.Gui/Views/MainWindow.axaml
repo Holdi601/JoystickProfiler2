@@ -660,7 +660,7 @@
                                     </StackPanel>
                                     <WrapPanel Grid.Row="1" Grid.Column="1" ItemSpacing="8" LineSpacing="8">
                                         <Button Classes="icon accent" Tag="{StaticResource Icon.Airplane}" Content="{l:T 'Expand my relations...'}" Command="{Binding OpenExpandForNewTargetsCommand}"
-                                                IsVisible="{Binding HasNewExpandTargetList}" IsEnabled="{Binding CanRun}" ToolTip.Tip="{l:T 'Opens the plan for it; nothing changes before Apply'}" />
+                                                IsVisible="{Binding HasNewExpandTargetList}" IsEnabled="{Binding CanRun}" ToolTip.Tip="{l:T 'Opens the plan for it; nothing changes before Insert into profile'}" />
                                         <Button Classes="icon" Tag="{StaticResource Icon.Refresh}" Content="{l:T 'Read the controls'}" Command="{Binding ReadExpandControlsCommand}"
                                                 IsVisible="{Binding HasExpandNotRead}" IsEnabled="{Binding CanRun}"
                                                 ToolTip.Tip="{l:T 'JoyPro reads its controls from the installed game (DCS is not started); then this card offers to expand your relations to it.'}" />
@@ -885,6 +885,16 @@
                                                                                   ToolTip.ShowOnDisabled="True" Padding="4,0,0,0" MinHeight="0">
                                                                             <TextBlock Text="{l:T 'Watch for changes'}" FontSize="{DynamicResource JP.FontSize.12}" />
                                                                         </CheckBox>
+                                                                        <!-- Changes postponed with "Not now" (docs/sync-watcher.md#not-now): Review shows them. -->
+                                                                        <Button Classes="small accent" HorizontalAlignment="Left" IsVisible="{Binding HasChangesWaiting}"
+                                                                                Command="{Binding #RootWindow.DataContext.ReviewGameChangesCommand}" CommandParameter="{Binding}"
+                                                                                ToolTip.Tip="{l:T 'Changes you made in this game that you postponed with Not now. JoyPro asks again when the game changes its files again; Review shows them now.'}">
+                                                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                                                <PathIcon Data="{StaticResource Icon.Info}" Width="12" Height="12" />
+                                                                                <TextBlock Text="{Binding ChangesWaitingText}" FontSize="{DynamicResource JP.FontSize.11}" />
+                                                                                <TextBlock Text="{l:T 'Review'}" FontSize="{DynamicResource JP.FontSize.11}" FontWeight="SemiBold" />
+                                                                            </StackPanel>
+                                                                        </Button>
                                                                         <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding NeedsDbUpdate}">
                                                                             <PathIcon Data="{StaticResource Icon.Info}" Width="13" Height="13" Classes="info" />
                                                                             <TextBlock Text="{Binding UpdateHint}" FontSize="{DynamicResource JP.FontSize.11}" TextWrapping="Wrap" MaxWidth="190" />
@@ -5427,9 +5437,11 @@
                                              a device JoyPro does not know. Asked once; JoyPro remembers the answer. -->
                                         <!-- A grid, not a stack: on a small window the candidates scroll and the buttons stay in the card. -->
                                         <!-- A question to answer before the picture is right: over a dimmed page, nothing under it can be clicked meanwhile. -->
-                                        <Panel Classes="modalOverlay" IsVisible="{Binding ShowReferenceQuestion}" ZIndex="20">
+                                        <Panel x:Name="ReferenceQuestionHost" Classes="modalOverlay" IsVisible="{Binding ShowReferenceQuestion}" ZIndex="20">
                                             <Border Background="{DynamicResource JP.OverlayDimBrush}" />
-                                            <Border Classes="floatingLabel" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12" MaxWidth="780"
+                                            <!-- (2.7.8) never taller than the picture area: the choices scroll instead of running out of the frame -->
+                                            <Border Classes="floatingLabel" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,6" MaxWidth="780"
+                                                    MaxHeight="{Binding Bounds.Height, ElementName=ReferenceQuestionHost}"
                                                     ZIndex="1">
                                                 <!-- The title and the buttons stay; the choices between them scroll when the picture area is low,
                                                      so the question never runs out of its frame (onto the status row below). -->
@@ -5493,15 +5505,15 @@
                                                         <ItemsControl ItemsSource="{Binding ClassChoices}" IsVisible="{Binding IsUnknownQuestion}">
                                                             <ItemsControl.ItemsPanel>
                                                                 <ItemsPanelTemplate>
-                                                                    <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                                                                    <WrapPanel ItemSpacing="4" LineSpacing="4" />
                                                                 </ItemsPanelTemplate>
                                                             </ItemsControl.ItemsPanel>
                                                             <ItemsControl.ItemTemplate>
                                                                 <DataTemplate x:DataType="models:ClassChoice">
-                                                                    <Button Width="112" Padding="6" HorizontalContentAlignment="Stretch"
+                                                                    <Button Width="100" Padding="4" HorizontalContentAlignment="Stretch"
                                                                             Command="{Binding #RootWindow.DataContext.DeviceReference.ChooseClassCommand}" CommandParameter="{Binding}">
-                                                                        <StackPanel Spacing="3">
-                                                                            <controls:DeviceThumbnail Schematic="{Binding Drawing}" Height="58" />
+                                                                        <StackPanel Spacing="2">
+                                                                            <controls:DeviceThumbnail Schematic="{Binding Drawing}" Height="40" />
                                                                             <TextBlock Text="{Binding Title}" TextWrapping="Wrap" MaxLines="2" FontSize="{DynamicResource JP.FontSize.11}" TextAlignment="Center" />
                                                                             <Border Classes="chip ok" IsVisible="{Binding IsGuess}" HorizontalAlignment="Center"><TextBlock Text="{l:T 'Likely'}" /></Border>
                                                                         </StackPanel>
@@ -7515,7 +7527,7 @@
                                     <TextBlock Text="{Binding GameWatchStatus}" TextWrapping="Wrap" Opacity="0.7" FontSize="{DynamicResource JP.FontSize.12}" />
                                     <!-- The same switch as the Expand window's (MainWindowViewModel.AutoExpand.cs). -->
                                     <CheckBox x:Name="AutoExpandNewSetting" IsChecked="{Binding AutoExpandNew}"
-                                              ToolTip.Tip="{l:T 'When a new aircraft, module or game is installed, or an aircraft of yours gets new commands, JoyPro makes the Expand plan by itself: the sure lines go on your devices in your style, the rest waits for you to check. A notice says what was done, with Undo. Nothing is written into a game before you export.'}">
+                                              ToolTip.Tip="{l:T 'When a new aircraft, module or game is installed, or a game update gives one of your aircraft new commands, JoyPro prepares the Expand plan by itself; nothing changes yet. A notice says what it would add, with Insert into profile, Review and Not now. Nothing is written into a game before you export on the Export page.'}">
                                         <TextBlock Text="{l:T 'Automatically expand new aircraft and new commands'}" TextWrapping="Wrap" />
                                     </CheckBox>
                                     <!-- vJoy: imports read every vJoy device (VoiceAttack and similar use them on purpose) except JoyPro's own one -->
@@ -7963,15 +7975,18 @@
                             <controls:SettingsSection SectionId="report" Title="{l:T 'Report a problem'}" Icon="{StaticResource Icon.Bug}">
                                 <StackPanel Spacing="6">
                                     <!-- One flow (docs/logging.md "Problem report"): the text, one box for the personal parts (remembered:
-                                         ui-settings.json supportIncludeProfile), Create Report = the engine's support file plus report.txt -->
-                                    <TextBlock Text="{l:T '1. Write below what happened.  2. Press \'Create Report\': JoyPro shows what goes in, then saves one zip with your text and what is needed to find the problem (JoyPro\'s logs of at least the last 14 days, errors and crash reports, JoyPro\'s settings and versions, your devices with vJoy and HidHide, and per game its folders and JoyPro\'s backups; with the box on also your open profile, its history and the games\' current bind files) and shows it in Explorer.  3. Attach the zip to a GitHub issue (\'Open GitHub Issue Page\') or send it to the developer. Nothing is sent by itself; your user name, e-mail addresses and passwords are removed, and you can open the zip first to look.'}" TextWrapping="Wrap" Opacity="0.85" />
+                                         ui-settings.json supportIncludeProfile); the zip = the engine's support file plus report.txt.
+                                         Send report = zip + private upload + public issue with the text only (ProblemReportUpload);
+                                         Save only = the zip on this PC; the issue page only as the fallback. -->
+                                    <TextBlock Text="{l:T '1. Write below what happened.  2. Press \'Send report\': JoyPro shows what goes in, then makes one zip with your text and what is needed to find the problem (JoyPro\'s logs of at least the last 14 days, errors and crash reports, JoyPro\'s settings and versions, your devices with vJoy and HidHide, and per game its folders and JoyPro\'s backups; with the box on also your open profile, its history and the games\' current bind files), uploads it privately to the developer and opens a GitHub issue that shows only your text and the versions. Only the developer can open the zip. \'Save only\' keeps the zip on this PC. Your user name, e-mail addresses and passwords are removed.'}" TextWrapping="Wrap" Opacity="0.85" />
                                     <TextBlock Text="{l:T 'What happened?'}" />
                                     <TextBox Text="{Binding ProblemDescription}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" Watermark="{l:T 'What did you do, what did you expect, what happened instead?'}" />
                                     <CheckBox Content="{l:T 'Include my open profile and its history (your binds and device names)'}" IsChecked="{Binding SupportIncludeProfile}" />
                                     <WrapPanel>
-                                        <Button Command="{Binding CreateProblemReportCommand}" Content="{l:T 'Create Report'}" Classes="icon accent" Tag="{StaticResource Icon.Send}" Margin="0,0,8,0" />
+                                        <Button x:Name="SendProblemReportButton" Command="{Binding SendProblemReportCommand}" Content="{l:T 'Send report'}" Classes="icon accent" Tag="{StaticResource Icon.Send}" Margin="0,0,8,0" />
+                                        <Button Command="{Binding CreateProblemReportCommand}" Content="{l:T 'Save only'}" Margin="0,0,8,0" />
                                         <Button Command="{Binding ShowProblemReportCommand}" Content="{l:T 'Show Report'}" IsEnabled="{Binding HasProblemReport}" Margin="0,0,8,0" />
-                                        <Button Command="{Binding OpenProblemIssuePageCommand}" Content="{l:T 'Open GitHub Issue Page'}" IsEnabled="{Binding HasProblemReport}" />
+                                        <Button Command="{Binding OpenProblemIssuePageCommand}" Content="{l:T 'Open GitHub Issue Page'}" IsVisible="{Binding ShowProblemIssueFallback}" />
                                     </WrapPanel>
                                     <TextBlock Text="{Binding ProblemReportStatus}" TextWrapping="Wrap" />
                                     <!-- Automatic problem reports (MainWindowViewModel.AutoReports.cs): the switch, the queue, Send now. -->
@@ -8740,6 +8755,11 @@
                     <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="8">
                         <TextBlock Text="{Binding GameSyncTitle}" FontSize="{DynamicResource JP.FontSize.18}" FontWeight="Bold" TextWrapping="Wrap" />
                         <StackPanel Grid.Row="1" Spacing="8">
+                            <!-- Which profile the changes go into and when the game changed them (2.7.8). -->
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{Binding GameSyncTarget}" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="{Binding GameSyncTarget, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <TextBlock Text="{Binding GameSyncWhen}" TextWrapping="Wrap" Opacity="0.8" FontSize="{DynamicResource JP.FontSize.12}" IsVisible="{Binding GameSyncWhen, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            </StackPanel>
                             <TextBlock TextWrapping="Wrap" Opacity="0.85"
                                        Text="{l:T 'Take these changes into your profile? Untick what you do not want. Where several relations use the button, pick the one the change belongs to, or a new relation.'}" />
                             <!-- Many binds would go (GameSyncMassRemoval): a warning with the count; keeping the profile is the default. -->
@@ -8774,7 +8794,7 @@
                             <Button Command="{Binding IgnoreGameChangesCommand}" Content="{l:T 'Keep my JoyPro binds'}" Classes="accent" IsDefault="{Binding GameSyncMassRemoval}" Margin="0,0,8,0" IsEnabled="{Binding CanRun}"
                                     ToolTip.Tip="{l:T 'The profile stays as it is; the next export writes it over the game\'s changes'}" />
                             <Button Command="{Binding PostponeGameChangesCommand}" Content="{l:T 'Not now'}" Margin="0,0,8,0"
-                                    ToolTip.Tip="{l:T 'Keep the changes for later; JoyPro asks again'}" />
+                                    ToolTip.Tip="{l:T 'Keep the changes for later: JoyPro asks again when the game changes its files again; until then Review on the game\'s card on the Start page shows them'}" />
                             <Button Command="{Binding TakeOverGameChangesCommand}" Content="{l:T 'Take over anyway'}" IsEnabled="{Binding CanRun}"
                                     ToolTip.Tip="{l:T 'The ticked changes go into the chosen relations'}" />
                         </WrapPanel>
@@ -8782,7 +8802,7 @@
                             <Button Command="{Binding TakeOverGameChangesCommand}" Content="{l:T 'Take over'}" Classes="accent" Margin="0,0,8,0" IsEnabled="{Binding CanRun}"
                                     ToolTip.Tip="{l:T 'The ticked changes go into the chosen relations'}" />
                             <Button Command="{Binding PostponeGameChangesCommand}" Content="{l:T 'Not now'}" Margin="0,0,8,0"
-                                    ToolTip.Tip="{l:T 'Keep the changes for later; JoyPro asks again'}" />
+                                    ToolTip.Tip="{l:T 'Keep the changes for later: JoyPro asks again when the game changes its files again; until then Review on the game\'s card on the Start page shows them'}" />
                             <Button Command="{Binding IgnoreGameChangesCommand}" Content="{l:T 'Ignore these'}" IsEnabled="{Binding CanRun}"
                                     ToolTip.Tip="{l:T 'The profile stays as it is; the next export writes it over the game\'s changes'}" />
                         </WrapPanel>
@@ -8946,7 +8966,7 @@
                     <Button Grid.Column="1" Classes="icon ghost small" Tag="{StaticResource Icon.Close}" Content="{l:T 'Close'}" Command="{Binding CloseAutoExpandNoticeCommand}" />
                 </Grid>
                 <TextBlock Grid.Row="1" Classes="caption" TextWrapping="Wrap"
-                           Text="{l:T 'Your relations got the commands where they do the same; new relations went on free inputs in your style. Nothing is in the game before you export.'}" />
+                           Text="{l:T 'Found something new for your profile. Nothing changes before you press Insert into profile, and nothing is in the game before you export.'}" />
                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding AutoExpandNotices}">
                         <ItemsControl.ItemTemplate>
@@ -8966,10 +8986,12 @@
                 <TextBlock Grid.Row="3" Text="{Binding AutoExpandNoticeStatus}" TextWrapping="Wrap" Opacity="0.85"
                            IsVisible="{Binding AutoExpandNoticeStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 <WrapPanel Grid.Row="4" ItemSpacing="8" LineSpacing="6">
-                    <Button Classes="accent" Content="{l:T 'Export now'}" Command="{Binding ExportAutoExpandCommand}" IsVisible="{Binding HasAutoExpandExportGames}" IsEnabled="{Binding CanRun}"
-                            ToolTip.Tip="{l:T 'The normal export of the games that changed, with its usual questions'}" />
+                    <Button Classes="accent" Content="{l:T 'Insert into profile'}" Command="{Binding InsertAutoExpandCommand}" IsVisible="{Binding AutoExpandInsertable}" IsEnabled="{Binding CanRun}"
+                            ToolTip.Tip="{l:T 'Places the sure lines into your profile in one step; nothing is written into a game'}" />
                     <Button Content="{l:T 'Undo'}" Command="{Binding UndoAutoExpandCommand}" IsVisible="{Binding CanUndoAutoExpand}" IsEnabled="{Binding CanRun}"
                             ToolTip.Tip="{l:T 'Takes the automatic expand back in one step'}" />
+                    <Button Content="{l:T 'Not now'}" Command="{Binding NotNowAutoExpandCommand}" IsVisible="{Binding AutoExpandInsertable}"
+                            ToolTip.Tip="{l:T 'Closes this; it is offered again only when something new appears'}" />
                 </WrapPanel>
             </Grid>
         </Border>

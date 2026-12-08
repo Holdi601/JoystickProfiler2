@@ -31,7 +31,8 @@
         <TextBlock Classes="caption" TextWrapping="Wrap"
                    Text="{l:T 'Tick a game for every relation with it; open it (&gt;) to tick only some aircraft.'}" />
         <ScrollViewer MaxHeight="440" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding Games}">
+            <!-- Right margin: the scroll bar lies over the content, never over the counts. -->
+            <ItemsControl ItemsSource="{Binding Games}" Margin="0,0,18,0">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="models:FilterGameItem">
                         <StackPanel Spacing="2" Margin="0,1">

@@ -193,6 +193,9 @@ namespace JoyPro.Engine
             public List<string> ChangedFiles = new List<string>();
             public string Fingerprint = string.Empty;
             public List<string> Warnings = new List<string>();
+            // 2.7.8: the profile's own record is compared (EngineSyncProfiles); the profile never synced with the game.
+            public bool ProfileRecord;
+            public bool ProfileNotSynced;
         }
 
         // ---- CLI ---------------------------------------------------------------------------------------------------
@@ -325,6 +328,13 @@ namespace JoyPro.Engine
                    " | recorded " + (r.Record.Reason ?? "-") + " " + (r.Record.RecordedUtc ?? "-");
         }
 
+        private static string ChangedUtc(StatusResult r)
+        {
+            HashSet<string> changed = new HashSet<string>(r.ChangedFiles ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+            long ticks = (r.Current ?? new List<FileStamp>()).Where(c => c != null && changed.Contains(c.Path ?? string.Empty)).Select(c => c.MtimeTicks).DefaultIfEmpty(0).Max();
+            return ticks <= 0 ? string.Empty : new DateTime(ticks, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture);
+        }
+
         private static object StatusJson(StatusResult r)
         {
             return new
@@ -341,6 +351,10 @@ namespace JoyPro.Engine
                 RecordedUtc = r.Record == null ? string.Empty : r.Record.RecordedUtc,
                 Reason = r.Record == null ? string.Empty : r.Record.Reason,
                 Fingerprint = r.Fingerprint,
+                // When the game last wrote a changed file (the dialog: "changed in the game on ...").
+                ChangedUtc = ChangedUtc(r),
+                ProfileRecord = r.ProfileRecord,
+                ProfileNotSynced = r.ProfileNotSynced,
                 Files = r.Current.Count,
                 ChangedFiles = r.ChangedFiles,
                 ChangedPlanes = r.Game.Kind == "dcs" ? DcsPlanesOf(r.Location, r.ChangedFiles) : new List<string>(),
@@ -745,8 +759,15 @@ namespace JoyPro.Engine
                 MarkProfileSynced(game.Id, "import");
                 List<string> local = new List<string>();
                 SyncLocation location = ResolveLocation(game, configPath, local);
-                if (!location.Exists || FindRecord(game.Id, location.ConfigPath) != null)
+                if (!location.Exists)
                     return;
+                if (FindGlobalRecord(game.Id, location.ConfigPath) != null)
+                {
+                    // The game keeps its record; the profile now holds the game's state (2.7.8: its own record).
+                    if (ProfileSyncKey() != null)
+                        Record(game, location, "import", local, global: false);
+                    return;
+                }
                 Record(game, location, "import", local);
                 JoyPro.Logging.JoyProLog.Info("Sync", "Recorded the imported config of " + game.Id + " (it had no record yet), so the watcher watches it: " + location.ConfigPath);
             }
@@ -1229,7 +1250,11 @@ namespace JoyPro.Engine
                 return result;
             }
             result.Location = ResolveLocation(game, explicitPath, result.Warnings);
-            result.Record = FindRecord(game.Id, result.Location.ConfigPath);
+            SyncRecord globalRecord = FindGlobalRecord(game.Id, result.Location.ConfigPath);
+            SyncRecord ownRecord = FindProfileRecord(game.Id, result.Location.ConfigPath);
+            result.Record = ChooseRecord(globalRecord, ownRecord);
+            result.ProfileRecord = ownRecord != null && ReferenceEquals(result.Record, ownRecord) &&
+                                   (globalRecord == null || !string.Equals(ownRecord.Fingerprint, globalRecord.Fingerprint, StringComparison.Ordinal));
             if (!result.Location.Exists)
             {
                 result.State = "missing";
@@ -1253,6 +1278,13 @@ namespace JoyPro.Engine
             result.Fingerprint = CombinedFingerprint(result.Current);
             result.ChangedFiles = ChangedItems(result.Record, result.Current);
             result.State = result.ChangedFiles.Count == 0 ? "unchanged" : "changed";
+            // A profile that never exported to nor imported from the game is not asked about its changes (they stay
+            // "changed" for the profiles that did: the game's record is not touched).
+            if (result.State == "changed" && ownRecord == null && ProfileNeverSyncedWith(game, globalRecord))
+            {
+                result.ProfileNotSynced = true;
+                result.State = "unchanged";
+            }
             return result;
         }
 
@@ -1301,8 +1333,9 @@ namespace JoyPro.Engine
             return changed.OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
-        // Records the current state of the config (fingerprint and baseline).
-        private static SyncRecord Record(SyncGame game, SyncLocation location, string reason, List<string> warnings)
+        // Records the current state of the config (fingerprint and baseline): as the game's record (global: false only for
+        // the profile's own copy) and, with a profile, as that profile's own (EngineSyncProfiles).
+        private static SyncRecord Record(SyncGame game, SyncLocation location, string reason, List<string> warnings, bool global = true)
         {
             SyncRecord previous = FindRecord(game.Id, location.ConfigPath);
             List<FileStamp> stamps = CurrentStamps(game, location, previous);
@@ -1340,7 +1373,9 @@ namespace JoyPro.Engine
             Dictionary<string, double> settings = ReadSettings(game, location, readWarnings);
             if (settings != null)
                 record.BaselineSettings = settings.Select(s => SettingHash(s.Key, s.Value)).Distinct().OrderBy(h => h, StringComparer.Ordinal).ToList();
-            SaveRecord(game.Id, record);
+            if (global)
+                SaveRecord(game.Id, record);
+            SaveProfileRecord(game.Id, record);
             return record;
         }
 
@@ -1349,14 +1384,15 @@ namespace JoyPro.Engine
             return Path.Combine(GameInstalls.DataRoot(), SyncFolder);
         }
 
-        private static string SyncFile(string gameId)
+        private static string SyncFile(string gameId, string directory = null)
         {
-            return Path.Combine(SyncDirectory(), gameId + ".json");
+            return Path.Combine(directory ?? SyncDirectory(), gameId + ".json");
         }
 
-        private static SyncDocument LoadDocument(string gameId)
+        // directory: a profile's own records (EngineSyncProfiles); null: the game's records.
+        private static SyncDocument LoadDocument(string gameId, string directory = null)
         {
-            string path = SyncFile(gameId);
+            string path = SyncFile(gameId, directory);
             try
             {
                 if (File.Exists(path))
@@ -1377,7 +1413,8 @@ namespace JoyPro.Engine
             return new SyncDocument { Game = gameId, Configs = new List<SyncRecord>() };
         }
 
-        private static SyncRecord FindRecord(string gameId, string configPath)
+        // The game's record (whichever profile was open); FindRecord (EngineSyncProfiles) picks the one to compare with.
+        private static SyncRecord FindGlobalRecord(string gameId, string configPath)
         {
             if (string.IsNullOrWhiteSpace(configPath))
                 return null;
@@ -1389,9 +1426,9 @@ namespace JoyPro.Engine
             return string.Equals((a ?? string.Empty).TrimEnd('\\', '/'), (b ?? string.Empty).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
         }
 
-        private static void SaveRecord(string gameId, SyncRecord record)
+        private static void SaveRecord(string gameId, SyncRecord record, string directory = null)
         {
-            SyncDocument document = LoadDocument(gameId);
+            SyncDocument document = LoadDocument(gameId, directory);
             document.Game = gameId;
             document.Configs.RemoveAll(c => c == null || SamePath(c.ConfigPath, record.ConfigPath));
             // Configs that are gone (temporary copies) are dropped; the newest few are kept.
@@ -1399,7 +1436,7 @@ namespace JoyPro.Engine
             document.Configs.Insert(0, record);
             if (document.Configs.Count > MaxConfigsPerGame)
                 document.Configs.RemoveRange(MaxConfigsPerGame, document.Configs.Count - MaxConfigsPerGame);
-            string path = SyncFile(gameId);
+            string path = SyncFile(gameId, directory);
             Directory.CreateDirectory(Path.GetDirectoryName(path) ?? string.Empty);
             string temp = path + ".tmp";
             File.WriteAllText(temp, EngineSerialization.ToJson(document), new UTF8Encoding(false));

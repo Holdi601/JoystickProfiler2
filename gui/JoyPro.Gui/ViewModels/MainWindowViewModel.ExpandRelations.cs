@@ -239,10 +239,6 @@ namespace JoyPro.Gui.ViewModels
         [ObservableProperty]
         private string expandAppliedText = string.Empty;
 
-        public ObservableCollection<ExportGameItem> ExpandExportGames { get; } = [];
-
-        public bool HasExpandExportGames => ExpandExportGames.Count > 0;
-
         public bool CanMakeExpandPlan => !IsExpandBusy && ExpandTargetsText.Length > 0;
 
         public bool CanApplyExpand => HasExpandPlan && !IsExpandBusy && ExpandTickedCount > 0 && !ExpandApplied;
@@ -462,8 +458,6 @@ namespace JoyPro.Gui.ViewModels
             ExpandTickedCount = 0;
             ExpandTickedText = string.Empty;
             HasExpandPlan = false;
-            ExpandExportGames.Clear();
-            OnPropertyChanged(nameof(HasExpandExportGames));
         }
 
         [RelayCommand]
@@ -639,12 +633,8 @@ namespace JoyPro.Gui.ViewModels
                 await RefreshBindsAsync();
                 // (2.7.7) the grips named for these aircraft are in the profile now
                 await LoadAircraftGripsAsync();
-                // The export of the target's games, offered right here.
-                await RefreshExportGamesAsync();
-                ExpandExportGames.Clear();
-                foreach (ExportGameItem game in ExportGames.Where(g => g.CanExport && expandTargetGames.Any(t => string.Equals(t, g.GameId, StringComparison.OrdinalIgnoreCase))))
-                    ExpandExportGames.Add(game);
-                OnPropertyChanged(nameof(HasExpandExportGames));
+                // No export from here: it is the user's, on the Export page.
+                StatusText = ExpandAppliedText + Environment.NewLine + T("Export your games on the Export page when you are ready.");
                 HasNewExpandTargets = false;
                 return true;
             }
@@ -652,15 +642,6 @@ namespace JoyPro.Gui.ViewModels
             {
                 IsExpandBusy = false;
             }
-        }
-
-        [RelayCommand]
-        private async Task ExportAfterExpandAsync(ExportGameItem? game)
-        {
-            if (game == null)
-                return;
-            await ExportGameNowCommand.ExecuteAsync(game);
-            ExpandAppliedText = ExpandAppliedText + Environment.NewLine + StatusText;
         }
 
         // ---- aircraft, modules and games newer than the command lists ----

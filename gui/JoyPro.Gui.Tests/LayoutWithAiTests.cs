@@ -375,25 +375,28 @@ public sealed class LayoutWithAiTests
         Assert.Equal("LCtrl", JoyPro.DeviceReference.DeviceVocabulary.InputName("LCtrl"));
         Assert.Equal("Thumb stick down", ReadableNames.Control("stick.ministick.down"));
         Assert.Equal("Base button 25", ReadableNames.Control("stick.base.button.in25"));
-        Assert.Equal("TMS hat press", ReadableNames.Control("stick.hat.tms.press"));
+        Assert.Equal("TMS hat depress", ReadableNames.Control("stick.hat.tms.press"));
+        Assert.Equal("CMS hat forward", ReadableNames.Control("stick.hat.cms.up"));
+        Assert.Equal("DMS hat aft", ReadableNames.Control("stick.hat.dms.down"));
+        Assert.Equal("Trim hat up", ReadableNames.Control("stick.hat.trim.up"));
         Assert.Equal("Hat 1 up", ReadableNames.Control("stick.hat.pov1.up"));
         Assert.Equal("Hat 2 left", ReadableNames.Control("panel.button.pov2left"));
         Assert.Equal("Left throttle", ReadableNames.Control("throttle.axis.left"));
         Assert.Equal("Stick roll", ReadableNames.Control("stick.axis.roll"));
         Assert.Equal("Thumb button 3", ReadableNames.Control("stick.button.thumb.3"));
         Assert.Equal("GEAR UP", ReadableNames.Control("panel.lever.gear.up", "GEAR UP"));
-        Assert.Equal("Hat 1 down (TMS hat down)", ReadableNames.Where("JOY_BTN_POV1_D", "stick.hat.tms.down"));
+        Assert.Equal("Hat 1 down (TMS hat aft)", ReadableNames.Where("JOY_BTN_POV1_D", "stick.hat.tms.down"));
 
         // The Setup wizard's review rows.
         SetupReviewRow row = new(new SetupPlanRelation { Name = "TMS Down", Input = "JOY_BTN_POV1_D", Control = "stick.hat.tms.down", Modifier = "JoyPro Shift" });
         Assert.Equal("Hat 1 down + JoyPro Shift", row.Input);
-        Assert.Equal("TMS hat down", row.Control);
+        Assert.Equal("TMS hat aft", row.Control);
         // The Auto Assign preview (engine JSON -> plain words).
         string preview = MainWindowViewModel.FormatAutoAssignResult(
             "{\"DryRun\":true,\"KeptExisting\":1,\"StyleKept\":0,\"Devices\":[{\"Device\":\"VKB Stick {00000000-0000-0000-0000-000000000001}\",\"Connected\":true,\"Model\":\"VKB Gladiator\",\"Kind\":\"stick\",\"Generic\":false,\"Note\":\"\",\"AlternativeTo\":\"\",\"GripChoices\":[]}]," +
             "\"Assignments\":[{\"Relation\":\"TMS Down\",\"Device\":\"VKB Stick {00000000-0000-0000-0000-000000000001}\",\"Input\":\"JOY_BTN_POV1_D\",\"Modifier\":\"\",\"Control\":\"stick.hat.tms.down\",\"Where\":\"\"}]," +
             "\"Unassigned\":[\"Gear\"],\"ModifiersUsed\":[],\"Explanations\":[],\"Warnings\":[],\"Errors\":[]}");
-        Assert.Contains("TMS Down => VKB Stick Hat 1 down (TMS hat down)", preview);
+        Assert.Contains("TMS Down => VKB Stick Hat 1 down (TMS hat aft)", preview);
         Assert.Contains("Gear", preview);
         AssertReadable(preview);
     }
@@ -474,7 +477,7 @@ public sealed class LayoutWithAiTests
             if (Environment.GetEnvironmentVariable("JOYPRO_GERMAN_DUMP") is { Length: > 0 } dumpFile)
                 File.WriteAllLines(dumpFile, dump.Distinct());
             Assert.True(english.Count == 0, "English in the German app:" + Environment.NewLine + string.Join(Environment.NewLine, english.Distinct().Take(40)));
-            Assert.Equal("Hat 1 unten (TMS-Hat unten)", EngineText.Tr("Hat 1 down (TMS hat down)"));
+            Assert.Equal("Hat 1 unten (TMS-Hat hinten)", EngineText.Tr("Hat 1 down (TMS hat aft)"));
             Assert.Equal("Basis-Kippschalter 2 oben", ReadableNames.Control("throttle.base.toggle.2.up"));
             Assert.Equal("Taste 3 (E (right side of right lever))", EngineText.Tr("Button 3 (E (right side of right lever))"));
             AssertText("357 neue Relationen für 83 Flugzeuge / Spiele; 226 Funktionen platziert, 131 nicht platziert, 0 Ihrer Belegungen behalten.",

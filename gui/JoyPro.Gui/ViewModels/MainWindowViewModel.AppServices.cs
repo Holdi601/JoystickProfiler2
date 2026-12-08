@@ -119,7 +119,7 @@ public sealed partial class MainWindowViewModel
     {
         ProblemDescription = T("JoyPro2 ran into an error. What I was doing:\n");
         CurrentStage = UiStage.Settings;
-        ProblemReportStatus = T("Describe what you were doing, then press 'Create Report'. The crash details are added automatically.");
+        ProblemReportStatus = T("Describe what you were doing, then press 'Send report'. The crash details are added automatically.");
     }
 
     [RelayCommand]
@@ -138,6 +138,17 @@ public sealed partial class MainWindowViewModel
     private string lastProblemIssueUrl = string.Empty;
 
     public bool HasProblemReport => LastProblemReportPath.Length > 0;
+
+    // "Open GitHub Issue Page" (drag the zip into the issue by hand): only when "Send report" could not upload.
+    [ObservableProperty]
+    private bool showProblemIssueFallback;
+
+    // The issue "Send report" made (0: none yet).
+    [ObservableProperty]
+    private int sentProblemIssue;
+
+    // Tests: the upload instead of the relay (ProblemReportUpload.SendAsync).
+    internal Func<string, string, IProgress<string>, Task<ProblemUploadResult>>? ProblemUploadOverride { get; set; }
 
     // How many days the background logs are kept (shared by the GUI, the engine and JoyPro.Ffb: <Logs>\log-settings.txt).
     [ObservableProperty]
@@ -165,34 +176,94 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    // Settings > Report a problem > "Create Report" (docs/logging.md "Problem report"): the one way to send a problem.
-    // The engine's support file (engine support bundle: logs, errors, JoyPro's settings and state, devices, the games'
-    // folders and backups; with the box "Include my open profile and its history" also the open profile, its history and
-    // the games' current bind files) gets report.txt with the description and the diagnostics and this session's engine
-    // output. The user sees what goes in first; nothing is sent. The engine runs off the UI thread and reports its
-    // progress in the busy area. When the engine cannot run, the GUI's own smaller zip is made instead (without the
-    // profile).
+    // Settings > Report a problem (docs/logging.md "Problem report"). The zip: the engine's support file (engine support
+    // bundle: logs, errors, JoyPro's settings and state, devices, the games' folders and backups; with the box "Include my
+    // open profile and its history" also the open profile, its history and the games' current bind files) gets
+    // report.txt with the description and the diagnostics and this session's engine output. The user sees what goes in
+    // first (the confirm dialog). The engine runs off the UI thread and reports its progress in the busy area. When the
+    // engine cannot run, the GUI's own smaller zip is made instead (without the profile).
+    //   "Send report": the zip is uploaded through the report relay into the developer's PRIVATE repository and the
+    //                  relay opens the public issue with the text only (ProblemReportUpload).
+    //   "Save only":   the zip stays on this PC (shown in Explorer); nothing is sent.
     [RelayCommand]
     private async Task CreateProblemReportAsync()
+    {
+        ShowProblemIssueFallback = false;
+        ProblemReport? report = await MakeProblemReportAsync(send: false);
+        if (report == null)
+            return;
+        FinishProblemReport(report);
+        ProblemReportStatus = T("Done. The report is saved as {0} in {1} (Explorer shows it). Nothing was sent. To send it: press 'Open GitHub Issue Page', and drag the zip into the issue text box (or attach it to your message to the developer). You can open the zip first to see what is in it.", Path.GetFileName(report.ZipPath), Path.GetDirectoryName(report.ZipPath));
+        ShowProblemIssueFallback = true;
+        OpenExternal("explorer.exe", "/select,\"" + report.ZipPath + "\"");
+    }
+
+    [RelayCommand]
+    private async Task SendProblemReportAsync()
+    {
+        ShowProblemIssueFallback = false;
+        if (!AutoReportSender.IsSetUp)
+        {
+            // No relay in this version: the zip is saved, the issue page is the way.
+            await CreateProblemReportAsync();
+            return;
+        }
+        ProblemReport? report = await MakeProblemReportAsync(send: true);
+        if (report == null)
+            return;
+        FinishProblemReport(report);
+        // (the upload's awaits come back to the UI thread: each step's line is set there, in order)
+        StatusProgress progress = new(line => ProblemReportStatus = line);
+        ProblemUploadResult result;
+        try
+        {
+            string zip = report.ZipPath;
+            string description = ProblemDescription;
+            result = ProblemUploadOverride != null
+                ? await ProblemUploadOverride(zip, description, progress)
+                : await ProblemReportUpload.SendAsync(zip, description, progress);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            JoyProLog.Warn("Report", "The problem report could not be uploaded: " + ex.Message);
+            result = new ProblemUploadResult { Stopped = "failed" };
+        }
+        string name = Path.GetFileName(report.ZipPath);
+        if (result.Sent)
+        {
+            SentProblemIssue = result.Issue;
+            ProblemReportStatus = T("Sent. Issue #{0} was created with your text; the report file (id {1}) is kept private for the developer. A copy is saved as {2}.", result.Issue, result.FileId, name);
+            return;
+        }
+        string reason = result.Stopped switch
+        {
+            "not-set-up" => T("This version cannot send reports yet."),
+            "offline" => T("The report service could not be reached (offline?)."),
+            "later" => T("The report service asks to wait a little (too many reports)."),
+            "too-large" => T("The report is larger than 50 MB and cannot be sent."),
+            _ => T("The report service did not take the report.")
+        };
+        ProblemReportStatus = reason + " " + T("The report is saved as {0}: try 'Send report' again later, or press 'Open GitHub Issue Page' and drag the zip into the issue.", name);
+        ShowProblemIssueFallback = true;
+    }
+
+    // The zip (after the confirm dialog that lists what goes in); null: cancelled or not made.
+    private async Task<ProblemReport?> MakeProblemReportAsync(bool send)
     {
         ProblemReportStatus = T("Collecting information...");
         if (NeedsAutosaveFlush)
             await FlushAutosaveAsync();
         bool withProfile = SupportIncludeProfile && !string.IsNullOrWhiteSpace(ProfilePath);
-        JoyProLog.Info("Report", "Creating a problem report (profile " + (withProfile ? "included" : "not included") + ")");
+        JoyProLog.Info("Report", "Creating a problem report (profile " + (withProfile ? "included" : "not included") + ", " + (send ? "to send" : "saved only") + ")");
         EngineCommandResult? list = await RunEngineAsync(SupportBundleArguments(true, null), includeProfile: withProfile, mutatesProfile: false, busyLabel: T("Checking the support file..."));
         if (list == null || list.ExitCode != 0)
-        {
-            await CreateFallbackReportAsync(list);
-            return;
-        }
+            return await CreateFallbackReportAsync(list, send);
         List<string> parts = SupportFileEntries(list.StandardOutput);
-        string message = T("JoyPro saves one zip on this PC; nothing is sent. Your user folder and user name are replaced (%USERPROFILE%), e-mail addresses and passwords are removed. It holds:") +
-                         "\n" + string.Join("\n", parts.Take(40)) + (parts.Count > 40 ? "\n" + T("... and {0} more", parts.Count - 40) : string.Empty);
-        if (!await ConfirmAsync(T("Create Report"), message, T("Create Report")))
+        string contents = "\n" + string.Join("\n", parts.Take(40)) + (parts.Count > 40 ? "\n" + T("... and {0} more", parts.Count - 40) : string.Empty);
+        if (!await ConfirmProblemReportAsync(send, contents))
         {
             ProblemReportStatus = string.Empty;
-            return;
+            return null;
         }
         string diagnostics = await BuildDiagnosticsAsync();
         ProblemReporter.MigrateOldFolder();
@@ -205,45 +276,66 @@ public sealed partial class MainWindowViewModel
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             ProblemReportStatus = T("The report could not be created: {0}", UiErrors.Text(ex));
-            return;
+            return null;
         }
         EngineCommandResult? made = await RunEngineAsync(SupportBundleArguments(false, zip), includeProfile: withProfile, mutatesProfile: false, busyLabel: T("Saving the support file..."));
         if (made == null || made.ExitCode != 0 || !File.Exists(zip))
-        {
-            await CreateFallbackReportAsync(made);
-            return;
-        }
+            return await CreateFallbackReportAsync(made, send, confirmed: true);
         try
         {
             string description = ProblemDescription;
             string session = SessionLogPath;
-            ProblemReport report = await Task.Run(() => ProblemReporter.AddReport(zip, description, diagnostics, [session], parts));
-            FinishProblemReport(report);
+            return await Task.Run(() => ProblemReporter.AddReport(zip, description, diagnostics, [session], parts));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             JoyProLog.Error("Report", "The problem report could not be created", ex);
             ProblemReportStatus = T("The report could not be created: {0}", UiErrors.Text(ex));
+            return null;
         }
     }
 
+    // What goes in and where it goes, before anything is made. Sending: the zip is uploaded privately to the developer;
+    // when the switches of "Automatic problem reports" are off (no reports, no file contents by themselves), this one
+    // dialog is the user's yes for this one report.
+    private Task<bool> ConfirmProblemReportAsync(bool send, string contents)
+    {
+        if (!send)
+            return ConfirmAsync(T("Save the report"), T("JoyPro saves one zip on this PC; nothing is sent. Your user folder and user name are replaced (%USERPROFILE%), e-mail addresses and passwords are removed. It holds:") + contents, T("Save only"));
+        string message = T("JoyPro makes one zip and uploads it privately to the developer: only the developer can open it. The public GitHub issue shows only your text, the JoyPro and Windows version and the report's id. Your user folder and user name are replaced (%USERPROFILE%), e-mail addresses and passwords are removed. It holds:") + contents;
+        if (!AutoReportSettings.SendsAutomatically || !AutoReportSettings.IncludeFileContents)
+            message += "\n\n" + T("Your settings send no problem reports or file contents by themselves (Automatic problem reports below). Press 'Send report' to send this one report once.");
+        return ConfirmAsync(T("Send report"), message, T("Send report"));
+    }
+
     // The engine did not run: the GUI's own zip (description, diagnostics, logs, crash reports, engine output; without
-    // the profile, which only the engine can clean).
-    private async Task CreateFallbackReportAsync(EngineCommandResult? failed)
+    // the profile, which only the engine can clean). Asks first unless the dialog was already answered.
+    private async Task<ProblemReport?> CreateFallbackReportAsync(EngineCommandResult? failed, bool send, bool confirmed = false)
     {
         JoyProLog.Warn("Report", "The support file could not be made (" + (failed == null ? "the engine did not run" : "exit code " + failed.ExitCode.ToString(System.Globalization.CultureInfo.InvariantCulture)) + "); making the GUI's own report");
+        if (send && !confirmed && !await ConfirmProblemReportAsync(send, "\n- report.txt\n- logs/\n- crash-reports/")) // nonloc
+        {
+            ProblemReportStatus = string.Empty;
+            return null;
+        }
         string diagnostics = await BuildDiagnosticsAsync();
         try
         {
-            ProblemReport report = ProblemReporter.Create(ProblemDescription, diagnostics, ProfilePath, includeProfile: false, CrashReporter.AllReports(),
+            return ProblemReporter.Create(ProblemDescription, diagnostics, ProfilePath, includeProfile: false, CrashReporter.AllReports(),
                 logFolder: AppInfo.LogFolder, extraFiles: [SessionLogPath]);
-            FinishProblemReport(report);
         }
         catch (Exception ex)
         {
             JoyProLog.Error("Report", "The problem report could not be created", ex);
             ProblemReportStatus = T("The report could not be created: {0}", UiErrors.Text(ex));
+            return null;
         }
+    }
+
+    // An IProgress that reports at once on the caller's thread (Progress<T> posts, and its lines could come after the result).
+    private sealed class StatusProgress(Action<string> report) : IProgress<string>
+    {
+        public void Report(string value) => report(value);
     }
 
     private void FinishProblemReport(ProblemReport report)
@@ -252,8 +344,6 @@ public sealed partial class MainWindowViewModel
         HasCrashReports = false;
         LastProblemReportPath = report.ZipPath;
         lastProblemIssueUrl = report.IssueUrl;
-        ProblemReportStatus = T("Done. The report is saved as {0} in {1} (Explorer shows it). Nothing was sent. To send it: press 'Open GitHub Issue Page', and drag the zip into the issue text box (or attach it to your message to the developer). You can open the zip first to see what is in it.", Path.GetFileName(report.ZipPath), Path.GetDirectoryName(report.ZipPath));
-        OpenExternal("explorer.exe", "/select,\"" + report.ZipPath + "\"");
     }
 
     // engine support bundle with the box "Include my open profile and its history": --list (what it would hold) or

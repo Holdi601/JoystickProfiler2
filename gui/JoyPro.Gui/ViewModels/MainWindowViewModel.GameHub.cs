@@ -112,6 +112,7 @@ public sealed partial class MainWindowViewModel
         GameCards.Clear();
         foreach (GameCardItem card in cards)
             GameCards.Add(card);
+        RefreshGameChangesWaiting();
         OnPropertyChanged(nameof(HasGameCards));
         OnPropertyChanged(nameof(WatchAllGames));
         OnPropertyChanged(nameof(HasWatchableGameCards));

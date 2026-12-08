@@ -1,4 +1,5 @@
-# Posts every published JoyPro release (its release notes and the download link) to a Discord channel.
+# Posts every published JoyPro release (its release notes and the download link) to a Discord channel, with @everyone
+# (owner decision 2026-12-07).
 # Needs the repository secret DISCORD_WEBHOOK_URL (Discord: channel settings > Integrations > Webhooks > New Webhook >
 # Copy Webhook URL; GitHub: Settings > Secrets and variables > Actions > New repository secret). Without the secret the
 # job does nothing. Only app versions (tags starting with "v") are announced; picture and 3D packs are not.
@@ -35,7 +36,8 @@ jobs:
           TITLE="${NAME:-JoyPro $TAG}"
           jq -n --arg title "$TITLE" --arg url "$URL" --arg desc "$DESC" --arg tag "$TAG" '{
             username: "JoyPro",
-            content: ("**JoyPro " + $tag + " is out!** Update from inside JoyPro (Settings > About > Check for updates) or download it here: " + $url),
+            content: ("@everyone **JoyPro " + $tag + " is out!** Update from inside JoyPro (Settings > About > Check for updates) or download it here: " + $url),
+            allowed_mentions: { parse: ["everyone"] },
             embeds: [{ title: $title, url: $url, description: $desc, color: 3447003 }]
           }' > payload.json
           curl -sS --fail -H "Content-Type: application/json" -d @payload.json "$WEBHOOK"

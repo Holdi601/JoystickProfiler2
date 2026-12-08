@@ -33,8 +33,11 @@ the binds you made in a game into JoyPro; **Export** writes them back. The impor
 - **Next steps**: what JoyPro suggests now ("3 relations have no button yet: Bind them", "VPforce Rhino FFB Base is
   not used yet: Auto Assign", "Write your binds into your games: Export").
 - **Your games**: one card per game with **Import**, **Export**, **Update** (its command list), **Undo export**,
-  **Watch for changes** and a hide button. **Set up my devices automatically...** runs the setup wizard.
-- **Your devices**: the connected devices with their pictures; a click opens the Layout page. An orange **Which grip?**
+  **Watch for changes** and a hide button. **Set up my devices automatically...** runs the setup wizard. Changes made in
+  the game that you put off with **Not now** show as "2 changes waiting" with **Review** on its card.
+- **Your devices**: the connected devices with their pictures (your own photo from the Layout page when you chose one,
+  also for a device set up as its kind, such as "Joystick / grip"; a new photo shows at once); a click opens the Layout
+  page. Two devices with the same name show the part of their id that differs. An orange **Which grip?**
   or **Which model?** on a device means JoyPro cannot tell which one it is: a click on it opens the Layout page with the
   choice open, and your answer stays. Devices your binds use that are not connected now are one line below ("More in your binds, not
   connected: 2"); it opens Settings > Devices.
@@ -103,6 +106,12 @@ Builds every missing command list, one game after the other, with progress and C
 Watch this game's control files: after the game closes, JoyPro asks whether to take changes you made in the game into
 your profile. Off: changes in this game are ignored.
 
+<!-- entry: ReviewGameChangesCommand -->
+<!-- easy: Shows the changes you put off. -->
+**Review** on a game card ("2 changes waiting"): changes you made in this game and put off with **Not now**. JoyPro
+does not ask about them at every start, only when the game changes its files again. **Review** opens them now, with
+**Take over**, **Not now** and **Ignore these**.
+
 <!-- entry: OpenSetupWizardCommand -->
 <!-- easy: Sets up your stick, and you can choose every step. -->
 Opens the setup wizard: your games, your devices and their roles, your priorities, then a plan of relations and
@@ -152,7 +161,7 @@ the other, then checks again whether the engine starts. Errors are shown in the 
 
 <!-- entry: ReportLastCrashCommand -->
 Opens Settings > Report a problem with a text started for the last crash ("JoyPro2 ran into an error. What I was
-doing: ..."). Describe what you did and press **Create Report**; the crash details are added by themselves.
+doing: ..."). Describe what you did and press **Send report**; the crash details are added by themselves.
 
 <!-- entry: DismissCrashReportsCommand -->
 Hides the crash notice; the crash counts as seen and is not offered again.
@@ -515,7 +524,7 @@ makes an empty profile there. Then read the binds of a game (Import) or set up y
 <!-- easy: Gives the new aircraft your buttons. -->
 **Expand my relations...** (the card **Something new to fly**, shown when a DCS module or a game is installed that your
 profile has nothing of yet): opens the Expand window with it ticked. You see the plan first; nothing changes before
-Apply. See [[page:how-do-i/expand-to-new-aircraft.html|Give a new aircraft my buttons]].
+**Insert into profile**. See [[page:how-do-i/expand-to-new-aircraft.html|Give a new aircraft my buttons]].
 
 <!-- entry: ReadExpandControlsCommand -->
 <!-- easy: Reads the new module, then offers it. -->

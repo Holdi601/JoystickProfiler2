@@ -471,6 +471,9 @@ public sealed partial class MainWindowViewModel
                 {
                     match = new DeviceMatch();
                 }
+                // (2.7.8) A base whose grip is asked: the maker of the user's other devices ranks the grips.
+                if (!isVirtual && probe.Related == null && DeviceChoices.MayAskGrip(match))
+                    probe.Related = related.Value;
                 // (2.7.7) A virtual device asks which real device it stands for (shown as a virtual device until then).
                 DeviceQuestion? question = isVirtual ? DeviceChoices.VirtualQuestion(probe, catalog) : DeviceChoices.Question(match, probe, catalog);
                 if (question is { ForVirtual: true })
@@ -580,7 +583,8 @@ public sealed partial class MainWindowViewModel
             DevicePicturePlan plan = new()
             {
                 LayoutPicture = info.LayoutOwn ? info.LayoutPicture : string.Empty,
-                ModelId = shown?.Id ?? string.Empty,
+                // A device shown as its kind keeps the user's photo under its generic model (like the Layout page).
+                ModelId = shown?.Id ?? (!isVirtual && chosenClass != "virtual" ? DeviceGeneric.Model(probe, string.Empty).Id : string.Empty),
                 VendorPhoto = shown == null ? string.Empty : DevicePhotoDb.UsablePhotos(shown).FirstOrDefault()?.Url ?? string.Empty,
                 LineArt = lineArt
             };

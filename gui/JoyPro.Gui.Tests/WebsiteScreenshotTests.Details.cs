@@ -55,7 +55,20 @@ public sealed partial class WebsiteScreenshotTests
             try
             {
                 if (Wanted("design") || Wanted("settings") || Wanted("hud"))
-                    DesignShots(outDir, leaks, Wanted("design"), Wanted("settings"), Wanted("hud"));
+                {
+                    // A released JoyPro has the report address: the Settings shots show its text, not the test build's
+                    // "no report address yet". The address is on this PC and nothing is sent (no button is pressed).
+                    string? relayBefore = JoyPro.Gui.Services.AutoReportSender.RelayUrlOverride;
+                    JoyPro.Gui.Services.AutoReportSender.RelayUrlOverride = "http://127.0.0.1:9/report";
+                    try
+                    {
+                        DesignShots(outDir, leaks, Wanted("design"), Wanted("settings"), Wanted("hud"));
+                    }
+                    finally
+                    {
+                        JoyPro.Gui.Services.AutoReportSender.RelayUrlOverride = relayBefore;
+                    }
+                }
                 if (Wanted("layout") || Wanted("layout-kneeboard"))
                     LayoutShots(outDir, leaks, Wanted("layout"), Wanted("layout-kneeboard"));
                 if (Wanted("ffb"))

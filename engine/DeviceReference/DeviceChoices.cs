@@ -69,14 +69,26 @@ namespace JoyPro.DeviceReference
         // software (VPC Configurator, VKBDevCfg, the Rhino configurator) adds buttons through shift layers and remaps
         // them, so more buttons than the grip has - most of all a multiple of it - still fits; hats reported as
         // buttons still fit; a missing axis counts against a grip but does not exclude it.
-        public static List<RankedCandidate> Rank(IEnumerable<RefDevice> models, DeviceProbe probe, DeviceCatalog catalog, RefDevice identified)
+        // (2.7.8) basis: the base whose grip is asked. Another maker's grip that fits it through an adapter (fitsBases)
+        // reports through the base's USB id, so its own USB id does not count against it (a Virpil grip on a Virpil base
+        // still does: Virpil sets the id per grip); and a grip made by the maker of the user's other
+        // devices (probe.Related) is the more likely one (issue #9: WinWing panels and throttle, a WinWing grip on a MOZA AB9).
+        public static List<RankedCandidate> Rank(IEnumerable<RefDevice> models, DeviceProbe probe, DeviceCatalog catalog, RefDevice identified, RefDevice basis = null)
         {
             string hand = probe == null ? string.Empty : DeviceIdentifier.HandFromName(probe.ProductName + " " + probe.InstanceName);
             List<RankedCandidate> ranked = new List<RankedCandidate>();
+            // (2.7.8) A base that reports the same inputs whatever grip is on it (the AB9: 8 axes, 128 buttons, 1 hat): its
+            // inputs tell nothing about the grip, so they count the same for every grip; the base maker's own grips first.
+            bool sameShape = basis != null && basis.Reports != null && probe != null && probe.Buttons == basis.Reports[1] && (probe.Hats < 0 || probe.Hats == basis.Reports[2]);
             foreach (RefDevice model in (models ?? Enumerable.Empty<RefDevice>()).Where(m => m != null).GroupBy(m => m.Id, StringComparer.OrdinalIgnoreCase).Select(g => g.First()))
             {
                 List<string> why = new List<string>();
-                int score = SignatureScore(model, probe, catalog, why);
+                int score = sameShape ? 42 : SignatureScore(model, probe, catalog, why);
+                if (sameShape && string.Equals(model.Base, basis.Id, StringComparison.OrdinalIgnoreCase))
+                    score += 4;
+                // (most sticks on such a base are flown right-handed; a left-hand grip only when the name says so)
+                if (sameShape && model.Hand == "left" && hand.Length == 0)
+                    score -= 2;
                 if (hand.Length > 0)
                 {
                     if (model.Hand == hand)
@@ -106,7 +118,10 @@ namespace JoyPro.DeviceReference
                 }
                 // The USB id the grip is known to report (Virpil sets it per grip type) counts; another one counts against it.
                 string vidPid = probe == null ? string.Empty : DeviceCatalog.NormalizeVidPid(probe.VidPid);
-                if (vidPid.Length > 0 && model.VidPids.Count > 0)
+                bool viaBase = basis != null && vidPid.Length > 0 && basis.VidPids.Contains(vidPid) && !model.VidPids.Contains(vidPid) &&
+                               !string.Equals(model.Base, basis.Id, StringComparison.OrdinalIgnoreCase) && MakerKey(model.Vendor) != MakerKey(basis.Vendor);
+                bool otherUsbId = false;
+                if (vidPid.Length > 0 && model.VidPids.Count > 0 && !viaBase)
                 {
                     if (model.VidPids.Contains(vidPid))
                     {
@@ -116,7 +131,19 @@ namespace JoyPro.DeviceReference
                     else
                     {
                         score -= 15;
+                        otherUsbId = true;
                         why.Add("reports another USB id");
+                    }
+                }
+                // The maker of the user's other devices: a moderate boost, never for a grip of the other hand or of another
+                // USB id (those signals win).
+                if (basis != null && !otherUsbId && (hand.Length == 0 || model.Hand == hand))
+                {
+                    RefDevice sameMaker = SameMaker(model, basis, probe);
+                    if (sameMaker != null)
+                    {
+                        score += 8;
+                        why.Add("same maker as your " + ShortName(sameMaker));
                     }
                 }
                 // A model with a reference photo is a product on sale (and easier to recognize).
@@ -130,6 +157,38 @@ namespace JoyPro.DeviceReference
                 ranked.Add(new RankedCandidate { Model = model, Score = Math.Max(1, Math.Min(100, score)), Why = string.Join(", ", why) });
             }
             return ranked.OrderByDescending(r => r.Score).ThenBy(r => r.Model.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        // The first of the user's other devices (probe.Related: connected or in the profile) made by the grip's maker; not
+        // the base itself or its add-ons (JoyPro adds those to the list, they say nothing about the user's choice).
+        private static RefDevice SameMaker(RefDevice model, RefDevice basis, DeviceProbe probe)
+        {
+            string maker = MakerKey(model.Vendor);
+            if (maker.Length == 0 || probe == null || probe.Related == null)
+                return null;
+            return probe.Related.FirstOrDefault(r => r != null && !r.Virtual && MakerKey(r.Vendor) == maker &&
+                                                     !string.Equals(r.Id, basis.Id, StringComparison.OrdinalIgnoreCase) &&
+                                                     !basis.AddOns.Any(a => string.Equals(a, r.Id, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        // "WinWing (WinCtrl)" -> "winwing", "Virpil Controls (VPC)" -> "virpilcontrols"; generic vendor groups count as none.
+        private static string MakerKey(string vendor)
+        {
+            string v = vendor ?? string.Empty;
+            int paren = v.IndexOf('(');
+            if (paren >= 0)
+                v = v.Substring(0, paren);
+            if (v.IndexOf('/') >= 0 || v.IndexOf("generic", StringComparison.OrdinalIgnoreCase) >= 0 || v.IndexOf("misc", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                v.IndexOf("others", StringComparison.OrdinalIgnoreCase) >= 0)
+                return string.Empty;
+            return new string(v.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+        }
+
+        private static string ShortName(RefDevice device)
+        {
+            string name = device.Name ?? string.Empty;
+            int paren = name.IndexOf(" (", StringComparison.Ordinal);
+            return paren > 0 ? name.Substring(0, paren) : name;
         }
 
         // 0..85 from buttons, hats and axes (the hand and the identification add the rest).
@@ -199,6 +258,13 @@ namespace JoyPro.DeviceReference
             return a.StartsWith("JOY_", StringComparison.Ordinal) ? a : "JOY_" + a;
         }
 
+        // (2.7.8) The identification may end in "Which grip is on your base?": the host then passes the user's other devices
+        // (probe.Related), whose maker ranks the grips.
+        public static bool MayAskGrip(DeviceMatch match)
+        {
+            return match != null && (match.Choices.Any(c => c != null && c.IsGrip) || (match.Model != null && match.Model.IsGrip));
+        }
+
         // What the user has to confirm about a connected device; null when its model is certain. A grip counts as
         // certain only when the device's name says which grip it is (VKB names the grip, a Virpil base or a Rhino
         // does not), or when the user picked it before (the host passes the remembered choice instead of asking).
@@ -225,7 +291,7 @@ namespace JoyPro.DeviceReference
             if (match.Model == null && match.Choices.Count > 0)
             {
                 RefDevice baseModel = match.BaseModel ?? catalog.BaseOf(match.Choices[0]);
-                return new DeviceQuestion { Kind = baseModel != null ? "grip" : "model", Base = baseModel, Candidates = Rank(match.Choices, probe, catalog, null) };
+                return new DeviceQuestion { Kind = baseModel != null ? "grip" : "model", Base = baseModel, Candidates = Rank(match.Choices, probe, catalog, null, baseModel) };
             }
             if (match.Model == null)
             {
@@ -243,7 +309,7 @@ namespace JoyPro.DeviceReference
             if (!model.IsGrip && match.Choices.Count > 1 && match.Choices.Any(c => c.IsGrip))
             {
                 RefDevice stockBase = match.BaseModel ?? catalog.BaseOf(match.Choices.First(c => c.IsGrip));
-                return new DeviceQuestion { Kind = "grip", Base = stockBase, Candidates = Rank(match.Choices, probe, catalog, model) };
+                return new DeviceQuestion { Kind = "grip", Base = stockBase, Candidates = Rank(match.Choices, probe, catalog, model, stockBase) };
             }
             RefDevice basis = match.BaseModel ?? catalog.BaseOf(model);
             if (model.IsGrip && basis != null)
@@ -252,7 +318,7 @@ namespace JoyPro.DeviceReference
                 if (!grips.Any(g => string.Equals(g.Id, model.Id, StringComparison.OrdinalIgnoreCase)))
                     grips.Add(model);
                 if (grips.Count >= 2 && !NameSaysGrip(model, basis, probe, grips))
-                    return new DeviceQuestion { Kind = "grip", Base = basis, Candidates = Rank(grips, probe, catalog, model) };
+                    return new DeviceQuestion { Kind = "grip", Base = basis, Candidates = Rank(grips, probe, catalog, model, basis) };
                 return null;
             }
             // One USB id, several products, and the name did not decide (V2 / V3 of pedals ...; the Warthog Throttle and
@@ -289,6 +355,8 @@ namespace JoyPro.DeviceReference
             string maker = basis != null && basis.Vendor.Length > 0 ? basis.Vendor : "this maker's";
             List<RankedCandidate> ranked = Rank(models, probe, catalog, null);
             ranked = DeviceBindHints.Rank(ranked, probe == null ? null : probe.Binds, catalog);
+            // The combined entry (several devices in one) after the single ones: it is the answer only when the user says so.
+            ranked = ranked.Where(r => r.Model.Combines.Count == 0).Concat(ranked.Where(r => r.Model.Combines.Count > 0)).ToList();
             return new DeviceQuestion
             {
                 Kind = "model",

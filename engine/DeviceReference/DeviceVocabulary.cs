@@ -128,7 +128,7 @@ namespace JoyPro.DeviceReference
             return "button";
         }
 
-        // A control in plain words: "TMS hat up", "Trigger, second stage", "Base toggle 3 down". The generic names of an
+        // A control in plain words: "TMS hat forward", "Trigger, second stage", "Base toggle 3 down". The generic names of an
         // unknown device read as their input: "stick.base.button.in25" -> "Base button 25", "panel.button.pov1up" -> "Hat 1 up".
         public static string Describe(string control, string label)
         {
@@ -147,10 +147,34 @@ namespace JoyPro.DeviceReference
                 return ElementName(lowered);
             }
             string part = name.Length > 0 ? name : ElementName(element);
-            string dir = DirectionName(direction);
-            if (dir.Length == 0 || part.IndexOf(dir, StringComparison.OrdinalIgnoreCase) >= 0)
+            string dir = DirectionName(direction, element);
+            // (a printed label that already says its direction, "CMS hat press", stays as printed)
+            if (dir.Length == 0 || part.IndexOf(dir, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                IsFighterHat(element) && name.Length > 0 && part.IndexOf(DirectionName(direction), StringComparison.OrdinalIgnoreCase) >= 0)
                 return part;
             return part + " " + dir;
+        }
+
+        // The TMS, DMS and CMS hats of a fighter grip read forward / aft / left / right and depress, as printed on the grips;
+        // their control ids keep up / down / press (the vocabulary shared by all devices and the HUD).
+        public static bool IsFighterHat(string element)
+        {
+            return Regex.IsMatch((element ?? string.Empty).Trim().ToLowerInvariant(), @"\.hat\.(tms|dms|cms)$");
+        }
+
+        // The direction word within its part: "up" of the TMS hat is "forward".
+        public static string DirectionName(string direction, string element)
+        {
+            if (IsFighterHat(element))
+            {
+                switch ((direction ?? string.Empty).ToLowerInvariant())
+                {
+                    case "up": case "fwd": return "forward";
+                    case "down": case "aft": return "aft";
+                    case "press": case "push": return "depress";
+                }
+            }
+            return DirectionName(direction);
         }
 
         public static string DirectionName(string direction)

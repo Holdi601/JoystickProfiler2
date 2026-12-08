@@ -14,7 +14,7 @@ try {
     Assert-NotMatch $rep277Speed.Output "=> [a-z-]+ \| MOZA MH16" "the MOZA AB9 was taken for an MH16."
     Assert-Match $rep277Speed.Output "(?m)^      grip: moza-mh16 \|" "the AB9 does not offer the MH16."
     Assert-Match $rep277Speed.Output "(?m)^      grip: winwing-viperace-ex-joystick-grip \|" "the AB9 does not offer the WinWing grip on MOZA's adapter."
-    Assert-Match $rep277Speed.Output "WINCTRL CarrierAce UFC \+ CarrierAce HUD \{[^}]+\} => keypad-panel \| WinCtrl CarrierAce F/A-18 UFC 2\.0 \+ HUD panel" "the CarrierAce UFC + HUD was not recognised."
+    Assert-Match $rep277Speed.Output "WINCTRL CarrierAce UFC \+ CarrierAce HUD \{[^}]+\} => keypad-panel \| WinCtrl NavyAce F/A-18 UFC \(UFC1\) \+ HUD panel \(HUD1\)" "the CarrierAce UFC + HUD (the reporter's UFC1 + HUD1, 2.7.8) was not recognised."
     Assert-Match $rep277Speed.Output "\[WINCTRL CarrierAce MFD L\]" "the three MFDs are not told apart by their names."
     $rep277Grip = Run-Engine @("setup", "devices", "--grip", "MOZA AB9 FFB Base=winwing-viperace-ex-joystick-grip", "--text")
     Assert-Match $rep277Grip.Output "MOZA AB9 FFB Base \{[^}]+\} => main-stick \| WinCtrl ViperAce EX F-16 Joystick Grip" "the grip picked for the AB9 was not used."

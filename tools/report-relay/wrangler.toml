@@ -11,6 +11,14 @@ binding = "REPORTS"
 id = "6a8bc5464a7c438bb98f03c9eba6d525"
 
 [vars]
+# The PRIVATE repository whose draft release keeps the problem report zips (POST /report-file). Its token is the
+# secret REPORTS_TOKEN (wrangler secret put REPORTS_TOKEN); without it the zips are refused (503), the issues still work.
+REPORTS_REPO = "Holdi601/JoystickProfiler2-private"
+# The tag of that draft release (made by the relay when missing; never publish it).
+REPORTS_RELEASE = "problem-reports"
+# Zips one internet address may send per hour / all addresses together per day.
+FILES_PER_IP_PER_HOUR = "3"
+FILES_PER_DAY = "40"
 # The repository the issues go to ("your GitHub name/repository").
 GITHUB_REPO = "Holdi601/JoystickProfiler2"
 # Reports one internet address may send per hour.

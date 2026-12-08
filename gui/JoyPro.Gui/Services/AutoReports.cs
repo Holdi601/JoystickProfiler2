@@ -40,6 +40,10 @@ public sealed class ReportPayload
     public List<string>? Files { get; set; }
     public List<ReportFileContent>? FileContents { get; set; }
     public string? Log { get; set; }
+
+    // kind "user" (Settings > Report a problem > Send report): the user's text and the id the relay gave the zip.
+    public string? Description { get; set; }
+    public string? ReportFile { get; set; }
 }
 
 public sealed class ReportException
@@ -446,6 +450,20 @@ public static class AutoReports
             json = JsonSerializer.Serialize(report, WireOptions);
         }
         return json;
+    }
+
+    // A user's report (kind "user"): the text (scrubbed, at most 8000 characters), the versions and the id of the zip
+    // the relay keeps privately (POST /report-file); no devices or files (they are in the zip).
+    public static string BuildUserPayload(string? description, string? reportFile)
+    {
+        ReportPayload report = NewReport("user", "Settings > Report a problem");
+        report.Devices = null;
+        report.Language = Clip(Localization.Loc.Current.Code, 20);
+        string text = (description ?? string.Empty).Trim();
+        report.Description = text.Length == 0 ? "(no description)" : Clip(LogScrubber.Scrub(text), 8000);
+        report.ReportFile = string.IsNullOrEmpty(reportFile) ? null : reportFile;
+        Scrub(report);
+        return JsonSerializer.Serialize(report, WireOptions);
     }
 
     internal static void Scrub(ReportPayload r)

@@ -258,13 +258,14 @@ back. One device alone: the Layout page, its **Model...** menu. The drawing cont
 ![Settings > Report a problem](shot:settings-report)
 
 1. Write what happened into **What happened?**
-2. **Create Report**: JoyPro shows what goes in, then saves one zip with your text and what is needed to find the
+2. **Send report**: JoyPro shows what goes in, then makes one zip with your text and what is needed to find the
    problem (JoyPro's logs of at least the last 14 days, errors and crash reports, settings and versions, your devices,
    per game its folders and JoyPro's backups; with **Include my open profile and its history** also your profile, its
-   history and the games' current bind files) and shows it in Explorer. Your user name, e-mail addresses and passwords
-   are removed.
-3. Attach the zip to a GitHub issue (**Open GitHub Issue Page**) or send it to the developer. The zip is never sent by
-   itself.
+   history and the games' current bind files), uploads it privately to the developer and opens a GitHub issue that
+   shows only your text and the versions. The status line shows the issue number. Your user name, e-mail addresses and
+   passwords are removed.
+3. **Save only** keeps the zip on your PC instead. **Open GitHub Issue Page** appears when sending did not work (or
+   after **Save only**): drag the zip into the issue there, or send it to the developer.
 
 **Automatic problem reports**: crashes, files JoyPro could not write and **Wrong device?** picks become short reports.
 
@@ -532,11 +533,11 @@ right after brings everything back. Engine: [[cli:layout image]] `--clear`.
 the devices). Shown only right after a reset.
 
 <!-- entry: ShowProblemReportCommand -->
-Shows the zip **Create Report** made, selected in Explorer, to attach it or look into it first.
+Shows the zip **Send report** or **Save only** made, selected in Explorer, to look into it.
 
 <!-- entry: OpenProblemIssuePageCommand -->
-Opens a new issue on JoyPro's GitHub page in your browser with your description filled in; drag the report zip into the issue's text box there.
-Nothing is uploaded by JoyPro.
+Shown when **Send report** could not send the report, or after **Save only**: opens a new issue on JoyPro's GitHub page in your browser with your description filled in; drag the report zip into the issue's text box there.
+JoyPro uploads nothing here.
 
 <!-- entry: OpenLogFolderCommand -->
 Opens JoyPro's log folder in Explorer: the background logs of the GUI and the engine and the session log of the Output
@@ -941,10 +942,10 @@ start.
 <!-- easy: New aircraft get your buttons by themselves. -->
 **Automatically expand new aircraft and new commands**: off until you switch it on (the same tick as in the Expand
 window; kept for the next start). When a new aircraft, module or game is installed, or a game update gives one of your
-aircraft new commands, JoyPro makes the [[page:how-do-i/expand-to-new-aircraft.html|Expand]] plan by itself: the sure
-lines go on your devices in your style, the rest waits in a plan for you to check. A notice says what was done, with
-**Review**, **Undo** and **Export now**. Switching it on makes what is installed now the start. In the game: nothing
-changes before you export.
+aircraft new commands, JoyPro prepares the [[page:how-do-i/expand-to-new-aircraft.html|Expand]] plan by itself. Nothing
+changes yet: a notice says what it would add ("F-4E Phantom II: 41 commands ready to place, 3 to check") with
+**Insert into profile** (the sure lines in one step, then **Undo**), **Review** and **Not now**. Switching it on makes
+what is installed now the start. In the game: nothing changes before you export on the Export page.
 
 <!-- entry: bind:ReadWarThunderArchives -->
 On by default: when JoyPro builds the War Thunder command list, it unpacks the game's `gui.vromfs.bin` and
@@ -1073,7 +1074,7 @@ the layout of your most used aircraft of its class (jets, helicopters, spaceship
 Off: they lay it out without that model (`--usage-style off`). Kept for the next start.
 
 <!-- entry: bind:SupportIncludeProfile -->
-On by default: **Create Report** also puts your open profile, its history and the games' current bind files (your
+On by default: **Send report** and **Save only** also put your open profile, its history and the games' current bind files (your
 binds and device names) into the zip, which helps most to find a problem. Off: the report leaves them out. Kept for
 the next start.
 
@@ -1099,8 +1100,14 @@ exact text that would be sent.
 <!-- entry: DeletePendingReportCommand -->
 Takes this report out of the list; it is not sent.
 
+<!-- entry: SendProblemReportCommand -->
+Shows what goes into the report first, then makes one zip with your text from **What happened?** and what is needed to
+find the problem, uploads it privately to the developer (only the developer can open it) and opens a GitHub issue
+that shows only your text and the versions; the status line shows the issue number. Your user folder and name are
+replaced, e-mail addresses and passwords removed. Engine: [[cli:support bundle]].
+
 <!-- entry: CreateProblemReportCommand -->
-Shows what goes into the report first, then saves one zip on this PC with your text from **What happened?** and what
+"Save only": shows what goes into the report first, then saves one zip on this PC with your text from **What happened?** and what
 is needed to find the problem (logs, errors, settings, devices, the games' folders and JoyPro's backups; the profile
 when ticked above) and selects it in Explorer. Your user folder and name are replaced, e-mail addresses and passwords
 removed; nothing is sent. Engine: [[cli:support bundle]].

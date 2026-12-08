@@ -547,6 +547,59 @@ public sealed class LayoutWorkspaceTests
         Assert.True(vm.LayoutShowsMarkerCanvas);
     }
 
+    // (2.7.8) Names typed into the legend are the table headers of the drawing, also for a table made before.
+    [Fact]
+    public async Task Callouts_TableHeaders_UseTheNamesOfTheLegend()
+    {
+        (MainWindowViewModel vm, _, _) = await CreateLoadedAsync(layoutFile: false);
+        // a part with one input (a plain button): its table is headed by the name the user gives that input
+        List<ReferenceLegendRow> singles = vm.DeviceReference.Legend.Where(r => r.Input.Length > 0 && r.Marker.Inputs.Count == 1 && vm.LayoutCallouts.Sheet!.TableOfInput(r.Input) != null).ToList();
+        Assert.True(singles.Count >= 2);
+        ReferenceLegendRow row = singles[0];
+        string input = row.Input;
+        string generic = vm.LayoutCallouts.Sheet!.TableOfInput(input)!.Title;
+        row.Name = "Weapon release";
+        JoyPro.DeviceReference.CalloutTable after = vm.LayoutCallouts.Sheet!.TableOfInput(input)!;
+        Assert.Contains("Weapon release", after.Title, StringComparison.Ordinal);
+        Assert.NotEqual(generic, after.Title);
+        // His own edit of a header stays when the legend changes again elsewhere.
+        after.Title = "My header";
+        singles[1].Name = "Pickle name";
+        Assert.Equal("My header", vm.LayoutCallouts.Sheet!.TableOfInput(input)!.Title);
+    }
+
+    // (2.7.8) After binding in Bind mode the aircraft list of the table view is read again (it stayed empty before).
+    [Fact]
+    public async Task Callouts_AircraftList_FillsAfterABind_EvenWhileNamesPreviewShows()
+    {
+        (MainWindowViewModel vm, _, _) = await CreateLoadedAsync(layoutFile: false);
+        await LayoutRedesignRenderTests.WaitForAsync(() => vm.CalloutPreviewOptions.Count > 1);
+        vm.SelectedCalloutPreview = MainWindowViewModel.RelationNamesPreview;
+        vm.CalloutPreviewOptions.Clear();
+        vm.CalloutPreviewOptions.Add(MainWindowViewModel.RelationNamesPreview);
+        JoyPro.DeviceReference.CalloutTable button3 = vm.LayoutCallouts.Sheet!.TableOfInput("JOY_BTN3")!;
+        int row3 = button3.VisibleRows().FindIndex(r => r.Input == "JOY_BTN3");
+        Assert.True(vm.LayoutCallouts.DropRelation(button3, row3, false, "Canopy"));
+        await LayoutRedesignRenderTests.WaitForAsync(() => vm.CalloutPreviewOptions.Count > 1);
+        Assert.Contains(vm.CalloutPreviewOptions, o => o.Contains("F-16C_50", StringComparison.Ordinal));
+    }
+
+    // (2.7.8) The cheat sheet's device chips show the short name, not the instance GUID; a tail only for two of a kind.
+    [Fact]
+    public async Task CheatSheets_DeviceChips_ShowShortNames()
+    {
+        (MainWindowViewModel vm, _, _) = await CreateLoadedAsync(layoutFile: false);
+        SelectableTagItem chip = vm.LayoutDeviceOptions.Single(o => o.Value == Stick);
+        Assert.Equal("Test Stick", chip.Name);
+        const string twinA = "Twin Pad {00000000-0000-0000-0000-00000000AAA1}", twinB = "Twin Pad {00000000-0000-0000-0000-00000000BBB2}";
+        vm.ConnectedDevices.Add(twinA);
+        vm.ConnectedDevices.Add(twinB);
+        vm.LayoutDevicesCsv = "Twin Pad";
+        Assert.All(vm.LayoutDeviceOptions.Where(o => o.Value.StartsWith("Twin Pad {", StringComparison.Ordinal)), o => Assert.DoesNotContain("{", o.Name, StringComparison.Ordinal));
+        Assert.Equal(2, vm.LayoutDeviceOptions.Where(o => o.Value.StartsWith("Twin Pad {", StringComparison.Ordinal)).Select(o => o.Name).Distinct().Count());
+        Assert.Contains(vm.LayoutDeviceOptions, o => o.Value == twinA && o.Name.EndsWith("AAA1", StringComparison.Ordinal));
+    }
+
     // An edit of the sheet is undone with the page's Undo and kept with Save.
     [Fact]
     public async Task Callouts_EditsAreUndone_AndSaved()

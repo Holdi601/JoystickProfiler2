@@ -64,6 +64,14 @@ namespace JoyPro.DeviceReference
         public List<SchematicInput> Inputs = new List<SchematicInput>();
 
         public bool HasInputs { get { return Inputs.Any(i => i.Input.Length > 0); } }
+
+        // A copy under another name (the user's words for the part).
+        public SchematicMarker WithName(string name)
+        {
+            SchematicMarker copy = (SchematicMarker)MemberwiseClone();
+            copy.Name = name;
+            return copy;
+        }
     }
 
     public sealed class DeviceSchematic
@@ -94,6 +102,14 @@ namespace JoyPro.DeviceReference
                 return this;
             DeviceSchematic copy = (DeviceSchematic)MemberwiseClone();
             copy.Shapes = Shapes.Where(s => s.Part.Length == 0 || spotted.Contains(s.Part)).ToList();
+            return copy;
+        }
+
+        // A copy of the drawing whose marker list can be changed without touching this one.
+        public DeviceSchematic Clone()
+        {
+            DeviceSchematic copy = (DeviceSchematic)MemberwiseClone();
+            copy.Markers = new List<SchematicMarker>(Markers);
             return copy;
         }
 
@@ -447,7 +463,8 @@ namespace JoyPro.DeviceReference
             }
             foreach (Element element in list)
             {
-                List<string> labels = element.Controls.Select(c => c.Label.Trim()).Where(l => l.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                // (a hat's press without an input, "Press (not mapped)", is no name of the hat)
+                List<string> labels = element.Controls.Where(c => c.Input.Length > 0 || c.Control.Length == 0 || !c.Control.EndsWith(".press", StringComparison.OrdinalIgnoreCase) || c.Control.IndexOf(".hat", StringComparison.OrdinalIgnoreCase) < 0).Select(c => c.Label.Trim()).Where(l => l.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
                 string role = DeviceVocabulary.ElementName(element.Id);
                 element.Role = role;
                 element.Name = labels.Count == 1 ? labels[0] : labels.Count > 1 ? CommonLabel(labels, role) : role;

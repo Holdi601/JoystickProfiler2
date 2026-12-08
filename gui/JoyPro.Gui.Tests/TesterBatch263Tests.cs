@@ -530,6 +530,57 @@ public sealed class TesterBatch263Tests
         });
     }
 
+    // (2.7.8) "Which device is this?" for a device JoyPro does not know: every kind under "Not in the list?" is in the window.
+    [Fact]
+    public void UnknownDeviceQuestion_KindsFitTheWindow()
+    {
+        ShippedCatalog();
+        try
+        {
+            AvaloniaRenderThread.Run(() =>
+            {
+                MainWindowViewModel vm = PedalsVm();
+                vm.CurrentStage = UiStage.Layout;
+                const string device = "Pedal Thing {00000000-0000-0000-0000-000000000004}";
+                DeviceProbe probe = new() { VidPid = "1209:ABCD", ProductName = "Pedal Thing Rudder", InstanceName = "Pedal Thing", Axes = ["JOY_X", "JOY_Y", "JOY_RZ"] };
+                AvaloniaRenderThread.Wait(vm.DeviceReference.ShowDeviceAsync(probe, device));
+                AvaloniaRenderThread.Pump();
+                Assert.True(vm.ShowReferenceQuestion);
+                Assert.True(vm.DeviceReference.IsUnknownQuestion);
+                foreach (Size size in new[] { new Size(1500, 900), new Size(1100, 700) })
+                {
+                    using HiddenWindow main = HiddenWindow.Create(new MainWindow { DataContext = vm }, size);
+                    main.Settle();
+                    if (Environment.GetEnvironmentVariable("JOYPRO_263_RENDER_OUT") is { Length: > 0 } shots)
+                    {
+                        Directory.CreateDirectory(shots);
+                        using RenderTargetBitmap shot = main.Render();
+                        shot.Save(Path.Combine(shots, "unknown-question-" + (int)size.Width + ".png"));
+                    }
+                    ScrollViewer scroller = main.Page.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == "ReferenceQuestionScroller");
+                    List<Button> kinds = main.Page.GetVisualDescendants().OfType<Button>().Where(b => b.DataContext is ClassChoice && b.IsEffectivelyVisible).ToList();
+                    Assert.Equal(vm.DeviceReference.ClassChoices.Count, kinds.Count);
+                    // No horizontal overflow: nothing is cut off at the side.
+                    Assert.True(scroller.Extent.Width <= scroller.Viewport.Width + 1, size + ": extent " + scroller.Extent.Width + " viewport " + scroller.Viewport.Width);
+                    foreach (Button kind in kinds)
+                    {
+                        Point? topLeft = kind.TranslatePoint(new Point(0, 0), scroller);
+                        Assert.NotNull(topLeft);
+                        // (a window of a normal size shows every kind at once: no second row cut off at the bottom)
+                        if (size.Width >= 1500)
+                            Assert.True(topLeft!.Value.Y + kind.Bounds.Height <= scroller.Viewport.Height + 1, size + ": " + ((ClassChoice)kind.DataContext!).Title + " cut off at the bottom, y " + topLeft.Value.Y + " h " + kind.Bounds.Height + " of " + scroller.Viewport.Height);
+                        Assert.True(topLeft!.Value.X >= -1 && topLeft.Value.X + kind.Bounds.Width <= scroller.Viewport.Width + 1, size + ": " + ((ClassChoice)kind.DataContext!).Title + " x " + topLeft.Value.X + " w " + kind.Bounds.Width + " of " + scroller.Viewport.Width);
+                    }
+                }
+            });
+        }
+        finally
+        {
+            DeviceReferenceService.CatalogFolderOverride = () => null;
+            DeviceReferenceService.Reload();
+        }
+    }
+
     // The device chip on the Start page and its chooser on the Layout page.
     [Fact]
     public void RenderDeviceChip()

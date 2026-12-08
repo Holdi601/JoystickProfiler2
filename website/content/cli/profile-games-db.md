@@ -1502,8 +1502,8 @@ engine games support --html --out "C:\Users\Pilot\Desktop\supported-games.html"
 <!-- entry: games devices -->
 :::layer beginner
 Lists the connected game devices with their VID:PID, HID name and the axes, buttons and hats DirectInput reports. The
-GUI's **Device Details** (Settings > Devices) runs it, and **Create Report** puts its list into the report's
-diagnostics.
+GUI's **Device Details** (Settings > Devices) runs it, and **Send report** and **Save only** put its list into the
+report's diagnostics.
 
 ```powershell
 engine games devices --text
@@ -1632,9 +1632,9 @@ engine --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" sync apply 
 
 <!-- entry: support bundle -->
 :::layer beginner
-Writes the support file: one zip with what is needed to find a problem. **Create Report** in Settings > Report a
-problem runs it: first with `--list` to show what goes in, then to write the zip. Nothing is uploaded; you send the
-zip yourself.
+Writes the support file: one zip with what is needed to find a problem. **Send report** and **Save only** in Settings >
+Report a problem run it: first with `--list` to show what goes in, then to write the zip. **Send report** then sends
+the zip privately to the developer; **Save only** keeps it on your PC.
 
 ```powershell
 engine --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --out "C:\Users\Pilot\Desktop\JoyPro2-support.zip" support bundle --include-profile true

@@ -174,7 +174,7 @@ Force Feedback, Settings, Advanced), the profile bar at the top, and the confirm
 
 | Feature | GUI place | Rating |
 |---|---|---|
-| Problem report (`engine support bundle`: logs, errors, settings and state, devices, games; with the box the open profile, its history and the games' bind files; plus the description and diagnostics) | Settings: "Report a problem" > "Create Report", box "Include my open profile and its history" (`--include-profile`); `engine support unpack` is for maintainers | FULL |
+| Problem report (`engine support bundle`: logs, errors, settings and state, devices, games; with the box the open profile, its history and the games' bind files; plus the description and diagnostics) | Settings: "Report a problem" > "Send report" (private upload + public issue) / "Save only", box "Include my open profile and its history" (`--include-profile`); `engine support unpack` is for maintainers | FULL |
 | Crash notice | Start page notice: Report It / Dismiss | FULL |
 | Updates of JoyPro (docs/updates.md) | Settings: "About JoyPro and updates"; More menu: Check for updates; the update dialog; the version in the corner | FULL |
 | Required components | Settings: "Components" > "Needed by JoyPro"; Start notice | FULL |

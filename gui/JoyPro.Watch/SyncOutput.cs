@@ -8,6 +8,11 @@ namespace JoyPro.Watch;
 // One config of engine sync status that is watched: an installed, tracked, enabled game.
 public sealed record SyncStatusEntry(string WatchKey, string GameId, string DisplayName, string ConfigPath, GameWatchSpec Spec, bool Changed);
 
+// What engine sync status says about one config (2.7.8): the game's fingerprint now ("Not now" snoozes it), when JoyPro
+// recorded it and why (export, import, apply, accept), when the game wrote the changed file, whether the profile's own
+// record was compared and whether the profile never synced with the game.
+public sealed record SyncStatusDetail(string GameId, string State, string Fingerprint, string RecordedUtc, string Reason, string ChangedUtc, bool ProfileRecord, bool ProfileNotSynced);
+
 // Reads the engine's sync output (docs/sync-watcher.md#cli) for the GUI and the tray host alike.
 public static class SyncOutput
 {
@@ -99,6 +104,30 @@ public static class SyncOutput
         {
         }
         return lines;
+    }
+
+    // The first changed config of status (usually for one --game), else the first one; null when the output is no
+    // status JSON or lists none.
+    public static SyncStatusDetail? ParseStatusDetail(string output)
+    {
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(ExtractJson(output));
+            if (!doc.RootElement.TryGetProperty("Games", out JsonElement games) || games.ValueKind != JsonValueKind.Array)
+                return null;
+            List<JsonElement> all = games.EnumerateArray().ToList();
+            if (all.Count == 0)
+                return null;
+            JsonElement game = all.FirstOrDefault(g => String(g, "State") == "changed");
+            if (game.ValueKind != JsonValueKind.Object)
+                game = all[0];
+            return new SyncStatusDetail(String(game, "Game"), String(game, "State"), String(game, "Fingerprint"), String(game, "RecordedUtc"), String(game, "Reason"),
+                String(game, "ChangedUtc"), Bool(game, "ProfileRecord"), Bool(game, "ProfileNotSynced"));
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     // Whether status (usually for one --game) reports a changed config.

@@ -27,7 +27,8 @@
     },
     "addOns": [
      "moza-mtp",
-     "moza-mtlp"
+     "moza-mtlp",
+     "moza-mtp-mtlp"
     ]
    },
    "image": "https://us.mozaracing.com/cdn/shop/files/MOZA-AB9-1-1_ac95300f-fcd5-4534-b86a-28068c843c77.jpg?v=1767606063&width=1000",
@@ -4831,6 +4832,683 @@
      "control": "panel.encoder.2.press",
      "label": "CONT press, probably (control not confirmed)",
      "type": "momentary"
+    }
+   ]
+  },
+  {
+   "id": "moza-mtp-mtlp",
+   "name": "MOZA MTP Throttle + MTLP panel (on the AB9)",
+   "kind": "throttle",
+   "hand": "left",
+   "combines": [
+    "moza-mtp",
+    "moza-mtlp"
+   ],
+   "identify": {
+    "vidPids": [],
+    "names": [
+     "MOZA MTP + MTLP"
+    ],
+    "note": "Combined entry for the MTP throttle and the MTLP panel together on the AB9's RJ11 port (a tester: both show up as ONE further HID device named \"MOZA AB9 FFB Base\", next to the AB9 itself), offered by the 'Which MOZA device is this?' question. NUMBERING NOT ESTABLISHED: the tester's binds only show that device's throttle lever (JOY_RY); no button of it is bound, and MOZA documents no button numbers for the combined device. So the MTP controls keep the MTP's own numbers (as when it is plugged in alone; unconfirmed on the combined device) and the MTLP's controls have NO fixed input: place them with the marker assistant (Layout page, Mark inputs) by pressing them. Controls = the MTP's plus the MTLP's."
+   },
+   "image": "https://us.mozaracing.com/cdn/shop/files/MOZA-MTP-Throttle-img-4.webp?v=1751281052&width=1000",
+   "productUrl": "https://us.mozaracing.com/products/mtp-throttle",
+   "photos": [
+    {
+     "model": "moza-mtp-mtlp",
+     "url": "https://us.mozaracing.com/cdn/shop/files/moza_mtlp_1_baabd9e2-8a14-425d-96a3-18610676a0dd.png?v=1787110897&width=2000",
+     "view": "main",
+     "page": "https://us.mozaracing.com/products/mtlp-panel",
+     "confidence": "low"
+    }
+   ],
+   "sources": [
+    "https://us.mozaracing.com/products/mtp-throttle",
+    "https://support.mozaracing.com/en/support/solutions/articles/70000679591-mtp-throttle-support",
+    "https://us.mozaracing.com/products/mtlp-panel",
+    "https://cdn.shopify.com/s/files/1/0795/3727/5194/files/MOZA_MTLP_User_Manual.docx"
+   ],
+   "confidence": "low",
+   "axes": [
+    {
+     "control": "throttle.axis.main"
+    },
+    {
+     "control": "throttle.axis.left",
+     "label": "Engine 1 throttle lever"
+    },
+    {
+     "control": "throttle.axis.right",
+     "label": "Engine 2 throttle lever"
+    },
+    {
+     "control": "throttle.axis.slider.1",
+     "label": "MIN/MAX wheel on the base"
+    },
+    {
+     "control": "throttle.axis.ministick.x",
+     "label": "Throttle knob (ministick)"
+    },
+    {
+     "control": "throttle.axis.ministick.y",
+     "label": "Throttle knob (ministick)"
+    }
+   ],
+   "controls": [
+    {
+     "control": "throttle.hat.mic.up",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.mic.down",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.mic.fwd",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.mic.aft",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.mic.press",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.1.up",
+     "input": "JOY_BTN70",
+     "label": "Right hat switch",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.1.right",
+     "input": "JOY_BTN10",
+     "label": "Right hat switch",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.1.down",
+     "input": "JOY_BTN71",
+     "label": "Right hat switch",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.1.left",
+     "input": "JOY_BTN8",
+     "label": "Right hat switch",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.1.press",
+     "input": "JOY_BTN9",
+     "label": "Right hat switch",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.2.up",
+     "input": "JOY_BTN11",
+     "label": "Left hat switch",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.2.right",
+     "input": "JOY_BTN12",
+     "label": "Left hat switch",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.2.down",
+     "input": "JOY_BTN13",
+     "label": "Left hat switch",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.2.left",
+     "input": "JOY_BTN14",
+     "label": "Left hat switch",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.2.press",
+     "input": "JOY_BTN15",
+     "label": "Left hat switch",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.ministick.press",
+     "input": "JOY_BTN1",
+     "label": "Throttle knob press",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.3.up",
+     "input": "JOY_BTN69",
+     "label": "Middle throttle switch up",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.3.press",
+     "input": "JOY_BTN2",
+     "label": "Middle throttle switch press",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.hat.3.down",
+     "input": "JOY_BTN68",
+     "label": "Middle throttle switch down",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.button.1",
+     "input": "JOY_BTN5",
+     "label": "Left throttle switch forward",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.button.2",
+     "input": "JOY_BTN6",
+     "label": "Left throttle switch center",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.button.3",
+     "input": "JOY_BTN7",
+     "label": "Left throttle switch backward",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.button.4",
+     "input": "JOY_BTN3",
+     "label": "Right throttle button (back view)",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.button.5",
+     "input": "JOY_BTN4",
+     "label": "Left throttle button (back view)",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.button.6",
+     "input": "JOY_BTN18",
+     "label": "Throttle switch forward",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.button.7",
+     "input": "JOY_BTN17",
+     "label": "Throttle switch center",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.button.8",
+     "input": "JOY_BTN16",
+     "label": "Throttle switch backward",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.button.9",
+     "input": "JOY_BTN19",
+     "label": "Right throttle button (front view)",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.base.rotary.1.ccw",
+     "input": "JOY_BTN66",
+     "label": "LIGHT CONTROL left",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.base.rotary.1.cw",
+     "input": "JOY_BTN67",
+     "label": "LIGHT CONTROL right",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.base.toggle.1.up",
+     "input": "JOY_BTN21",
+     "label": "L GEN NORM",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.1.down",
+     "input": "JOY_BTN20",
+     "label": "L GEN OFF",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.2.up",
+     "input": "JOY_BTN24",
+     "label": "BAT ON",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.2.center",
+     "input": "JOY_BTN23",
+     "label": "BAT center",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.2.down",
+     "input": "JOY_BTN22",
+     "label": "BAT ORIDE",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.3.up",
+     "input": "JOY_BTN26",
+     "label": "R GEN NORM",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.3.down",
+     "input": "JOY_BTN25",
+     "label": "R GEN OFF",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.4.up",
+     "input": "JOY_BTN29",
+     "label": "FLIR ON",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.4.center",
+     "input": "JOY_BTN28",
+     "label": "FLIR STBY",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.4.down",
+     "input": "JOY_BTN27",
+     "label": "FLIR OFF",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.5.up",
+     "input": "JOY_BTN31",
+     "label": "LTD/R ARM",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.5.down",
+     "input": "JOY_BTN30",
+     "label": "LTD/R SAFE",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.6.up",
+     "input": "JOY_BTN33",
+     "label": "LST/NFLR ON",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.6.down",
+     "input": "JOY_BTN32",
+     "label": "LST/NFLR OFF",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.7.up",
+     "input": "JOY_BTN48",
+     "label": "RUD TRIM (3-way switch) EXTEND",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.7.center",
+     "input": "JOY_BTN47",
+     "label": "RUD TRIM (3-way switch) center",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.7.down",
+     "input": "JOY_BTN46",
+     "label": "RUD TRIM (3-way switch) RETRACT",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.8.up",
+     "input": "JOY_BTN54",
+     "label": "APU ON",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.8.down",
+     "input": "JOY_BTN53",
+     "label": "APU OFF",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.9.up",
+     "input": "JOY_BTN59",
+     "label": "STROBE BRT",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.9.down",
+     "input": "JOY_BTN58",
+     "label": "STROBE DIM",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.10.up",
+     "input": "JOY_BTN61",
+     "label": "INTR WING INHIBIT",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.toggle.10.down",
+     "input": "JOY_BTN60",
+     "label": "INTR WING NORM",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.1",
+     "input": "JOY_BTN34",
+     "label": "RADAR OFF",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.2",
+     "input": "JOY_BTN35",
+     "label": "RADAR STBY",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.3",
+     "input": "JOY_BTN36",
+     "label": "RADAR OPR",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.4",
+     "input": "JOY_BTN37",
+     "label": "RADAR PULL EMERG",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.2.pos.1",
+     "input": "JOY_BTN44",
+     "label": "INS OFF",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.2.pos.2",
+     "input": "JOY_BTN45",
+     "label": "INS CV",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.2.pos.3",
+     "input": "JOY_BTN38",
+     "label": "INS GND",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.2.pos.4",
+     "input": "JOY_BTN39",
+     "label": "INS NAV",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.2.pos.5",
+     "input": "JOY_BTN40",
+     "label": "INS IFA",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.2.pos.6",
+     "input": "JOY_BTN41",
+     "label": "INS GYRO",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.2.pos.7",
+     "input": "JOY_BTN42",
+     "label": "INS GB",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.2.pos.8",
+     "input": "JOY_BTN43",
+     "label": "INS TEST",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.3.pos.1",
+     "input": "JOY_BTN55",
+     "label": "ENG CRANK L",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.3.pos.2",
+     "input": "JOY_BTN56",
+     "label": "ENG CRANK OFF",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.3.pos.3",
+     "input": "JOY_BTN57",
+     "label": "ENG CRANK R",
+     "type": "latched"
+    },
+    {
+     "control": "throttle.base.rotary.2.ccw",
+     "input": "JOY_BTN49",
+     "label": "FORMATION left",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.base.rotary.2.cw",
+     "input": "JOY_BTN50",
+     "label": "FORMATION right",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.base.rotary.3.ccw",
+     "input": "JOY_BTN51",
+     "label": "POSITION left",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.base.rotary.3.cw",
+     "input": "JOY_BTN52",
+     "label": "POSITION right",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.base.button.1",
+     "input": "JOY_BTN64",
+     "label": "RESET",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.base.encoder.1.ccw",
+     "input": "JOY_BTN62",
+     "label": "RUD TRIM knob left",
+     "type": "rotary"
+    },
+    {
+     "control": "throttle.base.encoder.1.press",
+     "input": "JOY_BTN65",
+     "label": "RUD TRIM knob press",
+     "type": "momentary"
+    },
+    {
+     "control": "throttle.base.encoder.1.cw",
+     "input": "JOY_BTN63",
+     "label": "RUD TRIM knob right",
+     "type": "rotary"
+    },
+    {
+     "control": "panel.button.1",
+     "type": "momentary",
+     "label": "PRESS JETT"
+    },
+    {
+     "control": "panel.button.2",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.3",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.4",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.5",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.6",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.7",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.8",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.lever.gear.up",
+     "label": "Gear lever Up",
+     "type": "latched"
+    },
+    {
+     "control": "panel.lever.gear.down",
+     "label": "Gear lever Down",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.1.center",
+     "label": "Gear lever center",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.1.up",
+     "label": "LAUNCH BAR RETRACT",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.1.down",
+     "label": "LAUNCH BAR EXTEND",
+     "type": "latched"
+    },
+    {
+     "control": "panel.lever.flaps.up",
+     "label": "FLAP AUTO",
+     "type": "latched"
+    },
+    {
+     "control": "panel.lever.flaps.mid",
+     "label": "FLAP HALF",
+     "type": "latched"
+    },
+    {
+     "control": "panel.lever.flaps.down",
+     "label": "FLAP FULL",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.2.up",
+     "label": "LDG/TAXI LIGHT ON",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.2.down",
+     "label": "LDG/TAXI LIGHT OFF",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.3.up",
+     "label": "ANTI SKID ON",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.3.down",
+     "label": "ANTI SKID OFF",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.1",
+     "label": "SELECT JETT L FUS MSL",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.2",
+     "label": "SELECT JETT SAFE",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.3",
+     "label": "SELECT JETT R FUS MSL",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.4",
+     "label": "SELECT JETT RACK LCHR",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.5",
+     "label": "SELECT JETT STORES",
+     "type": "latched"
+    },
+    {
+     "control": "panel.button.9",
+     "label": "PARK BRK pull",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.10",
+     "label": "PARK BRK push",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.rotary.1.ccw",
+     "label": "PARK BRK turn left",
+     "type": "rotary"
+    },
+    {
+     "control": "panel.rotary.1.cw",
+     "label": "PARK BRK turn right",
+     "type": "rotary"
+    },
+    {
+     "control": "panel.toggle3.2.up",
+     "label": "HOOK Up",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.2.center",
+     "label": "HOOK center",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.2.down",
+     "label": "HOOK Down",
+     "type": "latched"
     }
    ]
   }

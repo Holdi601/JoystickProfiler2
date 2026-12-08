@@ -270,6 +270,37 @@ public sealed class AutoReportTests : IDisposable
         Assert.False(AutoReportSender.IsAllowedUrl("file:///c:/x"));
     }
 
+    // (2.7.8, issue #10) The every-command smoke test pressed "Send report" and opened a real public issue: a test run
+    // (the test host, or any JoyPro under JOYPRO_TEST_SANDBOX) never reaches the shipped relay, only a fake one.
+    [Fact]
+    public async Task TestRuns_NeverReachTheShippedRelay()
+    {
+        AutoReportSender.RelayUrlOverride = null;
+        Assert.Equal(string.Empty, AutoReportSender.RelayUrl());
+        Assert.False(AutoReportSender.IsSetUp);
+        bool blocked = AutoReportSender.BlockShippedRelay;
+        string? sandbox = Environment.GetEnvironmentVariable(UserFolders.SandboxVariable);
+        try
+        {
+            // The sandbox alone is enough (a JoyPro a test starts as its own process).
+            AutoReportSender.BlockShippedRelay = false;
+            Environment.SetEnvironmentVariable(UserFolders.SandboxVariable, Path.Combine(work, "sandbox"));
+            Assert.Equal(string.Empty, AutoReportSender.RelayUrl());
+            string zip = Path.Combine(work, "r.zip");
+            File.WriteAllBytes(zip, [0x50, 0x4B, 0x05, 0x06, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+            Assert.Equal("not-set-up", (await ProblemReportUpload.SendAsync(zip, "Watcher: test")).Stopped);
+            // A test's own fake relay still works.
+            AutoReportSender.RelayUrlOverride = "http://localhost:1/report";
+            Assert.Equal("http://localhost:1/report", AutoReportSender.RelayUrl());
+        }
+        finally
+        {
+            AutoReportSender.RelayUrlOverride = null;
+            AutoReportSender.BlockShippedRelay = blocked;
+            Environment.SetEnvironmentVariable(UserFolders.SandboxVariable, sandbox);
+        }
+    }
+
     [Fact]
     public void TheShippedRelayConfig_IsEmptyUntilTheRelayIsSetUp_AndReadable()
     {

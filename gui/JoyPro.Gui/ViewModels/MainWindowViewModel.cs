@@ -2410,6 +2410,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             // (2.7.7, tester report: a game changed while another profile was open - "Not now" - or while none was, was
             // never offered to the profile opened after it; the check ran once per start only) A profile opened while the
             // watcher runs gets the watched games' open changes offered, as at the start.
+            RefreshGameChangesWaiting();
             if (gameSyncWatcherStarted && WatchGameConfigs)
                 _ = RefreshGameConfigWatcherAsync(checkNow: true);
         }
@@ -8925,6 +8926,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             .ToList();
     }
 
+    // The last four characters of the instance GUID of "Name {guid}" ("" when it has none).
+    private static string GuidTail(string device)
+    {
+        int end = device.LastIndexOf('}');
+        return end >= 4 && device.LastIndexOf('{') >= 0 ? device.Substring(end - 4, 4).ToUpperInvariant() : string.Empty;
+    }
+
     private void RebuildLayoutDeviceOptions(IEnumerable<string> deviceNames)
     {
         HashSet<string> selected = LayoutDeviceOptions
@@ -8951,9 +8959,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             old.PropertyChanged -= OnLayoutDeviceOptionChanged;
 
         LayoutDeviceOptions.Clear();
+        // (2.7.8) The chip shows the short name, not the instance GUID; a short tail only where two devices share a name.
+        Dictionary<string, int> shortCount = all.GroupBy(d => DisplayText.ShortDevice(d), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
         foreach (string device in all.OrderBy(v => v, StringComparer.OrdinalIgnoreCase))
         {
-            SelectableTagItem item = new(device, selected.Contains(device));
+            string shown = DisplayText.ShortDevice(device);
+            SelectableTagItem item = new(shown.Length == 0 ? device : shortCount[shown] > 1 ? DisplayText.ShortDeviceTagged(device) is var tagged && tagged != shown ? tagged : shown + " · " + GuidTail(device) : shown, selected.Contains(device), device);
             item.PropertyChanged += OnLayoutDeviceOptionChanged;
             LayoutDeviceOptions.Add(item);
         }
@@ -12399,6 +12410,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             WatchGameConfigs = state.WatchGameConfigs;
             AutoExpandNew = state.AutoExpandNew;
             gameWatchChoices = new JoyPro.Watch.GameWatchChoices(state.WatchedGames);
+            gameChangeSnoozes = new Dictionary<string, GameChangeSnooze>(state.SnoozedGameChanges ?? [], StringComparer.OrdinalIgnoreCase);
             StartWithWindows = state.StartWithWindows;
             CloseToTray = state.CloseToTray;
             ReadWarThunderArchives = state.ReadWarThunderArchives;
@@ -12493,6 +12505,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 WatchGameConfigs = WatchGameConfigs,
                 AutoExpandNew = AutoExpandNew,
                 WatchedGames = new Dictionary<string, bool>(gameWatchChoices.Choices),
+                SnoozedGameChanges = gameChangeSnoozes.Count == 0 ? null : new Dictionary<string, GameChangeSnooze>(gameChangeSnoozes),
                 StartWithWindows = StartWithWindows,
                 CloseToTray = CloseToTray,
                 ReadWarThunderArchives = ReadWarThunderArchives,
@@ -12708,6 +12721,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         // The Start page's "Watch for changes" ticks, only the explicit ones (game id -> watched; JoyPro.Watch
         // GameWatchChoices). The tray host reads them too.
         public Dictionary<string, bool>? WatchedGames { get; set; }
+
+        // Game changes the user postponed with "Not now" (watch key + profile -> the game's fingerprint then): not asked
+        // again until the game changes its files again (MainWindowViewModel.GameSync.cs).
+        public Dictionary<string, GameChangeSnooze>? SnoozedGameChanges { get; set; }
 
         // Tray mode: the Run entry (HKCU) for the tray host is written from this setting; closing the window hands the
         // watcher over to the tray host. The tray host reads both (and writes only watchGameConfigs).

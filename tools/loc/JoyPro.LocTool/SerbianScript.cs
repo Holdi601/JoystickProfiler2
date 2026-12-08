@@ -54,7 +54,9 @@ public static class SerbianScript
                 continue;
             // The key of a key combination ("Ctrl+Z", "Ctrl+Shift+F") is a key name, no Serbian letter.
             bool key = previous == "+" && beforePrevious is "Ctrl" or "Alt" or "Shift" && t.Length == 1;
-            if (key || !char.IsLetter(t[0]) || KeepAsLatin(t))
+            // A word in quotes ('Ne sada') is a word: the quote does not keep it Latin.
+            string core = t.TrimStart('\'', '’');
+            if (key || core.Length == 0 || !char.IsLetter(core[0]) || KeepAsLatin(t))
                 sb.Append(t);
             else
                 sb.Append(Word(t));
@@ -66,6 +68,10 @@ public static class SerbianScript
 
     private static bool KeepAsLatin(string word)
     {
+        // A quote around the word ('Ne sada') is no inner capital.
+        word = word.Trim('\'', '’', '-');
+        if (word.Length == 0)
+            return false;
         if (KeepLatin.Contains(word))
             return true;
         // abbreviations, names with inner capitals (vJoy, HidHide), digits (F-16C, IL-2), letters Serbian does not have

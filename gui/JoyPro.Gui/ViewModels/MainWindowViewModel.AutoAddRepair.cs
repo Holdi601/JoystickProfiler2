@@ -184,7 +184,7 @@ public sealed partial class MainWindowViewModel
     }
 
     // DCS's input layers in words instead of their folder names (names, not translated).
-    private static string InputLayerName(string layer) => layer.ToLowerInvariant() switch
+    internal static string InputLayerName(string layer) => layer.ToLowerInvariant() switch
     {
         "uilayer" => "UI Layer",
         "cameraobject" => "Camera Object",

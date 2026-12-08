@@ -420,6 +420,47 @@ public sealed partial class ListFilterViewModel : ObservableObject
 
     // ---- options ----
 
+    // ---- aircraft names (tester report 2.7.7: the tree listed "AV8BNA", "F-14BU", "CommandMenu" as aircraft) ----
+
+    // DCS input layers: a folder of their own in Config\Input, no aircraft (engine EngineDcsExport.NonAircraftLayers).
+    private static readonly HashSet<string> DcsInputLayers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Default", "UiLayer", "CameraFree", "CameraObject", "CameraRoom", "CommandMenu", "QuadMenu", "RadioVoIP",
+        "VoiceChat", "ground_unit", "TrackIR", "Headtracker"
+    };
+
+    private bool planeNamesChanged;
+
+    // The readable aircraft names arrived (RelationListItem.AircraftNames): the tree names them.
+    public void RefreshPlaneNames()
+    {
+        planeNamesChanged = true;
+        RebuildOptions();
+    }
+
+    internal static bool IsInputLayer(string game, string plane) =>
+        string.Equals(game, "DCS", StringComparison.OrdinalIgnoreCase) && DcsInputLayers.Contains(plane.Trim());
+
+    // The module's own name ("AV-8B N/A" for AV8BNA), empty when none is known.
+    private static string ReadablePlaneName(string game, string plane) =>
+        !IsInputLayer(game, plane) && RelationListItem.AircraftNames.TryGetValue(plane.Trim(), out string? name) && !string.IsNullOrWhiteSpace(name)
+            ? name.Trim() : string.Empty;
+
+    // What the tree shows for an aircraft: its readable name, an input layer as one ("Command Menu (not an aircraft)").
+    internal static string PlaneLabel(string game, string plane, string groupName = "")
+    {
+        if (IsInputLayer(game, plane))
+            return T("{0} (not an aircraft)", MainWindowViewModel.InputLayerName(plane.Trim()));
+        string own = ReadablePlaneName(game, plane);
+        if (own.Length > 0)
+            return JoyPro.Gui.Models.SeatGroups.WithoutSeat(own);
+        return groupName.Length > 0 ? groupName : plane;
+    }
+
+    // The DB name under the readable one, so both can be found.
+    private static string PlaneTooltip(string label, string plane) =>
+        string.Equals(label, plane, StringComparison.OrdinalIgnoreCase) ? label : label + " (" + plane + ")";
+
     private void RebuildOptions()
     {
         bool known = subjects.Count > 0;
@@ -466,15 +507,20 @@ public sealed partial class ListFilterViewModel : ObservableObject
         List<string> gameKeys = byGame.Keys.OrderBy(g => DisplayText.Game(g), StringComparer.OrdinalIgnoreCase).ToList();
         bool sameGames = Games.Select(g => g.Game).SequenceEqual(gameKeys, StringComparer.OrdinalIgnoreCase) &&
                          Games.All(g => g.Planes.Select(p => p.Key).SequenceEqual(byGame[g.Game].Select(p => FilterSubject.Key(g.Game, p)), StringComparer.OrdinalIgnoreCase));
-        if (!sameGames)
+        if (!sameGames || planeNamesChanged)
         {
+            planeNamesChanged = false;
             HashSet<string> expanded = Games.Where(g => g.IsExpanded).Select(g => g.Game).ToHashSet(StringComparer.OrdinalIgnoreCase);
             Games.Clear();
             foreach (string game in gameKeys)
             {
                 FilterGameItem item = new(game, DisplayText.Game(game), GameState(game), OnGameTicked) { IsExpanded = expanded.Contains(game) };
-                // One entry per aircraft, its seats below it (docs/setup-wizard.md#seats).
-                foreach (JoyPro.Gui.Models.SeatGroups.Group group in JoyPro.Gui.Models.SeatGroups.GroupByKey(byGame[game].Select(p => new KeyValuePair<string, string>(p, game))))
+                // One entry per aircraft, its seats below it (docs/setup-wizard.md#seats), by the names a person reads
+                // ("AV-8B N/A", not "AV8BNA"); DCS input layers ("CommandMenu") are no aircraft: named so, last.
+                List<JoyPro.Gui.Models.SeatGroups.Group> planeGroups = JoyPro.Gui.Models.SeatGroups.GroupAll(
+                        byGame[game].Select(p => new JoyPro.Gui.Models.SeatGroups.Entry(p, game, ReadablePlaneName(game, p))))
+                    .OrderBy(g => IsInputLayer(game, g.Key) ? 1 : 0).ThenBy(g => PlaneLabel(game, g.Key, g.Name), StringComparer.OrdinalIgnoreCase).ToList();
+                foreach (JoyPro.Gui.Models.SeatGroups.Group group in planeGroups)
                 {
                     List<FilterOptionItem> seats = [];
                     List<FilterOptionItem> hidden = [];
@@ -482,12 +528,13 @@ public sealed partial class ListFilterViewModel : ObservableObject
                     foreach (JoyPro.Gui.Models.SeatGroups.Member member in group.Members)
                     {
                         string key = FilterSubject.Key(game, member.Key);
-                        FilterOptionItem option = new(key, several && !member.Pseudo ? Models.GameTree.SeatName(member.Title) : member.Key,
-                            wholeGames.Contains(game) || planes.Contains(key), OnPlaneTicked, member.Key);
+                        string label = several && !member.Pseudo ? Models.GameTree.SeatName(member.Title) : PlaneLabel(game, member.Key, group.Name);
+                        FilterOptionItem option = new(key, label, wholeGames.Contains(game) || planes.Contains(key), OnPlaneTicked,
+                            PlaneTooltip(label, member.Key));
                         item.Planes.Add(option);
                         (member.Pseudo && group.Visible.Any() ? hidden : seats).Add(option);
                     }
-                    item.PlaneGroups.Add(new FilterPlaneGroup(several ? group.Name : seats.FirstOrDefault()?.Label ?? group.Name, seats, hidden, OnPlaneGroupTicked));
+                    item.PlaneGroups.Add(new FilterPlaneGroup(several ? PlaneLabel(game, group.Key, group.Name) : seats.FirstOrDefault()?.Label ?? group.Name, seats, hidden, OnPlaneGroupTicked));
                 }
                 item.PlanesChanged();
                 Games.Add(item);
@@ -922,7 +969,7 @@ public sealed partial class ListFilterViewModel : ObservableObject
         foreach (IGrouping<string, string> game in planeChips)
         {
             string id = game.Key;
-            List<string> names = game.Select(p => p[(p.IndexOf('|') + 1)..]).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
+            List<string> names = game.Select(p => PlaneLabel(id, p[(p.IndexOf('|') + 1)..])).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
             string shownNames = names.Count <= 3 ? string.Join(", ", names) : string.Join(", ", names.Take(3)) + " +" + (names.Count - 3).ToString(CultureInfo.InvariantCulture);
             ActiveChips.Add(new FilterChipItem(DisplayText.Game(id) + ": " + shownNames, T("Only relations with an action for {0}", string.Join(", ", names)),
                 () => { string prefix = id + "|"; planes.RemoveWhere(p => p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)); SyncGameTicks(); RaiseChanged(); }));

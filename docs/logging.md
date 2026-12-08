@@ -92,7 +92,7 @@ fed by `GameBackups.Begin` / `GameBackups.Protect` and the game integrations):
   was asked (notice / notification) or the state was accepted without asking.
 
 ### Support file
-The engine's part of Settings > Report a problem > **Create Report** (see "Problem report" below; engine: `engine
+The engine's part of Settings > Report a problem > **Send report** / **Save only** (see "Problem report" below; engine: `engine
 support bundle [--game <id>] [--days N] [--include-profile true|false] [--history-cap-mb N] [--list] --out <zip>`,
 `engine\EngineSupportBundle.cs` and `EngineSupportBundle.Profile.cs`). It holds everything a maintainer needs, so a
 user never has to send a second file. The GUI first lists what the zip will hold (`--list`, nothing is written: every
@@ -197,25 +197,41 @@ exception messages). The copies of the profile and its history in a report are c
 ## Problem report
 
 Settings > Report a Problem, for users without technical knowledge, one flow (`MainWindowViewModel.AppServices.cs`
-`CreateProblemReportAsync`, `Services\ProblemReporter.cs`):
+`SendProblemReportAsync` / `CreateProblemReportAsync`, `Services\ProblemReporter.cs`, `Services\ProblemReportUpload.cs`):
 
 1. `What happened?`: the user describes the problem.
 2. The box `Include my open profile and its history (your binds and device names)` (on by default, remembered; it
    replaced the report's `Attach my profile` of 2.4.2, which was never saved, so there was nothing to carry over).
-3. `Create Report`: JoyPro lists what goes in (`engine support bundle --list`), the user confirms, the engine writes the
-   support file (above) to `Documents\JoyPro2\Problem Reports\JoyPro2-report-<time>.zip`, and the GUI adds
-   `report.txt` and `engine-output.log` (`ProblemReporter.AddReport`) and shows the zip in Explorer. The status line
-   says what to do next.
-4. `Open GitHub Issue Page` opens a prefilled issue (title and description, scrubbed) in the browser, where the user
-   drags the zip in; `Show Report` shows the zip again.
+3. `Send report` (2.7.8): JoyPro lists what goes in (`engine support bundle --list`) and says that the zip is uploaded
+   privately to the developer and that the public issue shows only the text, the versions and the report's id; when
+   the switches of "Automatic problem reports" are off ("Send problem reports automatically" / "Also send the contents
+   of these files"), the same dialog says that this one report is sent once (the dialog is the yes; the switches stay
+   as they are). The engine writes the support file (above) to `Documents\JoyPro2\Problem Reports\JoyPro2-report-<time>.zip`,
+   the GUI adds `report.txt` and `engine-output.log` (`ProblemReporter.AddReport`), then `ProblemReportUpload` posts
+   the zip to the relay's `POST /report-file` (at most 50 MB) and the issue to `POST /report` (kind `user`: the
+   scrubbed text, version, Windows, .NET, language and the zip's id `r-<yyyymmdd>-<12 hex>`). The status line shows
+   each step and, when done, the issue number. The zip stays in the folder as a copy.
+4. When the upload cannot be made (no relay address in this version, the relay keeps no files yet (503), offline, 429,
+   over 50 MB, refused), the status line says why and `Open GitHub Issue Page` appears: a prefilled issue (title and
+   description, scrubbed) in the browser, where the user drags the zip in.
+5. `Save only`: the zip as above, shown in Explorer, nothing sent (`Open GitHub Issue Page` appears as well);
+   `Show Report` shows the zip again.
+
+Where the zip goes: the relay (`tools/report-relay`, `REPORTS_REPO`, default the developer's private repository
+`Holdi601/JoystickProfiler2-private`) keeps it as the asset `<id>.zip` of the draft release `problem-reports` there
+(never published, the token `REPORTS_TOKEN` only in the Worker). The public issue gets "Report file received (id ...),
+kept private." and never a link. `tools/report-relay/pull_open_reports.ps1` downloads the zips of the open issues with
+your own `gh` login into `<bugs folder>\<yyMMdd>_<issue>_<short title>\<id>.zip` (`-BugsFolder` or the environment
+variable `JOYPRO_BUGS_FOLDER`; without one the reports are only listed; nothing is
+extracted) and lists them in `reports-index.tsv` there (issue, title, version, zip path).
 
 The reports' folder is `Documents\JoyPro2\Problem Reports` since 2.5.0 (next to the profiles). Up to 2.4.x
 it was `Documents\JoyPro2 Problem Reports`: at the first start of 2.5.0 (and before a report is made) its files move
 into the new folder once (`ProblemReporter.MigrateOldFolder`); a file whose name the new folder already has stays in
 the old one, the old folder goes when it is empty, and the GUI log says how many moved and stayed.
 
-The zip is never uploaded (the automatic problem reports below are separate, short and only with the user's yes). The
-zip is the support file (table above) plus:
+The zip is uploaded only by `Send report` after the dialog, and only into the private repository (the automatic
+problem reports below are separate, short and only with the user's yes). The zip is the support file (table above) plus:
 
 | Entry | Content |
 |---|---|
@@ -259,8 +275,10 @@ queued).
 The relay (Cloudflare Worker) checks the schema and size, limits per address and per day, scrubs again, finds
 duplicates by a fingerprint (crash / error: exception type + top frames, JoyPro's own first + version; wrong device:
 VID:PID + name + picked model) and comments "Seen again (N reports so far)" on the open issue instead of a new one
-(the first five, then every tenth). `tools/report-relay/pull_open_reports.ps1` lists the open `auto-report` issues by
-kind (read-only, `gh`); the engine smoke test and `tools/publish_release.ps1` print it as an information step.
+(the first five, then every tenth); a user's report (kind `user`, label `user-report`) is always its own issue.
+`tools/report-relay/pull_open_reports.ps1` lists the open `auto-report` issues by kind (read-only, `gh`) and downloads
+the private zips of the open user reports (see "Problem report"); the engine smoke test and
+`tools/publish_release.ps1` print it as an information step.
 
 ## Tests
 
@@ -273,6 +291,10 @@ kind (read-only, `gh`); the engine smoke test and `tools/publish_release.ps1` pr
   engine crashes, the "Wrong device?" payload, file contents only when ticked, under 60 KB; the sender against a local
   fake relay: nothing without the yes, Send now, offline / 429 / 503 keep the reports, 400 puts them aside; the answer
   surviving a restart, the Start page and welcome question). The relay: `npm test` in `tools/report-relay`.
+- `gui\JoyPro.Gui.Tests\ProblemReportUploadTests.cs`: "Send report" against a local fake relay (the zip's bytes to
+  `/report-file`, then the issue with kind `user`, the scrubbed text and only the id; 503 / 429 / 413 / 4xx / 5xx and
+  offline stop before the issue), the button's dialog (what goes in, "privately", the once-only line while the switches
+  are off), the issue number in the status line and the fallback.
 - `gui\JoyPro.Gui.Tests\AppServicesTests.cs`: the problem report zip (recent logs only, crash reports, engine output,
   optional profile, scrubbed contents, the issue link without secrets).
 - `engine\tests\engine_smoke_test.ps1` sends every engine and JoyPro.Ffb log of the run to a temp folder

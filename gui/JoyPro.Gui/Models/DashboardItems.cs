@@ -89,7 +89,7 @@ public static class DisplayText
             return shown;
         try
         {
-            return Services.DeviceTwins.IsTwin(device) && Services.DeviceTwins.Tag(device) is { Length: >= 4 } tag ? shown + " · " + tag[^4..].ToUpperInvariant() : shown;
+            return Services.DeviceTwins.IsTwin(device) && Services.DeviceTwins.DisplayTag(device) is { Length: >= 4 } tag ? shown + " · " + tag : shown;
         }
         catch (Exception)
         {

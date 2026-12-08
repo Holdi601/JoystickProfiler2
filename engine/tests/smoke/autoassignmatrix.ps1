@@ -24,27 +24,8 @@ try {
         $amPlan = Run-Engine $amArgs
         Assert-True ($amPlan.ExitCode -eq 0) ("setup plan failed for " + $amSet + ": " + $amPlan.Output)
         $amCheck = Run-Engine @("setup", "check", "--plan", $amPlanFile, "--text")
-        # KNOWN ISSUE (owner decision 2026-12-07, to fix in 2.7.8): with the Gladiator NXT twist on RZ (as the catalog has it;
-        # the fixture said Z until 2.7.7 and hid this) the space set gives some aircraft OUTSIDE the priority list gear / flaps
-        # on separate buttons while a more important function has none (E1 / E3). Present in 2.7.6 too. The planner's toggle
-        # retry is rejected because re-planning moves essentials of the picked aircraft. Accepted only for this set, only
-        # E1 / E3, only for aircraft outside the priority list; anything else still fails.
-        $amKnown = $false
-        if ($amSet -eq "space-dual-sticks" -and $amCheck.Output -notmatch "(?m)^Checks: all passed") {
-            $amPicked = @("F-16C_50", "FA-18C_hornet", "A-10C II", "AH-64D_BLK_II_PLT", "UH-1H", "StarCitizen")
-            $amFails = @([regex]::Matches($amCheck.Output, "(?m)^\s+FAIL (\S+)") | ForEach-Object { $_.Groups[1].Value })
-            $amPlanes = @([regex]::Matches($amCheck.Output, "(?m)^\s+- ([^:]+): ") | ForEach-Object { $_.Groups[1].Value.Trim() })
-            $amOther = @($amFails | Where-Object { $_ -ne "E1" -and $_ -ne "E3" })
-            $amPickedHit = @($amPlanes | Where-Object { $amPicked -contains $_ })
-            if ($amFails.Count -gt 0 -and $amOther.Count -eq 0 -and $amPickedHit.Count -eq 0) {
-                $amKnown = $true
-                Write-Host ("Known issue (2.7.8): space-dual-sticks " + ($amFails -join "/") + " for aircraft outside the priority list: " + (($amPlanes | Select-Object -Unique) -join ", "))
-            }
-        }
-        if (-not $amKnown) {
-            Assert-True ($amCheck.ExitCode -eq 0) ("setup check failed for " + $amSet + ": " + $amCheck.Output)
-            Assert-Match $amCheck.Output "(?m)^Checks: all passed" ("a plan of " + $amSet + " broke a rule: " + $amCheck.Output)
-        }
+        Assert-True ($amCheck.ExitCode -eq 0) ("setup check failed for " + $amSet + ": " + $amCheck.Output)
+        Assert-Match $amCheck.Output "(?m)^Checks: all passed" ("a plan of " + $amSet + " broke a rule: " + $amCheck.Output)
         if ($amSet -eq "stick-throttle") {
             # A plan that breaks a rule (two functions of the same aircraft on one button): setup check ends with 1.
             $amJson = Get-Content -Path $amPlanFile -Raw | ConvertFrom-Json
@@ -57,6 +38,27 @@ try {
             $amBadCheck = Run-Engine @("setup", "check", "--plan", $amBadPlan, "--text")
             Assert-True ($amBadCheck.ExitCode -eq 1) ("setup check must end with exit code 1 when a rule fails. Output: " + $amBadCheck.Output)
             Assert-NotMatch $amBadCheck.Output "(?m)^Checks: all passed" ("the plan with two functions on one button passed: " + $amBadCheck.Output)
+        }
+        if ($amSet -eq "space-dual-sticks") {
+            # (2.7.8) Aircraft outside the list got the gear / flaps on one input there, and the freed buttons went to more
+            # important functions - never one half of a pair (rudder trim left without right, gunsight range - without +).
+            $amSpace = Get-Content -Path $amPlanFile -Raw | ConvertFrom-Json
+            $amBare = { param($n) ($n -replace '\s*\[[^\]]*\]$', '' -replace '\s*\(\d+\)$', '').Trim() }
+            $amSwap = @{ "left" = "right"; "right" = "left"; "up" = "down"; "down" = "up"; "+" = "-"; "-" = "+"; "increase" = "decrease"; "decrease" = "increase"; "on" = "off"; "off" = "on" }
+            $amLocal = @($amSpace.Relations | Where-Object { $_.Device -and $_.Reason -match "on one input; " })
+            Assert-True ($amLocal.Count -gt 0) "the space set made no gear / flaps toggle for the aircraft that wasted buttons."
+            foreach ($amRel in $amLocal) {
+                $amWords = @((& $amBare $amRel.Name) -split ' ')
+                for ($amI = 0; $amI -lt $amWords.Count; $amI++) {
+                    if (-not $amSwap.ContainsKey($amWords[$amI].ToLowerInvariant())) { continue }
+                    $amOther = @($amWords); $amOther[$amI] = $amSwap[$amWords[$amI].ToLowerInvariant()]; $amOther = $amOther -join ' '
+                    foreach ($amPlane in @($amRel.Aircraft)) {
+                        $amKnown = @($amSpace.Relations | Where-Object { (& $amBare $_.Name) -eq $amOther -and @($_.Aircraft) -contains $amPlane })
+                        if ($amKnown.Count -eq 0) { continue }
+                        Assert-True (@($amKnown | Where-Object { $_.Device }).Count -gt 0) ("half a pair for " + $amPlane + ": " + $amRel.Name + " without " + $amOther)
+                    }
+                }
+            }
         }
         if ($amSet -eq "pit-panels-mfds") {
             Assert-Match $amPlan.Output "JOY_BTN\d+ \(mfd\.left\.osb\.T1\) => Left display button T1" "the left MFD's T1 key did not get the left MFD's T1 function."

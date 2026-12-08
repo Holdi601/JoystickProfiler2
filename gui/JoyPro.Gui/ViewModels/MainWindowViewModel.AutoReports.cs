@@ -72,7 +72,7 @@ public sealed partial class MainWindowViewModel
 
     // What the switch means, in one line under it.
     public string AutoReportModeText => !AutoReportSender.IsSetUp
-        ? T("This version has no report address yet: reports stay on this PC until a later version, or until you send them by hand (Create Report below).")
+        ? T("This version has no report address yet: reports stay on this PC until a later version, or until you send them by hand ('Save only' below).")
         : AutoSendReports
             ? T("On: reports are sent in the background when they happen. Nothing else is sent.")
             : T("Off: nothing leaves this PC. Reports wait in the list below until you press 'Send now'.");
@@ -272,7 +272,7 @@ public sealed partial class MainWindowViewModel
         RefreshPendingReports();
         AutoReportStatus = result.Stopped switch
         {
-            "not-set-up" => T("This version has no report address yet; the reports stay on this PC. 'Create Report' below makes a zip you can send by hand."),
+            "not-set-up" => T("This version has no report address yet; the reports stay on this PC. 'Save only' below makes a zip you can send by hand."),
             "offline" => T("The report service could not be reached (offline?). The reports wait; try again later."),
             "later" => T("The report service asks to wait a little (too many reports). The reports wait; try again later."),
             "busy" => T("Reports are being sent right now."),

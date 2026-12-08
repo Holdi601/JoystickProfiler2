@@ -255,6 +255,8 @@ public sealed partial class MainWindowViewModel
             RefreshLayoutCallouts();
             RefreshWorkspaceDeviceIcon();
             IsDeviceIconPickerOpen = false;
+            // (2.7.8) A photo picked or laid out here shows on the Start page's device card at once (no restart).
+            _ = LoadDeviceCardPicturesAsync(lastCardPictures);
         };
         // The grip picked for a base is kept: the Layout page shows it next time, the device cards show it.
         reference.GripChosen += (_, grip) => OnReferenceGripChosen(reference.DeviceName, grip);

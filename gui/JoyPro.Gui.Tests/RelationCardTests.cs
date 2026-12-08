@@ -22,6 +22,7 @@ namespace JoyPro.Gui.Tests;
 // ("VPC VMAX Prime Throttle · BTN 1 · IG..." cut the modifiers off), the "N aircraft" chip names its aircraft in a
 // tooltip. Rendered at 1280x800 and 2267x1250 (JOYPRO_RELCARD_OUT=<folder> saves the PNGs).
 [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+[Collection("ProcessEnvironment")]
 public sealed class RelationCardTests
 {
     private const string LongThrottle = "VPC VMAX Prime Throttle {00000000-0000-0000-0000-0000000000B1}";

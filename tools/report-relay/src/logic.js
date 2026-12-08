@@ -3,8 +3,13 @@
 // the issue's title, body and labels.
 
 export const MAX_BODY_BYTES = 64 * 1024;
+// A problem report's zip (Settings > Report a problem > Send report): POST /report-file, kept in a PRIVATE repository.
+export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 export const SCHEMA_VERSION = 1;
-export const KINDS = ["crash", "error", "wrong-detection"];
+// "user": a report the user wrote and sent from Settings > Report a problem (with its zip, kept private).
+export const KINDS = ["crash", "error", "wrong-detection", "user"];
+// The id of a report file: "r-<yyyymmdd>-<12 hex>" (the Worker makes it; also the release asset's name with ".zip").
+export const REPORT_FILE_ID = /^r-\d{8}-[0-9a-f]{12}$/;
 
 // The fixed schema: every field with its type and limit. Anything else is rejected.
 const STR = (max, required = false) => ({ type: "string", max, required });
@@ -51,6 +56,8 @@ export const SCHEMA = OBJ({
   files: ARR(STR(400), 100),
   fileContents: ARR(OBJ({ name: STR(400, true), text: STR(12000) }), 10),
   log: STR(12000),
+  description: STR(8000),
+  reportFile: STR(40),
 }, true);
 
 function check(value, rule, path, errors) {
@@ -96,6 +103,8 @@ export function validate(report) {
     else if (report.kind === "crash" && !report.exception) errors.push("a crash needs report.exception");
     else if (report.kind === "error" && !report.exception && !report.problem) errors.push("an error needs report.exception or report.problem");
     else if (report.kind === "wrong-detection" && (!report.device || !report.device.vidPid || !report.device.pickedId)) errors.push("a wrong detection needs report.device with vidPid and pickedId");
+    else if (report.kind === "user" && !(report.description && report.description.trim()) && !report.reportFile) errors.push("a user report needs report.description or report.reportFile");
+    if (report.reportFile !== undefined && report.reportFile !== null && !REPORT_FILE_ID.test(report.reportFile)) errors.push("report.reportFile is not a report file id");
     if (report.schema !== undefined && report.schema !== SCHEMA_VERSION) errors.push("unknown schema " + report.schema);
   }
   return { ok: errors.length === 0, errors: errors.slice(0, 10), report: errors.length === 0 ? report : null };
@@ -192,9 +201,9 @@ export async function fingerprint(report) {
   return (await sha256Hex(fingerprintSource(report))).slice(0, 16);
 }
 
-// Labels: auto-report, the kind, the version ("v2.7.7").
+// Labels: auto-report, the kind (a user's report: user-report), the version ("v2.7.7").
 export function labelsFor(report) {
-  const labels = ["auto-report", report.kind];
+  const labels = ["auto-report", report.kind === "user" ? "user-report" : report.kind];
   const version = versionOf(report);
   if (/^\d+(\.\d+){1,3}$/.test(version)) labels.push("v" + version);
   return labels;
@@ -220,7 +229,10 @@ function cell(text) {
 export function titleFor(report) {
   const version = versionOf(report) || "?";
   let title;
-  if (report.kind === "wrong-detection") {
+  if (report.kind === "user") {
+    const first = String(report.description || "").trim().split(/\r?\n/)[0].trim();
+    title = "Problem: " + (first.length > 80 ? first.slice(0, 80) + "..." : first || "(no description)");
+  } else if (report.kind === "wrong-detection") {
     const d = report.device || {};
     title = "Wrong device: " + (d.hidName || "?") + " (" + (d.vidPid || "?") + ") is " + (d.pickedName || d.pickedId || "?");
   } else {
@@ -234,7 +246,9 @@ export function titleFor(report) {
 
 export function bodyFor(report, fp) {
   const lines = [];
-  lines.push("Automatic report from JoyPro " + neutralize(versionOf(report) || "?") + " (" + report.kind + ").");
+  lines.push(report.kind === "user"
+    ? "Problem report from JoyPro " + neutralize(versionOf(report) || "?") + " (sent by the user from Settings > Report a problem)."
+    : "Automatic report from JoyPro " + neutralize(versionOf(report) || "?") + " (" + report.kind + ").");
   lines.push("");
   lines.push("| | |");
   lines.push("|---|---|");
@@ -246,6 +260,14 @@ export function bodyFor(report, fp) {
   if (report.created) lines.push("| When (UTC) | " + cell(report.created) + " |");
   lines.push("| Fingerprint | `" + fp + "` |");
   lines.push("");
+  if (report.kind === "user") {
+    lines.push("### What happened");
+    lines.push(fence(report.description && report.description.trim() ? report.description.trim() : "(no description)"));
+    lines.push("");
+    // Never a link: the file stays in the private repository (pull_open_reports.ps1 fetches it with the owner's login).
+    lines.push(report.reportFile ? "Report file received (id `" + report.reportFile + "`), kept private." : "No report file.");
+    lines.push("");
+  }
   if (report.kind === "wrong-detection" && report.device) {
     const d = report.device;
     lines.push("### Device");
@@ -303,6 +325,7 @@ export function bodyFor(report, fp) {
     lines.push("</details>");
     lines.push("");
   }
+  if (report.kind === "user" && report.reportFile) lines.push("<!-- joypro-report-file:" + report.reportFile + " -->");
   lines.push("<!-- joypro-auto-report fp:" + fp + " -->");
   // GitHub's limit for an issue body is 65536 characters.
   const body = lines.join("\n");
@@ -322,6 +345,17 @@ export function duplicateCommentFor(report, count) {
 // Not every duplicate gets a comment (a hot crash would flood the issue): the first five, then every tenth.
 export function shouldComment(count) {
   return count <= 5 || count % 10 === 0;
+}
+
+// A zip begins with a local file header ("PK\x03\x04"); an empty zip (only the end record) is no report.
+export function isZip(bytes) {
+  return bytes instanceof Uint8Array && bytes.length >= 30 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+}
+
+// "r-20261207-0123456789ab": the day (UTC) and 48 random bits.
+export function newReportFileId(now = new Date(), random = crypto.getRandomValues(new Uint8Array(6))) {
+  const day = now.toISOString().slice(0, 10).replace(/-/g, "");
+  return "r-" + day + "-" + [...random].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function hourKey(now = new Date()) {

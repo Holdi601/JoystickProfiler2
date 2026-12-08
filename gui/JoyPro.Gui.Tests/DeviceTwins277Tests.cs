@@ -138,8 +138,6 @@ public sealed class DeviceTwins277Tests : IDisposable
             Assert.Equal(own, DeviceReferenceService.UserPhoto("moza-ab9", Ab9));
             Assert.Null(DeviceReferenceService.UserPhoto("moza-ab9", Bridge2));
             Assert.Null(DeviceReferenceService.UserPhoto("moza-ab9"));
-            // The lists tell them apart by the end of the instance GUID.
-            Assert.EndsWith(" · 8002", DisplayText.ShortDeviceTagged(Ab9Mtp));
             Assert.Equal("MOZA R9 Base", DisplayText.ShortDeviceTagged(R9));
         }
         Check();
@@ -157,6 +155,51 @@ public sealed class DeviceTwins277Tests : IDisposable
         DeviceReferenceService.ClearChoice(Bridge1);
         Assert.Null(DeviceReferenceService.ChoiceOf(Bridge1));
         Assert.Equal("moza-ab9", DeviceReferenceService.ChoiceOf(Bridge2));
+    }
+
+    // (2.7.8, tester screenshot: "MOZA AB9 FFB Base · 0000" on both cards, "· 0000" on all three SimHub bridges) Real
+    // DirectInput instance GUIDs differ in their first group and all end in ...444553540000: the lists show where they differ.
+    [Fact]
+    public void RealInstanceGuids_ShowDifferentTags_AndKeepTheirOwnPictures()
+    {
+        const string first = "MOZA AB9 FFB Base {534F0E90-8D0C-11f1-8001-444553540000}";
+        const string second = "MOZA AB9 FFB Base {072C2740-0D8D-11f1-8021-444553540000}";
+        const string other = "MOZA R9 Base {11AA2740-0D8D-11f1-8021-444553540000}";
+        DeviceTwins.Note([first, second, other]);
+        Assert.Equal("MOZA AB9 FFB Base · 534F", DisplayText.ShortDeviceTagged(first));
+        Assert.Equal("MOZA AB9 FFB Base · 072C", DisplayText.ShortDeviceTagged(second));
+        Assert.Equal("MOZA R9 Base", DisplayText.ShortDeviceTagged(other));
+        Assert.NotEqual(DeviceTwins.Tag(first), DeviceTwins.Tag(second));
+        // Made-up GUIDs that differ only at the end are told apart there.
+        DeviceTwins.Note([Ab9, Ab9Mtp]);
+        Assert.NotEqual(DisplayText.ShortDeviceTagged(Ab9), DisplayText.ShortDeviceTagged(Ab9Mtp));
+        Assert.EndsWith(" · 8002", DisplayText.ShortDeviceTagged(Ab9Mtp));
+
+        // Each one's own photo is its own (up to 2.7.7 both had the same file name).
+        DeviceTwins.Note([first, second]);
+        string png = Path.Combine(Path.GetTempPath(), "jp-twin-" + Guid.NewGuid().ToString("N") + ".png");
+        File.WriteAllBytes(png, TinyPng());
+        string mine = DeviceReferenceService.SetUserPhoto("moza-ab9", png, first);
+        Assert.Equal(mine, DeviceReferenceService.UserPhoto("moza-ab9", first));
+        Assert.NotEqual(mine, DeviceReferenceService.UserPhoto("moza-ab9", second));
+    }
+
+    [Fact]
+    public void Ab9Twin_OffersTheCombinedMtpMtlp_AndAnMtpStaysToldByItsInputs()
+    {
+        DeviceCatalog catalog = Catalog;
+        DeviceProbe twin = Probe(Ab9Mtp, "346E:1000", AllAxes, 128, 1);
+        twin.Twins = 1;
+        DeviceQuestion? asked = DeviceChoices.Question(DeviceIdentifier.Identify(catalog, twin), twin, catalog);
+        Assert.NotNull(asked);
+        Assert.Contains(asked!.Candidates, c => c.Model.Id == "moza-mtp-mtlp");
+        RefDevice combo = catalog.Find("moza-mtp-mtlp")!;
+        Assert.Equal(["moza-mtp", "moza-mtlp"], combo.Combines);
+        Assert.Contains(combo.Controls, c => c.Control.StartsWith("throttle.", StringComparison.Ordinal) && c.Input.Length > 0);
+        Assert.Contains(combo.Controls, c => c.Control.StartsWith("panel.", StringComparison.Ordinal));
+        // The combined entry never turns a plain MTP (told by its inputs) into a question.
+        DeviceMatch mtp = DeviceIdentifier.Identify(catalog, Probe(Ab9Mtp, "346E:1000", ["JOY_Z", "JOY_RY", "JOY_RX"], 72, 0));
+        Assert.Equal("moza-mtp", mtp.Model?.Id);
     }
 
     [Fact]

@@ -187,6 +187,42 @@ public sealed partial class CalloutSheetViewModel : ObservableObject
         Notify();
     }
 
+    // (2.7.8) The user named a part in the legend: the tables of that part carry his name (a table whose title he edited
+    // himself keeps it). original = the drawing's own names, named = the drawing with his names.
+    private readonly Dictionary<string, string> retitled = new(StringComparer.OrdinalIgnoreCase);
+
+    public void Retitle(DeviceSchematic? original, DeviceSchematic? named)
+    {
+        if (Sheet == null || original == null || named == null)
+            return;
+        bool changed = false;
+        foreach (CalloutTable t in Sheet.Tables)
+        {
+            if (t.Grid || t.Parts.Count == 0)
+                continue;
+            List<SchematicMarker> was = t.Parts.Select(p => original.Markers.FirstOrDefault(m => string.Equals(m.Id, p, StringComparison.OrdinalIgnoreCase))).OfType<SchematicMarker>().ToList();
+            List<SchematicMarker> now = t.Parts.Select(p => named.Markers.FirstOrDefault(m => string.Equals(m.Id, p, StringComparison.OrdinalIgnoreCase))).OfType<SchematicMarker>().ToList();
+            if (was.Count != t.Parts.Count || now.Count != t.Parts.Count)
+                continue;
+            bool stack = t.Id.StartsWith("stack:", StringComparison.Ordinal);
+            string before = stack ? CalloutLayouter.StackTitle(was.Select(CalloutLayouter.PartTitle).Distinct(StringComparer.OrdinalIgnoreCase).ToList()) : CalloutLayouter.PartTitle(was[0]);
+            string after = stack ? CalloutLayouter.StackTitle(now.Select(CalloutLayouter.PartTitle).Distinct(StringComparer.OrdinalIgnoreCase).ToList()) : CalloutLayouter.PartTitle(now[0]);
+            // (his own edit of the title stays: only the title JoyPro made, or the one this made last time, is replaced)
+            bool ours = t.Title.Length == 0 || t.Title == before || (retitled.TryGetValue(t.Id, out string? last) && last == t.Title);
+            if (before != after && ours && t.Title != after)
+            {
+                t.Title = after;
+                retitled[t.Id] = after;
+                changed = true;
+            }
+        }
+        if (changed)
+        {
+            HasUnsavedChanges = true;
+            Notify();
+        }
+    }
+
     // True when something changed.
     private bool SyncSpots(bool rearrangeWhenNew)
     {

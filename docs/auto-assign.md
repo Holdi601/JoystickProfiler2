@@ -31,7 +31,7 @@ Run it with `--dry-run` first: it prints every assignment and changes nothing.
 
 1. **Your own layout first.** With `--overwrite`, every relation goes back on the control it had before (same
    product, same input, same shift state), also after Windows gave the device a new id. `--no-style` ignores it.
-2. **Strong matches.** A function goes to its own position: TMS up on the TMS hat, pickle on the weapon release, gear
+2. **Strong matches.** A function goes to its own position: TMS forward on the TMS hat, pickle on the weapon release, gear
    on the gear lever, ANTI SKID on the switch labelled ANTI SKID. Labels also decide the direction (LAUNCH BAR EXTEND).
    A label names a function only with its whole meaning: words that change it (WARN, SILENCE, HORN, TEST, LIGHT,
    BRT / DIM, ALT, EMERG) must be the function's own too, so "LDG GEAR WARN SILENCE" is no place for the gear and
@@ -41,7 +41,7 @@ Run it with `--dry-run` first: it prints every assignment and changes nothing.
    left"), and never a function the label contradicts or a time-critical / weapon function (MASTER ARM, weapon release,
    countermeasures ...). Descriptions ("left base 1") and mode positions ("MODE 2") are no such labels.
 3. **Groups stay together.** The four directions and the press of TMS, DMS, CMS, trim, slew, sensor select, weapon
-   select and comm go on one hat, each on its own direction (TMS up on up, press on press). A directional set goes on
+   select and comm go on one hat, each on its own direction (TMS forward on forward, press on press). A directional set goes on
    one hat or is not placed: a direction never lands on another hat or a plain button as a last resort, and the plan
    says why ("no hat with the free down direction for its set (TMS)"). Members already in place (your own binds)
    decide the hat for the others; a set the profile has only one member of still goes on its direction. Slew and TDC X/Y go on one thumb stick. On/off pairs (gear, master arm, hook,

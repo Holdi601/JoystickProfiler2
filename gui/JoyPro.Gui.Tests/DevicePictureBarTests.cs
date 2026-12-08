@@ -124,6 +124,20 @@ public sealed class DevicePictureBarTests : IDisposable
         Assert.Contains("Settings > Privacy", never.Status, StringComparison.Ordinal);
     }
 
+    // (2.7.8) A generic stick comes without a name of its own: "Done: your own picture of your  is on this PC" had a hole.
+    [Fact]
+    public void OwnPicture_Status_NamesTheDevice_EvenWithoutAModelName()
+    {
+        AvaloniaRenderThread.Run(() =>
+        {
+            DevicePictureItem item = DevicePictures.Create("Generic Stick {00000000-0000-0000-0000-0000000000AA}", string.Empty, "generic-stick-own", _ => null);
+            string source = WritePicture(Path.Combine(temp, "source", "generic.png"), SKEncodedImageFormat.Png);
+            Assert.True(DevicePictures.UseOwnPicture(item, source), item.Status);
+            Assert.Contains("Generic Stick", item.Status, StringComparison.Ordinal);
+            Assert.DoesNotContain("your  is", item.Status, StringComparison.Ordinal);
+        });
+    }
+
     // "Use my own picture...": a text file and a broken picture are refused; a PNG is copied into the data folder for the
     // model (the original may go), shown, remembered after a restart and replaced by a WebP; the switch back to the
     // drawing is kept too, the own picture stays one click away.
@@ -212,6 +226,40 @@ public sealed class DevicePictureBarTests : IDisposable
             Assert.True(again.ShowsOwn);
             // The Layout page's generic model is named after the HID product ("RS Keyboard"): it still finds the picture.
             Assert.Equal(item.OwnFile, DeviceReferenceService.UserPhoto("generic-rs-keyboard", device));
+        });
+    }
+
+    // Tester video 2.7.8: a device JoyPro does not know, set up as its kind ("Joystick / grip"), with the user's own
+    // photo on the Layout page (kept under its generic model): the Start page's card shows that photo, not the outline.
+    [Fact]
+    public void Card_OfADeviceSetUpAsItsKind_ShowsTheOwnPhotoFromTheLayoutPage()
+    {
+        AvaloniaRenderThread.Run(() =>
+        {
+            const string device = "HOTAS Stick {0000000A-0000-0000-0000-444553540000}";
+            HudDeviceInfo info = new()
+            {
+                Device = device,
+                Name = DeviceProbe.RemoveGuid(device),
+                VidPid = "1234:ABCD",
+                Axes = ["JOY_X", "JOY_Y"],
+                Buttons = 19,
+                Hats = 4
+            };
+            DeviceReferenceService.SetChoice(device, DeviceReferenceService.ClassChoicePrefix + "stick");
+            string genericId = DeviceGeneric.Model(new DeviceProbe { ProductName = info.Name, InstanceName = device, VidPid = info.VidPid }, "stick").Id;
+            DeviceReferenceService.SetUserPhoto(genericId, WritePicture(Path.Combine(temp, "warthog.png"), SKEncodedImageFormat.Png), device);
+
+            MainWindowViewModel.DeviceCardSet set = MainWindowViewModel.BuildDeviceCards([info], [device], DeviceReferenceService.ChoiceOf, DeviceReferenceService.Catalog);
+            (DeviceCardItem card, DevicePicturePlan plan) = Assert.Single(set.Pictures);
+            Assert.Equal(genericId, plan.ModelId);
+            MainWindowViewModel vm = new(new NoviceGuiTests.NoviceFakeEngine(), new AxisTuningFakeCapture(), loadPersistedUiSettings: false)
+            {
+                EnginePath = typeof(MainWindowViewModel).Assembly.Location
+            };
+            AvaloniaRenderThread.Wait(vm.LoadDeviceCardPicturesAsync([.. set.Pictures]));
+            Assert.Equal("Your photo", card.PictureSource);
+            Assert.NotNull(card.Picture);
         });
     }
 

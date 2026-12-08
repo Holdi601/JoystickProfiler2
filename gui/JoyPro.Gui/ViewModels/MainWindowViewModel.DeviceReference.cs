@@ -147,12 +147,15 @@ public sealed partial class MainWindowViewModel
         string shownDevice = item?.Device ?? wanted;
         probe.Twins = DeviceReferenceDevices.Count(d => !string.Equals(d.Device, shownDevice, StringComparison.OrdinalIgnoreCase) &&
                                                         string.Equals(DeviceProbe.RemoveGuid(d.Device), DeviceProbe.RemoveGuid(shownDevice), StringComparison.OrdinalIgnoreCase));
-        bool isVirtual = DeviceReferenceService.Identify(probe) is { Model.Virtual: true } || DeviceClasses.Guess(probe) == "virtual";
-        if (probe.Twins > 0 || isVirtual)
+        DeviceMatch identified = DeviceReferenceService.Identify(probe);
+        bool isVirtual = identified is { Model.Virtual: true } || DeviceClasses.Guess(probe) == "virtual";
+        // (2.7.8) a base whose grip is asked: the maker of the user's other devices ranks the grips
+        if (probe.Twins > 0 || isVirtual || DeviceChoices.MayAskGrip(identified))
         {
             List<HudDeviceInfo> connectedInfos = DeviceReferenceDevices.Select(d => new HudDeviceInfo { Device = d.Device, Name = d.Probe.ProductName, VidPid = d.Probe.VidPid, ModelId = d.ModelId }).ToList();
             probe.Related = RelatedModels(connectedInfos, ProfileDevices.ToList(), d => DeviceReferenceService.ChoiceOf(d), DeviceReferenceService.Catalog);
-            probe.Binds = DeviceReferenceBindings(shownDevice);
+            if (probe.Twins > 0 || isVirtual)
+                probe.Binds = DeviceReferenceBindings(shownDevice);
         }
         // What the user said the device is (a grip for a base, a model, or a kind of device for an unknown one; kept
         // from an earlier answer) wins over what the engine found.

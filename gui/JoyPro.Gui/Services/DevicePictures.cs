@@ -53,6 +53,8 @@ public static class DevicePictures
     {
         // (2.7.7, a tester's ICP and FSSB before their grip: "not a picture JoyPro can read" for every PNG) A device JoyPro
         // has no model for still takes the user's own picture, kept under the device's name as the Layout page does.
+        if (string.IsNullOrWhiteSpace(name))
+            name = DisplayText.ShortDevice(device);
         if (modelId.Length == 0 && !string.IsNullOrWhiteSpace(device))
             modelId = DeviceReferenceService.UnknownDeviceKey(device);
         RefDevice? model = modelId.Length > 0 ? (findModel ?? FindModel)(modelId) : null;

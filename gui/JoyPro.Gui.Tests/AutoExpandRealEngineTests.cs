@@ -120,19 +120,35 @@ public sealed class AutoExpandRealEngineTests
                 AddCommands(Path.Combine(lists, "F-16C_50.html"), Path.Combine(lists, "FA-18C_hornet.html"));
                 Dictionary<string, string> bindsBefore = Binds(engine, profile);
                 int versions = JoyPro.History.ProfileHistory.Read(profile).Versions.Count;
+                string knownStampBefore = File.ReadAllText(known);
 
-                // The Start page's look notices it and the automatic expand runs.
+                // The Start page's look notices it and only prepares the plan: the profile stays as it is.
                 AvaloniaRenderThread.Wait(vm.LookForNewExpandTargetsForTestsAsync());
-                Assert.True(AvaloniaRenderThread.Wait(vm.AutoExpandTask), "the automatic expand did not run");
+                Assert.True(AvaloniaRenderThread.Wait(vm.AutoExpandTask), "the automatic expand did not prepare its plan");
                 Assert.True(vm.HasAutoExpandNotice);
+                Assert.True(vm.AutoExpandInsertable);
+                Assert.False(vm.CanUndoAutoExpand);
                 AutoExpandNoticeItem raven = Assert.Single(vm.AutoExpandNotices, n => n.Target == "DCS|XF-88_Raven");
-                Assert.Matches(@"^XF-88 Raven added: \d+ commands placed, \d+ to check$", raven.Text);
+                Assert.Matches(@"^XF-88 Raven: \d+ commands ready to place, \d+ to check$", raven.Text);
                 AutoExpandNoticeItem viper = Assert.Single(vm.AutoExpandNotices, n => n.Target == "DCS|F-16C_50");
-                Assert.Matches(@": \d+ new commands? placed, \d+ to check$", viper.Text);
+                Assert.Matches(@": \d+ commands? ready to place, \d+ to check$", viper.Text);
                 Assert.DoesNotContain(vm.AutoExpandNotices, n => n.Target.Contains("XF-77", StringComparison.Ordinal));
                 Assert.Single(toasts);
-                Assert.Contains("XF-88 Raven added", toasts[0].Text, StringComparison.Ordinal);
+                Assert.Contains("XF-88 Raven: ", toasts[0].Text, StringComparison.Ordinal);
+                Assert.Equal(hash, Hash(profile));
+                Assert.Equal(versions, JoyPro.History.ProfileHistory.Read(profile).Versions.Count);
+                Assert.Equal(knownStampBefore, File.ReadAllText(known));
+                Assert.Equal(bindsBefore, Binds(engine, profile));
+
+                // Insert into profile: the sure lines in one history step, then Undo is offered.
+                AvaloniaRenderThread.Wait(vm.InsertAutoExpandCommand.ExecuteAsync(null));
+                Assert.False(vm.AutoExpandInsertable);
                 Assert.True(vm.CanUndoAutoExpand);
+                Assert.NotEqual(hash, Hash(profile));
+                Assert.Equal(versions + 1, JoyPro.History.ProfileHistory.Read(profile).Versions.Count);
+                raven = Assert.Single(vm.AutoExpandNotices, n => n.Target == "DCS|XF-88_Raven");
+                Assert.Matches(@"^XF-88 Raven added: \d+ commands placed, \d+ to check$", raven.Text);
+                Assert.Contains("Export page", vm.AutoExpandNoticeStatus, StringComparison.Ordinal);
                 // The Start page card no longer offers what was expanded (the XF-77 from before the switch still is).
                 Assert.DoesNotContain("XF-88", vm.NewExpandTargetsText, StringComparison.Ordinal);
                 int placed = int.Parse(Regex.Match(raven.Text, @"(\d+) commands placed").Groups[1].Value);
@@ -214,15 +230,25 @@ public sealed class AutoExpandRealEngineTests
                 Run(engine, ["games", "install", "set", "FalconBMS", bms]);
                 toasts.Clear();
                 AvaloniaRenderThread.Wait(vm.LookForNewExpandTargetsForTestsAsync());
-                Assert.True(AvaloniaRenderThread.Wait(vm.AutoExpandTask), "Falcon BMS was not expanded");
+                Assert.True(AvaloniaRenderThread.Wait(vm.AutoExpandTask), "Falcon BMS was not offered");
                 AutoExpandNoticeItem falcon = Assert.Single(vm.AutoExpandNotices);
                 Assert.Equal("FalconBMS|FalconBMS", falcon.Target);
-                Assert.Matches(@"added: \d+ commands placed, \d+ to check$", falcon.Text);
-                Assert.Matches("FalconBMS", Run(engine, ["--profile", profile, "relations", "show", "Pickle", "--text"]));
+                Assert.Matches(@": \d+ commands ready to place, \d+ to check$", falcon.Text);
                 Assert.Single(toasts);
-                // The export is the user's: Export now is offered where the game can be exported; nothing was written.
-                Assert.Equal(vm.ExportGames.Any(g => g.GameId == "FalconBMS" && g.CanExport), vm.HasAutoExpandExportGames);
+                // Prepared only: the profile has nothing of it; the export is the user's, nothing was written into the game.
+                Assert.Equal(hash, Hash(profile));
+                Assert.DoesNotMatch("FalconBMS", Run(engine, ["--profile", profile, "relations", "show", "Pickle", "--text"]));
                 Assert.Equal(2, Directory.GetFiles(bms, "*", SearchOption.AllDirectories).Length);
+                // Not now: the notice goes and the same offer does not come again at the next look.
+                vm.NotNowAutoExpandCommand.Execute(null);
+                Assert.False(vm.HasAutoExpandNotice);
+                Assert.False(vm.AutoExpandInsertable);
+                toasts.Clear();
+                AvaloniaRenderThread.Wait(vm.LookForNewExpandTargetsForTestsAsync());
+                Assert.False(AvaloniaRenderThread.Wait(vm.AutoExpandTask), "the same offer came again");
+                Assert.False(vm.HasAutoExpandNotice);
+                Assert.Empty(toasts);
+                Assert.Equal(hash, Hash(profile));
 
                 // Off again: the next update is left alone.
                 vm.AutoExpandNew = false;

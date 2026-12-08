@@ -65,6 +65,109 @@ public sealed partial class MainWindowViewModel
     private bool gameSyncQueueRunning;
     private string gameSyncWatchKey = string.Empty;
 
+    // "Not now" (2.7.8, docs/sync-watcher.md#not-now): the changes of a game for a profile wait while the game's files stay
+    // as they were (snooze key -> the game's fingerprint and how many changes); no question at the start or when the
+    // profile opens, only a "changes waiting" chip with Review on the game's card. A new change in the game asks again.
+    // Kept in ui-settings.json. Up to 2.7.7 the same old changes came at every start (the owner's WARDOGS file, changed
+    // by the game a month before, was offered at each start).
+    private Dictionary<string, GameChangeSnooze> gameChangeSnoozes = new(StringComparer.OrdinalIgnoreCase);
+    // Checks the user asked for (Review on a card, the tray's notification): asked even when snoozed.
+    private readonly HashSet<string> forcedGameSyncChecks = new(StringComparer.OrdinalIgnoreCase);
+    // The game's fingerprint of the changes shown (what "Not now" snoozes).
+    private string gameSyncFingerprint = string.Empty;
+
+    // The profile the changes go into (2.7.8: a tester took DCS changes into the wrong profile without noticing).
+    [ObservableProperty]
+    private string gameSyncTarget = string.Empty;
+
+    // When the game changed the file and when JoyPro last wrote or read it ("Changed in the game on ... · last export
+    // from JoyPro on ..."), so an old change is recognisable.
+    [ObservableProperty]
+    private string gameSyncWhen = string.Empty;
+
+    // The profile as the snoozes know it (full path, lower case); empty without one.
+    private string SnoozeProfileKey()
+    {
+        if (string.IsNullOrWhiteSpace(ProfilePath))
+            return string.Empty;
+        try
+        {
+            return Path.GetFullPath(ProfilePath).TrimEnd('\\', '/').ToLowerInvariant();
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return ProfilePath.Trim().ToLowerInvariant();
+        }
+    }
+
+    private string SnoozeKey(string watchKey) => watchKey + "|" + SnoozeProfileKey();
+
+    private bool HasProfileFile => !string.IsNullOrWhiteSpace(ProfilePath) && File.Exists(ProfilePath);
+
+    internal IReadOnlyDictionary<string, GameChangeSnooze> GameChangeSnoozes => gameChangeSnoozes;
+
+    // The "changes waiting" chips of the game cards for the open profile.
+    internal void RefreshGameChangesWaiting()
+    {
+        string profile = SnoozeProfileKey();
+        foreach (GameCardItem card in GameCards)
+        {
+            card.ChangesWaiting = profile.Length == 0 ? 0 : gameChangeSnoozes.Values
+                .Where(z => string.Equals(z.GameId, card.GameId, StringComparison.OrdinalIgnoreCase) && string.Equals(z.Profile, profile, StringComparison.OrdinalIgnoreCase))
+                .Sum(z => z.Changes);
+        }
+    }
+
+    private void DropGameChangeSnooze(string watchKey)
+    {
+        if (gameChangeSnoozes.Remove(SnoozeKey(watchKey)))
+        {
+            SaveUiSettings();
+            RefreshGameChangesWaiting();
+        }
+    }
+
+    // Review on a game card: the waiting changes of its configs are shown now.
+    [RelayCommand]
+    private void ReviewGameChanges(GameCardItem? card)
+    {
+        if (card == null)
+            return;
+        List<string> keys = watchedConfigs.Where(c => string.Equals(c.Value.GameId, card.GameId, StringComparison.OrdinalIgnoreCase)).Select(c => c.Key).ToList();
+        if (keys.Count == 0)
+            keys = gameChangeSnoozes.Where(z => string.Equals(z.Value.GameId, card.GameId, StringComparison.OrdinalIgnoreCase)).Select(z => z.Value.WatchKey).Where(k => k.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        foreach (string key in keys)
+        {
+            forcedGameSyncChecks.Add(key);
+            QueueGameSyncCheck(key);
+        }
+    }
+
+    // "Changed in the game on 01.11.2026 13:37 · last export from JoyPro on 31.10.2026 16:05".
+    internal static string GameChangeWhenText(SyncStatusDetail? detail)
+    {
+        if (detail == null)
+            return string.Empty;
+        string changed = LocalTimeText(detail.ChangedUtc);
+        string recorded = LocalTimeText(detail.RecordedUtc);
+        if (changed.Length == 0 || recorded.Length == 0)
+            return string.Empty;
+        return detail.Reason.ToLowerInvariant() switch
+        {
+            "export" => T("Changed in the game on {0} · last export from JoyPro on {1}", changed, recorded),
+            "import" => T("Changed in the game on {0} · JoyPro last read the game on {1}", changed, recorded),
+            _ => T("Changed in the game on {0} · JoyPro last took over or ignored its changes on {1}", changed, recorded)
+        };
+    }
+
+    private static string LocalTimeText(string utc)
+    {
+        if (string.IsNullOrWhiteSpace(utc) || !DateTime.TryParse(utc, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime when))
+            return string.Empty;
+        DateTime local = when.Kind == DateTimeKind.Local ? when : DateTime.SpecifyKind(when, DateTimeKind.Utc).ToLocalTime();
+        return local.ToString("g", System.Globalization.CultureInfo.CurrentCulture);
+    }
+
     partial void OnWatchGameConfigsChanged(bool value)
     {
         SaveUiSettings();
@@ -102,7 +205,9 @@ public sealed partial class MainWindowViewModel
             return;
         }
 
-        EngineCommandResult? result = await RunEngineAsync(["sync", "status"], includeProfile: false, mutatesProfile: false,
+        // With the open profile (2.7.8): a game whose changes another profile took over counts as changed for this one
+        // until it has them too (engine EngineSyncProfiles).
+        EngineCommandResult? result = await RunEngineAsync(["sync", "status"], includeProfile: HasProfileFile, mutatesProfile: false,
             busyLabel: N("Checking game configs..."), forceText: false, background: true);
         if (result == null || result.ExitCode != 0 || !WatchGameConfigs)
             return;
@@ -122,6 +227,7 @@ public sealed partial class MainWindowViewModel
                 JoyPro.Logging.JoyProLog.Info("Watcher", "Installed games that are not watched: " + unwatched);
         }
         syncStatusEntries = entries;
+        RefreshGameChangesWaiting();
         // Changed while JoyPro was closed: checked once the game is not running (the watcher waits for it).
         ApplyGameWatchChoices(checkNow ? entries.Where(e => e.Changed).Select(e => e.WatchKey).ToList() : []);
     }
@@ -320,6 +426,7 @@ public sealed partial class MainWindowViewModel
     private async Task CheckGameChangesAsync(string watchKey)
     {
         string gameId = GameOfWatchKey(watchKey).GameId;
+        bool forced = forcedGameSyncChecks.Remove(watchKey);
         // Without a profile there is nothing to take the changes into; the config stays "changed" for later.
         if (string.IsNullOrWhiteSpace(ProfilePath) || !File.Exists(ProfilePath))
         {
@@ -327,7 +434,7 @@ public sealed partial class MainWindowViewModel
             return;
         }
 
-        EngineCommandResult? status = await RunEngineAsync(["sync", "status", .. SyncPathArgs(watchKey)], includeProfile: false, mutatesProfile: false,
+        EngineCommandResult? status = await RunEngineAsync(["sync", "status", .. SyncPathArgs(watchKey)], includeProfile: true, mutatesProfile: false,
             busyLabel: "Checking " + gameId + " config...", forceText: false, background: true);
         if (status == null || status.ExitCode != 0)
         {
@@ -336,8 +443,25 @@ public sealed partial class MainWindowViewModel
         }
         if (!StatusSaysChanged(status.StandardOutput))
         {
-            JoyPro.Logging.JoyProLog.Info("Watcher", gameId + ": the config was written, its content is unchanged; nothing to ask");
+            JoyPro.Logging.JoyProLog.Info("Watcher", gameId + ": the config was written, its content is unchanged" +
+                                                     (SyncOutput.ParseStatusDetail(status.StandardOutput)?.ProfileNotSynced == true ? " for this profile (it never exported to nor imported from the game)" : string.Empty) + "; nothing to ask");
+            DropGameChangeSnooze(watchKey);
             return;
+        }
+        SyncStatusDetail? detail = SyncOutput.ParseStatusDetail(status.StandardOutput);
+        string fingerprint = detail?.Fingerprint ?? string.Empty;
+        if (gameChangeSnoozes.TryGetValue(SnoozeKey(watchKey), out GameChangeSnooze? snooze))
+        {
+            if (!forced && fingerprint.Length > 0 && string.Equals(snooze.Fingerprint, fingerprint, StringComparison.Ordinal))
+            {
+                JoyPro.Logging.JoyProLog.Info("Watcher", gameId + ": " + snooze.Changes + " change(s) postponed with Not now; the game has not changed since, so not asked again (Review on the game card)");
+                RefreshGameChangesWaiting();
+                return;
+            }
+            if (!forced)
+            {
+                JoyPro.Logging.JoyProLog.Info("Watcher", gameId + ": changed again since Not now; asking");
+            }
         }
 
         EngineCommandResult? diff = await RunEngineAsync(["sync", "diff", .. SyncPathArgs(watchKey)], includeProfile: true, mutatesProfile: false,
@@ -376,8 +500,9 @@ public sealed partial class MainWindowViewModel
         {
             // Only changes JoyPro does not manage (or only formatting): nothing to ask, the state is known now.
             JoyPro.Logging.JoyProLog.Info("Watcher", gameId + ": the config changed, but nothing JoyPro manages; accepted without asking (" + SyncOutput.DiffCounts(diff.StandardOutput) + ")");
-            await RunEngineAsync(["sync", "accept", .. SyncPathArgs(watchKey)], includeProfile: false, mutatesProfile: false,
+            await RunEngineAsync(["sync", "accept", .. SyncPathArgs(watchKey)], includeProfile: true, mutatesProfile: false,
                 busyLabel: "Marking the " + gameId + " config as known...", forceText: false, background: true);
+            DropGameChangeSnooze(watchKey);
             return;
         }
 
@@ -385,7 +510,10 @@ public sealed partial class MainWindowViewModel
         foreach (GameSyncChangeItem item in items)
             GameSyncChanges.Add(item);
         gameSyncWatchKey = watchKey;
+        gameSyncFingerprint = fingerprint;
         GameSyncTitle = T("{0}: {1}{2} made in the game", displayName, items.Count, (items.Count == 1 ? " change" : " changes"));
+        GameSyncTarget = T("Into your profile '{0}'", Path.GetFileNameWithoutExtension(ProfilePath));
+        GameSyncWhen = GameChangeWhenText(detail);
         GameSyncStatus = string.Empty;
         int removed = items.Count(i => i.Kind == "removed");
         GameSyncMassRemoval = IsMassRemoval(removed, profileBinds);
@@ -396,7 +524,8 @@ public sealed partial class MainWindowViewModel
         if (GameSyncMassRemoval)
             JoyPro.Logging.JoyProLog.Warn("Watcher", gameId + ": the changes would remove " + removed + " of " + profileBinds + " bind(s); warned, keeping the profile is the default");
         HasGameSyncChanges = true;
-        JoyPro.Logging.JoyProLog.Info("Watcher", gameId + ": offering " + items.Count + " change(s) in the dialog: " +
+        JoyPro.Logging.JoyProLog.Info("Watcher", gameId + ": offering " + items.Count + " change(s) to profile " + Path.GetFileName(ProfilePath) + (forced ? " (Review)" : string.Empty) +
+                                                 (detail?.ProfileRecord == true ? " (its own record: another profile took or ignored them)" : string.Empty) + " in the dialog: " +
                                                  string.Join(" | ", items.Select(i => i.Kind + " " + i.Description)));
         JoyPro.Logging.JoyProLog.Info("Watcher", gameId + ": the user is asked (notice in the window" + (GameChangesOffered == null ? ", no notice handler" : string.Empty) + ")");
         GameChangesOffered?.Invoke(GameChangesNoticeTitle, T("{0} changed controls JoyPro manages. Review them in JoyPro.", displayName));
@@ -445,6 +574,7 @@ public sealed partial class MainWindowViewModel
             try { File.Delete(choicesFile); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         JoyPro.Logging.JoyProLog.Info("Watcher", GameOfWatchKey(gameSyncWatchKey).GameId + ": took over " + choices.Count(c => c["Target"] != "ignore") + " of " + choices.Count + " change(s)");
+        DropGameChangeSnooze(gameSyncWatchKey);
         CloseGameSyncPanel();
         await ReportNewDuplicatesAsync(duplicatesBefore, T("Taking over the game's changes"));
         await RefreshRelationsAsync();
@@ -459,13 +589,29 @@ public sealed partial class MainWindowViewModel
         _ = ProcessGameSyncQueueAsync();
     }
 
-    // Not now: the changes stay; JoyPro asks again after the next change or start.
+    // Not now: the changes wait (2.7.8: snoozed); JoyPro asks again when the game changes its files again, Review on the
+    // game's card shows them any time.
     [RelayCommand]
     private void PostponeGameChanges()
     {
         if (!HasGameSyncChanges)
             return;
+        if (gameSyncWatchKey.Length > 0 && gameSyncFingerprint.Length > 0)
+        {
+            (string gameId, _) = GameOfWatchKey(gameSyncWatchKey);
+            gameChangeSnoozes[SnoozeKey(gameSyncWatchKey)] = new GameChangeSnooze
+            {
+                GameId = gameId,
+                WatchKey = gameSyncWatchKey,
+                Profile = SnoozeProfileKey(),
+                Fingerprint = gameSyncFingerprint,
+                Changes = GameSyncChanges.Count
+            };
+            SaveUiSettings();
+            JoyPro.Logging.JoyProLog.Info("Watcher", gameId + ": " + GameSyncChanges.Count + " change(s) postponed (Not now): not asked again until the game changes its files again");
+        }
         CloseGameSyncPanel();
+        RefreshGameChangesWaiting();
         _ = ProcessGameSyncQueueAsync();
     }
 
@@ -475,9 +621,10 @@ public sealed partial class MainWindowViewModel
     {
         if (!HasGameSyncChanges || string.IsNullOrWhiteSpace(gameSyncWatchKey))
             return;
-        await RunEngineAsync(["sync", "accept", .. SyncPathArgs(gameSyncWatchKey)], includeProfile: false, mutatesProfile: false,
+        await RunEngineAsync(["sync", "accept", .. SyncPathArgs(gameSyncWatchKey)], includeProfile: HasProfileFile, mutatesProfile: false,
             busyLabel: N("Ignoring the game's changes..."), forceText: false);
         JoyPro.Logging.JoyProLog.Info("Watcher", GameOfWatchKey(gameSyncWatchKey).GameId + ": ignored " + GameSyncChanges.Count + " change(s)");
+        DropGameChangeSnooze(gameSyncWatchKey);
         CloseGameSyncPanel();
         _ = ProcessGameSyncQueueAsync();
     }
@@ -489,6 +636,9 @@ public sealed partial class MainWindowViewModel
         GameSyncMassRemovalWarning = string.Empty;
         GameSyncChanges.Clear();
         gameSyncWatchKey = string.Empty;
+        gameSyncFingerprint = string.Empty;
+        GameSyncTarget = string.Empty;
+        GameSyncWhen = string.Empty;
     }
 
     // After an export or an import the game may be watched for the first time (its fingerprint was just recorded: an
@@ -502,4 +652,20 @@ public sealed partial class MainWindowViewModel
             !commandArgs.Contains("--dry-run", StringComparer.OrdinalIgnoreCase))
             GameSyncPost(() => _ = RefreshGameConfigWatcherAsync(checkNow: false));
     }
+}
+
+// A postponed set of game changes ("Not now", ui-settings.json "snoozedGameChanges").
+public sealed class GameChangeSnooze
+{
+    public string GameId { get; set; } = string.Empty;
+
+    public string WatchKey { get; set; } = string.Empty;
+
+    // The profile's full path in lower case.
+    public string Profile { get; set; } = string.Empty;
+
+    // The game's fingerprint (engine sync status) when the user said Not now.
+    public string Fingerprint { get; set; } = string.Empty;
+
+    public int Changes { get; set; }
 }

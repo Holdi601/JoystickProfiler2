@@ -124,8 +124,8 @@ public sealed class ExpandRelationsRealEngineTests
                 Assert.Contains(created + " new relation", vm.ExpandAppliedText, StringComparison.Ordinal);
                 Assert.Contains(vm.Relations, r => r.Name == "Pickle");
                 Assert.DoesNotContain(vm.Relations, r => r.Name == leftOut.Relation);
-                // (the export of DCS is offered where DCS can be exported: not in the test's sandbox without a DCS folder)
-                Assert.Equal(vm.ExportGames.Any(g => g.GameId == "DCS" && g.CanExport), vm.ExpandExportGames.Any(g => g.GameId == "DCS"));
+                // No direct export from the window: the export is the user's, on the Export page.
+                Assert.Contains("Export page", vm.StatusText, StringComparison.Ordinal);
                 Assert.False(vm.CanApplyExpand);
                 if (!string.IsNullOrWhiteSpace(render))
                     RenderWindow(vm, render, "applied");

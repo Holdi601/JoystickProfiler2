@@ -47,6 +47,7 @@ website/vendor/
 
 # Local editor and tool state
 .claude/
+tools/report-relay/.wrangler/
 
 # --- Public repository: data that stays in the private repository ---
 # Game data extracted from installed games: JoyPro builds it on the user's PC.

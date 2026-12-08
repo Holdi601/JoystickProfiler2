@@ -263,7 +263,7 @@ public sealed partial class MainWindowViewModel
                 calloutModel = model;
                 calloutPictureKey = key;
                 calloutBeside = true;
-                DeviceSchematic drawing = reference.Schematic;
+                DeviceSchematic drawing = reference.LegendNamedSchematic() ?? reference.Schematic;
                 Dictionary<string, double[]> spots = drawing.Markers.ToDictionary(m => m.Id, m => new[] { m.X, m.Y }, StringComparer.OrdinalIgnoreCase);
                 CalloutSheet onDrawing = CalloutLayouter.Arrange(drawing, spots, drawing.Width, drawing.Height, null);
                 LayoutCallouts.ShowFixed(CalloutBeside.Arrange(onDrawing, reference.PictureWidth, reference.PictureHeight));
@@ -296,7 +296,7 @@ public sealed partial class MainWindowViewModel
             DeviceLayoutSet? saved = DeviceReferenceService.LoadCallouts(model, key);
             // Without a sheet of the user's own: JoyPro's shipped sheet for this picture, else a fresh arrangement.
             CalloutSheet? sheet = saved?.Callouts ?? DeviceReferenceService.CuratedCallouts(model, picture?.HasPhotoFrame == true ? picture.Key : key);
-            LayoutCallouts.Show(reference.Schematic, known, reference.PictureWidth, reference.PictureHeight, sheet);
+            LayoutCallouts.Show(reference.LegendNamedSchematic(), known, reference.PictureWidth, reference.PictureHeight, sheet);
             // One column per modifier combination in use (a changed set of combinations arranges the sheet again).
             bool combosChanged = LayoutCallouts.Sheet != null && LayoutCallouts.SetCombos(CalloutCombos.Choose(LayoutCallouts.Sheet.ComboMode, ModifierNames,
                 DeviceBindCombos(ResolveLayoutEditorContextDevice()), LayoutCallouts.Sheet.MaxColumns, LayoutCallouts.Sheet.Modifier));
@@ -312,6 +312,7 @@ public sealed partial class MainWindowViewModel
         else
         {
             LayoutCallouts.UpdatePositions(known);
+            LayoutCallouts.Retitle(reference.Schematic, reference.LegendNamedSchematic());
         }
         NotifyCallouts();
     }
@@ -411,8 +412,7 @@ public sealed partial class MainWindowViewModel
             RebuildCalloutRelationItems();
             ApplyCalloutCombos();
             LayoutCallouts.Refresh();
-            if (IsPlanePreview(out _, out _))
-                _ = LoadCalloutTitlesAsync();
+            _ = LoadCalloutTitlesAsync(); // (also while the names preview shows: the aircraft list is filled by it)
         }
     }
 

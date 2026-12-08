@@ -16,11 +16,26 @@ namespace JoyPro.Gui.Tests;
 // "Suggest missing" (one relation and every relation). The engine is faked (RelationBuilderTests.BuilderFakeEngine); the
 // journey test runs them on the user's big profile with the real engine.
 [SupportedOSPlatform("windows")]
+// (2.7.8) Serialized with the tests that set the shared aircraft names (GamesFilterTreeTests): the labels come from them.
+[Collection("ProcessEnvironment")]
 public sealed class RelationFiltersTests : IAsyncLifetime
 {
-    public Task InitializeAsync() => Task.CompletedTask;
+    // A main window of an earlier test leaves the engine's readable aircraft names in the shared table ("F-16C bl.50"):
+    // these tests name the aircraft by their DB names, so each starts with an empty table and puts the old one back.
+    private IReadOnlyDictionary<string, string> namesBefore = RelationListItem.AircraftNames;
 
-    public async Task DisposeAsync() => await RelationBuilderTests.SettleAllAsync();
+    public Task InitializeAsync()
+    {
+        namesBefore = RelationListItem.AircraftNames;
+        RelationListItem.AircraftNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        return Task.CompletedTask;
+    }
+
+    public async Task DisposeAsync()
+    {
+        await RelationBuilderTests.SettleAllAsync();
+        RelationListItem.AircraftNames = namesBefore;
+    }
 
     private static FilterSubject Subject(string name, string groups, string gamePlanes, string device = "", bool axis = false, string search = "") =>
         new(name, groups.Split(',', StringSplitOptions.RemoveEmptyEntries), gamePlanes.Split(',', StringSplitOptions.RemoveEmptyEntries), device, device.Length > 0, axis,

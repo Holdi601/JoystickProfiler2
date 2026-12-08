@@ -309,6 +309,7 @@
     <Compile Include="EngineSync.cs" />
     <Compile Include="ExportSkippedBinds.cs" />
     <Compile Include="EngineSyncGameState.cs" />
+    <Compile Include="EngineSyncProfiles.cs" />
     <Compile Include="EngineGameSupport.cs" />
     <Compile Include="EngineVJoy.cs" />
     <Compile Include="VJoy\HidHideSession.cs" />

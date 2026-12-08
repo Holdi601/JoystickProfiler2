@@ -85,12 +85,14 @@ has to ask you for a second file.
 2. Describe in **What happened?** what you did and what you expected.
 3. Leave **Include my open profile and its history** ticked (it helps a lot; untick it if you do not want to share
    your binds and device names).
-4. Press **Create Report**. JoyPro lists what goes into the file; confirm. The zip is saved to
-   `Documents\JoyPro2\Problem Reports` and shown in Explorer.
-5. Press **Open GitHub Issue Page** and drag the zip into the issue, or post it on the
-   [Discord](https://discord.gg/yK4gQA9xgk).
+4. Press **Send report**. JoyPro lists what goes into the file; confirm. The zip goes privately to the developer. A
+   public GitHub issue is opened that shows only your text and the versions; the status line shows its number. A copy
+   stays in `Documents\JoyPro2\Problem Reports`.
+5. If sending did not work, press **Open GitHub Issue Page** and drag the zip into the issue, or post it on the
+   [Discord](https://discord.gg/yK4gQA9xgk). **Save only** keeps the zip on your PC without sending it.
 
-The support file is never uploaded by JoyPro itself. Your Windows user name is replaced in every text of the file.
+JoyPro sends the support file only when you press **Send report**, never by itself. Your Windows user name is replaced
+in every text of the file.
 
 Short automatic problem reports are something else: see below.
 :::
@@ -127,7 +129,13 @@ When you change controls inside a game JoyPro manages, JoyPro asks after the gam
 changes into your profile. Where several relations use that button, it asks which relation the change belongs to, or
 whether to make a new one.
 
-- JoyPro's own exports never trigger the question: each export records the game's files.
+- JoyPro's own exports never trigger the question: each export records the game's files. The export of another
+  profile is not offered as a change either.
+- The question names the profile the changes go into and says when the game changed the file.
+- **Not now** does not bring the same changes back at every start. JoyPro asks again when the game changes its files
+  again; until then the game's card on the Start page shows "2 changes waiting" with **Review**.
+- Several profiles: each profile keeps its own record of the game, and a profile is only asked about games it was
+  exported to.
 - Switch it off for one game with **Watch for changes** on its Start page card, or for all games in Settings > Games
   > **Watch game configs**.
 - To keep watching while JoyPro is closed: Settings > Run in the background > **Start with Windows (in the tray)**.

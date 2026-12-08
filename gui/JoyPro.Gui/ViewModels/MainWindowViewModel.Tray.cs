@@ -127,6 +127,10 @@ public sealed partial class MainWindowViewModel
         if ((string.IsNullOrWhiteSpace(ProfilePath) || !File.Exists(ProfilePath)) && CanOpenLastProfile)
             await OpenLastProfileInternalAsync(showMissingStatus: true);
         foreach (string key in keys)
+        {
+            // Asked for: shown even when postponed with Not now.
+            forcedGameSyncChecks.Add(key);
             QueueGameSyncCheck(key);
+        }
     }
 }

@@ -1,8 +1,10 @@
 # Privacy
 
 JoyPro has no account, no telemetry and no analytics. Your profiles, game configurations and logs stay on your PC. A
-problem report is a zip file that JoyPro only creates when you press "Create Report"; it stays on your PC and you decide
-whether to send it (see "Problem report" below). User name, e-mail addresses and passwords are removed from it.
+problem report is a zip file that JoyPro only creates when you press "Send report" or "Save only". "Send report" shows
+what goes in first and then uploads it privately to the developer (only the developer can open it; the public GitHub
+issue shows only your text and the versions); "Save only" keeps it on your PC (see "Problem report" below). User name,
+e-mail addresses and passwords are removed from it.
 
 **Automatic problem reports** (asked once; Settings > Privacy and Settings > Report a problem): only when you said yes,
 a crash, a file JoyPro could not write, or a device you marked with "Wrong device?" is sent as a short report that
@@ -37,14 +39,19 @@ site it contacts (as any browser visit does). The site's own privacy policy appl
 | Local AI model (optional) | only after you tick "I accept" and press Download (Relations > Auto-build relations from all my actions > By description) | GitHub (llama.cpp), Hugging Face (model file) | IP address |
 | Optional drivers (vJoy, HidHide, ViGEmBus) | only after you tick "I have read ..." and press Install on a Components card (Settings > Components, Virtual Joystick page; docs/components.md) | GitHub release downloads (`github.com`: jshafer817/vJoy, nefarius/HidHide, nefarius/ViGEmBus) | IP address, user agent `JoyPro2/<version>` |
 | .NET Framework 4.8 installer | only when it is missing and you press Install | Microsoft (`go.microsoft.com`) | IP address |
-| Report a problem | only when you press "Open GitHub Issue Page" | GitHub, in your browser | what you type there |
+| Report a problem | only when you press "Send report" and confirm what goes in | JoyPro's report relay; it keeps the zip in the developer's private GitHub repository (not public) and opens a public issue with your text, the JoyPro, Windows and .NET version and the report's id | the zip (below), your text; IP address (only a daily-salted hash for the rate limit), user agent `JoyPro2/<version>` |
+| Report a problem (fallback) | only when you press "Open GitHub Issue Page" (shown after "Save only" or when sending did not work) | GitHub, in your browser | what you type there |
 | Automatic problem reports | only after your yes (the welcome, or the question on the Start page; Settings > Privacy "Send problem reports automatically"), or when you press "Send now" in Settings > Report a problem: at the start and right after a crash, a refused write or a "Wrong device?" pick | JoyPro's report relay (a small web service on Cloudflare Workers whose address ships in `DB\Reports\relay.json`); it opens the issue on GitHub (JoyPro's repository) | the report below; IP address (the relay keeps only a daily-salted hash of it for its rate limit), user agent `JoyPro2/<version>` |
 
 ### Problem report (Settings > Report a problem)
 
-"Create Report" saves one zip on your PC with your description and what the developer needs to find a problem, so you
-are not asked for a second file. It is made only when you press the button, it lists what goes in before it is saved, and **it stays
-on your PC until you send it** yourself. JoyPro uploads nothing. It holds:
+"Send report" makes one zip with your description and what the developer needs to find a problem, so you are not asked
+for a second file. It is made only when you press the button and lists what goes in before anything is made or sent.
+Then it is **uploaded privately to the developer**: the relay keeps it in the developer's private GitHub repository,
+where only the developer can open it, and opens a public issue that shows only your text, the JoyPro, Windows and .NET
+version and the report's id, never the zip or a link to it. While "Send problem reports automatically" or "Also send
+the contents of these files" is off, the dialog says that this one report is sent once; your switches stay as they are.
+A copy stays on your PC. "Save only" makes the same zip and **keeps it on your PC**; nothing is uploaded. It holds:
 
 - JoyPro's logs (at least the last 14 days, back to the oldest saved version of your open profile, at most 100 MB),
   errors and crash reports;

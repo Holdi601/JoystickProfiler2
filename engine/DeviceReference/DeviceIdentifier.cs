@@ -358,7 +358,7 @@ namespace JoyPro.DeviceReference
         // MTLP); their known button numbers within the probe's buttons.
         public static List<RefDevice> AddOnsByShape(List<RefDevice> addOns, DeviceProbe probe)
         {
-            return addOns.Where(a =>
+            return addOns.Where(a => a.Combines.Count == 0).Where(a =>
             {
                 if (probe.Axes != null && (probe.Axes.Count > 0) != (a.Axes.Count > 0))
                     return false;

@@ -584,6 +584,9 @@ public static class DeviceReferenceService
             return null;
         string slug = DeviceVocabulary.Slug(modelId);
         string? own = InstanceSlug(slug, device) is { } instance ? Directory.GetFiles(folder, instance + ".*").FirstOrDefault() : null;
+        // (a twin's picture kept by 2.7.7 under the old tag)
+        if (own == null && device != null && DeviceTwins.IsTwin(device) && DeviceTwins.LegacyTag(device) is { Length: > 0 } legacy)
+            own = Directory.GetFiles(folder, slug + "@" + legacy + ".*").FirstOrDefault();
         own ??= Directory.GetFiles(folder, slug + ".*").FirstOrDefault();
         // (a device without a model: the picture set in the setup wizard is kept under the device's Windows name; the Layout
         // page's generic model may be named after the HID product name, e.g. "RS Keyboard" for a renamed FSSB)

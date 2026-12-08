@@ -162,6 +162,9 @@ public sealed partial class MainWindowViewModel
         RelationListItem.AircraftNames = new Dictionary<string, string>(index.AircraftNames, StringComparer.OrdinalIgnoreCase);
         foreach (RelationListItem relation in allRelations)
             relation.RefreshAircraftNames();
+        // The filters' aircraft tree too ("AV-8B N/A", not "AV8BNA").
+        RelationFilter.RefreshPlaneNames();
+        BindFilter.RefreshPlaneNames();
         // The search's match lines name the aircraft too ("AH-64D BLK.II", not "AH-64D_BLK_II"): again with the names.
         UpdateRelationSearchHits(Relations.ToList());
         UpdateBindSearchHits(Binds.ToList());

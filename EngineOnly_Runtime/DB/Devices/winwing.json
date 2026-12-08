@@ -6243,10 +6243,9 @@
    "identify": {
     "vidPids": [],
     "names": [
-     "WINWING UFC1",
-     "WINWING UFC1 + HUD1"
+     "WINWING UFC1"
     ],
-    "note": "Numbers 1-41 from the WinWing UFC1 manual key-position drawing (manual numbers taken as 1-based DirectInput buttons); labels as printed on the panel. 33/34, 35/36 and 37/38 are the three switches on the top edge, drawn without labels or direction. Five knobs are shown as 0-4095 axes but the manual gives no axis letters, so they have no input. HID names 'WINWING UFC1' and, with the HUD1 panel cabled to it, 'WINWING UFC1 + HUD1' from DCS Scripts/Input/DefaultAssignments.lua (panel defaults, no binds). USB PID not found (SimAppPro part id of the UFC is 0xBED0, but a part id is not the USB id - dcs-signal-converter PROTOCOL-WINCTRL.md)."
+    "note": "Numbers 1-41 from the WinWing UFC1 manual key-position drawing (manual numbers taken as 1-based DirectInput buttons); labels as printed on the panel. 33/34, 35/36 and 37/38 are the three switches on the top edge, drawn without labels or direction. Five knobs are shown as 0-4095 axes but the manual gives no axis letters, so they have no input. HID name 'WINWING UFC1' (with the HUD1 panel cabled to it the device is winwing-ufc1-hud1) from DCS Scripts/Input/DefaultAssignments.lua (panel defaults, no binds). USB PID not found (SimAppPro part id of the UFC is 0xBED0, but a part id is not the USB id - dcs-signal-converter PROTOCOL-WINCTRL.md)."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmUXrwgfuvjrnVnp12eudoju2Rcjk7cWkt4B3mCR1PxS9b",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=397",
@@ -12454,6 +12453,356 @@
    ]
   },
   {
+   "id": "winwing-ufc1-hud1",
+   "name": "WinCtrl NavyAce F/A-18 UFC (UFC1) + HUD panel (HUD1)",
+   "kind": "panel",
+   "hand": "none",
+   "combines": [
+    "winwing-ufc1",
+    "winwing-hud1"
+   ],
+   "identify": {
+    "vidPids": [
+     "4098:BEDE"
+    ],
+    "names": [
+     "WINCTRL CarrierAce UFC + CarrierAce HUD",
+     "WINWING CarrierAce UFC + CarrierAce HUD",
+     "CarrierAce UFC + CarrierAce HUD",
+     "WINWING UFC1 + HUD1"
+    ],
+    "note": "The first UFC (UFC1, the one with three two-way switches on its top edge: buttons 33-38) with the HUD1 control panel cabled to it reports as one USB device. With current firmware it reports 4098:BEDE and the HID name \"WINCTRL CarrierAce UFC + CarrierAce HUD\" (8 axes, 128 buttons) - the same name as the CarrierAce UFC 2.0 + HUD (winwing-carrierace-ufc-hud); an owner of the UFC1 + HUD1 reported this name for his device (2026-12-07). The device's inputs do not tell the two apart (both report 128 buttons), so the user is asked which one it is. Older firmware: 'WINWING UFC1 + HUD1' (DCS DefaultAssignments.lua). UFC keys keep the UFC1 numbers; the HUD panel's button numbers on this device are not published, so its switches have no input yet."
+   },
+   "image": "https://eu.winctrl.com/static/ipfs/QmUXrwgfuvjrnVnp12eudoju2Rcjk7cWkt4B3mCR1PxS9b",
+   "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=397",
+   "sources": [
+    "https://en.winwing.cn/en/download",
+    "https://eu.winctrl.com/static/ipfs/QmREPuUfauWWYjBq5VwR2wiYgpwmZkca1XAbxjsUntBmHP",
+    "https://eu.winctrl.com/static/ipfs/QmZhYCnLyWXRbasmafyG11UF5gfouw2PXiz6KdDvdgrJ48"
+   ],
+   "confidence": "medium",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "panel.axis.1",
+     "label": "COMM 1 VOL"
+    },
+    {
+     "control": "panel.axis.2",
+     "label": "COMM 2 VOL"
+    },
+    {
+     "control": "panel.axis.3",
+     "label": "BRT"
+    },
+    {
+     "control": "panel.axis.4",
+     "label": "COMM 1 channel knob"
+    },
+    {
+     "control": "panel.axis.5",
+     "label": "COMM 2 channel knob"
+    },
+    {
+     "control": "panel.axis.1",
+     "label": "BRT"
+    },
+    {
+     "control": "panel.axis.2",
+     "label": "AOA"
+    },
+    {
+     "control": "panel.axis.3",
+     "label": "BLK LVL"
+    },
+    {
+     "control": "panel.axis.4",
+     "label": "BAL"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "panel.button.1",
+     "label": "I/P",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "panel.button.2",
+     "label": "1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "panel.button.3",
+     "label": "2 N",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "panel.button.4",
+     "label": "3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "panel.button.5",
+     "label": "4 W",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "panel.button.6",
+     "label": "5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "panel.button.7",
+     "label": "6 E",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "panel.button.8",
+     "label": "7",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "panel.button.9",
+     "label": "8 S",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "panel.button.10",
+     "label": "9",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "panel.button.11",
+     "label": "CLR",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "panel.button.12",
+     "label": "0 -",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "panel.button.13",
+     "label": "ENT",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "panel.button.14",
+     "label": "OPTION SELECT 1",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "panel.button.15",
+     "label": "OPTION SELECT 2",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "panel.button.16",
+     "label": "OPTION SELECT 3",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "panel.button.17",
+     "label": "OPTION SELECT 4",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "panel.button.18",
+     "label": "OPTION SELECT 5",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "panel.button.19",
+     "label": "EMCON",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "panel.button.20",
+     "label": "A/P",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "panel.button.21",
+     "label": "IFF",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "panel.button.22",
+     "label": "TCN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "panel.button.23",
+     "label": "ILS",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "panel.button.24",
+     "label": "D/L",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "panel.button.25",
+     "label": "BCN",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "panel.button.26",
+     "label": "ON/OFF",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "panel.button.27",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "panel.button.28",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "panel.button.29",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "panel.button.30",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "panel.button.31",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "panel.button.32",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "panel.selector.1.pos.1",
+     "label": "ADF 1",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN40",
+     "control": "panel.selector.1.pos.2",
+     "label": "ADF OFF",
+     "type": "latched"
+    },
+    {
+     "input": "JOY_BTN41",
+     "control": "panel.selector.1.pos.3",
+     "label": "ADF 2",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.1",
+     "label": "NORM",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.2",
+     "label": "REJ 1",
+     "type": "latched"
+    },
+    {
+     "control": "panel.selector.1.pos.3",
+     "label": "REJ 2",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.1.up",
+     "label": "DAY",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.1.down",
+     "label": "NIGHT",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.2.up",
+     "label": "ALT BARO",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle.2.down",
+     "label": "ALT RDR",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.1.up",
+     "label": "ATT INS",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.1.center",
+     "label": "ATT AUTO",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.1.down",
+     "label": "ATT STBY",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.2.up",
+     "label": "VIDEO W/B",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.2.center",
+     "label": "VIDEO VID",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.2.down",
+     "label": "VIDEO OFF",
+     "type": "latched"
+    },
+    {
+     "control": "panel.toggle3.3.up",
+     "label": "HDG",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.toggle3.4.up",
+     "label": "CRS",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
    "id": "winwing-carrierace-ufc-hud",
    "name": "WinCtrl CarrierAce F/A-18 UFC 2.0 + HUD panel",
    "kind": "panel",
@@ -12471,7 +12820,7 @@
      "WINWING CarrierAce UFC + CarrierAce HUD",
      "CarrierAce UFC + CarrierAce HUD"
     ],
-    "note": "The CarrierAce UFC with the HUD control panel cabled to it reports as one USB device (4098:BEDE, HID name \"WINCTRL CarrierAce UFC + CarrierAce HUD\", 8 axes, 128 buttons; tester report 2026-12-02). UFC keys keep the UFC numbers; the HUD panel's button numbers on this device are not published, so its switches have no input yet."
+    "note": "The CarrierAce UFC with the HUD control panel cabled to it reports as one USB device (4098:BEDE, HID name \"WINCTRL CarrierAce UFC + CarrierAce HUD\", 8 axes, 128 buttons). The UFC1 + HUD1 reports the same USB id and name (winwing-ufc1-hud1, owner report 2026-12-07); the inputs do not tell them apart, so the user is asked which one it is. UFC keys keep the UFC numbers; the HUD panel's button numbers on this device are not published, so its switches have no input yet."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmRcJSzB6RoMNWUSCRkJz1MFqUXFLwLvTKCr8GdxwZLwnK",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=2085",

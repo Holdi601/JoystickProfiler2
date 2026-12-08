@@ -41,8 +41,8 @@ shift button (often the pinky lever), and every other button gets a second job w
 
 :::ingame holding the shift button
 After the next export, the bind needs the shift button held: in DCS the modifier shows in the aircraft's modifier list
-and in the control cell as "Pinky + JOY_BTN1". Games without modifiers (see the game pages) get the bind without it,
-and the Check names such binds.
+and in the control cell as "Pinky + JOY_BTN1". Games without modifiers (see the game pages) leave such a bind out,
+and the export and the Check name it with the reason.
 :::
 :::
 
@@ -81,7 +81,7 @@ flowchart TD
   P["A bind with the<br/>modifier 'Pinky'"] --> E["Export"]
   E --> D["DCS: the aircraft's<br/>modifier list,<br/>'Pinky + JOY_BTN1'"]
   E --> O["Other games: their own<br/>combo form, or none"]
-%% caption: Each game gets the modifier in its own form. A game without modifiers gets the bind without it.
+%% caption: Each game gets the modifier in its own form. A game without modifiers leaves the bind out and says why.
 ```
 
 ![The whole Modifiers page](shot:modifiers-tall)

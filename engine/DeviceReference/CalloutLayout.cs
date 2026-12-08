@@ -1077,7 +1077,7 @@ namespace JoyPro.DeviceReference
 
         // (2.7.7) The title of parts on one spot: their shared words once ("Left-module 4-way hat (X-shaped): up-left /
         // up-right / ..."), else the titles joined.
-        internal static string StackTitle(List<string> titles)
+        public static string StackTitle(List<string> titles)
         {
             if (titles.Count < 2)
                 return titles.Count == 1 ? titles[0] : string.Empty;
@@ -1171,7 +1171,7 @@ namespace JoyPro.DeviceReference
             return stacks;
         }
 
-        internal static string PartTitle(SchematicMarker m)
+        public static string PartTitle(SchematicMarker m)
         {
             string name = (m.Name ?? string.Empty).Trim();
             if (name.Length == 0)
@@ -1267,14 +1267,14 @@ namespace JoyPro.DeviceReference
             if (input.Input.Length == 0 && RowIcon(input) == "axis")
             {
                 // (a twist or throttle the catalog lists with direction "press" is still an axis: never "Press")
-                string way = d.Length > 0 && d != "press" && d != "push" ? DeviceVocabulary.DirectionName(d) : string.Empty;
+                string way = d.Length > 0 && d != "press" && d != "push" ? DeviceVocabulary.DirectionName(d, part.Id) : string.Empty;
                 return way.Length > 0 ? char.ToUpperInvariant(way[0]) + way.Substring(1) : "Axis";
             }
             if (d.StartsWith("pos", StringComparison.Ordinal))
                 return d.Substring(3);
             if (d.Length == 0)
                 return "Press";
-            string name = DeviceVocabulary.DirectionName(d);
+            string name = DeviceVocabulary.DirectionName(d, part.Id);
             return name.Length == 0 ? "Press" : char.ToUpperInvariant(name[0]) + name.Substring(1);
         }
 

@@ -43,6 +43,9 @@ public static class AutoReportSender
     // Tests: the relay's address (a local fake server), else DB\Reports\relay.json.
     public static string? RelayUrlOverride { get; set; }
 
+    // Tests: the shipped relay address (DB\Reports\relay.json) is never used, also when a test resets the override.
+    internal static bool BlockShippedRelay { get; set; }
+
     // Tests: the waits between retries (null: RetryMinutes).
     internal static Func<int, TimeSpan>? RetryDelayOverride { get; set; }
 
@@ -52,6 +55,11 @@ public static class AutoReportSender
     // https, or http on this PC (tests).
     public static string RelayUrl()
     {
+        // (2.7.8, issue #10) A test run never reaches the real relay: the GUI test suite's every-command smoke test pressed
+        // "Send report" and opened a public issue. Under the test sandbox (JOYPRO_TEST_SANDBOX) or in the test host only a
+        // test's own fake relay (RelayUrlOverride) is used; without one nothing is set up.
+        if (RelayUrlOverride == null && (BlockShippedRelay || UserFolders.IsSandboxed))
+            return string.Empty;
         // (the shipped file is read once per run: the settings page asks often)
         string url = RelayUrlOverride ?? (configuredUrl ??= ReadConfiguredUrl());
         return IsAllowedUrl(url) ? url : string.Empty;

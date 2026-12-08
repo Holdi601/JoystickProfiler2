@@ -772,16 +772,18 @@ JoyPro runs only once: starting it again while it is already running brings the 
 - `Manual single-device (advanced)` for a device name typed by hand.
 
 ### Report a Problem
-Something went wrong? Four steps, nothing is sent by itself:
+Something went wrong? Three steps, nothing is sent by itself:
 1. Write into `What happened?` what you did, what you expected and what happened instead.
 2. Leave `Include my open profile and its history (your binds and device names)` ticked (on by default, remembered)
    unless you do not want to send your binds.
-3. Press `Create Report`. JoyPro shows what goes in, then saves one zip (in `Documents\JoyPro2\Problem Reports`) and
-   shows it in Explorer. It holds your text, the JoyPro and Windows versions, JoyPro's logs of at least the last 14
+3. Press `Send report`. JoyPro shows what goes in, then makes one zip (a copy stays in `Documents\JoyPro2\Problem Reports`),
+   uploads it privately to the developer and opens a GitHub issue that shows only your text and the versions; the status
+   line shows the issue number. It holds your text, the JoyPro and Windows versions, JoyPro's logs of at least the last 14
    days, errors and crash reports, JoyPro's settings and versions, your devices with vJoy and HidHide, and per game its
    folders and JoyPro's backups; with the box ticked also the open profile, its saved versions and the games' current
-   bind files. It stays on your PC until you send it.
-4. Press `Open GitHub Issue Page` (a prefilled issue opens in your browser) and drag the zip into the text box, or send
+   bind files. Only the developer can open the uploaded zip.
+   `Save only` makes the same zip and keeps it on your PC. When sending does not work (or after `Save only`),
+   `Open GitHub Issue Page` appears: a prefilled issue opens in your browser; drag the zip into the text box, or send
    the zip to the developer another way. `Show Report` shows the zip in Explorer again.
 
 Your Windows user name, the path of your user folder, the PC name, e-mail addresses, passwords/tokens and Steam ids

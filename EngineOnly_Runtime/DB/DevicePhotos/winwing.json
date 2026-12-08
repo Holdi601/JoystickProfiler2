@@ -2049,6 +2049,14 @@
       "shows": ["panel.axis.1", "panel.axis.2", "panel.axis.3", "panel.axis.4", "panel.axis.5", "panel.button.1", "panel.button.10", "panel.button.11", "panel.button.12", "panel.button.13", "panel.button.14", "panel.button.15", "panel.button.16", "panel.button.17", "panel.button.18", "panel.button.19", "panel.button.2", "panel.button.20", "panel.button.21", "panel.button.22", "panel.button.23", "panel.button.24", "panel.button.25", "panel.button.26", "panel.button.27", "panel.button.28", "panel.button.29", "panel.button.3", "panel.button.30", "panel.button.31", "panel.button.32", "panel.button.4", "panel.button.5", "panel.button.6", "panel.button.7", "panel.button.8", "panel.button.9", "panel.selector.1"]
     },
     {
+      "model": "winwing-ufc1-hud1",
+      "url": "https://eu.winctrl.com/static/ipfs/QmUXrwgfuvjrnVnp12eudoju2Rcjk7cWkt4B3mCR1PxS9b",
+      "view": "three-quarter",
+      "page": "https://eu.winctrl.com/view/goods-details.html?id=397",
+      "sha256": "22d43cba7deb19bb7a5cc556acab27430794c1ec7640ad658b2993f4d6abfb97",
+      "confidence": "medium"
+    },
+    {
       "model": "winwing-ursa-minor-airline-joystick-l",
       "url": "https://eu.winctrl.com/static/ipfs/QmeQFa4TKJhuv9eVSRhyQNA4qwHjKafm4bj5U9rey2bQFM",
       "view": "three-quarter",

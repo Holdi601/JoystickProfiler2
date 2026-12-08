@@ -74,7 +74,6 @@ public sealed class DeviceDetection277Tests
     }
 
     [Theory]
-    [InlineData("4098:BEDE", "WINCTRL CarrierAce UFC + CarrierAce HUD", "winwing-carrierace-ufc-hud")]
     [InlineData("4098:BEE1", "WINCTRL CarrierAce MFD L", "winwing-mfd1")]
     [InlineData("4098:BEE0", "WINCTRL CarrierAce MFD C", "winwing-mfd1")]
     [InlineData("4098:BEE2", "WINCTRL CarrierAce MFD R", "winwing-mfd1")]
@@ -86,6 +85,30 @@ public sealed class DeviceDetection277Tests
     public void ReportedDevices_AreTheirExactModel(string vidPid, string name, string expected)
     {
         Assert.Equal(expected, Identify(vidPid, name).Model?.Id);
+    }
+
+    // (2.7.8, issue #11) The UFC1 + HUD1 and the CarrierAce UFC 2.0 + HUD report the same USB id and name
+    // ("WINCTRL CarrierAce UFC + CarrierAce HUD", 8 axes, 128 buttons): never one of them silently, the user is asked.
+    [Fact]
+    public void CarrierAceUfcHud_SharedIdAndName_AsksUfc1OrUfc2()
+    {
+        DeviceProbe probe = new() { VidPid = "4098:BEDE", ProductName = "WINCTRL CarrierAce UFC + CarrierAce HUD", InstanceName = "WINCTRL CarrierAce UFC + CarrierAce HUD", Buttons = 128, Hats = 0,
+                                    Axes = ["JOY_X", "JOY_Y", "JOY_Z", "JOY_RX", "JOY_RY", "JOY_RZ", "JOY_SLIDER1", "JOY_SLIDER2"] };
+        DeviceMatch match = DeviceIdentifier.Identify(Catalog, probe);
+        Assert.Contains(match.Model?.Id, new[] { "winwing-ufc1-hud1", "winwing-carrierace-ufc-hud" });
+        DeviceQuestion? question = DeviceChoices.Question(match, probe, Catalog);
+        Assert.NotNull(question);
+        Assert.Equal("model", question!.Kind);
+        List<string> ids = question.Candidates.Select(c => c.Model.Id).ToList();
+        Assert.Contains("winwing-ufc1-hud1", ids);
+        Assert.Contains("winwing-carrierace-ufc-hud", ids);
+        // The UFC1 set has the UFC1's keys (its six top-edge switch positions 33-38), the HUD panel without inputs yet.
+        RefDevice v1 = Catalog.Find("winwing-ufc1-hud1")!;
+        Assert.Equal(["winwing-ufc1", "winwing-hud1"], v1.Combines);
+        Assert.All(Enumerable.Range(33, 6), b => Assert.Contains(v1.AllControls, c => c.Input == "JOY_BTN" + b));
+        // The old firmware's name names the set, the single UFC1 keeps its own name.
+        Assert.Equal("winwing-ufc1-hud1", Identify(string.Empty, "WINWING UFC1 + HUD1").Model?.Id);
+        Assert.Equal("winwing-ufc1", Identify(string.Empty, "WINWING UFC1").Model?.Id);
     }
 
     [Fact]

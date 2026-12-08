@@ -28,11 +28,19 @@ Some questions have **Do not ask again**. Settings > Confirmations lists them an
 ## The game watcher: "DCS changed its controls"
 
 When you change binds inside a game and close it, JoyPro notices (if the game watcher is on, Start page). A panel
-lists every change ("Landing Gear Up/Down: now on Throttle BTN 22") with a tick and the relation it belongs to:
+lists every change ("Landing Gear Up/Down: now on Throttle BTN 22") with a tick and the relation it belongs to. On top
+it names the profile the changes go into ("Into your profile 'My sticks'") and says when the game changed the file and
+when JoyPro last exported or read it.
 
 - **Take over**: the ticked changes go into your profile.
-- **Not now**: JoyPro keeps them and asks again later.
+- **Not now**: JoyPro keeps them, but does not ask at every start. It asks again when the game changes its files
+  again. Until then the game's card on the Start page shows "2 changes waiting" with **Review**, which opens them at
+  once.
 - **Ignore these**: your profile stays as it is; the next export writes your profile over the game's changes.
+
+Several profiles that export to the same game: each profile keeps its own record of the game. What you took over or
+ignored in one profile is still offered to the others. A profile is never asked about a game it was never exported
+to, and the export of another profile is not offered as a change.
 
 ## Move to another button
 
@@ -191,7 +199,7 @@ everything again** turns them back on.
 <!-- easy: Shows what JoyPro left for you to check. -->
 **Review** (the automatic expand's notice, bottom right): opens the Expand window with that aircraft or game ticked
 and what the automatic expand left open as its plan (lines that were not sure, inputs that would do two things,
-functions without a free input). Tick what you want and press **Apply**. See
+functions without a free input). Tick what you want and press **Insert into profile**. See
 [[page:how-do-i/expand-to-new-aircraft.html|Give a new aircraft my buttons]].
 
 <!-- entry: UndoAutoExpandCommand -->
@@ -200,10 +208,15 @@ functions without a free input). Tick what you want and press **Apply**. See
 last change of the profile. After other changes the notice says to use the history in the top bar. What was taken back
 is not expanded again.
 
-<!-- entry: ExportAutoExpandCommand -->
-<!-- easy: Puts the new buttons into the game. -->
-**Export now** (the automatic expand's notice): the normal export of the games the automatic expand changed, with its
-usual questions. The automatic expand itself never writes into a game.
+<!-- entry: InsertAutoExpandCommand -->
+<!-- easy: Puts the new commands into your profile. -->
+**Insert into profile** (the automatic expand's notice): places the sure lines of the prepared plan into your profile in
+one step; Undo then takes exactly that step back. Nothing is written into a game; export on the Export page when you
+are ready.
+
+<!-- entry: NotNowAutoExpandCommand -->
+<!-- easy: Hides the notice. -->
+**Not now** (the automatic expand's notice): closes the notice. The same offer comes again only when something new appears.
 
 <!-- entry: CloseAutoExpandNoticeCommand -->
 <!-- easy: Hides the notice. -->
