@@ -80,6 +80,58 @@ public sealed class GamesFilterTreeTests
         }
     }
 
+    // Tester report (screenshot): the AH-64D stood under the A-10C II and the F-14 under the F-100D like their children,
+    // because an aircraft with seats had an arrow in front and the others had nothing there.
+    [Fact]
+    public void Aircraft_StandInOneColumn_SeatsBelowTheirAircraft()
+    {
+        IReadOnlyDictionary<string, string> before = RelationListItem.AircraftNames;
+        try
+        {
+            RelationListItem.AircraftNames = Names();
+            string[] planes = ["A-10C_2", "AH-64D_BLK_II_PLT", "AH-64D_BLK_II_CPG", "AJS37", "F-100D", "F-14", "F-14_RIO", "F-14BU", "F-14BU_RIO"];
+            ListFilterViewModel filter = new("relations");
+            filter.SetSubjects([new FilterSubject("Gear", ["<none>"], planes.Select(p => "DCS|" + p), string.Empty, false, false, "gear")]);
+            FilterGameItem dcs = filter.Games.Single();
+            dcs.IsExpanded = true;
+            foreach (FilterPlaneGroup group in dcs.PlaneGroups.Where(g => g.HasSeats))
+                group.IsExpanded = true;
+
+            AvaloniaRenderThread.Run(() =>
+            {
+                Window window = new() { Content = new Border { Padding = new Thickness(12), Child = new JoyPro.Gui.Views.Controls.ListFilterGamesPanel() }, DataContext = filter };
+                using HiddenWindow host = HiddenWindow.Create(window, new Size(380, 900));
+                host.Settle();
+                host.Settle();
+                string outDir = Path.Combine(Path.GetTempPath(), "JoyPro2.Gui.Tests", "games-filter");
+                Directory.CreateDirectory(outDir);
+                using (Avalonia.Media.Imaging.RenderTargetBitmap bitmap = host.Render())
+                    bitmap.Save(Path.Combine(outDir, "games-filter-tree.png"));
+
+                HashSet<FilterOptionItem> singles = dcs.PlaneGroups.Where(g => g.IsSingle).Select(g => g.Single!).ToHashSet();
+                List<(string Label, double X, bool Seat)> rows = [];
+                foreach (CheckBox box in host.Page.GetVisualDescendants().OfType<CheckBox>().Where(b => b.IsEffectivelyVisible))
+                {
+                    double x = box.TranslatePoint(new Point(0, 0), host.Page)!.Value.X;
+                    if (box.DataContext is FilterPlaneGroup group)
+                        rows.Add((group.Label, x, false));
+                    else if (box.DataContext is FilterOptionItem option)
+                        rows.Add((option.Label, x, !singles.Contains(option)));
+                }
+                List<(string Label, double X, bool Seat)> aircraft = rows.Where(r => !r.Seat).ToList();
+                Assert.Equal(6, aircraft.Count);
+                Assert.All(aircraft, a => Assert.True(Math.Abs(a.X - aircraft[0].X) < 0.5, a.Label + " starts at " + a.X + ", " + aircraft[0].Label + " at " + aircraft[0].X));
+                List<(string Label, double X, bool Seat)> seats = rows.Where(r => r.Seat).ToList();
+                Assert.NotEmpty(seats);
+                Assert.All(seats, s => Assert.True(s.X >= aircraft[0].X + 20, s.Label + " (a seat) starts at " + s.X + ", not right of its aircraft at " + aircraft[0].X));
+            });
+        }
+        finally
+        {
+            RelationListItem.AircraftNames = before;
+        }
+    }
+
     [Fact]
     public void Counts_StayClearOfTheScrollBar()
     {

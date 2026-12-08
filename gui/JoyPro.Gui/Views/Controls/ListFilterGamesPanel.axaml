@@ -69,7 +69,11 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:FilterPlaneGroup">
                                             <StackPanel IsVisible="{Binding IsVisible}">
-                                                <ContentControl Content="{Binding Single}" IsVisible="{Binding IsSingle}" ContentTemplate="{StaticResource FilterPlaneOption}" />
+                                                <!-- (2.7.9, tester report) Every aircraft keeps the arrow's column, empty without seats: an
+                                                     aircraft with seats no longer stands further right, like a child of the aircraft above it. -->
+                                                <Grid ColumnDefinitions="22,*" ColumnSpacing="2" IsVisible="{Binding IsSingle}">
+                                                    <ContentControl Grid.Column="1" Content="{Binding Single}" ContentTemplate="{StaticResource FilterPlaneOption}" />
+                                                </Grid>
                                                 <Grid ColumnDefinitions="22,*" ColumnSpacing="2" IsVisible="{Binding HasSeats}">
                                                     <Button Classes="ghost small" Padding="2" Width="20" Height="20" Command="{Binding ToggleExpandedCommand}"
                                                             ToolTip.Tip="{l:T 'Show its seats'}">
@@ -86,7 +90,7 @@
                                                         </Grid>
                                                     </CheckBox>
                                                 </Grid>
-                                                <ItemsControl ItemsSource="{Binding Seats}" ItemTemplate="{StaticResource FilterPlaneOption}" Margin="24,0,0,2">
+                                                <ItemsControl ItemsSource="{Binding Seats}" ItemTemplate="{StaticResource FilterPlaneOption}" Margin="48,0,0,2">
                                                     <ItemsControl.IsVisible>
                                                         <MultiBinding Converter="{x:Static BoolConverters.And}">
                                                             <Binding Path="HasSeats" />
