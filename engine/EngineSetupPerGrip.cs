@@ -272,7 +272,10 @@ namespace JoyPro.Engine
                     if (relation.Name.EndsWith(" (" + OtherGripMark + ")", StringComparison.Ordinal))
                         continue;
                     // (the user's own relation of these aircraft joined by their commands: the nodes go to the same relation)
-                    SetupPlanRelation same = plan.Relations.FirstOrDefault(r => string.Equals(r.Name, relation.Name, StringComparison.OrdinalIgnoreCase));
+                    // (also by the name it was kept by: this set's planner may rename a common layer relation it joins, e.g.
+                    // "China hat forward [DCS general]" -> "China hat forward"; a copy of it would put the layer in two relations)
+                    SetupPlanRelation same = plan.Relations.FirstOrDefault(r => string.Equals(r.Name, relation.Name, StringComparison.OrdinalIgnoreCase)) ??
+                        (relation.KeptName.Length > 0 ? plan.Relations.FirstOrDefault(r => string.Equals(r.Name, relation.KeptName, StringComparison.OrdinalIgnoreCase)) : null);
                     List<SetupNode> added = relation.Nodes.Where(n => mine(n.Aircraft)).ToList();
                     if (same == null)
                     {

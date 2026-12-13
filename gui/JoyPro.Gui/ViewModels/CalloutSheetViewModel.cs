@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using JoyPro.DeviceReference;
 
@@ -505,8 +506,21 @@ public sealed partial class CalloutSheetViewModel : ObservableObject
         Done(T("Line bent; Re-route line puts it back."));
     }
 
+    // Asks before a delete (MainWindowViewModel.ConfirmDeleteAsync: every time, with the bin); null (tests): no question.
+    internal Func<string, string, string, Task<bool>>? ConfirmDelete { get; set; }
+
+    // Remove line and the Delete key: asks first.
+    public async Task DeleteLineAskedAsync(CalloutLine line)
+    {
+        if (ConfirmDelete != null && !await ConfirmDelete(T("Remove the line of this table?"),
+                T("The table stays; Re-route line or a drag from its handle adds a line again. Undo brings it back."), "Remove line"))
+            return;
+        DeleteLine(line);
+    }
+
     public void DeleteLine(CalloutLine line)
     {
+
         if (Sheet == null)
             return;
         CalloutTable? table = Sheet.Table(line.Table);

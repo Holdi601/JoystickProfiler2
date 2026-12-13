@@ -103,7 +103,18 @@ namespace JoyPro.Engine
                 }
                 string chosen;
                 if (grips.TryGetValue(entry.JoyProName, out chosen) || grips.TryGetValue(Product(entry.JoyProName), out chosen))
+                {
                     device.Grip = chosen;
+                    // (issue #17) A grip that reports as a USB device of its own picked for the base (the VKB grip on the
+                    // Rhino's VKB adapter): the device is the plain base; the base's grips stay on offer, the pick shown.
+                    KbDevice ownGrip = kb.FirstOrDefault(k => string.Equals(k.Id, chosen, StringComparison.OrdinalIgnoreCase));
+                    if (device.Grips.Count == 0 && ownGrip != null && ownGrip.OwnDevice && ownGrip.IsGrip && entry.Model != null && !entry.Generic &&
+                        string.Equals(entry.Model.Id, ownGrip.Base, StringComparison.OrdinalIgnoreCase))
+                    {
+                        foreach (KbDevice grip in new[] { ownGrip }.Concat(kb.Where(k => k.IsGrip && k.FitsBase(ownGrip.Base) && k.Id != ownGrip.Id)))
+                            device.Grips.Add(new SetupGripChoice { Id = grip.Id, Name = grip.Name, Image = grip.Image });
+                    }
+                }
                 devices.Add(device);
                 List<SetupInput> own = InputsOf(entry, device).ToList();
                 device.KnownInputs = entry.Generic ? 0 : own.Count;
@@ -1390,81 +1401,112 @@ namespace JoyPro.Engine
                         .Distinct().ToList();
                     return string.Join(" / ", labels);
                 };
-                Bitmap picture = null;
-                Bitmap inset = null;
-                try
+                string name = ShortFor(plan, device, aircraft);
+                string stem = index.ToString("D2", CultureInfo.InvariantCulture) + " " + FileName(name, 60);
+                RenderSheet(plan, device, model, modelId, name, stem, aircraft, outDir, light, width, warnings, text, spots, captions, photos, photoKeys, catalog, files);
+                // (2.7.10) A grip on a base with switches and knobs of its own (an Orion 2 throttle base): the base gets a
+                // sheet of its own from its own picture and spots, next to the grip's.
+                RefDevice baseModel = catalog.SheetBaseOf(model);
+                if (baseModel != null)
                 {
-                    // JoyPro's line drawing of the model with its shipped sheet when there is one, else its schematic.
-                    DeviceLayoutSet set = Program.LineArtSetOf(model.Id);
-                    CalloutSheet sheet = set != null ? set.Callouts : null;
-                    if (sheet == null)
-                    {
-                        DeviceSchematic drawing = SchematicBuilder.Build(model, catalog.BaseOf(model));
-                        set = new DeviceLayoutSet { Model = model.Id, PhotoKind = "drawing" };
-                        foreach (SchematicMarker marker in drawing.Markers)
-                            set.Markers[marker.Id] = new[] { marker.X, marker.Y };
-                        sheet = CalloutLayouter.Arrange(drawing, set.Markers, drawing.Width, drawing.Height, null);
-                    }
-                    sheet.Modifier = plan.Modifiers.Count == 1 ? plan.Modifiers[0].Name : plan.Modifiers.Count > 1 ? "Modifiers" : string.Empty;
-                    // (2.7.7) The user shows the maker's photo (or an own picture) of this device: the tables stay - on
-                    // the photo where JoyPro knows the controls' spots on it, else beside it with a numbered drawing.
-                    string photoFile = PhotoOf(photos, device, modelId);
-                    string photoKey = PhotoOf(photoKeys, device, modelId, false);
-                    string pictureOverride = null;
-                    if (photoFile != null)
-                    {
-                        DeviceLayoutSet onPhoto;
-                        CalloutSheet photoSheet = PhotoSheet(model, catalog, photoFile, photoKey, sheet, set, !light, warnings, out onPhoto, out inset);
-                        if (photoSheet != null)
-                        {
-                            photoSheet.Modifier = sheet.Modifier;
-                            sheet = photoSheet;
-                            set = onPhoto;
-                            pictureOverride = photoFile;
-                        }
-                    }
-                    picture = EngineCalloutRenderer.LoadPicture(set, sheet, pictureOverride, !light, warnings);
-                    CalloutRenderOptions options = new CalloutRenderOptions
-                    {
-                        Dark = !light,
-                        PrintWidth = Math.Max(0, Math.Min(6000, width)),
-                        // The footer names the plan's games ("GAME: IL-2 Sturmovik: Great Battles"), never "Setup plan".
-                        // (and the aircraft by its name: "F-16C Block 50/52", never the folder id "F-16C_50")
-                        Game = string.IsNullOrEmpty(aircraft) ? PlanGameNames(plan) : EngineLayoutRenderer.HeaderGame(GameOf(plan, aircraft)),
-                        Plane = string.IsNullOrEmpty(aircraft) ? "All aircraft" : EngineLayoutRenderer.HeaderPlane(GameOf(plan, aircraft), aircraft),
-                        Device = ShortFor(plan, device, aircraft) + " - " + SetupRoles.Title(device.Role),
-                        Inset = inset
-                    };
-                    EngineCalloutRenderer.ApplyStyle(options, set);
-                    // (2.7.6) The file names a person reads: the device and the aircraft by their names ("F-16C Block 50-52",
-                    // never "F-16C_50" or "Mi-24P_pilot").
-                    string file = Path.Combine(outDir, index.ToString("D2", CultureInfo.InvariantCulture) + " " + FileName(ShortFor(plan, device, aircraft), 60) +
-                                                       (string.IsNullOrEmpty(aircraft) ? string.Empty : " - " + FileName(options.Plane, 50)) + ".png");
-                    if (captions != null)
-                        captions[file] = ShortFor(plan, device, aircraft) + "\t" + options.Plane;
-                    using (Bitmap rendered = EngineCalloutRenderer.Render(sheet, picture, text, options))
-                        rendered.Save(JoyPro.Engine.TestSandbox.EnsureWritable(file, "Image save"), ImageFormat.Png);
-                    files.Add(new KeyValuePair<string, string>(device.Device, file));
-                    if (spots != null)
-                    {
-                        Dictionary<string, object> numbered = SpotsOf(set, sheet, text, Path.ChangeExtension(file, null) + ".spots.png", light, warnings, pictureOverride);
-                        if (numbered != null)
-                            spots[device.Device] = numbered;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    warnings.Add(ShortFor(plan, device, aircraft) + ": the sheet could not be drawn: " + WriteProblems.Text(ex));
-                }
-                finally
-                {
-                    if (picture != null)
-                        picture.Dispose();
-                    if (inset != null)
-                        inset.Dispose();
+                    string baseName = SetupRoles.Short(new SetupDevice { Device = device.Device, Model = baseModel.Name });
+                    RenderSheet(plan, device, baseModel, baseModel.Id, baseName, index.ToString("D2", CultureInfo.InvariantCulture) + "b " + FileName(baseName, 60),
+                                aircraft, outDir, light, width, warnings, text, spots, captions, OnlyModel(photos, baseModel.Id), OnlyModel(photoKeys, baseModel.Id), catalog, files);
                 }
             }
             return files;
+        }
+
+        // One sheet of a device of the plan: the grip's (model = the grip it is flown with) or its base's (2.7.10).
+        private static void RenderSheet(SetupPlan plan, SetupDevice device, RefDevice model, string modelId, string name, string stem, string aircraft, string outDir,
+                                        bool light, int width, List<string> warnings, Func<string, bool, string> text, Dictionary<string, Dictionary<string, object>> spots,
+                                        Dictionary<string, string> captions, Dictionary<string, string> photos, Dictionary<string, string> photoKeys, DeviceCatalog catalog,
+                                        List<KeyValuePair<string, string>> files)
+        {
+            Bitmap picture = null;
+            Bitmap inset = null;
+            try
+            {
+                // JoyPro's line drawing of the model with its shipped sheet when there is one, else its schematic.
+                DeviceLayoutSet set = Program.LineArtSetOf(model.Id);
+                CalloutSheet sheet = set != null ? set.Callouts : null;
+                if (sheet == null)
+                {
+                    DeviceSchematic drawing = SchematicBuilder.ForSheet(model, catalog);
+                    set = new DeviceLayoutSet { Model = model.Id, PhotoKind = "drawing" };
+                    foreach (SchematicMarker marker in drawing.Markers)
+                        set.Markers[marker.Id] = new[] { marker.X, marker.Y };
+                    sheet = CalloutLayouter.Arrange(drawing, set.Markers, drawing.Width, drawing.Height, null);
+                }
+                sheet.Modifier = plan.Modifiers.Count == 1 ? plan.Modifiers[0].Name : plan.Modifiers.Count > 1 ? "Modifiers" : string.Empty;
+                // (2.7.7) The user shows the maker's photo (or an own picture) of this device: the tables stay - on
+                // the photo where JoyPro knows the controls' spots on it, else beside it with a numbered drawing.
+                string photoFile = PhotoOf(photos, device, modelId);
+                string photoKey = PhotoOf(photoKeys, device, modelId, false);
+                string pictureOverride = null;
+                if (photoFile != null)
+                {
+                    DeviceLayoutSet onPhoto;
+                    CalloutSheet photoSheet = PhotoSheet(model, catalog, photoFile, photoKey, sheet, set, !light, warnings, out onPhoto, out inset);
+                    if (photoSheet != null)
+                    {
+                        photoSheet.Modifier = sheet.Modifier;
+                        sheet = photoSheet;
+                        set = onPhoto;
+                        pictureOverride = photoFile;
+                    }
+                }
+                picture = EngineCalloutRenderer.LoadPicture(set, sheet, pictureOverride, !light, warnings);
+                CalloutRenderOptions options = new CalloutRenderOptions
+                {
+                    Dark = !light,
+                    PrintWidth = Math.Max(0, Math.Min(6000, width)),
+                    // The footer names the plan's games ("GAME: IL-2 Sturmovik: Great Battles"), never "Setup plan".
+                    // (and the aircraft by its name: "F-16C Block 50/52", never the folder id "F-16C_50")
+                    Game = string.IsNullOrEmpty(aircraft) ? PlanGameNames(plan) : EngineLayoutRenderer.HeaderGame(GameOf(plan, aircraft)),
+                    Plane = string.IsNullOrEmpty(aircraft) ? "All aircraft" : EngineLayoutRenderer.HeaderPlane(GameOf(plan, aircraft), aircraft),
+                    Device = name + " - " + SetupRoles.Title(device.Role),
+                    Inset = inset
+                };
+                EngineCalloutRenderer.ApplyStyle(options, set);
+                // (2.7.6) The file names a person reads: the device and the aircraft by their names ("F-16C Block 50-52",
+                // never "F-16C_50" or "Mi-24P_pilot").
+                string file = Path.Combine(outDir, stem + (string.IsNullOrEmpty(aircraft) ? string.Empty : " - " + FileName(options.Plane, 50)) + ".png");
+                if (captions != null)
+                    captions[file] = name + "\t" + options.Plane;
+                using (Bitmap rendered = EngineCalloutRenderer.Render(sheet, picture, text, options))
+                    rendered.Save(JoyPro.Engine.TestSandbox.EnsureWritable(file, "Image save"), ImageFormat.Png);
+                files.Add(new KeyValuePair<string, string>(device.Device, file));
+                if (spots != null)
+                {
+                    Dictionary<string, object> numbered = SpotsOf(set, sheet, text, Path.ChangeExtension(file, null) + ".spots.png", light, warnings, pictureOverride);
+                    if (numbered != null)
+                        spots[file] = numbered;
+                }
+            }
+            catch (Exception ex)
+            {
+                warnings.Add(name + ": the sheet could not be drawn: " + WriteProblems.Text(ex));
+            }
+            finally
+            {
+                if (picture != null)
+                    picture.Dispose();
+                if (inset != null)
+                    inset.Dispose();
+            }
+        }
+
+        // The photos given for one catalog model only (a base's sheet never shows the photo given for its device's grip).
+        private static Dictionary<string, string> OnlyModel(Dictionary<string, string> given, string modelId)
+        {
+            if (given == null)
+                return null;
+            string value;
+            Dictionary<string, string> only = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (given.TryGetValue(modelId, out value))
+                only[modelId] = value;
+            return only;
         }
 
         // The photo file given for a device (--photo "<device or catalog id>=<file>"); null when none or missing.
@@ -1522,8 +1564,15 @@ namespace JoyPro.Engine
                     set.Callouts = null;
                 }
                 // (a shipped set with an empty sheet: arranged here)
+                DeviceSchematic schematic = SchematicBuilder.ForSheet(model, catalog);
                 if (set.Callouts == null || set.Callouts.Tables.Count == 0)
-                    set.Callouts = CalloutLayouter.Arrange(SchematicBuilder.Build(model, catalog.BaseOf(model)), set.Markers, photoW, photoH, null);
+                    set.Callouts = CalloutLayouter.Arrange(schematic, set.Markers, photoW, photoH, null);
+                else
+                {
+                    // (2.7.10) the base's own buttons are on the base's sheet; a hat's real name ("TMS hat")
+                    CalloutLayouter.DropBaseTables(set.Callouts, model, catalog);
+                    CalloutLayouter.NameGenericTitles(set.Callouts, schematic);
+                }
                 return set.Callouts.Clone();
             }
             CalloutSheet beside = CalloutBeside.Arrange(drawingSheet, photoW, photoH);
@@ -1615,56 +1664,77 @@ namespace JoyPro.Engine
                 }
                 List<SetupPlanRelation> mine = plan.Placed.Where(r => r.Device == device.Device && ShownOnGrip(plan, device, r, aircraft)).ToList();
                 Func<string, bool, string> text = TextOf(plan, mine, aircraft);
-                Bitmap picture = null;
-                try
+                string stem = Path.Combine(outDir, index.ToString("D2", CultureInfo.InvariantCulture) + "-" + Safe(ShortFor(plan, device, aircraft)));
+                Dictionary<string, object> entry = LiveEntry(plan, device, model, ShortFor(plan, device, aircraft), stem, text, light, catalog, warnings);
+                if (entry != null)
+                    list.Add(entry);
+                // (2.7.10) the base's own switches and knobs: a sheet of their own (Part "base")
+                RefDevice baseModel = catalog.SheetBaseOf(model);
+                if (baseModel != null)
                 {
-                    DeviceLayoutSet set = Program.LineArtSetOf(model.Id);
-                    CalloutSheet sheet = set != null ? set.Callouts : null;
-                    if (sheet == null)
+                    string baseName = SetupRoles.Short(new SetupDevice { Device = device.Device, Model = baseModel.Name });
+                    entry = LiveEntry(plan, device, baseModel, baseName, stem + "-base", text, light, catalog, warnings);
+                    if (entry != null)
                     {
-                        DeviceSchematic drawing = SchematicBuilder.Build(model, catalog.BaseOf(model));
-                        set = new DeviceLayoutSet { Model = model.Id, PhotoKind = "drawing" };
-                        foreach (SchematicMarker marker in drawing.Markers)
-                            set.Markers[marker.Id] = new[] { marker.X, marker.Y };
-                        sheet = CalloutLayouter.Arrange(drawing, set.Markers, drawing.Width, drawing.Height, null);
+                        entry["Part"] = "base";
+                        list.Add(entry);
                     }
-                    sheet = sheet.Clone();
-                    sheet.Modifier = plan.Modifiers.Count == 1 ? plan.Modifiers[0].Name : plan.Modifiers.Count > 1 ? "Modifiers" : string.Empty;
-                    sheet.Combos.Clear();
-                    picture = EngineCalloutRenderer.LoadPicture(set, sheet, null, !light, warnings);
-                    string stem = Path.Combine(outDir, index.ToString("D2", CultureInfo.InvariantCulture) + "-" + Safe(ShortFor(plan, device, aircraft)));
-                    string pictureFile = string.Empty;
-                    if (picture != null)
-                    {
-                        pictureFile = stem + ".picture.png";
-                        picture.Save(JoyPro.Engine.TestSandbox.EnsureWritable(pictureFile, "Image save"), ImageFormat.Png);
-                    }
-                    string sheetFile = stem + ".sheet.json";
-                    File.WriteAllText(JoyPro.Engine.TestSandbox.EnsureWritable(sheetFile, "Sheet save"), sheet.ToJson(), new UTF8Encoding(false));
-                    Dictionary<string, object> texts = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
-                    foreach (string input in sheet.Tables.SelectMany(t => t.Rows).Select(r => r.Input).Where(i => !string.IsNullOrEmpty(i)).Distinct(StringComparer.OrdinalIgnoreCase))
-                    {
-                        string main = text(input, false), shifted = text(input, true);
-                        if (main.Length > 0 || shifted.Length > 0)
-                            texts[input] = new List<object> { main, shifted };
-                    }
-                    list.Add(new Dictionary<string, object>
-                    {
-                        { "Device", device.Device }, { "Name", ShortFor(plan, device, aircraft) }, { "Role", device.Role }, { "Model", model.Id },
-                        { "Picture", pictureFile }, { "Sheet", sheetFile }, { "Texts", texts }
-                    });
-                }
-                catch (Exception ex)
-                {
-                    warnings.Add(ShortFor(plan, device, aircraft) + ": the sheet could not be made: " + WriteProblems.Text(ex));
-                }
-                finally
-                {
-                    if (picture != null)
-                        picture.Dispose();
                 }
             }
             return list;
+        }
+
+        private static Dictionary<string, object> LiveEntry(SetupPlan plan, SetupDevice device, RefDevice model, string name, string stem, Func<string, bool, string> text,
+                                                           bool light, DeviceCatalog catalog, List<string> warnings)
+        {
+            Bitmap picture = null;
+            try
+            {
+                DeviceLayoutSet set = Program.LineArtSetOf(model.Id);
+                CalloutSheet sheet = set != null ? set.Callouts : null;
+                if (sheet == null)
+                {
+                    DeviceSchematic drawing = SchematicBuilder.ForSheet(model, catalog);
+                    set = new DeviceLayoutSet { Model = model.Id, PhotoKind = "drawing" };
+                    foreach (SchematicMarker marker in drawing.Markers)
+                        set.Markers[marker.Id] = new[] { marker.X, marker.Y };
+                    sheet = CalloutLayouter.Arrange(drawing, set.Markers, drawing.Width, drawing.Height, null);
+                }
+                sheet = sheet.Clone();
+                sheet.Modifier = plan.Modifiers.Count == 1 ? plan.Modifiers[0].Name : plan.Modifiers.Count > 1 ? "Modifiers" : string.Empty;
+                sheet.Combos.Clear();
+                picture = EngineCalloutRenderer.LoadPicture(set, sheet, null, !light, warnings);
+                string pictureFile = string.Empty;
+                if (picture != null)
+                {
+                    pictureFile = stem + ".picture.png";
+                    picture.Save(JoyPro.Engine.TestSandbox.EnsureWritable(pictureFile, "Image save"), ImageFormat.Png);
+                }
+                string sheetFile = stem + ".sheet.json";
+                File.WriteAllText(JoyPro.Engine.TestSandbox.EnsureWritable(sheetFile, "Sheet save"), sheet.ToJson(), new UTF8Encoding(false));
+                Dictionary<string, object> texts = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+                foreach (string input in sheet.Tables.SelectMany(t => t.Rows).Select(r => r.Input).Where(i => !string.IsNullOrEmpty(i)).Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    string main = text(input, false), shifted = text(input, true);
+                    if (main.Length > 0 || shifted.Length > 0)
+                        texts[input] = new List<object> { main, shifted };
+                }
+                return new Dictionary<string, object>
+                {
+                    { "Device", device.Device }, { "Name", name }, { "Role", device.Role }, { "Model", model.Id },
+                    { "Picture", pictureFile }, { "Sheet", sheetFile }, { "Texts", texts }
+                };
+            }
+            catch (Exception ex)
+            {
+                warnings.Add(name + ": the sheet could not be made: " + WriteProblems.Text(ex));
+                return null;
+            }
+            finally
+            {
+                if (picture != null)
+                    picture.Dispose();
+            }
         }
 
         // What a row shows: the functions on the input (with the modifier's short name in the modifier column when the
@@ -2138,7 +2208,7 @@ namespace JoyPro.Engine
                                     item["Plane"] = caption.Split('\t')[1];
                                 }
                                 Dictionary<string, object> numbered;
-                                if (spots != null && spots.TryGetValue(f.Key, out numbered))
+                                if (spots != null && spots.TryGetValue(f.Value, out numbered))
                                     item["Numbered"] = numbered;
                                 return (object)item;
                             }).ToList() },

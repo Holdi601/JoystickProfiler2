@@ -1422,7 +1422,7 @@ public sealed partial class UserJourneyTests
                 await vm.RemoveNodeCommand.ExecuteAsync(vm.RelationNodes.Last());
                 await WaitForAsync(() => !vm.IsBusy, 30000);
                 Note("asked: " + (asked == null ? "(nothing)" : asked.Title + " / " + asked.Message + " / key " + asked.DontAskKey) + "; actions " + before + " -> " + vm.RelationNodes.Count +
-                     "; ask again: " + vm.AskBeforeRemovingAction);
+                     "; with the bin: " + (asked?.IsDelete ?? false));
                 if (asked == null)
                     Failures.Add("removing an action did not ask");
                 if (asked != null)
@@ -1436,7 +1436,7 @@ public sealed partial class UserJourneyTests
             Step("settings: ask again", () =>
             {
                 vm!.AskAllConfirmationsAgainCommand.Execute(null);
-                Note("ask before removing: " + vm.AskBeforeRemovingAction);
+                Note("switched off questions: " + vm.HasSwitchedOffConfirmations);
                 vm.CurrentStage = UiStage.Relations;
                 return Task.CompletedTask;
             });

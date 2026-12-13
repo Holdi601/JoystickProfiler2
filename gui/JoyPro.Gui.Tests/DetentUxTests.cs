@@ -101,20 +101,20 @@ public sealed class DetentUxTests
         Assert.Equal(["game:DCS", F5], vm.AxisTuningTicked.Select(t => t.Scope).ToArray());
         Assert.Equal("detent", Row(vm, F5).StatusKind);
         Assert.Equal("detent mode", Row(vm, F5).ChipText);
-        Assert.Equal("bends the default curve", Row(vm, F5).UsesText);
+        Assert.Equal("bends the relation curve", Row(vm, F5).UsesText);
         Assert.Equal("inherited", Row(vm, "game:DCS").StatusKind);
         Assert.False(Row(vm, "game:DCS").HasChip);
-        Assert.Equal("uses the default curve", Row(vm, "game:DCS").UsesText);
+        Assert.Equal("inherits from Relation curve", Row(vm, "game:DCS").UsesText);
         Assert.Equal("base", Row(vm, "base").StatusKind);
-        Assert.Equal("Now: " + f5 + ": detent mode (bends the default curve)", vm.AxisTuningSummaryText);
+        Assert.Equal("Now: " + f5 + ": detent mode (bends the relation curve)", vm.AxisTuningSummaryText);
 
         // No contradiction: no "Save stores it for DCS" next to a greyed Save; one line says why, one click goes on.
         Assert.False(vm.CanSaveAxisTuning);
         Assert.False(vm.CanClearAxisTuning);
         Assert.Equal(string.Empty, vm.AxisTuningSavePlanText);
-        Assert.Equal("Shown: the curve detent mode makes for " + f5 + " from the default curve.", vm.AxisTuningStatus);
-        Assert.Equal("Save is off here: detent mode makes this curve from the default curve for " + f5 + ".", vm.AxisTuningNoticeText);
-        Assert.Equal("Edit the default curve instead", vm.AxisTuningWayOutText);
+        Assert.Equal("Shown: the curve detent mode makes for " + f5 + " from the relation curve.", vm.AxisTuningStatus);
+        Assert.Equal("Save is off here: detent mode makes this curve from the relation curve for " + f5 + ".", vm.AxisTuningNoticeText);
+        Assert.Equal("Edit the relation curve instead", vm.AxisTuningWayOutText);
 
         // Detent mode at a glance: active for the F-5E, the other lever too.
         Assert.StartsWith("Active on this axis: 1 (F-5E", vm.DetentResultText);
@@ -132,7 +132,7 @@ public sealed class DetentUxTests
         Assert.Equal(["base"], vm.AxisTuningTicked.Select(t => t.Scope).ToArray());
         Assert.True(vm.CanSaveAxisTuning);
         Assert.False(vm.HasAxisTuningNotice);
-        Assert.Equal("Save stores it as the default curve: for every game and aircraft without a curve of its own.", vm.AxisTuningSavePlanText);
+        Assert.Equal("Save stores it as the relation curve: for every game and aircraft without a curve of its own.", vm.AxisTuningSavePlanText);
         vm.AxisTuningEditors.Single(e => e.Key == "deadzone").Text = "6";
         await Task.Delay(2500);
         int before = setup.Versions;
@@ -176,7 +176,7 @@ public sealed class DetentUxTests
         Assert.StartsWith("Hand F-5E", vm.DetentHandText);
         Assert.Equal("On, no aircraft bent yet · blocked: 1 (own curve)", vm.DetentHeaderSummary);
 
-        // One click, one version: DCS's curve goes, detent mode bends the default curve for the F-5E.
+        // One click, one version: DCS's curve goes, detent mode bends the relation curve for the F-5E.
         await Task.Delay(2500);
         int before = setup.Versions;
         await vm.HandDetentAircraftCommand.ExecuteAsync(null);

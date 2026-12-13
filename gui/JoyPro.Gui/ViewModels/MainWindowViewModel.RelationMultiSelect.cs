@@ -79,7 +79,7 @@ public sealed partial class MainWindowViewModel
             await RemoveNodeAsync(nodes[0]);
             return;
         }
-        if (!await ConfirmAsync(T("Remove {0} actions?", nodes.Count),
+        if (!await ConfirmDeleteAsync(T("Remove {0} actions?", nodes.Count),
                 T("{0} leave the relation '{1}'. Its bind stays with the relation. Ctrl+Z undoes it.", JoinTitles(nodes), relation), T("Remove")))
             return;
         List<string> args = ["relations", "item", "remove", relation];

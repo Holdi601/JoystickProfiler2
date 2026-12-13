@@ -80,6 +80,11 @@ try {
     [System.IO.File]::WriteAllText((Join-Path $sbJp1 "not-a-profile.txt"), "notes", $sbUtf8)
     $env:JOYPRO_JOYPRO1_DIR = $sbJp1
 
+    # (2.7.10) The picture choices of the devices (which picture, which kind, which grip) come along.
+    $sbRef = Join-Path $sbData "DeviceReference"
+    New-Item -Path $sbRef -ItemType Directory -Force | Out-Null
+    foreach ($name in @("picture-mode.json", "pictures.json", "grips.json")) { [System.IO.File]::WriteAllText((Join-Path $sbRef $name), "{}", $sbUtf8) }
+
     # --list shows the parts without writing anything.
     $sbList = Run-Engine @("--profile", $sbProfile, "support", "bundle", "--list", "--text")
     Assert-True ($sbList.ExitCode -eq 0) ("support bundle --list failed: " + $sbList.Output)
@@ -95,7 +100,7 @@ try {
     Assert-True ($sbJson.IncludeProfile -and $sbJson.Profile -eq "support.pr0file" -and $sbJson.HistoryVersions -eq 3 -and $sbJson.HistoryIncluded -eq 3) ("support bundle JSON: " + $sbRun.Output)
     $sbEntries = Sb-Entries $sbZip
     foreach ($name in @("summary.txt", "profile/support.pr0file", "profile/history/history.json", "errors/last-errors.txt", "devices/devices.txt", "devices/vjoy-hidhide.txt",
-                        "state/data/game-installs.json", "state/versions.txt", "games/IL2Game/current/global.actions", "games/IL2Game/current/devices.txt",
+                        "state/data/game-installs.json", "state/data/DeviceReference/picture-mode.json", "state/data/DeviceReference/pictures.json", "state/data/DeviceReference/grips.json", "state/versions.txt", "games/IL2Game/current/global.actions", "games/IL2Game/current/devices.txt",
                         "games/IL2Game/current/global.actions.jp", "games/IL2Game/current-files.txt")) {
         Assert-True ($sbEntries.ContainsKey($name)) ("the support file misses " + $name + ": " + (($sbEntries.Keys | Sort-Object) -join ", "))
     }

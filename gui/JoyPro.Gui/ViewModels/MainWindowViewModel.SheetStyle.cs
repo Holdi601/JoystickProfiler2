@@ -104,7 +104,8 @@ public sealed partial class MainWindowViewModel
 
     private SheetStyleViewModel CreateSheetStyleEditor(bool deviceScope)
     {
-        SheetStyleViewModel editor = new(deviceScope);
+        SheetStyleViewModel editor = new(deviceScope) { ConfirmDelete = ConfirmDeleteAsync };
+
         editor.Load(deviceScope && deviceSheetStyle != null ? deviceSheetStyle : globalSheetStyle);
         editor.Drawing = deviceScope && deviceSheetStyle != null ? DeviceDrawing() : ExportDrawing;
         editor.SetScope(deviceScope && SheetStyleScopeAvailable(), deviceSheetStyle != null, SheetStyleScopeText());

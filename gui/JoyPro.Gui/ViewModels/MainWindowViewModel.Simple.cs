@@ -97,10 +97,10 @@ public sealed partial class MainWindowViewModel
             removes.Add(T("every bind on the devices of your profile that is not in your profile (the game's defaults too)"));
         if (ExportNukeUntouchedDevices)
             removes.Add(T("all binds of the devices your profile does not use"));
-        // The default since 2.5.0 (clean + nuke): asked until "Do not ask again" (Settings > Confirmations).
+        // The default since 2.5.0 (clean + nuke). (2.7.10) Removing binds always asks: no "Do not ask again".
         return await ConfirmAsync(T("Remove binds in {0}?", what),
             T("This export removes {0}, only in the aircraft you export. JoyPro backs up the game files first; \"Undo last export\" on the game's card puts them back.", JoinAnd(removes)),
-            T("Export and remove"), isDanger: true, dontAskKey: ConfirmExportRemovesKey);
+            T("Export and remove"), isDanger: true);
     }
 
     // ---- Profile merge ----

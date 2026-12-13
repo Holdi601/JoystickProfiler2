@@ -728,13 +728,16 @@ public sealed partial class MainWindowViewModel
     }
 
     [RelayCommand]
-    private void ResetReferenceMarkers()
+    private async Task ResetReferenceMarkersAsync()
     {
         if (deviceReference == null)
             return;
+        if (!await ConfirmDeleteAsync(T("Remove your marker positions on this picture?"), T("JoyPro's positions come back for {0}. Undo reset puts yours back.", deviceReference.DeviceName), "Reset markers"))
+            return;
         PushLayoutUndo("reset markers");
-        deviceReference.ResetMarkersCommand.Execute(null);
+        deviceReference.ResetMarkersNow();
     }
+
 
     [RelayCommand]
     private void OpenReferenceAssistant()

@@ -261,8 +261,10 @@ engine binds modifier rename LAlt "Pinky Shift" --profile "C:\Users\Pilot\Docume
 
 <!-- entry: binds tuning show -->
 :::layer beginner
-Shows an axis relation's curves: the base curve every game gets and each scope with its own curve (an aircraft, a game,
-a game family), and for every game and DCS aircraft of the relation which of them its curve comes from. With `--game`
+Shows an axis relation's curves: the device axis curve of its bound axis, the relation curve every game gets and each
+scope with its own curve (an aircraft, a game, a game family), and for every game and DCS aircraft of the relation which
+of them its curve comes from. A relation that follows another one's curve says so ("Follows the curve of ..."), and a
+warning when that one is gone. With `--game`
 (and `--plane`) it also gives the curve that game uses. The axis response panel on the Binds page runs it to fill its
 **Applies to** list ("own curve", "same as ...", "uses DCS") and to load the curve shown (**Reload**).
 
@@ -272,8 +274,12 @@ engine binds tuning show "Pitch" --game DCS --plane F-16C_50 --profile "C:\Users
 :::
 
 :::layer advanced
-- The resolved curve: the most specific stored scope (aircraft, game, family), else the base; for a game whose curve
-  differs from DCS's it is fitted to the base curve; in detent mode the detent curve.
+- The resolved curve: the most specific stored scope (aircraft, game, family), else the relation curve (`base`), else
+  the device axis curve (`device`); for a game whose curve differs from DCS's it is fitted to the relation curve; in
+  detent mode the detent curve.
+- Text: "Device axis curve: ...", "Relation curve: own / inherits from the device axis curve / none (a straight
+  line)", "Follows the curve of ...", "Followed by ...". A relation that follows another one shows that one's scopes
+  with its own invert.
 - Values are written as `inv=0;sl=0;dz=0.05;sx=1;sy=1;cv=0.2` plus the game's own parameters.
 - Per game / DCS aircraft (`Uses`, text: "Curve per game and aircraft"): the scope its curve comes from before detent
   mode, whether it is fitted to the base, and whether detent mode bends it. Only DCS is listed per aircraft: it is the
@@ -282,8 +288,10 @@ engine binds tuning show "Pitch" --game DCS --plane F-16C_50 --profile "C:\Users
 :::
 
 :::layer technical
-- Output: JSON `Relation`, `Scopes`, `Game`, `Plane`, `Resolved` (`Model`, `Source`, `Fitted`, `Tuning`, `Note`),
-  `Uses` (`Game`, `Plane` (null for a game without aircraft), `Source`, `Fitted`, `Detent`), or text; exit code `0`.
+- Output: JSON `Relation`, `Scopes` (with `device` when the axis has a device axis curve), `Game`, `Plane`, `Resolved`
+  (`Model`, `Source`, `Fitted`, `Tuning`, `Note`), `Uses` (`Game`, `Plane` (null for a game without aircraft),
+  `Source`, `Fitted`, `Detent`), `RelationSource` (`base`, `device` or `none`), `RelationCurve`, `Device`, `Axis`,
+  `Link` (`Leader`, `Valid`, `Problem`; only when it follows a curve), `Followers`, or text; exit code `0`.
 - Failures (exit `1`): `Axis tuning is only for axis relations; '...' is a button relation.`, `No relation/bind
   matched query: ...`.
 - Reference: [[doc:axis-curves]]. Related: [[cli:binds tuning set]], [[cli:binds tuning clear]],
@@ -292,7 +300,8 @@ engine binds tuning show "Pitch" --game DCS --plane F-16C_50 --profile "C:\Users
 
 <!-- entry: binds tuning set -->
 :::layer beginner
-Stores an axis curve for one scope or several at once: the base (every game), a game, an aircraft of a game or a game
+Stores an axis curve for one scope or several at once: the device axis curve (`device`, every relation on that axis
+without a relation curve of its own), the relation curve (`base`, every game), a game, an aircraft of a game or a game
 family. Several scopes (`--scope` repeated) get the same values in one run, so one undo takes them all back. **Save**
 in the axis response panel on the Binds page runs it for the ticked rows.
 
@@ -306,8 +315,8 @@ engine binds tuning set "Collective" --scope game:DCS --clear-scope plane:DCS:Ka
 :::layer advanced
 | Option | Values |
 |---|---|
-| `--scope` (required, repeatable) | `base`, `game:<game>`, `plane:<game>:<plane>`, `family:<family>`; each gets the values |
-| `--clear-scope` (repeatable) | a scope whose own curve is removed in the same run (not `base`, not one of the `--scope`s) |
+| `--scope` (required, repeatable) | `device`, `base`, `game:<game>`, `plane:<game>:<plane>`, `family:<family>`; each gets the values |
+| `--clear-scope` (repeatable) | a scope whose own curve is removed in the same run (not `device` or `base`, not one of the `--scope`s) |
 | `--inverted`, `--slider` | `true` / `false` |
 | `--deadzone`, `--saturation-x`, `--saturation-y` | `0..1` |
 | `--curvature` | one value `-1..1`, or 11 user-curve points `0..1` |
@@ -317,6 +326,11 @@ engine binds tuning set "Collective" --scope game:DCS --clear-scope plane:DCS:Ka
 - A scope without values of its own starts from what it uses now (game and aircraft scopes) or from the base; with
   several scopes each starts from its own and gets the options given (all values given: all the same).
 - Nothing is stored unless the options are valid for every scope.
+- `device` keeps dead zone, saturation and curvature / the user curve of the bound physical axis ([[cli:devices axis-curve]]);
+  invert and slider stay per relation. A relation curve that is the same as the device axis curve stays inherited (the
+  bind keeps a straight line).
+- A relation that follows another one's curve ([[cli:binds tuning link]]): the values go to the curve it follows
+  ("Stored on '...'"), `--inverted` stays its own.
 - Curve points stay until dead zone, saturation or curvature change without new points.
 - The base scope writes the bind's own values: invert, slider, dead zone, saturation and curvature. `--param` and
   `--curve-points` are not stored there: the result shows only the stored values and a line "Not set: ... do not apply
@@ -340,7 +354,7 @@ engine binds tuning set "Collective" --scope game:DCS --clear-scope plane:DCS:Ka
 <!-- entry: binds tuning clear -->
 :::layer beginner
 Removes the own curve of one scope or several (`--scope` repeated, one undo step), so that game, aircraft or family uses
-the next wider curve again (in the end the base). **Use the game's curve again** in the axis response panel runs it for
+the next wider curve again (the relation curve, in the end the device axis curve). **Use the game's curve again** in the axis response panel runs it for
 the ticked rows.
 
 ```powershell
@@ -350,18 +364,66 @@ engine binds tuning clear "Collective" --scope plane:DCS:AH-64D_BLK_II_CPG --sco
 :::
 
 :::layer advanced
-- Scopes: `game:<game>`, `plane:<game>:<plane>`, `family:<family>`. The base cannot be cleared; set its values with
-  [[cli:binds tuning set]].
+- Scopes: `device` (the device axis curve goes: the relations on that axis without a relation curve use a straight
+  line), `base` (only while the axis has a device axis curve: the relation inherits it again), `game:<game>`,
+  `plane:<game>:<plane>`, `family:<family>`.
 - A scope without own values is no error (`No tuning for <scope>.`).
 - The next export writes the inherited curve into the game.
 :::
 
 :::layer technical
 - Output: `Relation` and `Message` (`Cleared <scope>, ....` and `No tuning for <scope>, ....`); exit code `0`.
-- Failures (exit `1`): `The base tuning cannot be cleared; set its values instead.` (also among several), `Invalid
+- Failures (exit `1`): `The relation curve cannot be cleared while the device axis has no curve to inherit (--scope
+  device); set its values instead.` (also among several), `Invalid
   scope '...'`, `--clear-scope is an option of binds tuning set; binds tuning clear takes --scope.`,
   `Relation '...' has no bind; bind an axis first.`
 - One undo step with `--profile`. Related: [[cli:binds tuning show]].
+:::
+
+<!-- entry: binds tuning link -->
+:::layer beginner
+Lets one axis relation follow another one's curve for good, e.g. a dual throttle: Throttle Right follows Throttle Left.
+**Follow the curve of** in the axis response panel on the Binds page runs it.
+
+```powershell
+engine binds tuning link "Thrust Right" --to "Thrust Left" --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
+```
+:::
+
+:::layer advanced
+- The follower uses the leader's relation, game and aircraft curves and its detent mode settings. Its own stay: invert
+  (per scope), the device axis curve of its own axis (when the leader has no relation curve, each lever inherits its
+  own) and its detent calibration.
+- A change saved on either of them ([[cli:binds tuning set]], [[cli:binds detent set]]) goes to the leader, so both
+  change; `--inverted` on the follower stays the follower's.
+- No chains or cycles: a relation that follows another cannot be followed, and one that is followed cannot follow.
+- When the leader is removed or renamed away, the follower uses its own curves again and [[cli:binds tuning show]]
+  warns. A renamed relation keeps its followers. An import that brings in only one of the two warns.
+:::
+
+:::layer technical
+- Stored on the follower's bind: `TuningOverrides["link"]` = the leader's relation name. Its own stored scopes stay
+  (used again after [[cli:binds tuning unlink]] `--keep-own` or when the leader is gone).
+- Output: `Relation`, `Message`; exit code `0`. Failures (exit `1`): `binds tuning link requires --to <relation>.`, a
+  relation that is no bound axis relation, itself, a chain or a cycle.
+- One undo step with `--profile`.
+:::
+
+<!-- entry: binds tuning unlink -->
+:::layer beginner
+Stops following another relation's curve. The relation keeps a copy of the curves it followed (relation, game and
+aircraft curves, with its own invert), so nothing changes in the game until you change one of them. **Stop following**
+in the axis response panel runs it.
+
+```powershell
+engine binds tuning unlink "Thrust Right" --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
+```
+:::
+
+:::layer advanced
+- `--keep-own`: no copy; the relation goes back to the curves it had stored before it followed.
+- A relation that follows nothing is no error.
+- One undo step with `--profile`. Related: [[cli:binds tuning link]], [[cli:binds tuning show]].
 :::
 
 <!-- entry: binds tuning models -->
@@ -762,6 +824,39 @@ engine devices remove "Throttle - HOTAS Warthog" --confirm false --profile "C:\U
 - Failures (exit `1`): `devices remove requires <device-name> or --device <name>.`, `devices remove accepts one target
   device at a time.`, `No profile references were removed for device '...'.`
 - Aliases: `devices purge`, `devices clear`. One undo step with `--profile`.
+:::
+
+<!-- entry: devices axis-curve -->
+:::layer beginner
+The device axis curve: one curve per physical axis of a device (e.g. JOY_Z of your throttle). Every relation bound to
+that axis inherits it unless it has its own relation curve, so a dead zone for a worn axis is set once. The row
+**Device axis curve** in the axis response panel on the Binds page does the same for the axis of the bind shown.
+
+```powershell
+engine devices axis-curve --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
+engine devices axis-curve set "Throttle" JOY_Z --deadzone 0.04 --curvature 0.1 --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
+engine devices axis-curve clear "Throttle" JOY_Z --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
+```
+:::
+
+:::layer advanced
+- `list` (the default): every device axis curve and, per relation bound to it, whether it inherits it or has its own
+  relation curve. `show <device> <axis>`: one of them.
+- `set`: `--deadzone`, `--saturation-x`, `--saturation-y` (`0..1`), `--curvature` (one value `-1..1` or 11 user-curve
+  points `0..1`); values not given stay. Invert and slider are per relation, not per axis.
+- `clear`: the curve goes; the relations that inherited it use a straight line.
+- The device is a name or alias as in [[cli:devices list]]. A renamed or replaced device ([[cli:devices replace]])
+  takes its curves along.
+- Resolve order for a game: aircraft, game, relation curve, device axis curve, a straight line. The next export
+  writes the result into the games.
+:::
+
+:::layer technical
+- Stored in the profile: `DeviceAxisCurves` ("device|axis" -> values like `inv=0;sl=0;dz=0.04;sx=1;sy=1;cv=0.1`); old
+  profiles without it load unchanged and export byte-identical.
+- Output: JSON `Message`, `Curves` (`Device`, `Axis`, `Curve`, `Relations` with `Relation`, `Inherits`), or text;
+  exit code `0`. One undo step with `--profile` for `set` and `clear`.
+- Related: [[cli:binds tuning set]] `--scope device`, [[cli:binds tuning show]].
 :::
 
 <!-- entry: devices grips -->

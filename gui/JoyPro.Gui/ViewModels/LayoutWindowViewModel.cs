@@ -481,10 +481,11 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
             device.Live.Clear();
     }
 
-    private LayoutWindowDevice? DeviceOf(string device)
+    // The sheets of a device (its grip's and, 2.7.10, its base's).
+    private List<LayoutWindowDevice> DevicesOf(string device)
     {
         string? name = FindDevice(Devices.Select(d => d.Device), device);
-        return name == null ? null : Devices.FirstOrDefault(d => d.Device == name);
+        return name == null ? [] : Devices.Where(d => d.Device == name).ToList();
     }
 
     // The same instance (GUID); a name without an instance id (an added catalog device) by its name.
@@ -501,23 +502,33 @@ public sealed partial class LayoutWindowViewModel : ObservableObject
     {
         if (!LightUp)
             return;
-        LayoutWindowDevice? device = DeviceOf(input.Device);
-        if (device == null || !device.Live.SetButton(input.Input, input.Down) || !input.Down || input.FirstReport)
+        // (2.7.10) a grip and its base are one USB device with a sheet each: the sheet that lists the input lights up
+        List<LayoutWindowDevice> sheets = DevicesOf(input.Device);
+        bool changed = false;
+        foreach (LayoutWindowDevice device in sheets)
+            changed |= device.Live.SetButton(input.Input, input.Down);
+        if (sheets.Count == 0 || !changed || !input.Down || input.FirstReport)
             return;
-        Name(device, input.Input);
+        Name(sheets.FirstOrDefault(d => d.Lists(input.Input)) ?? sheets[0], input.Input);
     }
 
     internal void OnAxes(JoystickAxisSnapshot snapshot)
     {
         if (!LightUp)
             return;
-        LayoutWindowDevice? device = DeviceOf(snapshot.Device);
-        if (device == null)
-            return;
-        IReadOnlyList<string> toggled = device.Live.SetAxes(snapshot.Axes, snapshot.FirstReport);
-        string? moved = toggled.FirstOrDefault(a => device.Live.IsActive(a));
-        if (moved != null && !snapshot.FirstReport)
-            Name(device, moved);
+        List<(LayoutWindowDevice Device, string Input)> moves = [];
+        foreach (LayoutWindowDevice device in DevicesOf(snapshot.Device))
+        {
+            IReadOnlyList<string> toggled = device.Live.SetAxes(snapshot.Axes, snapshot.FirstReport);
+            string? moved = toggled.FirstOrDefault(a => device.Live.IsActive(a));
+            if (moved != null)
+                moves.Add((device, moved));
+        }
+        if (moves.Count > 0 && !snapshot.FirstReport)
+        {
+            (LayoutWindowDevice device, string input) = moves.FirstOrDefault(m => m.Device.Lists(m.Input)) is { Device: not null } listed ? listed : moves[0];
+            Name(device, input);
+        }
     }
 
     private void Name(LayoutWindowDevice device, string input)
@@ -616,7 +627,13 @@ public sealed class LayoutWindowDevice : ObservableObject
     public string Device { get; }
 
     // The name without the instance id: the device choice that survives a restart.
-    public string Key => DeviceMarkerText.DeviceName(Device);
+    // (2.7.10) "base": the sheet of the base's own switches and knobs (a grip and its base are one USB device).
+    public string Part { get; init; } = string.Empty;
+
+    public string Key => DeviceMarkerText.DeviceName(Device) + (Part.Length > 0 ? " (" + Part + ")" : string.Empty);
+
+    // The sheet has a row for this input.
+    public bool Lists(string input) => Callouts.Sheet?.Tables.Any(t => t.Rows.Any(r => string.Equals(r.Input, input, StringComparison.OrdinalIgnoreCase))) == true;
 
     public string Name { get; }
 
@@ -655,6 +672,6 @@ public sealed class LayoutWindowDevice : ObservableObject
                 texts[row.Name] = row.Value.ValueKind == JsonValueKind.Array ? row.Value.EnumerateArray().Select(x => x.GetString() ?? string.Empty).ToArray() : [];
         }
         string Get(string key) => item.TryGetProperty(key, out JsonElement v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? string.Empty : string.Empty;
-        return new LayoutWindowDevice(Get("Device"), Get("Name"), Get("Role"), sheet, picture, texts) { Model = Get("Model") };
+        return new LayoutWindowDevice(Get("Device"), Get("Name"), Get("Role"), sheet, picture, texts) { Model = Get("Model"), Part = Get("Part") };
     }
 }

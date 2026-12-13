@@ -174,7 +174,7 @@ public sealed partial class MainWindowViewModel
 
     private string welcomeSuggested = string.Empty;
 
-    public bool ShouldShowWelcome => persistUiFiles && !toursState.WelcomeDone && (WelcomeIgnoresSandbox || !IsWelcomeBlockedRun());
+    public bool ShouldShowWelcome => persistUiFiles && !toursState.WelcomeDone && ToursAvailable && (WelcomeIgnoresSandbox || !IsWelcomeBlockedRun());
 
     internal ToursSettings ToursState => toursState;
 
@@ -646,6 +646,12 @@ public sealed partial class MainWindowViewModel
         TourDefinition? tour = TourCatalog.Find(id);
         if (tour == null)
             return;
+        // Minimalist mode and the JoyPro 1 relation windows hide the controls the tours point at (MainWindowViewModel.UiModes.cs).
+        if (!ToursAvailable)
+        {
+            StatusText = T("Tours are off while Minimalist mode or the JoyPro 1 relation windows are on (Settings > Simpler views).");
+            return;
+        }
         IsHelpModeOn = false;
         IsWelcomeOpen = false;
         activeEveryFeature = everyFeature;

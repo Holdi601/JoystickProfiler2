@@ -311,8 +311,10 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         if (row == null)
             return;
         SetupDevice d = row.Device;
+        // (issue #17) The model the row shows (the engine's: a grip that reports as a USB device of its own picked for a
+        // base shows the plain base), the grip picked when the engine names none.
         WrongDetectionViewModel question = new(d.Device, d.VidPid, string.Empty, d.Axes, d.Buttons, d.Hats, null,
-            d.Grip.Length > 0 ? d.Grip : d.ModelId, d.Generic ? string.Empty : row.Name, "setup wizard");
+            d.ModelId.Length > 0 ? d.ModelId : d.Grip, d.Generic ? string.Empty : row.Name, "setup wizard");
         if (!await WrongDetectionDialog.AskAsync(question))
             return;
         await DetectDevicesAsync();
@@ -746,10 +748,20 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         AfterTierChange();
     }
 
+    // Asks before a delete (MainWindowViewModel.ConfirmDeleteAsync: every time, with the bin); null (tests): no question.
+    internal Func<string, string, string, Task<bool>>? ConfirmDelete { get; set; }
+
+    private Task<bool> AskDeleteAsync(string title, string message, string label) => ConfirmDelete?.Invoke(title, message, label) ?? Task.FromResult(true);
+
     [RelayCommand]
-    private void RemovePriority()
+    private async Task RemovePriorityAsync()
+
     {
         if (SelectedTier == null)
+            return;
+        bool one = SelectedTierAircraft != null && SelectedTier.Aircraft.Contains(SelectedTierAircraft);
+        if (!await AskDeleteAsync(one ? T("Take {0} out of the priorities?", SelectedTierAircraft!) : T("Take the row with {0} aircraft out of the priorities?", SelectedTier.Aircraft.Count),
+                T("The setup treats it like any aircraft without a priority."), "Remove"))
             return;
         if (SelectedTierAircraft != null && SelectedTier.Aircraft.Contains(SelectedTierAircraft))
             SelectedTier.Aircraft.Remove(SelectedTierAircraft);
@@ -1542,9 +1554,11 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void RemoveSelected()
+    private async Task RemoveSelectedAsync()
     {
         if (Plan == null || SelectedRow == null)
+            return;
+        if (!await AskDeleteAsync(T("Leave {0} out of the plan?", SelectedRow.Relation.Name), T("The setup does not bind it; Apply keeps the plan."), "Remove from the plan"))
             return;
         Edited(SetupPlanEdit.Remove(Plan, SelectedRow.Relation), T("{0} is left out of the plan.", SelectedRow.Relation.Name));
     }

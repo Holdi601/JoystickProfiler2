@@ -382,13 +382,24 @@ public sealed partial class FfbGraphEditorViewModel : ObservableObject
         return true;
     }
 
+    // Asks before a delete (MainWindowViewModel.ConfirmDeleteAsync: every time, with the bin); null (tests): no question.
+    internal Func<string, string, string, Task<bool>>? ConfirmDelete { get; set; }
+
+    private Task<bool> AskDeleteAsync(string title, string message, string label) => ConfirmDelete?.Invoke(title, message, label) ?? Task.FromResult(true);
+
     [RelayCommand]
-    private void DeleteSelected()
+    private async Task DeleteSelectedAsync()
     {
         if (SelectedConnection is { } connection)
-            RemoveConnection(connection);
+        {
+            if (await AskDeleteAsync(T("Remove the selected wire?"), T("The two nodes stay; only the wire between them goes. Save keeps the graph."), "Remove wire"))
+                RemoveConnection(connection);
+        }
         else if (SelectedNode is { } node)
-            RemoveNode(node);
+        {
+            if (await AskDeleteAsync(T("Delete the node '{0}'?", node.Title), T("The node and its wires leave the graph. Save keeps the graph."), "Delete node"))
+                RemoveNode(node);
+        }
         else
             Message = T("Select a node or a wire first.");
     }
@@ -572,9 +583,12 @@ public sealed partial class FfbGraphEditorViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void RemoveSelectedCurvePoint()
+    private async Task RemoveSelectedCurvePointAsync()
     {
+        if (SelectedCurvePoint != null && !await AskDeleteAsync(T("Remove the selected curve point?"), T("The curve runs through the other points. Save keeps the graph."), "Remove point"))
+            return;
         if (!RemoveCurvePoint(SelectedCurvePoint))
+
             Message = T("Select a middle point of the curve first (the end points stay).");
     }
 

@@ -42,13 +42,20 @@ namespace JoyPro.Engine
                     continue;
                 DeviceLayoutSet copy = DeviceLayoutSet.Parse(curated.ToJson(false), curated.File);
                 copy.PhotoKind = "lineart";
+                DeviceCatalog catalog = LoadReferenceCatalog();
+                RefDevice model = catalog.Find(modelId);
                 // (2.7.7: 75 shipped sets have an empty sheet, e.g. the Razer Tartarus drawing: its tables vanished)
                 if (copy.Callouts == null || copy.Callouts.Tables.Count == 0)
                 {
-                    DeviceCatalog catalog = LoadReferenceCatalog();
-                    RefDevice model = catalog.Find(modelId);
                     if (model != null)
-                        copy.Callouts = CalloutLayouter.Arrange(SchematicBuilder.Build(model, catalog.BaseOf(model)), copy.Markers, art.Width, art.Height, null);
+                        copy.Callouts = CalloutLayouter.Arrange(SchematicBuilder.ForSheet(model, catalog), copy.Markers, art.Width, art.Height, null);
+                }
+                else if (model != null)
+                {
+                    // (2.7.10) a shipped sheet: the base's own buttons are on the base's sheet; a hat's real name ("TMS hat")
+                    DeviceSchematic schematic = SchematicBuilder.ForSheet(model, catalog);
+                    CalloutLayouter.DropBaseTables(copy.Callouts, model, catalog);
+                    CalloutLayouter.NameGenericTitles(copy.Callouts, schematic);
                 }
                 return copy;
             }
@@ -63,12 +70,12 @@ namespace JoyPro.Engine
             if (set == null)
             {
                 set = new DeviceLayoutSet { Model = model.Id, PhotoKind = "drawing" };
-                foreach (SchematicMarker m in SchematicBuilder.Build(model, catalog.BaseOf(model)).Markers)
+                foreach (SchematicMarker m in SchematicBuilder.ForSheet(model, catalog).Markers)
                     set.Markers[m.Id] = new[] { m.X, m.Y };
             }
             if (set.Callouts == null)
             {
-                DeviceSchematic schematic = SchematicBuilder.Build(model, catalog.BaseOf(model));
+                DeviceSchematic schematic = SchematicBuilder.ForSheet(model, catalog);
                 double pw = schematic.Width, ph = schematic.Height;
                 if (set.PhotoKind == "lineart")
                 {
@@ -151,7 +158,7 @@ namespace JoyPro.Engine
                 RefDevice found = catalog.Find(modelId);
                 if (found == null)
                     return Fail("Unknown device model: " + modelId);
-                DeviceSchematic drawing = SchematicBuilder.Build(found, catalog.BaseOf(found));
+                DeviceSchematic drawing = SchematicBuilder.ForSheet(found, catalog);
                 // JoyPro's line drawing of the model with its curated positions and shipped sheet comes first (the
                 // look of a manual's button diagram); --schematic asks for JoyPro's schematic drawing instead.
                 if (pictureFile.Length == 0 && !schematicOnly)
@@ -184,7 +191,7 @@ namespace JoyPro.Engine
                 }
                 else
                 {
-                    DeviceSchematic schematic = SchematicBuilder.Build(model, catalog.BaseOf(model));
+                    DeviceSchematic schematic = SchematicBuilder.ForSheet(model, catalog);
                     double pw = schematic.Width, ph = schematic.Height;
                     if (set.Callouts != null)
                     {

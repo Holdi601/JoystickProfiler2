@@ -62,6 +62,9 @@ public sealed class TExtension : MarkupExtension
     [AssignBinding]
     public IBinding? Arg3 { get; set; }
 
+    // The class of a TextBlock whose Text is a {l:T} text.
+    public const string FixedTextClass = "fixedText";
+
     public override object ProvideValue(IServiceProvider serviceProvider)
     {
         bool avaloniaTarget = serviceProvider.GetService(typeof(IProvideValueTarget)) is IProvideValueTarget target
@@ -70,6 +73,11 @@ public sealed class TExtension : MarkupExtension
         bool setterTarget = serviceProvider.GetService(typeof(IProvideValueTarget)) is IProvideValueTarget t2
             && t2.TargetObject is Avalonia.Styling.Setter;
         IBinding[] args = new[] { Arg0, Arg1, Arg2, Arg3 }.TakeWhile(a => a != null).Select(a => a!).ToArray();
+        // A text block with a fixed (translated) text: Minimalist mode hides such explaining lines by this class
+        // (Styles/UiModeStyles.axaml); texts from the view model (status, values, errors) stay.
+        if (serviceProvider.GetService(typeof(IProvideValueTarget)) is IProvideValueTarget { TargetObject: Avalonia.Controls.TextBlock block } fixedTarget
+            && ReferenceEquals(fixedTarget.TargetProperty, Avalonia.Controls.TextBlock.TextProperty))
+            block.Classes.Add(FixedTextClass);
         if (!avaloniaTarget && !setterTarget)
             return Plural != null ? Loc.Plural(Text, Plural, 1) : Loc.T(Text);
 

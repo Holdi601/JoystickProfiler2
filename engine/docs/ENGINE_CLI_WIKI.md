@@ -194,10 +194,10 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine support bundle [--game <id>] [--days <n>] [--include-profile true|false] [--history-cap-mb <n>] [--list] --out <file.zip>   (the support file: logs (at least 14 days, back to the profile's oldest history version, at most 100 MB), errors, JoyPro's settings and state, devices with vJoy/HidHide, the games' environment, backups and JoyPro's copies of their config files; with --profile and --include-profile true (the default then) also the open profile, its history, the games' current bind files and JoyPro 1's profiles (Documents\JoyPro); user folder replaced, nothing uploaded; --list only shows the contents)
   engine support unpack <file.zip> --to <folder>   (unpacks a support file someone sent: the profile to <folder>\profile, its history where profile history restore finds it with JOYPRO_DATA_DIR=<folder>\data)
   engine vjoy status   (virtual joystick mode: vJoy and HidHide installed, vJoy devices, HidHide state and JoyPro's session, games native/virtual, the mapping table, what vJoy must offer; read-only)
-  engine vjoy mode <game> native|virtual|xbox [--dry-run]   (per game: physical devices, the virtual joystick (vJoy, every used input gets a fixed vJoy slot) or the virtual Xbox 360 pad (ViGEmBus, for XInput-only or one-device games: the game's gamepad layout first, then sticks, triggers, buttons, D-pad); without a choice a game that reads only Xbox controllers (ACE COMBAT 8, Hell Let Loose: Vietnam) is on the Xbox pad by itself)
+  engine vjoy mode <game> native|virtual|xbox|mixed [--dry-run]   (per game: physical devices, the virtual joystick (vJoy, every used input gets a fixed vJoy slot), the virtual Xbox 360 pad (ViGEmBus, for XInput-only or one-device games: the game's gamepad layout first, then sticks, triggers, buttons, D-pad) or mixed = Native + functions (the binds stay on the physical devices as in native, only the game's virtual functions run and write vJoy; nothing is hidden); without a choice a game that reads only Xbox controllers (ACE COMBAT 8, Hell Let Loose: Vietnam) is on the Xbox pad by itself)
   engine vjoy plan [--reset] [--prune]   (the mapping table and the vJoy configuration it needs; nothing is saved)
   engine vjoy map [--reset] [--prune] [--dry-run]   (saves the mapping table in the profile; slots never move unless --reset; --prune drops unused slots)
-  engine vjoy settings [--first-device N] [--last-device N] [--auto-start on|off] [--hide-devices on|off] [--xbox-pad-game <game>|none] [--dry-run]   (which vJoy devices JoyPro may use, GUI auto start, HidHide on/off; several games on the Xbox pad: whose pad table a manual Start uses when none of them runs)
+  engine vjoy settings [--first-device N] [--last-device N] [--auto-start on|off] [--hide-devices on|off] [--xbox-pad-game <game>|none] [--dry-run]   (which vJoy devices JoyPro may use (1-16; one device has at most 8 axes, 128 buttons, 4 hats, JoyPro moves on to the next one in the range when one is full; the tunnel device is always the first), GUI auto start, HidHide on/off; several games on the Xbox pad: whose pad table a manual Start uses when none of them runs)
   engine vjoy exe <game> [--add <path>] [--remove <path>]   (the game executables HidHide blocks in virtual mode: found in the installation + your own)
   engine vjoy pad-check [--game <game>]   (per game on the virtual Xbox pad, what the profile reaches there with the auto setup: throttle split on both triggers, yaw, chords such as flares, the menu D-pad; a score 0..1; read-only)
   engine vjoy forwarder-config [--out <file>] [--xbox-game <game>] [--game <game>]   (the mapping table for JoyPro.VJoy.exe, the forwarding process; one Xbox game's pad table (default: settings --xbox-pad-game) with the axis curves JoyPro applies on the pad; with --game only that game's virtual functions)
@@ -438,6 +438,7 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine devices auto-remap [--dry-run]   (alias: remap; a profile device that is not connected gets the connected device of the same product with a new GUID)
   engine devices remove <device-name> [--device <name>]... [--devices <a,b>] [--confirm true|false]   (aliases: purge, clear; several devices: one history step)
   engine devices grips [list] | set <device> --aircraft <aircraft|*> --grip <grip id> | clear <device> [--aircraft <aircraft|*>] | swap <device> on|off   (the grip per aircraft on a grip-taking base, kept in the profile; * = every aircraft, do not ask again; swap off: one grip for every aircraft, its grips per aircraft are forgotten)
+  engine devices axis-curve [list] | show <device> <axis> | set <device> <axis> [--deadzone <0..1>] [--saturation-x <0..1>] [--saturation-y <0..1>] [--curvature <csv>] | clear <device> <axis>   (the device axis curve: every relation bound to that axis inherits it unless it has its own relation curve)
   engine devices alias list | set <device> <alias> | clear <device>   (a name of your own for a device; display only, exports use the real device)
   engine relations list [filter] [--titles]   (--titles: each relation with the titles of its actions)
   engine relations show <relation-name>
@@ -570,9 +571,11 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine usage pin|unpin|exclude|include <game> [<aircraft/ship>]   (your choices on the ranking; pinned = the model for new aircraft of its class; the game must be known and the aircraft / ship in the ranking, or already pinned / excluded)
   engine usage backups | engine usage restore <day>   (the usage store's daily backups; restore takes a day engine usage backups lists)
   engine binds tuning models   (the axis response models: DCS, IL-2 Great Battles, IL-2 Korea, the per-game models (Arma, Elite, BMS, FSX, IL-2 1946, Cliffs of Dover, MSFS, Project Wingman, Star Citizen, VTOL VR, WARDOGS, War Thunder, X-Plane) and the generic one, with their parameters)
-  engine binds tuning show <bind-or-relation> [--bind <n>] [--game <game>] [--plane <plane>]   (every scope; per game and DCS aircraft of the relation the scope its curve comes from)
-  engine binds tuning set <bind-or-relation> [--bind <n>] --scope base|game:<game>|plane:<game>:<plane>|family:<family> [--scope <another>]... [--clear-scope <scope>]... [--param <name>=<value>]... [--inverted true|false] [--slider true|false] [--deadzone <value>] [--saturation-x <value>] [--saturation-y <value>] [--curvature <csv>] [--curve-points <x:y,...>|none]
-  engine binds tuning clear <bind-or-relation> [--bind <n>] --scope game:<game>|plane:<game>:<plane>|family:<family> [--scope <another>]...   (several scopes: one change, one undo step)
+  engine binds tuning show <bind-or-relation> [--bind <n>] [--game <game>] [--plane <plane>]   (every scope; per game and DCS aircraft of the relation the scope its curve comes from; the device axis curve, where the relation curve comes from, the curve it follows)
+  engine binds tuning set <bind-or-relation> [--bind <n>] --scope device|base|game:<game>|plane:<game>:<plane>|family:<family> [--scope <another>]... [--clear-scope <scope>]... [--param <name>=<value>]... [--inverted true|false] [--slider true|false] [--deadzone <value>] [--saturation-x <value>] [--saturation-y <value>] [--curvature <csv>] [--curve-points <x:y,...>|none]
+  engine binds tuning clear <bind-or-relation> [--bind <n>] --scope device|base|game:<game>|plane:<game>:<plane>|family:<family> [--scope <another>]...   (several scopes: one change, one undo step; base: the relation curve goes and the relation inherits the device axis curve again)
+  engine binds tuning link <bind-or-relation> --to <relation>   (follow another axis relation's curve, e.g. Throttle Right follows Throttle Left: its relation, game and aircraft curves and detent settings; invert, device axis curve and detent calibration stay its own; no chains)
+  engine binds tuning unlink <bind-or-relation> [--keep-own]   (stop following; it keeps a copy of the followed curves, --keep-own: back to its own stored curves)
   engine binds tuning preview <bind-or-relation> --game <game> [--plane <plane>] [--points <n>]
   engine binds detent show <bind-or-relation>   (detent mode: settings, the device axis calibration, the aircraft grouped by afterburner start, per game the curve it gets and how exactly)
   engine binds detent set <bind-or-relation> [--on|--off] [--no-ab full|linear] [--unknown full|linear] [--margin <0..0.1>] [--band <0..0.05>] [--target <game>:<plane>=ab:<0..1>|full|linear|default]...
@@ -2153,8 +2156,8 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' vjoy status --text
 ```
 
-### `engine vjoy mode <game> native|virtual|xbox [--dry-run]   (per game: physical devices, the virtual joystick (vJoy, every used input gets a fixed vJoy slot) or the virtual Xbox 360 pad (ViGEmBus, for XInput-only or one-device games: the game's gamepad layout first, then sticks, triggers, buttons, D-pad); without a choice a game that reads only Xbox controllers (ACE COMBAT 8, Hell Let Loose: Vietnam) is on the Xbox pad by itself)`
-What it does: Switches a game between its physical devices (native), the virtual joystick (virtual, vJoy) and the virtual Xbox 360 pad (xbox, ViGEmBus: for games that only read XInput or one device; the game's gamepad layout pins actions to their controls, the rest fills sticks, triggers, 14 buttons and the D-pad, what does not fit is listed). Virtual gives every input the game's relations use (axes, buttons, hats, modifier buttons) a fixed vJoy slot; export, import and sync of the game then work on the vJoy slots.
+### `engine vjoy mode <game> native|virtual|xbox|mixed [--dry-run]   (per game: physical devices, the virtual joystick (vJoy, every used input gets a fixed vJoy slot), the virtual Xbox 360 pad (ViGEmBus, for XInput-only or one-device games: the game's gamepad layout first, then sticks, triggers, buttons, D-pad) or mixed = Native + functions (the binds stay on the physical devices as in native, only the game's virtual functions run and write vJoy; nothing is hidden); without a choice a game that reads only Xbox controllers (ACE COMBAT 8, Hell Let Loose: Vietnam) is on the Xbox pad by itself)`
+What it does: Switches a game between its physical devices (native), the virtual joystick (virtual, vJoy), the virtual Xbox 360 pad (xbox, ViGEmBus: for games that only read XInput or one device; the game's gamepad layout pins actions to their controls, the rest fills sticks, triggers, 14 buttons and the D-pad, what does not fit is listed) and mixed (Native + functions: the game keeps its physical devices exactly as in native mode, only its virtual functions run and write vJoy). Virtual gives every input the game's relations use (axes, buttons, hats, modifier buttons) a fixed vJoy slot; export, import and sync of the game then work on the vJoy slots.
 
 Arguments and example values:
 - `<game>`: Command argument. See examples for typical values.
@@ -2168,6 +2171,7 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' vjoy mode DCS virtual --text
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' vjoy mode DCS native --text
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' vjoy mode HLLVietnam xbox --text
+engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' vjoy mode IL2Game mixed --text
 ```
 
 ### `engine vjoy plan [--reset] [--prune]   (the mapping table and the vJoy configuration it needs; nothing is saved)`
@@ -2202,7 +2206,7 @@ engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' vjoy map --text
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' vjoy map --prune --dry-run --text
 ```
 
-### `engine vjoy settings [--first-device N] [--last-device N] [--auto-start on|off] [--hide-devices on|off] [--xbox-pad-game <game>|none] [--dry-run]   (which vJoy devices JoyPro may use, GUI auto start, HidHide on/off; several games on the Xbox pad: whose pad table a manual Start uses when none of them runs)`
+### `engine vjoy settings [--first-device N] [--last-device N] [--auto-start on|off] [--hide-devices on|off] [--xbox-pad-game <game>|none] [--dry-run]   (which vJoy devices JoyPro may use (1-16; one device has at most 8 axes, 128 buttons, 4 hats, JoyPro moves on to the next one in the range when one is full; the tunnel device is always the first), GUI auto start, HidHide on/off; several games on the Xbox pad: whose pad table a manual Start uses when none of them runs)`
 What it does: Which vJoy devices JoyPro may use (--first-device/--last-device), the GUI's auto start, and whether HidHide hides the physical devices.
 
 Arguments and example values:
@@ -6365,6 +6369,24 @@ Examples:
 engine devices grips --text
 ```
 
+### `engine devices axis-curve [list] | show <device> <axis> | set <device> <axis> [--deadzone <0..1>] [--saturation-x <0..1>] [--saturation-y <0..1>] [--curvature <csv>] | clear <device> <axis>   (the device axis curve: every relation bound to that axis inherits it unless it has its own relation curve)`
+What it does: The device axis curve: every relation bound to that axis inherits it unless it has its own relation curve.
+
+Arguments and example values:
+- `<device>`: Command argument. See examples for typical values.
+- `<axis>`: Command argument. See examples for typical values.
+- `--deadzone`: Set deadzone numeric value. Example: --deadzone 0.15.
+- `<0..1>`: Command argument. See examples for typical values.
+- `--saturation-x`: Set saturation X numeric value. Example: --saturation-x 0.9.
+- `--saturation-y`: Set saturation Y numeric value. Example: --saturation-y 0.8.
+- `--curvature`: Set curvature list. Example: --curvature 0.1,0.2,0.3.
+- `<csv>`: Comma-separated values. Example: 0.1,0.2,0.3 or VKB,LEFT VPC Throttle.
+
+Examples:
+```powershell
+engine devices axis-curve --text
+```
+
 ### `engine devices alias list | set <device> <alias> | clear <device>   (a name of your own for a device; display only, exports use the real device)`
 What it does: Names of your own for devices (display only; exports use the real device): list them, set one, or clear one.
 
@@ -8647,7 +8669,7 @@ Examples:
 engine binds tuning models --text
 ```
 
-### `engine binds tuning show <bind-or-relation> [--bind <n>] [--game <game>] [--plane <plane>]   (every scope; per game and DCS aircraft of the relation the scope its curve comes from)`
+### `engine binds tuning show <bind-or-relation> [--bind <n>] [--game <game>] [--plane <plane>]   (every scope; per game and DCS aircraft of the relation the scope its curve comes from; the device axis curve, where the relation curve comes from, the curve it follows)`
 What it does: Shows the axis tuning of a bind per scope (base, game, plane, family) and, with --game, what that game (and plane) uses.
 
 Arguments and example values:
@@ -8664,7 +8686,7 @@ Examples:
 engine binds tuning show 'Pitch Axis' --game IL2Korea --text
 ```
 
-### `engine binds tuning set <bind-or-relation> [--bind <n>] --scope base|game:<game>|plane:<game>:<plane>|family:<family> [--scope <another>]... [--clear-scope <scope>]... [--param <name>=<value>]... [--inverted true|false] [--slider true|false] [--deadzone <value>] [--saturation-x <value>] [--saturation-y <value>] [--curvature <csv>] [--curve-points <x:y,...>|none]`
+### `engine binds tuning set <bind-or-relation> [--bind <n>] --scope device|base|game:<game>|plane:<game>:<plane>|family:<family> [--scope <another>]... [--clear-scope <scope>]... [--param <name>=<value>]... [--inverted true|false] [--slider true|false] [--deadzone <value>] [--saturation-x <value>] [--saturation-y <value>] [--curvature <csv>] [--curve-points <x:y,...>|none]`
 What it does: Sets axis tuning for one scope: base (all games), game:<game>, plane:<game>:<plane> or family:<family>. A game without its own tuning gets the base curve fitted to its model.
 
 Arguments and example values:
@@ -8700,7 +8722,7 @@ engine binds tuning set 'Pitch Axis' --scope game:IL2Korea --param sensitivity=2
 engine binds tuning set 'Pitch Axis' --scope plane:DCS:F-16C_50 --curvature 0.2 --deadzone 0.02 --text
 ```
 
-### `engine binds tuning clear <bind-or-relation> [--bind <n>] --scope game:<game>|plane:<game>:<plane>|family:<family> [--scope <another>]...   (several scopes: one change, one undo step)`
+### `engine binds tuning clear <bind-or-relation> [--bind <n>] --scope device|base|game:<game>|plane:<game>:<plane>|family:<family> [--scope <another>]...   (several scopes: one change, one undo step; base: the relation curve goes and the relation inherits the device axis curve again)`
 What it does: Removes the tuning of one scope; the scope inherits again.
 
 Arguments and example values:
@@ -8716,6 +8738,31 @@ Arguments and example values:
 Examples:
 ```powershell
 engine binds tuning clear 'Pitch Axis' --scope game:IL2Korea --text
+```
+
+### `engine binds tuning link <bind-or-relation> --to <relation>   (follow another axis relation's curve, e.g. Throttle Right follows Throttle Left: its relation, game and aircraft curves and detent settings; invert, device axis curve and detent calibration stay its own; no chains)`
+What it does: Follow another axis relation's curve, e.g. Throttle Right follows Throttle Left: its relation, game and aircraft curves and detent settings; invert, device axis curve and detent calibration stay its own; no chains.
+
+Arguments and example values:
+- `<bind-or-relation>`: Relation name or bind selector. Example: Trim Pitch.
+- `--to`: The target: the new position (relations item move), the file or folder to write (telemetry export), the folder to unpack into (support unpack). Example: C:\Cases\case1.
+- `<relation>`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine binds tuning link <bind-or-relation> --to <relation> --text
+```
+
+### `engine binds tuning unlink <bind-or-relation> [--keep-own]   (stop following; it keeps a copy of the followed curves, --keep-own: back to its own stored curves)`
+What it does: Stop following; it keeps a copy of the followed curves, --keep-own: back to its own stored curves.
+
+Arguments and example values:
+- `<bind-or-relation>`: Relation name or bind selector. Example: Trim Pitch.
+- `--keep-own`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine binds tuning unlink <bind-or-relation> --text
 ```
 
 ### `engine binds tuning preview <bind-or-relation> --game <game> [--plane <plane>] [--points <n>]`

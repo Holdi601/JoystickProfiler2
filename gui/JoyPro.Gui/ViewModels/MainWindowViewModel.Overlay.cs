@@ -417,7 +417,13 @@ public sealed partial class MainWindowViewModel
     private async Task InstallDcsHookAsync() => await RunDcsHookAsync("install");
 
     [RelayCommand]
-    private async Task RemoveDcsHookAsync() => await RunDcsHookAsync("remove");
+    private async Task RemoveDcsHookAsync()
+    {
+        if (await ConfirmDeleteAsync(T("Remove the DCS overlay hook?"),
+                T("JoyPro's hook file leaves DCS's Scripts\\Hooks folder; the HUD in DCS then shows no aircraft data. Install puts it back."), "Remove hook"))
+            await RunDcsHookAsync("remove");
+    }
+
 
     private async Task RunDcsHookAsync(string action)
     {

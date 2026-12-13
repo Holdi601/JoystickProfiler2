@@ -52,6 +52,9 @@ namespace JoyPro.Engine
         public bool Virtual;
         public int[] Reports;
         public List<string> AddOns = new List<string>();
+        // (issue #17) A grip that reports as a USB device of its own ("ownDevice": true - the VKB grip on the Rhino's VKB
+        // adapter reports through its VKB Black Box): picked for the base's device, that device is the plain base.
+        public bool OwnDevice;
 
         public bool IsGrip { get { return Base.Length > 0; } }
 
@@ -146,6 +149,7 @@ namespace JoyPro.Engine
                                 device.Reports = new[] { axes, buttons, hats };
                         }
                         device.Virtual = string.Equals(Text(item, "virtual"), "true", StringComparison.OrdinalIgnoreCase);
+                        device.OwnDevice = string.Equals(Text(item, "ownDevice"), "true", StringComparison.OrdinalIgnoreCase);
                         device.FitsBases.AddRange(Strings(item, "fitsBases").Select(b => b.Trim()).Where(b => b.Length > 0));
                         device.Combines.AddRange(Strings(item, "combines").Select(b => b.Trim()).Where(b => b.Length > 0));
                         device.Axes.AddRange(List(item, "axes").Select(ParseControl));
@@ -262,6 +266,9 @@ namespace JoyPro.Engine
                 }
 
                 KbDevice chosenModel = chosen == null ? null : kb.FirstOrDefault(k => string.Equals(k.Id, chosen, StringComparison.OrdinalIgnoreCase));
+                // (issue #17) A grip that reports as a USB device of its own (the VKB grip on the Rhino's VKB adapter: its
+                // buttons come from the VKB Black Box, a device of its own): this device is the plain base.
+                chosenModel = PlainBaseOf(chosenModel, kb);
                 // (2.7.7) A base whose add-ons report under its name (the MOZA MTP / MTLP on the AB9's RJ11 port): a device of
                 // that name with other inputs than the base is the add-on its inputs fit; when none fits for sure it is left
                 // out until the user says which it is (never one more stick base).
@@ -500,6 +507,15 @@ namespace JoyPro.Engine
             int best = fits.Min(f => f.Value);
             List<KbDevice> closest = fits.Where(f => f.Value == best).Select(f => f.Key).ToList();
             return closest.Count == 1 ? closest : fits.OrderBy(f => f.Value).Select(f => f.Key).ToList();
+        }
+
+        // (issue #17) The model a device is when this model was picked for it: the base for a grip that reports as a USB
+        // device of its own (catalog "ownDevice"), else the model itself.
+        internal static KbDevice PlainBaseOf(KbDevice picked, List<KbDevice> kb)
+        {
+            if (picked == null || !picked.OwnDevice || !picked.IsGrip)
+                return picked;
+            return kb.FirstOrDefault(k => string.Equals(k.Id, picked.Base, StringComparison.OrdinalIgnoreCase) && !k.IsGrip) ?? picked;
         }
 
         private static bool Matches(GameDevice device, string query)

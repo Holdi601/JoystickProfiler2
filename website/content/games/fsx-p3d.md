@@ -126,7 +126,7 @@ and never written.
 
 - **Granularity**: global, one file for all aircraft.
 - **Axis settings** (axis model `fsx`): sensitivity (0 to 127) and null zone (0 to 127) per device axis, as on the
-  calibration page. The **Default curve** is fitted (dead zone to null zone, saturation to sensitivity); a curve
+  calibration page. The **Relation curve** is fitted (dead zone to null zone, saturation to sensitivity); a curve
   shape has no equivalent. In Update mode values set in the sim stay when JoyPro's are the plain default.
 - **Invert**: a negative sensitivity.
 - No force feedback, game settings or telemetry. The watcher notices changes after the sim closes.

@@ -1,0 +1,41 @@
+<!--
+    Settings > Simpler views (ViewModels/MainWindowViewModel.UiModes.cs). The content of a window gets the class
+    "minimalist" while Minimalist mode is on (MainWindow and every relation window; on the content, so an offscreen
+    render of the page has it too). Hidden then:
+      - the explaining lines: TextBlocks with a fixed {l:T} text (class fixedText, Localization/TExtension.cs) that are a
+        caption, a hint or a wrapped paragraph, the welcome texts, info callouts, tour links, the icon badges;
+      - the device and cockpit pictures: every Image and JoyPro's picture controls (device thumbnails, line art, marker
+        canvas, turntable, cockpit plan, picture bar, multi view, tour pictures).
+    Kept: texts from the view model (status, values, errors), warnings (callout.warn / .error, warnText), headings, the
+    texts of buttons, check boxes, radio buttons, menu items and combo box items, and anything marked "keep".
+    MaxHeight / MaxWidth 0 next to IsVisible: a control whose IsVisible is bound (a local value wins over a style) is
+    hidden all the same.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:JoyPro.Gui.Views.Controls">
+
+    <!-- Explaining lines -->
+    <Style Selector=".minimalist TextBlock.caption.fixedText, .minimalist TextBlock.hint.fixedText, .minimalist TextBlock.fixedText[TextWrapping=Wrap], .minimalist TextBlock.welcomeText, .minimalist TextBlock.muted.fixedText">
+        <Setter Property="IsVisible" Value="False" />
+        <Setter Property="MaxHeight" Value="0" />
+    </Style>
+    <Style Selector=".minimalist Border.callout.info, .minimalist Button.tourLink, .minimalist Border.iconBadge, .minimalist PathIcon.emptyIcon">
+        <Setter Property="IsVisible" Value="False" />
+        <Setter Property="MaxHeight" Value="0" />
+        <Setter Property="MaxWidth" Value="0" />
+    </Style>
+
+    <!-- Device, cockpit and aircraft pictures -->
+    <Style Selector=".minimalist Image, .minimalist controls|DeviceThumbnail, .minimalist controls|SpotPicture, .minimalist controls|DeviceMarkerCanvas, .minimalist controls|TurntableView, .minimalist controls|CockpitPlanView, .minimalist controls|DevicePictureBar, .minimalist controls|MultiViewCanvas, .minimalist controls|TourPicture">
+        <Setter Property="IsVisible" Value="False" />
+        <Setter Property="MaxHeight" Value="0" />
+        <Setter Property="MaxWidth" Value="0" />
+    </Style>
+
+    <!-- Kept (after the rules above, so these win): warnings, headings, the texts of inputs, lines marked "keep" -->
+    <Style Selector=".minimalist Border.warn TextBlock, .minimalist Border.error TextBlock, .minimalist TextBlock.warnText, .minimalist TextBlock.keep, .minimalist TextBlock.h2, .minimalist TextBlock.h3, .minimalist TextBlock.label, .minimalist Button TextBlock.fixedText, .minimalist ToggleButton TextBlock.fixedText, .minimalist CheckBox TextBlock.fixedText, .minimalist RadioButton TextBlock.fixedText, .minimalist MenuItem TextBlock.fixedText, .minimalist ComboBoxItem TextBlock.fixedText">
+        <Setter Property="IsVisible" Value="True" />
+        <Setter Property="MaxHeight" Value="Infinity" />
+    </Style>
+</Styles>

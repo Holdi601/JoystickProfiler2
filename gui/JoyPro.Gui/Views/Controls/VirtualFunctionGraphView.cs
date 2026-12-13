@@ -444,8 +444,9 @@ public sealed class VirtualFunctionGraphView : Control
             if (selected)
             {
                 Rect close = WireClose(wire);
+                // A bin, not an x: the click takes the wire out (asks first); x only ever closes.
                 context.DrawEllipse(DangerBrush, null, close.Center, 9, 9);
-                Text(context, "×", close.X + 5, close.Y + 1, TextBrush, 13, bold: true);
+                DrawBin(context, close.Center, 12, TextBrush);
             }
         }
         if (dragFrom != null)
@@ -456,8 +457,19 @@ public sealed class VirtualFunctionGraphView : Control
         }
     }
 
+    // The bin of Icon.Delete (24 x 24), size wide, centered on center: delete marks on the graph (they ask first).
+    private static readonly Geometry BinGeometry = StreamGeometry.Parse("M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z");
+
+    private static void DrawBin(DrawingContext context, Point center, double size, IBrush brush)
+    {
+        double scale = size / 24.0;
+        using (context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(center.X - size / 2, center.Y - size / 2)))
+            context.DrawGeometry(brush, null, BinGeometry);
+    }
+
     private void DrawNode(DrawingContext context, VfGraphNode node)
     {
+
         VirtualFunction f = node.Function;
         VfTypeInfo? type = VirtualFunctionCatalog.Get(f.Type);
         bool touched = SelectedWire != null && (ReferenceEquals(SelectedWire.From.Node, node) || ReferenceEquals(SelectedWire.To.Node, node));
@@ -465,7 +477,7 @@ public sealed class VirtualFunctionGraphView : Control
         context.DrawRectangle(f.Enabled ? HeaderBrush : OffHeaderBrush, null, new Rect(node.Bounds.X, node.Bounds.Y, node.Bounds.Width, 24), 6, 6);
         string name = f.Name.Length > 0 ? f.Name : type?.Name ?? f.Type;
         Text(context, Fit((type?.Icon ?? "?") + " " + name, VfGraphLayout.NodeWidth - 34), node.Bounds.X + 8, node.Bounds.Y + 4, TitleBrush, 12, bold: true);
-        Text(context, "×", node.Close.X + 4, node.Close.Y, TitleBrush, 14, bold: true);
+        DrawBin(context, node.Close.Center, 14, TitleBrush);
         string sub = f.Id + " · " + (type?.Name ?? f.Type) + (f.Enabled ? string.Empty : " · " + T("off")) + (node.ModesText.Length > 0 ? " · " + node.ModesText : string.Empty);
         Text(context, Fit(sub, VfGraphLayout.NodeWidth - 16), node.Bounds.X + 8, node.Bounds.Y + 27, DetailBrush, 10);
         foreach (VfGraphPort port in node.Inputs)

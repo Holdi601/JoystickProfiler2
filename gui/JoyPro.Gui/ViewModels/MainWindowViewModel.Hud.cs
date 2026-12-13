@@ -660,9 +660,13 @@ public sealed partial class MainWindowViewModel
     }
 
     [RelayCommand]
-    private void ResetHudLayout()
+    private async Task ResetHudLayoutAsync()
     {
+        if (!await ConfirmDeleteAsync(T("Reset the HUD places?"),
+                T("Every element goes back to its default place; your own places are removed."), "Reset places"))
+            return;
         hudLayout.Widgets.Clear();
+
         RebuildHudWidgets(HudWidgets.Where(w => w.Device != null).Select(w => w.Device!).ToList());
         foreach (HudWidget widget in HudWidgets)
             widget.RefreshVisibility();

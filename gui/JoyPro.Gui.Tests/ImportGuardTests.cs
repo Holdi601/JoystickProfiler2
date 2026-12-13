@@ -128,7 +128,8 @@ public sealed class ImportGuardTests
             Assert.Equal("Import (drop my changes for DCS)", question.ConfirmLabel);
             Assert.False(question.IsDanger);
             Assert.Contains("History", question.Message);
-            Assert.Equal(MainWindowViewModel.ConfirmImportUnexportedKey, question.DontAskKey);
+            // (2.7.10) Dropping unexported changes always asks: the question offers no "Do not ask again".
+            Assert.Equal(string.Empty, question.DontAskKey);
 
             string b3 = Engine(engine, folder, "--profile", folder.Profile, "relations", "show", "Button CP2 B3", "--text");
             string b1 = Engine(engine, folder, "--profile", folder.Profile, "relations", "show", "Button CP2 B1", "--text");
@@ -157,15 +158,12 @@ public sealed class ImportGuardTests
                     Assert.Single(asked, r => r.SecondaryLabel.Length > 0);
                     break;
                 case "import-dont-ask":
-                    // Switched off: the next import with a new unexported change imports without asking; Settings >
-                    // Confirmations switches it on again.
-                    Assert.False(vm.AskBeforeImportDropsChanges);
+                    // (2.7.10) It cannot be switched off any more: the next import with a new unexported change asks again.
+                    Assert.True(vm.AskBeforeImportDropsChanges);
                     Engine(engine, folder, "--profile", folder.Profile, "relations", "item", "move-to-input", "Button CP2 B1", "--node", "DCS:" + Warning + ":" + Apaches,
                         "--device", Panel, "--input", "JOY_BTN3", "--if-taken", "swap");
                     await vm.ImportDcsCommand.ExecuteAsync(null);
-                    Assert.Single(asked, r => r.SecondaryLabel.Length > 0);
-                    vm.AskBeforeImportDropsChanges = true;
-                    Assert.True(vm.AskBeforeImportDropsChanges);
+                    Assert.Equal(2, asked.Count(r => r.SecondaryLabel.Length > 0));
                     break;
                 default:
                     // What DCS still had came back (Warning on BTN 1 again): the question said so.

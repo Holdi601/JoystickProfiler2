@@ -594,6 +594,9 @@ public sealed partial class MainWindowViewModel
     [RelayCommand]
     private async Task ClearLocalLlmAsync()
     {
+        if (!await ConfirmDeleteAsync(T("Stop using your own model?"),
+                T("JoyPro forgets the server and model paths you gave; the files stay on the disk."), "Stop using them"))
+            return;
         EngineCommandResult? result = await RunEngineAsync(["llm", "use-local", "--clear"], includeProfile: false, mutatesProfile: false, busyLabel: N("Forgetting your own model..."), forceText: true);
         if (result == null)
             return;
@@ -609,7 +612,11 @@ public sealed partial class MainWindowViewModel
         LlmModelItem? model = SelectedLlmModel;
         if (model == null || IsLlmDownloading)
             return;
-        EngineCommandResult? result = await RunEngineAsync(["llm", "remove", model.Id], includeProfile: false, mutatesProfile: false, busyLabel: "Removing " + model.Label + "...", forceText: true);
+        if (!await ConfirmDeleteAsync(T("Remove the model {0}?", model.Label),
+                T("Its file is deleted from the disk; Download gets it again."), "Remove model"))
+            return;
+        EngineCommandResult? result = await RunEngineAsync(["llm", "remove", model.Id],
+ includeProfile: false, mutatesProfile: false, busyLabel: "Removing " + model.Label + "...", forceText: true);
         if (result != null)
             LlmDownloadText = result.ExitCode == 0 ? T("Removed {0}.", model.Label) : result.StandardError.Trim();
         await RefreshLlmStatusAsync();

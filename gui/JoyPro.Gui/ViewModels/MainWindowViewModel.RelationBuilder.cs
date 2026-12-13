@@ -899,7 +899,7 @@ public sealed partial class MainWindowViewModel
     // The empty box (an opened relation starts with it): where to start instead of an empty list.
     public bool ShowBuilderSearchStart => (BuilderSearchText ?? string.Empty).Trim().Length == 0;
 
-    public bool ShowBuilderSearchHint => BuilderSearchStatus.Length == 0 && !ShowBuilderSearchStart;
+    public bool ShowBuilderSearchHint => BuilderSearchStatus.Length == 0 && !ShowBuilderSearchStart && ShowExplanations;
 
     public string BuilderSearchStartText => SelectedRelation != null
         ? T("Type what to add: what it does or its name in the game (\"throttle\" also finds thrust and the collective). What JoyPro suggests for '{0}' by itself is under Suggested for this relation.", SelectedRelation.Name)

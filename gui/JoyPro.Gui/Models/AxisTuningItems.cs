@@ -34,9 +34,9 @@ public sealed class AxisTuningGroupItem : ObservableObject
     private bool isCurrent;
 }
 
-// One row of the axis curve manager's "Applies to" list: where a tuning is stored ("base", "game:DCS",
-// "plane:DCS:F-16C_50", "family:il2"), which game's response model edits and previews it, whether it is ticked and what
-// it uses today ("own curve", "same as ...", "uses DCS").
+// One row of the axis curve manager's "Applies to" list: where a tuning is stored ("device" = the device axis curve,
+// "base" = the relation curve, "game:DCS", "plane:DCS:F-16C_50", "family:il2"), which game's response model edits and
+// previews it, whether it is ticked and what it inherits today ("own curve", "same as ...", "inherits from DCS").
 public sealed class AxisTuningScopeItem : ObservableObject
 {
     public AxisTuningScopeItem(string scope, string label, string game, string plane, bool isShown = true)
@@ -52,10 +52,24 @@ public sealed class AxisTuningScopeItem : ObservableObject
     public bool IsChecked
     {
         get => isChecked;
-        set => SetProperty(ref isChecked, value);
+        set => SetProperty(ref isChecked, value && isAvailable);
     }
 
     private bool isChecked;
+
+    // False: the row cannot be saved now (the device axis curve of a relation without a bound axis); UsesText says why.
+    public bool IsAvailable
+    {
+        get => isAvailable;
+        set
+        {
+            if (SetProperty(ref isAvailable, value) && !value)
+                IsChecked = false;
+        }
+    }
+
+    private bool isAvailable = true;
+
 
     // A family row shows only where it applies (two of its games in the relation, or a curve stored for it).
     public bool IsShown
@@ -84,8 +98,9 @@ public sealed class AxisTuningScopeItem : ObservableObject
     private string usesTip = string.Empty;
 
     // What the row gets now and where it comes from (2.7.5 report: "difficult to tell if something is set from default or
-    // not"): "own" (set by you), "inherited" (its game's or the default curve), "detent" (detent mode bends the default
-    // curve), "blocked" (an own curve, its own or its game's, keeps detent mode off), "base" (the default curve row).
+    // not"): "own" (set by you), "inherited" (its game's, the relation curve or the device axis curve), "detent" (detent
+    // mode bends the relation curve), "blocked" (an own curve, its own or its game's, keeps detent mode off), "base" (the
+    // relation curve row with a curve of its own or nothing under it).
     public string StatusKind
     {
         get => statusKind;
@@ -155,7 +170,11 @@ public sealed class AxisTuningScopeItem : ObservableObject
 
     public string Plane { get; }
 
+    // The relation curve (stored in the bind itself).
     public bool IsBase => Scope == "base";
+
+    // The device axis curve of the bound axis: the layer under the relation curve (dead zone, saturation and curve only).
+    public bool IsDevice => Scope == "device";
 
     public bool IsFamily => Scope.StartsWith("family:", StringComparison.Ordinal);
 

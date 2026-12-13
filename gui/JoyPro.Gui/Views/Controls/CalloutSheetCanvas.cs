@@ -369,6 +369,7 @@ public sealed class CalloutSheetCanvas : Control
         Typeface regular = new(font, FontStyle.Normal, SheetStyle?.IsBold == true ? FontWeight.Bold : FontWeight.Normal), bold = new(font, FontStyle.Normal, FontWeight.Bold);
         Typeface plain = new(font);
         DrawLines(context, sheet, vm, pal);
+        DrawSpotTags(context, sheet, pal, bold);
         if (sheet.HasInset)
             DrawInset(context, sheet, pal, bold);
         foreach (CalloutTable table in sheet.Tables)
@@ -415,6 +416,41 @@ public sealed class CalloutSheetCanvas : Control
             context.DrawEllipse(fill, ring, c, r, r);
             DrawText(context, badge.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), bold, sheet.RowHeight * 0.36, ink,
                 new Rect(c.X - r, c.Y - r, r * 2, r * 2), center: true);
+            // (2.7.10) a hat's letters beside its number
+            string tag = CalloutLayouter.SpotTag(sheet.Tables.FirstOrDefault(t => t.Id == badge.Table));
+            if (tag.Length > 0)
+                DrawSpotTag(context, sheet, pal, bold, tag, new Point(c.X + r * 1.15, c.Y - r * 0.9), sheet.RowHeight * 0.36);
+        }
+    }
+
+    // (2.7.10) The letters of a hat ("TMS", "H3") right at its spot on the picture: which hat is which at a glance.
+    // topLeft = null: beside the spot (sheet units) on the side its line does not leave from (CalloutLayouter.TagCorner).
+    private void DrawSpotTag(DrawingContext context, CalloutSheet sheet, Palette pal, Typeface bold, string tag, Point? topLeft, double size,
+                             double[]? spot = null, double[]? next = null)
+    {
+        double viewSize = Math.Max(1, size * zoom);
+        if (viewSize < 3)
+            return;
+        using TextLayout layout = new(tag, bold, viewSize, Brushes.White, TextAlignment.Left, TextWrapping.NoWrap, TextTrimming.None);
+        double w = layout.WidthIncludingTrailingWhitespace + viewSize * 0.5, h = layout.Height + viewSize * 0.1;
+        double[]? at = topLeft == null && spot != null ? CalloutLayouter.TagCorner(spot, next, w / zoom, h / zoom, sheet.RowHeight * 0.13 * 1.8) : null;
+        Point corner = topLeft ?? (at == null ? new Point(0, 0) : ToView(at[0], at[1]));
+        Rect box = new(corner.X, corner.Y, w, h);
+        context.DrawRectangle(new SolidColorBrush(pal.Accent), new Pen(new SolidColorBrush(pal.Page), Math.Max(1, viewSize * 0.08)), box, box.Height / 2, box.Height / 2);
+        layout.Draw(context, new Point(box.X + viewSize * 0.25, box.Y + viewSize * 0.05));
+    }
+
+    private void DrawSpotTags(DrawingContext context, CalloutSheet sheet, Palette pal, Typeface bold)
+    {
+        foreach (CalloutTable t in sheet.Tables.Where(t => t.Known))
+        {
+            string tag = CalloutLayouter.SpotTag(t);
+            if (tag.Length == 0)
+                continue;
+            CalloutLine? line = sheet.LineOf(t.Id);
+            double[] spot = line != null && line.Points.Count > 0 ? line.Points[0] : sheet.SpotOf(t);
+            double[]? next = line != null && line.Points.Count > 1 ? line.Points[1] : null;
+            DrawSpotTag(context, sheet, pal, bold, tag, null, sheet.RowHeight * 0.46, spot, next);
         }
     }
 
@@ -951,7 +987,8 @@ public sealed class CalloutSheetCanvas : Control
                 e.Handled = true;
                 break;
             case Key.Delete when vm?.SelectedLine != null && Mode == DeviceCanvasMode.EditMarkers:
-                vm.DeleteLine(vm.SelectedLine);
+                _ = vm.DeleteLineAskedAsync(vm.SelectedLine);
+
                 e.Handled = true;
                 break;
             case Key.Escape when vm != null:

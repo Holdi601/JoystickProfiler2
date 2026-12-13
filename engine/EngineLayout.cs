@@ -527,6 +527,7 @@ namespace JoyPro.Engine
                 case "native": return "your devices directly";
                 case "xbox": return "a virtual Xbox pad";
                 case "virtual": return "the virtual joystick (vJoy)";
+                case "mixed": return "your devices plus virtual functions";
                 default: return mode;
             }
         }

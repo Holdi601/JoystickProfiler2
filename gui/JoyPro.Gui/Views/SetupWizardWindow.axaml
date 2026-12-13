@@ -373,7 +373,7 @@
                             <Button Content="{l:T 'Down'}" Command="{Binding PriorityDownCommand}" />
                             <Button Content="{l:T 'Equal with above'}" Command="{Binding MergeWithAboveCommand}" />
                             <Button Content="{l:T 'Own row'}" Command="{Binding SplitFromRowCommand}" ToolTip.Tip="{l:T 'The selected aircraft gets a row of its own below'}" />
-                            <Button Content="{l:T 'Remove'}" Command="{Binding RemovePriorityCommand}" />
+                            <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove'}" Command="{Binding RemovePriorityCommand}" />
                         </WrapPanel>
                         <ListBox ItemsSource="{Binding SelectedTier.Aircraft, FallbackValue={x:Null}}" SelectedItem="{Binding SelectedTierAircraft}" MaxHeight="120"
                                  IsVisible="{Binding HasTiers}" />
@@ -705,7 +705,7 @@
                                 <Button Content="{l:T 'Swap'}" Command="{Binding SwapSelectedCommand}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Button Content="{l:T 'Remove from the plan'}" Command="{Binding RemoveSelectedCommand}" />
+                                <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove from the plan'}" Command="{Binding RemoveSelectedCommand}" />
                                 <Button Content="{l:T 'Put back'}" Command="{Binding RestoreSelectedCommand}" />
                             </StackPanel>
                         </StackPanel>

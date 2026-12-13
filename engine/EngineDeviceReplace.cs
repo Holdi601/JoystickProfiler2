@@ -1017,6 +1017,8 @@ namespace JoyPro.Engine
                     MoveDeviceInstanceKeyEntries(InternalDataManagement.LocalJoystickPGUID, plan.OldDevice, plan.NewDevice);
                     // (2.7.7) the same product: its grips per aircraft too
                     EngineAircraftGrips.Rename(plan.OldDevice, plan.NewDevice);
+                    // and the device axis curves of its axes
+                    JoyPro.Engine.Axis.BindTuning.RenameDevice(plan.OldDevice, plan.NewDevice);
                 }
                 ReplaceLocalJoystickInstance(plan.OldDevice, plan.NewDevice);
             }

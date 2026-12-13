@@ -49,7 +49,8 @@ public sealed partial class MainWindowViewModel
     {
         DeviceReferenceService.EnginePath = EnginePath ?? string.Empty;
         DeviceReferenceService.ApplySettings();
-        DeviceReferenceViewModel reference = new() { CaptureService = joystickCaptureService };
+        DeviceReferenceViewModel reference = new() { CaptureService = joystickCaptureService, ConfirmDelete = ConfirmDeleteAsync };
+
         reference.ShowDetectedSpots = persistUiFiles && DeviceReferenceService.DetectedSpotsEnabled;
         reference.PersistDetectedSpots = persistUiFiles;
         ObserveDeviceReference(reference);

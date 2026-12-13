@@ -434,9 +434,13 @@ public sealed partial class MainWindowViewModel
     {
         if (group == null || group.Aircraft.Count == 0)
             return;
+        if (!await ConfirmDeleteAsync(T("Remove your detent values of {0}?", group.Label),
+                T("{0} go back to the game data. Ctrl+Z undoes it.", string.Join(", ", group.Aircraft.Select(a => a.Title))), "Reset"))
+            return;
         List<string> options = [];
         foreach ((string game, string plane, _, _, _, _) in group.Aircraft)
             options.AddRange(["--target", game + ":" + plane + "=default"]);
+
         await SetDetentAsync(options, T("{0}: back to the game data.", group.Label));
     }
 

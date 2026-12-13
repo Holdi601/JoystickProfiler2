@@ -191,7 +191,7 @@ flowchart LR
   controls.
 - **Your curve reaches the pad.** The dead zone, saturation, curve and invert of **Axis response** (Binds page) are
   applied to the pad stick or trigger. Tick only ACE COMBAT 8 under **Applies to** for a curve of its own. Else the
-  **Default curve** counts.
+  **Relation curve** counts.
 - **Pitch**: DCS's invert never reaches the pad. By default a stick pushed forward gives nose down. With "Pitch
   Controls: Inverted" in the game, untick Invert for ACE COMBAT 8 alone (Axis response, Applies to: ACE COMBAT 8).
 - **Roll the wrong way**: JoyPro passes roll straight through. Tick Invert on the roll relation for ACE COMBAT 8 alone.

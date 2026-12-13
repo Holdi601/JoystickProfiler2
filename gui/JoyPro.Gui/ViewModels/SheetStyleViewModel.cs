@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -336,9 +337,11 @@ public sealed partial class SheetStyleViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void DeletePreset()
+    private async Task DeletePresetAsync()
     {
         if (SelectedPreset is not { IsUser: true } choice)
+            return;
+        if (!await AskDeleteAsync(T("Delete your preset '{0}'?", choice.Title), T("Its file is deleted; the cheat sheets keep their look."), "Delete preset"))
             return;
         try
         {
@@ -367,9 +370,16 @@ public sealed partial class SheetStyleViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void RemoveModifier(SheetModifierRow? row)
+    private async Task RemoveModifierAsync(SheetModifierRow? row)
     {
-        if (row != null)
+        if (row != null && await AskDeleteAsync(T("Remove the modifier colour '{0}'?", row.Name), T("Its binds use the normal colour again."), "Remove"))
             Modifiers.Remove(row);
     }
+
+    // Asks before a delete (MainWindowViewModel.ConfirmDeleteAsync: every time, with the bin); null (tests): no question.
+    internal Func<string, string, string, Task<bool>>? ConfirmDelete { get; set; }
+
+    private Task<bool> AskDeleteAsync(string title, string message, string label) => ConfirmDelete?.Invoke(title, message, label) ?? Task.FromResult(true);
+
+
 }

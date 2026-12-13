@@ -176,6 +176,65 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
 
     // ------------------------------------------------------------------ showing a device
 
+    // ------------------------------------------------------------------ (2.7.10) the base part of a grip's device
+
+    // A grip on a base with switches and knobs of its own (the Orion 2 throttle base under F-15EX handles): one USB device,
+    // two pictures. The base's own picture and sheet are one click away from the grip's (same device, same binds).
+    [ObservableProperty] private bool showsBasePart;
+    private bool showingBasePart;
+    private (RefDevice Grip, RefDevice? Base, string Reason)? gripPart;
+
+    // The base whose own sheet can be shown for the shown grip; null when there is none (or the base is shown).
+    public RefDevice? SheetBase => ShowsBasePart || Model == null || IsGeneric ? null : DeviceReferenceService.Catalog.SheetBaseOf(Model);
+
+    public bool HasBasePart => ShowsBasePart || SheetBase != null;
+
+    public string BasePartButtonText => ShowsBasePart ? T("Show the grip") : T("Show the base");
+
+    public string BasePartTip => ShowsBasePart
+        ? T("Back to the grip's picture and its tables")
+        : T("The switches and knobs of the base ({0}) on the base's own picture", SheetBase?.Name ?? string.Empty);
+
+    partial void OnShowsBasePartChanged(bool value) => NotifyBasePart();
+
+    private void NotifyBasePart()
+    {
+        OnPropertyChanged(nameof(SheetBase));
+        OnPropertyChanged(nameof(HasBasePart));
+        OnPropertyChanged(nameof(BasePartButtonText));
+        OnPropertyChanged(nameof(BasePartTip));
+    }
+
+    public async Task ShowBasePartAsync()
+    {
+        RefDevice? baseModel = SheetBase;
+        if (baseModel == null || Model == null)
+            return;
+        RefDevice? grip = DeviceReferenceService.Catalog.Find(Model.Id) ?? Model;
+        gripPart = (grip, BaseModel, MatchReason);
+        showingBasePart = true;
+        try
+        {
+            ShowsBasePart = true;
+            await ShowAsync(baseModel, null, DeviceName, T("the base of {0}", grip.Name), generic: false);
+        }
+        finally
+        {
+            showingBasePart = false;
+        }
+        NotifyBasePart();
+    }
+
+    public async Task ShowGripPartAsync()
+    {
+        if (gripPart is not { } part)
+            return;
+        ShowsBasePart = false;
+        gripPart = null;
+        await ShowAsync(part.Grip, part.Base, DeviceName, part.Reason, generic: false);
+        NotifyBasePart();
+    }
+
     public Task ShowModelAsync(string modelId, string device = "")
     {
         DeviceCatalog catalog = DeviceReferenceService.Catalog;
@@ -206,13 +265,19 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
             return ShowClassAsync(knownModelId[DeviceReferenceService.ClassChoicePrefix.Length..], device, T("the kind of device you picked"));
         }
         RefDevice? known = string.IsNullOrWhiteSpace(knownModelId) || knownModelId.StartsWith("generic", StringComparison.OrdinalIgnoreCase) ? null : catalog.Find(knownModelId);
+        // (issue #17) A grip that reports as a USB device of its own (the VKB grip on the Rhino's VKB adapter): this device
+        // is the plain base; the answer is complete (no grip asked again), the base's grips stay on offer with it picked.
+        RefDevice? ownDeviceGrip = known != null && !ReferenceEquals(catalog.DeviceModelOf(known), known) ? known : null;
+        if (ownDeviceGrip != null)
+            known = catalog.DeviceModelOf(ownDeviceGrip);
+        ownDeviceGripPicked = pickedGrip ? ownDeviceGrip : null;
         DeviceMatch match = known != null
             ? new DeviceMatch { Model = known, BaseModel = catalog.BaseOf(known), Method = "engine", Reason = pickedGrip ? T("the one you picked for this device") : T("the grip or model set for this device") }
             : DeviceReferenceService.Identify(probe);
         // The engine's pick is checked like an own identification: a grip it only guessed is asked for.
         DeviceQuestion? question = pickedGrip ? null : DeviceChoices.Question(match, probe, catalog);
         // (2.7.7) The user said it is the base (of several devices of the AB9's name): its grip is asked next.
-        if (pickedGrip && known is { Kind: "base" } && catalog.GripsOf(known.Id).Count > 1)
+        if (pickedGrip && ownDeviceGrip == null && known is { Kind: "base" } && catalog.GripsOf(known.Id).Count > 1)
         {
             DeviceProbe single = new() { VidPid = probe.VidPid, ProductName = probe.ProductName, InstanceName = probe.InstanceName, Buttons = probe.Buttons, Hats = probe.Hats, Axes = probe.Axes, Related = probe.Related };
             question = DeviceChoices.Question(new DeviceMatch { BaseModel = known, Choices = catalog.GripsOf(known.Id), Method = "choice" }, single, catalog);
@@ -228,6 +293,11 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         if (known != null && pickedGrip && known.IsGrip)
         {
             foreach (RefDevice grip in catalog.GripsOf(known.Base))
+                GripChoices.Add(grip);
+        }
+        if (ownDeviceGrip != null && pickedGrip)
+        {
+            foreach (RefDevice grip in catalog.GripsOf(ownDeviceGrip.Base))
                 GripChoices.Add(grip);
         }
         // The grip (or model) choice next to the picture: the candidates, most likely first.
@@ -292,7 +362,8 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
             // A base shown while JoyPro asks for its grip: its own axes plus what the device reports.
             // Any other model: the axes the device reports beyond the catalog's (a panel's Slider 1/2), so every axis gets
             // a table to attach. Not its buttons: VKB and Virpil report up to 128 virtual ones.
-            if (lastProbe != null && !string.IsNullOrEmpty(device) && (lastProbe.Buttons > 0 || lastProbe.Hats > 0 || lastProbe.Axes is { Count: > 0 }))
+            // (2.7.10: not the base part of a grip's device: the grip's inputs are on the grip's sheet)
+            if (!showingBasePart && lastProbe != null && !string.IsNullOrEmpty(device) && (lastProbe.Buttons > 0 || lastProbe.Hats > 0 || lastProbe.Axes is { Count: > 0 }))
             {
                 bool everything = !copy.AllControls.Any() || copy.Kind == "base";
                 RefDevice reported = DeviceGeneric.Model(lastProbe, copy.Kind is "other" ? "panel" : copy.Kind == "base" ? "stick" : copy.Kind);
@@ -306,14 +377,20 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
             AddHatPresses(copy);
             Model = copy;
             BaseModel = shownBase;
+            if (!showingBasePart)
+            {
+                ShowsBasePart = false;
+                gripPart = null;
+            }
             DeviceName = device ?? string.Empty;
             IsGeneric = generic;
             MatchReason = reason ?? string.Empty;
             Title = shown.Name;
             Subtitle = SubtitleOf(copy);
-            SelectedGrip = GripChoices.Contains(shown) ? shown : null;
+            SelectedGrip = GripChoices.Contains(shown) ? shown
+                : ownDeviceGripPicked != null && GripChoices.Contains(ownDeviceGripPicked) && string.Equals(ownDeviceGripPicked.Base, shown.Id, StringComparison.OrdinalIgnoreCase) ? ownDeviceGripPicked : null;
             legendTexts = DeviceReferenceService.LegendTexts(shown.Id);
-            Schematic = DeviceReferenceService.Schematic(Model);
+            Schematic = DeviceReferenceService.SheetSchematic(Model);
             DeviceClass = forcedClass is { Length: > 0 } ? forcedClass : generic && lastProbe != null ? DeviceClasses.Guess(lastProbe) : DeviceClasses.Of(shown);
             ClassSchematic = DeviceClasses.Drawing(DeviceClass, copy.Hand, null);
             Status = string.Empty;
@@ -513,9 +590,15 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         if (value == null || updating || Model == null || string.Equals(value.Id, Model.Id, StringComparison.OrdinalIgnoreCase))
             return;
         ClearQuestion();
-        _ = ShowAsync(value, DeviceReferenceService.Catalog.BaseOf(value), DeviceName, "grip picked by you", generic: false);
+        // (issue #17) a grip that reports as a USB device of its own: the plain base is shown, the pick stays picked
+        RefDevice shownModel = DeviceReferenceService.Catalog.DeviceModelOf(value);
+        ownDeviceGripPicked = ReferenceEquals(shownModel, value) ? null : value;
+        _ = ShowAsync(shownModel, ownDeviceGripPicked == null ? DeviceReferenceService.Catalog.BaseOf(value) : null, DeviceName, "grip picked by you", generic: false);
         GripChosen?.Invoke(this, value);
     }
+
+    // (issue #17) The grip picked for this device that reports as a USB device of its own (the device shows the plain base).
+    private RefDevice? ownDeviceGripPicked;
 
     // The switch next to the picture ("Product photo of this device") is this device's answer: on = yes, off = no.
     partial void OnVendorPhotosEnabledChanged(bool value)
@@ -959,11 +1042,28 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         }
     }
 
+    // Asks before a delete (MainWindowViewModel.ConfirmDeleteAsync: every time, with the bin); null (tests): no question.
+
+    // The marker assistant asks with it too.
+    internal Func<string, string, string, Task<bool>>? ConfirmDelete { get; set; }
+
     [RelayCommand]
-    private void ResetMarkers()
+    private async Task ResetMarkersAsync()
     {
         if (Model == null || loadedPicture == null)
             return;
+        if (ConfirmDelete != null && !await ConfirmDelete(T("Remove your marker positions on this picture?"), T("JoyPro's positions come back for {0}.", DeviceName), "Reset markers"))
+            return;
+        ResetMarkersNow();
+    }
+
+    // Without the question (the Lay out page asked already).
+    internal void ResetMarkersNow()
+    {
+        if (Model == null || loadedPicture == null)
+            return;
+
+
         if (loadedPicture.HasPhotoFrame)
             DeviceReferenceService.RemoveUserLayout(Model.Id, loadedPicture.Key);
         else
@@ -1038,6 +1138,8 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
     private async Task RemoveUserPhotoAsync()
     {
         if (Model == null)
+            return;
+        if (ConfirmDelete != null && !await ConfirmDelete(T("Remove your photo of {0}?", DeviceName), T("Your photo and your marker positions on it are deleted; JoyPro's picture shows again."), "Remove photo"))
             return;
         DeviceReferenceService.RemoveUserPhoto(Model.Id, DeviceName);
         updating = true;
@@ -1284,7 +1386,7 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
             return;
         Dictionary<string, double[]> placed = Markers.Where(m => m.IsPlaced).ToDictionary(m => m.Id, m => new[] { m.X, m.Y }, StringComparer.OrdinalIgnoreCase);
         string? selected = SelectedMarker?.Id;
-        Schematic = DeviceReferenceService.Schematic(Model);
+        Schematic = DeviceReferenceService.SheetSchematic(Model);
         RebuildMarkers();
         foreach (ReferenceMarker marker in Markers)
         {
@@ -1347,7 +1449,11 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         _ = RefreshDetectedSpotsAsync();
     }
 
-    partial void OnModelChanged(RefDevice? value) => OnPropertyChanged(nameof(HasModel));
+    partial void OnModelChanged(RefDevice? value)
+    {
+        OnPropertyChanged(nameof(HasModel));
+        NotifyBasePart();
+    }
 
     partial void OnSchematicChanged(DeviceSchematic? value) => NotifyCanvasPicture();
 

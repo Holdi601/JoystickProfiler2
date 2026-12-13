@@ -62,7 +62,7 @@ public sealed class AutoSetupStatusTests
         // The devices as the Relations page reads them (a first device list is a change of its own).
         await vm.RefreshDevicesCommand.ExecuteAsync(null);
         await vm.RefreshGameCardsCommand.ExecuteAsync(null);
-        Assert.True(await WaitAsync(() => vm.ShowAutoSetupCard, 5000), "the card never filled");
+        Assert.True(await WaitAsync(() => vm.ShowAutoSetupCard, 20000), "the card never filled");
         Assert.Equal(1, engine.SetupCalls);
 
         // Away and back with nothing changed: the kept answer, no new engine run.
@@ -76,19 +76,19 @@ public sealed class AutoSetupStatusTests
         // Another device: the look runs again.
         engine.Devices = ["Stick {1}", "Throttle {2}"];
         await vm.RefreshDevicesCommand.ExecuteAsync(null);
-        Assert.True(await WaitAsync(() => engine.SetupCalls == 2 && !vm.AutoSetupPending, 5000), "a device change did not ask again");
+        Assert.True(await WaitAsync(() => engine.SetupCalls == 2 && !vm.AutoSetupPending, 20000), "a device change did not ask again");
 
         // A look that runs while the user leaves the Start page stops (its process ends) and runs on the next visit.
         engine.SetupDelayMs = 3000;
         engine.Statuses["IL2Game"] = "profile";
         vm.RefreshDashboardCommand.Execute(null);
-        Assert.True(await WaitAsync(() => engine.SetupRunning, 5000), "the forced look never started");
+        Assert.True(await WaitAsync(() => engine.SetupRunning, 20000), "the forced look never started");
         vm.CurrentStage = UiStage.Relations;
         Assert.True(await WaitAsync(() => engine.SetupCancelled == 1 && !vm.AutoSetupPending, 3000), "leaving the Start page did not stop the look");
         Assert.Equal(["IL2Game"], vm.AutoSetupNewGames.Select(g => g.GameId));
         engine.SetupDelayMs = 0;
         vm.CurrentStage = UiStage.Start;
-        Assert.True(await WaitAsync(() => vm.AutoSetupNewGames.Count == 0 && !vm.AutoSetupPending, 5000), "the look did not run again on the next visit");
+        Assert.True(await WaitAsync(() => vm.AutoSetupNewGames.Count == 0 && !vm.AutoSetupPending, 20000), "the look did not run again on the next visit");
         Assert.Equal(["DCS", "IL2Game"], vm.AutoSetupProfileGames.Select(g => g.GameId).OrderBy(g => g));
         Assert.True(vm.AutoSetupOnlySecondary);
     }

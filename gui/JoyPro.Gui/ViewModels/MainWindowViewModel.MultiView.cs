@@ -234,10 +234,14 @@ public sealed partial class MainWindowViewModel
     }
 
     [RelayCommand]
-    private void RemoveMultiView()
+    private async Task RemoveMultiViewAsync()
     {
         if (multiView == null || SelectedMultiViewItem == null)
             return;
+        if (!await ConfirmDeleteAsync(T("Remove the view '{0}' from the page?", SelectedMultiViewItem.Title),
+                T("The other views of the page stay."), "Remove view"))
+            return;
+
         multiView.Items.Remove(SelectedMultiViewItem.Item);
         MultiViewItems.Remove(SelectedMultiViewItem);
         SelectedMultiViewItem = null;
@@ -278,7 +282,7 @@ public sealed partial class MainWindowViewModel
     {
         if (multiView == null)
             return;
-        if (!await ConfirmAsync(T("Remove the page with several views?"), T("The device shows its one picture again; the views' markers, tables and lines stay with their pictures."), T("Remove page")))
+        if (!await ConfirmDeleteAsync(T("Remove the page with several views?"), T("The device shows its one picture again; the views' markers, tables and lines stay with their pictures."), T("Remove page")))
             return;
         MultiViewStore.Delete(multiView.Model);
         multiView = null;

@@ -76,8 +76,11 @@ public sealed partial class DevicePictureItem : ObservableObject
     // made by the program. The places that show the device follow it; the choice is already kept.
     public event EventHandler<string>? ModeChosen;
 
-    // The switch: JoyPro's drawing / the original picture / my own picture (a radio button that is cleared changes
-    // nothing; a test may clear the shown one: the drawing then).
+    // The switch: JoyPro's drawing / the original picture / my own picture. Only a radio button the user checks
+    // chooses; one that is cleared changes nothing. (2.7.10, GitHub #12) The bar is one control whose DataContext follows
+    // the shown device: on the way to the next device the radio group cleared "Original picture" while its binding still
+    // pointed at the previous device, and "cleared = back to the drawing" kept the drawing for that model; every picked
+    // photo was the drawing again after the next device (and after a restart).
     public bool ShowsDrawing
     {
         get => Mode == Services.DevicePictureChoice.Drawing;
@@ -85,8 +88,6 @@ public sealed partial class DevicePictureItem : ObservableObject
         {
             if (value)
                 Choose(Services.DevicePictureChoice.Drawing);
-            else if (ShowsDrawing)
-                Choose(HasPicture ? Services.DevicePictureChoice.Photo : HasOwnPicture ? Services.DevicePictureChoice.Own : Services.DevicePictureChoice.Drawing);
         }
     }
 
@@ -97,8 +98,6 @@ public sealed partial class DevicePictureItem : ObservableObject
         {
             if (value)
                 Choose(Services.DevicePictureChoice.Photo);
-            else if (ShowsPicture)
-                Choose(Services.DevicePictureChoice.Drawing);
         }
     }
 
@@ -109,8 +108,6 @@ public sealed partial class DevicePictureItem : ObservableObject
         {
             if (value)
                 Choose(Services.DevicePictureChoice.Own);
-            else if (ShowsOwn)
-                Choose(Services.DevicePictureChoice.Drawing);
         }
     }
 

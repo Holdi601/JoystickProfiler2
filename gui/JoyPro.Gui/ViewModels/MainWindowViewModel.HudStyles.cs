@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JoyPro.Gui.Models;
@@ -221,11 +223,15 @@ public sealed partial class MainWindowViewModel
     }
 
     [RelayCommand]
-    private void DeleteHudStyle()
+    private async Task DeleteHudStyleAsync()
     {
         if (!HudStyleIsOwn || SelectedHudStyleOption == null)
             return;
         string name = SelectedHudStyleOption.Id[HudStyleOwnPrefix.Length..];
+        if (!await ConfirmDeleteAsync(T("Delete your HUD style '{0}'?", name),
+                T("The style leaves the list and the elements that use it; the HUD keeps its look."), "Delete style"))
+            return;
+
         hudLayout.UserStyles.RemoveAll(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase));
         foreach (HudWidget widget in HudWidgets.Where(w => w.HasOwnStyle && string.Equals(w.OwnStyleName, name, StringComparison.OrdinalIgnoreCase)))
             widget.SetOwnStyle(null);

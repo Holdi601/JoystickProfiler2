@@ -90,8 +90,8 @@ public sealed partial class MainWindowViewModel : IVfGraphHost
     {
         if (item == null || VirtualFunctionGame == null)
             return;
-        if (!await ConfirmAsync(T("Remove the mode {0}?", item.Name), T("Functions that work only in {0} then work in every mode, mode switches lose it as a target, and modes that inherit from it inherit from its parent.", item.Name),
-                T("Remove"), isDanger: true))
+        if (!await ConfirmDeleteAsync(T("Remove the mode {0}?", item.Name), T("Functions that work only in {0} then work in every mode, mode switches lose it as a target, and modes that inherit from it inherit from its parent.", item.Name),
+                T("Remove")))
             return;
         await RunModesAsync(["vjoy", "modes", "remove", "--game", VirtualFunctionGame.Id, "--name", item.Name], T("Removing the mode {0}...", item.Name));
     }
@@ -215,7 +215,11 @@ public sealed partial class MainWindowViewModel : IVfGraphHost
         VirtualFunction? consumer = VirtualFunctionGraph.FirstOrDefault(f => f.Id == consumerId);
         if (consumer == null || game.Length == 0)
             return false;
+        if (!await ConfirmDeleteAsync(T("Remove the wire into {0} of {1}?", inputRole, consumer.Name),
+                T("The input {0} of {1} is free again; both functions stay.", inputRole, consumer.Name), "Remove wire"))
+            return false;
         EngineCommandResult? result = await RunEngineAsync(["vjoy", "functions", "set", "--game", game, "--id", consumerId, "--input", inputRole + "="],
+
             includeProfile: true, mutatesProfile: true, busyLabel: T("Disconnecting {0}...", consumer.Name), forceText: false);
         bool ok = result != null && result.ExitCode == 0;
         VirtualFunctionMessage = result == null ? string.Empty : ok ? T("{0}: the input {1} is free again.", consumer.Name, inputRole) : T("Not changed: {0}", FirstLine(result.StandardError));

@@ -1272,7 +1272,11 @@
     "moza-ab9",
     "realsim-fssb-r3-lighting",
     "realsim-fssb-r3-ultra",
-    "realsim-fssb-r3-warthog"
+    "realsim-fssb-r3-warthog",
+    "virpil-mongoost-50cm3-base",
+    "virpil-mongoost-50cm2-base",
+    "virpil-warbrd-base",
+    "virpil-warbrd-d-base"
    ],
    "identify": {
     "vidPids": [
@@ -1281,7 +1285,7 @@
     "names": [
      "HOTAS Warthog Joystick"
     ],
-    "note": "Reports as the Warthog joystick; no way to tell grips apart by USB id. Compatible with HOTAS Warthog and HOTAS Cougar bases."
+    "note": "Reports as the Warthog joystick; no way to tell grips apart by USB id. Compatible with HOTAS Warthog and HOTAS Cougar bases. On a Virpil base (TM grip adapter) it reports through the base with the base's USB id (3344:838E 'R-VPC Stick MT-50CM3': 2 axes, 19 buttons, 1 hat, the Warthog's shape)."
    },
    "image": "https://www.thrustmaster.com/wp-content/uploads/2023/03/stickFA18product-pichi-768x768-1.webp",
    "productUrl": "https://www.thrustmaster.com/products/f-a-18c-hornet-hotas-add-on-grip/",
@@ -1494,7 +1498,11 @@
     "moza-ab9",
     "realsim-fssb-r3-lighting",
     "realsim-fssb-r3-ultra",
-    "realsim-fssb-r3-warthog"
+    "realsim-fssb-r3-warthog",
+    "virpil-mongoost-50cm3-base",
+    "virpil-mongoost-50cm2-base",
+    "virpil-warbrd-base",
+    "virpil-warbrd-d-base"
    ],
    "identify": {
     "vidPids": [
@@ -1503,7 +1511,7 @@
     "names": [
      "HOTAS Warthog Joystick"
     ],
-    "note": "Reports as the Warthog joystick. 7-10 = left slotted 4-way, 11-14 = cross-shaped 4-way, 15-18/19 = front thumb lever; exact switch names (TMS/DMS/CMS) assumed from Warthog/TARGET convention."
+    "note": "Reports as the Warthog joystick. 7-10 = left slotted 4-way, 11-14 = cross-shaped 4-way, 15-18/19 = front thumb lever; exact switch names (TMS/DMS/CMS) assumed from Warthog/TARGET convention. On a Virpil base (TM grip adapter) it reports through the base with the base's USB id (3344:838E 'R-VPC Stick MT-50CM3': 2 axes, 19 buttons, 1 hat, the Warthog's shape)."
    },
    "image": "https://www.thrustmaster.com/wp-content/uploads/2023/03/F16CviperProduct-pichi-768x768-1.webp",
    "productUrl": "https://www.thrustmaster.com/products/f-16c-viper-hotas-add-on-grip/",

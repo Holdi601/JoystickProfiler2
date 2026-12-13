@@ -240,7 +240,7 @@ public sealed class RelationFiltersTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task RemovingAnAction_AsksFirst_DoNotAskAgain_SettingsAsksAgain()
+    public async Task RemovingAnAction_AsksEveryTime_NoDoNotAskAgain()
     {
         BuilderFakeEngine fake = new();
         MainWindowViewModel vm = await RelationBuilderTests.CreateVmAsync(fake);
@@ -248,38 +248,28 @@ public sealed class RelationFiltersTests : IAsyncLifetime
         await RelationBuilderTests.WaitForAsync(() => vm.RelationNodes.Count > 0);
         List<ConfirmRequest> asked = [];
         bool answer = false;
-        bool tickDontAsk = false;
         vm.ConfirmHandler = request =>
         {
             asked.Add(request);
-            request.DontAskAgain = tickDontAsk;
             return Task.FromResult(answer);
         };
         RelationNodeItem node = vm.RelationNodes[0];
 
         await vm.RemoveNodeCommand.ExecuteAsync(node);
         ConfirmRequest question = Assert.Single(asked);
-        Assert.Equal("Remove this action?", question.Title);
-        Assert.Equal(MainWindowViewModel.ConfirmRemoveActionKey, question.DontAskKey);
-        Assert.Contains("Flare", question.Message);
+        Assert.StartsWith("Remove the action", question.Title);
+        Assert.Contains("Flare", question.Title);
+        // Deleting always asks (the owner's rule, GitHub #16): the bin, no "Do not ask again".
+        Assert.True(question.IsDelete);
+        Assert.Equal(string.Empty, question.DontAskKey);
         Assert.DoesNotContain(fake.Calls, c => AxisTuningTests.Seq(c, "relations", "item", "remove"));
 
         answer = true;
-        tickDontAsk = true;
         await vm.RemoveNodeCommand.ExecuteAsync(node);
         Assert.Equal(2, asked.Count);
         Assert.Contains(fake.Calls, c => AxisTuningTests.Seq(c, "relations", "item", "remove"));
-        Assert.False(vm.AskBeforeRemovingAction);
-        Assert.True(vm.HasSwitchedOffConfirmations);
 
-        // Not asked any more.
-        await vm.RemoveNodeCommand.ExecuteAsync(node);
-        Assert.Equal(2, asked.Count);
-
-        // Settings > Confirmations: asked again.
-        vm.AskAllConfirmationsAgainCommand.Execute(null);
-        Assert.True(vm.AskBeforeRemovingAction);
-        answer = false;
+        // Asked again the next time.
         await vm.RemoveNodeCommand.ExecuteAsync(node);
         Assert.Equal(3, asked.Count);
     }

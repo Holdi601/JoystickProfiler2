@@ -83,9 +83,20 @@ internal static class Program
                 string file = Path.Combine(strings, lang + ".json");
                 Dictionary<string, string[]> table = LocFiles.Read(file);
                 Dictionary<string, string[]> incoming = LocFiles.Read(Required(options, "in"));
+                // Plural forms only where the code asks Loc.Plural (the keys de.json keeps as arrays): a translator (or the
+                // local model) that answers a T("... {0} rows?") text with forms gets one string, the plural one (T reads
+                // only the first entry; these texts are shown for several items).
+                HashSet<string> pluralKeys = lang == "de" ? [] : LocFiles.Read(Path.Combine(strings, "de.json"))
+                    .Where(e => e.Value.Length > 1).Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
                 int added = 0, problems = 0;
-                foreach ((string key, string[] forms) in incoming)
+                foreach ((string key, string[] read) in incoming)
                 {
+                    string[] forms = read;
+                    if (read.Length > 1 && lang != "de" && !pluralKeys.Contains(key))
+                    {
+                        forms = [read[1]];
+                        LocFiles.PluralKeys.Remove(key);
+                    }
                     if (forms.All(f => f.Length == 0))
                         continue;
                     List<string> issues = LocFiles.Check(key, forms);

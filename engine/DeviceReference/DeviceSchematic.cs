@@ -302,9 +302,26 @@ namespace JoyPro.DeviceReference
 
         public static DeviceSchematic Build(RefDevice model, RefDevice baseModel)
         {
+            return Build(model, baseModel, true);
+        }
+
+        // (2.7.10) The drawing of a grip for its sheet: a base with controls of its own (an Orion 2 throttle base's
+        // switches and knobs) gets a sheet of its own (DeviceCatalog.SheetBaseOf), so its buttons are not crammed into
+        // a made-up "base" box of the grip's drawing; the base's axes stay with the grip (its levers / gimbal).
+        public static DeviceSchematic ForSheet(RefDevice model, DeviceCatalog catalog)
+        {
             if (model == null)
                 throw new ArgumentNullException("model");
-            List<Element> elements = Elements(model, baseModel);
+            RefDevice baseModel = catalog == null ? null : catalog.BaseOf(model);
+            return Build(model, baseModel, catalog == null || catalog.SheetBaseOf(model) == null);
+        }
+
+        // baseButtons = false: the base's buttons (and the grip's entries of the base's buttons) are left out.
+        public static DeviceSchematic Build(RefDevice model, RefDevice baseModel, bool baseButtons)
+        {
+            if (model == null)
+                throw new ArgumentNullException("model");
+            List<Element> elements = Elements(model, baseModel, baseButtons);
             string shape = ShapeOf(model);
             string hand = (model.Hand ?? "none").ToLowerInvariant();
             Canvas canvas = new Canvas();
@@ -427,16 +444,22 @@ namespace JoyPro.DeviceReference
             public bool Mirror;
             public string Region = string.Empty;
             public int Order;
+            public string Hotas = string.Empty;
         }
 
         // The parts of a model (and of its base, for a grip): its controls grouped as physical parts, in vocabulary
         // order.
-        private static List<Element> Elements(RefDevice model, RefDevice baseModel)
+        private static List<Element> Elements(RefDevice model, RefDevice baseModel, bool baseButtons = true)
         {
             List<RefControl> controls = model.Axes.Concat(model.Controls).Select(c => c.Clone()).ToList();
+            if (baseModel != null && !baseButtons)
+            {
+                HashSet<string> onBase = DeviceCatalog.BaseSheetInputs(baseModel);
+                controls = controls.Where(c => c.Input.Length == 0 || !onBase.Contains(c.Input)).ToList();
+            }
             if (baseModel != null)
             {
-                foreach (RefControl c in baseModel.Axes.Concat(baseModel.Controls))
+                foreach (RefControl c in baseButtons ? baseModel.Axes.Concat(baseModel.Controls) : baseModel.Axes.Where(a => !DeviceCatalog.IsBaseKnob(a)))
                 {
                     bool known = c.Input.Length > 0 ? controls.Any(x => string.Equals(x.Input, c.Input, StringComparison.OrdinalIgnoreCase))
                         : controls.Any(x => string.Equals(x.Control, c.Control, StringComparison.OrdinalIgnoreCase));
@@ -468,9 +491,29 @@ namespace JoyPro.DeviceReference
                 string role = DeviceVocabulary.ElementName(element.Id);
                 element.Role = role;
                 element.Name = labels.Count == 1 ? labels[0] : labels.Count > 1 ? CommonLabel(labels, role) : role;
+                // (2.7.10) No printed label: the real-HOTAS position the part stands in for ("TMS hat", not "Hat 3").
+                element.Hotas = HotasOf(element);
+                if (labels.Count == 0 && element.Hotas.Length > 0)
+                    element.Name = DeviceVocabulary.ElementName(element.Hotas);
                 element.R = Radius.ContainsKey(element.Type) ? Radius[element.Type] : 20;
             }
             return list.OrderBy(e => e.SortKey, StringComparer.Ordinal).ToList();
+        }
+
+        // The real-HOTAS part the part's controls stand in for (their "hotas" entries), when most of its directions agree
+        // on one ("stick.hat.tms"); empty otherwise (a hat whose press alone stands in for a button).
+        private static string HotasOf(Element element)
+        {
+            if (element.Controls.Count == 0)
+                return string.Empty;
+            List<string> parts = element.Controls.Where(c => c.Hotas.Length > 0).Select(c => DeviceVocabulary.ElementOf(c.Hotas)).Where(p => p.Length > 0).ToList();
+            if (parts.Count < 2)
+                return string.Empty;
+            IGrouping<string, string> most = parts.GroupBy(p => p, StringComparer.OrdinalIgnoreCase).OrderByDescending(g => g.Count()).First();
+            if (most.Count() * 2 < element.Controls.Count || string.Equals(most.Key, element.Id, StringComparison.OrdinalIgnoreCase))
+                return string.Empty;
+            // (only a part of the same kind: a hat that stands in for a hat)
+            return DeviceVocabulary.ElementType(most.Key) == element.Type ? most.Key.ToLowerInvariant() : string.Empty;
         }
 
         private static string CommonLabel(List<string> labels, string fallback)
@@ -491,7 +534,7 @@ namespace JoyPro.DeviceReference
                 Type = element.Type,
                 Name = element.Name,
                 Role = string.Equals(element.Name, element.Role, StringComparison.OrdinalIgnoreCase) ? string.Empty : element.Role,
-                Short = DeviceVocabulary.ShortName(element.Id, element.Name),
+                Short = DeviceVocabulary.ShortName(element.Hotas.Length > 0 ? element.Hotas : element.Id, element.Name),
                 Number = number,
                 X = Clamp01(element.X / canvas.Width),
                 Y = Clamp01(element.Y / canvas.Height),

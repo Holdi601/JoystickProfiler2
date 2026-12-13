@@ -289,6 +289,11 @@ namespace JoyPro.Engine
             if (EngineCalloutRenderer.IsCalloutLayout(layoutPath))
             {
                 RenderCalloutLayout(result, joystick, layoutPath, planeTargets, includePlaneExports, includeOverview, visualOptions);
+                // (2.7.10) a grip on a base with switches and knobs of its own: the base's page from its own picture
+                string baseName;
+                string baseLayout = BaseSheetLayout(layoutPath, out baseName);
+                if (baseLayout != null)
+                    RenderCalloutLayout(result, joystick, baseLayout, planeTargets, includePlaneExports, includeOverview, visualOptions, " - base", baseName);
                 return;
             }
 
@@ -676,6 +681,22 @@ namespace JoyPro.Engine
 
         // ------------------------------------------------------------------ callout sheets (tables and lines)
 
+        // (2.7.10) JoyPro's sheet of the base of the grip a device layout shows, when the base has switches and knobs of
+        // its own (DeviceCatalog.SheetBaseOf); null otherwise.
+        internal static string BaseSheetLayout(string layoutPath, out string baseName)
+        {
+            baseName = string.Empty;
+            string modelId = LayoutModelOf(layoutPath);
+            if (modelId.Length == 0)
+                return null;
+            JoyPro.DeviceReference.DeviceCatalog catalog = Program.LoadReferenceCatalog();
+            JoyPro.DeviceReference.RefDevice baseModel = catalog.SheetBaseOf(catalog.Find(modelId));
+            if (baseModel == null)
+                return null;
+            baseName = baseModel.Name;
+            return GripDrawingLayout(baseModel.Id);
+        }
+
         private static void RenderCalloutLayout(
             LayoutRenderResult result,
             string joystick,
@@ -683,7 +704,9 @@ namespace JoyPro.Engine
             List<KeyValuePair<string, string>> planeTargets,
             bool includePlaneExports,
             bool includeOverview,
-            LayoutVisualOptions options)
+            LayoutVisualOptions options,
+            string fileSuffix = "",
+            string deviceTitle = null)
         {
             JoyPro.DeviceReference.DeviceLayoutSet set;
             try
@@ -702,8 +725,10 @@ namespace JoyPro.Engine
                 return;
             }
             string alias = ResolveJoystickAlias(joystick);
+            string title = string.IsNullOrEmpty(deviceTitle) ? alias : deviceTitle;
             result.RenderedJoysticks.Add(joystick);
-            result.JoystickLayouts[joystick] = NormalizePath(layoutPath);
+            if (string.IsNullOrEmpty(fileSuffix))
+                result.JoystickLayouts[joystick] = NormalizePath(layoutPath);
             // The device's own sheet style (its sheet's "style") replaces the run's; its drawing style paints the picture.
             options = options.WithDeviceStyle(sheet.Style);
             JoyPro.DeviceReference.DrawingStyle previousDrawing = EngineCalloutRenderer.ExportStyle;
@@ -719,8 +744,8 @@ namespace JoyPro.Engine
                     {
                         string planeDir = Path.Combine(result.ExportPath, target.Key, target.Value);
                         Directory.CreateDirectory(planeDir);
-                        string file = Path.Combine(planeDir, BuildSafeFileName(alias) + ".png");
-                        CalloutRenderOptions planeOptions = CalloutOptions(options, target.Key, target.Value, alias);
+                        string file = Path.Combine(planeDir, BuildSafeFileName(alias) + fileSuffix + ".png");
+                        CalloutRenderOptions planeOptions = CalloutOptions(options, target.Key, target.Value, title);
                         EngineCalloutRenderer.ApplyStyle(planeOptions, set);
                         using (Bitmap rendered = EngineCalloutRenderer.Render(sheet, picture, CalloutText(joystick, sheet, target.Key, target.Value), planeOptions))
                             rendered.Save(JoyPro.Engine.TestSandbox.EnsureWritable(file, "Image save"), ImageFormat.Png);
@@ -730,8 +755,8 @@ namespace JoyPro.Engine
                 }
                 if (includeOverview)
                 {
-                    string file = Path.Combine(result.ExportPath, BuildSafeFileName(alias) + ".png");
-                    CalloutRenderOptions overviewOptions = CalloutOptions(options, "All games", "Relation names", alias);
+                    string file = Path.Combine(result.ExportPath, BuildSafeFileName(alias) + fileSuffix + ".png");
+                    CalloutRenderOptions overviewOptions = CalloutOptions(options, "All games", "Relation names", title);
                     EngineCalloutRenderer.ApplyStyle(overviewOptions, set);
                     using (Bitmap rendered = EngineCalloutRenderer.Render(sheet, picture, CalloutText(joystick, sheet, null, null), overviewOptions))
                         rendered.Save(JoyPro.Engine.TestSandbox.EnsureWritable(file, "Image save"), ImageFormat.Png);

@@ -227,7 +227,11 @@ public sealed partial class MainWindowViewModel
     {
         if (row == null)
             return;
-        EngineCommandResult? result = await RunEngineAsync(["binds", "extra", "remove", row.Relation, row.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)],
+        if (!await ConfirmDeleteAsync(T("Remove input {0} ({1}) from '{2}'?", row.Number, row.Label, row.Relation),
+                T("Only this extra input goes; the relation keeps its other inputs. Ctrl+Z undoes it."), "Remove"))
+            return;
+        EngineCommandResult? result = await RunEngineAsync(["binds", "extra", "remove",
+ row.Relation, row.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)],
             includeProfile: true, mutatesProfile: true, busyLabel: N("Removing an input..."));
         if (result?.ExitCode != 0)
             return;

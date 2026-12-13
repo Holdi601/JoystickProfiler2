@@ -69,14 +69,14 @@ public sealed class AxisTuningTests
         MainWindowViewModel vm = await CreateLoadedVmAsync(fake);
 
         Assert.Equal(
-            ["base", "game:DCS", "plane:DCS:A-10C", "plane:DCS:F-16C_50", "game:IL2Korea", "family:il2"],
+            ["device", "base", "game:DCS", "plane:DCS:A-10C", "plane:DCS:F-16C_50", "game:IL2Korea", "family:il2"],
             vm.AxisTuningScopes.Select(s => s.Scope).ToArray());
         Assert.Equal(
             // Aircraft by the module's name when the media index has it (another test may have loaded it), else the id.
-            ["Default curve", "DCS", MainWindowViewModel.AxisTuningAircraftLabel("A-10C"), MainWindowViewModel.AxisTuningAircraftLabel("F-16C_50"), "IL-2 Korea", "IL-2 family (Great Battles + Korea)"],
+            ["Device axis curve", "Relation curve", "DCS", MainWindowViewModel.AxisTuningAircraftLabel("A-10C"), MainWindowViewModel.AxisTuningAircraftLabel("F-16C_50"), "IL-2 Korea", "IL-2 family (Great Battles + Korea)"],
             vm.AxisTuningScopes.Select(s => s.Label).ToArray());
-        Assert.Equal("DCS", vm.AxisTuningScopes[0].Game);
-        Assert.Equal("dcs", vm.AxisTuningScopes[0].Model.Id);
+        Assert.Equal("DCS", vm.AxisTuningScopes[1].Game);
+        Assert.Equal("dcs", vm.AxisTuningScopes[1].Model.Id);
         Assert.Equal("il2korea", vm.AxisTuningScopes.Single(s => s.Scope == "family:il2").Model.Id);
         Assert.Equal("F-16C_50", vm.AxisTuningScopes.Single(s => s.Scope == "plane:DCS:F-16C_50").Plane);
 
@@ -86,18 +86,18 @@ public sealed class AxisTuningTests
         // DCS's aircraft that use its curve are ticked first (a fresh relation: all of them); the curve shown is DCS's.
         Assert.Equal("game:DCS", vm.SelectedAxisTuningScope?.Scope);
         Assert.Equal(["game:DCS", "plane:DCS:A-10C", "plane:DCS:F-16C_50"], vm.AxisTuningTicked.Select(s => s.Scope).ToArray());
-        Assert.Equal("Shown: the curve DCS uses now (uses the default curve).", vm.AxisTuningStatus);
+        Assert.Equal("Shown: the curve DCS uses now (inherits from Relation curve).", vm.AxisTuningStatus);
         Assert.Equal("Save stores it for DCS: all 2 aircraft listed here.", vm.AxisTuningSavePlanText);
         Assert.Equal("Save for DCS", vm.AxisTuningSaveText);
-        Assert.Equal("uses the default curve", vm.AxisTuningScopes.Single(s => s.Scope == "plane:DCS:A-10C").UsesText);
-        Assert.Equal("for all without their own curve", vm.AxisTuningScopes[0].UsesText);
+        Assert.Equal("inherits from Relation curve", vm.AxisTuningScopes.Single(s => s.Scope == "plane:DCS:A-10C").UsesText);
+        Assert.Equal("for all without their own curve", vm.AxisTuningScopes[1].UsesText);
         Assert.Equal("own curve", vm.AxisTuningScopes.Single(s => s.Scope == "game:IL2Korea").UsesText);
         Assert.False(vm.CanClearAxisTuning);
         Assert.True(vm.CanSaveAxisTuning);
 
         // The default curve: always "own", never cleared.
         await SelectScopeAsync(vm, "base");
-        Assert.Equal("Shown: the default curve.", vm.AxisTuningStatus);
+        Assert.Equal("Shown: the relation curve.", vm.AxisTuningStatus);
         Assert.Equal(["base"], vm.AxisTuningTicked.Select(s => s.Scope).ToArray());
         Assert.False(vm.CanClearAxisTuning);
         Assert.Contains(fake.Calls, c => Seq(c, "binds", "tuning", "show", "Pitch") && !c.Contains("--game"));
@@ -141,7 +141,7 @@ public sealed class AxisTuningTests
         ]);
         // Arma 3 has its own model and no family; Arma 2 and OA share family:arma2.
         Assert.Equal(
-            ["base", "game:IL2Game", "game:Arma3", "game:Arma2OA", "game:DCS", "plane:DCS:A-10C", "plane:DCS:FA-18C_hornet", "family:il2", "family:arma2"],
+            ["device", "base", "game:IL2Game", "game:Arma3", "game:Arma2OA", "game:DCS", "plane:DCS:A-10C", "plane:DCS:FA-18C_hornet", "family:il2", "family:arma2"],
             scopes.Select(s => s.Scope).ToArray());
         // A family with only the Great Battles is edited with the Great Battles model.
         Assert.Equal("il2", scopes.Single(s => s.Scope == "family:il2").Model.Id);
@@ -181,7 +181,7 @@ public sealed class AxisTuningTests
 
         // DCS inherits the base (curvature 0.3, dead zone 0.05); the base is drawn dashed.
         await SelectScopeAsync(vm, "game:DCS");
-        Assert.Equal("Shown: the curve DCS uses now (uses the default curve).", vm.AxisTuningStatus);
+        Assert.Equal("Shown: the curve DCS uses now (inherits from Relation curve).", vm.AxisTuningStatus);
         Assert.Equal(0.1646, vm.AxisTuningCurve[150].Y, 4);
         Assert.NotNull(vm.AxisTuningReferenceCurve);
         Assert.Equal(0.1646, vm.AxisTuningReferenceCurve![150].Y, 4);
@@ -201,7 +201,7 @@ public sealed class AxisTuningTests
         // Korea without own values: the base fitted to its model.
         fake.Scopes.Remove("game:IL2Korea");
         await SelectScopeAsync(vm, "game:IL2Korea");
-        Assert.Equal("Shown: the curve IL-2 Korea uses now (uses the default curve — fitted to this game's model).", vm.AxisTuningStatus);
+        Assert.Equal("Shown: the curve IL-2 Korea uses now (inherits from Relation curve — fitted to this game's model).", vm.AxisTuningStatus);
         AxisTuning fitted = AxisModels.Inherit(AxisTuning.Parse(fake.Scopes["base"]), AxisModels.Get(AxisModels.Il2Korea));
         Assert.Equal(fitted.Native["sensitivity"], vm.AxisTuningEditors.Single(e => e.Key == "sensitivity").Value);
     }
@@ -262,7 +262,7 @@ public sealed class AxisTuningTests
         IReadOnlyList<string> clear = Assert.Single(fake.Calls, c => Seq(c, "binds", "tuning", "clear"));
         Assert.True(Seq(clear, "binds", "tuning", "clear", "Pitch", "--scope", "game:IL2Korea"));
         Assert.Contains("--profile", clear);
-        Assert.Equal("Shown: the curve IL-2 Korea uses now (uses the default curve — fitted to this game's model).", vm.AxisTuningStatus);
+        Assert.Equal("Shown: the curve IL-2 Korea uses now (inherits from Relation curve — fitted to this game's model).", vm.AxisTuningStatus);
         Assert.False(vm.CanClearAxisTuning);
 
         // A DCS aircraft: the DCS options, a user curve as 11 points.
@@ -523,6 +523,22 @@ internal sealed class AxisTuningFakeEngine : IEngineCliClient
         ",{\"RelationName\":\"" + a.Name + "\",\"IsAxis\":true,\"Joystick\":\"" + AxisTuningTests.Stick + "\",\"JAxis\":\"" + a.Axis + "\",\"JButton\":\"\"," +
         "\"Inverted\":false,\"Slider\":false,\"Deadzone\":0,\"Curvature\":[0],\"SaturationX\":1,\"SaturationY\":1,\"AllReformers\":[],\"DoubleTap\":false}"));
 
+    // 2.7.10 layers: what binds tuning show says about the relation level ("base", "device", "none"), the bound axis
+    // and a curve link (Leader / LinkProblem / Followers). Null: the old output without these fields.
+    public string? RelationSource { get; set; }
+
+    public string RelationCurve { get; set; } = string.Empty;
+
+    // False: binds tuning show tells no bound device axis (the input was cleared).
+    public bool BoundAxis { get; set; } = true;
+
+
+    public string Leader { get; set; } = string.Empty;
+
+    public string LinkProblem { get; set; } = string.Empty;
+
+    public List<string> Followers { get; } = [];
+
     public Dictionary<string, string> Scopes { get; } = new(StringComparer.OrdinalIgnoreCase)
     {
         ["base"] = "inv=0;sl=0;dz=0.05;sx=1;sy=1;cv=0.3",
@@ -571,6 +587,17 @@ internal sealed class AxisTuningFakeEngine : IEngineCliClient
         }
         if (AxisTuningTests.Seq(args, "binds", "tuning", "set"))
             return "{\"Relation\":\"Pitch\",\"Message\":\"Set.\"}";
+        if (AxisTuningTests.Seq(args, "binds", "tuning", "link"))
+        {
+            Leader = Option(args, "--to");
+            return "{\"Relation\":\"Pitch\",\"Message\":\"Linked.\"}";
+        }
+        if (AxisTuningTests.Seq(args, "binds", "tuning", "unlink"))
+        {
+            Leader = string.Empty;
+            LinkProblem = string.Empty;
+            return "{\"Relation\":\"Pitch\",\"Message\":\"Unlinked.\"}";
+        }
         if (AxisTuningTests.Seq(args, "binds", "tuning", "show"))
             return Show(Option(args, "--game"), Option(args, "--plane"));
         return "ok";
@@ -596,8 +623,13 @@ internal sealed class AxisTuningFakeEngine : IEngineCliClient
             resolved = "{\"Model\":\"" + model.Id + "\",\"Source\":\"" + (source ?? "base") + "\",\"Fitted\":" + (fitted ? "true" : "false") + ",\"Tuning\":\"" + tuning + "\"}";
         }
         string scopes = string.Join(",", Scopes.Select(s => "\"" + s.Key + "\":\"" + s.Value + "\""));
+        string layers = RelationSource == null ? string.Empty
+            : ",\"RelationSource\":\"" + RelationSource + "\",\"RelationCurve\":\"" + RelationCurve + "\",\"Device\":\"" + (BoundAxis ? AxisTuningTests.Stick : string.Empty) +
+              "\",\"Axis\":\"" + (BoundAxis ? "JOY_Y" : string.Empty) + "\"" +
+              (Leader.Length > 0 ? ",\"Link\":{\"Leader\":\"" + Leader + "\",\"Valid\":" + (LinkProblem.Length == 0 ? "true" : "false") + ",\"Problem\":\"" + LinkProblem + "\"}" : string.Empty) +
+              ",\"Followers\":[" + string.Join(",", Followers.Select(f => "\"" + f + "\"")) + "]";
         return "{\"Relation\":\"Pitch\",\"Scopes\":{" + scopes + "},\"Game\":" + (game.Length > 0 ? "\"" + game + "\"" : "null") +
-               ",\"Plane\":" + (plane.Length > 0 ? "\"" + plane + "\"" : "null") + ",\"Resolved\":" + resolved + "}";
+               ",\"Plane\":" + (plane.Length > 0 ? "\"" + plane + "\"" : "null") + ",\"Resolved\":" + resolved + layers + "}";
     }
 
     private static string Option(IReadOnlyList<string> args, string name)

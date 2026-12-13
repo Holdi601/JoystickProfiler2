@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Threading.Tasks;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JoyPro.Gui.Models;
@@ -23,6 +25,7 @@ public sealed partial class MainWindowViewModel
         ("looking", N("Looking around: head tracking or VR"), "head tracking trackir vr tobii face tracking look around view snap views hat", N("Looking around")),
         ("tours", N("Tours"), "tour tours welcome help first start guide show around f1 help mode essentials every feature joypro 1 new beginner", N("Tours")),
         ("startup", N("Startup"), "last profile open start autosave history versions folder documents location move profiles controlled folder access", N("Startup")),
+        ("views", N("Simpler views"), "minimalist minimal simple simpler less text no pictures images clean joypro 1 jp1 classic relation windows window binds only no automatic tools", N("Simpler views")),
         ("pages", N("Pages in the bottom bar"), "pages tabs navigation bottom bar menu hide show order reorder move drag", N("Pages")),
         ("language", N("Language"), "language translation locale english deutsch windows", N("Language")),
         ("appearance", N("Appearance"), "theme colours colors dark light custom own font fonts text size bigger smaller scale zoom contrast editor import export share accessibility", N("Appearance")),
@@ -252,9 +255,13 @@ public sealed partial class MainWindowViewModel
 
     // JoyPro's own order and only the games open.
     [RelayCommand]
-    private void ResetSettingsLayout()
+    private async Task ResetSettingsLayoutAsync()
     {
-        ApplySettingsLayout(SettingsSectionDefaults.Select(d => d.Id).ToList(), SettingsSectionsOpenByDefault);
+        if (!await ConfirmDeleteAsync(T("Reset the order of the settings sections?"),
+                T("Your order of the sections and which ones are open go; JoyPro's order comes back."), "Reset"))
+            return;
+        ApplySettingsLayout(
+SettingsSectionDefaults.Select(d => d.Id).ToList(), SettingsSectionsOpenByDefault);
         SaveUiSettings();
         StatusText = T("Settings: JoyPro's order of the sections again.");
     }

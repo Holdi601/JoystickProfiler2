@@ -81,7 +81,17 @@ namespace JoyPro.DeviceReference
         // the line's end so the line does not point at one key only. Empty for one part or a dense keypad.
         public List<double[]> Members = new List<double[]>();
 
-        public string ShownTitle { get { return Number > 0 ? Number.ToString(System.Globalization.CultureInfo.InvariantCulture) + " \u00B7 " + Title : Title; } }
+        // (2.7.10) A hat's title carries the letters printed at its spot ("MIDDLE BACK HAT (H2)") unless it says them.
+        public string ShownTitle
+        {
+            get
+            {
+                string tag = CalloutLayouter.SpotTag(this), title = Title ?? string.Empty;
+                if (tag.Length > 0 && title.IndexOf(tag, StringComparison.OrdinalIgnoreCase) < 0 && !Regex.IsMatch(title.Trim(), @"^hat\s*\d+$", RegexOptions.IgnoreCase))
+                    title = title.Length > 0 ? title + " (" + tag + ")" : tag;
+                return Number > 0 ? Number.ToString(System.Globalization.CultureInfo.InvariantCulture) + " \u00B7 " + title : title;
+            }
+        }
 
         public bool IsGrid { get { return Grid || Columns > 1; } }
 
@@ -1169,6 +1179,81 @@ namespace JoyPro.DeviceReference
                 stacks.Add(stack);
             }
             return stacks;
+        }
+
+        // (2.7.10) The tables of a grip's sheet that list only buttons of its base, when the base has a sheet of its own
+        // (DeviceCatalog.SheetBaseOf): removed with their lines. True when one was removed.
+        public static bool DropBaseTables(CalloutSheet sheet, RefDevice model, DeviceCatalog catalog)
+        {
+            RefDevice baseModel = sheet == null || model == null || catalog == null ? null : catalog.SheetBaseOf(model);
+            if (baseModel == null)
+                return false;
+            HashSet<string> onBase = DeviceCatalog.BaseSheetInputs(baseModel);
+            List<CalloutTable> drop = sheet.Tables.Where(t =>
+            {
+                List<string> inputs = t.Rows.Select(r => r.Input).Where(i => !string.IsNullOrEmpty(i)).ToList();
+                return inputs.Count > 0 && inputs.All(onBase.Contains);
+            }).ToList();
+            if (drop.Count == 0)
+                return false;
+            HashSet<string> ids = new HashSet<string>(drop.Select(t => t.Id), StringComparer.Ordinal);
+            sheet.Tables.RemoveAll(t => ids.Contains(t.Id));
+            sheet.Lines.RemoveAll(l => ids.Contains(l.Table));
+            sheet.Badges.RemoveAll(b => ids.Contains(b.Table));
+            return true;
+        }
+
+        // (2.7.10) A shipped or saved sheet whose tables carry the generic name of a part ("Hat 3") while the drawing knows
+        // its real one ("TMS hat", from the catalog's printed label or real-HOTAS position): the real name. A title the
+        // user typed himself (anything but the generic name) stays. True when a title changed.
+        public static bool NameGenericTitles(CalloutSheet sheet, DeviceSchematic schematic)
+        {
+            if (sheet == null || schematic == null)
+                return false;
+            bool changed = false;
+            foreach (CalloutTable t in sheet.Tables)
+            {
+                if (t.Grid || t.Parts.Count != 1)
+                    continue;
+                SchematicMarker m = schematic.Markers.FirstOrDefault(x => string.Equals(x.Id, t.Parts[0], StringComparison.OrdinalIgnoreCase));
+                if (m == null)
+                    continue;
+                string generic = DeviceVocabulary.ElementName(m.Id), real = PartTitle(m);
+                if (real.Length > 0 && !string.Equals(real, generic, StringComparison.OrdinalIgnoreCase) && string.Equals(t.Title.Trim(), generic, StringComparison.OrdinalIgnoreCase))
+                {
+                    t.Title = real;
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+
+        // (2.7.10) The few letters printed at a hat's spot on the picture (and beside its number on a drawing), so the
+        // user sees which hat is which: its real-HOTAS short name ("TMS", "TRIM") when the title or part says it, else
+        // "H" and its number ("H3"); empty for a table that is not one hat.
+        public static string SpotTag(CalloutTable table)
+        {
+            if (table == null || table.Grid || table.Parts.Count != 1)
+                return string.Empty;
+            string part = table.Parts[0].ToLowerInvariant();
+            if (DeviceVocabulary.ElementType(part) != "hat")
+                return string.Empty;
+            Match known = Regex.Match(part + " " + (table.Title ?? string.Empty).ToLowerInvariant(), @"\b(tms|dms|cms|trim|mic)\b");
+            if (known.Success)
+                return known.Groups[1].Value.ToUpperInvariant();
+            Match number = Regex.Match(part, @"\.hat\.(\d+)$");
+            return number.Success ? "H" + number.Groups[1].Value : string.Empty;
+        }
+
+        // (2.7.10) The top-left corner of a spot's tag (w x h, sheet units): beside the spot on the side its leader line
+        // does not leave from (left of a line going right, below a line going up), gap away from the spot.
+        public static double[] TagCorner(double[] spot, double[] next, double w, double h, double gap)
+        {
+            double x = spot[0], y = spot[1];
+            double dx = next == null ? 1 : next[0] - x, dy = next == null ? 0 : next[1] - y;
+            if (Math.Abs(dx) >= Math.Abs(dy))
+                return new[] { dx > 0 ? x - gap - w : x + gap, y - h / 2 };
+            return new[] { x - w / 2, dy < 0 ? y + gap : y - gap - h };
         }
 
         public static string PartTitle(SchematicMarker m)

@@ -12050,7 +12050,7 @@
      "F15EX HANDLE L + F15EX HANDLE R",
      "WINWING THROTTLE BASE2 + F15EX HANDLE L + F15EX HANDLE R"
     ],
-    "note": "Both F-15EX handles on the Orion 2 throttle base report as one USB device (4098:BD64; HID name seen in a tester report 2026-12-01: \"WINCTRL Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R\"). Controls = the right handle (3-44, X/Y/Z) and the left handle (50-62, Rz) together; the base buttons 65-111 come from the base."
+    "note": "Both F-15EX handles on the Orion 2 throttle base report as one USB device (4098:BD64; HID name seen in a tester report 2026-12-01: \"WINCTRL Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R\"). Controls = the right handle (3-44, X/Y/Z) and the left handle (50-62, Rz; ids throttle.hat.5 / throttle.button.16-23 and labels \"LEFT ...\" so they do not merge with the right handle's parts) together; the base buttons 65-111 come from the base."
    },
    "image": "https://eu.winctrl.com/static/ipfs/QmQYEJKNSVeeVUB52nzK3htknFXrzDq7HQVtZCqCAdN2vm",
    "productUrl": "https://eu.winctrl.com/view/goods-details.html?id=471",
@@ -12361,93 +12361,93 @@
     },
     {
      "input": "JOY_BTN50",
-     "control": "throttle.button.1",
+     "control": "throttle.button.16",
      "finger": "thumb",
-     "label": "SMALL BUTTON RIGHT",
+     "label": "LEFT SMALL BUTTON RIGHT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN51",
-     "control": "throttle.hat.1.up",
+     "control": "throttle.hat.5.up",
      "finger": "thumb",
-     "label": "BACK HAT UP",
+     "label": "LEFT BACK HAT UP",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN52",
-     "control": "throttle.hat.1.right",
+     "control": "throttle.hat.5.right",
      "finger": "thumb",
-     "label": "BACK HAT RIGHT",
+     "label": "LEFT BACK HAT RIGHT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN53",
-     "control": "throttle.hat.1.down",
+     "control": "throttle.hat.5.down",
      "finger": "thumb",
-     "label": "BACK HAT DOWN",
+     "label": "LEFT BACK HAT DOWN",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN54",
-     "control": "throttle.hat.1.left",
+     "control": "throttle.hat.5.left",
      "finger": "thumb",
-     "label": "BACK HAT LEFT",
+     "label": "LEFT BACK HAT LEFT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN55",
-     "control": "throttle.hat.1.press",
+     "control": "throttle.hat.5.press",
      "finger": "thumb",
-     "label": "BACK HAT PRESS",
+     "label": "LEFT BACK HAT PRESS",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN56",
-     "control": "throttle.button.2",
+     "control": "throttle.button.17",
      "finger": "thumb",
-     "label": "SMALL BUTTON LEFT",
+     "label": "LEFT SMALL BUTTON LEFT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN57",
-     "control": "throttle.button.3",
+     "control": "throttle.button.18",
      "finger": "thumb",
-     "label": "SIDE LEVER UP",
+     "label": "LEFT SIDE LEVER UP",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN58",
-     "control": "throttle.button.4",
+     "control": "throttle.button.19",
      "finger": "thumb",
-     "label": "SIDE LEVER MID",
+     "label": "LEFT SIDE LEVER MID",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN59",
-     "control": "throttle.button.5",
+     "control": "throttle.button.20",
      "finger": "thumb",
-     "label": "SIDE LEVER DOWN",
+     "label": "LEFT SIDE LEVER DOWN",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN60",
-     "control": "throttle.button.6",
+     "control": "throttle.button.21",
      "finger": "thumb",
-     "label": "ROTARY UP",
+     "label": "LEFT ROTARY UP",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN61",
-     "control": "throttle.button.7",
+     "control": "throttle.button.22",
      "finger": "thumb",
-     "label": "ROTARY MID",
+     "label": "LEFT ROTARY MID",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN62",
-     "control": "throttle.button.8",
+     "control": "throttle.button.23",
      "finger": "thumb",
-     "label": "ROTARY DOWN",
+     "label": "LEFT ROTARY DOWN",
      "type": "momentary"
     }
    ]

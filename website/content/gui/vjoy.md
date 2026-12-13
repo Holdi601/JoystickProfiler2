@@ -1,13 +1,25 @@
 ---
 title: Virtual Joystick
 status: full
-summary: The Virtual Joystick page: per game your real devices, one virtual vJoy joystick or a virtual Xbox pad; the fixed mapping table, HidHide, Start / Test / Stop, virtual functions with modes and chaining, the graph of all functions, Joystick Gremlin import and the live test.
+summary: The Virtual Joystick page: per game your real devices, your real devices plus virtual functions, one virtual vJoy joystick or a virtual Xbox pad; the fixed mapping table, HidHide, Start / Test / Stop, virtual functions with modes and chaining, the graph of all functions, Joystick Gremlin import and the live test.
 ---
 Some games take only a few joysticks, pick up the wrong ones or mix up their order when you plug in another device.
 In virtual mode JoyPro puts every axis, button and hat that a game's binds use onto **one virtual joystick** (vJoy),
 or onto a **virtual Xbox 360 pad** for games that only read gamepads. The game sees one device whose inputs never
 move; your profile keeps your real devices. On top, **virtual functions** do what Joystick Gremlin does: axis bands
 as buttons, toggles, short/long press, shift layers, macros, modes.
+
+Why you would use it:
+
+- **One-device games** read only one or a few joysticks, or the wrong ones: set them to **vJoy** and they see one
+  virtual joystick with all your inputs.
+- **Xbox-only games** read no joystick at all: the **Xbox pad** turns your stick and throttle into a pretend Xbox
+  controller.
+- **DCS and other games with many devices**: one virtual stick whose inputs never move when you plug in, unplug or
+  swap a device.
+- **Keep your sticks as they are and add one virtual function**: **Native + functions** leaves every bind on your real
+  devices, exactly as in Native, and adds only what you build on the Functions tab, for example one button that cycles
+  through three outputs. Nothing is hidden, nothing else changes.
 
 :::video vjoy-page "Virtual joystick: one device for picky games"
 :::
@@ -26,7 +38,8 @@ flowchart LR
 :::layer beginner
 ## Use it in four steps
 
-1. Under **Games** switch the game to **vJoy** (or **Xbox pad** for games that only take a gamepad). Games known to
+1. Under **Games** switch the game to **vJoy** (or **Xbox pad** for games that only take a gamepad, or **Native +
+   functions** to keep your real devices and only add virtual functions). Games known to
    read only one device show a suggestion with **Use it**. Games that read only Xbox controllers (ACE COMBAT 8, Hell
    Let Loose: Vietnam) are on the Xbox pad by themselves until you pick another mode; the page says why. The list is
    sorted by name.
@@ -72,9 +85,33 @@ those games get no export, so JoyPro applies each axis curve itself (Binds page,
 **Overview**: what it is and how to use it; **Status** of vJoy (version, devices), HidHide and JoyPro's session
 (**Refresh**, **Set up vJoy for the table** when a vJoy device lacks axes, buttons or hats, **Restore HidHide** after
 a crash, **Set up vJoy for maximum**: 8 axes, 128 buttons, 4 hats, needs a Windows restart); **What this page needs**;
-**Games** (Native / vJoy / Xbox pad per game, what the game reads of one joystick with warnings above it);
+**Games** (Native / Native + functions / vJoy / Xbox pad per game, what the game reads of one joystick with warnings
+above it);
 **Options**: hide the real devices (HidHide, recommended), start and stop by itself when a virtual game starts and
-ends (JoyPro looks for it every 3 seconds; pressing Start before the game is still the safest for vJoy; the Xbox pad games above want it after their title screen).
+ends (JoyPro looks for it every 3 seconds; pressing Start before the game is still the safest for vJoy; the Xbox pad games above want it after their title screen),
+and **vJoy devices JoyPro may use** (below).
+
+## Native + functions
+
+Your game keeps your real devices: the export is the same as in **Native**, nothing is hidden and nothing is copied
+except what your virtual functions make. Add a function on the **Functions** tab (for example a **Button cycle** on one
+stick button), bind the game's relations to the function's vJoy outputs (**Bind relation** in the editor), export the
+game and press **Start** (or let it start by itself with the game).
+
+:::warn One input, two jobs
+If the function's input is also bound in the game (the cycle button still drives a relation natively), the game gets
+both. The function list, the game's line under **Games** and the status say so ("... is bound in DCS World (Gear) and
+also feeds Gear cycle: the game gets both"). Unbind it in the game on the [[gui:binds|Binds]] page, give the function
+another input, or set the game to **vJoy**.
+:::
+
+## More than one vJoy device
+
+A vJoy device has at most 8 axes (DirectInput's maximum), 128 buttons and 4 hats. When one is full, JoyPro moves on to
+the next device: **Options** > **vJoy devices JoyPro may use** sets the range (1 to 16 by default, saved in the
+profile). With a **vJoy device JoyPro tunnels into** (Settings > Games) the range starts there. The **Mapping** tab shows
+the vJoy device of every slot ("vJoy 2  JOY_SLIDER2"); **Set up vJoy for the table** sets up every device the table
+needs. Games that tell devices apart only by name cannot tell several vJoy devices apart: keep those within one.
 
 **Mapping**: the table. Each physical input the virtual games use has a fixed place on the virtual joystick: an axis
 keeps its own axis where it is free (X stays X), buttons and hats take the next free number. Existing places never
@@ -95,7 +132,7 @@ X)"), and a pressed button lights up.
   mode for it ("On the Xbox pad by itself"). Your choice wins and is kept. Without the ViGEmBus driver the **Games**
   card says so and offers its one-click install.
 - **Axis curves**: these games get no export, so JoyPro applies the relation's axis curve (dead zone, saturation,
-  curvature or user curve, invert; the game's own curve, else the **Default curve**) to the pad stick or trigger itself. The
+  curvature or user curve, invert; the game's own curve, else the **Relation curve**) to the pad stick or trigger itself. The
   [[gui:binds|Binds]] page's **Axis response** says so for them. vJoy games keep the raw values, as their curve is in
   the export.
 - **Several games on the pad**: each keeps its own pad table; one is live at a time. With auto start the table of the
@@ -196,7 +233,7 @@ View models: `MainWindowViewModel.VirtualJoystick.cs` (status, table, Start/Test
 | 3 | Engine | `vjoy restore-hidhide` puts back exactly the setup from before. |
 
 - **Mapping table**: in the profile (`Pr0file.VirtualJoystick`); [[cli:vjoy map]] (`--prune`, `--reset`),
-  [[cli:vjoy mode]] (`native` | `virtual` | `xbox` per game), [[cli:vjoy status]], [[cli:vjoy settings]] (which vJoy
+  [[cli:vjoy mode]] (`native` | `virtual` | `xbox` | `mixed` per game), [[cli:vjoy status]], [[cli:vjoy settings]] (which vJoy
   devices JoyPro uses), [[cli:vjoy configure-vjoy]] (vJoyConfig, never takes anything away except avoided axes),
   [[cli:vjoy limits]].
 - **Export, import, sync**: while a virtual game is exported, imported or synced, its binds point at the vJoy slots;
@@ -369,6 +406,15 @@ On by default (recommended): **Start** hides your real devices from the games se
 see only the virtual device. Off: those games see your real devices and the virtual one, which can give double input.
 Saved in the profile ([[cli:vjoy settings]]).
 
+<!-- entry: bind:VirtualJoystickFirstDevice -->
+The first vJoy device JoyPro uses (1-16, default 1). The table and the virtual functions start on it and move on to
+the next device of the range when one is full (8 axes, 128 buttons, 4 hats). Fixed to the **vJoy device JoyPro
+tunnels into** when Settings > Games names one. Saved in the profile ([[cli:vjoy settings]] `--first-device`).
+
+<!-- entry: bind:VirtualJoystickLastDevice -->
+The last vJoy device JoyPro uses (1-16, default 16, never below the first). With 1 here JoyPro stays on one vJoy
+device and says when it is full. Saved in the profile ([[cli:vjoy settings]] `--last-device`).
+
 <!-- entry: bind:VirtualJoystickAutoStart -->
 Off by default. On: JoyPro looks for a game set to Virtual every 3 seconds, starts the virtual joystick when the game
 starts and stops it when the game ends. Pressing **Start** before the game is still the safest, as some games only
@@ -384,8 +430,9 @@ profile. Inputs that already have a slot never move, so the game's binds stay th
 Adds a function of the chosen type to the chosen game, with free virtual outputs, and opens it in the editor; then
 choose its inputs there and press **Save**. Engine: [[cli:vjoy functions add --game]].
 
-<!-- entry: label:× -->
-On a mode: removes it after a question. Functions that worked only in it then work in every mode, mode switches lose
+<!-- entry: label:Remove mode -->
+The bin on a mode: removes it after a question.
+ Functions that worked only in it then work in every mode, mode switches lose
 it as a target, and modes that inherited from it inherit from its parent. Engine: `engine vjoy modes remove`.
 
 <!-- entry: label:At start -->

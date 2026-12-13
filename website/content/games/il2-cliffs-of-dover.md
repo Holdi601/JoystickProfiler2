@@ -136,7 +136,7 @@ path and how the page shows JoyPro's binds are not confirmed yet: the live check
 - **Granularity**: global. One file for all aircraft; axis settings are per command, not per device axis.
 - **Axis settings** (axis model `il2cod`): aileron, elevator and rudder have sensitivity (0 linear to 1 most curved),
   centre dead zone and end dead zone; the other axes a dead zone at the low and the high end; the throttles keep their
-  five values as imported. The **Default curve** is fitted (dead zone to the centre, saturation to the end, a
+  five values as imported. The **Relation curve** is fitted (dead zone to the centre, saturation to the end, a
   positive curvature to sensitivity). The preview's formula is an assumption.
 - **Invert**: the sign before the command (`=-1throttle`).
 - In Update mode, values set in the game stay when JoyPro's are all zero. No force feedback or game settings.

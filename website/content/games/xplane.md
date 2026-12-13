@@ -128,7 +128,7 @@ folder. Another folder is set in **Settings > Games**.
 - **Granularity**: one file for all aircraft (X-Plane can link aircraft to control profiles; JoyPro writes the files
   it finds).
 - **Response curves** (axis model `xplane`): any number of stops with LINEAR, CATMULL_ROM or CUBIC_AVG, and the fixed
-  ranges of throttle, prop and mixture axes (beta, feather, cutoff, FADEC ...). The **Default curve** becomes
+  ranges of throttle, prop and mixture axes (beta, feather, cutoff, FADEC ...). The **Relation curve** becomes
   stops; an unchanged curve keeps its bytes. Tuning can be set for one version or for both (`family:xplane`).
 - **Reverse**: `_joy_rev_axis`, your invert unchanged (X-Plane reverses throttles by itself).
 - **Game settings** (Settings > **Force feedback settings of the games**): control response of pitch, roll and yaw;

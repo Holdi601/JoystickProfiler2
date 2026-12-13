@@ -1,0 +1,5 @@
+# JoyPro device	VID	PID	HID product string	axes	buttons	hats
+# Auto-report issue #17 (2.7.9 setup wizard, Wrong device?): the three devices, names and USB ids exactly; GUIDs replaced.
+Rhino FFB Joystick {3c0d0000-0000-0000-0000-000000017001}	FFFF	2055	VPforce Rhino FFB Joystick	X,Y,Z,RX,RY,RZ,SLIDER1	64	4
+VKBsim Gunfighter MCG Ultimate {3c0d0000-0000-0000-0000-000000017002}	231D	0125	VKBsim Gunfighter MCG Ultimate	X,Y,Z,RX,RY,RZ	128	1
+WINCTRL Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R {3c0d0000-0000-0000-0000-000000017003}	4098	BD64	WINCTRL Orion Throttle Base II + F15EX HANDLE L + F15EX HANDLE R	X,Y,Z,RX,RY,RZ,SLIDER1,SLIDER2	128	4

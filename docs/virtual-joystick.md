@@ -10,6 +10,11 @@ devices from that game, and only from that game.
 Why: some games take only a few joysticks (Arma Reforger: the first four that send input), pick up the wrong ones or
 renumber them when a device is added. With virtual mode the game sees one device whose inputs never move.
 
+A third choice keeps the sticks as they are: **Native + functions** (mode `mixed`, 2.7.10). The game's binds stay on the
+physical devices exactly as in native mode, and only the virtual functions of that game run and reach it through vJoy
+- for example one button that cycles through three vJoy buttons, while every other input stays where it is. See
+"Native + functions" below.
+
 Needs: [vJoy](https://github.com/jshafer817/vJoy) 2.1.9 and [HidHide](https://github.com/nefarius/HidHide) 1.5
 (both free). JoyPro configures both itself; each change asks Windows for administrator rights once. Not installed:
 the page's "What this page needs" (and Settings > Components) installs the official, pinned and checked installers on
@@ -42,8 +47,13 @@ the user's click (vJoy 2.1.9.1, HidHide 1.5.230, ViGEmBus 1.22.0; docs/component
 - Existing slots never move. A slot no relation uses any more stays (`--prune` drops it, `--reset` starts over), so the
   game's binds are the same from run to run. One table serves all virtual games: a physical input has the same vJoy
   input in every game.
-- `engine vjoy settings --first-device N --last-device M` limits the vJoy devices JoyPro uses (default 1-16). JoyPro's
-  in-game test kit (tools/e2e) uses vJoy device 1; virtual mode and the kit do not run at the same time.
+- `engine vjoy settings --first-device N --last-device M` limits the vJoy devices JoyPro uses (default 1-16; GUI:
+  Overview > Options "vJoy devices JoyPro may use", 2.7.10, saved in the profile). One vJoy device has at most 8 axes
+  (DirectInput's maximum), 128 buttons and 4 hats; when one is full, new inputs and function outputs go to the next
+  device of the range (each needs to be set up in vJoy: "Set up vJoy for the table"). The vJoy device JoyPro tunnels
+  into (Settings > Games) is always the range's first device: the GUI shows the start fixed then, and
+  `--first-device` gives way to it. The Mapping tab shows the vJoy device of every slot ("vJoy 2  JOY_SLIDER2").
+  JoyPro's in-game test kit (tools/e2e) uses vJoy device 1; virtual mode and the kit do not run at the same time.
 
 ### Export, import, sync
 
@@ -58,6 +68,36 @@ binds nobody can use.
 The vJoy device's identity in the games is its DirectInput name (`vJoy Device {GUID}`); vJoy numbers its devices by
 HID collection (`&col01` = the first configured device). Games that tell devices apart only by name (for example
 WARDOGS, Arma Reforger) cannot tell several vJoy devices apart: keep such games within one vJoy device.
+
+### Native + functions (mode "mixed", 2.7.10)
+
+`engine vjoy mode <game> mixed` (also `native+functions`; GUI: Games > "Native + functions"): the game keeps its
+physical devices, and its virtual functions run.
+
+- **Binds**: nothing is swapped. The export writes exactly what the native export writes (the physical devices, and
+  the binds the user placed on a function's vJoy output, `vJoy Device {GUID}` like any device). The game's inputs get
+  no slot in the mapping table and are not forwarded.
+- **Functions**: listed, counted and warned about like those of a vJoy game (`VJoySettings.RunsFunctions`,
+  `WritesVJoyFunctions`); their outputs are vJoy outputs. `forwarder-config` passes them (`mixedGames` in the table)
+  with only their own source devices; started by the game (auto start, `--game`) only that game's.
+- **HidHide**: never hides anything from a mixed game. Its devices are not on the hide list because of it (the
+  functions' sources of mixed games are left out of `FunctionSources`), its programs never go on the block list (also
+  not as the `--exe` of a game that just started: refused with a note) and are allowed on a user's allow list (as
+  trusted programs). With only mixed games HidHide is not needed at all; other games in virtual mode are hidden as
+  before.
+- **Double input**: a function input that the game also binds natively (the same device and input; a hat direction
+  against the whole hat; axes only for functions that give an axis out again, so axis bands next to the bound throttle
+  axis stay quiet) is named in the function list, under the game on the Games card, in `vjoy status`, `vjoy mode` and
+  `vjoy plan`: "VKB Stick JOY_BTN5 is bound in DCS World (Gear) and also feeds Gear cycle: the game gets both. Unbind it
+  in the game (Binds page), give the function another input, or switch DCS World to vJoy."
+- **Import**: as native. The binds on the functions' vJoy outputs are kept: the device JoyPro tunnels into is read
+  (`VJoyTunnel.VirtualGame`), and binds on the table's vJoy slots (a game file from an earlier export in virtual mode)
+  are turned back into the physical inputs (`GameScope.BeginMixed`).
+- The Gremlin import and the function editor take mixed games like vJoy games.
+
+Checked by `engine/tests/smoke/vjoymixed.ps1` (mode stored, no slot, export equal to native, the function-output bind,
+the double input, forwarder-config, HidHide on a block list and an allow list, import with the tunnel device, the
+device range) and `gui/JoyPro.Gui.Tests/VirtualJoystickMixedTests.cs`.
 
 ### vJoy devices in imports (2.5.0)
 
@@ -167,7 +207,7 @@ and no test touches the driver.
   Applies to: ACE COMBAT 8; DCS keeps its own).
 - **Axis curves on the pad** (2.7.0): the pad's games get no export, so nobody else would apply the relation's axis
   tuning. forwarder-config sends each axis slot of the live pad game its curve (`curve`: 1025 outputs for stick
-  positions -1..1, `AxisModels.Sample` of `BindTuning.Resolve(bind, game)`: the game's own scope, else the base (the **Default curve**), with
+  positions -1..1, `AxisModels.Sample` of `BindTuning.Resolve(bind, game)`: the game's own scope, else the base (the **Relation curve**, else the device axis curve), with
   the game's model), the same formula the Binds page previews; the invert is part of the curve then (no `~`). ACE COMBAT
   8 and Hell Let Loose: Vietnam have the model `xboxpad` (dead zone, saturation X/Y, curvature or 11-point user curve,
   slider, invert; evaluated like the base curve). JoyPro.VJoy builds a lookup table per slot once (raw value in, bent
@@ -394,8 +434,9 @@ the prompt is declined, the next start does it. By hand: `engine vjoy restore-hi
 
 ## Virtual functions
 
-Per game in virtual mode (vJoy or Xbox pad) the user adds functions that the forwarder evaluates every pass between
-the physical inputs and the virtual outputs - Joystick Gremlin-like features inside JoyPro's virtual mode.
+Per game in virtual mode (vJoy, Xbox pad or Native + functions) the user adds functions that the forwarder evaluates
+every pass between the physical inputs and the virtual outputs - Joystick Gremlin-like features inside JoyPro's
+virtual mode.
 
 | Type id | Name | Inputs | Outputs | Settings |
 |---|---|---|---|---|
@@ -647,8 +688,9 @@ JoyPro.VJoy bench [--functions 50] [--rate Hz] [--seconds 10] [--sources 4]   (t
 - **Overview**: what it is and how to use it in plain words; status of vJoy (version, devices), HidHide (state) and
   JoyPro's session; `Set up vJoy for the table` (only when needed), `Restore HidHide` (when a session is active); "What
   this page needs": the vJoy, HidHide and ViGEmBus cards of docs/components.md (status, license, one-click install); per
-  game a Native/Virtual switch (the games of the profile and every game in virtual mode); options "Hide the real
-  devices" (HidHide on/off) and "Start and stop by itself when a game set to Virtual starts and ends".
+  game a switch Native / Native + functions / vJoy / Xbox pad (the games of the profile and every game in virtual
+  mode); options "Hide the real devices" (HidHide on/off), "Start and stop by itself when a game set to Virtual starts
+  and ends" and "vJoy devices JoyPro may use" (first and last device, 1-16; the first fixed to the tunnel device).
 - **Mapping**: the table (physical input, virtual input, the relations that use it, state), `Update mapping`.
 - **Functions**: the virtual functions (see "Virtual functions"): left the types and "Add function", the game's Modes
   (rename, inherits, at start, remove, add; the running mode live), "Coming from Joystick Gremlin?" (import with the

@@ -1175,6 +1175,10 @@ These fields come in addition to [devices.md](devices.md):
 - `officialHosts`: the manufacturer's own hosts. A subdomain of a listed host counts too. An entry may add hosts of
   its own (a grip on another maker's base).
 - `fitsBases`: other bases the grip fits.
+- `ownDevice` (`true`): the grip reports as a USB device of its own, not through its base (the VKB grip on the Rhino's
+  VKB adapter: its buttons come from the VKB Black Box). Picked for the base's device, that device is the plain base
+  everywhere (engine roster, Setup wizard, Start page cards, Layout page) and nothing more is asked; the base's grips
+  stay on offer with the pick shown (issue #17).
 - `photos`: more reference photos (the same fields as `DB/DevicePhotos`).
 - `reference.shape`: the drawing family. Without it, the family is chosen from the kind and the name.
 - `reference.markers`: marker positions on JoyPro's drawing (0..1 of the drawing) by part id.

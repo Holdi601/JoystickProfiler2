@@ -77,8 +77,8 @@ namespace JoyPro.Engine
             string loop = VfChain.LoopProblem(list);
             if (loop.Length > 0)
                 throw new ArgumentException(loop + " Nothing was imported.");
-            if (!settings.IsAnyVirtual(game))
-                warnings.Add(GameName(game) + " uses its physical devices: the imported functions run once it is set to Virtual (engine vjoy mode " + game + " virtual).");
+            if (!settings.RunsFunctions(game))
+                warnings.Add(GameName(game) + " uses its physical devices: the imported functions run once it is set to vJoy or to Native + functions (engine vjoy mode " + game + " virtual|mixed).");
             if (vjoyDevice > 0 && (vjoyDevice < settings.FirstDevice || vjoyDevice > settings.LastDevice))
                 warnings.Add("vJoy " + vjoyDevice.ToString(CultureInfo.InvariantCulture) + " lies outside the vJoy devices JoyPro uses (" + settings.FirstDevice.ToString(CultureInfo.InvariantCulture) + "-" + settings.LastDevice.ToString(CultureInfo.InvariantCulture) + ").");
             VJoyPlan plan = BuildPlan(settings, caps, false, false);

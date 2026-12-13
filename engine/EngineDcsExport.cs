@@ -357,7 +357,8 @@ namespace JoyPro.Engine
 
                         DiffPayload payload = payloads[plane][device];
                         // An aircraft or DCS tuning of the relation replaces the bind's base values for this plane.
-                        AxisFilter planeFilter = relation.ISAXIS && bind.TuningOverrides != null && bind.TuningOverrides.Count > 0
+                        // (A device axis curve or a curve link: also resolved; without them the export stays as before.)
+                        AxisFilter planeFilter = relation.ISAXIS && ((bind.TuningOverrides != null && bind.TuningOverrides.Count > 0) || JoyPro.Engine.Axis.BindTuning.DeviceCurve(bind) != null)
                             ? BuildAxisFilter(JoyPro.Engine.Axis.BindTuning.Resolve(bind, "DCS", planes[p]).Tuning)
                             : axisFilter;
                         if (AddEntry(payload, node.ID, name, key, relation.ISAXIS, reformers, relationName, groups, planeFilter))

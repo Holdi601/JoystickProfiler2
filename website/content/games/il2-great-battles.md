@@ -143,7 +143,7 @@ feedback and noise filter values JoyPro set show on **Settings > Input devices**
 - **Granularity**: global. One key mapping and one response row per action cover every aircraft.
 - **Axis curves** (axis model `il2`): centre dead zone, edge dead zone and the curve ("sensitivity balance") for
   centred axes; low and high dead zones for one-sided axes such as the throttle; a centre shift for pitch. The
-  **Default curve** is fitted to IL-2's model; you can also set one for IL-2 only, or for the IL-2 family (Great
+  **Relation curve** is fitted to IL-2's model; you can also set one for IL-2 only, or for the IL-2 family (Great
   Battles and Korea read each other's values). Invert is written on the action's line.
 - **Game settings** (Settings > **Force feedback settings of the games**): joystick noise filter, force feedback on,
   feedback power and shaking. An export without IL-2 binds still writes them.

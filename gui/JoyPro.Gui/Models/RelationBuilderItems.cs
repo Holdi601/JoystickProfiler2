@@ -387,6 +387,9 @@ public sealed partial class BuilderSearchResultItem : ObservableObject, IOtherRe
     // rows of one title are told apart by this line).
     public string PlanesText => Game == "DCS" ? BuilderText.Where(Game, IsInOpenRelation ? OwnPlanes : SelectedPlanes) : Category;
 
+    // The game as the user reads it (a relation window's search, Views/RelationWindow.axaml).
+    public string GameName => DisplayText.Game(Game);
+
     public string PlanesTooltip => Game == "DCS" ? string.Join(", ", Planes) : DisplayText.Game(Game) + (Category.Length > 0 ? " · " + Category : string.Empty);
 
     public string InOtherRelationsText => IsInOpenRelation

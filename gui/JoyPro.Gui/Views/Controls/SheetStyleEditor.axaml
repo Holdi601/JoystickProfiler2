@@ -152,7 +152,7 @@
                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                         <TextBox Text="{Binding Name}" Watermark="{l:T 'Modifier name'}" MinWidth="0" ToolTip.Tip="{l:T 'The modifier as your binds name it (LAlt, Shift A, ...)'}" />
                         <controls:ColorField Grid.Column="1" Value="{Binding Color}" />
-                        <Button Grid.Column="2" Classes="icon small ghost iconOnly" Tag="{StaticResource Icon.Close}"
+                        <Button Grid.Column="2" Classes="icon small ghost iconOnly" Tag="{StaticResource Icon.Delete}"
                                 Command="{Binding $parent[ItemsControl].((vm:SheetStyleViewModel)DataContext).RemoveModifierCommand}" CommandParameter="{Binding}"
                                 ToolTip.Tip="{l:T 'Remove this modifier colour'}" />
                     </Grid>

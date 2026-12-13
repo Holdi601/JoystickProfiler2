@@ -18,8 +18,8 @@ using JoyPro.Gui.Views.Controls;
 
 namespace JoyPro.Gui.ViewModels;
 
-// The axis curve manager (Binds page, "Axis Tuning"): the selected axis relation's response per scope (all games, a
-// game, a DCS aircraft, a game family), edited with the scope's game model (engine/AxisTuning.cs, linked) and previewed
+// The axis curve manager (Binds page, "Axis Tuning"): the selected axis relation's response per layer (the device axis
+// curve of the bound axis, the relation curve, a game, a DCS aircraft, a game family), edited with the scope's game model (engine/AxisTuning.cs, linked) and previewed
 // live without the engine; the engine only loads (binds tuning show) and stores (binds tuning set / clear).
 public sealed partial class MainWindowViewModel
 {
@@ -290,6 +290,11 @@ public sealed partial class MainWindowViewModel
         AxisTuningNoticeText = string.Empty;
         UpdateDetentHeader();
         axisTuningXboxPadGames = new(StringComparer.OrdinalIgnoreCase);
+        axisTuningRelationSource = "base";
+        axisTuningRelationCurve = string.Empty;
+        axisTuningDeviceName = string.Empty;
+        axisTuningAxisName = string.Empty;
+        ClearAxisTuningLink();
         OnPropertyChanged(nameof(AxisTuningXboxPadNote));
         OnPropertyChanged(nameof(HasAxisTuningXboxPadNote));
         AxisTuningEditors.Clear();
@@ -384,11 +389,16 @@ public sealed partial class MainWindowViewModel
         return nodes;
     }
 
-    // All games (base), then every game of the relation (DCS followed by its active aircraft), then the families (shown
-    // when two of their games are in the relation; one stored for the relation shows after the load too).
+    // The device axis curve (the layer under every relation on the axis), the relation curve (base), then every game of
+    // the relation (DCS followed by its active aircraft), then the families (shown when two of their games are in the
+    // relation; one stored for the relation shows after the load too).
     internal static List<AxisTuningScopeItem> BuildAxisTuningScopes(IEnumerable<(string Game, IReadOnlyList<string> Planes)> nodes)
     {
-        List<AxisTuningScopeItem> scopes = [new AxisTuningScopeItem("base", T("Default curve"), "DCS", string.Empty)];
+        List<AxisTuningScopeItem> scopes =
+        [
+            new AxisTuningScopeItem("device", T("Device axis curve"), "DCS", string.Empty),
+            new AxisTuningScopeItem("base", T("Relation curve"), "DCS", string.Empty)
+        ];
         List<string> games = [];
         Dictionary<string, SortedSet<string>> planes = new(StringComparer.OrdinalIgnoreCase);
         foreach ((string game, IReadOnlyList<string> nodePlanes) in nodes)
@@ -429,8 +439,10 @@ public sealed partial class MainWindowViewModel
     // The label of a scope as BuildAxisTuningScopes makes it, in the language now.
     internal static string AxisTuningScopeLabelNow(AxisTuningScopeItem item)
     {
+        if (item.IsDevice)
+            return T("Device axis curve");
         if (item.IsBase)
-            return T("Default curve");
+            return T("Relation curve");
         if (item.Scope.StartsWith("game:", StringComparison.Ordinal))
             return AxisTuningGameLabel(item.Game);
         if (item.Scope.StartsWith("plane:", StringComparison.Ordinal))
@@ -452,7 +464,9 @@ public sealed partial class MainWindowViewModel
         if (item != null)
             return item.Label;
         if (scope == "base")
-            return T("Default curve");
+            return T("Relation curve");
+        if (scope == "device")
+            return T("Device axis curve");
         string[] parts = scope.Split(':');
         if (parts.Length >= 2 && parts[0] == "game")
             return AxisTuningGameLabel(parts[1]);
@@ -493,7 +507,10 @@ public sealed partial class MainWindowViewModel
         AxisModels.GameSetting = AxisGameSetting;
     }
 
-    private async Task LoadAxisTuningScopeAsync()
+    // keepEditorsSent: a reload after a save of these values (also the autosave while the user types, GitHub #13): the
+    // editors stay as they are (no new boxes, the focus, the caret and a half-typed "0." or "0," stay), only what was
+    // stored becomes the baseline.
+    private async Task LoadAxisTuningScopeAsync(string? keepEditorsSent = null)
     {
         AxisTuningScopeItem? scope = SelectedAxisTuningScope;
         string relation = axisTuningRelation;
@@ -551,10 +568,21 @@ public sealed partial class MainWindowViewModel
 
         AxisModel model = scope.Model;
         Dictionary<string, string> stored = axisTuningStored;
-        AxisTuning baseTuning = AxisTuning.Parse(stored.TryGetValue("base", out string? baseText) ? baseText : string.Empty);
+        // What the relation level gives (its relation curve, else the device axis curve under its invert and slider):
+        // what the games without a curve of their own inherit.
+        AxisTuning baseTuning = AxisTuning.Parse(axisTuningRelationCurve.Length > 0 ? axisTuningRelationCurve
+            : stored.TryGetValue("base", out string? baseText) ? baseText : string.Empty);
+        AxisTuning? deviceTuning = stored.TryGetValue("device", out string? deviceText) ? AxisTuning.Parse(deviceText) : null;
         AxisTuning values;
         string source;
-        if (stored.TryGetValue(scope.Scope, out string? own) && !scope.IsBase)
+        if (scope.IsDevice)
+        {
+            // No device axis curve yet: a straight line to start from.
+            values = deviceTuning?.Clone() ?? new AxisTuning();
+            source = deviceTuning != null ? "device" : "none";
+            fitted = false;
+        }
+        else if (stored.TryGetValue(scope.Scope, out string? own) && !scope.IsBase)
         {
             values = AxisTuning.Parse(own);
             source = scope.Scope;
@@ -563,7 +591,7 @@ public sealed partial class MainWindowViewModel
         else if (scope.IsBase)
         {
             values = baseTuning;
-            source = "base";
+            source = AxisTuningRelationInherits ? "device" : "base";
             fitted = false;
         }
         else if (resolves && resolvedTuning.Length > 0)
@@ -579,11 +607,13 @@ public sealed partial class MainWindowViewModel
             fitted = model.Fit != null;
         }
         // The marks only on the curve detent mode made (not on an own curve or the default curve shown instead).
-        bool detentShown = source == "detent" && !scope.IsBase && !stored.ContainsKey(scope.Scope);
+        bool detentShown = source == "detent" && !scope.IsBase && !scope.IsDevice && !stored.ContainsKey(scope.Scope);
         SetAxisTuningDetentMarks(detentShown ? detentMarks.Input : double.NaN, detentShown ? detentMarks.Afterburner : double.NaN, detentShown ? detentMarks.Full : double.NaN);
         AxisTuningDetentBandEnd = detentShown ? detentBandEnd : double.NaN;
 
-        bool isOwn = scope.IsBase || string.Equals(source, scope.Scope, StringComparison.OrdinalIgnoreCase);
+        bool isOwn = scope.IsDevice ? deviceTuning != null
+            : scope.IsBase ? !AxisTuningRelationInherits
+            : string.Equals(source, scope.Scope, StringComparison.OrdinalIgnoreCase);
         AxisTuningIsOwn = isOwn;
         axisTuningHasBind = SelectedBind?.HasBind ?? false;
         axisTuningFittedScope = scope.Scope;
@@ -591,8 +621,13 @@ public sealed partial class MainWindowViewModel
         AxisTuningModelText = T("Model: {0}. {1}{2}", model.Title, model.Description, (axisTuningHasBind ? string.Empty : T(" Bind a device axis before saving.")));
         AxisTuningUnitsText = AxisUnitsText(model);
         AxisTuningShowsPercent = ModelShowsPercent(model);
-        AxisTuningReferenceCurve = isOwn ? null : SampleAxisCurve(AxisModels.Get(AxisModels.Dcs), baseTuning);
-        LoadAxisTuningEditors(model, values);
+        // Dashed: what the row would inherit (the relation curve inherits the device axis curve).
+        AxisTuningReferenceCurve = isOwn || scope.IsDevice ? null
+            : SampleAxisCurve(AxisModels.Get(AxisModels.Dcs), scope.IsBase && deviceTuning != null ? WithRelationToggles(deviceTuning, baseTuning) : baseTuning);
+        if (keepEditorsSent != null && AxisTuningEditorsFit(model, scope))
+            KeepAxisTuningEditors(values, keepEditorsSent);
+        else
+            LoadAxisTuningEditors(model, values);
         AxisTuningLoaded = true;
         // What every row uses now, the line about the ticked ones.
         UpdateAxisTuningRowStatuses();
@@ -629,7 +664,40 @@ public sealed partial class MainWindowViewModel
         ? T("Numbers as in DCS's own dialog: 0 .. 100 (curvature -100 .. 100). The file keeps them divided by 100: 8 here is 0.08 there.")
         : T("Units: {0}", model.Units);
 
+    // The device axis curve under the relation's invert and slider (as the relation inherits it).
+    private static AxisTuning WithRelationToggles(AxisTuning device, AxisTuning relation)
+    {
+        AxisTuning t = device.Clone();
+        t.Inverted = relation.Inverted;
+        t.Slider = relation.Slider;
+        return t;
+    }
+
     // ---- editors ------------------------------------------------------------------------------------------------
+
+    // The device axis curve keeps dead zone, saturations and curve: invert and slider stay per relation.
+    private static bool AxisTuningEditorShown(AxisTuningScopeItem? scope, AxisParameter parameter) =>
+        scope?.IsDevice != true || parameter.Key is not ("invert" or "slider");
+
+    // The editors shown are the ones this row's model would make (same parameters, same order).
+    private bool AxisTuningEditorsFit(AxisModel model, AxisTuningScopeItem scope)
+    {
+        List<AxisParameter> wanted = model.Parameters.Where(p => AxisTuningEditorShown(scope, p)).ToList();
+        return AxisTuningEditors.Count == wanted.Count && AxisTuningEditors.Select(e => e.Parameter).SequenceEqual(wanted);
+    }
+
+    // After a save: the editors stay (GitHub #13: the boxes were made again while the user typed, the focus and a typed
+    // "0." went). Typed on since the save: what was stored is the baseline (so the rest is saved next); else the
+    // editors' values are.
+    private void KeepAxisTuningEditors(AxisTuning stored, string sent)
+    {
+        string now = BuildAxisTuningFromEditors(out _)?.Format() ?? string.Empty;
+        axisTuningLoadedValues = stored.Clone();
+        string kept = BuildAxisTuningFromEditors(out _)?.Format() ?? string.Empty;
+        axisTuningEditorBaseline = now == sent ? kept : stored.Format();
+        UpdateAxisTuningEditorStates();
+        RecomputeAxisTuningPreview();
+    }
 
     private void LoadAxisTuningEditors(AxisModel model, AxisTuning tuning)
     {
@@ -641,7 +709,7 @@ public sealed partial class MainWindowViewModel
             old.SwitchedOn -= OnAxisTuningUserCurveSwitchedOn;
         }
         AxisTuningEditors.Clear();
-        foreach (AxisParameter parameter in model.Parameters)
+        foreach (AxisParameter parameter in model.Parameters.Where(p => AxisTuningEditorShown(SelectedAxisTuningScope, p)))
         {
             AxisParameterEditor editor = new(parameter);
             switch (parameter.Kind)
@@ -781,10 +849,14 @@ public sealed partial class MainWindowViewModel
 
     // At least two stops stay.
     [RelayCommand]
-    private void RemoveAxisTuningControlPoint(AxisControlPointEditor? point)
+    private async Task RemoveAxisTuningControlPointAsync(AxisControlPointEditor? point)
     {
         if (point == null || AxisTuningControlPoints.Count <= 2 || !AxisTuningControlPoints.Contains(point))
             return;
+        if (!await ConfirmDeleteAsync(T("Remove curve stop {0}?", AxisTuningControlPoints.IndexOf(point) + 1),
+                T("The curve runs through the other stops; Save keeps the change."), "Remove stop"))
+            return;
+
         point.Changed -= OnAxisTuningControlPointChanged;
         AxisTuningControlPoints.Remove(point);
         RecomputeAxisTuningPreview();
@@ -1027,16 +1099,29 @@ public sealed partial class MainWindowViewModel
         foreach (string clear in plan.Clear)
             args.AddRange(["--clear-scope", clear]);
         string labels = AxisTuningTickedLabels();
+        string sent = axisTuningCurrent.Format();
         EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: N("Saving axis tuning..."));
         if (result?.ExitCode != 0)
             return;
-        // The bind editor's invert / slider are the main bind's: another input's base curve leaves them alone.
-        if (plan.Kind == "base" && AxisTuningInputNumber == 1)
-            SyncBaseTuningToBindEditor(axisTuningCurrent);
         // Opened again later (another relation in between, a restart): these ticks come back.
         RememberAxisTuningTicks();
         StatusText = T("Axis curve saved for {0}. Ctrl+Z undoes it.", labels);
-        await LoadAxisTuningScopeAsync();
+        await LoadAxisTuningScopeAsync(sent);
+        // The bind editor's invert / slider are the main bind's: another input's relation curve leaves them alone. What
+        // the bind keeps: what was sent, but a relation curve the same as the device axis curve stays inherited (the bind
+        // keeps its straight shape, with the invert / slider sent).
+        if (plan.Kind == "base" && AxisTuningInputNumber == 1)
+        {
+            AxisTuning synced = AxisTuning.Parse(sent);
+            if (AxisTuningRelationInherits && axisTuningStored.TryGetValue("base", out string? storedBase))
+            {
+                AxisTuning kept = AxisTuning.Parse(storedBase);
+                kept.Inverted = synced.Inverted;
+                kept.Slider = synced.Slider;
+                synced = kept;
+            }
+            SyncBaseTuningToBindEditor(synced);
+        }
     }
 
     // targetRelation: another axis gets these values (Copy to another axis); withInvert false leaves its invert as it is.
@@ -1126,7 +1211,11 @@ public sealed partial class MainWindowViewModel
         List<AxisTuningScopeItem> own = AxisTuningClearRows();
         if (own.Count == 0 || axisTuningRelation.Length == 0)
             return;
-        List<string> args = ["binds", "tuning", "clear", axisTuningRelation, .. AxisTuningBindArgs()];
+        if (!await ConfirmDeleteAsync(own.Count == 1 ? T("Remove the own curve of {0}?", own[0].Label) : T("Remove the own curves of {0} rows?", own.Count),
+                T("{0} use the curve they inherit again. Ctrl+Z undoes it.", string.Join(", ", own.Select(r => r.Label))), "Remove"))
+            return;
+        List<string> args = ["binds", "tuning", "clear",
+ axisTuningRelation, .. AxisTuningBindArgs()];
         foreach (AxisTuningScopeItem row in own)
             args.AddRange(["--scope", row.Scope]);
         EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: N("Clearing axis tuning..."));

@@ -2045,7 +2045,6 @@ Default	select_heater	d101pnilunilcdnilvdnilvpnilvunil	confirmed	stick	frequent	
 Default	select_mrm	d101pnilunilcdnilvdnilvpnilvunil	confirmed	stick	frequent	weapon change
 Default	select_mrm_2	d101pnilunilcdnilvdnilvpnilvunil	confirmed	stick	frequent	weapon change
 Default	select_off	d101pnilunilcdnilvdnilvpnilvunil	confirmed	stick	frequent	weapon change
-Default	sensor_select_depress_fov_zoom_out	dnilp38u292cdnilvdnilvpnilvunil	new	throttle	frequent	zoom out
 Default	throttlerightnonab	a2004cdnil	confirmed	throttle	constant	throttle: thrust
 Default	toggle_units	d245pnilunilcdnilvdnilvpnilvunil	confirmed	none	rare	units
 Default	trigger1ststage	d84pnilu85cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: trigger

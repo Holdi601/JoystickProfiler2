@@ -430,9 +430,9 @@ public sealed partial class MainWindowViewModel
         TelemetrySessionItem? session = SelectedTelemetrySession;
         if (session == null)
             return;
-        bool ok = await ConfirmAsync(T("Delete recording"),
+        bool ok = await ConfirmDeleteAsync(T("Delete recording"),
             T("Delete the recording of {0} ({1}, {2}, {3})? The file is deleted, not moved to the recycle bin.", session.Game, session.Date, session.Duration, session.Size),
-            "Delete", isDanger: true);
+            "Delete");
         if (!ok)
             return;
         List<string> problems = [];

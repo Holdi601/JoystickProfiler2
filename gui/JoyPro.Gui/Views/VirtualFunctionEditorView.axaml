@@ -227,7 +227,7 @@
                             <TextBlock Text="{l:T 'hold'}" VerticalAlignment="Center" />
                             <NumericUpDown Value="{Binding HoldMs}" Minimum="1" Maximum="60000" Increment="10" FormatString="0" Width="120" />
                             <TextBlock Text="{l:T 'ms'}" VerticalAlignment="Center" />
-                            <Button Content="{l:T 'Remove'}" Padding="8,2"
+                            <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove'}" Padding="8,2"
                                     Command="{Binding $parent[UserControl].((vm:VirtualFunctionEditorViewModel)DataContext).RemoveStepCommand}" CommandParameter="{Binding}" />
                         </StackPanel>
                     </DataTemplate>

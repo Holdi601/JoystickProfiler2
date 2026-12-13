@@ -18,7 +18,7 @@ namespace JoyPro.Gui.Tests;
 // linked into the GUI) against a fake HidHide CLI, and the page's view model against a fake engine that runs the same
 // state machine. Nothing here touches the real HidHide, vJoy or JoyPro.VJoy.
 [SupportedOSPlatform("windows")]
-public sealed class VirtualJoystickTests : IDisposable
+public sealed partial class VirtualJoystickTests : IDisposable
 {
     private const string Stick = @"HID\VID_231D&PID_0125\c&8abe679&0&0000";
     private const string Throttle = @"HID\VID_03EB&PID_2054\c&7187b8&0&0000";
@@ -461,7 +461,7 @@ public sealed class VirtualJoystickTests : IDisposable
 
         VirtualJoystickGameItem hll = vm.VirtualJoystickGames.Single(g => g.Id == "HLLVietnam");
         Assert.True(hll.IsXbox);
-        Assert.Equal(2, hll.ModeIndex);
+        Assert.Equal(VirtualJoystickGameItem.IndexOf(VirtualJoystickGameItem.ModeXbox), hll.ModeIndex);
         Assert.Contains("game's own gamepad layout (9 actions known)", hll.XboxNote);
         Assert.True(vm.HasXboxGames);
         VirtualJoystickSlotItem roll = vm.VirtualJoystickSlots.Single(s => s.IsXbox && s.Input == "JOY_X");
@@ -498,7 +498,7 @@ public sealed class VirtualJoystickTests : IDisposable
         (MainWindowViewModel vm, VJoyFakeEngine engine, FakeFfbLauncher launcher) = await CreateVmAsync();
         VirtualJoystickGameItem hll = vm.VirtualJoystickGames.Single(g => g.Id == "HLLVietnam");
 
-        hll.ModeIndex = 2;
+        hll.ModeIndex = VirtualJoystickGameItem.IndexOf(VirtualJoystickGameItem.ModeXbox);
         await WaitUntilAsync(() => engine.Calls.Any(c => Seq(c, "vjoy", "mode", "HLLVietnam", "xbox")));
         await WaitUntilAsync(() => !vm.IsBusy);
         Assert.Contains("pretend controller, a virtual Xbox 360 controller", vm.VirtualJoystickMessage);
@@ -722,7 +722,7 @@ public sealed class VirtualJoystickTests : IDisposable
         (MainWindowViewModel vm, VJoyFakeEngine engine, _) = await CreateVmAsync();
         VirtualJoystickGameItem il2 = vm.VirtualJoystickGames.Single(g => g.Id == "IL2Game");
 
-        il2.ModeIndex = 1;
+        il2.ModeIndex = VirtualJoystickGameItem.IndexOf(VirtualJoystickGameItem.ModeVJoy);
         await WaitUntilAsync(() => engine.Calls.Any(c => Seq(c, "vjoy", "mode", "IL2Game", "virtual")));
         await WaitUntilAsync(() => !vm.IsBusy);
 
@@ -1400,6 +1400,16 @@ internal sealed class VJoyFakeEngine : IEngineCliClient
 
     public bool ViGEmInstalled { get; set; } = true;
 
+    // engine vjoy settings --first-device/--last-device (kept like the profile does) and the tunnel device.
+    public int FirstDevice { get; set; } = 1;
+
+    public int LastDevice { get; set; } = 16;
+
+    public int TunnelDevice { get; set; }
+
+    // Per game the warnings under its line (engine vjoy status LimitWarnings, the double input of Native + functions).
+    public Dictionary<string, string[]> LimitWarnings { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     public Task<EngineCommandResult> RunAsync(string engineExePath, IReadOnlyList<string> arguments, CancellationToken cancellationToken = default)
     {
         Calls.Add(arguments.ToArray());
@@ -1432,6 +1442,14 @@ internal sealed class VJoyFakeEngine : IEngineCliClient
                 int pick = args.IndexOf("--xbox-pad-game");
                 if (pick >= 0)
                     XboxPadGame = args[pick + 1];
+                int first = args.IndexOf("--first-device");
+                if (first >= 0)
+                    FirstDevice = int.Parse(args[first + 1], System.Globalization.CultureInfo.InvariantCulture);
+                int last = args.IndexOf("--last-device");
+                if (last >= 0)
+                    LastDevice = int.Parse(args[last + 1], System.Globalization.CultureInfo.InvariantCulture);
+                if (TunnelDevice > 0)
+                    FirstDevice = TunnelDevice;
                 return (0, Json(new { Message = "Saved." }));
             case "map":
                 return (0, Json(new { Message = "The mapping is up to date." }));
@@ -1480,11 +1498,11 @@ internal sealed class VJoyFakeEngine : IEngineCliClient
                 Games = journal == null ? [] : journal.Games,
                 AddedDevices = journal == null ? [] : journal.AddedDevices
             },
-            Settings = new { FirstDevice = 1, LastDevice = 16, AutoStart = false, HideDevices = true, XboxPadGame },
+            Settings = new { FirstDevice = TunnelDevice > 0 ? TunnelDevice : FirstDevice, LastDevice, TunnelDevice, AutoStart = false, HideDevices = true, XboxPadGame },
             Games = new object[]
             {
-                new { Id = "DCS", Name = "DCS World", Mode = Modes["DCS"], Relations = 12, ProcessNames = new[] { "DCS" }, Exes = new[] { @"D:\DCS World\bin\DCS.exe" }, GamepadLayout = 0, WritesGamepadBinds = false },
-                new { Id = "IL2Game", Name = "IL-2 Sturmovik: Great Battles", Mode = Modes["IL2Game"], Relations = 3, ProcessNames = new[] { "Il-2" }, Exes = Array.Empty<string>(), GamepadLayout = 0, WritesGamepadBinds = false },
+                new { Id = "DCS", Name = "DCS World", Mode = Modes["DCS"], Relations = 12, ProcessNames = new[] { "DCS" }, Exes = new[] { @"D:\DCS World\bin\DCS.exe" }, GamepadLayout = 0, WritesGamepadBinds = false, LimitWarnings = LimitWarnings.TryGetValue("DCS", out string[]? dcsWarnings) ? dcsWarnings : [] },
+                new { Id = "IL2Game", Name = "IL-2 Sturmovik: Great Battles", Mode = Modes["IL2Game"], Relations = 3, ProcessNames = new[] { "Il-2" }, Exes = Array.Empty<string>(), GamepadLayout = 0, WritesGamepadBinds = false, LimitWarnings = LimitWarnings.TryGetValue("IL2Game", out string[]? il2Warnings) ? il2Warnings : [] },
                 new { Id = "HLLVietnam", Name = "Hell Let Loose: Vietnam", Mode = Modes["HLLVietnam"], Relations = 4, ProcessNames = new[] { "HLLVietnam-Win64-Shipping" }, Exes = new[] { @"H:\HLLV\HLLVietnam-Win64-Shipping.exe" }, GamepadLayout = 9, WritesGamepadBinds = false, SuggestedMode = "xbox", MaxJoysticks = 0, DeviceLimitNote = "Reads no joystick, only Xbox controllers (XInput): fly it with the virtual Xbox pad." },
                 new { Id = "MSFS", Name = "Microsoft Flight Simulator", Mode = "native", Relations = 0, ProcessNames = new[] { "FlightSimulator" }, Exes = Array.Empty<string>() },
                 new { Id = "AceCombat8", Name = "ACE COMBAT 8: Wings of Theve", Mode = Modes["AceCombat8"], AutoMode = AutoModes.Contains("AceCombat8"), ReadsOnlyXbox = true, Relations = AceCombat8Relations, ProcessNames = new[] { "AceCombat8" }, Exes = Array.Empty<string>(), GamepadLayout = 13, WritesGamepadBinds = false, SuggestedMode = "xbox", MaxJoysticks = 0, DeviceLimitNote = "Reads Xbox controllers (XInput) and a few licensed sticks, no generic joystick: fly it with the virtual Xbox pad." }

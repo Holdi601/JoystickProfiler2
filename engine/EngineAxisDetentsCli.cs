@@ -103,7 +103,9 @@ namespace JoyPro.Engine
                 return Fail("Unknown binds detent set argument(s): " + string.Join(" ", args));
             if (on && off)
                 return Fail("Use --on or --off, not both.");
-            DetentSettings settings = EngineAxisDetents.SettingsOf(bind) ?? new DetentSettings();
+            // A relation that follows another's curve shares its detent settings: they are stored on the leader.
+            Bind owner = BindTuning.LeaderOrSelf(bind);
+            DetentSettings settings = EngineAxisDetents.SettingsOf(owner) ?? new DetentSettings();
             List<string> changes = new List<string>();
             if (on)
                 settings.On = true;
@@ -154,8 +156,9 @@ namespace JoyPro.Engine
                     return Fail("--target value must be ab:<0..1>[/idle:<0..1>], full, linear or default: " + value);
                 settings.Targets[key] = target.Format();
             }
-            EngineAxisDetents.SetSettings(bind, settings);
-            string message = "Detent mode " + (settings.On ? "on" : "off") + " for " + relationName + ".";
+            EngineAxisDetents.SetSettings(owner, settings);
+            string message = "Detent mode " + (settings.On ? "on" : "off") + " for " + relationName + "." +
+                (ReferenceEquals(owner, bind) ? string.Empty : " Stored on '" + BindTuning.LinkOf(bind) + "': " + relationName + " follows its curve.");
             if (settings.On && EngineAxisDetents.CalibrationFor(bind) == null)
                 message += " The device axis is not calibrated yet: run binds detent calibrate (or the GUI's wizard) before it takes effect.";
             return DetentShowAfter(relationName, relation, bind, message, outPath, textOutput);
@@ -173,7 +176,7 @@ namespace JoyPro.Engine
                 return Fail("Unknown binds detent copy argument(s): " + string.Join(" ", args));
             if (string.IsNullOrWhiteSpace(to))
                 return Fail("binds detent copy requires --to <relation>: the axis relation that gets this detent mode.");
-            DetentSettings settings = EngineAxisDetents.SettingsOf(bind);
+            DetentSettings settings = EngineAxisDetents.SettingsOf(BindTuning.Effective(bind));
             if (settings == null)
                 return Fail("'" + relationName + "' has no detent mode to copy.");
             List<string> candidates;
@@ -302,7 +305,7 @@ namespace JoyPro.Engine
 
         internal static object DetentShowData(string relationName, Relation relation, Bind bind, string message)
         {
-            DetentSettings settings = EngineAxisDetents.SettingsOf(bind);
+            DetentSettings settings = EngineAxisDetents.SettingsOf(BindTuning.Effective(bind));
             DetentSettings effective = settings ?? new DetentSettings { On = false };
             DetentCalibration calibration = EngineAxisDetents.CalibrationFor(bind);
             List<string> warnings = new List<string>();
@@ -355,7 +358,7 @@ namespace JoyPro.Engine
                 {
                     ResolvedTuning normal = BindTuning.ResolveWithoutDetent(bind, game, EngineAxisDetents.HasPlaneCurves(game) ? group.Aircraft.First(a => a.Game == game).Plane : null);
                     object fitData = null;
-                    if (calibration != null && calibration.Validate().Length == 0 && group.Target.Kind != DetentTargetKind.Linear && normal.Source == BindTuning.BaseScope)
+                    if (calibration != null && calibration.Validate().Length == 0 && group.Target.Kind != DetentTargetKind.Linear && BindTuning.IsRelationLevel(normal.Source))
                     {
                         DetentTarget used = group.Target;
                         List<string> differing = new List<string>();
@@ -381,7 +384,7 @@ namespace JoyPro.Engine
                         Game = game,
                         Title = GameDisplayName(game),
                         Model = normal.Model.Id,
-                        OwnScope = normal.Source == BindTuning.BaseScope ? string.Empty : normal.Source,
+                        OwnScope = BindTuning.IsRelationLevel(normal.Source) ? string.Empty : normal.Source,
                         PlaneCurves = EngineAxisDetents.HasPlaneCurves(game),
                         Fit = fitData
                     });
@@ -461,7 +464,7 @@ namespace JoyPro.Engine
                 EmitPayload(EngineSerialization.ToJson(data), outPath);
                 return 0;
             }
-            DetentSettings settings = EngineAxisDetents.SettingsOf(bind);
+            DetentSettings settings = EngineAxisDetents.SettingsOf(BindTuning.Effective(bind));
             DetentCalibration calibration = EngineAxisDetents.CalibrationFor(bind);
             StringBuilder sb = new StringBuilder();
             if (!string.IsNullOrWhiteSpace(message))

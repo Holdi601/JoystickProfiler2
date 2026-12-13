@@ -395,6 +395,7 @@
     <Compile Include="FfbModels\*.cs" />
     <Compile Include="BindTuning.cs" />
     <Compile Include="EngineAxisTuningCli.cs" />
+    <Compile Include="EngineAxisLayersCli.cs" />
     <Compile Include="FfbSettings.cs" />
     <Compile Include="EngineFfbCli.cs" />
     <Compile Include="EngineFfbTelemetry.cs" />

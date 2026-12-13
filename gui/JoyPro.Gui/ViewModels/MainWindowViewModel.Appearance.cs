@@ -329,7 +329,7 @@ public sealed partial class MainWindowViewModel
             return;
         CustomTheme theme = EditingTheme;
         if (!string.IsNullOrWhiteSpace(theme.FilePath) &&
-            !await ConfirmAsync(T("Delete the theme {0}?", theme.Name), T("Its file is deleted. Export it first to keep a copy."), T("Delete"), isDanger: true))
+            !await ConfirmDeleteAsync(T("Delete the theme {0}?", theme.Name), T("Its file is deleted. Export it first to keep a copy."), T("Delete")))
             return;
         bool wasActive = ThemeMode == CustomThemeMode && string.Equals(Path.GetFileName(theme.FilePath), ActiveCustomThemeFile, StringComparison.OrdinalIgnoreCase);
         ThemeService.Delete(theme);

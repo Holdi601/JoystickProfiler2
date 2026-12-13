@@ -222,10 +222,10 @@ public sealed class ExportDefaultsTests : IDisposable
         };
         await vm.ExportGameNowCommand.ExecuteAsync(vm.ExportGames.Single(g => g.GameId == "WarThunder"));
         Assert.DoesNotContain(asked, r => r.SecondaryLabel.Length > 0);
-        // The removal question of clean + nuke (switchable in Settings > Confirmations).
+        // The removal question of clean + nuke: always asked (2.7.10), no "Do not ask again".
         ConfirmRequest removal = Assert.Single(asked);
         Assert.True(removal.IsDanger);
-        Assert.Equal(MainWindowViewModel.ConfirmExportRemovesKey, removal.DontAskKey);
+        Assert.Equal(string.Empty, removal.DontAskKey);
         Assert.Contains("only in the aircraft you export", removal.Message);
         Assert.Contains(fake.Calls, c => NoviceGuiTests.Seq(c, "warthunder", "export") && NoviceGuiTests.Seq(c, "--mode", "clean") && c.Contains("--nuke-untouched-devices"));
     }

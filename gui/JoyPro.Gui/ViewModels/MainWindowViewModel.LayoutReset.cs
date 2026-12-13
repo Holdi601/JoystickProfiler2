@@ -53,8 +53,8 @@ public sealed partial class MainWindowViewModel
         }
         string what = T("Your marker positions, tables and lines, renamed parts, your photo and your own definition of this model ({0} files)", files.Count) +
                       (own ? T(", and the layout file the profile uses for it (the file itself stays)") : string.Empty) + ".";
-        if (!await ConfirmAsync(T("Reset {0} to JoyPro's default?", item.DisplayName),
-                T("JoyPro's own picture and positions come back. {0} Undo reset puts everything back.", what), T("Reset"), isDanger: true))
+        if (!await ConfirmDeleteAsync(T("Reset {0} to JoyPro's default?", item.DisplayName),
+                T("JoyPro's own picture and positions come back. {0} Undo reset puts everything back.", what), T("Reset")))
             return;
         ForgetLayoutEdits();
         DeviceLayoutReset.Backup backup = DeviceLayoutReset.Reset(DeviceLayoutReset.FilesOf(model), [device], device, model);
@@ -88,9 +88,9 @@ public sealed partial class MainWindowViewModel
             StatusText = LayoutResetStatus;
             return;
         }
-        if (!await ConfirmAsync(T("Reset all your layout changes?"),
+        if (!await ConfirmDeleteAsync(T("Reset all your layout changes?"),
                 T("Every device shows JoyPro's own picture and positions again: your marker positions, tables and lines, renamed parts, photos and own device definitions ({0} files) and the layout files the profile uses ({1}; the files themselves stay). Undo reset puts everything back.",
-                    files.Count, images.Count), T("Reset all"), isDanger: true))
+                    files.Count, images.Count), T("Reset all")))
             return;
         ForgetLayoutEdits();
         DeviceLayoutReset.Backup backup = DeviceLayoutReset.Reset(DeviceLayoutReset.AllFiles(), devices);

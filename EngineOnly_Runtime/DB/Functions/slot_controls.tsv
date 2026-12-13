@@ -317,7 +317,7 @@ select_mrm	stick	stick.hat.*.up,stick.ministick.up,throttle.hat.*.up,throttle.mi
 select_mrm_2	stick	stick.hat.*.right,stick.ministick.right,throttle.hat.*.right,throttle.ministick.right,stick.button.thumb.*,panel.button.*			frequent	button	weapon_select:right	a2a	instant
 select_off	panel	panel.button.*,throttle.base.button.*,stick.base.button.*,throttle.button.*			frequent	button		a2a	seconds
 sensor_select_aft	stick	stick.hat.dms.down,throttle.coolie.down,stick.hat.*.down,stick.ministick.down			frequent	button	sensor:down	a2a|a2g	seconds
-sensor_select_depress_fov_zoom_out	stick	stick.hat.dms.press,stick.pinky.button,throttle.coolie.press			frequent	button	sensor:press	a2a|a2g	seconds
+sensor_select_depress_fov_zoom_out	stick	stick.hat.dms.press,stick.hat.*.press,stick.pinky.button,throttle.coolie.press			frequent	button	sensor:press	a2a|a2g	seconds
 sensor_select_fwd_ins_mis_uncage	stick	stick.hat.dms.up,throttle.coolie.up,stick.hat.*.up,stick.ministick.up			frequent	button	sensor:up	a2a|a2g	seconds
 sensor_select_left	stick	stick.hat.dms.left,throttle.coolie.left,stick.hat.*.left,stick.ministick.left			frequent	button	sensor:left	a2a|a2g	seconds
 sensor_select_right	stick	stick.hat.dms.right,throttle.coolie.right,stick.hat.*.right,stick.ministick.right			frequent	button	sensor:right	a2a|a2g	seconds

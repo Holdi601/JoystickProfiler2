@@ -484,7 +484,7 @@ public sealed partial class MarkerAssistantViewModel : ObservableObject
 
     // Takes the selected part off the picture (JoyPro placed it wrong and the user does not know where it is).
     [RelayCommand]
-    private void RemoveSelected()
+    private async Task RemoveSelectedAsync()
     {
         ReferenceMarker? marker = reference.SelectedMarker;
         if (marker == null)
@@ -492,6 +492,10 @@ public sealed partial class MarkerAssistantViewModel : ObservableObject
             Prompt = T("Pick a part in the legend or on the picture first.");
             return;
         }
+        if (reference.ConfirmDelete != null && !await reference.ConfirmDelete(T("Take '{0}' off the picture?", marker.Name),
+                T("Its position on this picture goes; Start or a click after picking it places it again."), "Remove from picture"))
+            return;
+
         BeforePlacement?.Invoke(T("remove {0}", marker.Name));
         undo.Push((marker, marker.X, marker.Y, marker.IsPlaced, marker.IsShown));
         reference.RemoveFromPicture(marker);

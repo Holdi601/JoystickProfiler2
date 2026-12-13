@@ -103,7 +103,7 @@ public sealed class SetupWizardWalkRenderTests
                     Assert.True(picture.HasPicture, picture.Status);
                     Assert.All(asked, url => Assert.Contains(picture.Photos, p => p.Url == url));
                     RenderAll(vm, outDir, "5-review-picture");
-                    picture.ShowsPicture = false;
+                    picture.ShowsDrawing = true;
                 }
                 vm.SelectedReviewAircraft = vm.ReviewAircraft.FirstOrDefault(a => a.Id.Length == 0) ?? vm.SelectedReviewAircraft;
                 Wait(vm.RefreshSheetAsync());

@@ -14,7 +14,8 @@ namespace JoyPro.Engine
     // the table (VJoyPlanner), the forwarder evaluates them (forwarder-config writes them resolved).
     internal static partial class EngineVJoy
     {
-        // The physical devices the virtual-mode games' functions read (HidHide hides them too).
+        // The physical devices the virtual-mode games' functions read (HidHide hides them too). Games in Native +
+        // functions are left out: they keep seeing every device, so nothing of theirs is hidden.
         public static List<string> FunctionSources(VJoySettings settings)
         {
             return settings.AllFunctions()
@@ -24,6 +25,113 @@ namespace JoyPro.Engine
                 .Select(i => i.Device)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
+        }
+
+        // Native + functions: one function input that the game also has bound on its physical device (the same input; a
+        // hat direction against the whole hat), so the game gets the physical input and the function's output.
+        internal sealed class VfDoubleInput
+        {
+            public string Function { get; set; }
+            public string FunctionName { get; set; }
+            public string Role { get; set; }
+            public string Device { get; set; }
+            public string Input { get; set; }
+            public string Relation { get; set; }
+        }
+
+        // Every double input of a game in Native + functions (empty for every other mode). Axes count only for functions
+        // that give an axis out again (a curve of the same axis); axis bands next to the bound throttle axis are wanted.
+        public static List<VfDoubleInput> DoubleInputs(VJoySettings settings, string game)
+        {
+            List<VfDoubleInput> output = new List<VfDoubleInput>();
+            if (settings == null || !settings.IsMixed(game))
+                return output;
+            List<KeyValuePair<VirtualFunction, VfInput>> inputs = new List<KeyValuePair<VirtualFunction, VfInput>>();
+            foreach (VirtualFunction function in settings.FunctionsOf(game).Where(f => f != null && f.Enabled))
+            {
+                bool axisOut = function.Outputs.Any(o =>
+                {
+                    string kind;
+                    int index;
+                    int mask;
+                    return o.Target.Length > 0 && VfTokens.TryParseOutput(o.Target, out kind, out index, out mask) && (kind == "axis" || kind == "xaxis");
+                });
+                foreach (VfInput input in function.Inputs.Where(i => i.Device.Length > 0 && i.Input.Length > 0 && !VfChain.IsChain(i)))
+                {
+                    string kind;
+                    int index;
+                    int direction;
+                    if (!VfTokens.TryParseInput(input.Input, out kind, out index, out direction) || (kind == "axis" && !axisOut))
+                        continue;
+                    inputs.Add(new KeyValuePair<VirtualFunction, VfInput>(function, input));
+                }
+            }
+            if (inputs.Count == 0)
+                return output;
+            foreach (KeyValuePair<string, Relation> entry in InternalDataManagement.AllRelations)
+            {
+                Relation relation = entry.Value;
+                if (relation == null || relation.NODES == null || !relation.NODES.Any(n => n != null && NodeMatches(game, n.Game) && NodeActive(n)))
+                    continue;
+                Bind bind = relation.bind;
+                if (bind == null)
+                    InternalDataManagement.AllBinds.TryGetValue(entry.Key, out bind);
+                if (bind == null)
+                    continue;
+                string name = relation.NAME ?? entry.Key;
+                foreach (Bind used in MultiBind.ActiveBinds(relation, bind))
+                {
+                    AddDoubleInputs(output, inputs, used.Joystick, relation.ISAXIS ? used.JAxis : used.JButton, name);
+                    foreach (string reformer in used.AllReformers ?? new List<string>())
+                    {
+                        Modifier modifier = Modifier.ReformerToMod(reformer);
+                        if (modifier != null)
+                            AddDoubleInputs(output, inputs, modifier.device, modifier.key, name + " (modifier " + modifier.name + ")");
+                    }
+                }
+            }
+            return output;
+        }
+
+        private static void AddDoubleInputs(List<VfDoubleInput> output, List<KeyValuePair<VirtualFunction, VfInput>> inputs, string device, string token, string relation)
+        {
+            string bound = (device ?? string.Empty).Trim();
+            string kind;
+            int index;
+            int direction;
+            if (bound.Length == 0 || !VfTokens.TryParseInput(token, out kind, out index, out direction))
+                return;
+            foreach (KeyValuePair<VirtualFunction, VfInput> pair in inputs)
+            {
+                string fKind;
+                int fIndex;
+                int fDirection;
+                if (!string.Equals(pair.Value.Device.Trim(), bound, StringComparison.OrdinalIgnoreCase) || !VfTokens.TryParseInput(pair.Value.Input, out fKind, out fIndex, out fDirection) || fIndex != index)
+                    continue;
+                bool hat = (kind == "hat" || kind == "hatdir") && (fKind == "hat" || fKind == "hatdir");
+                bool same = hat ? (kind == "hat" || fKind == "hat" || direction == fDirection) : kind == fKind;
+                if (!same || output.Any(d => d.Function == pair.Key.Id && d.Role == pair.Value.Role && string.Equals(d.Relation, relation, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+                output.Add(new VfDoubleInput
+                {
+                    Function = pair.Key.Id,
+                    FunctionName = pair.Key.Name.Length > 0 ? pair.Key.Name : pair.Key.Id,
+                    Role = pair.Value.Role,
+                    Device = pair.Value.Device,
+                    Input = pair.Value.Input.Trim().ToUpperInvariant(),
+                    Relation = relation
+                });
+            }
+        }
+
+        // "VKB Stick JOY_BTN5 is bound in DCS World (Gear) and also feeds Gear cycle: the game gets both. ..."
+        public static string DoubleInputText(string game, VfDoubleInput item)
+        {
+            string name;
+            Guid guid;
+            string device = GameDeviceDirectory.TryParseJoyProName(item.Device, out name, out guid) ? name : item.Device;
+            return device + " " + item.Input + " is bound in " + GameName(game) + " (" + item.Relation + ") and also feeds " + item.FunctionName + ": the game gets both. " +
+                   "Unbind it in the game (Binds page), give the function another input, or switch " + GameName(game) + " to vJoy.";
         }
 
         // Problems of a function in its game: the function itself, its chained inputs against the game's other
@@ -365,8 +473,10 @@ namespace JoyPro.Engine
             bool xbox = settings.IsXbox(game);
             List<VirtualFunction> gameFunctions = settings.FunctionsOf(game);
             HashSet<string> chained = VfChain.ChainedRoles(function, gameFunctions);
-            if (!settings.IsAnyVirtual(game))
-                warnings.Add(GameName(game) + " uses its physical devices: the function runs only while the game is in virtual mode (vJoy or Xbox pad).");
+            if (!settings.RunsFunctions(game))
+                warnings.Add(GameName(game) + " uses its physical devices: the function runs only while the game is set to vJoy, Xbox pad or Native + functions.");
+            foreach (VfDoubleInput twice in DoubleInputs(settings, game).Where(d => string.Equals(d.Function, function.Id, StringComparison.OrdinalIgnoreCase)))
+                warnings.Add(DoubleInputText(game, twice));
             foreach (VfInput input in function.Inputs.Where(i => i.Device.Length > 0 && i.Input.Length > 0 && !VfChain.IsChain(i)))
             {
                 if (scan != null && scan.Find(input.Device) == null)
@@ -407,7 +517,7 @@ namespace JoyPro.Engine
                 else if (isXbox)
                 {
                     bindDevice = XboxDeviceName;
-                    if (settings.IsVirtual(game))
+                    if (settings.WritesVJoyFunctions(game))
                         warnings.Add(output.Role + ": " + GameName(game) + " uses vJoy; an Xbox pad output does not reach it.");
                 }
                 VfRoleInfo role = VirtualFunctionCatalog.ExpandOutputs(function).FirstOrDefault(r => r.Role == output.Role);
@@ -791,7 +901,7 @@ namespace JoyPro.Engine
             if (settings.Functions == null || !settings.Functions.ContainsKey(game))
                 return notes;
             bool xbox = settings.IsXbox(game);
-            bool vjoy = settings.IsVirtual(game);
+            bool vjoy = settings.WritesVJoyFunctions(game);
             if (!xbox && !vjoy)
                 return notes;
             foreach (VirtualFunction function in settings.FunctionsOf(game))

@@ -582,7 +582,13 @@ public sealed partial class MainWindowViewModel
             FlashWorkspaceInput(t.Input);
             return;
         }
+        // "(no relation)" unbinds: asks first, as every unbind.
+        string bound = CurrentRelationOf(t.Input, t.Modifier);
+        if (string.Equals(next, NoRelation, StringComparison.Ordinal) && bound.Length > 0 &&
+            !await ConfirmDeleteAsync(T("Unbind {0} from '{1}'?", t.Label, bound), T("The relation stays; its button or axis is free again. Ctrl+Z undoes it."), "Unbind"))
+            return;
         await AssignWorkspaceInputAsync(t, next);
+
     }
 
     [RelayCommand]
@@ -598,7 +604,11 @@ public sealed partial class MainWindowViewModel
             ReportVisualAssign(T("{0} is free already.", target.Label), ok: true);
             return;
         }
+        if (!await ConfirmDeleteAsync(T("Unbind {0} from '{1}'?", target.Label, CurrentRelationOf(target.Input, target.Modifier)),
+                T("The relation stays; its button or axis is free again. Ctrl+Z undoes it."), "Unbind"))
+            return;
         await AssignWorkspaceInputAsync(target, NoRelation);
+
     }
 
     private async Task AssignWorkspaceInputAsync((string Input, string Modifier, string Label, bool Axis) target, string next)

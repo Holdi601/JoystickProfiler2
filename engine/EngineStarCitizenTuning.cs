@@ -333,7 +333,7 @@ namespace JoyPro.Engine
         {
             if (resolved.Source != BindTuning.BaseScope)
                 return true;
-            AxisTuning b = BindTuning.Base(bind);
+            AxisTuning b = BindTuning.RelationLevel(bind);
             bool linear = b.IsUserCurve
                 ? b.Curvature.Select((v, i) => Math.Abs(v - i / 10.0) < 1e-6).All(x => x)
                 : (b.Curvature == null || b.Curvature.Count == 0 || Math.Abs(b.Curvature[0]) < 1e-9);

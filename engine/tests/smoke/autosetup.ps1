@@ -107,6 +107,15 @@ try {
         Assert-True ($asChPro.ExitCode -eq 0) ("setup plan with the CH Flightstick Pro failed: " + $asChPro.Output)
         Assert-True (-not ($asChPro.Output -match "position button`"\) => [^|]*[Ll]ights")) ("the CH Flightstick Pro's position buttons got lights (description taken for a label): " + $asChPro.Output)
         Assert-Match $asChPro.Output "stick\.button\.thumb\.\d `"[A-Za-z]+ position button`"\) => Weapon release" "the CH Flightstick Pro's weapon release is not on a thumb button."
+        # The sensor select press goes on the same 5-way hat as its four directions (WinWing F-16EX grip, user report
+        # 2026-12-12: "no place to assign Sensor Select Press"); DCS's general view zoom out no longer takes that slot.
+        foreach ($asSensorPlane in @("FA-18C_hornet", "F-15E")) {
+            $asWw = Run-Engine @("--load-corrections", "false", "--text", "setup", "plan", "--games", "DCS", "--only-aircraft", $asSensorPlane, "--add-device", "winwing-viperace-ex-joystick-grip", "--add-device", "winwing-orion2-throttle-base")
+            Assert-True ($asWw.ExitCode -eq 0) ("setup plan with the WinWing F-16EX grip failed: " + $asWw.Output)
+            $asPress = [regex]::Match($asWw.Output, "\(stick\.hat\.(\d)\.press\) => Sensor select press")
+            Assert-True $asPress.Success ("the sensor select press has no place on the WinWing F-16EX grip in " + $asSensorPlane + ": " + $asWw.Output)
+            Assert-Match $asWw.Output ("\(stick\.hat\." + $asPress.Groups[1].Value + "\.up\) => Sensor select forward") ("the sensor select press is not on the hat of its directions in " + $asSensorPlane)
+        }
     }
     finally {
         $env:JOYPRO_FAKE_DEVICES = $asLabelPrevious

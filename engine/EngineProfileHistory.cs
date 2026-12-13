@@ -168,7 +168,7 @@ namespace JoyPro.Engine
                 case "sync": return "Take over changes made in a game";
                 case "vjoy": return "Virtual joystick settings";
                 case "ffb": return "Force feedback settings";
-                case "devices": return "Devices (" + action + ")";
+                case "devices": return action == "axis-curve" || action == "axis-curves" ? "Device axis curve" : "Devices (" + action + ")";
                 case "layout": return "Layout picks";
                 case "profile":
                     switch (action)
@@ -199,6 +199,7 @@ namespace JoyPro.Engine
                 JoystickFFB = InternalDataManagement.JoystickFFB,
                 FfbOverrides = InternalDataManagement.FfbOverrides,
                 AxisCalibrations = InternalDataManagement.AxisCalibrations,
+                DeviceAxisCurves = InternalDataManagement.DeviceAxisCurves,
                 VirtualJoystick = InternalDataManagement.VirtualJoystickConfig,
                 LayoutPreferences = InternalDataManagement.LayoutPreferences,
                 HeadTracking = string.IsNullOrWhiteSpace(InternalDataManagement.HeadTracking) ? null : InternalDataManagement.HeadTracking,
@@ -324,6 +325,7 @@ namespace JoyPro.Engine
                 AddSection(lines, hash, "Force feedback settings", Join(profile.FfbOverrides));
                 AddSection(lines, hash, "Virtual joystick", profile.VirtualJoystick);
                 AddSection(lines, hash, "Detent calibration", Join(profile.AxisCalibrations));
+                AddSection(lines, hash, "Device axis curves", Join(profile.DeviceAxisCurves));
                 AddSection(lines, hash, "Layout preferences", profile.LayoutPreferences);
                 AddSection(lines, hash, "Head tracking", profile.HeadTracking);
                 AddSection(lines, hash, "Grip per aircraft", Join(profile.AircraftGrips));

@@ -222,7 +222,7 @@ difference. An example in one aircraft:
 
 - **Per aircraft**: every relation keeps its action per aircraft; the export writes the ticked aircraft only.
 - **Axis curves**: dead zone, saturation X and Y, curvature or an 11-point user curve, invert and slider, written per
-  aircraft as DCS's own filter (what **Axis Tune** shows). The **Default curve** counts for every game; a curve
+  aircraft as DCS's own filter (what **Axis Tune** shows). The **Relation curve** counts for every game; a curve
   can also be set for DCS or for one aircraft ([[page:gui/binds.html|Binds]] > Axis response).
 - **In-game force feedback**: Settings > DCS force feedback sets swap axis, invert X and invert Y per device
   ([[cli:dcs ffb set]]). Telemetry force feedback: the [[gui:ffb|Force Feedback]] page installs JoyPro's hook

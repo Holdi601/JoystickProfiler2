@@ -61,6 +61,14 @@ public partial class ConfirmWindow : Window
         }
         if (request.CancelLabel.Length > 0)
             CancelButton.Content = request.CancelLabel;
+        // A delete / remove / clear asks with the bin on its button (the x of Cancel only closes the question).
+        if (request.IsDelete && this.TryFindResource("Icon.Delete", out object? bin))
+        {
+            ConfirmButton.Tag = bin;
+            ConfirmButton.Classes.Remove("accent");
+            ConfirmButton.Classes.Add("danger");
+            DontAskAgainBox.IsVisible = false;
+        }
         if (request.IsDanger && this.TryFindResource("Icon.Warning", out object? warning) && warning is Geometry geometry)
         {
             QuestionIcon.Data = geometry;

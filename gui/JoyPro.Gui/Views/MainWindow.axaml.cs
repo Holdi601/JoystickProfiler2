@@ -555,6 +555,8 @@ public partial class MainWindow : Window
         // The layout window is a window of its own: it closes with JoyPro (and opens again with the next start).
         closingApp = true;
         layoutWindow?.Close();
+        // The relation windows (JoyPro 1 relation windows) close with JoyPro.
+        (DataContext as MainWindowViewModel)?.CloseAllRelationWindows();
         // The overlay window would keep the app alive.
         (DataContext as MainWindowViewModel)?.StopOverlayForShutdown();
         (DataContext as MainWindowViewModel)?.StopGameConfigWatcher();
@@ -628,6 +630,7 @@ public partial class MainWindow : Window
             observedViewModel.RelationNodeSelectionClearRequested -= OnRelationNodeSelectionClearRequested;
             observedViewModel.MultiViewRedraw -= OnMultiViewRedraw;
             observedViewModel.NavBarChanged -= OnNavBarChanged;
+            DetachUiModes(observedViewModel);
             observedViewModel.RelationFilter.PropertyChanged -= OnRelationSearchChanged;
             observedViewModel.BindFilter.PropertyChanged -= OnBindSearchChanged;
             observedViewModel.TextInputFocusProbe = null;
@@ -648,6 +651,7 @@ public partial class MainWindow : Window
             observedViewModel.PropertyChanged += OnViewModelPropertyChanged;
             observedViewModel.MultiViewRedraw += OnMultiViewRedraw;
             observedViewModel.NavBarChanged += OnNavBarChanged;
+            AttachUiModes(observedViewModel);
             observedViewModel.RelationFilter.PropertyChanged += OnRelationSearchChanged;
             observedViewModel.BindFilter.PropertyChanged += OnBindSearchChanged;
             ApplyNavBar();

@@ -19,8 +19,10 @@ namespace JoyPro.Engine.VJoy
         public const int MaxPovs = 4;
 
         public int Version { get; set; }
-        // Game id -> "virtual", "xbox" or "native" (the user's choice). Games without an entry use their physical devices,
-        // except games that read only Xbox controllers: the virtual Xbox pad (ModeOf).
+        // Game id -> "virtual", "xbox", "mixed" or "native" (the user's choice). Games without an entry use their physical
+        // devices, except games that read only Xbox controllers: the virtual Xbox pad (ModeOf). "mixed" (Native +
+        // functions): the game keeps its physical devices exactly as in native mode, only its virtual functions run and
+        // write their vJoy outputs (nothing of the game is forwarded or hidden).
         public Dictionary<string, string> Games { get; set; }
         // The vJoy devices JoyPro may use (1..16).
         public int FirstDevice { get; set; }
@@ -106,6 +108,30 @@ namespace JoyPro.Engine.VJoy
         public const string ModeVJoy = "virtual";
         public const string ModeXbox = "xbox";
         public const string ModeNative = "native";
+        public const string ModeMixed = "mixed";
+
+        // The mode word a user (CLI, Lay out with AI) may type, as stored: vjoy -> virtual, native+functions -> mixed;
+        // empty for anything else.
+        public static string ParseMode(string value)
+        {
+            string mode = (value ?? string.Empty).Trim().ToLowerInvariant();
+            switch (mode)
+            {
+                case "vjoy":
+                case ModeVJoy:
+                    return ModeVJoy;
+                case ModeXbox:
+                    return ModeXbox;
+                case ModeNative:
+                    return ModeNative;
+                case ModeMixed:
+                case "native+functions":
+                case "functions":
+                    return ModeMixed;
+                default:
+                    return string.Empty;
+            }
+        }
 
         // Games that read no generic joystick at all, only Xbox controllers (XInput): the game's device limit says
         // "0 joysticks, use the Xbox pad" (IGameDeviceLimit) and its input limits say it reads no joystick input
@@ -135,7 +161,7 @@ namespace JoyPro.Engine.VJoy
             if (string.IsNullOrWhiteSpace(gameId) || Games == null || !Games.TryGetValue(gameId.Trim(), out mode) || string.IsNullOrWhiteSpace(mode))
                 return string.Empty;
             mode = mode.Trim().ToLowerInvariant();
-            return mode == ModeVJoy || mode == ModeXbox || mode == ModeNative ? mode : string.Empty;
+            return mode == ModeVJoy || mode == ModeXbox || mode == ModeNative || mode == ModeMixed ? mode : string.Empty;
         }
 
         // The mode the game runs with: the user's choice, else the virtual Xbox pad for a game that reads only Xbox
@@ -218,6 +244,34 @@ namespace JoyPro.Engine.VJoy
         public bool IsVirtual(string gameId)
         {
             return !string.IsNullOrWhiteSpace(gameId) && StoredMode(gameId) == ModeVJoy;
+        }
+
+        // Native + functions: the game's binds stay on the physical devices (export and import as in native mode, no
+        // slot, no forwarding, never hidden by HidHide); only its virtual functions run and write vJoy.
+        public bool IsMixed(string gameId)
+        {
+            return !string.IsNullOrWhiteSpace(gameId) && StoredMode(gameId) == ModeMixed;
+        }
+
+        public List<string> MixedGames()
+        {
+            return (Games ?? new Dictionary<string, string>())
+                .Where(g => string.Equals(g.Value, ModeMixed, StringComparison.OrdinalIgnoreCase))
+                .Select(g => g.Key)
+                .OrderBy(g => g, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        // The game's virtual functions run (forwarder, function list, counts): vJoy, Xbox pad or Native + functions.
+        public bool RunsFunctions(string gameId)
+        {
+            return IsAnyVirtual(gameId) || IsMixed(gameId);
+        }
+
+        // The game's functions write vJoy outputs (vJoy or Native + functions; the Xbox pad has its own outputs).
+        public bool WritesVJoyFunctions(string gameId)
+        {
+            return IsVirtual(gameId) || IsMixed(gameId);
         }
 
         public List<string> VirtualGames()

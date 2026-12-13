@@ -164,6 +164,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     partial void OnProfilePathChanged(string value)
     {
         pendingModifiersByName.Clear();
+        // Another profile (or none): the relation windows of the old one close (MainWindowViewModel.RelationWindows.cs).
+        CloseAllRelationWindows();
         RefreshModifierValidationState();
         RefreshRelationValidationState();
         OnFfbProfileChanged();
@@ -1889,6 +1891,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         // The list is filled again and the same relation comes back (RebuildVisibleRelations): nothing to load.
         if (rebuildingVisibleRelations)
             return;
+        // The open relation goes along to the Binds page (MainWindowViewModel.ListContext.cs).
+        NoteContextRelation(value?.Name);
         // No relation open: its actions leave the editor with it (only the empty state shows then).
         if (value == null && RelationNodes.Count > 0)
         {
@@ -2101,6 +2105,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             return;
         }
 
+        // The selected bind's relation goes along to the Relations page (MainWindowViewModel.ListContext.cs).
+        NoteContextRelation(value?.RelationName);
         // The peek at the relation's actions (MainWindowViewModel.BindPeek.cs).
         _ = LoadBindPeekAsync(value?.RelationName ?? string.Empty);
         if (value != null)
@@ -3066,8 +3072,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             StatusText = T("Select a relation first.");
             return;
         }
-        if (!await ConfirmAsync(T("Delete the relation \"{0}\"?", SelectedRelation.Name),
-                T("The relation and its bind leave the profile. Undo (Ctrl+Z) brings it back."), T("Delete"), isDanger: true))
+        if (!await ConfirmDeleteAsync(T("Delete the relation \"{0}\"?", SelectedRelation.Name),
+                T("The relation and its bind leave the profile. Undo (Ctrl+Z) brings it back."), "Delete relation"))
             return;
 
         List<PendingModifierDefinition> modifiersBefore = SnapshotProfileModifiers();
@@ -3153,14 +3159,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         if (node == null)
             return;
 
-        // The x of an action asks first ("Do not ask again" switches it off; Settings > Confirmations on again).
+        // The bin of an action asks first, every time (deleting always asks).
         string relation = SelectedRelation?.Name ?? string.Empty;
         string what = node.TitlesSummary.Length > 0 && !node.TitlesSummary.StartsWith('<') ? node.TitlesSummary : node.Id;
         string where = DisplayText.Game(node.Game) + (node.Game.Equals("DCS", StringComparison.OrdinalIgnoreCase) && node.PlanesSummary.Length > 0 && !node.PlanesSummary.StartsWith('<')
             ? ": " + node.PlanesSummary : string.Empty);
-        if (!await ConfirmAsync(T("Remove this action?"),
+        if (!await ConfirmDeleteAsync(T("Remove the action '{0}' from '{1}'?", what, relation),
                 T("'{0}' ({1}) leaves the relation '{2}'. Its bind stays with the relation. Ctrl+Z undoes it.", what, where, relation),
-                T("Remove"), isDanger: false, dontAskKey: ConfirmRemoveActionKey))
+                "Remove"))
             return;
 
         SelectedRelationNode = node;
@@ -3382,6 +3388,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             StatusText = T("Select one or more groups to remove.");
             return;
         }
+        if (!await ConfirmDeleteAsync(groups.Count == 1 ? T("Remove the group '{0}' from '{1}'?", groups[0], SelectedRelation.Name)
+                    : T("Remove {0} groups from '{1}'?", groups.Count, SelectedRelation.Name),
+                T("The relation leaves {0}; the groups stay for other relations. Ctrl+Z undoes it.", string.Join(", ", groups)), "Remove"))
+            return;
         args.AddRange(groups);
 
         EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: N("Removing relation groups..."));
@@ -3397,6 +3407,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             StatusText = T("Select a relation first.");
             return;
         }
+        if (!await ConfirmDeleteAsync(T("Remove every group from '{0}'?", SelectedRelation.Name),
+                T("The relation leaves all its groups; the groups stay for other relations. Ctrl+Z undoes it."), "Remove all"))
+            return;
 
         EngineCommandResult? result = await RunEngineAsync(
             ["relations", "group", "remove", SelectedRelation.Name, "--all"],
@@ -3651,6 +3664,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
             RebuildGroupFilters(groups);
             RebuildVisibleRelations();
+            OnRelationListChangedForWindows();
             RebuildQuickBindOptions();
             RebuildModifierTargetRelationOptions();
             if (relationMassSelectedNames.Count > 0)
@@ -5116,6 +5130,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             return;
         }
 
+        string boundTo = BoundInputText(target);
+        if (!await ConfirmDeleteAsync(ClearInputOnly ? T("Clear the input of '{0}'?", target) : T("Clear the bind of '{0}'?", target),
+                ClearInputOnly ? T("The input {0} comes off the relation; its modifiers and axis settings stay. Ctrl+Z undoes it.", boundTo)
+                    : T("The input {0}, its modifiers and its axis settings are removed; the relation stays. Ctrl+Z undoes it.", boundTo), "Clear"))
+            return;
         List<string> args = ["binds", "clear", target];
         if (ClearInputOnly)
             args.Add("--input-only");
@@ -5139,6 +5158,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             StatusText = T("Select a bind or relation first.");
             return;
         }
+        if (!await ConfirmDeleteAsync(T("Clear the input of '{0}'?", target),
+                T("The input {0} comes off the relation; its modifiers and axis settings stay. Ctrl+Z undoes it.", BoundInputText(target)), "Clear input"))
+            return;
 
         EngineCommandResult? result = await RunEngineAsync(
             ["binds", "clear", target, "--input-only"],
@@ -5174,6 +5196,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             args.AddRange(["--game", UnbindGame.Trim()]);
         if (UnbindAll)
             args.Add("--all");
+        if (!await ConfirmDeleteAsync(T("Unbind {0}?", UnbindQuestionText(target)), UnbindMessage(), "Unbind"))
+            return;
 
         List<PendingModifierDefinition> modifiersBefore = SnapshotProfileModifiers();
         EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: N("Unbinding input..."));
@@ -5463,6 +5487,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             args.Add("--all");
         else
             args.AddRange(toRemove);
+        if (!await ConfirmDeleteAsync(toRemove.Count == 0 ? T("Remove every modifier from the bind of '{0}'?", target)
+                    : toRemove.Count == 1 ? T("Remove the modifier '{0}' from the bind of '{1}'?", toRemove[0], target)
+                    : T("Remove {0} modifiers from the bind of '{1}'?", toRemove.Count, target),
+                T("The modifiers stay in the profile for other binds. Ctrl+Z undoes it."), "Remove"))
+            return;
 
         EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: N("Removing modifier..."));
         if (result?.ExitCode == 0)
@@ -5482,9 +5511,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             StatusText = T("Select a bind or relation first.");
             return;
         }
+        if (!await ConfirmDeleteAsync(T("Remove every modifier from the bind of '{0}'?", target),
+                T("The modifiers stay in the profile for other binds. Ctrl+Z undoes it."), "Remove all"))
+            return;
 
         EngineCommandResult? result = await RunEngineAsync(
             ["binds", "modifier", "remove", target, "--all"],
+
             includeProfile: true,
             mutatesProfile: true,
             busyLabel: N("Clearing modifiers..."));
@@ -5632,9 +5665,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             return;
         }
 
-        if (!await ConfirmAsync(T("Delete {0} everywhere?", string.Join(", ", selectedModifiers)),
+        if (!await ConfirmDeleteAsync(T("Delete {0} everywhere?", string.Join(", ", selectedModifiers)),
                 Plural("The modifier comes off {0} bind; the bind stays. Undo (Ctrl+Z) puts it back.", "The modifier comes off {0} binds; the binds stay. Undo (Ctrl+Z) puts it back.", removeByRelation.Count),
-                T("Delete"), isDanger: true))
+                T("Delete")))
             return;
 
         int successCount = 0;
@@ -6361,13 +6394,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void RemoveSelectedLayoutEditorMarker()
+    private async Task RemoveSelectedLayoutEditorMarkerAsync()
     {
         if (SelectedLayoutEditorMarker == null)
         {
             LayoutEditorStatus = T("Select a marker first.");
             return;
         }
+        if (!await ConfirmDeleteAsync(T("Remove the marker {0}?", SelectedLayoutEditorMarker.ShortLabel),
+                T("The marker leaves the picture; Undo puts it back, Save keeps the change."), "Remove marker"))
+            return;
 
         LayoutEditorMarkerItem marker = SelectedLayoutEditorMarker;
         PushLayoutUndo("remove " + marker.ShortLabel);
@@ -6452,13 +6488,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void RemoveSelectedLayoutEditorTable()
+    private async Task RemoveSelectedLayoutEditorTableAsync()
     {
         if (SelectedLayoutEditorTable == null)
         {
             LayoutEditorStatus = T("Select a table overlay first.");
             return;
         }
+        if (!await ConfirmDeleteAsync(T("Remove the selected table overlay?"), T("The table leaves the picture; Save keeps the change."), "Remove table"))
+            return;
 
         LayoutEditorTableItem table = SelectedLayoutEditorTable;
         LayoutEditorTables.Remove(table);
@@ -6541,13 +6579,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void RemoveSelectedLayoutEditorConnector()
+    private async Task RemoveSelectedLayoutEditorConnectorAsync()
     {
         if (SelectedLayoutEditorConnector == null)
         {
             LayoutEditorStatus = T("Select a connector first.");
             return;
         }
+        if (!await ConfirmDeleteAsync(T("Remove the selected connector line?"), T("The line leaves the picture; Save keeps the change."), "Remove line"))
+            return;
+
 
         LayoutEditorConnectorItem connector = SelectedLayoutEditorConnector;
         LayoutEditorConnectors.Remove(connector);
@@ -7514,10 +7555,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             StatusText = T("Device name is required.");
             return;
         }
-        if (!await ConfirmAsync(T("Remove {0} from your profile?", DeviceRemoveName.Trim()),
-                T("Every bind and modifier of this device is removed from the profile (the relations stay). A copy of your profile is kept next to it first."),
-                T("Remove device"), isDanger: true))
+        if (!await ConfirmDeleteAsync(T("Remove {0} from your profile?", DeviceRemoveName.Trim()),
+                DeviceRemoveMessage([DeviceRemoveName.Trim()]), "Remove device"))
             return;
+
         BackupProfileBeforeChange("before-device-remove");
 
         string removedDevice = DeviceRemoveName.Trim();
@@ -7864,6 +7905,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             await DcsFfbClearSelectedAsync();
             return;
         }
+        if (!await ConfirmDeleteAsync(string.IsNullOrWhiteSpace(DcsFfbDevice) ? T("Clear every DCS force feedback setting?") : T("Clear the DCS force feedback settings of {0}?", DcsFfbDevice.Trim()),
+                T("Swap and invert go back to DCS's defaults."), "Clear"))
+            return;
 
         EngineCommandResult? result = await RunDcsFfbClearForDeviceAsync(
             string.IsNullOrWhiteSpace(DcsFfbDevice) ? null : DcsFfbDevice.Trim(),
@@ -7904,6 +7948,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             StatusText = T("Select a valid FFB device.");
             return;
         }
+        if (!await ConfirmDeleteAsync(T("Clear the DCS force feedback settings of {0}?", item.Device.Trim()),
+                T("Swap and invert go back to DCS's defaults."), "Clear"))
+            return;
 
         EngineCommandResult? result = await RunDcsFfbClearForDeviceAsync(
             item.Device.Trim(),
@@ -7985,6 +8032,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             StatusText = T("Select one or more FFB devices.");
             return;
         }
+        if (!await ConfirmDeleteAsync(selected.Count == 1 ? T("Clear the DCS force feedback settings of {0}?", selected[0].Device.Trim())
+                    : T("Clear the DCS force feedback settings of {0} devices?", selected.Count),
+                T("Swap and invert go back to DCS's defaults."), "Clear"))
+            return;
 
         foreach (DcsFfbDeviceSettingItem item in selected)
         {
@@ -8002,8 +8053,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task DcsFfbClearAllAsync()
     {
-        if (!await ConfirmAsync(T("Clear every DCS force feedback setting?"),
-                T("Swap and invert go back to DCS's defaults for every device."), T("Clear all"), isDanger: true))
+        if (!await ConfirmDeleteAsync(T("Clear every DCS force feedback setting?"),
+                T("Swap and invert go back to DCS's defaults for every device."), "Clear all settings"))
+
             return;
         EngineCommandResult? result = await RunDcsFfbClearForDeviceAsync(
             device: null,
@@ -11096,6 +11148,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         {
             restoringBindSelection = false;
         }
+        SelectPendingBindContext();
         watch.Stop();
         BindFilterMilliseconds = watch.Elapsed.TotalMilliseconds;
         OnPropertyChanged(nameof(HasAnyBinds));
@@ -12459,6 +12512,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             if (state.DcsStripSkipUiLayer is bool keepUiLayer)
                 SetDcsStripSkipUiLayerQuietly(keepUiLayer);
             ShowStatisticsPage = state.ShowStatisticsPage;
+            MinimalistMode = state.MinimalistMode;
+            RelationWindowsMode = state.RelationWindowsMode;
             UseUsageStyle = state.UsageStyle ?? true;
             SupportIncludeProfile = state.SupportIncludeProfile ?? true;
             BuilderShowSameMeaning = state.AddActionsSameMeaning ?? true;
@@ -12550,6 +12605,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 Layout = LayoutUiSettingsForSave(),
                 DcsStripSkipUiLayer = DcsStripSkipUiLayer,
                 ShowStatisticsPage = ShowStatisticsPage,
+                MinimalistMode = MinimalistMode,
+                RelationWindowsMode = RelationWindowsMode,
                 UsageStyle = UseUsageStyle,
                 SupportIncludeProfile = SupportIncludeProfile,
                 AddActionsSameMeaning = BuilderShowSameMeaning,
@@ -12843,6 +12900,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         // Settings > Usage statistics (docs/usage-statistics.md): the opt-in Statistics page, and the usage ranking as the
         // style reference of Auto Assign / Auto Group / Setup wizard / Lay out with AI (null: on).
         public bool ShowStatisticsPage { get; set; }
+
+        // Settings > Simpler views (MainWindowViewModel.UiModes.cs): Minimalist mode and the JoyPro 1 relation windows.
+        public bool MinimalistMode { get; set; }
+
+        public bool RelationWindowsMode { get; set; }
 
         public bool? UsageStyle { get; set; }
 

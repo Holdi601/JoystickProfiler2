@@ -7,15 +7,21 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace JoyPro.Gui.Models;
 
-// One game on the virtual joystick page: native (its physical devices), virtual vJoy (DirectInput) or the virtual Xbox
-// 360 pad (XInput, ViGEmBus).
+// One game on the virtual joystick page: native (its physical devices), Native + functions (its physical devices plus
+// the virtual functions on vJoy), virtual vJoy (DirectInput) or the virtual Xbox 360 pad (XInput, ViGEmBus).
 public sealed partial class VirtualJoystickGameItem : ObservableObject
 {
     public const string ModeNative = "native";
     public const string ModeVJoy = "virtual";
     public const string ModeXbox = "xbox";
+    public const string ModeMixed = "mixed";
 
-    public static IReadOnlyList<string> ModeNames { get; } = ["Native (real devices)", "vJoy (DirectInput)", "Xbox pad (XInput)"];
+    // The switch's order (ModeIndex): the closest to native first.
+    private static readonly string[] ModeOrder = [ModeNative, ModeMixed, ModeVJoy, ModeXbox];
+
+    public static IReadOnlyList<string> ModeNames { get; } = ["Native (real devices)", "Native + functions", "vJoy (DirectInput)", "Xbox pad (XInput)"];
+
+    public static int IndexOf(string mode) => Math.Max(0, Array.IndexOf(ModeOrder, mode));
 
     private readonly Action<VirtualJoystickGameItem, string>? onModeChanged;
     private bool loading;
@@ -89,18 +95,25 @@ public sealed partial class VirtualJoystickGameItem : ObservableObject
 
     partial void OnFunctionCountChanged(int value) => OnPropertyChanged(nameof(FunctionsText));
 
-    public string Mode => ModeIndex == 1 ? ModeVJoy : ModeIndex == 2 ? ModeXbox : ModeNative;
+    public string Mode => ModeOrder[Math.Clamp(ModeIndex, 0, ModeOrder.Length - 1)];
 
-    public bool IsVirtual => ModeIndex != 0;
+    // Anything but native: the page works for the game (its functions run, Start/auto start follow it).
+    public bool IsVirtual => Mode != ModeNative;
 
-    public bool IsXbox => ModeIndex == 2;
+    public bool IsXbox => Mode == ModeXbox;
+
+    // Native + functions: the binds stay on the real devices, nothing is forwarded or hidden; only the functions run.
+    public bool IsMixed => Mode == ModeMixed;
+
+    // vJoy or Native + functions: the game's functions write vJoy.
+    public bool UsesVJoy => Mode is ModeVJoy or ModeMixed;
 
     public string XboxNote => !IsXbox
         ? string.Empty
         : (GamepadLayout > 0 ? T("Follows the game's own gamepad layout ({0} actions known). ", GamepadLayout.ToString(CultureInfo.InvariantCulture)) : T("JoyPro does not know this game's gamepad layout: the controls are given in order; check them in the game. ")) +
           (WritesGamepadBinds ? T("The export writes the gamepad binds.") : T("JoyPro writes no gamepad binds for this game."));
 
-    private static int ToIndex(string mode) => mode == ModeVJoy ? 1 : mode == ModeXbox ? 2 : 0;
+    private static int ToIndex(string mode) => IndexOf(mode);
 
     public string Id { get; }
 
@@ -116,6 +129,8 @@ public sealed partial class VirtualJoystickGameItem : ObservableObject
 
     public string ExesText => !IsVirtual
         ? string.Empty
+        : IsMixed
+            ? T("Nothing is hidden: the game keeps your real devices; only its virtual functions reach it through vJoy.")
         : Exes.Count == 0
             ? T("No game program found yet: JoyPro adds it when the game runs, or set it with engine vjoy exe.")
             : T("Hidden from: {0}", string.Join("; ", Exes));
@@ -133,6 +148,8 @@ public sealed partial class VirtualJoystickGameItem : ObservableObject
         OnPropertyChanged(nameof(Mode));
         OnPropertyChanged(nameof(IsVirtual));
         OnPropertyChanged(nameof(IsXbox));
+        OnPropertyChanged(nameof(IsMixed));
+        OnPropertyChanged(nameof(UsesVJoy));
         OnPropertyChanged(nameof(ExesText));
         OnPropertyChanged(nameof(XboxNote));
         OnPropertyChanged(nameof(ShowSuggestion));

@@ -30,6 +30,7 @@ walk-through with diagrams and the in-game meaning is on [[page:flows/relations.
 - Ctrl/Shift+click several cards for **Bulk changes** (groups, duplicate, delete) and **Groups** (add, remove,
   rename).
 - **Follow input**: press a button on your stick and its relation opens.
+- The search, the filters and the open relation go along to the [[gui:binds|Binds]] page and back.
 - A DCS action card opens its aircraft ("82 of 84 aircraft"); untick aircraft where the command should not apply.
   **Only same meaning** keeps only aircraft where the id means the same.
 - With the **Games** filter on one aircraft ("DCS World: F-100D") the open relation still shows all its actions, so
@@ -126,7 +127,8 @@ Saves the ticked aircraft of this action (one undo step). In the game: aircraft 
 on the relation's button at the next export.
 
 <!-- entry: RemoveNodeCommand -->
-Takes this action out of the relation (asks first unless switched off in Settings > Confirmations). In the game: the
+The bin with **Remove** on an action card (no longer an x: the x only ever closes). Takes this action out of the
+relation; it asks first every time and names the action and the relation. Ctrl+Z undoes it. In the game: the
 action is no longer written on this relation's button.
 
 <!-- entry: DuplicateSelectedRelationCommand -->

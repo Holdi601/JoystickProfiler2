@@ -1,0 +1,137 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:JoyPro.Gui.Localization"
+        xmlns:vm="using:JoyPro.Gui.ViewModels"
+        xmlns:models="using:JoyPro.Gui.Models"
+        x:Class="JoyPro.Gui.Views.RelationWindow"
+        x:DataType="vm:RelationWindowViewModel"
+        x:Name="RelationWindowRoot"
+        Title="{Binding Title}"
+        Icon="/Assets/joypro2_gui.ico"
+        Width="980"
+        Height="640"
+        MinWidth="640"
+        MinHeight="420"
+        Background="{DynamicResource JP.PageBackgroundBrush}">
+    <!-- One relation in a window of its own (Settings > Simpler views > JoyPro 1 relation windows;
+         ViewModels/RelationWindowViewModel.cs): name, kind, groups, bind, its actions and the action search, with the bare
+         JoyPro 1 buttons. Every change is in the profile's history (Ctrl+Z / Ctrl+Y here too). -->
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+        <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    </Window.KeyBindings>
+    <Border Padding="14">
+    <Grid x:Name="RelationWindowGrid" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10">
+        <!-- Name, kind, undo / redo, delete -->
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Text="{l:T 'Name'}" VerticalAlignment="Center" FontWeight="SemiBold" />
+            <TextBox x:Name="RelationNameBox" Grid.Column="1" Text="{Binding NameText}" />
+            <Button x:Name="RelationRenameButton" Grid.Column="2" Content="{l:T 'Rename'}" Command="{Binding RenameCommand}" IsVisible="{Binding IsInProfile}" />
+            <Border Grid.Column="3" Classes="chip" VerticalAlignment="Center" IsVisible="{Binding IsInProfile}"><TextBlock Text="{Binding KindText}" /></Border>
+            <!-- A new relation: its kind before the first action -->
+            <ComboBox x:Name="RelationKindBox" Grid.Column="3" SelectedIndex="{Binding DraftKind}" IsVisible="{Binding IsDraft}" MinWidth="0" VerticalAlignment="Center">
+                <ComboBoxItem Content="{l:T 'Button'}" />
+                <ComboBoxItem Content="{l:T 'Axis'}" />
+            </ComboBox>
+            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4">
+                <Button Classes="icon iconOnly" Tag="{StaticResource Icon.Undo}" Command="{Binding UndoCommand}" ToolTip.Tip="{l:T 'Undo (Ctrl+Z)'}" />
+                <Button Classes="icon iconOnly" Tag="{StaticResource Icon.Redo}" Command="{Binding RedoCommand}" ToolTip.Tip="{l:T 'Redo (Ctrl+Y)'}" />
+            </StackPanel>
+            <Button x:Name="RelationDeleteButton" Grid.Column="5" Classes="icon danger" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Delete relation'}"
+                    Command="{Binding DeleteCommand}" IsVisible="{Binding IsInProfile}" />
+        </Grid>
+
+        <!-- Groups -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <TextBlock Text="{l:T 'Groups'}" VerticalAlignment="Center" FontWeight="SemiBold" />
+            <TextBox x:Name="RelationGroupsBox" Grid.Column="1" Text="{Binding GroupsText}" Watermark="{l:T 'Comma separated, e.g. Gear, Landing'}" />
+            <Button Grid.Column="2" Content="{l:T 'Save groups'}" Command="{Binding SaveGroupsCommand}" IsVisible="{Binding IsInProfile}" />
+        </Grid>
+
+        <!-- Bind -->
+        <TextBlock Grid.Row="2" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding IsDraft}"
+                   Text="{l:T 'Type a name, pick Button or Axis, then add the first action on the right: that makes the relation. Bind it on the Binds page afterwards.'}" />
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding IsInProfile}">
+            <TextBlock Text="{l:T 'Bind'}" VerticalAlignment="Center" FontWeight="SemiBold" />
+            <Panel Grid.Column="1" VerticalAlignment="Center">
+                <Border Classes="keycap" HorizontalAlignment="Left" IsVisible="{Binding HasBind}"><TextBlock Text="{Binding BindText}" /></Border>
+                <Border Classes="chip warn" HorizontalAlignment="Left" IsVisible="{Binding !HasBind}"><TextBlock Text="{l:T 'not bound'}" /></Border>
+            </Panel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                <Button Content="{l:T 'Bind on the Binds page'}" Command="{Binding ShowOnBindsCommand}"
+                        ToolTip.Tip="{l:T 'Selects this relation on the Binds page of the main window: record, modifiers and the bind\'s options are there'}" />
+                <Button Content="{l:T 'Axis tuning'}" Command="{Binding OpenTuningCommand}" IsVisible="{Binding IsAxis}" />
+                <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Unbind'}" Command="{Binding UnbindCommand}" IsVisible="{Binding HasBind}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- The actions (left) and Add action (right) -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,12,*">
+            <Border Classes="surface tight">
+                <Grid RowDefinitions="Auto,*" RowSpacing="6">
+                    <TextBlock Classes="h3" Text="{l:T 'Actions'}" />
+                    <Panel Grid.Row="1">
+                        <ListBox x:Name="RelationActionsList" ItemsSource="{Binding Actions}" Classes="compact" Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:RelationWindowAction">
+                                    <StackPanel Spacing="4">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                                            <Border Classes="chip"><TextBlock Text="{Binding GameName}" /></Border>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Id}" />
+                                                <TextBlock Text="{Binding PlanesSummary}" Opacity="0.75" TextTrimming="CharacterEllipsis" IsVisible="{Binding IsDcs}"
+                                                           ToolTip.Tip="{Binding PlanesCsv}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Classes="small" Content="{l:T 'Aircraft...'}" IsVisible="{Binding IsDcs}"
+                                                    Command="{Binding #RelationWindowRoot.((vm:RelationWindowViewModel)DataContext).EditAircraftCommand}" CommandParameter="{Binding}" />
+                                            <Button Grid.Column="3" Classes="icon small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove'}"
+                                                    Command="{Binding #RelationWindowRoot.((vm:RelationWindowViewModel)DataContext).RemoveActionCommand}" CommandParameter="{Binding}" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" IsVisible="{Binding IsEditingPlanes}">
+                                            <TextBox Text="{Binding PlanesEditText}" AcceptsReturn="False" TextWrapping="Wrap" />
+                                            <Button Grid.Column="1" Classes="small" Content="{l:T 'Apply'}"
+                                                    Command="{Binding #RelationWindowRoot.((vm:RelationWindowViewModel)DataContext).ApplyAircraftCommand}" CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Classes="caption keep" Margin="4" IsVisible="{Binding HasNoActions}" Text="{l:T 'No actions yet: search on the right and press Add.'}" TextWrapping="Wrap" />
+                    </Panel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Classes="surface tight">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6">
+                    <TextBlock Classes="h3" Text="{l:T 'Add action'}" />
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBox x:Name="RelationSearchBox" Classes="search" Text="{Binding SearchText}" Watermark="{l:T 'Search every game'}" />
+                        <Button Grid.Column="1" Content="{l:T 'Search'}" Command="{Binding SearchCommand}" />
+                    </Grid>
+                    <ListBox x:Name="RelationSearchResults" Grid.Row="2" ItemsSource="{Binding SearchResults}" Classes="compact" Background="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:BuilderSearchResultItem">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                    <Border Classes="chip"><TextBlock Text="{Binding GameName}" /></Border>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding IdTip}" />
+                                        <TextBlock Text="{Binding PlanesText}" Opacity="0.75" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PlanesTooltip}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Classes="small" Content="{l:T 'Add'}"
+                                            Command="{Binding #RelationWindowRoot.((vm:RelationWindowViewModel)DataContext).AddActionCommand}" CommandParameter="{Binding}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Status and Close -->
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="{l:T 'Close'}" Command="{Binding CloseCommand}" />
+        </Grid>
+    </Grid>
+    </Border>
+</Window>

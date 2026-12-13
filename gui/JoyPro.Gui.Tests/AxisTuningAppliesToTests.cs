@@ -157,7 +157,7 @@ public sealed class AxisTuningAppliesToTests
         Assert.Equal("Save stores it for DCS: all 5 aircraft listed here.", vm.AxisTuningSavePlanText);
         Assert.Equal("Save for DCS", vm.AxisTuningSaveText);
         Assert.False(vm.HasAxisTuningReplaceText);
-        Assert.All(Helicopters, p => Assert.Equal("uses the default curve", Row(vm, Plane(p)).UsesText));
+        Assert.All(Helicopters, p => Assert.Equal("inherits from Relation curve", Row(vm, Plane(p)).UsesText));
 
         // Saved like that: DCS's curve, no copy per aircraft.
         vm.AxisTuningEditors.Single(e => e.Key == "deadzone").Text = "5";
@@ -165,7 +165,7 @@ public sealed class AxisTuningAppliesToTests
         Dictionary<string, string> scopes = await setup.ScopesAsync(Collective);
         Assert.Contains("dz=0.05;", scopes["game:DCS"]);
         Assert.DoesNotContain(scopes.Keys, k => k.StartsWith("plane:", StringComparison.Ordinal));
-        Assert.All(Helicopters, p => Assert.Equal("uses DCS", Row(vm, Plane(p)).UsesText));
+        Assert.All(Helicopters, p => Assert.Equal("inherits from DCS", Row(vm, Plane(p)).UsesText));
 
         // Three of five: a curve per ticked aircraft, in one run; the two others keep DCS's.
         Row(vm, Plane("SA342 Copilot")).IsChecked = false;
@@ -193,9 +193,9 @@ public sealed class AxisTuningAppliesToTests
 
         // What each uses now, and the groups by curve.
         Assert.Equal("same as " + Names(vm, "AH-64D_BLK_II_PLT", "Ka-50_3"), Row(vm, Plane("AH-64D_BLK_II_CPG")).UsesText);
-        Assert.Equal("uses DCS", Row(vm, Plane("SA342 Pilot")).UsesText);
+        Assert.Equal("inherits from DCS", Row(vm, Plane("SA342 Pilot")).UsesText);
         Assert.Equal(
-            [Names(vm, "SA342 Copilot", "SA342 Pilot") + ": uses DCS", Names(vm, "AH-64D_BLK_II_CPG", "AH-64D_BLK_II_PLT", "Ka-50_3") + ": same curve"],
+            [Names(vm, "SA342 Copilot", "SA342 Pilot") + ": inherits from DCS", Names(vm, "AH-64D_BLK_II_CPG", "AH-64D_BLK_II_PLT", "Ka-50_3") + ": same curve"],
             vm.AxisTuningGroups.Select(g => g.Text).ToArray());
         Assert.True(vm.AxisTuningGroups[1].IsCurrent);
         Assert.Equal("Shown: the own curve of " + Names(vm, "AH-64D_BLK_II_CPG") + ".", vm.AxisTuningStatus);
@@ -207,7 +207,7 @@ public sealed class AxisTuningAppliesToTests
         Assert.Contains("dz=0.05;", scopes["game:DCS"]);
         await vm.ReloadAxisTuningCommand.ExecuteAsync(null);
         await SettleAsync(vm);
-        Assert.All(Helicopters, p => Assert.Equal("uses DCS", Row(vm, Plane(p)).UsesText));
+        Assert.All(Helicopters, p => Assert.Equal("inherits from DCS", Row(vm, Plane(p)).UsesText));
     }
 
     [Fact]
@@ -241,7 +241,7 @@ public sealed class AxisTuningAppliesToTests
         Assert.Contains("dz=0.07;", scopes["game:DCS"]);
         Assert.False(scopes.ContainsKey(Plane("Ka-50_3")));
         Assert.Contains("dz=0.12;", scopes[Plane("AH-64D_BLK_II_CPG")]);
-        Assert.Equal("uses DCS", Row(vm, Plane("Ka-50_3")).UsesText);
+        Assert.Equal("inherits from DCS", Row(vm, Plane("Ka-50_3")).UsesText);
 
         // "Use the game's curve again" for ticked aircraft: one step for both.
         vm.TickAxisTuningRows([Plane("AH-64D_BLK_II_CPG"), Plane("AH-64D_BLK_II_PLT")]);
@@ -255,7 +255,7 @@ public sealed class AxisTuningAppliesToTests
         Assert.Equal(before + 1, setup.Versions);
         scopes = await setup.ScopesAsync(Collective);
         Assert.DoesNotContain(scopes.Keys, k => k.StartsWith("plane:", StringComparison.Ordinal));
-        Assert.All(Helicopters, p => Assert.Equal("uses DCS", Row(vm, Plane(p)).UsesText));
+        Assert.All(Helicopters, p => Assert.Equal("inherits from DCS", Row(vm, Plane(p)).UsesText));
     }
 
     [Fact]
@@ -288,7 +288,7 @@ public sealed class AxisTuningAppliesToTests
         Assert.Equal("12", again.AxisTuningEditors.Single(e => e.Key == "deadzone").Text);
         // DCS has no curve of its own in this test: the two use the default curve.
         Assert.Equal(
-            [Names(again, "SA342 Copilot", "SA342 Pilot") + ": uses the default curve", Names(again, "AH-64D_BLK_II_CPG", "AH-64D_BLK_II_PLT", "Ka-50_3") + ": same curve"],
+            [Names(again, "SA342 Copilot", "SA342 Pilot") + ": inherits from Relation curve", Names(again, "AH-64D_BLK_II_CPG", "AH-64D_BLK_II_PLT", "Ka-50_3") + ": same curve"],
             again.AxisTuningGroups.Select(g => g.Text).ToArray());
         Assert.Equal("same as " + Names(again, "AH-64D_BLK_II_PLT", "Ka-50_3"), Row(again, Plane("AH-64D_BLK_II_CPG")).UsesText);
 

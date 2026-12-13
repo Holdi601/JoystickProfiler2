@@ -75,7 +75,16 @@ public sealed partial class MainWindowViewModel
     private Task SaveDeviceAliasAsync() => SetDeviceAliasAsync(IconDevice(), WorkspaceDeviceAlias);
 
     [RelayCommand]
-    private Task ClearDeviceAliasAsync() => SetDeviceAliasAsync(IconDevice(), string.Empty);
+    private async Task ClearDeviceAliasAsync()
+    {
+        string device = IconDevice();
+        string alias = DeviceAliases.AliasOf(device);
+        if (!await ConfirmDeleteAsync(T("Remove the name '{0}'?", alias.Length > 0 ? alias : device),
+                T("The device's real name is shown again: {0}.", WorkspaceDeviceRealName), "Remove name"))
+            return;
+        await SetDeviceAliasAsync(device, string.Empty);
+    }
+
 
     // Sets (or with an empty alias takes back) the alias of a device in the profile.
     internal async Task<bool> SetDeviceAliasAsync(string device, string? alias)

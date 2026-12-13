@@ -117,6 +117,25 @@ try {
     Assert-Match $rep277Pedals.Output "T-Rudder \{[^}]+\} => \w+ \| Rudder pedals \(model unknown\): T-Rudder \| pedals" "WinWing pedals named 'T-Rudder' were not unknown pedals."
     Assert-Match $rep277Pedals.Output "(?m)^  - Rudder Pedals \{[^}]+\} => \w+ \| Rudder pedals \(model unknown\)" "generic 'Rudder Pedals' were not unknown pedals."
     Assert-Match $rep277Pedals.Output "T\.Flight Rudder Pedals \{[^}]+\} => pedals \| Thrustmaster TFRP" "the real TFRP (Thrustmaster VID) was not recognised."
+
+    # (auto-report issue #17) A Rhino next to a VKB Gunfighter MCG Ultimate and an Orion throttle with both F-15EX handles:
+    # the Rhino is the plain base asking for its grip (never a grip guessed from the VKB device); the VKB grip on the
+    # Rhino's VKB adapter reports as the VKB device of its own, so that answer makes the Rhino the plain base (the grips
+    # stay on offer); another Rhino grip picked is still that grip.
+    $env:JOYPRO_FAKE_DEVICES = Join-Path $rep277Fixtures "report17-rhino.tsv"
+    $rep17 = Run-Engine @("setup", "devices", "--text")
+    Assert-Match $rep17.Output "Rhino FFB Joystick \{[^}]+\} => \S+ \| Rhino FFB Joystick \(VPforce Rhino FFB Base\) \| base .*grip needed" "the Rhino (issue #17) was not the base asking for its grip."
+    Assert-NotMatch $rep17.Output "Rhino FFB Joystick \{[^}]+\} => \S+ \| VKB" "the Rhino (issue #17) was taken for a VKB grip."
+    Assert-Match $rep17.Output "VKBsim Gunfighter MCG Ultimate \{[^}]+\} => \S+ \| VKB Gunfighter" "the VKB Gunfighter MCG Ultimate (issue #17) was not its own model."
+    $rep17Adapter = Run-Engine @("setup", "devices", "--grip", "Rhino FFB Joystick=vpforce-rhino-vkb-adapter", "--text")
+    Assert-Match $rep17Adapter.Output "Rhino FFB Joystick \{[^}]+\} => \S+ \| VPforce Rhino FFB Base \| base" "the VKB adapter answer did not make the Rhino the plain base (issue #17)."
+    Assert-NotMatch $rep17Adapter.Output "Rhino FFB Joystick \{[^}]+\} => .*grip needed" "the Rhino still asks for its grip after the VKB adapter answer."
+    Assert-Match $rep17Adapter.Output "(?m)^      grip: vpforce-rhino-vkb-adapter \|" "the Rhino's grips are no longer on offer after the VKB adapter answer."
+    $rep17Hud = Run-Engine @("hud", "devices", "--grip", "Rhino FFB Joystick=vpforce-rhino-vkb-adapter")
+    Assert-Match $rep17Hud.Output '"ModelId":"vpforce-rhino"' "the HUD's Rhino was not the plain base after the VKB adapter answer (issue #17)."
+    Assert-NotMatch $rep17Hud.Output '"ModelId":"vpforce-rhino-vkb-adapter"' "the HUD's Rhino was the VKB adapter grip (issue #17)."
+    $rep17Warthog = Run-Engine @("setup", "devices", "--grip", "Rhino FFB Joystick=vpforce-rhino-tm-warthog-grip", "--text")
+    Assert-Match $rep17Warthog.Output "Rhino FFB Joystick \{[^}]+\} => \S+ \| Thrustmaster Warthog Grip on Rhino \| stick" "a Warthog grip picked for the Rhino was not that grip."
 }
 finally {
     $env:JOYPRO_FAKE_DEVICES = $rep277PreviousDevices

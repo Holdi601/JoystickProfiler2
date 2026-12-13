@@ -493,7 +493,11 @@ public sealed partial class MainWindowViewModel
         if (game == null || !FfbLoaded)
             return;
         string label = FfbScopeLabel();
-        foreach ((string device, string plane) in FfbEditors.Where(e => e.IsStored).Select(e => (FfbDeviceFor(e.Parameter), FfbPlaneFor(e.Parameter))).Distinct().ToList())
+        if (!await ConfirmDeleteAsync(T("Clear the force feedback settings of {0}?", label),
+                T("Every stored setting shown here is removed; the game's own values apply again."), "Clear"))
+            return;
+        foreach ((string device, string plane) in FfbEditors.Where(e => e.IsStored)
+.Select(e => (FfbDeviceFor(e.Parameter), FfbPlaneFor(e.Parameter))).Distinct().ToList())
         {
             if (!await RunFfbClearAsync(game.Game, device, plane, null))
                 return;

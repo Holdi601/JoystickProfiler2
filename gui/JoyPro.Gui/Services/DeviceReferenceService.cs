@@ -104,6 +104,10 @@ public static class DeviceReferenceService
 
     public static DeviceSchematic Schematic(RefDevice model) => SchematicBuilder.Build(model, Catalog.BaseOf(model));
 
+    // (2.7.10) The drawing of a model on the Layout page: a base with switches and knobs of its own has a sheet of its
+    // own (DeviceReferenceViewModel.ShowBasePartAsync), so its buttons are not on the grip's.
+    public static DeviceSchematic SheetSchematic(RefDevice model) => SchematicBuilder.ForSheet(model, Catalog);
+
     // ------------------------------------------------------------------ settings
 
     private static string SettingsFile() => Path.Combine(DataFolder(), "settings.json");

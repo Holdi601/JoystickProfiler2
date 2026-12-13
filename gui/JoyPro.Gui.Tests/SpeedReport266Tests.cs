@@ -80,18 +80,18 @@ public sealed class SpeedReport266Tests
             return;
         MainWindowViewModel vm = await setup.OpenAsync();
 
-        Assert.Equal("Default curve", Row(vm, "base").Label);
+        Assert.Equal("Relation curve", Row(vm, "base").Label);
         Assert.False(Row(vm, "base").IsChecked);
-        Assert.All(AxisTuningAppliesToTests.Helicopters, p => Assert.Equal("uses the default curve", Row(vm, Plane(p)).UsesText));
-        Assert.Equal("uses the default curve", Row(vm, "game:DCS").UsesText);
+        Assert.All(AxisTuningAppliesToTests.Helicopters, p => Assert.Equal("inherits from Relation curve", Row(vm, Plane(p)).UsesText));
+        Assert.Equal("inherits from Relation curve", Row(vm, "game:DCS").UsesText);
         Assert.Contains("only this relation", Row(vm, "game:DCS").UsesTip);
         Assert.DoesNotContain(vm.AxisTuningScopes, r => r.UsesText.Contains("All games", StringComparison.Ordinal));
-        Assert.Equal("Shown: the curve DCS uses now (uses the default curve).", vm.AxisTuningStatus);
+        Assert.Equal("Shown: the curve DCS uses now (inherits from Relation curve).", vm.AxisTuningStatus);
 
         vm.TickAxisTuningRows(["base"]);
         await AxisTuningAppliesToTests.SettleAsync(vm);
-        Assert.Equal("Save as default curve", vm.AxisTuningSaveText);
-        Assert.Equal("Shown: the default curve.", vm.AxisTuningStatus);
+        Assert.Equal("Save as relation curve", vm.AxisTuningSaveText);
+        Assert.Equal("Shown: the relation curve.", vm.AxisTuningStatus);
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class SpeedReport266Tests
         MainWindowViewModel vm = await setup.OpenAsync(Throttle);
 
         Assert.Equal("game:DCS", vm.SelectedAxisTuningScope!.Scope);
-        Assert.Contains(vm.AxisTuningScopes, r => r.IsAircraft && r.StatusKind == "detent" && r.ChipText == "detent mode" && r.UsesText == "bends the default curve");
+        Assert.Contains(vm.AxisTuningScopes, r => r.IsAircraft && r.StatusKind == "detent" && r.ChipText == "detent mode" && r.UsesText == "bends the relation curve");
         Assert.True(vm.AxisTuningDetentLocked);
         Assert.False(vm.AxisTuningEditable);
         Assert.False(vm.CanSaveAxisTuning);

@@ -3,7 +3,7 @@ title: Settings
 status: full
 summary: Every setting of JoyPro in sections that open and close: games, binds, tours, startup, pages, language, appearance, tray, confirmations, updates, privacy, usage, telemetry recording, drawings, problem reports, local AI, components, devices and the expert tools for command lists, DCS defaults and force feedback.
 ---
-The Settings page holds every setting of JoyPro in 25 sections that open and close. A search box finds a setting by a
+The Settings page holds every setting of JoyPro in 26 sections that open and close. A search box finds a setting by a
 word ("tray", "update", "photos"), the tabs at the top jump to a section, and you can put the sections in your own
 order. Every setting is kept at once and survives a restart; there is no Save button.
 
@@ -130,6 +130,19 @@ note explains the profile history: every change is saved by itself and every sav
 bar). Old versions are thinned out: all of the last day, then one per hour for 7 days, one per day for 60 days, one per
 week after that; at most 200 MB per profile and 1 GB for all. Versions you keep stay.
 
+### Simpler views
+
+Two switches for a calmer JoyPro, both off at first and kept for the next start; both can be on together.
+
+**Minimalist mode** leaves only **Relations**, **Binds**, **Export** and **Settings** in the bottom bar and hides the
+explaining texts, hints, tours and the pictures of devices and cockpits. Warnings, errors and the status line stay,
+and every input works as before. The other pages still open from a link; your games (import, export, undo) are in the
+top bar under **More > Your games (Start page)**.
+
+**JoyPro 1 relation windows** works like JoyPro 1: there is no Relations page, and every relation is edited in a window
+of its own ([[gui:binds|Binds page > JoyPro 1 relation windows]]). Auto Group, Auto Assign, the Setup wizard, Lay out
+with AI and the suggestions are hidden.
+
 ### Pages in the bottom bar
 
 ![Settings > Pages in the bottom bar](shot:settings-pages)
@@ -176,9 +189,11 @@ the system tray after you closed JoyPro; it uses no noticeable CPU and a few MB 
 
 ![Settings > Confirmations](shot:settings-confirmations)
 
-JoyPro asks before a change that is hard to take back. The questions you can switch off are listed here: removing an
-action from a relation, an import that drops changes you did not export yet, the first export to a game the profile
-never imported from, an export that removes binds, and the watcher hint in the import. A question you switched off
+JoyPro asks before a change that is hard to take back. Everything that deletes, removes, clears or unbinds (the bin,
+on every page) always asks first and names what goes; that cannot be switched off, and Ctrl+Z still undoes the change.
+The x only ever closes a window, panel or hint, or cancels (Cancel Record). An import that drops changes you did not export yet and an export that removes binds always ask too. The questions
+you can switch off are listed here: the first export to a game the profile never imported from and the watcher hint in
+the import. A question you switched off
 with "Do not ask again" shows here unticked; **Ask everything again** turns them all back on.
 
 ### About JoyPro and updates
@@ -502,6 +517,15 @@ moved a game, and updates the cards here, the Start page and the Export page. En
 Forgets your answer about Hell Let Loose: Vietnam's files; JoyPro asks again the next time it builds that game's
 command list.
 
+<!-- entry: bind:MinimalistMode -->
+**Minimalist mode**: only Relations, Binds, Export and Settings in the bottom bar; no explaining texts, tours or
+pictures of devices and cockpits. Warnings, errors, the status line and every input stay. Off by default, kept across
+restarts.
+
+<!-- entry: bind:RelationWindowsMode -->
+**JoyPro 1 relation windows**: hides the Relations page and the automatic tools; relations are made, edited and
+deleted from the Binds page, each in a window of its own. Off by default, kept across restarts.
+
 <!-- entry: bind:IsVisible -->
 Shows (ticked) or hides (unticked) this page in the bottom bar. A hidden page still opens from other pages and shows
 while it is open. Settings cannot be hidden.
@@ -823,15 +847,6 @@ driver may need a restart of Windows afterwards, which the card then says.
 <!-- entry: CancelCommand -->
 Shown while a component downloads: stops the download. An installer that already runs is not stopped by JoyPro; use
 **Cancel** in its own window.
-
-<!-- entry: bind:AskBeforeRemovingAction -->
-On (default): the x of an action on the Relations page asks "Remove this action?" first. Off: the action is removed at
-once; Ctrl+Z still takes it back. "Do not ask again" in that question unticks this box. Saved in JoyPro's settings.
-
-<!-- entry: bind:AskBeforeImportDropsChanges -->
-On (default): **Import** on a game card asks first when your profile has changes for that game that are not in the
-game yet, with **Export first**, **Import** and **Cancel**. Off: it imports at once; the profile History still has the
-version from before. Saved in JoyPro's settings.
 
 <!-- entry: AskAllConfirmationsAgainCommand -->
 Ticks every question of this section again, so JoyPro asks each one again from now on. Only enabled while at least

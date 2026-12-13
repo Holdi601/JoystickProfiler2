@@ -297,10 +297,13 @@ public sealed partial class MainWindowViewModel
     }
 
     [RelayCommand]
-    private void DeletePendingReport(PendingReportItem? item)
+    private async System.Threading.Tasks.Task DeletePendingReportAsync(PendingReportItem? item)
     {
         if (item == null)
             return;
+        if (!await ConfirmDeleteAsync(T("Delete this report?"), T("It leaves the list and is never sent: {0}", Path.GetFileName(item.File)), "Delete report"))
+            return;
+
         try
         {
             File.Delete(item.File);

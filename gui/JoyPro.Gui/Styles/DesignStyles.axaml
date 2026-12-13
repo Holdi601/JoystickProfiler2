@@ -185,7 +185,7 @@
     <Style Selector="TextBlock.okText">
         <Setter Property="Foreground" Value="{DynamicResource JP.OkTextBrush}" />
     </Style>
-    <!-- A value the row inherits (from its game or the default curve), not one set for it: quieter than one set by you -->
+    <!-- A value the row inherits (from its game, the relation curve or the device axis curve), not one set for it: quieter than one set by you -->
     <Style Selector="TextBlock.caption.inherited">
         <Setter Property="FontStyle" Value="Italic" />
     </Style>

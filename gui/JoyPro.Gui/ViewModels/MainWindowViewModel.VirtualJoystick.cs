@@ -105,7 +105,7 @@ public sealed partial class MainWindowViewModel
     public bool HasXboxGames => VirtualJoystickGames.Any(g => g.IsXbox);
 
     // Only Xbox pad games are virtual (no vJoy game): "How to use it" tells the pad's steps (nothing to switch or export).
-    public bool VirtualJoystickPadOnly => HasXboxGames && !VirtualJoystickGames.Any(g => g.Mode == VirtualJoystickGameItem.ModeVJoy);
+    public bool VirtualJoystickPadOnly => HasXboxGames && !VirtualJoystickGames.Any(g => g.UsesVJoy);
 
     public bool VirtualJoystickShowsVJoySteps => !VirtualJoystickPadOnly;
 
@@ -528,6 +528,7 @@ public sealed partial class MainWindowViewModel
                     VirtualJoystickHideDevices = ReadJsonBool(settings, "HideDevices");
                     VirtualJoystickAutoStart = ReadJsonBool(settings, "AutoStart");
                     ApplyVirtualTunnelStatus(settings);
+                    ApplyVirtualJoystickDeviceRange(settings);
                 }
 
                 if (root.TryGetProperty("RefreshRateHz", out JsonElement rate) && rate.TryGetInt32(out int hz))
@@ -579,7 +580,7 @@ public sealed partial class MainWindowViewModel
                 virtualJoystickReadsOnlyXbox.Add(id);
             // The engine's effective mode: the user's choice, else the Xbox pad for a game that reads only Xbox controllers.
             string mode = ReadJsonString(game, "Mode");
-            bool isVirtual = mode is VirtualJoystickGameItem.ModeVJoy or VirtualJoystickGameItem.ModeXbox;
+            bool isVirtual = mode is VirtualJoystickGameItem.ModeVJoy or VirtualJoystickGameItem.ModeXbox or VirtualJoystickGameItem.ModeMixed;
             bool autoMode = ReadJsonBool(game, "AutoMode");
             int relations = ReadJsonInt(game, "Relations");
             virtualJoystickProcessNames[id] = ReadStringArray(game, "ProcessNames");
@@ -686,7 +687,8 @@ public sealed partial class MainWindowViewModel
     {
         string previous = virtualJoystickModes.TryGetValue(item.Id, out string? known) ? known : VirtualJoystickGameItem.ModeNative;
         EngineCommandResult? result = await RunEngineAsync(["vjoy", "mode", item.Id, mode], includeProfile: true, mutatesProfile: true,
-            busyLabel: item.Name + (mode == VirtualJoystickGameItem.ModeNative ? T(": physical devices...") : mode == VirtualJoystickGameItem.ModeXbox ? T(": virtual Xbox pad...") : T(": virtual joystick...")), forceText: false);
+            busyLabel: item.Name + (mode == VirtualJoystickGameItem.ModeNative ? T(": physical devices...") : mode == VirtualJoystickGameItem.ModeXbox ? T(": virtual Xbox pad...")
+                : mode == VirtualJoystickGameItem.ModeMixed ? T(": real devices plus virtual functions...") : T(": virtual joystick...")), forceText: false);
         if (result == null || result.ExitCode != 0)
         {
             item.SetQuietly(previous);
@@ -701,7 +703,9 @@ public sealed partial class MainWindowViewModel
             ? T("{0} now uses the virtual joystick. Export it again (Export page) so the game gets the vJoy binds.", item.Name)
             : mode == VirtualJoystickGameItem.ModeXbox
                 ? T("{0} now uses the pretend controller, a virtual Xbox 360 controller (needs the free helper ViGEmBus). {1}", item.Name, item.XboxNote)
-                : T("{0} uses your physical devices again. Export it again so the game gets the binds on them.", item.Name);
+                : mode == VirtualJoystickGameItem.ModeMixed
+                    ? T("{0} keeps your real devices as they are; its virtual functions now run and reach the game through vJoy. Add one on the Functions tab and bind its vJoy output in the game.", item.Name)
+                    : T("{0} uses your physical devices again. Export it again so the game gets the binds on them.", item.Name);
         // The status line says the latest switch in words (an earlier "...virtual Xbox pad: done." must not stay).
         StatusText = VirtualJoystickMessage;
         await RefreshVirtualJoystickAsync();
@@ -733,6 +737,110 @@ public sealed partial class MainWindowViewModel
             return;
         await RunEngineAsync(["vjoy", "settings", option, value ? "on" : "off"], includeProfile: true, mutatesProfile: true,
             busyLabel: N("Saving the virtual joystick setting..."), forceText: false);
+    }
+
+    // ---- The vJoy devices JoyPro may use (engine vjoy settings --first-device/--last-device, kept in the profile)
+
+    // One vJoy device has at most 8 axes, 128 buttons and 4 hats: the table and the functions move on to the next device
+    // of this range when one is full. The device JoyPro tunnels into (Settings > Games) is always the first.
+    [ObservableProperty]
+    private decimal virtualJoystickFirstDevice = 1;
+
+    [ObservableProperty]
+    private decimal virtualJoystickLastDevice = VJoyDeviceCount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VirtualJoystickFirstDeviceEditable))]
+    [NotifyPropertyChangedFor(nameof(VirtualJoystickDeviceRangeNote))]
+    private int virtualJoystickRangeTunnel;
+
+    private const int VJoyDeviceCount = 16;
+
+    public bool VirtualJoystickFirstDeviceEditable => VirtualJoystickRangeTunnel == 0;
+
+    public string VirtualJoystickDeviceRangeNote => VirtualJoystickRangeTunnel == 0
+        ? string.Empty
+        : T("Starts at vJoy {0}, the device JoyPro tunnels into (Settings > Games).", VirtualJoystickRangeTunnel.ToString(CultureInfo.InvariantCulture));
+
+    // Test seam: a change is saved after this pause (one save, one history version, for several clicks).
+    internal TimeSpan VirtualJoystickRangeSaveDelay { get; set; } = TimeSpan.FromMilliseconds(600);
+
+    private CancellationTokenSource? virtualJoystickRangeCts;
+
+    internal Task? VirtualJoystickRangeSave { get; private set; }
+
+    private void ApplyVirtualJoystickDeviceRange(JsonElement settings)
+    {
+        VirtualJoystickRangeTunnel = Math.Clamp(ReadJsonInt(settings, "TunnelDevice"), 0, VJoyDeviceCount);
+        int first = ReadJsonInt(settings, "FirstDevice");
+        int last = ReadJsonInt(settings, "LastDevice");
+        VirtualJoystickFirstDevice = first is >= 1 and <= VJoyDeviceCount ? first : 1;
+        VirtualJoystickLastDevice = last is >= 1 and <= VJoyDeviceCount ? last : VJoyDeviceCount;
+    }
+
+    partial void OnVirtualJoystickFirstDeviceChanged(decimal value)
+    {
+        decimal clamped = Math.Clamp(Math.Round(value), 1, VJoyDeviceCount);
+        if (clamped != value)
+        {
+            VirtualJoystickFirstDevice = clamped;
+            return;
+        }
+
+        if (VirtualJoystickLastDevice < clamped)
+            VirtualJoystickLastDevice = clamped;
+        ScheduleVirtualJoystickRangeSave();
+    }
+
+    partial void OnVirtualJoystickLastDeviceChanged(decimal value)
+    {
+        decimal clamped = Math.Clamp(Math.Round(value), Math.Max(1, VirtualJoystickFirstDevice), VJoyDeviceCount);
+        if (clamped != value)
+        {
+            VirtualJoystickLastDevice = clamped;
+            return;
+        }
+
+        ScheduleVirtualJoystickRangeSave();
+    }
+
+    private void ScheduleVirtualJoystickRangeSave()
+    {
+        if (virtualJoystickLoading || string.IsNullOrWhiteSpace(ProfilePath))
+            return;
+        virtualJoystickRangeCts?.Cancel();
+        CancellationTokenSource cts = new();
+        virtualJoystickRangeCts = cts;
+        VirtualJoystickRangeSave = SaveVirtualJoystickDeviceRangeLaterAsync(cts.Token);
+    }
+
+    private async Task SaveVirtualJoystickDeviceRangeLaterAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(VirtualJoystickRangeSaveDelay, token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        await SaveVirtualJoystickDeviceRangeAsync();
+    }
+
+    // Saves the range in the profile (engine vjoy settings); with a tunnel device only the end (the start is the tunnel).
+    internal async Task SaveVirtualJoystickDeviceRangeAsync()
+    {
+        if (string.IsNullOrWhiteSpace(ProfilePath))
+            return;
+        List<string> args = ["vjoy", "settings"];
+        if (VirtualJoystickRangeTunnel == 0)
+            args.AddRange(["--first-device", ((int)VirtualJoystickFirstDevice).ToString(CultureInfo.InvariantCulture)]);
+        args.AddRange(["--last-device", ((int)VirtualJoystickLastDevice).ToString(CultureInfo.InvariantCulture)]);
+        EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true,
+            busyLabel: N("Saving the virtual joystick setting..."), forceText: false);
+        if (result != null && result.ExitCode != 0)
+            VirtualJoystickMessage = T("The vJoy devices could not be saved: {0}", FirstLine(result.StandardError));
     }
 
     // ---- Start / stop
@@ -803,8 +911,9 @@ public sealed partial class MainWindowViewModel
     }
 
     // A game in virtual mode reads joysticks (DirectInput/HID), so HidHide matters for it; a game that reads only Xbox
-    // controllers never sees the physical sticks and needs no HidHide (and no administrator prompt).
-    private bool VirtualJoystickNeedsHidHide => VirtualJoystickGames.Any(g => g.IsVirtual && !virtualJoystickReadsOnlyXbox.Contains(g.Id));
+    // controllers never sees the physical sticks and needs no HidHide (and no administrator prompt). A game in Native +
+    // functions keeps seeing its real devices: it never needs HidHide either.
+    private bool VirtualJoystickNeedsHidHide => VirtualJoystickGames.Any(g => g.IsVirtual && !g.IsMixed && !virtualJoystickReadsOnlyXbox.Contains(g.Id));
 
     private async Task<bool> StartVirtualJoystickOnceAsync(bool test, int? gamePid)
     {
@@ -835,7 +944,10 @@ public sealed partial class MainWindowViewModel
         if (liveXbox.Length > 0)
             configArgs.AddRange(["--xbox-game", liveXbox]);
         // The virtual functions of the game that started (auto start); started by hand: of every virtual game.
-        if (gamePid is int gameRunning && VirtualJoystickGames.FirstOrDefault(g => g.IsVirtual && virtualJoystickProcessNames.TryGetValue(g.Id, out List<string>? gameNames) && VirtualJoystickFindGame(gameNames) == gameRunning) is { } runningGame)
+        VirtualJoystickGameItem? runningGame = gamePid is int gameRunning
+            ? VirtualJoystickGames.FirstOrDefault(g => g.IsVirtual && virtualJoystickProcessNames.TryGetValue(g.Id, out List<string>? gameNames) && VirtualJoystickFindGame(gameNames) == gameRunning)
+            : null;
+        if (runningGame != null)
             configArgs.AddRange(["--game", runningGame.Id]);
         if (xbox && !test && !ViGEmInstalled)
         {
@@ -859,7 +971,8 @@ public sealed partial class MainWindowViewModel
             if (VirtualJoystickGuiExe.Length > 0)
                 args.AddRange(["--trusted", VirtualJoystickGuiExe]);
             args.AddRange(["--trusted", VirtualJoystickExePath]);
-            if (gamePid is int pid && VirtualJoystickProcessPath(pid) is { Length: > 0 } gameExe)
+            // The program of the game that started goes on the block list, never the one of a game in Native + functions.
+            if (gamePid is int pid && runningGame is not { IsMixed: true } && VirtualJoystickProcessPath(pid) is { Length: > 0 } gameExe)
                 args.AddRange(["--exe", gameExe]);
             EngineCommandResult? hide = await RunEngineAsync(args, includeProfile: true, mutatesProfile: false,
                 busyLabel: N("Hiding the physical devices from the games (Windows asks for administrator rights)..."), forceText: false);

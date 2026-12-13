@@ -63,7 +63,11 @@ public sealed partial class MainWindowViewModel
 
     public ObservableCollection<string> FfbTelemetryLog { get; } = [];
 
-    public FfbGraphEditorViewModel FfbGraphEditor { get; } = new();
+    // Deleting a node, wire or curve point asks (ConfirmDeleteAsync).
+    public FfbGraphEditorViewModel FfbGraphEditor => ffbGraphEditor ??= new FfbGraphEditorViewModel { ConfirmDelete = ConfirmDeleteAsync };
+
+    private FfbGraphEditorViewModel? ffbGraphEditor;
+
 
     [ObservableProperty]
     private bool ffbTelemetryEnabled;
@@ -975,8 +979,12 @@ public sealed partial class MainWindowViewModel
         FfbTelemetryGameItem? game = FfbTelemetryGames.FirstOrDefault(g => plane != null && g.Aircraft.Contains(plane));
         if (game == null || plane == null)
             return;
+        if (!await ConfirmDeleteAsync(T("Remove the settings of {0}?", plane.Name),
+                T("{0} uses the game's settings again.", plane.Name), "Remove"))
+            return;
         await FlushFfbTelemetrySettingsAsync();
-        if (!await RunFfbTelemetryEngineAsync(["ffb", "telemetry", "config", "clear", "--game", game.Id, "--plane", plane.Name], "Removing aircraft settings..."))
+        if (!await RunFfbTelemetryEngineAsync(["ffb", "telemetry", "config", "clear",
+ "--game", game.Id, "--plane", plane.Name], "Removing aircraft settings..."))
             return;
         game.Aircraft.Remove(plane);
         FfbTelemetryMessage = T("{0} uses the game's settings again.", plane.Name);

@@ -35,6 +35,10 @@ public sealed record ConfirmRequest(string Title, string Message, string Confirm
 
     // The Cancel button's text (empty: "Cancel").
     public string CancelLabel { get; init; } = string.Empty;
+
+    // Deletes, removes, clears or unbinds data (ConfirmDeleteAsync): the confirm button shows the bin, never
+    // "Do not ask again" (docs/ui-close-vs-delete.md).
+    public bool IsDelete { get; init; }
 }
 
 public enum ConfirmChoice
@@ -64,6 +68,21 @@ public sealed partial class MainWindowViewModel
             StatusText = T("Cancelled: {0}.", title);
         else if (dontAskKey.Length > 0 && request.DontAskAgain)
             SetConfirmationAsked(dontAskKey, false);
+        return ok;
+    }
+
+    // Every action that deletes, removes, clears or unbinds data asks with this, every time: a bin on the confirm
+    // button and no "Do not ask again" (the owner's rule, docs/ui-close-vs-delete.md). The title names what goes, the
+    // message what goes with it. Without a window (tests, headless) nothing asks and the action runs.
+    internal async Task<bool> ConfirmDeleteAsync(string title, string message, string confirmLabel = "Delete")
+    {
+        ConfirmRequest request = new(title, message, T(confirmLabel), IsDanger: true) { IsDelete = true };
+        AskedConfirmations.Add(request);
+        if (ConfirmHandler == null)
+            return true;
+        bool ok = await ConfirmHandler(request);
+        if (!ok)
+            StatusText = T("Cancelled: {0}.", title);
         return ok;
     }
 

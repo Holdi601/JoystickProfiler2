@@ -169,7 +169,7 @@ public sealed partial class MainWindowViewModel
 
     private CalloutSheetViewModel CreateLayoutCallouts()
     {
-        CalloutSheetViewModel callouts = new() { TextOfColumn = CalloutRowText };
+        CalloutSheetViewModel callouts = new() { TextOfColumn = CalloutRowText, ConfirmDelete = ConfirmDeleteAsync };
         callouts.BindRequested += (_, request) => _ = BindCalloutRowAsync(request);
         callouts.PartPlaced += (_, placed) => OnCalloutPartPlaced(placed.Part, placed.X, placed.Y);
         callouts.PropertyChanged += (_, e) =>
@@ -227,6 +227,24 @@ public sealed partial class MainWindowViewModel
 
     [RelayCommand]
     private void ToggleLayoutCallouts() => LayoutCalloutsEnabled = !LayoutCalloutsEnabled;
+
+    // (2.7.10) A grip on a base with switches and knobs of its own: the base's own picture and sheet, and back.
+    [RelayCommand]
+    private async Task ToggleLayoutBasePartAsync()
+    {
+        DeviceReferenceViewModel? reference = deviceReference;
+        if (reference?.Model == null)
+            return;
+        if (reference.ShowsBasePart)
+            await reference.ShowGripPartAsync();
+        else
+            await reference.ShowBasePartAsync();
+        if (reference.DeviceName.Length > 0)
+            reference.SetBindings(DeviceReferenceBindings(reference.DeviceName));
+        RebuildWorkspacePictures();
+        RebuildReferenceLegend();
+        NotifyWorkspacePicture();
+    }
 
     // ------------------------------------------------------------------ the sheet of the shown picture
 
@@ -296,6 +314,12 @@ public sealed partial class MainWindowViewModel
             DeviceLayoutSet? saved = DeviceReferenceService.LoadCallouts(model, key);
             // Without a sheet of the user's own: JoyPro's shipped sheet for this picture, else a fresh arrangement.
             CalloutSheet? sheet = saved?.Callouts ?? DeviceReferenceService.CuratedCallouts(model, picture?.HasPhotoFrame == true ? picture.Key : key);
+            // (2.7.10) the base's own buttons are on the base's sheet; a hat's real name ("TMS hat", not "Hat 3")
+            if (sheet != null && reference.Model != null)
+            {
+                CalloutLayouter.DropBaseTables(sheet, reference.Model, DeviceReferenceService.Catalog);
+                CalloutLayouter.NameGenericTitles(sheet, reference.Schematic);
+            }
             LayoutCallouts.Show(reference.LegendNamedSchematic(), known, reference.PictureWidth, reference.PictureHeight, sheet);
             // One column per modifier combination in use (a changed set of combinations arranges the sheet again).
             bool combosChanged = LayoutCallouts.Sheet != null && LayoutCallouts.SetCombos(CalloutCombos.Choose(LayoutCallouts.Sheet.ComboMode, ModifierNames,
@@ -303,7 +327,7 @@ public sealed partial class MainWindowViewModel
             // The arranged sheet is kept at once (the cheat sheets use it); the user's edits need Save.
             if (saved?.Callouts == null || combosChanged)
                 SaveLayoutCalloutsFile(markSaved: true);
-            else if (reference.DeviceName.Length > 0)
+            else if (reference.DeviceName.Length > 0 && !reference.ShowsBasePart)
                 DeviceReferenceService.SetCalloutFileOf(CalloutPointerOf(reference.DeviceName), saved.File);
             RebuildCalloutModifierOptions();
             RebuildCalloutRelationItems();
@@ -357,7 +381,9 @@ public sealed partial class MainWindowViewModel
         try
         {
             file = DeviceReferenceService.SaveCallouts(set, calloutPictureKey);
-            if (reference.DeviceName.Length > 0)
+            // (2.7.10: the base part of a grip's device keeps the grip's sheet as the device's cheat sheet; the pictures
+            // add the base's page themselves)
+            if (reference.DeviceName.Length > 0 && !reference.ShowsBasePart)
                 DeviceReferenceService.SetCalloutFileOf(CalloutPointerOf(reference.DeviceName), file);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -582,7 +608,12 @@ public sealed partial class MainWindowViewModel
             LayoutEditorStatus = T("{0} is free already.", label);
             return;
         }
-        bool ok = await AssignInputAsync(device, request.Input, modifier, label, current.Length > 0 ? current : NoRelation, next);
+        // Clear on a row unbinds: asks first, as every unbind.
+        if (request.Relation == null && !await ConfirmDeleteAsync(T("Unbind {0} from '{1}'?", label, current),
+                T("The relation stays; its button or axis is free again. Ctrl+Z undoes it."), "Unbind"))
+            return;
+        bool ok = await AssignInputAsync(
+device, request.Input, modifier, label, current.Length > 0 ? current : NoRelation, next);
         LayoutEditorStatus = ok
             ? (request.Relation == null ? T("{0} is free now.", label) : T("{0} is bound to {1}.", request.Relation, label))
             : T("The change failed; see Engine Output.");
@@ -614,7 +645,12 @@ public sealed partial class MainWindowViewModel
     private void CalloutAutoArrange() => LayoutCallouts.AutoArrange();
 
     [RelayCommand]
-    private void CalloutResetLayout() => LayoutCallouts.ResetLayout();
+    private async Task CalloutResetLayoutAsync()
+    {
+        if (await ConfirmDeleteAsync(T("Reset the tables of this picture?"),
+                T("JoyPro's arrangement comes back: your places, pins, widths, rows and bent lines go. Undo brings yours back."), "Reset"))
+            LayoutCallouts.ResetLayout();
+    }
 
     [RelayCommand]
     private void CalloutToggleModifierColumn()
@@ -645,12 +681,14 @@ public sealed partial class MainWindowViewModel
     }
 
     [RelayCommand]
-    private void CalloutDeleteLine()
+    private async Task CalloutDeleteLineAsync()
     {
         CalloutSheet? sheet = LayoutCallouts.Sheet;
+
         CalloutLine? line = LayoutCallouts.SelectedLine ?? (LayoutCallouts.SelectedTable is { } t ? sheet?.LineOf(t.Id) : null);
         if (line != null)
-            LayoutCallouts.DeleteLine(line);
+            await LayoutCallouts.DeleteLineAskedAsync(line);
+
     }
 
     [RelayCommand]

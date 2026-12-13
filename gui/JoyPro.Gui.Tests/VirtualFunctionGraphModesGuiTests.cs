@@ -42,7 +42,7 @@ public sealed class VirtualFunctionGraphModesGuiTests : IDisposable
         }
     }
 
-    private static string RenderFolder
+    internal static string RenderFolder
     {
         get
         {
@@ -331,7 +331,7 @@ public sealed class VirtualFunctionGraphModesGuiTests : IDisposable
             Assert.True(new FileInfo(file).Length > 5000, file);
     }
 
-    private static void RenderPage(MainWindowViewModel vm, int tab, string file, Size size, bool light)
+    internal static void RenderPage(MainWindowViewModel vm, int tab, string file, Size size, bool light)
     {
         VirtualJoystickView view = new() { DataContext = vm };
         Border root = new() { Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(light ? "#F8FAFC" : "#111A2D")), Child = view };

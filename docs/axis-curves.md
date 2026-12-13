@@ -1,7 +1,7 @@
 # Axis curve manager
 
-Every axis relation has one set of axis values that all games get, the **base** (the row **Default curve** on the Binds
-page, up to 2.6.5 "All games"): invert, slider, dead zone,
+Every axis relation has one set of axis values that all games get, the **base** (the row **Relation curve** on the
+Binds page, up to 2.7.9 "Default curve", up to 2.6.5 "All games"): invert, slider, dead zone,
 saturation X/Y and curvature (one value) or an 11-point user curve. These are DCS's filter parameters and what JoyPro
 has always stored on the bind. On top of the base a relation can hold **tuning per scope**:
 
@@ -10,32 +10,82 @@ has always stored on the bind. On top of the base a relation can hold **tuning p
 | `plane:<game>:<plane>` | `plane:DCS:F-16C_50` | one aircraft of one game |
 | `game:<game>` | `game:IL2Korea` | every aircraft of a game |
 | `family:<family>` | `family:il2` | games with the same response model and files (il2 = Great Battles + Korea, vtolvr, arma2 = Arma 2 + OA, xplane = X-Plane 11 + 12, msfs = MSFS 2020 + 2024) |
-| `base` | | every game without its own tuning |
+| `base` | | every game without its own tuning (the relation curve) |
+| `device` | `JOY_Z` of a throttle | every relation bound to that physical axis without a relation curve of its own |
 
-A game looks for the most specific scope: plane, then game, then family, then base. When it falls back to the base and
+A game looks for the most specific scope: plane, then game, then family, then base, then the device axis curve. When it falls back to the base and
 its response model has parameters of its own (IL-2 Korea's exponent), JoyPro **fits** them to the base curve: the
 model's parameters that reproduce the base curve best (least squares on 20 points of the stick travel). So one curve
 set once is carried to every game as closely as each game can express it, and any game or aircraft can still get its
 own values.
 
+## Four layers (2.7.10)
+
+```
+Device axis curve   (profile DeviceAxisCurves["device|axis"], devices axis-curve / binds tuning set --scope device)
+  -> Relation curve (the bind's own values = base)
+    -> Game curve   (TuningOverrides game:/family:)
+      -> Aircraft curve (TuningOverrides plane:)
+Resolve: aircraft > game > family > relation > device > straight line
+```
+
+- **Device axis curve** (`BindTuning.DeviceCurve`, `CoreProfile.DeviceAxisCurves`, `[OptionalField]`, a
+  `Dictionary<string,string>` so JoyPro 1 skips it): dead zone, saturation X/Y and curvature / user curve per
+  "device|axis". Invert, slider, model parameters and curve points stay per relation (the device row hides invert and
+  slider). Undo/history: `CurrentItems` / the "Device axis curves" section; device rename and `devices replace` move the
+  curves (`BindTuning.RenameDevice`).
+- **The relation curve inherits** when its shape (dz, sx, sy, cv) is a straight line and the bind has no
+  `TuningOverrides["own-curve"]` marker: `BindTuning.RelationLevel(bind, out source)` gives `device` (the device curve
+  with the bind's invert/slider) or `base`. A relation curve saved with the same shape as the device curve is stored as a
+  straight line (stays inherited; an invert-only change keeps inheriting); a straight line saved over a device curve
+  sets `own-curve`. `binds tuning clear --scope base` removes the own relation curve (only while a device curve exists).
+- Without device curves every path is the old one: `RelationLevel` returns the bind (`base`), the DCS export only
+  resolves per aircraft when a scope or a device curve exists, so profiles without device curves export byte-identical.
+- `binds tuning show`: `RelationSource` (`base` / `device` / `none`), `RelationCurve`, `Device`, `Axis`, text lines
+  "Device axis curve: ...", "Relation curve: inherits from the device axis curve".
+- GUI: the rows **Device axis curve** and **Relation curve** come first in **Applies to**; an inherited row says
+  "inherits from <layer>"; the dashed orange line is the curve it inherits.
+
+## Follow the curve of (GitHub #15, 2.7.10)
+
+Dual throttles: `binds tuning link "Thrust Right" --to "Thrust Left"` stores `TuningOverrides["link"] = "Thrust Left"`
+on the follower (`IsTuningScopeKey` skips `link`, `detent` and `own-curve`). `BindTuning.Effective(bind)` builds the
+view the resolve uses: the leader's slider, shape, scopes and detent settings with the follower's relation, device,
+axis and invert (`ResolveWithoutDetent` / `ResolveBase` patch `Inverted` from the follower's own resolution, so each
+lever keeps its invert per scope); `EngineAxisDetents.Resolve` takes `SettingsOf(Effective(bind))`, the calibration
+stays the follower's per device axis. With a leader without a relation curve each lever inherits its own device axis
+curve. Rules:
+- no chains or cycles (`LinkProblem`: itself, a follower as leader, a leader that is followed); `link` refuses them;
+- leader missing (removed, renamed away, no axis relation): `LeaderOf` gives null, the follower resolves its own
+  stored curves, `binds tuning show` warns ("Warning: follows the curve of 'X', but ...: it uses its own curves.");
+- `binds tuning set` / `binds detent set` on a follower write to the leader ("Stored on '...'"); `--inverted` goes to
+  the follower's own scope (`SetOwnInvert`);
+- relation rename keeps links (`BindTuning.RenameLinks`); an import whose tuning carries a link to a relation that is
+  not in the profile warns (`WarnLinkedImport`) instead of silently splitting the pair;
+- `unlink` copies the leader's scopes, shape and slider with the follower's own invert per scope (one undo step);
+  `--keep-own` drops the link only.
+GUI: **Follow the curve of** [relation] **Follow** above the Applies-to list; while following a callout "Follows the
+curve of X" with **Stop following** (orange with the problem when the leader is missing); the leader says "Followed
+by ...". Smoke: `engine/tests/smoke/axislayers.ps1`.
+
 ## Applies to: the GUI's checkboxes (2.6.5)
 The Binds page's axis response has no scope dropdown any more (users did not understand it). **Applies to** lists the
-**Default curve** (`base`), each game of the relation (`game:<g>`), under DCS each active aircraft (`plane:DCS:<p>`, display names
+**Device axis curve** (`device`, 2.7.10), the **Relation curve** (`base`), each game of the relation (`game:<g>`), under DCS each active aircraft (`plane:DCS:<p>`, display names
 from the media index with the seat: "AH-64D BLK.II CPG"; two rows with one name show the id) and a family row where it
 applies (two of its games in the relation, or a `family:` tuning stored). Only DCS has aircraft rows: it is the only game
 whose export resolves per aircraft (`EngineSync`: `plane` only for `Kind == "dcs"`; MSFS 2024's per-aircraft input
 records share the device's Sensitivity page, written per device axis). Next to each row: "own curve", "same as A, B"
-(aircraft of the game with an identical own curve, compared as `AxisTuning.Parse(..).Format()`), "uses DCS" / "uses the
-default curve", from `binds tuning show`'s `Uses`.
+(aircraft of the game with an identical own curve, compared as `AxisTuning.Parse(..).Format()`), "inherits from DCS" / "inherits
+from Relation curve" (2.7.10; before "uses DCS" / "uses the default curve"), from `binds tuning show`'s `Uses`.
 
 Where it comes from (2.7.5, `AxisTuningScopeItem.StatusKind`): a mark before the text tells set from inherited at a
-glance: **set by you** (blue, an own curve), **detent mode** (green, "bends the default curve": `Uses.Detent`),
+glance: **set by you** (blue, an own curve), **detent mode** (green, "bends the relation curve": `Uses.Detent`),
 **blocks detent mode** (orange: an own curve, the row's or its game's, keeps detent mode off, `Uses.Blocked`; the game
 row then says "own curve, wins over detent mode for the aircraft below"); an inherited curve has no mark and is in
-italics. One line above the list sums up the relation ("Now: F-5E Tiger II: detent mode (bends the default curve)";
+italics. One line above the list sums up the relation ("Now: F-5E Tiger II: detent mode (bends the relation curve)";
 grouped by what they get, at most three names then "and N more"); with the section closed it is the header's second
 line. When Save is off or detent mode is kept off for the ticked rows, an orange notice above the buttons says why in
-one line with the one click out: **Edit the default curve instead** (ticks the **Default curve**: the curve detent mode
+one line with the one click out: **Edit the relation curve instead** (ticks the **Relation curve**: the curve detent mode
 bends; no save plan line is shown next to the greyed Save then) or **Hand <aircraft> to detent mode** (`binds tuning
 clear` of the blocking scopes, one run, one Ctrl+Z). "Use the game's curve again" only shows while a ticked row has an
 own curve to remove.
@@ -48,12 +98,12 @@ The save plan (said above the buttons):
   "This replaces the own curve of ..." before;
 - a real subset: `--scope plane:DCS:<p>` per ticked aircraft (curves differing today: said, the first ticked one's
   shown, never merged);
-- the **Default curve** / a game without aircraft / a family: that scope.
+- the **Device axis curve** / the **Relation curve** / a game without aircraft / a family: that scope.
 One engine run each, so one history version (Ctrl+Z). "Use the game's curve again" = `binds tuning clear` with a
 `--scope` per ticked row that has an own curve. Copy to another axis sends the plan's `--scope`s (no `--clear-scope`) to
 the other relation. The ticks last saved are kept per relation in `list-preferences.json` (`AxisCurveTicks`: `game:DCS`
 for the default set, else the scopes) and ticked again when the relation opens; without one the game with aircraft rows
-starts on its default set, else the **Default curve**. **Curves now** groups the aircraft by shared curve; a click ticks the group.
+starts on its default set, else the **Relation curve**. **Curves now** groups the aircraft by shared curve; a click ticks the group.
 
 Storage: `Bind.TuningOverrides` (`[OptionalField] Dictionary<string, string>`), scope -> `AxisTuning.Format()`
 (`inv=0;sl=0;dz=0.05;sx=1;sy=1;cv=0.2;n.sensitivity=22`). Framework types only, so JoyPro 1 still opens the profile

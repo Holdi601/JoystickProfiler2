@@ -102,7 +102,7 @@
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                             <!-- Help (docs/ui/help-and-tours.md): in the banner on every page: F1's help mode, a tour of the open page, the welcome's tours, the wiki. -->
                             <Button x:Name="PageTourButton" Classes="icon" Tag="{StaticResource Icon.Play}" Content="{l:T 'Tour of this page'}"
-                                    Command="{Binding StartPageTourCommand}" ToolTip.Tip="{Binding CurrentPageTourLabel}" />
+                                    Command="{Binding StartPageTourCommand}" ToolTip.Tip="{Binding CurrentPageTourLabel}" IsVisible="{Binding ToursAvailable}" />
                             <Button x:Name="HelpButton" Classes="icon accent" Tag="{StaticResource Icon.Help}" Content="{l:T 'Help'}"
                                     ToolTip.Tip="{l:T 'Help mode (F1): click anything to see what it does. Also the tours and the wiki.'}">
                                 <Button.Flyout>
@@ -111,11 +111,11 @@
                                                   ToolTip.Tip="{l:T 'Click anything to see what it does; F1 or Esc ends it'}">
                                             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Help}" Width="14" Height="14" /></MenuItem.Icon>
                                         </MenuItem>
-                                        <MenuItem Header="{l:T 'Tour of this page'}" Command="{Binding StartPageTourCommand}"
+                                        <MenuItem Header="{l:T 'Tour of this page'}" Command="{Binding StartPageTourCommand}" IsVisible="{Binding ToursAvailable}"
                                                   ToolTip.Tip="{l:T 'A short tour of the page that is open'}">
                                             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Play}" Width="14" Height="14" /></MenuItem.Icon>
                                         </MenuItem>
-                                        <MenuItem Header="{l:T 'Tours...'}" Command="{Binding OpenWelcomeCommand}"
+                                        <MenuItem Header="{l:T 'Tours...'}" Command="{Binding OpenWelcomeCommand}" IsVisible="{Binding ToursAvailable}"
                                                   ToolTip.Tip="{l:T 'The welcome: pick the tour that fits you'}">
                                             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Lightbulb}" Width="14" Height="14" /></MenuItem.Icon>
                                         </MenuItem>
@@ -188,6 +188,10 @@
                             <Button Classes="icon" Tag="{StaticResource Icon.More}" Content="{l:T 'More'}" ToolTip.Tip="{l:T 'More profile actions'}">
                                 <Button.Flyout>
                                     <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                        <!-- Minimalist mode has no Start page in the bar: the games (import, export, undo) from here. -->
+                                        <MenuItem Header="{l:T 'Your games (Start page)'}" Command="{Binding GoStartCommand}" IsVisible="{Binding MinimalistMode}">
+                                            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Home}" Width="14" Height="14" /></MenuItem.Icon>
+                                        </MenuItem>
                                         <MenuItem Header="{l:T 'Open last profile'}" Command="{Binding OpenLastProfileCommand}" IsEnabled="{Binding CanOpenLastProfile}"
                                                   ToolTip.Tip="{Binding LastProfilePath}">
                                             <MenuItem.Icon><PathIcon Data="{StaticResource Icon.History}" Width="14" Height="14" /></MenuItem.Icon>
@@ -1482,7 +1486,9 @@
                                                                       ToolTip.Tip="{l:T 'Copy this relation with its actions, aircraft, groups and tuning but without its bind: the same actions for another input'}" />
                                                             <Separator />
                                                             <MenuItem Header="{l:T 'Delete'}" Command="{Binding #RootWindow.DataContext.DeleteRelationCommand}" CommandParameter="{Binding}"
-                                                                      ToolTip.Tip="{l:T 'Delete this relation (asks first; Ctrl+Z undoes it)'}" />
+                                                                      ToolTip.Tip="{l:T 'Delete this relation (asks first; Ctrl+Z undoes it)'}">
+                                                                <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Delete}" Width="14" Height="14" /></MenuItem.Icon>
+                                                            </MenuItem>
                                                         </ContextMenu>
                                                     </Grid.ContextMenu>
                                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -1587,7 +1593,7 @@
                                             <Button Classes="icon ghost" HorizontalAlignment="Center" Tag="{StaticResource Icon.Import}" Content="{l:T 'Import from a game'}" Command="{Binding GoStartCommand}" />
                                         </StackPanel>
                                     </Border>
-                                    <TextBlock Classes="caption" IsVisible="{Binding HasNoRelationMatches}" Margin="4,8" TextAlignment="Center" TextWrapping="Wrap"
+                                    <TextBlock Classes="caption keep" IsVisible="{Binding HasNoRelationMatches}" Margin="4,8" TextAlignment="Center" TextWrapping="Wrap"
                                                Text="{l:T 'No relation matches the search and the filters. Clear all shows every relation again.'}" />
                                 </Panel>
 
@@ -1654,8 +1660,8 @@
                                                                 </ListBox.ItemTemplate>
                                                             </ListBox>
                                                             <WrapPanel>
-                                                                <Button Command="{Binding RemoveRelationGroupsCommand}" Content="{l:T 'Remove Selected'}" Margin="0,0,8,0" />
-                                                                <Button Command="{Binding RemoveAllRelationGroupsCommand}" Content="{l:T 'Remove All'}" Margin="0,0,8,0" />
+                                                                <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding RemoveRelationGroupsCommand}" Content="{l:T 'Remove Selected'}" Margin="0,0,8,0" />
+                                                                <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding RemoveAllRelationGroupsCommand}" Content="{l:T 'Remove All'}" Margin="0,0,8,0" />
                                                                 <Button Command="{Binding ClearGroupRemoveSelectionCommand}" Content="{l:T 'Clear Selection'}" />
                                                             </WrapPanel>
                                                         </StackPanel>
@@ -2174,7 +2180,7 @@
                                                             </MenuFlyout>
                                                         </Button.Flyout>
                                                     </Button>
-                                                    <Button Classes="icon small danger iconOnly" Tag="{StaticResource Icon.Delete}" Command="{Binding DeleteSelectedRelationCommand}"
+                                                    <Button Classes="icon small danger" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Delete relation'}" Command="{Binding DeleteSelectedRelationCommand}"
                                                             ToolTip.Tip="{l:T 'Delete this relation (asks first; Ctrl+Z undoes it)'}" />
                                                     <!-- Paste: the actions copied from another relation (MainWindowViewModel.RelationMultiSelect.cs) -->
                                                     <Button x:Name="RelationPasteNodesButton" Classes="icon small accent" Tag="{StaticResource Icon.Copy}" Content="{Binding PasteRelationNodesLabel}"
@@ -2259,7 +2265,9 @@
                                                                 <MenuItem Header="{l:T 'Copy'}" InputGesture="Ctrl+C" Command="{Binding #RootWindow.DataContext.CopySelectedRelationNodesCommand}" CommandParameter="{Binding}"
                                                                           ToolTip.Tip="{l:T 'Copy this action (or the selected actions); open another relation and press Paste'}" />
                                                                 <Separator />
-                                                                <MenuItem Header="{l:T 'Remove from the relation'}" InputGesture="Delete" Command="{Binding #RootWindow.DataContext.DeleteSelectedRelationNodesCommand}" CommandParameter="{Binding}" />
+                                                                <MenuItem Header="{l:T 'Remove from the relation'}" InputGesture="Delete" Command="{Binding #RootWindow.DataContext.DeleteSelectedRelationNodesCommand}" CommandParameter="{Binding}">
+                                                                    <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Delete}" Width="14" Height="14" /></MenuItem.Icon>
+                                                                </MenuItem>
                                                             </ContextMenu>
                                                         </Border.ContextMenu>
                                                       <StackPanel Spacing="4" Classes.searchHit="{Binding IsSearchHit}">
@@ -2306,9 +2314,10 @@
                                                                     <PathIcon Data="{StaticResource Icon.ChevronUp}" Width="14" Height="14" IsVisible="{Binding Aircraft.IsExpanded, FallbackValue=False}" />
                                                                 </Panel>
                                                             </Button>
-                                                            <Button Grid.Column="4" Classes="icon small ghost iconOnly" Tag="{StaticResource Icon.Close}"
+                                                            <!-- The bin with its word, not an x: it takes the action out of the relation (asks first); x only closes -->
+                                                            <Button Grid.Column="4" Classes="icon small ghost" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove'}"
                                                                     Command="{Binding #RootWindow.DataContext.RemoveNodeCommand}" CommandParameter="{Binding}" VerticalAlignment="Center"
-                                                                    ToolTip.Tip="{l:T 'Remove this action from the relation (Ctrl+Z undoes it)'}" />
+                                                                    ToolTip.Tip="{l:T 'Remove this action from the relation (asks first; Ctrl+Z undoes it)'}" />
                                                         </Grid>
                                                         <!-- Its aircraft: "82 of 84 aircraft", mixed meanings flagged, editable at any time -->
                                                         <StackPanel Margin="64,0,0,0" Spacing="4" IsVisible="{Binding HasAircraft}">
@@ -2762,7 +2771,7 @@
                                                                         <Button Classes="small" Content="{Binding MoveLabel}" IsVisible="{Binding CanMove}"
                                                                                 Command="{Binding #RootWindow.DataContext.MoveMisfitCommand}" CommandParameter="{Binding}"
                                                                                 ToolTip.Tip="{l:T 'Moves it to the relation of its function'}" />
-                                                                        <Button Classes="small ghost" Content="{l:T 'Remove'}"
+                                                                        <Button Classes="icon small ghost" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove'}"
                                                                                 Command="{Binding #RootWindow.DataContext.RemoveMisfitCommand}" CommandParameter="{Binding}"
                                                                                 ToolTip.Tip="{l:T 'Takes it out of this relation'}" />
                                                                     </StackPanel>
@@ -3021,6 +3030,21 @@
                                     <controls:ListFilterBar x:Name="BindFilterBar" DataContext="{Binding BindFilter}" />
                                     <controls:ListSortBar x:Name="BindSortBar" Grid.Column="1" DataContext="{Binding BindSort}" />
                                 </Grid>
+                                <!-- JoyPro 1 relation windows (MainWindowViewModel.RelationWindows.cs): the relations are made, opened and
+                                     deleted here; Edit relation... / Add action... open the relation's own window. -->
+                                <StackPanel x:Name="SimpleRelationBar" Grid.Row="3" Spacing="6" IsVisible="{Binding RelationWindowsMode}">
+                                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                        <Button x:Name="SimpleNewRelationButton" Classes="icon small" Tag="{StaticResource Icon.Plus}" Content="{l:T 'New relation'}"
+                                                Command="{Binding NewSimpleRelationCommand}" ToolTip.Tip="{l:T 'Opens a new relation in a window of its own: name, button or axis, its actions'}" />
+                                        <Button x:Name="SimpleEditRelationButton" Classes="icon small" Tag="{StaticResource Icon.Pencil}" Content="{l:T 'Edit relation...'}"
+                                                Command="{Binding EditBindRelationCommand}" IsEnabled="{Binding HasBindSelected}" />
+                                        <Button x:Name="SimpleAddActionButton" Classes="icon small" Tag="{StaticResource Icon.Search}" Content="{l:T 'Add action...'}"
+                                                Command="{Binding AddActionToBindRelationCommand}" IsEnabled="{Binding HasBindSelected}"
+                                                ToolTip.Tip="{l:T 'Opens the relation of the selected bind with the cursor in its action search'}" />
+                                        <Button x:Name="SimpleDeleteRelationButton" Classes="icon small danger" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Delete relation'}"
+                                                Command="{Binding DeleteBindRelationCommand}" IsEnabled="{Binding HasBindSelected}" />
+                                    </WrapPanel>
+                                </StackPanel>
                                 <Panel Grid.Row="4">
                                     <ListBox x:Name="BindsListBox"
                                              Classes="cards"
@@ -3033,6 +3057,14 @@
                                                 <Border x:Name="BindRow" Background="Transparent" Margin="-10,-8" Padding="10,8">
                                                     <Border.ContextMenu>
                                                         <ContextMenu>
+                                                            <MenuItem Header="{l:T 'Edit relation...'}" Command="{Binding #RootWindow.DataContext.EditBindRelationCommand}" CommandParameter="{Binding}"
+                                                                      IsVisible="{Binding #RootWindow.DataContext.RelationWindowsMode}" />
+                                                            <MenuItem Header="{l:T 'Add action...'}" Command="{Binding #RootWindow.DataContext.AddActionToBindRelationCommand}" CommandParameter="{Binding}"
+                                                                      IsVisible="{Binding #RootWindow.DataContext.RelationWindowsMode}" />
+                                                            <MenuItem Header="{l:T 'Delete relation'}" Command="{Binding #RootWindow.DataContext.DeleteBindRelationCommand}" CommandParameter="{Binding}"
+                                                                      IsVisible="{Binding #RootWindow.DataContext.RelationWindowsMode}">
+                                                                <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Delete}" Width="14" Height="14" /></MenuItem.Icon>
+                                                            </MenuItem>
                                                             <MenuItem Header="{l:T 'Move an action to another button...'}" Command="{Binding #RootWindow.DataContext.OpenMoveActionForBindCommand}" CommandParameter="{Binding}"
                                                                       ToolTip.Tip="{l:T 'Only one action goes to another button; the other actions stay on this one'}" />
                                                         </ContextMenu>
@@ -3103,7 +3135,7 @@
                                             </DataTemplate>
                                         </ListBox.ItemTemplate>
                                     </ListBox>
-                                    <TextBlock Classes="caption" IsVisible="{Binding HasNoBindMatches}" Margin="4,8" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Top"
+                                    <TextBlock Classes="caption keep" IsVisible="{Binding HasNoBindMatches}" Margin="4,8" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Top"
                                                Text="{l:T 'No relation matches the search and the filters. Clear all shows every relation again.'}" />
                                     <!-- Follow input: which input jumped where ("BTN 8 on WarBRD: Gear (1/3)"), for a moment. -->
                                     <Border Classes="followToast" IsVisible="{Binding HasFollowInputToast}" IsHitTestVisible="False"
@@ -3138,21 +3170,21 @@
                         <Grid Grid.Column="2" RowDefinitions="Auto,*" RowSpacing="12" MinHeight="0">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <WrapPanel ItemSpacing="8" LineSpacing="8">
-                                    <ToggleButton Classes="icon" Tag="{StaticResource Icon.Image}" Command="{Binding ToggleVisualAssignModeCommand}" IsChecked="{Binding OpenVisualAssignMode, Mode=OneWay}"
+                                    <ToggleButton Classes="icon" Tag="{StaticResource Icon.Image}" Command="{Binding ToggleVisualAssignModeCommand}" IsChecked="{Binding OpenVisualAssignMode, Mode=OneWay}" IsVisible="{Binding ShowDeviceImagery}"
                                                   Content="{l:T 'Visual assign'}" ToolTip.Tip="{l:T 'Pick relations on the picture of your device'}" />
-                                    <Button Classes="icon" Tag="{StaticResource Icon.Close}" Command="{Binding UnbindSelectedInputCommand}" Content="{l:T 'Unbind selected input'}"
+                                    <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding UnbindSelectedInputCommand}" Content="{l:T 'Unbind selected input'}"
                                             ToolTip.Tip="{l:T 'Removes the selected bind\'s input from every relation that uses it'}" />
                                     <Button Classes="icon" Tag="{StaticResource Icon.Keycap}" Command="{Binding GoModifiersCommand}" Content="{l:T 'Modifiers'}"
                                             ToolTip.Tip="{l:T 'The modifier library: rename, delete, see where they are used'}" />
-                                    <ToggleButton Classes="icon" Tag="{StaticResource Icon.Joystick}" Command="{Binding ToggleAutoAssignPanelCommand}" IsChecked="{Binding IsAutoAssignPanelOpen, Mode=OneWay}"
+                                    <ToggleButton Classes="icon" Tag="{StaticResource Icon.Joystick}" Command="{Binding ToggleAutoAssignPanelCommand}" IsChecked="{Binding IsAutoAssignPanelOpen, Mode=OneWay}" IsVisible="{Binding ShowAutoTools}"
                                                   Content="{l:T 'Put relations on my buttons automatically...'}"
                                                   ToolTip.Tip="{l:T 'Auto Assign: JoyPro binds your relations to fitting controls of your devices (TMS on the TMS hat, gear on the gear lever). Preview first; nothing changes until Apply.'}" />
                                     <!-- Lay out with AI (docs/layout-with-ai.md): preferences in plain words, a preview of every change, Apply / Undo. -->
-                                    <ToggleButton Classes="icon accent" Tag="{StaticResource Icon.Wand}" Command="{Binding ToggleLayoutPanelCommand}" IsChecked="{Binding IsLayoutPanelOpen, Mode=OneWay}"
+                                    <ToggleButton Classes="icon accent" Tag="{StaticResource Icon.Wand}" Command="{Binding ToggleLayoutPanelCommand}" IsChecked="{Binding IsLayoutPanelOpen, Mode=OneWay}" IsVisible="{Binding ShowAutoTools}"
                                                   Content="{l:T 'Lay out with AI...'}"
                                                   ToolTip.Tip="{l:T 'Say in your words how you like your controls (throttle and left-hand stick, trim on the hat, curves softer for helis); JoyPro lays out binds, curves, force feedback and vJoy and shows every change before anything is applied.'}" />
                                     <!-- Setup wizard (docs/setup-wizard.md): relations and binds for the watched games, device roles, priorities. -->
-                                    <Button Classes="icon" Tag="{StaticResource Icon.Wand}" Command="{Binding OpenSetupWizardCommand}" Content="{l:T 'Set up my devices automatically...'}"
+                                    <Button Classes="icon" Tag="{StaticResource Icon.Wand}" Command="{Binding OpenSetupWizardCommand}" Content="{l:T 'Set up my devices automatically...'}" IsVisible="{Binding ShowAutoTools}"
                                             ToolTip.Tip="{l:T 'Setup wizard: relations and binds for the games you watch in one go (device roles, aircraft priorities, modifiers, where functions go), then you review before anything changes'}" />
                                 </WrapPanel>
                                 <Button Grid.Column="1" Classes="icon" Tag="{StaticResource Icon.More}" Content="{l:T 'More'}" ToolTip.Tip="{l:T 'Refresh, import and export binds, save'}">
@@ -3223,7 +3255,7 @@
                                         <StackPanel Spacing="4" IsVisible="{Binding HasLayoutPreferences}">
                                             <Grid ColumnDefinitions="*,Auto">
                                                 <TextBlock Classes="h3" Text="{l:T 'Your preferences'}" VerticalAlignment="Center" />
-                                                <Button Grid.Column="1" Classes="ghost small" Command="{Binding ClearLayoutPreferencesCommand}" Content="{l:T 'Forget all'}"
+                                                <Button Grid.Column="1" Classes="icon ghost small" Tag="{StaticResource Icon.Delete}" Command="{Binding ClearLayoutPreferencesCommand}" Content="{l:T 'Forget all'}"
                                                         ToolTip.Tip="{l:T 'Forget every preference kept in this profile'}" />
                                             </Grid>
                                             <ItemsControl ItemsSource="{Binding LayoutPreferences}">
@@ -3236,7 +3268,7 @@
                                                                     <TextBlock Text="{Binding Words, StringFormat='&quot;{0}&quot;'}" Opacity="0.7" FontSize="{DynamicResource JP.FontSize.12}" TextWrapping="Wrap" />
                                                                 </StackPanel>
                                                                 <TextBlock Grid.Column="1" Text="{Binding Badge}" Opacity="0.75" FontSize="{DynamicResource JP.FontSize.12}" VerticalAlignment="Center" />
-                                                                <Button Grid.Column="2" Classes="icon ghost small" Tag="{StaticResource Icon.Close}" Content="{l:T 'Forget'}"
+                                                                <Button Grid.Column="2" Classes="icon ghost small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Forget'}"
                                                                         Command="{Binding #RootWindow.DataContext.RemoveLayoutPreferenceCommand}" CommandParameter="{Binding}"
                                                                         ToolTip.Tip="{l:T 'Forget this preference'}" />
                                                             </Grid>
@@ -3580,7 +3612,8 @@
                                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                                                             <Button Classes="icon small accent" Tag="{StaticResource Icon.Link}" Content="{l:T 'Bind here'}" Command="{Binding BindSelectedLayoutMarkerCommand}"
                                                                     CommandParameter="{x:Null}" HorizontalAlignment="Stretch" ToolTip.Tip="{l:T 'Binds the relation picked on the left (or in the list) to this input'}" />
-                                                            <Button Grid.Column="1" Classes="icon small" Tag="{StaticResource Icon.Close}" Content="{l:T 'Free'}" Command="{Binding FreeSelectedLayoutMarkerCommand}" />
+                                                            <Button Grid.Column="1" Classes="icon small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Unbind'}" Command="{Binding FreeSelectedLayoutMarkerCommand}"
+                                                                    ToolTip.Tip="{l:T 'Remove the bind from this input (asks first)'}" />
                                                         </Grid>
                                                     </StackPanel>
                                                     <TextBlock Grid.Row="3" Classes="label" Text="{l:T 'ALL INPUTS'}" />
@@ -3641,7 +3674,7 @@
                                     <!-- The selected bind: device picture, relation, device, input and modifiers -->
                                     <Border Classes="surface" IsVisible="{Binding HasBindSelected}">
                                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-                                            <Border Width="96" Height="96" CornerRadius="12" Background="{DynamicResource JP.SurfaceAltBrush}" ClipToBounds="True">
+                                            <Border Width="96" Height="96" CornerRadius="12" Background="{DynamicResource JP.SurfaceAltBrush}" ClipToBounds="True" IsVisible="{Binding ShowDeviceImagery}">
                                                 <Panel>
                                                     <PathIcon Data="{StaticResource Icon.Joystick}" Width="40" Height="40" Opacity="0.5" IsVisible="{Binding !HasSelectedBindDevicePicture}" />
                                                     <Image Source="{Binding SelectedBindDevicePicture}" Stretch="Uniform" Margin="6" />
@@ -3746,7 +3779,7 @@
                                                 <Button Classes="icon" Tag="{StaticResource Icon.Close}" Command="{Binding CancelRecordInputCommand}" Content="{l:T 'Cancel Record'}" IsEnabled="{Binding IsRecordingInput}" />
                                                 <Button Classes="icon ghost" Tag="{StaticResource Icon.Delete}" Command="{Binding ClearSelectedInputCommand}" Content="{l:T 'Clear Input'}"
                                                         ToolTip.Tip="{l:T 'Take the input off this relation'}" />
-                                                <Button Classes="icon ghost" Tag="{StaticResource Icon.Shift}" Command="{Binding ClearModifiersFromSelectedBindCommand}" Content="{l:T 'Clear Modifiers'}" />
+                                                <Button Classes="icon ghost" Tag="{StaticResource Icon.Delete}" Command="{Binding ClearModifiersFromSelectedBindCommand}" Content="{l:T 'Clear Modifiers'}" />
                                             </WrapPanel>
                                             <Border Classes="raised" Padding="10,8">
                                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
@@ -3777,7 +3810,7 @@
                                                     <WrapPanel ItemSpacing="8" LineSpacing="8">
                                                         <Button Classes="accent" Command="{Binding SetSelectedBindCommand}" Content="{l:T 'Set Bind'}" />
                                                         <Button Command="{Binding RefreshQuickBindOptionsCommand}" Content="{l:T 'Refresh Options'}" />
-                                                        <Button Command="{Binding ClearSelectedBindCommand}" Content="{l:T 'Clear Bind'}" />
+                                                        <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding ClearSelectedBindCommand}" Content="{l:T 'Clear Bind'}" />
                                                     </WrapPanel>
                                                 </StackPanel>
                                             </Expander>
@@ -3821,7 +3854,7 @@
                                                                 <Button Grid.Column="3" Classes="small ghost" Content="{l:T 'Make main'}"
                                                                         Command="{Binding #RootWindow.DataContext.MakeExtraBindMainCommand}" CommandParameter="{Binding}"
                                                                         ToolTip.Tip="{l:T 'This input becomes the main input; the main input takes its place. Games that keep one input per action get the main input.'}" />
-                                                                <Button Grid.Column="4" Classes="small ghost" Content="{l:T 'Remove'}"
+                                                                <Button Grid.Column="4" Classes="icon small ghost" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove'}"
                                                                         Command="{Binding #RootWindow.DataContext.RemoveExtraBindCommand}" CommandParameter="{Binding}" />
                                                             </Grid>
                                                         </Border>
@@ -3911,8 +3944,8 @@
                                             </Grid>
                                             <WrapPanel ItemSpacing="8" LineSpacing="8">
                                                 <Button Classes="icon accent" Tag="{StaticResource Icon.Plus}" Command="{Binding ApplySelectedModifiersToBindCommand}" Content="{l:T 'Attach Selected To Bind'}" />
-                                                <Button Classes="icon" Tag="{StaticResource Icon.Close}" Command="{Binding DetachSelectedModifiersFromBindCommand}" Content="{l:T 'Detach Selected From Bind'}" />
-                                                <Button Classes="ghost" Command="{Binding ClearModifiersFromSelectedBindCommand}" Content="{l:T 'Clear All On Bind'}" />
+                                                <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding DetachSelectedModifiersFromBindCommand}" Content="{l:T 'Detach Selected From Bind'}" />
+                                                <Button Classes="icon ghost" Tag="{StaticResource Icon.Delete}" Command="{Binding ClearModifiersFromSelectedBindCommand}" Content="{l:T 'Clear All On Bind'}" />
                                                 <Button Classes="ghost" Command="{Binding RefreshModifiersCommand}" Content="{l:T 'Refresh Modifier List'}" />
                                             </WrapPanel>
                                             <Expander Header="{l:T 'Create a modifier'}" HorizontalAlignment="Stretch">
@@ -3950,7 +3983,7 @@
                                                         <CheckBox Content="{l:T 'Invert'}" IsChecked="{Binding ModifierCreateInverted}" />
                                                         <Button Classes="icon" Tag="{StaticResource Icon.Record}" Command="{Binding RecordModifierInputCommand}" Content="{l:T 'Record Modifier Input'}" />
                                                         <Button Classes="accent" Command="{Binding CreateModifierOnSelectedBindCommand}" Content="{l:T 'Create Modifier'}" IsEnabled="{Binding CanCreateModifier}" />
-                                                        <Button Classes="danger" Command="{Binding DeleteSelectedModifiersEverywhereCommand}" Content="{l:T 'Delete Selected (Profile-Wide)'}" />
+                                                        <Button Classes="icon danger" Tag="{StaticResource Icon.Delete}" Command="{Binding DeleteSelectedModifiersEverywhereCommand}" Content="{l:T 'Delete Selected (Profile-Wide)'}" />
                                                         <Button Classes="ghost" Command="{Binding ClearModifierSelectionCommand}" Content="{l:T 'Clear Selection'}" />
                                                     </WrapPanel>
                                                     <TextBlock Text="{Binding ModifierCreateValidationMessage}" Classes="warnText" FontSize="{DynamicResource JP.FontSize.11.5}"
@@ -3993,10 +4026,36 @@
                                                       DisplayMemberBinding="{Binding Label, x:DataType=models:AxisTuningInputChoice}"
                                                       ToolTip.Tip="{l:T 'Each input of the relation has its own curve, dead zone and saturation: pick the one to tune'}" />
                                         </Grid>
-                                        <!-- Where the curve applies, with checkboxes (2.6.5): all games, each game, each DCS aircraft; next
-                                             to each what it uses today. Several aircraft can be ticked: Save gives all of them the curve shown. -->
+                                        <!-- Follow another relation's curve (GitHub #15, dual throttle: Throttle Right follows Throttle Left);
+                                             said clearly while it follows, with the one click out -->
+                                        <Border x:Name="AxisTuningFollowPanel" Classes="callout" Classes.warn="{Binding IsAxisTuningLinkBroken}" Padding="12,8" IsVisible="{Binding IsAxisTuningFollowing}">
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="{Binding AxisTuningFollowText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <Button x:Name="AxisTuningStopFollowingButton" HorizontalAlignment="Left" Command="{Binding StopFollowingAxisTuningCurveCommand}"
+                                                        Content="{l:T 'Stop following'}"
+                                                        ToolTip.Tip="{l:T 'It keeps a copy of the curves it follows now, in one step: Ctrl+Z undoes it.'}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Grid x:Name="AxisTuningFollowPicker" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding IsAxisTuningFollowPickerShown}">
+                                            <TextBlock Text="{l:T 'Follow the curve of'}" VerticalAlignment="Center" />
+                                            <ComboBox x:Name="AxisTuningFollowTargetBox" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding AxisTuningFollowTargets}"
+                                                      SelectedItem="{Binding AxisTuningFollowTarget}" PlaceholderText="{l:T 'Pick the relation to follow'}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:AxisTuningCopyTarget">
+                                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                            <Button x:Name="AxisTuningFollowButton" Grid.Column="2" Command="{Binding FollowAxisTuningCurveCommand}" Content="{l:T 'Follow'}"
+                                                    IsEnabled="{Binding CanFollowAxisTuning}"
+                                                    ToolTip.Tip="{l:T 'This relation then uses the curve of the one picked (e.g. Throttle Right follows Throttle Left): one curve for both levers, each with its own invert. Ctrl+Z undoes it.'}" />
+                                        </Grid>
+                                        <TextBlock x:Name="AxisTuningFollowersLine" Classes="caption" Text="{Binding AxisTuningFollowersText}" TextWrapping="Wrap" IsVisible="{Binding HasAxisTuningFollowers}" />
+                                        <!-- Where the curve applies, with checkboxes (2.6.5): the four layers (2.7.10: device axis curve,
+                                             relation curve, each game, each DCS aircraft); next to each what it inherits today. Several
+                                             aircraft can be ticked: Save gives all of them the curve shown. -->
                                         <TextBlock x:Name="AxisAppliesExplanation"
-                                                   Text="{l:T 'One default curve, one per game, or one for the aircraft you tick. An aircraft uses its own curve, else its game\'s curve, else the default curve.'}"
+                                                   Text="{l:T 'Four layers: the device axis curve, the relation curve, one per game, or one for the aircraft you tick. An aircraft uses its own curve, else its game\'s curve, else the relation curve, else the device axis curve.'}"
                                                    FontSize="{DynamicResource JP.FontSize.11}"
                                                    TextWrapping="Wrap" />
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -4011,7 +4070,8 @@
                                                         <DataTemplate x:DataType="models:AxisTuningScopeItem">
                                                             <Grid ColumnDefinitions="Auto,Auto,*" IsVisible="{Binding IsShown}">
                                                                 <Border Width="{Binding IndentWidth}" />
-                                                                <CheckBox Grid.Column="1" IsChecked="{Binding IsChecked}" Content="{Binding Label}" ToolTip.Tip="{Binding UsesTip}" MinHeight="28" />
+                                                                <CheckBox Grid.Column="1" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" Content="{Binding Label}" ToolTip.Tip="{Binding UsesTip}" MinHeight="28" />
+
                                                                 <!-- Set by you (blue), detent mode (green), blocks detent mode (orange); inherited: no mark, italic -->
                                                                 <Grid Grid.Column="2" ColumnDefinitions="Auto,*" Margin="14,0,0,0" VerticalAlignment="Center">
                                                                     <Border Classes="chip" Classes.recommended="{Binding IsChipOwn}" Classes.ok="{Binding IsChipDetent}" Classes.warn="{Binding IsChipBlocked}"
@@ -4069,7 +4129,7 @@
                                                                         AfterburnerOutput="{Binding AxisTuningAfterburnerOutput}"
                                                                         FullOutput="{Binding AxisTuningFullOutput}"
                                                                         DetentBandEnd="{Binding AxisTuningDetentBandEnd}" />
-                                                <TextBlock Text="{l:T 'Blue: the curve shown. Dashed orange: the default curve, while the shown one is not its own. Drag the white points (user curve or curve points) to shape the curve.'}"
+                                                <TextBlock Text="{l:T 'Blue: the curve shown. Dashed orange: the curve it inherits, while the shown one is not its own. Drag the white points (user curve or curve points) to shape the curve.'}"
                                                            FontSize="{DynamicResource JP.FontSize.11}"
                                                            Opacity="0.8"
                                                            TextWrapping="Wrap" />
@@ -4165,7 +4225,7 @@
                                                                     <Grid ColumnDefinitions="90,90,Auto" ColumnSpacing="6" Margin="0,1">
                                                                         <TextBox Text="{Binding XText}" />
                                                                         <TextBox Grid.Column="1" Text="{Binding YText}" />
-                                                                        <Button Grid.Column="2" Content="{l:T 'Remove'}" Command="{Binding #RootWindow.DataContext.RemoveAxisTuningControlPointCommand}" CommandParameter="{Binding}" />
+                                                                        <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Grid.Column="2" Content="{l:T 'Remove'}" Command="{Binding #RootWindow.DataContext.RemoveAxisTuningControlPointCommand}" CommandParameter="{Binding}" />
                                                                     </Grid>
                                                                 </DataTemplate>
                                                             </ItemsControl.ItemTemplate>
@@ -4183,8 +4243,8 @@
                                                     <StackPanel Spacing="6">
                                                         <TextBlock Text="{Binding AxisTuningNoticeText}" TextWrapping="Wrap" />
                                                         <Button x:Name="AxisTuningEditDefaultButton" Classes="accent" HorizontalAlignment="Left" Command="{Binding EditDefaultCurveInsteadCommand}"
-                                                                Content="{l:T 'Edit the default curve instead'}" IsVisible="{Binding IsAxisTuningWayOutEditDefault}"
-                                                                ToolTip.Tip="{l:T 'Ticks Default curve: the curve detent mode bends for these aircraft. Nothing is stored until you press Save.'}" />
+                                                                Content="{l:T 'Edit the relation curve instead'}" IsVisible="{Binding IsAxisTuningWayOutEditDefault}"
+                                                                ToolTip.Tip="{l:T 'Ticks Relation curve: the curve detent mode bends for these aircraft. Nothing is stored until you press Save.'}" />
                                                         <Button x:Name="AxisTuningHandButton" Classes="accent" HorizontalAlignment="Left" Command="{Binding HandAxisTuningToDetentCommand}"
                                                                 AutomationProperties.Name="{l:T 'Hand them to detent mode'}" IsVisible="{Binding IsAxisTuningWayOutHand}"
                                                                 ToolTip.Tip="{Binding AxisTuningWayOutTip}">
@@ -4199,12 +4259,12 @@
                                                             IsEnabled="{Binding CanSaveAxisTuning}"
                                                             ToolTip.Tip="{l:T 'Saves the curve shown for every ticked row, in one step: Ctrl+Z undoes it.'}"
                                                             Margin="0,0,8,4" />
-                                                    <Button x:Name="AxisTuningClearButton"
+                                                    <Button Classes="icon" Tag="{StaticResource Icon.Delete}" x:Name="AxisTuningClearButton"
                                                             Command="{Binding ClearAxisTuningCommand}"
                                                             Content="{Binding AxisTuningClearText}"
                                                             IsEnabled="{Binding CanClearAxisTuning}"
                                                             IsVisible="{Binding CanClearAxisTuning}"
-                                                            ToolTip.Tip="{l:T 'Removes the own curve of the ticked rows, in one step (Ctrl+Z undoes it): an aircraft then uses its game\'s curve, a game the default curve.'}"
+                                                            ToolTip.Tip="{l:T 'Removes the own curve of the ticked rows, in one step (Ctrl+Z undoes it): an aircraft then uses its game\'s curve, a game the relation curve, the relation curve the device axis curve.'}"
                                                             Margin="0,0,8,4" />
                                                     <!-- The same response on another axis in one step (Thrust Left -> Thrust Right; Ctrl+Z undoes it) -->
                                                     <Button x:Name="AxisTuningCopyButton"
@@ -4422,7 +4482,7 @@
                                                                     <TextBlock Text="{l:T '% of the game\'s throttle'}" VerticalAlignment="Center" FontSize="{DynamicResource JP.FontSize.11.5}" Margin="0,0,6,0" />
                                                                     <Button Content="{l:T 'Set'}" Command="{Binding #RootWindow.DataContext.SetDetentGroupAbCommand}" CommandParameter="{Binding}" Margin="0,0,6,0"
                                                                             ToolTip.Tip="{l:T 'Every aircraft of this group gets this afterburner start; empty = the game data.'}" />
-                                                                    <Button Content="{l:T 'Game data'}" Command="{Binding #RootWindow.DataContext.ResetDetentGroupCommand}" CommandParameter="{Binding}" Margin="0,0,6,0"
+                                                                    <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Game data'}" Command="{Binding #RootWindow.DataContext.ResetDetentGroupCommand}" CommandParameter="{Binding}" Margin="0,0,6,0"
                                                                             ToolTip.Tip="{l:T 'Back to the afterburner start JoyPro\'s game data has for these aircraft.'}" />
                                                                     <!-- An aircraft without afterburner the game data does not know (a helicopter, a prop): full power at the detent -->
                                                                     <Button x:Name="DetentGroupNoAbButton" Content="{l:T 'No afterburner'}" Command="{Binding #RootWindow.DataContext.SetDetentGroupNoAfterburnerCommand}" CommandParameter="{Binding}"
@@ -4466,7 +4526,7 @@
                                                     </Grid>
                                                     <WrapPanel ItemSpacing="10" LineSpacing="6">
                                                         <CheckBox Content="{l:T 'In all relations (otherwise only if exactly one relation uses it)'}" IsChecked="{Binding UnbindAll}" />
-                                                        <Button Classes="danger" Command="{Binding UnbindInputCommand}" Content="{l:T 'Unbind'}" />
+                                                        <Button Classes="icon danger" Tag="{StaticResource Icon.Delete}" Command="{Binding UnbindInputCommand}" Content="{l:T 'Unbind'}" />
                                                     </WrapPanel>
                                                 </StackPanel>
                                             </Expander>
@@ -4495,7 +4555,7 @@
                                            Text="{l:T 'A modifier is a shift button: while you hold it, your other buttons do something else. One button, several jobs.'}" />
                                 <WrapPanel Grid.Row="2" ItemSpacing="8" LineSpacing="8">
                                     <Button Classes="icon small" Tag="{StaticResource Icon.Refresh}" Command="{Binding RefreshModifiersCommand}" Content="{l:T 'Refresh Modifiers'}" />
-                                    <Button Classes="icon small ghost" Tag="{StaticResource Icon.Close}" Command="{Binding ClearModifierSelectionCommand}" Content="{l:T 'Clear Selection'}" />
+                                    <Button Classes="small ghost" Command="{Binding ClearModifierSelectionCommand}" Content="{l:T 'Clear Selection'}" ToolTip.Tip="{l:T 'Unselect all'}" />
                                     <Button Classes="icon small ghost" Tag="{StaticResource Icon.ArrowLeft}" Command="{Binding GoBindsCommand}" Content="{l:T 'Back To Binds'}" />
                                 </WrapPanel>
                                 <Panel Grid.Row="3">
@@ -4714,7 +4774,9 @@
                                                                         <MenuItem Header="{l:T 'Undo the last model choice'}" Command="{Binding #RootWindow.DataContext.UndoModelChoiceCommand}" CommandParameter="{Binding}"
                                                                                   IsEnabled="{Binding #RootWindow.DataContext.CanUndoModelChoice}" />
                                                                         <Separator />
-                                                                        <MenuItem Header="{l:T 'Reset to JoyPro\'s default...'}" Command="{Binding #RootWindow.DataContext.ResetDeviceLayoutCommand}" CommandParameter="{Binding}" />
+                                                                        <MenuItem Header="{l:T 'Reset to JoyPro\'s default...'}" Command="{Binding #RootWindow.DataContext.ResetDeviceLayoutCommand}" CommandParameter="{Binding}">
+                                                                            <MenuItem.Icon><PathIcon Data="{StaticResource Icon.Delete}" Width="14" Height="14" /></MenuItem.Icon>
+                                                                        </MenuItem>
                                                                         <MenuItem Header="{Binding #RootWindow.DataContext.UndoLayoutResetLabel}" Command="{Binding #RootWindow.DataContext.UndoLayoutResetCommand}"
                                                                                   IsEnabled="{Binding #RootWindow.DataContext.CanUndoLayoutReset}" />
                                                                     </MenuFlyout>
@@ -4937,8 +4999,8 @@
                                                             ToolTip.Tip="{l:T 'The views side by side, as big as the page allows'}" />
                                                     <Button Classes="icon small" Tag="{StaticResource Icon.Pencil}" Content="{l:T 'Edit this view'}" Command="{Binding EditMultiViewCommand}"
                                                             IsEnabled="{Binding CanEditSelectedMultiViewItem}" ToolTip.Tip="{l:T 'Its markers, tables and lines in the normal editor (the page shows them after)'}" />
-                                                    <Button Classes="small danger" Content="{l:T 'Remove view'}" Command="{Binding RemoveMultiViewCommand}" IsEnabled="{Binding HasSelectedMultiViewItem}" />
-                                                    <Button Classes="small ghost" Content="{l:T 'Remove page'}" Command="{Binding DeleteMultiViewPageCommand}"
+                                                    <Button Classes="icon small danger" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove view'}" Command="{Binding RemoveMultiViewCommand}" IsEnabled="{Binding HasSelectedMultiViewItem}" />
+                                                    <Button Classes="icon small ghost" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove page'}" Command="{Binding DeleteMultiViewPageCommand}"
                                                             ToolTip.Tip="{l:T 'The device shows its one picture again'}" />
                                                     <Button Classes="icon small" Tag="{StaticResource Icon.Close}" Content="{l:T 'Back to one picture'}" Command="{Binding CloseMultiViewCommand}"
                                                             ToolTip.Tip="{l:T 'The page stays (the cheat sheets print it); this shows the one picture again'}" />
@@ -5179,6 +5241,9 @@
                                                             </DataTemplate>
                                                         </ComboBox.ItemTemplate>
                                                     </ComboBox>
+                                                    <!-- (2.7.10) a grip on a base with switches and knobs of its own: the base's own picture and tables -->
+                                                    <Button Classes="small" Content="{Binding DeviceReference.BasePartButtonText}" Command="{Binding ToggleLayoutBasePartCommand}"
+                                                            IsVisible="{Binding DeviceReference.HasBasePart, FallbackValue=False}" ToolTip.Tip="{Binding DeviceReference.BasePartTip}" />
                                                     <!-- The device's icon everywhere (cards, bind list, HUD): which of its pictures -->
                                                     <Button x:Name="DeviceIconButton" Classes="small" Padding="4,2" Command="{Binding OpenDeviceIconPickerCommand}"
                                                             ToolTip.Tip="{l:T 'The device\'s icon on the device cards, in the bind list and on the HUD: pick one of its pictures or a picture of your own'}">
@@ -5225,7 +5290,7 @@
                                                     </TextBox>
                                                     <Button Classes="small" Command="{Binding SaveDeviceAliasCommand}" Content="{l:T 'Name it'}" IsEnabled="{Binding CanRun}"
                                                             ToolTip.Tip="{l:T 'Keep the name in the profile'}" />
-                                                    <Button Classes="icon small ghost iconOnly" Tag="{StaticResource Icon.Close}" Command="{Binding ClearDeviceAliasCommand}" IsVisible="{Binding HasWorkspaceDeviceAlias}"
+                                                    <Button Classes="icon small ghost" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove name'}" Command="{Binding ClearDeviceAliasCommand}" IsVisible="{Binding HasWorkspaceDeviceAlias}"
                                                             IsEnabled="{Binding CanRun}" ToolTip.Tip="{l:T 'Take the name back: the device\'s real name is shown again'}" />
                                                     <TextBlock Classes="caption" VerticalAlignment="Center" MaxWidth="220" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasWorkspaceDeviceAlias}"
                                                                Text="{l:T 'alias of {0}', Arg0={Binding WorkspaceDeviceRealName}}" ToolTip.Tip="{Binding WorkspaceDeviceRealName}" />
@@ -5367,7 +5432,7 @@
                                                     <TextBox Text="{Binding ControlName}" Watermark="{l:T 'Name (optional)'}" MinWidth="140" />
                                                     <Button Classes="icon small" Tag="{StaticResource Icon.Plus}" Content="{l:T 'Add control'}" Command="{Binding AddControlCommand}"
                                                             ToolTip.Tip="{l:T 'Press (or move) each input of the control on your device, then click its spot on the picture'}" />
-                                                    <Button Classes="small" Content="{l:T 'Remove from picture'}" Command="{Binding RemoveSelectedCommand}"
+                                                    <Button Classes="icon small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove from picture'}" Command="{Binding RemoveSelectedCommand}"
                                                             ToolTip.Tip="{l:T 'Take the picked part off the picture (JoyPro put it on the wrong spot)'}" />
                                                 </WrapPanel>
                                             </StackPanel>
@@ -5706,8 +5771,9 @@
                                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                                                         <Button Classes="icon small accent" Tag="{StaticResource Icon.Link}" Content="{l:T 'Bind to this input'}" Command="{Binding BindSelectedLayoutMarkerCommand}"
                                                                 CommandParameter="{x:Null}" HorizontalAlignment="Stretch" />
-                                                        <Button Grid.Column="1" Classes="icon small" Tag="{StaticResource Icon.Close}" Content="{l:T 'Free'}" Command="{Binding FreeSelectedLayoutMarkerCommand}"
-                                                                ToolTip.Tip="{l:T 'Remove the bind from this input'}" />
+                                                        <Button Grid.Column="1" Classes="icon small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Unbind'}" Command="{Binding FreeSelectedLayoutMarkerCommand}"
+                                                                ToolTip.Tip="{l:T 'Remove the bind from this input (asks first)'}" />
+
                                                     </Grid>
                                                 </StackPanel>
                                             </StackPanel>
@@ -5736,7 +5802,7 @@
                                                     <ToggleButton Classes="small" Content="{l:T 'Pinned'}" IsChecked="{Binding LayoutCallouts.SelectedTableIsPinned, Mode=OneWay}" Command="{Binding CalloutTogglePinCommand}"
                                                                   ToolTip.Tip="{l:T 'A pinned table stays where it is when the tables are arranged again'}" />
                                                     <Button Classes="small" Content="{l:T 'Re-route line'}" Command="{Binding CalloutRerouteLineCommand}" ToolTip.Tip="{l:T 'A fresh line from the spot to the table (also brings back a removed line)'}" />
-                                                    <Button Classes="small danger" Content="{l:T 'Remove line'}" Command="{Binding CalloutDeleteLineCommand}" ToolTip.Tip="{l:T 'Removes the table\'s line (Del)'}" />
+                                                    <Button Classes="icon small danger" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove line'}" Command="{Binding CalloutDeleteLineCommand}" ToolTip.Tip="{l:T 'Removes the table\'s line (Del)'}" />
                                                     <Button Classes="small" Content="{l:T 'Split into single tables'}" Command="{Binding CalloutSplitGroupCommand}" IsVisible="{Binding LayoutCallouts.SelectedTableIsGroup}"
                                                             ToolTip.Tip="{l:T 'A grid of keys (or the table of parts on one spot) becomes one table per part, each with its own line'}" />
                                                 </WrapPanel>
@@ -5745,7 +5811,7 @@
                                                             ToolTip.Tip="{l:T 'Arrange again; pinned tables stay'}" />
                                                     <Button Classes="small" Content="{l:T 'Group again'}" Command="{Binding CalloutRegroupCommand}" IsVisible="{Binding LayoutCallouts.HasSplitGroups}"
                                                             ToolTip.Tip="{l:T 'Keys and parts on one spot share their tables again (undoes every Split)'}" />
-                                                    <Button Classes="icon small ghost" Tag="{StaticResource Icon.Undo}" Content="{l:T 'Reset'}" Command="{Binding CalloutResetLayoutCommand}"
+                                                    <Button Classes="icon small ghost" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Reset'}" Command="{Binding CalloutResetLayoutCommand}"
                                                             ToolTip.Tip="{l:T 'JoyPro\'s arrangement again: also pins, widths, rows and bent lines (Undo brings yours back)'}" />
                                                 </WrapPanel>
                                             </StackPanel>
@@ -5798,10 +5864,10 @@
                                             <WrapPanel ItemSpacing="6" LineSpacing="6">
                                                 <Button Classes="icon small" Tag="{StaticResource Icon.FolderOpen}" Content="{l:T 'Your photo...'}" Click="ReferencePhotoClicked"
                                                         ToolTip.Tip="{l:T 'Use your own photo of the device (or drop a picture file on the picture)'}" />
-                                                <Button Classes="small" Content="{l:T 'Remove photo'}" Command="{Binding DeviceReference.RemoveUserPhotoCommand}" IsVisible="{Binding DeviceReference.HasUserPhoto}" />
-                                                <Button Classes="icon small" Tag="{StaticResource Icon.Refresh}" Content="{l:T 'Reset markers'}" Command="{Binding ResetReferenceMarkersCommand}"
+                                                <Button Classes="icon small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove photo'}" Command="{Binding DeviceReference.RemoveUserPhotoCommand}" IsVisible="{Binding DeviceReference.HasUserPhoto}" />
+                                                <Button Classes="icon small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Reset markers'}" Command="{Binding ResetReferenceMarkersCommand}"
                                                         ToolTip.Tip="{l:T 'Removes your marker positions on this picture: JoyPro\'s own positions come back (a photo JoyPro has no positions for is then without markers)'}" />
-                                                <Button Classes="small danger" Content="{l:T 'Reset to default...'}" Command="{Binding ResetDeviceLayoutCommand}"
+                                                <Button Classes="icon small danger" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Reset to default...'}" Command="{Binding ResetDeviceLayoutCommand}"
                                                         ToolTip.Tip="{l:T 'Everything you changed of this device\'s picture goes: marker positions, tables and lines, renamed parts, your photo, your definition and the layout file the profile uses. Asks first; Undo reset puts it back.'}" />
                                                 <Button Classes="small" Content="{Binding UndoLayoutResetLabel}" Command="{Binding UndoLayoutResetCommand}" IsVisible="{Binding CanUndoLayoutReset}" />
                                             </WrapPanel>
@@ -6669,7 +6735,7 @@
                                     <Button Command="{Binding LoadHudDevicesCommand}" Content="{l:T 'Reload devices'}" IsEnabled="{Binding CanRun}" Margin="0,0,6,6" />
                                     <Button Command="{Binding ShowAllHudDevicesCommand}" Content="{l:T 'Show all'}" Margin="0,0,6,6" />
                                     <Button Command="{Binding ArrangeHudCommand}" Content="{l:T 'Arrange automatically'}" Margin="0,0,6,6" ToolTip.Tip="{l:T 'Throttle and left hand left, pedals in the middle, right-hand stick right, along the bottom'}" />
-                                    <Button Command="{Binding ResetHudLayoutCommand}" Content="{l:T 'Reset places'}" Margin="0,0,6,6" />
+                                    <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding ResetHudLayoutCommand}" Content="{l:T 'Reset places'}" Margin="0,0,6,6" />
                                 </WrapPanel>
 
                                 <!-- Look: presets, own styles and the design options per element type. -->
@@ -6782,7 +6848,7 @@
                                     <Button Click="ImportHudStyleClicked" Content="{l:T 'Import style...'}" Margin="0,0,6,6" />
                                     <Button Click="ExportHudStyleClicked" Content="{l:T 'Export style...'}" Margin="0,0,6,6" />
                                     <Button Command="{Binding ResetHudStyleCommand}" Content="{l:T 'Undo changes'}" Margin="0,0,6,6" ToolTip.Tip="{l:T 'Back to the style picked above'}" />
-                                    <Button Command="{Binding DeleteHudStyleCommand}" Content="{l:T 'Delete'}" IsVisible="{Binding HudStyleIsOwn}" Margin="0,0,6,6" />
+                                    <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding DeleteHudStyleCommand}" Content="{l:T 'Delete'}" IsVisible="{Binding HudStyleIsOwn}" Margin="0,0,6,6" />
                                 </WrapPanel>
                                 <TextBlock Text="{Binding HudStyleStatus}" TextWrapping="Wrap" Opacity="0.85" FontSize="{DynamicResource JP.FontSize.12}"
                                            IsVisible="{Binding HudStyleStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -6806,7 +6872,7 @@
                                            Text="{l:T 'Or let DCS tell JoyPro the aircraft: a small addition to Saved Games\\DCS\\Scripts\\Export.lua (keeps SRS, Tacview and other scripts working, backed up first). Close DCS before installing.'}" />
                                 <WrapPanel>
                                     <Button Command="{Binding InstallDcsHookCommand}" Content="{l:T 'Install DCS hook'}" IsEnabled="{Binding CanRun}" Margin="0,0,6,6" />
-                                    <Button Command="{Binding RemoveDcsHookCommand}" Content="{l:T 'Remove'}" IsEnabled="{Binding CanRun}" Margin="0,0,6,6" />
+                                    <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding RemoveDcsHookCommand}" Content="{l:T 'Remove'}" IsEnabled="{Binding CanRun}" Margin="0,0,6,6" />
                                     <Button Command="{Binding DcsHookStatusCommand}" Content="{l:T 'Check'}" IsEnabled="{Binding CanRun}" Margin="0,0,6,6" />
                                 </WrapPanel>
                                 <TextBlock Text="{Binding DcsHookStatus}" TextWrapping="Wrap" Opacity="0.85"
@@ -7084,7 +7150,7 @@
                                                                                 <Slider Grid.Column="2" Minimum="0" Maximum="200" Value="{Binding Strength}"
                                                                                         ToolTip.Tip="{l:T 'How strong the force feedback is in this aircraft, in percent'}" />
                                                                                 <TextBlock Grid.Column="3" Text="{Binding StrengthText}" VerticalAlignment="Center" />
-                                                                                <Button Grid.Column="4" Content="{l:T 'Remove'}" Command="{Binding #RootWindow.DataContext.RemoveFfbTelemetryAircraftCommand}" CommandParameter="{Binding}" />
+                                                                                <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Grid.Column="4" Content="{l:T 'Remove'}" Command="{Binding #RootWindow.DataContext.RemoveFfbTelemetryAircraftCommand}" CommandParameter="{Binding}" />
                                                                             </Grid>
                                                                         </DataTemplate>
                                                                     </ItemsControl.ItemTemplate>
@@ -7163,7 +7229,7 @@
                                             <TextBox Text="{Binding FfbGraphEditor.SaveAsName}" Watermark="{l:T 'File name'}" MinWidth="160" Margin="0,0,6,6" />
                                             <Button Command="{Binding FfbGraphEditor.SaveAsCommand}" Content="{l:T 'Save as'}" Margin="0,0,14,6" />
                                             <Button Command="{Binding FfbGraphEditor.FitCommand}" Content="{l:T 'Fit'}" Margin="0,0,6,6" ToolTip.Tip="{l:T 'Zoom so the whole graph is visible'}" />
-                                            <Button Command="{Binding FfbGraphEditor.DeleteSelectedCommand}" Content="{l:T 'Delete selected'}" Margin="0,0,6,6" ToolTip.Tip="{l:T 'The selected node or wire (Delete key)'}" />
+                                            <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding FfbGraphEditor.DeleteSelectedCommand}" Content="{l:T 'Delete selected'}" Margin="0,0,6,6" ToolTip.Tip="{l:T 'The selected node or wire (Delete key)'}" />
                                         </WrapPanel>
                                         <TextBlock Grid.Row="1" Text="{Binding FfbGraphEditor.DocumentTitle}" FontWeight="SemiBold" />
                                         <Border Grid.Row="2" CornerRadius="8" ClipToBounds="True" BorderBrush="{DynamicResource JP.BorderBrush}" BorderThickness="1" MinHeight="240">
@@ -7205,11 +7271,11 @@
                                                 <TextBlock TextWrapping="Wrap" FontSize="{DynamicResource JP.FontSize.11}" Opacity="0.7"
                                                            Text="{l:T 'Drag the points and their handles. Double-click adds a point; right-click a point (or select it and press Delete) removes it.'}" />
                                                 <WrapPanel>
-                                                    <Button Command="{Binding FfbGraphEditor.RemoveSelectedCurvePointCommand}" Content="{l:T 'Remove point'}" Margin="0,0,6,6" />
+                                                    <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding FfbGraphEditor.RemoveSelectedCurvePointCommand}" Content="{l:T 'Remove point'}" Margin="0,0,6,6" />
                                                     <Button Command="{Binding FfbGraphEditor.ResetCurveLinearCommand}" Content="{l:T 'Linear'}" Margin="0,0,6,6" />
                                                 </WrapPanel>
                                             </StackPanel>
-                                            <Button Command="{Binding FfbGraphEditor.DeleteSelectedCommand}" Content="{l:T 'Delete node'}" IsVisible="{Binding FfbGraphEditor.HasSelectedNode}" />
+                                            <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding FfbGraphEditor.DeleteSelectedCommand}" Content="{l:T 'Delete node'}" IsVisible="{Binding FfbGraphEditor.HasSelectedNode}" />
                                         </StackPanel>
                                     </ScrollViewer>
                                 </Grid>
@@ -7289,7 +7355,8 @@
                                 <TextBlock Text="{Binding SettingsSectionsSummary}" Opacity="0.65" FontSize="{DynamicResource JP.FontSize.12}" VerticalAlignment="Center" Margin="0,0,4,0" />
                                 <Button Classes="icon small" Tag="{StaticResource Icon.ExpandAll}" Content="{l:T 'Open all'}" Command="{Binding ExpandAllSettingsCommand}" />
                                 <Button Classes="icon small" Tag="{StaticResource Icon.CollapseAll}" Content="{l:T 'Close all'}" Command="{Binding CollapseAllSettingsCommand}" />
-                                <Button Classes="icon small iconOnly ghost" Tag="{StaticResource Icon.Undo}" Command="{Binding ResetSettingsLayoutCommand}"
+                                <Button Classes="icon small ghost" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Reset order'}" Command="{Binding ResetSettingsLayoutCommand}"
+
                                         ToolTip.Tip="{l:T 'JoyPro\'s order of the sections again, only Games open'}" />
                             </StackPanel>
                         </Grid>
@@ -7663,6 +7730,28 @@
                                 </StackPanel>
                             </controls:SettingsSection>
 
+                            <!-- Settings > Simpler views (MainWindowViewModel.UiModes.cs, Styles/UiModeStyles.axaml): Minimalist mode and the
+                                 JoyPro 1 relation windows; both off by default, both can be on. -->
+                            <controls:SettingsSection SectionId="views" Title="{l:T 'Simpler views'}" Icon="{StaticResource Icon.Eye}">
+                                <controls:SettingsSection.HeaderContent>
+                                    <TextBlock Classes="caption" Text="{Binding UiModesSummary}" VerticalAlignment="Center" />
+                                </controls:SettingsSection.HeaderContent>
+                                <StackPanel Spacing="6">
+                                    <CheckBox x:Name="MinimalistModeBox" IsChecked="{Binding MinimalistMode}"
+                                              ToolTip.Tip="{l:T 'Only Relations, Binds, Export and Settings in the bottom bar; no explaining texts, tours or device pictures'}">
+                                        <TextBlock Text="{l:T 'Minimalist mode'}" />
+                                    </CheckBox>
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Margin="28,0,0,0"
+                                               Text="{l:T 'Only the Relations, Binds, Export and Settings pages show in the bottom bar. Explaining texts, hints, tours and the pictures of devices and cockpits are hidden; warnings, errors and the status stay. The other pages still open from links.'}" />
+                                    <CheckBox x:Name="RelationWindowsModeBox" IsChecked="{Binding RelationWindowsMode}"
+                                              ToolTip.Tip="{l:T 'No Relations page: make and delete relations on the Binds page, edit each relation in a window of its own; no automatic tools'}">
+                                        <TextBlock Text="{l:T 'JoyPro 1 relation windows'}" />
+                                    </CheckBox>
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Margin="28,0,0,0"
+                                               Text="{l:T 'As in JoyPro 1: the Relations page is gone. The Binds page has New relation and Delete relation; Edit relation... and Add action... open the relation in a window of its own, and several can be open while you keep working in the main window. Auto Group, Auto Assign, the Setup wizard, Lay out with AI and the suggestions are hidden.'}" />
+                                </StackPanel>
+                            </controls:SettingsSection>
+
                             <!-- Settings > Pages in the bottom bar (MainWindowViewModel.NavPages.cs): hide pages, drag them (or use the
                                  arrows) into your order. Settings cannot be hidden; a hidden page another page opens shows while open. -->
                             <controls:SettingsSection SectionId="pages" Title="{l:T 'Pages in the bottom bar'}" Icon="{StaticResource Icon.Grid}">
@@ -7703,7 +7792,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <Button Classes="icon small" Tag="{StaticResource Icon.Undo}" Content="{l:T 'Reset to default'}" Command="{Binding ResetNavPagesCommand}" HorizontalAlignment="Left"
+                                    <Button Classes="icon small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Reset to default'}" Command="{Binding ResetNavPagesCommand}" HorizontalAlignment="Left"
                                             ToolTip.Tip="{l:T 'JoyPro\'s order of the pages, every page shown'}" />
                                 </StackPanel>
                             </controls:SettingsSection>
@@ -7964,7 +8053,7 @@
                                     <TextBlock TextWrapping="Wrap" Opacity="0.8"
                                                Text="{l:T 'Every device\'s picture back to JoyPro\'s default: your marker positions, tables and lines, renamed parts, photos, own device definitions and the layout files the profile uses (the files themselves stay). One device: Layout page, its Model... menu.'}" />
                                     <WrapPanel ItemSpacing="6" LineSpacing="6">
-                                        <Button Classes="icon small danger" Tag="{StaticResource Icon.Refresh}" Content="{l:T 'Reset all my layout changes...'}" Command="{Binding ResetAllLayoutChangesCommand}" />
+                                        <Button Classes="icon small danger" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Reset all my layout changes...'}" Command="{Binding ResetAllLayoutChangesCommand}" />
                                         <Button Classes="small" Content="{Binding UndoLayoutResetLabel}" Command="{Binding UndoLayoutResetCommand}" IsVisible="{Binding CanUndoLayoutReset}" />
                                     </WrapPanel>
                                     <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding LayoutResetStatus}"
@@ -8009,7 +8098,7 @@
                                                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                                                                 <TextBlock Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                                                 <TextBlock Grid.Column="1" Classes="caption" Text="{Binding When}" VerticalAlignment="Center" />
-                                                                <Button Grid.Column="2" Classes="small" Content="{l:T 'Delete'}" Command="{Binding #RootWindow.DataContext.DeletePendingReportCommand}" CommandParameter="{Binding}"
+                                                                <Button Grid.Column="2" Classes="icon small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Delete'}" Command="{Binding #RootWindow.DataContext.DeletePendingReportCommand}" CommandParameter="{Binding}"
                                                                         ToolTip.Tip="{l:T 'Remove this report from the list; it is not sent'}" VerticalAlignment="Center" />
                                                             </Grid>
                                                         </Border>
@@ -8092,7 +8181,7 @@
                                                 <Button Command="{Binding DownloadLlmModelCommand}" Content="{l:T 'Download and switch on'}" Classes="accent" IsEnabled="{Binding LlmLicenseAccepted}"
                                                         ToolTip.Tip="{l:T 'Downloads llama.cpp and the model, checks the SHA-256 checksums and switches the local AI model on'}" />
                                                 <Button Command="{Binding CancelLlmDownloadCommand}" Content="{l:T 'Cancel download'}" IsVisible="{Binding IsLlmDownloading}" />
-                                                <Button Command="{Binding RemoveLlmModelCommand}" Content="{l:T 'Remove model'}" />
+                                                <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding RemoveLlmModelCommand}" Content="{l:T 'Remove model'}" />
                                             </WrapPanel>
                                             <ProgressBar Minimum="0" Maximum="100" Value="{Binding LlmDownloadPercent}" Height="10" IsVisible="{Binding IsLlmDownloading}" />
                                             <TextBlock Text="{Binding LlmDownloadText}" TextWrapping="Wrap"
@@ -8119,7 +8208,7 @@
                                                 <Button Command="{Binding FindLocalLlmCommand}" Content="{l:T 'Find on this PC'}" ToolTip.Tip="{l:T 'Looks for llama-server.exe and GGUF models in the usual folders (read-only) and picks the pair that suits this PC'}" />
                                                 <Button Command="{Binding UseLocalLlmCommand}" Content="{l:T 'Use these files'}" Classes="accent"
                                                         ToolTip.Tip="{l:T 'From now on the local AI runs your llama-server.exe with this GGUF file (nothing is downloaded)'}" />
-                                                <Button Command="{Binding ClearLocalLlmCommand}" Content="{l:T 'Stop using them'}" IsVisible="{Binding IsLlmUsingLocal}" />
+                                                <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding ClearLocalLlmCommand}" Content="{l:T 'Stop using them'}" IsVisible="{Binding IsLlmUsingLocal}" />
                                             </WrapPanel>
                                             <Border Classes="callout warn" IsVisible="{Binding HasUnusedLocalFiles}" Padding="8,4">
                                                 <TextBlock TextWrapping="Wrap" Text="{l:T 'These files are not in use yet: click Use these files to run them instead of the model above.'}" />
@@ -8331,7 +8420,7 @@
                                     <WrapPanel>
                                         <Button Command="{Binding ExchangeDeviceCommand}" Content="{l:T 'Exchange Device'}" Margin="0,0,8,0" />
                                         <TextBox Text="{Binding DeviceRemoveName}" Width="320" Watermark="{l:T 'Device to remove from profile'}" Margin="0,0,8,0" />
-                                        <Button Command="{Binding RemoveDeviceFromProfileCommand}" Content="{l:T 'Remove Device Refs'}" />
+                                        <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding RemoveDeviceFromProfileCommand}" Content="{l:T 'Remove Device Refs'}" />
                                     </WrapPanel>
                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                         <StackPanel>
@@ -8617,7 +8706,7 @@
                                                 Content="{l:T 'Revert'}"
                                                 IsEnabled="{Binding FfbHasEdits}"
                                                 Margin="0,0,8,0" />
-                                        <Button Command="{Binding ClearFfbSettingsCommand}"
+                                        <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding ClearFfbSettingsCommand}"
                                                 Content="{l:T 'Clear'}"
                                                 IsEnabled="{Binding CanClearFfb}"
                                                 ToolTip.Tip="{l:T 'Remove every stored setting shown here (ffb clear); the game keeps its own values.'}"
@@ -8652,8 +8741,8 @@
                                         <Button Command="{Binding SelectConnectedDcsFfbDevicesCommand}" Content="{l:T 'Select Connected'}" Margin="0,0,8,0" />
                                         <Button Command="{Binding SelectProfileDcsFfbDevicesCommand}" Content="{l:T 'Select Profile'}" Margin="0,0,8,0" />
                                         <Button Command="{Binding DcsFfbApplySelectedCommand}" Content="{l:T 'Apply Selected'}" Margin="0,0,8,0" />
-                                        <Button Command="{Binding DcsFfbClearSelectedCommand}" Content="{l:T 'Clear Selected'}" Margin="0,0,8,0" />
-                                        <Button Command="{Binding DcsFfbClearAllCommand}" Content="{l:T 'Clear All'}" />
+                                        <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding DcsFfbClearSelectedCommand}" Content="{l:T 'Clear Selected'}" Margin="0,0,8,0" />
+                                        <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding DcsFfbClearAllCommand}" Content="{l:T 'Clear All'}" />
                                     </WrapPanel>
                                     <Border BorderBrush="{DynamicResource JP.BorderStrongBrush}" BorderThickness="1" CornerRadius="6" Padding="6">
                                         <DataGrid ItemsSource="{Binding VisibleDcsFfbDeviceSettings}"
@@ -8682,7 +8771,7 @@
                                                 <DataGridTemplateColumn Header="{l:T 'Clear'}" Width="80">
                                                     <DataGridTemplateColumn.CellTemplate>
                                                         <DataTemplate x:DataType="models:DcsFfbDeviceSettingItem">
-                                                            <Button Command="{Binding #RootWindow.DataContext.DcsFfbClearDeviceCommand}" CommandParameter="{Binding}" Content="{l:T 'Clear'}" Padding="10,2" />
+                                                            <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding #RootWindow.DataContext.DcsFfbClearDeviceCommand}" CommandParameter="{Binding}" Content="{l:T 'Clear'}" Padding="10,2" />
                                                         </DataTemplate>
                                                     </DataGridTemplateColumn.CellTemplate>
                                                 </DataGridTemplateColumn>
@@ -8702,7 +8791,7 @@
                                             </WrapPanel>
                                             <WrapPanel>
                                                 <Button Command="{Binding DcsFfbSetCommand}" Content="{l:T 'Set FFB'}" Margin="0,0,8,0" />
-                                                <Button Command="{Binding DcsFfbClearCommand}" Content="{l:T 'Clear FFB'}" />
+                                                <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding DcsFfbClearCommand}" Content="{l:T 'Clear FFB'}" />
                                             </WrapPanel>
                                         </StackPanel>
                                     </Expander>

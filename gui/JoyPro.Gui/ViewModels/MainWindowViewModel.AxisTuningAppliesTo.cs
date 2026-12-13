@@ -13,8 +13,9 @@ using JoyPro.Gui.Models;
 namespace JoyPro.Gui.ViewModels;
 
 // The axis response's "Applies to" list (2.6.5 tester report: "I don't understand what the scope does"): instead of a
-// scope dropdown, checkboxes for all games, each game of the relation and each DCS aircraft, each with what it uses today
-// ("own curve", "same as ...", "uses DCS"). Only DCS writes a curve per aircraft (EngineSync resolves the other games
+// scope dropdown, checkboxes for the four layers (2.7.10, owner request: Device axis curve > Relation curve > Game curve >
+// Aircraft curve): the device axis curve of the bound axis, the relation curve, each game of the relation and each DCS
+// aircraft, each with what it inherits today ("own curve", "same as ...", "inherits from DCS"). Only DCS writes a curve per aircraft (EngineSync resolves the other games
 // without an aircraft), so only DCS has aircraft rows. A family row shows where it applies: two of its games in the
 // relation, or a curve stored for it.
 //
@@ -39,6 +40,30 @@ public sealed partial class MainWindowViewModel
     // The shown row inherits a curve fitted to its game's model (binds tuning show's Resolved.Fitted for that row).
     private string axisTuningFittedScope = string.Empty;
     private bool axisTuningFitted;
+    // binds tuning show's RelationSource ("base": the relation's own curve, "device": it inherits the device axis curve,
+    // "none": a straight line), RelationCurve (what the relation level gives), the bound device axis.
+    private string axisTuningRelationSource = "base";
+    private string axisTuningRelationCurve = string.Empty;
+    private string axisTuningDeviceName = string.Empty;
+    private string axisTuningAxisName = string.Empty;
+
+    // The relation curve is the device axis curve (no relation curve of its own).
+    internal bool AxisTuningRelationInherits => axisTuningRelationSource == "device";
+
+    private bool AxisTuningHasDeviceCurve => axisTuningStored.ContainsKey("device");
+
+    // "JOY_Z · Smoke Throttle": the bound device axis (the device without its {GUID}).
+    internal string AxisTuningAxisLabel
+    {
+        get
+        {
+            string device = axisTuningDeviceName;
+            int brace = device.IndexOf(" {", StringComparison.Ordinal);
+            if (brace > 0)
+                device = device[..brace];
+            return axisTuningAxisName.Length == 0 ? T("the bound axis") : device.Length == 0 ? axisTuningAxisName : axisTuningAxisName + " · " + device;
+        }
+    }
 
     public ObservableCollection<AxisTuningGroupItem> AxisTuningGroups { get; } = [];
 
@@ -87,7 +112,7 @@ public sealed partial class MainWindowViewModel
     // The ticked rows without a curve of their own that detent mode bends (never the default curve: detent mode bends it).
     internal List<AxisTuningScopeItem> AxisTuningBentRows(AxisTuningSavePlan plan)
     {
-        if (plan.Lead == null || plan.Lead.IsBase)
+        if (plan.Lead == null || plan.Lead.IsBase || plan.Lead.IsDevice)
             return [];
         IEnumerable<AxisTuningScopeItem> rows = plan.Kind is "aircraft" or "gameAll" ? plan.Aircraft : [plan.Lead];
         return rows.Where(r => !r.IsOwn && axisTuningUses.TryGetValue(r.Scope, out (string Source, bool Detent) use) && use.Detent).ToList();
@@ -192,7 +217,7 @@ public sealed partial class MainWindowViewModel
         List<AxisTuningScopeItem> ticked = AxisTuningTicked;
         AxisTuningScopeItem? single = ticked.FirstOrDefault(t => !t.IsAircraft && !IsAxisTuningAircraftGame(t));
         if (single != null)
-            return new AxisTuningSavePlan(single.IsBase ? "base" : single.IsFamily ? "family" : "game", single, [single.Scope], [], [], [], 0, 0, []);
+            return new AxisTuningSavePlan(single.IsBase ? "base" : single.IsDevice ? "device" : single.IsFamily ? "family" : "game", single, [single.Scope], [], [], [], 0, 0, []);
         AxisTuningScopeItem? anyRow = ticked.FirstOrDefault();
         if (anyRow == null)
             return AxisTuningSavePlan.None;
@@ -224,7 +249,8 @@ public sealed partial class MainWindowViewModel
         AxisTuningScopeItem? lead = AxisTuningPlan().Lead;
         AxisTuningScopeItem? previous = SelectedAxisTuningScope;
         bool reload = lead != null && !ReferenceEquals(lead, previous) &&
-                      (!AxisTuningHasEdits || !AxisTuningLoaded || previous == null || !string.Equals(lead.Model.Id, previous.Model.Id, StringComparison.Ordinal) || lead.IsBase != previous.IsBase);
+                      (!AxisTuningHasEdits || !AxisTuningLoaded || previous == null || !string.Equals(lead.Model.Id, previous.Model.Id, StringComparison.Ordinal) || lead.IsBase != previous.IsBase ||
+                       lead.IsDevice != previous.IsDevice);
         SetAxisTuningLead(lead);
         if (reload)
             _ = LoadAxisTuningScopeAsync();
@@ -358,6 +384,11 @@ public sealed partial class MainWindowViewModel
         axisTuningStored = stored;
         axisTuningUses = uses;
         axisTuningBlocked = blocked;
+        axisTuningRelationSource = GetJsonString(root, "RelationSource") is { Length: > 0 } relationSource ? relationSource : "base";
+        axisTuningRelationCurve = GetJsonString(root, "RelationCurve");
+        axisTuningDeviceName = GetJsonString(root, "Device");
+        axisTuningAxisName = GetJsonString(root, "Axis");
+        ReadAxisTuningLink(root);
         UpdateDetentHeader();
         HashSet<string> pad = new(StringComparer.OrdinalIgnoreCase);
         if (root.TryGetProperty("XboxPadGames", out JsonElement padGames) && padGames.ValueKind == JsonValueKind.Array)
@@ -385,7 +416,7 @@ public sealed partial class MainWindowViewModel
             AxisTuningScopeItem? scope = SelectedAxisTuningScope;
             if (scope == null || axisTuningXboxPadGames.Count == 0)
                 return string.Empty;
-            List<string> games = scope.IsBase
+            List<string> games = scope.IsBase || scope.IsDevice
                 ? axisTuningXboxPadGames.Where(g => !axisTuningStored.ContainsKey("game:" + g)).ToList()
                 : !scope.IsFamily && axisTuningXboxPadGames.Contains(scope.Game) ? [scope.Game] : [];
             if (games.Count == 0)
@@ -397,12 +428,16 @@ public sealed partial class MainWindowViewModel
 
     public bool HasAxisTuningXboxPadNote => AxisTuningXboxPadNote.Length > 0;
 
-    // Where a row's curve comes from today: the engine's answer, else the order plane, game, family, all games.
+    // Where a row's curve comes from today: the engine's answer, else the order plane, game, family, relation curve, device
+    // axis curve (relationSource "device": the relation curve is the device axis curve).
     internal static (string Source, bool Detent) AxisTuningSourceOf(AxisTuningScopeItem row, IReadOnlyDictionary<string, string> stored,
-        IReadOnlyDictionary<string, (string Source, bool Detent)> uses)
+        IReadOnlyDictionary<string, (string Source, bool Detent)> uses, string relationSource = "base")
     {
+        string relationLevel = relationSource == "device" ? "device" : "base";
+        if (row.IsDevice)
+            return ("device", false);
         if (row.IsBase)
-            return ("base", false);
+            return (relationLevel, false);
         if (!row.IsFamily && uses.TryGetValue(row.Scope, out (string Source, bool Detent) known))
             return known;
         if (stored.ContainsKey(row.Scope))
@@ -415,7 +450,7 @@ public sealed partial class MainWindowViewModel
             if (family.Length > 0 && stored.ContainsKey("family:" + family))
                 return ("family:" + family, false);
         }
-        return ("base", false);
+        return (relationLevel, false);
     }
 
     // The curve a source stands for, comparable between rows (every stored value goes through the same format).
@@ -432,35 +467,73 @@ public sealed partial class MainWindowViewModel
                 row.IsShown = row.IsShown || axisTuningStored.ContainsKey(row.Scope);
         }
         DisambiguateAxisTuningAircraftLabels();
-        Dictionary<AxisTuningScopeItem, (string Source, bool Detent)> sources = AxisTuningScopes.ToDictionary(r => r, r => AxisTuningSourceOf(r, axisTuningStored, axisTuningUses));
+        Dictionary<AxisTuningScopeItem, (string Source, bool Detent)> sources = AxisTuningScopes.ToDictionary(r => r, r => AxisTuningSourceOf(r, axisTuningStored, axisTuningUses, axisTuningRelationSource));
         foreach (AxisTuningScopeItem row in AxisTuningScopes)
         {
             (string source, bool detent) = sources[row];
-            bool own = row.IsBase || string.Equals(source, row.Scope, StringComparison.OrdinalIgnoreCase);
-            row.IsOwn = own;
+            if (row.IsDevice)
+            {
+                // The device axis curve: the layer under every relation curve on this axis. Without a bound axis there
+                // is nothing to keep it for: the row cannot be ticked and says why.
+                row.IsAvailable = axisTuningDeviceName.Length > 0 && axisTuningAxisName.Length > 0;
+                if (!row.IsAvailable)
+                {
+                    row.IsOwn = false;
+                    row.StatusKind = "inherited";
+                    row.ChipText = string.Empty;
+                    row.UsesText = T("not available: no axis is bound to this relation");
+                    row.UsesTip = T("The device axis curve belongs to a device axis. Bind an axis to this relation first, then it can get a curve.");
+                    continue;
+                }
+                row.IsOwn = AxisTuningHasDeviceCurve;
+
+                row.StatusKind = row.IsOwn ? "own" : "inherited";
+                row.ChipText = row.IsOwn ? T("set by you") : string.Empty;
+                row.UsesText = row.IsOwn ? T("for every relation on {0} without a relation curve of its own", AxisTuningAxisLabel) : T("none: a straight line");
+                row.UsesTip = row.IsOwn
+                    ? T("The curve of {0}: every relation bound to this axis inherits it unless it has its own relation curve. Dead zone, saturation and curve only: invert and slider stay per relation.", AxisTuningAxisLabel)
+                    : T("{0} has no curve of its own: the relations on it use a straight line unless they have their own relation curve. Tick it and save to give the axis a curve.", AxisTuningAxisLabel);
+                continue;
+            }
             if (row.IsBase)
             {
+                row.IsOwn = !AxisTuningRelationInherits;
+                if (AxisTuningRelationInherits)
+                {
+                    row.StatusKind = "inherited";
+                    row.ChipText = string.Empty;
+                    row.UsesText = T("inherits from {0}", T("Device axis curve"));
+                    row.UsesTip = T("The relation has no curve of its own and inherits the device axis curve of {0}: a change there changes it too. Tick it and save to give the relation its own.", AxisTuningAxisLabel);
+                    continue;
+                }
                 row.StatusKind = "base";
                 row.ChipText = string.Empty;
                 row.UsesText = T("for all without their own curve");
-                row.UsesTip = T("The curve every game and aircraft uses unless it has its own.");
+                row.UsesTip = T("The curve every game and aircraft uses unless it has its own.") +
+                              (AxisTuningHasDeviceCurve ? " " + T("It wins over the device axis curve.") : string.Empty);
                 continue;
             }
+            bool own = string.Equals(source, row.Scope, StringComparison.OrdinalIgnoreCase);
+            row.IsOwn = own;
             bool blocked = axisTuningBlocked.Contains(row.Scope);
             if (!own)
             {
-                // The base is "the default curve" (2.6.5 report: "uses All games" read as if All games were ticked).
-                bool usesDefault = string.Equals(source, "base", StringComparison.OrdinalIgnoreCase);
-                string from = usesDefault ? T("the default curve") : AxisTuningScopeLabel(source);
+                // "inherits from Relation curve" (2.6.5 report: "uses All games" read as if All games were ticked; 2.7.10:
+                // the layers by their names).
+                bool usesRelation = string.Equals(source, "base", StringComparison.OrdinalIgnoreCase);
+                bool usesDevice = string.Equals(source, "device", StringComparison.OrdinalIgnoreCase);
+                string from = AxisTuningScopeLabel(source);
                 // Inherited, bent by detent mode, or inherited from a game whose own curve keeps detent mode off.
                 row.StatusKind = detent ? "detent" : blocked ? "blocked" : "inherited";
                 row.ChipText = detent ? T("detent mode") : blocked ? T("blocks detent mode") : string.Empty;
-                row.UsesText = detent ? T("bends the default curve") : blocked ? T("uses {0}, whose own curve wins over detent mode", from) : T("uses {0}", from);
-                row.UsesTip = (usesDefault
-                                  ? T("{0} has no curve of its own and uses the default curve: a change there changes it too. Tick it and save to give it its own.", row.Label)
+                row.UsesText = detent ? T("bends the relation curve") : blocked ? T("uses {0}, whose own curve wins over detent mode", from) : T("inherits from {0}", from);
+                row.UsesTip = (usesRelation
+                                  ? T("{0} has no curve of its own and inherits the relation curve: a change there changes it too. Tick it and save to give it its own.", row.Label)
+                                  : usesDevice
+                                  ? T("{0} has no curve of its own and inherits the device axis curve: a change there changes it too. Tick it and save to give it its own.", row.Label)
                                   : T("{0} has no curve of its own and uses the one of {1}: a change there changes it too. Tick it and save to give it its own.", row.Label, from)) +
                               (detent ? " " + T("Detent mode bends it so your throttle's detent is where this aircraft's afterburner starts.") : string.Empty) +
-                              (blocked ? " " + T("Detent mode is on for this axis, but this own curve wins over it. Hand it to detent mode to let detent mode bend the default curve for it.") : string.Empty);
+                              (blocked ? " " + T("Detent mode is on for this axis, but this own curve wins over it. Hand it to detent mode to let detent mode bend the relation curve for it.") : string.Empty);
                 if (IsAxisTuningAircraftGame(row))
                     row.UsesTip += " " + T("{0} here is only this relation, for its aircraft listed below.", row.Label);
                 continue;
@@ -470,7 +543,7 @@ public sealed partial class MainWindowViewModel
             if (blocked)
             {
                 row.UsesText = T("own curve, wins over detent mode");
-                row.UsesTip = T("Detent mode is on for this axis, but this own curve wins over it. Hand it to detent mode to let detent mode bend the default curve for it.");
+                row.UsesTip = T("Detent mode is on for this axis, but this own curve wins over it. Hand it to detent mode to let detent mode bend the relation curve for it.");
                 continue;
             }
             // Aircraft of one game with the same own curve: "same as".
@@ -495,19 +568,19 @@ public sealed partial class MainWindowViewModel
             {
                 row.UsesText = T("own curve");
                 row.UsesTip = row.IsAircraft
-                    ? T("{0} has its own curve: a change for its game or for the default curve does not reach it.", row.Label)
-                    : T("{0} has its own curve: a change for the default curve does not reach it.", row.Label);
+                    ? T("{0} has its own curve: a change for its game or for the relation curve does not reach it.", row.Label)
+                    : T("{0} has its own curve: a change for the relation curve does not reach it.", row.Label);
             }
         }
         // A game whose own curve keeps detent mode off for its aircraft below says so too.
-        foreach (AxisTuningScopeItem game in AxisTuningScopes.Where(r => r.IsOwn && !r.IsBase && IsAxisTuningAircraftGame(r)).ToList())
+        foreach (AxisTuningScopeItem game in AxisTuningScopes.Where(r => r.IsOwn && !r.IsBase && !r.IsDevice && IsAxisTuningAircraftGame(r)).ToList())
         {
             if (!AxisTuningAircraftOf(game.Game).Any(a => a.StatusKind == "blocked" && string.Equals(sources[a].Source, game.Scope, StringComparison.OrdinalIgnoreCase)))
                 continue;
             game.StatusKind = "blocked";
             game.ChipText = T("blocks detent mode");
             game.UsesText = T("own curve, wins over detent mode for the aircraft below");
-            game.UsesTip = T("Detent mode is on for this axis, but this own curve wins over it. Hand it to detent mode to let detent mode bend the default curve for it.");
+            game.UsesTip = T("Detent mode is on for this axis, but this own curve wins over it. Hand it to detent mode to let detent mode bend the relation curve for it.");
         }
         AxisTuningSummaryText = BuildAxisTuningSummary();
         BuildAxisTuningGroups();
@@ -520,7 +593,7 @@ public sealed partial class MainWindowViewModel
     }
 
     // One line for the relation: what every aircraft (a game without aircraft rows: the game) gets now, grouped,
-    // "Now: F-5E Tiger II: detent mode (bends the default curve) · A-10C: own curve".
+    // "Now: F-5E Tiger II: detent mode (bends the relation curve) · A-10C: own curve".
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAxisTuningSummary))]
     private string axisTuningSummaryText = string.Empty;
@@ -540,7 +613,7 @@ public sealed partial class MainWindowViewModel
         List<string> parts = units
             .GroupBy(r => r.StatusKind switch
             {
-                "detent" => T("detent mode (bends the default curve)"),
+                "detent" => T("detent mode (bends the relation curve)"),
                 "blocked" => r.IsOwn ? T("own curve, wins over detent mode") : r.UsesText,
                 "own" => T("own curve"),
                 _ => r.UsesText
@@ -554,7 +627,7 @@ public sealed partial class MainWindowViewModel
     internal static string AxisTuningNames(IReadOnlyList<string> names) =>
         names.Count <= 3 ? string.Join(", ", names) : T("{0} and {1} more", string.Join(", ", names.Take(3)), names.Count - 3);
 
-    // ---- what blocks Save, and the way out (2.7.5 report: "Save" and "Use the default curve again" greyed without why) ----
+    // ---- what blocks Save, and the way out (2.7.5 report: "Save" and "Use the relation curve again" greyed without why) ----
 
     // One line above the buttons when Save is off or detent mode is kept off, and the one click that solves it.
     [ObservableProperty]
@@ -569,7 +642,7 @@ public sealed partial class MainWindowViewModel
 
     public bool HasAxisTuningNotice => AxisTuningNoticeText.Length > 0;
 
-    // The way out shown: "base" (Edit the default curve instead) or "hand" (Hand ... to detent mode).
+    // The way out shown: "base" (Edit the relation curve instead) or "hand" (Hand ... to detent mode).
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsAxisTuningWayOutEditDefault))]
     [NotifyPropertyChangedFor(nameof(IsAxisTuningWayOutHand))]
@@ -587,14 +660,14 @@ public sealed partial class MainWindowViewModel
         axisTuningHandScopes = [];
         if (plan.Lead != null && bent.Count > 0)
         {
-            AxisTuningNoticeText = T("Save is off here: detent mode makes this curve from the default curve for {0}.", AxisTuningNames(bent.Select(b => b.Label).ToList()));
-            AxisTuningWayOutText = T("Edit the default curve instead");
-            AxisTuningWayOutTip = T("Ticks Default curve: the curve detent mode bends for these aircraft. Nothing is stored until you press Save.");
+            AxisTuningNoticeText = T("Save is off here: detent mode makes this curve from the relation curve for {0}.", AxisTuningNames(bent.Select(b => b.Label).ToList()));
+            AxisTuningWayOutText = T("Edit the relation curve instead");
+            AxisTuningWayOutTip = T("Ticks Relation curve: the curve detent mode bends for these aircraft. Nothing is stored until you press Save.");
             AxisTuningWayOut = "base";
             return;
         }
         IEnumerable<AxisTuningScopeItem> rows = plan.Lead == null ? [] : plan.Kind is "aircraft" or "gameAll" ? plan.Aircraft : [plan.Lead];
-        List<AxisTuningScopeItem> blocked = rows.Where(r => !r.IsBase && axisTuningBlocked.Contains(r.Scope)).ToList();
+        List<AxisTuningScopeItem> blocked = rows.Where(r => !r.IsBase && !r.IsDevice && axisTuningBlocked.Contains(r.Scope)).ToList();
         if (blocked.Count == 0)
         {
             AxisTuningNoticeText = string.Empty;
@@ -604,7 +677,7 @@ public sealed partial class MainWindowViewModel
         }
         string names = AxisTuningNames(blocked.Select(b => b.Label).ToList());
         axisTuningHandScopes = blocked.Select(b => b.IsOwn ? b.Scope : AxisTuningSourceOf(b, axisTuningStored, axisTuningUses).Source)
-            .Where(s => s.Length > 0 && s != "base").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            .Where(s => s.Length > 0 && s != "base" && s != "device").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         axisTuningHandNames = names;
         AxisTuningNoticeText = T("{0}: an own curve wins over detent mode, so detent mode is off for it.", names);
         AxisTuningWayOutText = HandToDetentText(blocked.Count, blocked[0].Label);
@@ -616,7 +689,7 @@ public sealed partial class MainWindowViewModel
     internal static string HandToDetentText(int count, string name) =>
         count == 1 ? T("Hand {0} to detent mode", name) : T("Hand them to detent mode");
 
-    // Save is off on a curve detent mode makes: the default curve (the one it bends) ticked instead; nothing is stored.
+    // Save is off on a curve detent mode makes: the relation curve (the one it bends) ticked instead; nothing is stored.
     [RelayCommand]
     private void EditDefaultCurveInstead() => TickAxisTuningRows(["base"]);
 
@@ -629,7 +702,7 @@ public sealed partial class MainWindowViewModel
     }
 
     // Detent mode for aircraft whose own curve wins over it: that curve goes, in one engine run (one Ctrl+Z), so detent
-    // mode bends the default curve for them (the axis response's way out and the detent section's button).
+    // mode bends the relation curve for them (the axis response's way out and the detent section's button).
     private async Task HandToDetentModeAsync(string relation, IReadOnlyList<string> scopes, string names, IEnumerable<string> bindArgs)
     {
         if (relation.Length == 0 || scopes.Count == 0)
@@ -640,7 +713,7 @@ public sealed partial class MainWindowViewModel
         EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: N("Clearing axis tuning..."));
         if (result?.ExitCode != 0)
             return;
-        StatusText = T("{0}: the own curve is removed, detent mode bends the default curve now. Ctrl+Z undoes it.", names);
+        StatusText = T("{0}: the own curve is removed, detent mode bends the relation curve now. Ctrl+Z undoes it.", names);
         if (IsAxisTuningExpanded && SelectedAxisTuningScope != null && string.Equals(axisTuningRelation, relation, StringComparison.OrdinalIgnoreCase))
             await LoadAxisTuningScopeAsync();
         if (IsDetentExpanded && string.Equals(detentRelation, relation, StringComparison.OrdinalIgnoreCase))
@@ -657,7 +730,7 @@ public sealed partial class MainWindowViewModel
             List<AxisTuningScopeItem> following = all.Where(a => !a.IsOwn).ToList();
             if (following.Count > 0)
                 AxisTuningGroups.Add(new AxisTuningGroupItem(string.Join(", ", following.Select(a => a.Label)) + ": " +
-                    (following[0].StatusKind == "detent" ? T("detent mode (bends the default curve)") : following[0].UsesText),
+                    (following[0].StatusKind == "detent" ? T("detent mode (bends the relation curve)") : following[0].UsesText),
                     T("Ticks these aircraft: their curve is shown, and Save changes it for all of them."), [game.Scope]));
             foreach (IGrouping<string, AxisTuningScopeItem> same in all.Where(a => a.IsOwn).GroupBy(a => AxisTuningCurveKey(a.Scope), StringComparer.Ordinal))
             {
@@ -683,8 +756,12 @@ public sealed partial class MainWindowViewModel
         switch (plan.Kind)
         {
             case "base":
-                AxisTuningSaveText = T("Save as default curve");
-                AxisTuningSavePlanText = T("Save stores it as the default curve: for every game and aircraft without a curve of its own.");
+                AxisTuningSaveText = T("Save as relation curve");
+                AxisTuningSavePlanText = T("Save stores it as the relation curve: for every game and aircraft without a curve of its own.");
+                break;
+            case "device":
+                AxisTuningSaveText = T("Save as device axis curve");
+                AxisTuningSavePlanText = T("Save stores it as the device axis curve of {0}: every relation on this axis without a relation curve of its own inherits it.", AxisTuningAxisLabel);
                 break;
             case "game":
             case "family":
@@ -715,7 +792,10 @@ public sealed partial class MainWindowViewModel
             AxisTuningSavePlanText = string.Empty;
         UpdateAxisTuningNotice(plan, bent);
         List<AxisTuningScopeItem> clearing = AxisTuningClearRows();
-        AxisTuningClearText = clearing.Count > 0 && clearing.All(t => t.IsAircraft) ? T("Use the game's curve again") : T("Use the default curve again");
+        AxisTuningClearText = clearing.Count > 0 && clearing.All(t => t.IsAircraft) ? T("Use the game's curve again")
+            : clearing.Any(t => t.IsDevice) ? T("Remove the device axis curve")
+            : clearing.Any(t => t.IsBase) ? T("Use the device axis curve again")
+            : T("Use the relation curve again");
         RaiseAxisTuningCommandState();
         OnPropertyChanged(nameof(AxisTuningCopyText));
         if (lead == null)
@@ -730,23 +810,25 @@ public sealed partial class MainWindowViewModel
         bool fitted = axisTuningFitted && string.Equals(axisTuningFittedScope, lead.Scope, StringComparison.OrdinalIgnoreCase);
         if (bent.Count > 0)
         {
-            AxisTuningStatus = T("Shown: the curve detent mode makes for {0} from the default curve.", bent[0].Label);
+            AxisTuningStatus = T("Shown: the curve detent mode makes for {0} from the relation curve.", bent[0].Label);
             return;
         }
         AxisTuningStatus = differ ? T("Shown: the curve of {0}. The ticked aircraft have different curves today.", lead.Label)
-            : lead.IsBase ? T("Shown: the default curve.")
+            : lead.IsDevice ? (lead.IsOwn ? T("Shown: the device axis curve of {0}.", AxisTuningAxisLabel) : T("Shown: {0} has no device axis curve yet; a straight line to start from.", AxisTuningAxisLabel))
+            : lead.IsBase ? (AxisTuningRelationInherits ? T("Shown: the relation curve, inherited from the device axis curve.") : T("Shown: the relation curve."))
             : lead.IsOwn ? T("Shown: the own curve of {0}.", lead.Label)
             : T("Shown: the curve {0} uses now ({1}{2}).", lead.Label, lead.UsesText, fitted ? T(" — fitted to this game's model") : string.Empty);
     }
 
-    // The rows "Use the game's curve again" takes the own curve from: the ticked ones that have one (not all games).
-    internal List<AxisTuningScopeItem> AxisTuningClearRows() => AxisTuningTicked.Where(t => !t.IsBase && t.IsOwn).ToList();
+    // The rows "Use the game's curve again" takes the own curve from: the ticked ones that have one; the relation curve
+    // only over a device axis curve (it inherits that one then).
+    internal List<AxisTuningScopeItem> AxisTuningClearRows() => AxisTuningTicked.Where(t => t.IsOwn && (!t.IsBase || AxisTuningHasDeviceCurve)).ToList();
 
     // "AH-64D CPG, Ka-50 III": what the curve shown is for.
     internal string AxisTuningTickedLabels()
     {
         AxisTuningSavePlan plan = AxisTuningPlan();
-        return plan.Kind == "aircraft" ? string.Join(", ", plan.Aircraft.Select(a => a.Label)) : plan.Lead?.Label ?? T("Default curve");
+        return plan.Kind == "aircraft" ? string.Join(", ", plan.Aircraft.Select(a => a.Label)) : plan.Lead?.Label ?? T("Relation curve");
     }
 
     // A DCS aircraft by the module's name (from the media index) with its seat ("AH-64D BLK.II CPG"), else its id.

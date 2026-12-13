@@ -238,8 +238,10 @@ public sealed partial class MainWindowViewModel
         VirtualFunctionEditor = new VirtualFunctionEditorViewModel(item.Game, item.GameName, item.Function, VirtualFunctionDevices, xbox, item.Problems.Concat(item.Warnings).ToList(),
             ModesOfGame(item.Game), VirtualFunctions.Where(f => f.Game == item.Game).Select(f => f.Function).ToList())
         {
-            BindHandler = BindVirtualFunctionOutputAsync
+            BindHandler = BindVirtualFunctionOutputAsync,
+            ConfirmDelete = ConfirmDeleteAsync
         };
+
         VirtualFunctionShowGraph = false;
     }
 
@@ -280,8 +282,8 @@ public sealed partial class MainWindowViewModel
     {
         if (item == null)
             return;
-        if (!await ConfirmAsync(T("Remove {0}?", item.Name), T("The function {0} ({1}) of {2} is removed and its virtual outputs are free again. Binds in your relations on those outputs stay; remove them there if you do not need them.", item.Name, item.TypeName, item.GameName),
-                T("Remove"), isDanger: true))
+        if (!await ConfirmDeleteAsync(T("Remove {0}?", item.Name), T("The function {0} ({1}) of {2} is removed and its virtual outputs are free again. Binds in your relations on those outputs stay; remove them there if you do not need them.", item.Name, item.TypeName, item.GameName),
+                T("Remove")))
             return;
         EngineCommandResult? result = await RunEngineAsync(["vjoy", "functions", "remove", "--game", item.Game, "--id", item.Id], includeProfile: true, mutatesProfile: true,
             busyLabel: "Removing " + item.Name + "...", forceText: false);

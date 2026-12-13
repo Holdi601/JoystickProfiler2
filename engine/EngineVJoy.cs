@@ -281,11 +281,22 @@ namespace JoyPro.Engine
         }
 
         // Per virtual (vJoy) game: the slots of its inputs and its functions' outputs that lie above what the game
-        // reads of a joystick (GameInputLimits).
+        // reads of a joystick (GameInputLimits). Per game in Native + functions: its functions' outputs above the limit
+        // and the function inputs the game also has bound natively (the game would get both).
         public static Dictionary<string, List<string>> LimitWarnings(VJoySettings settings, VJoyPlan plan, List<VJoyUsedInput> used)
         {
             Dictionary<string, List<string>> output = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, VJoyUsedInput> byKey = used.GroupBy(u => VJoyPlanner.Key(u.Source, u.Input), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            foreach (string game in settings.MixedGames())
+            {
+                List<string> warnings = new List<string>();
+                List<KeyValuePair<int, string>> functionTargets = plan.FunctionTargets.Where(f => string.Equals(f.Source, game, StringComparison.OrdinalIgnoreCase))
+                    .Select(f => new KeyValuePair<int, string>(f.Device, f.Target)).ToList();
+                warnings.AddRange(GameInputLimits.Check(game, GameName(game), functionTargets, "the virtual function outputs on"));
+                warnings.AddRange(DoubleInputs(settings, game).Select(d => DoubleInputText(game, d)));
+                if (warnings.Count > 0)
+                    output[game] = warnings;
+            }
             foreach (string game in settings.VirtualGames())
             {
                 List<string> warnings = new List<string>();
@@ -1738,6 +1749,8 @@ namespace JoyPro.Engine
                 VJoySettings settings = LoadSettings();
                 if (settings.IsXbox(gameId))
                     return BeginXbox(settings, gameId, action);
+                if (settings.IsMixed(gameId))
+                    return BeginMixed(settings, gameId, action);
                 if (!settings.IsVirtual(gameId))
                     return scope;
 
@@ -1776,6 +1789,40 @@ namespace JoyPro.Engine
                 scope.SwapForward(names);
                 scope.reverseAfter = action == "import" || action == "apply" || action == "accept";
                 scope.Note = "Virtual joystick mode: " + GameName(gameId) + " uses vJoy device(s) " + string.Join(", ", devices) + " (" + plan.Slots.Count.ToString(CultureInfo.InvariantCulture) + " slot(s)).";
+                return scope;
+            }
+
+            // Native + functions: nothing is swapped (the export writes the physical devices as in native mode, binds on
+            // the functions' vJoy outputs as they are). An import only turns binds that sit on the table's vJoy slots (a
+            // game file from an earlier export in virtual mode) back into the physical inputs; binds on function outputs
+            // stay vJoy binds.
+            private static GameScope BeginMixed(VJoySettings settings, string gameId, string action)
+            {
+                GameScope scope = new GameScope();
+                bool reads = action == "import" || action == "apply" || action == "accept";
+                scope.Note = "Native + functions: " + GameName(gameId) + " keeps your physical devices; its virtual functions write vJoy.";
+                if (!reads || settings.Slots == null || settings.Slots.Count == 0)
+                    return scope;
+                DeviceScan scan = ScanDevices(null, ReadVJoyDevices());
+                HashSet<string> functionTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (VirtualFunction function in settings.FunctionsOf(gameId))
+                {
+                    foreach (VfOutput output in function.Outputs.Where(o => o.Target.Length > 0))
+                    {
+                        VJoyInput target;
+                        if (VJoyInput.TryParseSlotToken(output.Target, out target))
+                            functionTargets.Add((output.VJoyDevice <= 0 ? settings.FirstDevice : output.VJoyDevice).ToString(CultureInfo.InvariantCulture) + ":" + target.ToSlotToken());
+                    }
+                }
+                scope.backward = new Dictionary<string, KeyValuePair<string, string>>(StringComparer.OrdinalIgnoreCase);
+                foreach (VJoySlot slot in settings.Slots)
+                {
+                    string name = scan.NameOf(slot.Device);
+                    if (string.IsNullOrEmpty(name) || functionTargets.Contains(slot.Device.ToString(CultureInfo.InvariantCulture) + ":" + VJoyPlanner.Normalize(slot.Target)))
+                        continue;
+                    scope.backward[VJoyPlanner.Key(name, slot.Target)] = new KeyValuePair<string, string>(slot.Source, slot.Input);
+                }
+                scope.reverseAfter = scope.backward.Count > 0;
                 return scope;
             }
 
@@ -2032,8 +2079,9 @@ namespace JoyPro.Engine
             // A game that reads only Xbox controllers is on the virtual Xbox pad even without any virtual joystick settings.
             if (string.IsNullOrWhiteSpace(gameId) || (string.IsNullOrWhiteSpace(InternalDataManagement.VirtualJoystickConfig) && !VJoySettings.ReadsOnlyXbox(gameId)))
                 return GameScope.None();
-            // The tunnel device is left out of imports of native games only (VJoyTunnel.VirtualGame).
-            VJoyTunnel.VirtualGame = LoadSettings().IsAnyVirtual(gameId);
+            // The tunnel device is left out of imports of native games only (VJoyTunnel.VirtualGame); a game in Native +
+            // functions keeps its binds on the functions' vJoy outputs, so it reads the tunnel device too.
+            VJoyTunnel.VirtualGame = LoadSettings().RunsFunctions(gameId);
             return GameScope.Begin(gameId, action);
         }
 
@@ -2209,7 +2257,7 @@ namespace JoyPro.Engine
                     { "ReadsOnlyXbox", VJoySettings.ReadsOnlyXbox(id) },
                     { "Relations", relations },
                     { "ProcessNames", ProcessNames(id) },
-                    { "Exes", settings.IsAnyVirtual(id) ? GameExes(id, warnings) : new List<string>() },
+                    { "Exes", settings.IsAnyVirtual(id) || settings.IsMixed(id) ? GameExes(id, warnings) : new List<string>() },
                     { "GamepadLayout", GamepadLayout(id, new List<string>()).Count },
                     { "WritesGamepadBinds", WritesGamepadBinds(id) },
                     { "SuggestedMode", SuggestedMode(id) },
@@ -2484,18 +2532,16 @@ namespace JoyPro.Engine
 
         // ---- mode / map / settings / exe
 
-        // A game's mode (native, virtual, xbox) with the mapping table made for it, as engine vjoy mode does; for Lay out with
-        // AI. Returns the problem or "".
+        // A game's mode (native, virtual, xbox, mixed) with the mapping table made for it, as engine vjoy mode does; for
+        // Lay out with AI. Returns the problem or "".
         internal static string SetMode(string game, string mode, List<string> warnings)
         {
             string gameId = ResolveGame(game);
             if (gameId.Length == 0)
                 return "Unknown game: " + game;
-            mode = (mode ?? string.Empty).Trim().ToLowerInvariant();
-            if (mode == "vjoy")
-                mode = VJoySettings.ModeVJoy;
-            if (mode != "native" && mode != VJoySettings.ModeVJoy && mode != VJoySettings.ModeXbox)
-                return "The mode is native, virtual (vJoy) or xbox.";
+            mode = VJoySettings.ParseMode(mode);
+            if (mode.Length == 0)
+                return "The mode is native, virtual (vJoy), xbox or mixed (native + virtual functions).";
             VJoySettings settings = LoadSettings();
             settings.SetMode(gameId, mode);
             warnings.AddRange(RetargetFunctionOutputs(settings, gameId, ReadVJoyDevices()));
@@ -2513,15 +2559,13 @@ namespace JoyPro.Engine
         private static int Mode(List<string> args, bool textOutput, out string payload)
         {
             if (args.Count < 2)
-                throw new ArgumentException("engine vjoy mode <game> native|virtual|xbox");
+                throw new ArgumentException("engine vjoy mode <game> native|virtual|xbox|mixed");
             string gameId = ResolveGame(args[0]);
             if (gameId.Length == 0)
                 throw new ArgumentException("Unknown game: " + args[0]);
-            string mode = args[1].Trim().ToLowerInvariant();
-            if (mode == "vjoy")
-                mode = VJoySettings.ModeVJoy;
-            if (mode != "native" && mode != VJoySettings.ModeVJoy && mode != VJoySettings.ModeXbox)
-                throw new ArgumentException("The mode is native, virtual (vJoy) or xbox (virtual Xbox 360 pad).");
+            string mode = VJoySettings.ParseMode(args[1]);
+            if (mode.Length == 0)
+                throw new ArgumentException("The mode is native, virtual (vJoy), xbox (virtual Xbox 360 pad) or mixed (your real devices plus the virtual functions).");
             args.RemoveRange(0, 2);
             bool dryRun = PopFlag(args, "--dry-run");
             RefuseLeftovers(args, "mode");
@@ -2539,8 +2583,11 @@ namespace JoyPro.Engine
             }
             if (!dryRun)
                 SaveSettings(settings);
-            string target = mode == VJoySettings.ModeVJoy ? "the virtual joystick (vJoy)" : mode == VJoySettings.ModeXbox ? "the virtual Xbox 360 pad (ViGEmBus)" : "the physical devices";
+            string target = mode == VJoySettings.ModeVJoy ? "the virtual joystick (vJoy)" : mode == VJoySettings.ModeXbox ? "the virtual Xbox 360 pad (ViGEmBus)"
+                : mode == VJoySettings.ModeMixed ? "its physical devices plus its virtual functions on vJoy (Native + functions)" : "the physical devices";
             IGameDeviceLimit limit = DeviceLimit(gameId);
+            if (mode == VJoySettings.ModeMixed)
+                plan.Warnings.AddRange(DoubleInputs(settings, gameId).Select(d => DoubleInputText(gameId, d)));
             if (limit != null && !string.Equals(mode, limit.SuggestedMode, StringComparison.OrdinalIgnoreCase))
                 plan.Warnings.Add(GameName(gameId) + " is a one-device game: " + limit.DeviceLimitNote + " Suggested: engine vjoy mode " + gameId + " " + limit.SuggestedMode + ".");
             // The pad games that matter here: chosen by the user, or with a table (an unused Xbox-only game stays out).
@@ -2673,10 +2720,14 @@ namespace JoyPro.Engine
                 settings.AutoStart = auto.Value;
             if (hide.HasValue)
                 settings.HideDevices = hide.Value;
+            // The tunnel device (Settings > Games) is always the first device: it wins over --first-device.
+            bool tunnelWins = first != null && VJoyTunnel.Instance > 0 && settings.FirstDevice != VJoyTunnel.Instance;
+            ApplyTunnel(settings);
             settings.Normalize();
             if (!dryRun)
                 SaveSettings(settings);
-            string message = (dryRun ? "Dry run: " : string.Empty) + "vJoy devices " + settings.FirstDevice + "-" + settings.LastDevice + ", auto start " + (settings.AutoStart ? "on" : "off") + ", hide physical devices " + (settings.HideDevices ? "on" : "off") +
+            string message = (dryRun ? "Dry run: " : string.Empty) + "vJoy devices " + settings.FirstDevice + "-" + settings.LastDevice +
+                             (tunnelWins ? " (they start at vJoy " + VJoyTunnel.Instance.ToString(CultureInfo.InvariantCulture) + ", the device JoyPro tunnels into)" : string.Empty) + ", auto start " + (settings.AutoStart ? "on" : "off") + ", hide physical devices " + (settings.HideDevices ? "on" : "off") +
                              (settings.XboxGames().Count > 1 ? ", Xbox pad table of " + GameName(settings.DefaultXboxPadGame()) + " when no Xbox game runs" : string.Empty) + ".";
             payload = textOutput ? message : EngineSerialization.ToJson(new { Message = message, settings.FirstDevice, settings.LastDevice, settings.AutoStart, settings.HideDevices, XboxPadGame = settings.DefaultXboxPadGame() });
             return 0;
@@ -2786,7 +2837,8 @@ namespace JoyPro.Engine
             }
             // Only the slots a vJoy game uses go to the forwarder (unused ones keep their place in the table).
             List<VJoySlot> vjoySlots = plan.Slots.Where(s => !plan.Unused.Contains(s)).ToList();
-            // The virtual functions: of the game that started (--game), else of every vJoy game and the Xbox game.
+            // The virtual functions: of the game that started (--game), else of every vJoy game, every game in Native +
+            // functions and the Xbox game. A game in Native + functions forwards nothing else: its inputs have no slot.
             string functionGame = string.Empty;
             if (!string.IsNullOrWhiteSpace(functionGameRaw))
             {
@@ -2799,8 +2851,8 @@ namespace JoyPro.Engine
             }
             List<string> functionWarnings = new List<string>();
             List<KeyValuePair<string, VirtualFunction>> functions = settings.AllFunctions()
-                .Where(f => f.Value.Enabled && (functionGame.Length > 0 ? string.Equals(f.Key, functionGame, StringComparison.OrdinalIgnoreCase) : settings.IsVirtual(f.Key) || string.Equals(f.Key, xboxGame, StringComparison.OrdinalIgnoreCase)))
-                .Where(f => settings.IsVirtual(f.Key) || (string.Equals(f.Key, xboxGame, StringComparison.OrdinalIgnoreCase) && settings.IsXbox(f.Key)))
+                .Where(f => f.Value.Enabled && (functionGame.Length > 0 ? string.Equals(f.Key, functionGame, StringComparison.OrdinalIgnoreCase) : settings.WritesVJoyFunctions(f.Key) || string.Equals(f.Key, xboxGame, StringComparison.OrdinalIgnoreCase)))
+                .Where(f => settings.WritesVJoyFunctions(f.Key) || (string.Equals(f.Key, xboxGame, StringComparison.OrdinalIgnoreCase) && settings.IsXbox(f.Key)))
                 .Select(f => new KeyValuePair<string, VirtualFunction>(f.Key, f.Value.Clone()))
                 .ToList();
             // A vJoy output without a device goes to the first device virtual mode writes (the tunnel device).
@@ -2810,7 +2862,7 @@ namespace JoyPro.Engine
                 .Concat(functions.SelectMany(f => f.Value.Inputs).Where(i => i.Device.Length > 0 && i.Input.Length > 0 && !VfChain.IsChain(i)).Select(i => i.Device))
                 .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
             List<int> vjoyDeviceIds = vjoySlots.Select(s => s.Device)
-                .Concat(functions.Where(f => settings.IsVirtual(f.Key)).SelectMany(f => VfResolver.VJoyTargets(f.Value)).Select(t => t.Key))
+                .Concat(functions.Where(f => settings.WritesVJoyFunctions(f.Key)).SelectMany(f => VfResolver.VJoyTargets(f.Value)).Select(t => t.Key))
                 .Distinct().OrderBy(d => d).ToList();
             List<VirtualFunction> resolved = new List<VirtualFunction>();
             foreach (KeyValuePair<string, VirtualFunction> entry in functions)
@@ -2919,6 +2971,8 @@ namespace JoyPro.Engine
                 { "sources", sourceItems },
                 { "slots", slots },
                 { "virtualGames", settings.VirtualGames() },
+                // Games in Native + functions: only their functions run (no slot, nothing hidden).
+                { "mixedGames", settings.MixedGames() },
                 { "xboxGame", xboxGame },
                 // The other games on the pad with a table or functions: they keep theirs, only one pad table is live.
                 { "xboxWaiting", waiting },
@@ -3099,12 +3153,24 @@ namespace JoyPro.Engine
             }
             foreach (string game in games)
                 request.GameExes.AddRange(GameExes(game, warnings));
+            // Games in Native + functions keep seeing every device: their programs never go on the block list (also not
+            // as the --exe of a game that just started) and are allowed on an allow list.
+            List<string> mixedExes = MixedGameExes(settings);
             foreach (string exe in extraExes)
             {
-                if (File.Exists(exe))
-                    request.GameExes.Add(Path.GetFullPath(exe));
-                else
+                if (!File.Exists(exe))
                     warnings.Add("Executable not found: " + exe);
+                else if (mixedExes.Contains(Path.GetFullPath(exe), StringComparer.OrdinalIgnoreCase))
+                    warnings.Add(Path.GetFullPath(exe) + " belongs to a game in Native + functions: it keeps seeing the physical devices.");
+                else
+                    request.GameExes.Add(Path.GetFullPath(exe));
+            }
+            foreach (string exe in mixedExes)
+            {
+                if (request.GameExes.Contains(exe, StringComparer.OrdinalIgnoreCase))
+                    warnings.Add(exe + " is the program of a game in virtual mode and of a game in Native + functions: it stops seeing the physical devices.");
+                else
+                    request.TrustedExes.Add(exe);
             }
             string engineDir = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) ?? string.Empty;
             string forwarder = Path.GetFullPath(Path.Combine(engineDir, "..", "vjoy", "JoyPro.VJoy.exe"));
@@ -3152,6 +3218,22 @@ namespace JoyPro.Engine
             }
             payload = HidHidePayload(result, warnings, textOutput, resolved);
             return result.Cancelled ? 2 : result.Ok ? 0 : 1;
+        }
+
+        // The known programs of the games in Native + functions (full paths).
+        internal static List<string> MixedGameExes(VJoySettings settings)
+        {
+            List<string> exes = new List<string>();
+            foreach (string game in settings.MixedGames())
+            {
+                foreach (string exe in GameExes(game, new List<string>()))
+                {
+                    string full = SafeFull(exe);
+                    if (full.Length > 0 && !exes.Contains(full, StringComparer.OrdinalIgnoreCase))
+                        exes.Add(full);
+                }
+            }
+            return exes;
         }
 
         private static int RestoreHidHide(List<string> args, bool recover, bool textOutput, out string payload)

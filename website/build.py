@@ -136,6 +136,7 @@ VIEW_PAGES = {
     "ReplaceDeviceWindow.axaml": "header",
     "ExpandRelationsWindow.axaml": "relations",
     "ConfirmWindow.axaml": "overlays",
+    "RelationWindow.axaml": "binds",
     "HelpLayer.axaml": "help",
 }
 

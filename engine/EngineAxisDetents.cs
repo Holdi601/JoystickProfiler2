@@ -295,16 +295,18 @@ namespace JoyPro.Engine
         public static string BlockingScope(Bind bind, string game, string plane)
         {
             ResolvedTuning normal = BindTuning.ResolveWithoutDetent(bind, game, plane);
-            if (normal.Source == BindTuning.BaseScope)
+            if (BindTuning.IsRelationLevel(normal.Source))
                 return null;
             return Resolve(bind, game, plane, BindTuning.ResolveBase(bind, game)) == null ? null : normal.Source;
         }
 
         // BindTuning.Resolve's detent step: null when the relation has no detent mode, the device axis is not
         // calibrated, the aircraft keeps the relation's curve, or the game cannot express the curve (then a warning).
+        // A relation that follows another's curve (BindTuning.Effective) takes the leader's detent settings and keeps
+        // its own calibration (each lever's detent sits at its own raw position).
         public static ResolvedTuning Resolve(Bind bind, string game, string plane, ResolvedTuning normal)
         {
-            DetentSettings settings = SettingsOf(bind);
+            DetentSettings settings = SettingsOf(BindTuning.Effective(bind));
             if (settings == null || !settings.On || normal == null || normal.Model == null)
                 return null;
             DetentCalibration calibration = CalibrationFor(bind);

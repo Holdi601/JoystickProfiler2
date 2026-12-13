@@ -76,7 +76,8 @@ the response curve; Star Citizen: the axis's options), so you see the same curve
 **Header tools**
 
 - **Visual assign**: opens the device picture in place of the editor (see below).
-- **Unbind selected input**: takes the selected bind's input off every relation that uses it.
+- **Unbind selected input** (the bin): takes the selected bind's input off every relation that uses it. It asks first
+  and names the input and the relations that lose it.
 - **Modifiers**: the modifier library ([[gui:modifiers|Modifiers]] page): rename, delete, see where they are used.
 - **Put relations on my buttons automatically...** (Auto Assign): JoyPro places your relations on fitting controls
   (TMS on the TMS hat, gear on the gear lever, trim on the trim hat). Preview first, **Apply** changes, Ctrl+Z
@@ -94,7 +95,7 @@ the response curve; Star Citizen: the axis's options), so you see the same curve
 modifiers. **What it does** lists the relation's actions per game (read-only; **Open in Relations** changes them,
 **Move...** sends one action to another button and leaves the rest here).
 
-**Bind with your device**: **Record input**, **Cancel Record**, **Clear Input** (the relation keeps its modifiers and
+**Bind with your device**: **Record input**, **Cancel Record** (the x: it only stops the recording), **Clear Input** (the relation keeps its modifiers and
 curve, only the input goes), **Clear Modifiers**. **Pick the input by hand**: device and input lists, **Set Bind**,
 **Refresh Options**, **Clear Bind**. **Recording settings**: timeout (ms), warm-up (ms), axis threshold (% of travel)
 and "Also take a button that rests pressed when it is released" (for the middle position of a 3-way switch).
@@ -112,28 +113,40 @@ everywhere (advanced)**: free one physical input in the whole profile.
 
 ![The axis response panel: Applies to, curve, parameters](shot:binds-axis-tuning)
 
-One default curve, one per game, or one for the aircraft you tick. An aircraft uses its own curve, else its game's
-curve, else the default curve. **Applies to** lists them with checkboxes:
+Four layers: the device axis curve, the relation curve, one per game, or one for the aircraft you tick. An aircraft
+uses its own curve, else its game's curve, else the relation curve, else the device axis curve.
+
+```mermaid
+flowchart TD
+  D["Device axis curve<br/>(the physical axis, e.g. JOY_Z of your throttle)"] --> R["Relation curve<br/>(this relation, every game)"]
+  R --> G["Game curve<br/>(DCS, IL-2 Korea ...)"]
+  G --> A["Aircraft curve<br/>(DCS: the aircraft you tick)"]
+%% caption: The four layers. Each one inherits the one above it until it gets a curve of its own: the aircraft curve wins over the game curve, the game curve over the relation curve, the relation curve over the device axis curve.
+```
+
+**Applies to** lists them with checkboxes:
 
 | Row | Example | Used for |
 |---|---|---|
-| Default curve | | every game and aircraft without its own curve (up to 2.6.5 this row was called "All games") |
+| Device axis curve | JOY_Z · Throttle | every relation bound to this physical axis that has no relation curve of its own: set a dead zone for a worn axis once, every relation on it gets it. Dead zone, saturation and curve only; invert and slider stay per relation |
+| Relation curve | | every game and aircraft of this relation without its own curve (up to 2.7.9 this row was called "Default curve", up to 2.6.5 "All games") |
 | A game | DCS, IL-2 Korea | every aircraft of that game in this relation without its own curve |
 | An aircraft (DCS) | AH-64D BLK.II CPG | that aircraft only |
 | A game family | MSFS family (MSFS 2024, MSFS 2020) | both games together; shown only when the relation has two of them (or a curve for the family is stored) |
 
 Next to each row stands what it uses today: **own curve**, **same as ...** (aircraft whose own curves are identical),
-**uses DCS** / **uses the default curve** (no curve of its own; a change there changes it too). Its tooltip says the
-same in a sentence. A mark in front tells at a glance where it comes from:
+**inherits from DCS** / **inherits from Relation curve** / **inherits from Device axis curve** (no curve of its own; a
+change there changes it too). Its tooltip says the same in a sentence. A relation curve that is a straight line
+inherits the device axis curve; the device axis curve row says **none: a straight line** while the axis has none. A mark in front tells at a glance where it comes from:
 
 | Mark | Means |
 |---|---|
 | **set by you** (blue) | the row has a curve of its own |
-| no mark, text in italics | inherited: it uses its game's curve or the default curve |
-| **detent mode** (green) | detent mode bends the default curve for this aircraft |
+| no mark, text in italics | inherited: it uses its game's curve, the relation curve or the device axis curve |
+| **detent mode** (green) | detent mode bends the relation curve for this aircraft |
 | **blocks detent mode** (orange) | an own curve (its own or its game's) wins, so detent mode is off for it |
 
-The line at the top sums it up for the whole relation, e.g. "Now: F-5E Tiger II: detent mode (bends the default
+The line at the top sums it up for the whole relation, e.g. "Now: F-5E Tiger II: detent mode (bends the relation
 curve)"; with the section closed it stands under its title. Only DCS has a row per aircraft: it is the only game whose curves are written per aircraft. The DCS
 row means this relation's DCS aircraft listed under it, not all of DCS; with a curve of its own it says **own curve, for
 the aircraft below without one**.
@@ -155,19 +168,19 @@ for this relation come back instead, also after a restart, with their curve show
   in one step;
 - an aircraft that has its own curve ticked as well: a line in orange says "This replaces the own curve of ...". With
   DCS's curve it then follows DCS again; ticked among a few aircraft it gets the curve shown;
-- the default curve, a game without aircraft rows, a family: that one row.
+- the device axis curve, the relation curve, a game without aircraft rows, a family: that one row.
 
 Several aircraft can be ticked together; any other row is ticked alone. Ticking aircraft one by one never ticks DCS by
 itself while one of them is left out: one aircraft ticked gets its own curve, even when it is the only one that used
 DCS's curve. Only when you tick all of them does the DCS row tick too. When the ticked aircraft have different
 curves today, the line above says so and shows the first ticked one's curve; nothing is merged. **Curves now (click to
 tick)** groups the aircraft by the curve they share ("AH-64D BLK.II CPG, AH-64D BLK.II Pilot, Ka-50 III: same curve",
-"SA342 Copilot, SA342 Pilot: uses DCS"); a click ticks that group.
+"SA342 Copilot, SA342 Pilot: inherits from DCS"); a click ticks that group.
 
-The panel shows the curve in blue and the default curve as a dashed orange line while the curve shown is not its
+The panel shows the curve in blue and the curve it inherits as a dashed orange line while the curve shown is not its
 own. Each game has its own kind of curve (DCS: dead zone, saturation X/Y, curvature or an 11-point user curve; IL-2:
 its own sensitivity and dead zones; X-Plane: free curve points), so the sliders on the right change with the row. When
-a game falls back to the default curve, JoyPro fits that game's parameters to it as closely as the game can
+a game falls back to the relation curve, JoyPro fits that game's parameters to it as closely as the game can
 express it.
 
 Drag the white points to shape the curve, or use the sliders. Every setting also has a number box with its range
@@ -184,19 +197,30 @@ and so on.
 
 Edits preview at once (also with the live position of your stick as a dot); **Save** stores them for the ticked rows,
 in one step (one Ctrl+Z). **Use the game's curve again** removes the own curve of the ticked aircraft (for a game:
-**Use the default curve again**), also in one step. **Reload** reads them again.
+**Use the relation curve again**, for the relation curve: **Use the device axis curve again**), also in one step. **Reload** reads them again.
 
 **When Save is off, the page says why.** The curve of an aircraft that detent mode bends (mark **detent mode**) is
 shown as the game gets it and cannot be saved here: a curve saved for it would win over detent mode and switch it off
-for that aircraft. An orange line above the buttons says so, with **Edit the default curve instead**: it ticks
-**Default curve**, the curve detent mode bends, and **Save** stores it. When an own curve keeps detent mode off for the
+for that aircraft. An orange line above the buttons says so, with **Edit the relation curve instead**: it ticks
+**Relation curve**, the curve detent mode bends, and **Save** stores it. When an own curve keeps detent mode off for the
 ticked aircraft (mark **blocks detent mode**), the line offers **Hand ... to detent mode**: it removes that own curve in
-one step (one Ctrl+Z), and detent mode bends the default curve for it again. **Use the game's curve again** only shows
+one step (one Ctrl+Z), and detent mode bends the relation curve for it again. **Use the game's curve again** only shows
 while a ticked row has an own curve to remove.
 
 **Copy to another axis...** puts the same settings on another bound axis in one step, e.g. Thrust Left to Thrust
 Right: pick the axis, tick **Copy invert too** only if both should invert alike, then **Copy**. It goes to the same
 games or aircraft of the other axis (the ticked ones); one Ctrl+Z takes it back.
+
+**Follow the curve of** keeps two levers on one curve for good, e.g. a dual throttle: pick Thrust Left on Thrust
+Right and press **Follow**. Thrust Right then uses Thrust Left's relation, game and aircraft curves and its detent
+mode settings; a change saved on either of them changes both. Each lever keeps its own **invert** (left and right
+often differ), its own detent calibration and its own device axis curve: when the curve it follows has no relation
+curve of its own, each lever inherits its own device axis curve. A box at the top of the panel says "Follows the
+curve of Thrust Left", with **Stop following**: Thrust Right keeps a copy of the curves it followed, in one step
+(one Ctrl+Z). The lever that is followed says "Followed by Thrust Right". A curve that follows another cannot be
+followed itself (no chains). When the curve it follows is removed or renamed away, the box turns orange and the lever
+uses its own curves again until you pick another one; an import that brings in only one of the two says so as a
+warning. Engine: [[cli:binds tuning link]], [[cli:binds tuning unlink]].
 
 ## Detent mode: one throttle for all aircraft
 
@@ -243,7 +267,7 @@ Right) the same detent mode in one step.
 
 - **Where the afterburner starts in the graph:** when detent mode bends the curve shown, the graph marks your device's
   detent as a dashed line and the afterburner range of the game's throttle as an orange band.
-- **Dead zone:** a dead zone on the default curve works at the idle end of the travel, before the bend. The first part
+- **Dead zone:** a dead zone on the relation curve (or the device axis curve it inherits) works at the idle end of the travel, before the bend. The first part
   of the travel stays at zero, resting in the idle detent always gives the aircraft's idle (never the cut-off), and the
   detent still lights the afterburner at the right point.
 
@@ -261,6 +285,29 @@ aircraft get what most of the relation's aircraft need, and the export lists the
   with a preview: for a new stick of the same kind or one that got a new id.
 - The same button on two relations is allowed; the [[gui:check|Check]] tells you where that means two jobs in one
   aircraft.
+
+## Same search and filters as Relations
+
+The Binds and Relations pages share what you look at: the search, the filters (groups, games and aircraft, devices,
+bound or not, axis or button) and the open relation go along when you switch between the two pages, both ways, also
+with another page in between. Each page keeps its own sort.
+
+## JoyPro 1 relation windows
+
+With **Settings > Simpler views > JoyPro 1 relation windows** the Relations page is gone and the Binds page does it all,
+as in JoyPro 1. Over the list:
+
+- **New relation** opens a window for a new relation: type its name, pick Button or Axis, search an action and press
+  **Add**. The first action makes the relation.
+- **Edit relation...** opens the selected relation in a window of its own: its name, groups, bind and actions, with
+  **Remove**, **Aircraft...** (DCS) and the action search. Several windows can be open while you keep working in the
+  main window; opening the same relation again brings its window to the front.
+- **Add action...** opens the relation of the selected bind with the cursor in the action search: the control first,
+  then what it does.
+- **Delete relation** always asks first ('Delete the relation "X"?': the relation and its bind leave the profile).
+
+The same is in the right-click menu of a bind. Every change is in the profile's history: Ctrl+Z (also in a relation
+window) undoes it. The windows follow the profile and close when their relation is deleted or the profile is closed.
 
 ## More inputs
 
@@ -470,10 +517,11 @@ axis's invert and slider settings of that game.
 <!-- entry: SaveAxisTuningCommand -->
 Stores the curve shown for the ticked rows, in one engine run (one Ctrl+Z): the line above the button says what it does.
 Not while detent mode makes the curve of the ticked aircraft (the button is off then; the orange line above says why and
-offers **Edit the default curve instead**).
+offers **Edit the relation curve instead**).
 All the aircraft that use DCS's curve ticked: DCS's curve (`engine binds tuning set --scope game:DCS`, ticked aircraft
 with an own curve lose it in the same run with `--clear-scope`); some of them: a curve per aircraft (`--scope` once
-each). For the default curve it also updates the bind's own axis values. The ticks are remembered for the relation. In the game:
+each). For the relation curve it also updates the bind's own axis values; the device axis curve row stores the curve of
+the physical axis (`--scope device`). The ticks are remembered for the relation. In the game:
 the next export writes this curve into the game's axis settings for those aircraft, that game or family.
 
 <!-- entry: bind:IsChecked -->
@@ -492,7 +540,7 @@ the curve is bent so your device's detent is where that aircraft's afterburner s
 export, the afterburner starts exactly at the detent in every aircraft.
 
 <!-- entry: EditDefaultCurveInsteadCommand -->
-**Edit the default curve instead** (the orange line above a greyed **Save**): ticks **Default curve**, the curve detent
+**Edit the relation curve instead** (the orange line above a greyed **Save**): ticks **Relation curve**, the curve detent
 mode bends for these aircraft, so you can change it and save it. Nothing is stored before **Save**.
 
 <!-- entry: HandAxisTuningToDetentCommand -->
@@ -711,8 +759,8 @@ relation's other actions stay here. One undo step. Engine: [[cli:relations item 
 the next export that action is on the new input.
 
 <!-- entry: ClearSelectedInputCommand -->
-**Clear Input** takes the input off the selected relation; the relation keeps its modifiers and axis curve. Ctrl+Z
-undoes it. Engine: [[cli:binds clear]] `--input-only`. In the game: after the next export the relation is on no
+**Clear Input** takes the input off the selected relation; the relation keeps its modifiers and axis curve. It asks
+first and names the input. Ctrl+Z undoes it. Engine: [[cli:binds clear]] `--input-only`. In the game: after the next export the relation is on no
 button.
 
 <!-- entry: bind:RecordReleaseOfHeldButtons -->
@@ -734,9 +782,11 @@ Curve points: adds a stop in the middle of the widest gap, between its two neigh
 **Save**.
 
 <!-- entry: ClearAxisTuningCommand -->
-**Use the game's curve again** (for a game: **Use the default curve again**) removes the own curve of the ticked
-rows without a question, all in one step: an aircraft then uses its game's curve, a game its family's or the default
-curve. Not for the default curve itself. Ctrl+Z undoes it. Engine: [[cli:binds tuning clear]] with `--scope` per row. In the game:
+**Use the game's curve again** (for a game: **Use the relation curve again**; for the relation curve: **Use the device
+axis curve again**; for the device axis curve: **Remove the device axis curve**) removes the own curve of the ticked
+rows without a question, all in one step: an aircraft then uses its game's curve, a game its family's or the relation
+curve, the relation curve the device axis curve. The relation curve can only be cleared while the axis has a device axis
+curve to inherit. Ctrl+Z undoes it. Engine: [[cli:binds tuning clear]] with `--scope` per row. In the game:
 the next export writes the curve they use then.
 
 <!-- entry: bind:DetentNoAbFull -->
@@ -795,6 +845,17 @@ of the page move up. JoyPro remembers it (also after a restart); **Show** opens 
 first: Thrust Left offers Thrust Right). It copies the settings shown (dead zone, saturation X/Y, curvature or
 the user curve, slider and the game's own settings) to the same games or aircraft of that axis (the ticked ones).
 
+<!-- entry: FollowAxisTuningCurveCommand -->
+**Follow** next to **Follow the curve of** in the axis response: this relation then uses the curve of the relation
+picked (e.g. Throttle Right follows Throttle Left): its relation, game and aircraft curves and detent mode settings.
+Invert, the device axis curve and the detent calibration stay this relation's own. One Ctrl+Z takes it back.
+Engine: [[cli:binds tuning link]]. In the game: the next export writes the followed curve for both levers.
+
+<!-- entry: StopFollowingAxisTuningCurveCommand -->
+**Stop following** in the box "Follows the curve of ...": this relation keeps a copy of the curves it followed and
+gets its own again, in one step (one Ctrl+Z). Engine: [[cli:binds tuning unlink]]. In the game: nothing changes
+until you change one of the two curves.
+
 <!-- entry: bind:AxisTuningCopyInvert -->
 **Copy invert too** in Copy to another axis: off, the other axis keeps its own invert (left and right often differ
 there); on, it gets this axis's invert as well.
@@ -838,3 +899,63 @@ of the same relations, in one step that one Ctrl+Z takes back. The first device 
 <!-- entry: CopyAxisTuningToAxisCommand -->
 **Copy** in Copy to another axis: writes the settings to the picked axis in one step, [[cli:binds tuning set]] for
 the other relation with the same `--scope`s. One Ctrl+Z takes it back; this axis keeps its values.
+
+<!-- entry: NewSimpleRelationCommand -->
+JoyPro 1 relation windows only: opens a window for a new relation. Type its name, pick Button or Axis, search an
+action and press **Add**: the first action makes the relation ([[cli:relations add]]).
+
+<!-- entry: EditBindRelationCommand -->
+JoyPro 1 relation windows only: opens the relation of the selected bind in a window of its own. When it is open
+already, its window comes to the front.
+
+<!-- entry: AddActionToBindRelationCommand -->
+JoyPro 1 relation windows only: opens the relation of the selected bind with the cursor in its action search, to give
+the control another action.
+
+<!-- entry: DeleteBindRelationCommand -->
+JoyPro 1 relation windows only: deletes the relation of the selected bind and its binds, always after a question.
+Ctrl+Z brings it back. Engine: [[cli:relations mass delete]].
+
+<!-- entry: RenameCommand -->
+Relation window: saves the typed name as the relation's new name ([[cli:relations rename]]).
+
+<!-- entry: UndoCommand -->
+Relation window: undoes the last change of the profile, the same as Ctrl+Z in the main window.
+
+<!-- entry: RedoCommand -->
+Relation window: does the last undone change again (Ctrl+Y).
+
+<!-- entry: DeleteCommand -->
+Relation window: deletes this relation and its binds after a question; the window closes. Ctrl+Z brings it back.
+
+<!-- entry: SaveGroupsCommand -->
+Relation window: saves the groups typed in the box (separated by commas) for this relation.
+
+<!-- entry: ShowOnBindsCommand -->
+Relation window: selects this relation on the Binds page of the main window, to record or change its bind there.
+
+<!-- entry: OpenTuningCommand -->
+Relation window, axis only: opens the axis tuning of this relation on the Binds page.
+
+<!-- entry: UnbindCommand -->
+Relation window: takes the bind off this relation after a question; the relation and its actions stay.
+
+<!-- entry: label:Aircraft... -->
+Relation window, DCS actions: shows the aircraft this action is for, to change them; **Apply** saves the list.
+
+<!-- entry: label:Remove -->
+Relation window: takes this action out of the relation (asks first). The last action cannot go: delete the relation
+instead.
+
+<!-- entry: label:Apply -->
+Relation window: saves the changed aircraft list of a DCS action (empty = every aircraft that has it).
+
+<!-- entry: SearchCommand -->
+Relation window: searches the game commands that fit the relation (button or axis) for the typed words; Enter does
+the same.
+
+<!-- entry: label:Add -->
+Relation window: adds the found action to the relation. In a new relation, the first **Add** makes the relation.
+
+<!-- entry: CloseCommand -->
+Relation window: closes the window. Every change is saved already.

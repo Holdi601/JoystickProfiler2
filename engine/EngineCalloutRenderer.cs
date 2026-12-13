@@ -153,6 +153,7 @@ namespace JoyPro.Engine
                 {
                     DrawLines(g, sheet, pal);
                     DrawMembers(g, sheet, pal);
+                    DrawSpotTags(g, sheet, pal, smallFont);
                     if (sheet.HasInset)
                         DrawInset(g, sheet, options.Inset, pal, titleFont, smallFont);
                     foreach (CalloutTable table in sheet.Tables)
@@ -197,7 +198,58 @@ namespace JoyPro.Engine
                     g.FillEllipse(fill, dot);
                     g.DrawEllipse(ring, dot);
                     g.DrawString(badge.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), smallFont, textBrush, dot, center);
+                    // (2.7.10) a hat's letters beside its number: which hat is which on the drawing too
+                    CalloutTable table = sheet.Tables.FirstOrDefault(t => t.Id == badge.Table);
+                    string tag = CalloutLayouter.SpotTag(table);
+                    if (tag.Length > 0)
+                        DrawTag(g, tag, smallFont, pal, dot.Right + r * 0.25f, dot.Top + r * 0.1f, r);
                 }
+            }
+        }
+
+        // (2.7.10) The letters of each hat ("TMS", "H3") printed right at its spot on the picture, so the user sees which
+        // hat a table means without following its line: on the side of the spot its line does not leave from.
+        private static void DrawSpotTags(Graphics g, CalloutSheet sheet, Palette pal, Font font)
+        {
+            float r = (float)(sheet.RowHeight * 0.13);
+            using (Font tagFont = new Font(font.FontFamily, (float)(sheet.RowHeight * 0.46), FontStyle.Bold, GraphicsUnit.Pixel))
+            {
+                foreach (CalloutTable table in sheet.Tables)
+                {
+                    string tag = CalloutLayouter.SpotTag(table);
+                    if (tag.Length == 0 || !table.Known)
+                        continue;
+                    CalloutLine line = sheet.LineOf(table.Id);
+                    double[] spot = line != null && line.Points.Count > 0 ? line.Points[0] : sheet.SpotOf(table);
+                    double[] next = line != null && line.Points.Count > 1 ? line.Points[1] : null;
+                    SizeF size = g.MeasureString(tag, tagFont);
+                    float w = size.Width + tagFont.Size * 0.3f, h = size.Height + tagFont.Size * 0.05f;
+                    double[] at = CalloutLayouter.TagCorner(spot, next, w, h, r * 1.8f);
+                    DrawTag(g, tag, tagFont, pal, (float)at[0], (float)at[1], h / 2);
+                }
+            }
+        }
+
+        // A small label (header colours, readable on light and dark pictures) with its top-left corner at x / y.
+        private static void DrawTag(Graphics g, string tag, Font font, Palette pal, float x, float y, float radius)
+        {
+            SizeF size = g.MeasureString(tag, font);
+            RectangleF box = new RectangleF(x, y, size.Width + font.Size * 0.3f, size.Height + font.Size * 0.05f);
+            using (System.Drawing.Drawing2D.GraphicsPath path = new System.Drawing.Drawing2D.GraphicsPath())
+            using (SolidBrush fill = new SolidBrush(pal.Header))
+            using (SolidBrush text = new SolidBrush(pal.HeaderText))
+            using (Pen ring = new Pen(pal.Page, Math.Max(1f, font.Size * 0.08f)))
+            using (StringFormat center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            {
+                float c = Math.Min(box.Height / 2, Math.Max(1f, radius));
+                path.AddArc(box.X, box.Y, c * 2, c * 2, 180, 90);
+                path.AddArc(box.Right - c * 2, box.Y, c * 2, c * 2, 270, 90);
+                path.AddArc(box.Right - c * 2, box.Bottom - c * 2, c * 2, c * 2, 0, 90);
+                path.AddArc(box.X, box.Bottom - c * 2, c * 2, c * 2, 90, 90);
+                path.CloseFigure();
+                g.FillPath(fill, path);
+                g.DrawPath(ring, path);
+                g.DrawString(tag, font, text, box, center);
             }
         }
 
@@ -681,17 +733,25 @@ namespace JoyPro.Engine
         // The sheet of a layout: the saved one, else arranged from the layout's positions on the model's parts.
         public static CalloutSheet SheetOf(DeviceLayoutSet set, bool arrange, List<string> warnings)
         {
-            if (set.Callouts != null && set.Callouts.Tables.Count > 0 && !arrange)
-                return set.Callouts;
             DeviceCatalog catalog = Program.LoadReferenceCatalog();
             RefDevice model = catalog.Find(set.Model);
+            if (set.Callouts != null && set.Callouts.Tables.Count > 0 && !arrange)
+            {
+                // (2.7.10) a sheet saved before the base got a sheet of its own: the base's buttons are on that one
+                if (model != null)
+                {
+                    CalloutLayouter.DropBaseTables(set.Callouts, model, catalog);
+                    CalloutLayouter.NameGenericTitles(set.Callouts, SchematicBuilder.ForSheet(model, catalog));
+                }
+                return set.Callouts;
+            }
             if (model == null)
             {
                 if (warnings != null)
                     warnings.Add("layout: the model '" + set.Model + "' is not in the device catalog.");
                 return set.Callouts;
             }
-            DeviceSchematic schematic = SchematicBuilder.Build(model, catalog.BaseOf(model));
+            DeviceSchematic schematic = SchematicBuilder.ForSheet(model, catalog);
             double pw = set.Callouts != null ? set.Callouts.PictureWidth : schematic.Width;
             double ph = set.Callouts != null ? set.Callouts.PictureHeight : schematic.Height;
             return CalloutLayouter.Arrange(schematic, set.Markers, pw, ph, set.Callouts);

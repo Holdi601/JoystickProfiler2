@@ -8639,6 +8639,7 @@ namespace JoyPro.Engine
 
             InternalDataManagement.AllRelations[finalName] = relation;
             EngineDismissedSuggestions.Rename(oldName, finalName);
+            JoyPro.Engine.Axis.BindTuning.RenameLinks(oldName, finalName);
             return finalName;
         }
 
@@ -11283,6 +11284,10 @@ namespace JoyPro.Engine
                 case "grips":
                     // (2.7.7) the grip per aircraft of a grip-taking base (EngineAircraftGrips)
                     return RunDevicesGrips(command.Skip(1).ToList(), outPath, textOutput);
+                case "axis-curve":
+                case "axis-curves":
+                    // (2.7.10) the device axis curve: the layer under every relation curve on that axis
+                    return RunDevicesAxisCurve(command.Skip(1).ToList(), outPath, textOutput);
                 default:
                     return Fail("Unknown devices action: " + action);
             }
@@ -12814,6 +12819,7 @@ namespace JoyPro.Engine
             result.UpdatedJoystickFfb += MoveFfbOverrideDevice(result.OldDevice, result.NewDevice);
             result.UpdatedJoystickActivity = MoveDeviceInstanceKeyEntries(InternalDataManagement.JoystickActivity, result.OldDevice, result.NewDevice);
             EngineAircraftGrips.Rename(result.OldDevice, result.NewDevice);
+            JoyPro.Engine.Axis.BindTuning.RenameDevice(result.OldDevice, result.NewDevice);
             result.UpdatedLocalJoysticks = ReplaceLocalJoystickInstance(result.OldDevice, result.NewDevice);
 
             result.UpdatedRelations = result.UpdatedRelations
@@ -12972,6 +12978,9 @@ namespace JoyPro.Engine
             result.RemovedJoystickFfb += MoveFfbOverrideDevice(result.Device, null);
             result.RemovedJoystickActivity = RemoveDeviceKeyEntries(InternalDataManagement.JoystickActivity, result.Device);
             result.RemovedLocalJoysticks = RemoveLocalJoystickEntries(result.Device);
+            int removedCalibrations;
+            result.RemovedDeviceAxisCurves = JoyPro.Engine.Axis.BindTuning.ForgetDevice(result.Device, out removedCalibrations);
+            result.RemovedDetentCalibrations = removedCalibrations;
 
             result.UpdatedRelations = result.UpdatedRelations
                 .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -14395,6 +14404,8 @@ namespace JoyPro.Engine
             sb.AppendLine("Removed Joystick FFB: " + result.RemovedJoystickFfb);
             sb.AppendLine("Removed Joystick Activity: " + result.RemovedJoystickActivity);
             sb.AppendLine("Removed Local Joysticks: " + result.RemovedLocalJoysticks);
+            sb.AppendLine("Removed Device Axis Curves: " + result.RemovedDeviceAxisCurves);
+            sb.AppendLine("Removed Detent Calibrations: " + result.RemovedDetentCalibrations);
             sb.AppendLine("Modifiers Without Binds: " + result.ModifiersWithoutBinds.Count);
             for (int i = 0; i < result.ModifiersWithoutBinds.Count; i++)
                 sb.AppendLine("  - " + result.ModifiersWithoutBinds[i]);
@@ -15198,7 +15209,7 @@ namespace JoyPro.Engine
                         string tuningAction = command != null && command.Count > 1
                             ? (command[1] ?? string.Empty).Trim().ToLowerInvariant()
                             : string.Empty;
-                        return tuningAction == "set" || tuningAction == "clear";
+                        return tuningAction == "set" || tuningAction == "clear" || tuningAction == "link" || tuningAction == "unlink";
                     }
                     if (action == "extra")
                     {
@@ -15256,6 +15267,8 @@ namespace JoyPro.Engine
                            action == "clear" ||
                            (action == "grips" && command.Count > 1 && (string.Equals(command[1], "set", StringComparison.OrdinalIgnoreCase) || string.Equals(command[1], "clear", StringComparison.OrdinalIgnoreCase) ||
                                                                          string.Equals(command[1], "swap", StringComparison.OrdinalIgnoreCase))) ||
+                           ((action == "axis-curve" || action == "axis-curves") && command.Count > 1 &&
+                            (string.Equals(command[1], "set", StringComparison.OrdinalIgnoreCase) || string.Equals(command[1], "clear", StringComparison.OrdinalIgnoreCase))) ||
                            (action == "alias" || action == "aliases") && command.Count > 1 &&
                            !string.Equals((command[1] ?? string.Empty).Trim(), "list", StringComparison.OrdinalIgnoreCase);
                 case "profile":
@@ -15494,10 +15507,10 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine support bundle [--game <id>] [--days <n>] [--include-profile true|false] [--history-cap-mb <n>] [--list] --out <file.zip>   (the support file: logs (at least 14 days, back to the profile's oldest history version, at most 100 MB), errors, JoyPro's settings and state, devices with vJoy/HidHide, the games' environment, backups and JoyPro's copies of their config files; with --profile and --include-profile true (the default then) also the open profile, its history, the games' current bind files and JoyPro 1's profiles (Documents\\JoyPro); user folder replaced, nothing uploaded; --list only shows the contents)");
             Console.WriteLine("  engine support unpack <file.zip> --to <folder>   (unpacks a support file someone sent: the profile to <folder>\\profile, its history where profile history restore finds it with JOYPRO_DATA_DIR=<folder>\\data)");
             Console.WriteLine("  engine vjoy status   (virtual joystick mode: vJoy and HidHide installed, vJoy devices, HidHide state and JoyPro's session, games native/virtual, the mapping table, what vJoy must offer; read-only)");
-            Console.WriteLine("  engine vjoy mode <game> native|virtual|xbox [--dry-run]   (per game: physical devices, the virtual joystick (vJoy, every used input gets a fixed vJoy slot) or the virtual Xbox 360 pad (ViGEmBus, for XInput-only or one-device games: the game's gamepad layout first, then sticks, triggers, buttons, D-pad); without a choice a game that reads only Xbox controllers (ACE COMBAT 8, Hell Let Loose: Vietnam) is on the Xbox pad by itself)");
+            Console.WriteLine("  engine vjoy mode <game> native|virtual|xbox|mixed [--dry-run]   (per game: physical devices, the virtual joystick (vJoy, every used input gets a fixed vJoy slot), the virtual Xbox 360 pad (ViGEmBus, for XInput-only or one-device games: the game's gamepad layout first, then sticks, triggers, buttons, D-pad) or mixed = Native + functions (the binds stay on the physical devices as in native, only the game's virtual functions run and write vJoy; nothing is hidden); without a choice a game that reads only Xbox controllers (ACE COMBAT 8, Hell Let Loose: Vietnam) is on the Xbox pad by itself)");
             Console.WriteLine("  engine vjoy plan [--reset] [--prune]   (the mapping table and the vJoy configuration it needs; nothing is saved)");
             Console.WriteLine("  engine vjoy map [--reset] [--prune] [--dry-run]   (saves the mapping table in the profile; slots never move unless --reset; --prune drops unused slots)");
-            Console.WriteLine("  engine vjoy settings [--first-device N] [--last-device N] [--auto-start on|off] [--hide-devices on|off] [--xbox-pad-game <game>|none] [--dry-run]   (which vJoy devices JoyPro may use, GUI auto start, HidHide on/off; several games on the Xbox pad: whose pad table a manual Start uses when none of them runs)");
+            Console.WriteLine("  engine vjoy settings [--first-device N] [--last-device N] [--auto-start on|off] [--hide-devices on|off] [--xbox-pad-game <game>|none] [--dry-run]   (which vJoy devices JoyPro may use (1-16; one device has at most 8 axes, 128 buttons, 4 hats, JoyPro moves on to the next one in the range when one is full; the tunnel device is always the first), GUI auto start, HidHide on/off; several games on the Xbox pad: whose pad table a manual Start uses when none of them runs)");
             Console.WriteLine("  engine vjoy exe <game> [--add <path>] [--remove <path>]   (the game executables HidHide blocks in virtual mode: found in the installation + your own)");
             Console.WriteLine("  engine vjoy pad-check [--game <game>]   (per game on the virtual Xbox pad, what the profile reaches there with the auto setup: throttle split on both triggers, yaw, chords such as flares, the menu D-pad; a score 0..1; read-only)");
             Console.WriteLine("  engine vjoy forwarder-config [--out <file>] [--xbox-game <game>] [--game <game>]   (the mapping table for JoyPro.VJoy.exe, the forwarding process; one Xbox game's pad table (default: settings --xbox-pad-game) with the axis curves JoyPro applies on the pad; with --game only that game's virtual functions)");
@@ -15571,6 +15584,7 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine devices auto-remap [--dry-run]   (alias: remap; a profile device that is not connected gets the connected device of the same product with a new GUID)");
             Console.WriteLine("  engine devices remove <device-name> [--device <name>]... [--devices <a,b>] [--confirm true|false]   (aliases: purge, clear; several devices: one history step)");
             Console.WriteLine("  engine devices grips [list] | set <device> --aircraft <aircraft|*> --grip <grip id> | clear <device> [--aircraft <aircraft|*>] | swap <device> on|off   (the grip per aircraft on a grip-taking base, kept in the profile; * = every aircraft, do not ask again; swap off: one grip for every aircraft, its grips per aircraft are forgotten)");
+            Console.WriteLine("  engine devices axis-curve [list] | show <device> <axis> | set <device> <axis> [--deadzone <0..1>] [--saturation-x <0..1>] [--saturation-y <0..1>] [--curvature <csv>] | clear <device> <axis>   (the device axis curve: every relation bound to that axis inherits it unless it has its own relation curve)");
             Console.WriteLine("  engine devices alias list | set <device> <alias> | clear <device>   (a name of your own for a device; display only, exports use the real device)");
             Console.WriteLine("  engine relations list [filter] [--titles]   (--titles: each relation with the titles of its actions)");
             Console.WriteLine("  engine relations show <relation-name>");
@@ -15803,9 +15817,11 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine usage pin|unpin|exclude|include <game> [<aircraft/ship>]   (your choices on the ranking; pinned = the model for new aircraft of its class; the game must be known and the aircraft / ship in the ranking, or already pinned / excluded)");
             Console.WriteLine("  engine usage backups | engine usage restore <day>   (the usage store's daily backups; restore takes a day engine usage backups lists)");
             Console.WriteLine("  engine binds tuning models   (the axis response models: DCS, IL-2 Great Battles, IL-2 Korea, the per-game models (Arma, Elite, BMS, FSX, IL-2 1946, Cliffs of Dover, MSFS, Project Wingman, Star Citizen, VTOL VR, WARDOGS, War Thunder, X-Plane) and the generic one, with their parameters)");
-            Console.WriteLine("  engine binds tuning show <bind-or-relation> [--bind <n>] [--game <game>] [--plane <plane>]   (every scope; per game and DCS aircraft of the relation the scope its curve comes from)");
-            Console.WriteLine("  engine binds tuning set <bind-or-relation> [--bind <n>] --scope base|game:<game>|plane:<game>:<plane>|family:<family> [--scope <another>]... [--clear-scope <scope>]... [--param <name>=<value>]... [--inverted true|false] [--slider true|false] [--deadzone <value>] [--saturation-x <value>] [--saturation-y <value>] [--curvature <csv>] [--curve-points <x:y,...>|none]");
-            Console.WriteLine("  engine binds tuning clear <bind-or-relation> [--bind <n>] --scope game:<game>|plane:<game>:<plane>|family:<family> [--scope <another>]...   (several scopes: one change, one undo step)");
+            Console.WriteLine("  engine binds tuning show <bind-or-relation> [--bind <n>] [--game <game>] [--plane <plane>]   (every scope; per game and DCS aircraft of the relation the scope its curve comes from; the device axis curve, where the relation curve comes from, the curve it follows)");
+            Console.WriteLine("  engine binds tuning set <bind-or-relation> [--bind <n>] --scope device|base|game:<game>|plane:<game>:<plane>|family:<family> [--scope <another>]... [--clear-scope <scope>]... [--param <name>=<value>]... [--inverted true|false] [--slider true|false] [--deadzone <value>] [--saturation-x <value>] [--saturation-y <value>] [--curvature <csv>] [--curve-points <x:y,...>|none]");
+            Console.WriteLine("  engine binds tuning clear <bind-or-relation> [--bind <n>] --scope device|base|game:<game>|plane:<game>:<plane>|family:<family> [--scope <another>]...   (several scopes: one change, one undo step; base: the relation curve goes and the relation inherits the device axis curve again)");
+            Console.WriteLine("  engine binds tuning link <bind-or-relation> --to <relation>   (follow another axis relation's curve, e.g. Throttle Right follows Throttle Left: its relation, game and aircraft curves and detent settings; invert, device axis curve and detent calibration stay its own; no chains)");
+            Console.WriteLine("  engine binds tuning unlink <bind-or-relation> [--keep-own]   (stop following; it keeps a copy of the followed curves, --keep-own: back to its own stored curves)");
             Console.WriteLine("  engine binds tuning preview <bind-or-relation> --game <game> [--plane <plane>] [--points <n>]");
             Console.WriteLine("  engine binds detent show <bind-or-relation>   (detent mode: settings, the device axis calibration, the aircraft grouped by afterburner start, per game the curve it gets and how exactly)");
             Console.WriteLine("  engine binds detent set <bind-or-relation> [--on|--off] [--no-ab full|linear] [--unknown full|linear] [--margin <0..0.1>] [--band <0..0.05>] [--target <game>:<plane>=ab:<0..1>|full|linear|default]...");
@@ -16207,6 +16223,8 @@ namespace JoyPro.Engine
             public int RemovedJoystickFfb { get; set; }
             public int RemovedJoystickActivity { get; set; }
             public int RemovedLocalJoysticks { get; set; }
+            public int RemovedDeviceAxisCurves { get; set; }
+            public int RemovedDetentCalibrations { get; set; }
             public List<string> ModifiersWithoutBinds { get; set; }
             public List<string> UpdatedRelations { get; set; }
             public List<string> Warnings { get; set; }
@@ -16225,7 +16243,10 @@ namespace JoyPro.Engine
                            RemovedJoystickPGuids +
                            RemovedJoystickFfb +
                            RemovedJoystickActivity +
-                           RemovedLocalJoysticks;
+                           RemovedLocalJoysticks +
+                           RemovedDeviceAxisCurves +
+                           RemovedDetentCalibrations;
+
                 }
             }
 

@@ -291,7 +291,7 @@ namespace JoyPro.Engine
                 AddStateFile(bundle, "state/data/" + file.Name, file, "JoyPro's state (" + file.Name + ")");
             string[][] picks =
             {
-                new[] { "Logs", "log-settings.txt" }, new[] { "Updates", "*.json" }, new[] { "Updates", "*.log" }, new[] { "DeviceReference", "settings.json" },
+                new[] { "Logs", "log-settings.txt" }, new[] { "Updates", "*.json" }, new[] { "Updates", "*.log" }, new[] { "DeviceReference", "*.json" },
                 new[] { "DeviceReference\\PhotoList", "*.json" }, new[] { "Llm", "settings.json" }, new[] { "Ffb", "*.json" }, new[] { "Ffb\\Telemetry", "*.json" },
                 new[] { "Themes", "*.json" }, new[] { "Sync", "*.json" }
             };

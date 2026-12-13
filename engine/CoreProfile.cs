@@ -31,6 +31,12 @@ namespace JoyPro
         [OptionalField]
         public Dictionary<string, string> AxisCalibrations;
 
+        // The device axis curve per device axis ("<device>|<axis>" -> Engine.Axis.AxisTuning.Format(), dead zone,
+        // saturations and curve only): the layer under every relation curve on that axis, see docs/axis-curves.md
+        // "Four layers".
+        [OptionalField]
+        public Dictionary<string, string> DeviceAxisCurves;
+
         // "Lay out with AI" (docs/layout-with-ai.md): the preferences the user described, as JSON (JoyPro.Setup.LayoutPreference).
         [OptionalField]
         public string LayoutPreferences;

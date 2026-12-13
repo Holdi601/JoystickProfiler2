@@ -78,8 +78,7 @@ public sealed partial class MainWindowViewModel
             "You changed {0} binds for {1} that are not in {1} yet (e.g. {2}). Importing now brings back what {1} still has.", count, count, gameName, examples) +
             "\n\n" + T("Undo or History brings your changes back after the import.");
         JoyProLog.Info("ImportGuard", gameId + ": " + count + " change(s) not exported yet before an import (" + string.Join(", ", actions.Take(5).Select(a => a.Kind + " " + a.Title)) + ")");
-        ConfirmChoice answer = await ConfirmChoiceAsync(T("Changes not in {0} yet", gameName), message, T("Import (drop my changes for {0})", gameName), T("Export first"),
-            ConfirmImportUnexportedKey);
+        ConfirmChoice answer = await ConfirmChoiceAsync(T("Changes not in {0} yet", gameName), message, T("Import (drop my changes for {0})", gameName), T("Export first"));
         switch (answer)
         {
             case ConfirmChoice.Secondary:

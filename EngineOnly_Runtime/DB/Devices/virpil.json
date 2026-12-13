@@ -109,6 +109,7 @@
       "identify": {
         "vidPids": [
           "3344:838F",
+          "3344:838E",
           "3344:038F",
           "3344:0388",
           "3344:83F3",
@@ -125,7 +126,7 @@
           "R-VPC Stick MT-50CM3",
           "VPC Stick MT-50CM3"
         ],
-        "note": "Virpil shows a hand prefix in the HID/DirectInput name (R-VPC / L-VPC, or RIGHT / LEFT). VID:PID depends on base + grip + hand + firmware and can be changed in the VPC Configurator, so match on the base entry and let the user pick the grip. 3344:838F = 'L-VPC Stick MT-50CM3' (open-vpc lsusb); 3344:0388 = 'VPC Stick MT-50CM3 with Constellation Alpha (Right)' (EDCD button map). 3344:0393 = 'VPC Stick MT-50CM3' (no hand prefix) in a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:3344-0393)."
+        "note": "Virpil shows a hand prefix in the HID/DirectInput name (R-VPC / L-VPC, or RIGHT / LEFT). VID:PID depends on base + grip + hand + firmware and can be changed in the VPC Configurator, so match on the base entry and let the user pick the grip. 3344:838F = 'L-VPC Stick MT-50CM3' (open-vpc lsusb); 3344:838E = 'R-VPC Stick MT-50CM3' with a Thrustmaster grip on a TM grip adapter (2 axes, 19 buttons, 1 hat; user report 2026-12); 3344:0388 = 'VPC Stick MT-50CM3 with Constellation Alpha (Right)' (EDCD button map). 3344:0393 = 'VPC Stick MT-50CM3' (no hand prefix) in a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:3344-0393)."
       },
       "image": "https://virpil-controls.eu/media/catalog/product/cache/f8e7ca8059fef1dc7d5708cf2af44b2f/v/p/vpc-109-cm3_2025_01.jpg",
       "productUrl": "https://virpil-controls.eu/vpc-mongoost-50cm3-base.html",

@@ -53,7 +53,8 @@ public sealed partial class MainWindowViewModel
                 _ = QuickExportAsync(made.ChosenGames);
             else
                 CurrentStage = UiStage.Export;
-        });
+        }) { ConfirmDelete = ConfirmDeleteAsync };
+
         made = wizard;
         wizard.EasyWordsSource = () => EasyWords;
         // Only an Xbox controller and only pad games: "Close and play" (nothing to set up, no pretend controller).

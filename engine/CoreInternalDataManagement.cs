@@ -33,6 +33,8 @@ namespace JoyPro
         public static Dictionary<string, string> FfbOverrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         // Detent calibration per device axis ("<device>|<axis>" -> DetentCalibration text).
         public static Dictionary<string, string> AxisCalibrations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        // Pr0file.DeviceAxisCurves: the device axis curve per "<device>|<axis>" (Engine.Axis.BindTuning.DeviceCurve).
+        public static Dictionary<string, string> DeviceAxisCurves = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         // Virtual joystick mode settings and mapping table as JSON (Engine.VJoy.VJoySettings); empty = never used.
         public static string VirtualJoystickConfig = string.Empty;
         // Lay out with AI: the user's layout preferences as JSON (EngineLayout); empty = none.
@@ -244,6 +246,7 @@ namespace JoyPro
             JoystickFFB = new Dictionary<string, ForceFeedbackS>(StringComparer.OrdinalIgnoreCase);
             FfbOverrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             AxisCalibrations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            DeviceAxisCurves = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             VirtualJoystickConfig = string.Empty;
             LayoutPreferences = string.Empty;
             HeadTracking = string.Empty;
@@ -732,6 +735,9 @@ namespace JoyPro
             AxisCalibrations = profile.AxisCalibrations == null
                 ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
                 : new Dictionary<string, string>(profile.AxisCalibrations, StringComparer.OrdinalIgnoreCase);
+            DeviceAxisCurves = profile.DeviceAxisCurves == null
+                ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, string>(profile.DeviceAxisCurves, StringComparer.OrdinalIgnoreCase);
             VirtualJoystickConfig = profile.VirtualJoystick ?? string.Empty;
             LayoutPreferences = profile.LayoutPreferences ?? string.Empty;
             HeadTracking = profile.HeadTracking ?? string.Empty;
@@ -833,6 +839,7 @@ namespace JoyPro
             public Dictionary<string, ForceFeedbackS> JoystickFFB;
             public Dictionary<string, string> FfbOverrides;
             public Dictionary<string, string> AxisCalibrations;
+            public Dictionary<string, string> DeviceAxisCurves;
             public string VirtualJoystickConfig;
             public string LayoutPreferences;
             public string HeadTracking;
@@ -886,6 +893,7 @@ namespace JoyPro
                 JoystickFFB = JoystickFFB,
                 FfbOverrides = FfbOverrides,
                 AxisCalibrations = AxisCalibrations,
+                DeviceAxisCurves = DeviceAxisCurves,
                 VirtualJoystickConfig = VirtualJoystickConfig,
                 LayoutPreferences = LayoutPreferences,
                 HeadTracking = HeadTracking,
@@ -948,6 +956,7 @@ namespace JoyPro
             JoystickFFB = state.JoystickFFB;
             FfbOverrides = state.FfbOverrides;
             AxisCalibrations = state.AxisCalibrations;
+            DeviceAxisCurves = state.DeviceAxisCurves ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             VirtualJoystickConfig = state.VirtualJoystickConfig;
             LayoutPreferences = state.LayoutPreferences;
             HeadTracking = state.HeadTracking ?? string.Empty;
@@ -4321,6 +4330,7 @@ namespace JoyPro
             profile.FfbOverrides = FfbOverrides == null || FfbOverrides.Count == 0 ? null : FfbOverrides;
             profile.VirtualJoystick = string.IsNullOrWhiteSpace(VirtualJoystickConfig) ? null : VirtualJoystickConfig;
             profile.AxisCalibrations = AxisCalibrations == null || AxisCalibrations.Count == 0 ? null : AxisCalibrations;
+            profile.DeviceAxisCurves = DeviceAxisCurves == null || DeviceAxisCurves.Count == 0 ? null : DeviceAxisCurves;
             profile.LayoutPreferences = string.IsNullOrWhiteSpace(LayoutPreferences) ? null : LayoutPreferences;
             profile.HeadTracking = string.IsNullOrWhiteSpace(HeadTracking) ? null : HeadTracking;
             profile.KeptDuplicates = KeptDuplicates == null || KeptDuplicates.Count == 0 ? null : KeptDuplicates.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();

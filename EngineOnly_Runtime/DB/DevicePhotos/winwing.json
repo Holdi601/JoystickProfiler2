@@ -2313,6 +2313,17 @@
     },
     {
       "model": "winwing-viperace-ex-joystick-grip",
+      "url": "https://eu.winctrl.com/static/ipfs/QmSXddA3pBz88J8JzUEpukr5gTYNYvc1AjcBooYKA1xm51",
+      "view": "main",
+      "page": "https://eu.winctrl.com/view/goods-details.html?id=338",
+      "sha256": "2385790acb5d61667a717d3904a9abbb93a3d2b6383d8b892415ab50904ddf32",
+      "confidence": "high",
+      "width": 1600,
+      "height": 1600,
+      "shows": ["stick.axis.slider", "stick.gimbal", "stick.hat.1", "stick.hat.3", "stick.hat.4", "stick.hat.5", "stick.hat.trim", "stick.ministick", "stick.pinky.button", "stick.pinky.lever", "stick.trigger", "stick.weapon_release"]
+    },
+    {
+      "model": "winwing-viperace-ex-joystick-grip",
       "url": "https://eu.winctrl.com/static/ipfs/QmNyUkL9bmyu31gPUcXcswPTyjHYof4jpovnEgXQdTX2FG",
       "view": "back",
       "page": "https://eu.winctrl.com/view/goods-details.html?id=338",

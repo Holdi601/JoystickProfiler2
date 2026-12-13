@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using JoyPro.Gui.Models;
@@ -84,7 +86,7 @@ public sealed partial class MainWindowViewModel
         {
             NavBarChanged?.Invoke(this, EventArgs.Empty);
         }
-        else if (e.PropertyName == nameof(NavPageItem.IsAvailable))
+        else if (e.PropertyName is nameof(NavPageItem.IsAvailable) or nameof(NavPageItem.IsAllowedByMode))
         {
             OnPropertyChanged(nameof(NavPagesSummary));
         }
@@ -115,14 +117,14 @@ public sealed partial class MainWindowViewModel
         foreach (NavPageItem page in NavPages)
         {
             bool open = page.Stage is UiStage stage ? CurrentStage == stage : page.Id == "output" && EngineOutputExpanded;
-            page.IsTemporarilyShown = !page.IsVisible && open && page.IsAvailable;
+            page.IsTemporarilyShown = (!page.IsVisible || !page.IsAllowedByMode) && open && page.IsAvailable;
         }
         OnPropertyChanged(nameof(HiddenOpenPageHint));
         OnPropertyChanged(nameof(HasHiddenOpenPageHint));
     }
 
     // "Binds is hidden in the bar: it shows while it is open." (a line over the bar while a hidden page is open)
-    public string HiddenOpenPageHint => NavPages.FirstOrDefault(p => p.IsTemporarilyShown && p.Stage != null) is { } page
+    public string HiddenOpenPageHint => NavPages.FirstOrDefault(p => p.IsTemporarilyShown && p.Stage != null && p.IsAllowedByMode) is { } page
         ? T("{0} is hidden in the bar and shows only while it is open.", T(page.Title))
         : string.Empty;
 
@@ -140,7 +142,7 @@ public sealed partial class MainWindowViewModel
     {
         get
         {
-            int hidden = NavPages.Count(p => p.IsAvailable && !p.IsVisible);
+            int hidden = NavPages.Count(p => p.IsAvailable && (!p.IsVisible || !p.IsAllowedByMode));
             return hidden == 0 ? T("All {0} pages shown", NavPages.Count(p => p.IsAvailable)) : Plural("{0} page hidden", "{0} pages hidden", hidden);
         }
     }
@@ -174,7 +176,13 @@ public sealed partial class MainWindowViewModel
 
     // JoyPro's order, every page shown.
     [RelayCommand]
-    private void ResetNavPages() => ApplyNavPageLayout(null, null, save: true);
+    private async Task ResetNavPagesAsync()
+    {
+        if (await ConfirmDeleteAsync(T("Reset the page bar?"),
+                T("Your order and the pages you hid go; every page shows in JoyPro's order again."), "Reset"))
+            ApplyNavPageLayout(null, null, save: true);
+    }
+
 
     // The saved order and hidden pages onto the list (new pages of a later version go where they stand in JoyPro's order).
     private void ApplyNavPageLayout(IReadOnlyList<string>? order, IReadOnlyList<string>? hidden, bool save = false)
@@ -252,10 +260,16 @@ public sealed partial class NavPageItem : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsShownInBar))]
     private bool isAvailable = true;
 
+    // Minimalist mode / JoyPro 1 relation windows (MainWindowViewModel.UiModes.cs): the page is not in the bar while the
+    // mode is on (the user's own tick stays as it is for when the mode goes off).
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsShownInBar))]
+    private bool isAllowedByMode = true;
+
     [ObservableProperty] private bool isFirst;
     [ObservableProperty] private bool isLast;
 
-    public bool IsShownInBar => IsAvailable && (IsVisible || IsTemporarilyShown);
+    public bool IsShownInBar => IsAvailable && ((IsVisible && IsAllowedByMode) || IsTemporarilyShown);
 
     public string VisibilityTip => CanHide ? T("Show this page in the bottom bar") : T("Settings always stays in the bar (this list is there)");
 }

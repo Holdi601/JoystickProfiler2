@@ -140,7 +140,7 @@ flowchart LR
   Virtual Joystick page, and JoyPro keeps your choice.
 - **Your curve reaches the pad.** The game gets no export, so JoyPro applies the dead zone, saturation, curve and
   invert of **Axis response** (Binds page) to the pad stick or trigger itself. Tick only this game under **Applies to**
-  for a curve of its own. Else the **Default curve** counts.
+  for a curve of its own. Else the **Relation curve** counts.
 - **Auto start** makes the pad within about 3 seconds of the game's start, before its title screen. In JoyPro's tests
   a pad made before the title screen never reached this game. Then press **Stop** and **Start** at the title screen.
 - **Several games on the pad**: each game keeps its own table. With auto start the running game's table goes live.

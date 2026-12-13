@@ -30,10 +30,11 @@ public sealed partial class MainWindowViewModel
     public ObservableCollection<AutoSetupGameItem> AutoSetupProfileGames { get; } = [];
 
     // Without a profile the Start page's three big choices stand in its place (one way in, not two).
-    public bool ShowAutoSetupCard => HasProfile && AutoSetupNewGames.Count + AutoSetupOwnGames.Count + AutoSetupProfileGames.Count > 0;
+    // Not in the JoyPro 1 relation windows mode (no automatic tools there, MainWindowViewModel.UiModes.cs).
+    public bool ShowAutoSetupCard => ShowAutoTools && HasProfile && AutoSetupNewGames.Count + AutoSetupOwnGames.Count + AutoSetupProfileGames.Count > 0;
 
     // The small "Set up my devices automatically..." next to Your games: only with a profile and no card above.
-    public bool ShowsSetupWizardButton => HasProfile && !ShowAutoSetupCard;
+    public bool ShowsSetupWizardButton => ShowAutoTools && HasProfile && !ShowAutoSetupCard;
 
     public bool HasAutoSetupNewGames => AutoSetupNewGames.Count > 0;
 
@@ -542,7 +543,7 @@ public sealed partial class MainWindowViewModel
     internal async Task<QuickWriteChoice> QuickWriteQuestionAsync(IReadOnlyList<ExportGameItem> games)
     {
         bool removes = !string.Equals(EffectiveExportMode, "add", StringComparison.OrdinalIgnoreCase) || ExportNukeUntouchedDevices;
-        if (!removes || (!ListPrefs.ShouldAsk(ConfirmExportRemovesKey) && !ListPrefs.ShouldAsk(ConfirmFirstExportKey)))
+        if (!removes)
             return QuickWriteChoice.UseNew;
         List<string> set = [];
         foreach (ExportGameItem game in games)

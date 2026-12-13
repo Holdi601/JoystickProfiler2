@@ -140,7 +140,7 @@ file of that model, else an empty file in the launcher's layout.
 - **Granularity**: global, one setup for all aircraft.
 - **Axes** (axis model `bms`): invert, the launcher's dead zone step (None, Small, Medium, Large) and saturation step,
   one-sided axes (throttle, toe brakes, brightness, volumes) without a dead zone; for pitch, roll, yaw and cursor X/Y
-  also the exponential curve (0 to 100) and exponential saturation (0 to 99) in User.cfg. The **Default curve**
+  also the exponential curve (0 to 100) and exponential saturation (0 to 99) in User.cfg. The **Relation curve**
   sets the nearest launcher steps but no exponent.
 - **Throttle detents**: the AB and IDLE detent positions per throttle device, in its device file.
 - **Game settings** (Settings > **Force feedback settings of the games**): centring spring, runway rumble, anti-jitter

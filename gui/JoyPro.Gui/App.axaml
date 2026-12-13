@@ -33,6 +33,8 @@
         <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
         <StyleInclude Source="avares://JoyPro.Gui/Styles/IconStyles.axaml" />
         <StyleInclude Source="avares://JoyPro.Gui/Styles/DesignStyles.axaml" />
+        <!-- Minimalist mode (Settings > Simpler views): explaining texts and device pictures hidden -->
+        <StyleInclude Source="avares://JoyPro.Gui/Styles/UiModeStyles.axaml" />
 
         <Style Selector=":is(TopLevel)">
             <!-- Bahnschrift, with the CJK font of the language shown (App.axaml.cs, Languages.FontStack) -->

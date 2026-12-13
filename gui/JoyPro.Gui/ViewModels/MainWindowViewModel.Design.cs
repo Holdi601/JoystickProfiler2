@@ -289,8 +289,9 @@ public sealed partial class MainWindowViewModel
         }
         else if (allRelations.Count == 0)
         {
-            steps.Add(new NextStepItem(T("No relations yet"), T("Start with Auto Group (the same function of every aircraft and game in one relation), or import a game."),
-                "Icon.Wand", T("Auto Group"), StartAutoGroupCommand, isPrimary: true));
+            if (ShowAutoTools)
+                steps.Add(new NextStepItem(T("No relations yet"), T("Start with Auto Group (the same function of every aircraft and game in one relation), or import a game."),
+                    "Icon.Wand", T("Auto Group"), StartAutoGroupCommand, isPrimary: true));
             steps.Add(new NextStepItem(T("Make one by hand"), T("A relation groups the game commands one button of your devices does."),
                 "Icon.Plus", T("Add relation"), StartNewRelationCommand));
         }
@@ -303,7 +304,7 @@ public sealed partial class MainWindowViewModel
                     "Icon.Gamepad", T("Bind them"), GoBindsCommand, isPrimary: true));
             }
             DeviceCardItem? unused = DeviceCards.FirstOrDefault(c => c.Connected && !c.InProfile && !c.IsVirtual);
-            if (unused != null)
+            if (unused != null && ShowAutoTools)
             {
                 steps.Add(new NextStepItem(T("{0} is not used yet", unused.Title), T("Auto Assign puts your relations on the best controls of this device."),
                     "Icon.Joystick", T("Auto Assign"), StartAutoAssignCommand));
@@ -355,6 +356,13 @@ public sealed partial class MainWindowViewModel
     [RelayCommand]
     private void StartNewRelation()
     {
+        // JoyPro 1 relation windows: no Relations page; the Binds page's New relation (MainWindowViewModel.RelationWindows.cs).
+        if (RelationWindowsMode)
+        {
+            CurrentStage = UiStage.Binds;
+            NewSimpleRelation();
+            return;
+        }
         CurrentStage = UiStage.Relations;
         StartNewBuilderRelation();
     }
@@ -410,8 +418,8 @@ public sealed partial class MainWindowViewModel
             await DeleteSelectedRelationAsync();
             return;
         }
-        if (!await ConfirmAsync(T("Delete {0} relations?", names.Count),
-                T("These relations and their binds leave the profile: {0}. Undo (Ctrl+Z) brings them back.", JoinAnd(names.Count > 8 ? names.Take(8).Append(T("{0} more", names.Count - 8)) : names)), T("Delete"), isDanger: true))
+        if (!await ConfirmDeleteAsync(T("Delete {0} relations?", names.Count),
+                T("These relations and their binds leave the profile: {0}. Undo (Ctrl+Z) brings them back.", JoinAnd(names.Count > 8 ? names.Take(8).Append(T("{0} more", names.Count - 8)) : names)), T("Delete")))
             return;
         List<string> args = ["relations", "mass", "delete", "--relations", string.Join(",", names)];
         List<PendingModifierDefinition> modifiersBefore = SnapshotProfileModifiers();

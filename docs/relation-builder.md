@@ -21,8 +21,8 @@ Binding the relation to a button or axis happens on the Binds page.
   (see [The function chip](#the-function-chip)), `Suggest missing (n)`, `Expand with AI`, `Duplicate` (a menu:
   `Duplicate`, `Duplicate without bind` = `relations mass duplicate --no-bind`), delete; the row wraps in a narrow
   window. Below, **Its actions**: one row per game action with
-  the game badge, the aircraft, the title and the kind, `x` removes it after "Remove this action?" (with `Do not ask
-  again`; Settings > Confirmations asks again). A click on a DCS action opens its aircraft (below).
+  the game badge, the aircraft, the title and the kind, the bin **Remove** takes it out after "Remove the action
+  'X' from 'Y'?", asked every time (docs/ui-close-vs-delete.md). A click on a DCS action opens its aircraft (below).
 - **Order of the actions:** drag a card by its grip (a line shows where it lands), or Alt+Up / Alt+Down, or the card's
   context menu (Move up / down / to the top / to the bottom). The engine keeps the order in the profile
   (`relations item move <relation> --node game:id --to <position>|--up|--down`), one undo step per move.

@@ -11,12 +11,17 @@ namespace JoyPro.Engine
     //   binds tuning models                                   response models and their parameters
     //   binds tuning show <relation> [--game G] [--plane P]   every scope of the bind; with --game, what G (P) uses;
     //                                                         always: per game / DCS aircraft of the relation the scope it uses
-    //   binds tuning set <relation> --scope S [--scope S2 ...] [options]   base | game:G | plane:G:P | family:F; several
+    //   binds tuning set <relation> --scope S [--scope S2 ...] [options]   device | base | game:G | plane:G:P | family:F; several
     //                                                         scopes get the same options in one run (one history version);
     //                                                         --clear-scope S3: also removes S3's own tuning in that run
     //                                                         (--curve-points x:y,x:y,...|none: a curve with any number of stops)
     //   binds tuning clear <relation> --scope S [--scope S2 ...]
     //   binds tuning preview <relation> --game G [--plane P] [--points N]
+    //   binds tuning link <relation> --to <leader> | unlink <relation> [--keep-own]   follow another relation's curve (#15)
+    // Layers (docs/axis-curves.md "Four layers"): device = the device axis curve of the bound axis (every relation on it
+    // inherits it), base = the relation curve, then game / family and aircraft curves. A relation that follows another
+    // relation's curve reads and writes the leader's relation, game and aircraft curves; invert and the device axis
+    // curve stay its own.
     internal static partial class Program
     {
         private static int RunBindTuning(List<string> command, string outPath, bool textOutput)
@@ -31,15 +36,19 @@ namespace JoyPro.Engine
                 case "preview":
                 case "set":
                 case "clear":
+                case "link":
+                case "unlink":
                     break;
                 default:
-                    return Fail("binds tuning: unknown action '" + action + "' (models, show, set, clear, preview).");
+                    return Fail("binds tuning: unknown action '" + action + "' (models, show, set, clear, preview, link, unlink).");
             }
             if (args.Count < 1)
                 return Fail("binds tuning " + action + " requires a relation or bind name.");
 
             string query = args[0];
             args.RemoveAt(0);
+            if (action == "link" || action == "unlink")
+                return RunTuningLink(action, query, args, outPath, textOutput);
             List<string> scopeOptions;
             List<string> clearScopeOptions;
             string game;
@@ -121,7 +130,7 @@ namespace JoyPro.Engine
                 if (one.Length == 0)
                     continue;
                 if (!BindTuning.IsValidScope(one))
-                    return Fail("Invalid scope '" + one + "'. Use base, game:<game>, plane:<game>:<plane> or family:<family>.");
+                    return Fail("Invalid scope '" + one + "'. Use device, base, game:<game>, plane:<game>:<plane> or family:<family>.");
                 if (!scopes.Contains(one, StringComparer.OrdinalIgnoreCase))
                     scopes.Add(one);
             }
@@ -135,27 +144,37 @@ namespace JoyPro.Engine
                     continue;
                 if (action != "set")
                     return Fail("--clear-scope is an option of binds tuning set; binds tuning clear takes --scope.");
-                if (!BindTuning.IsValidScope(one) || one == BindTuning.BaseScope)
-                    return Fail("Invalid --clear-scope '" + one + "'. Use game:<game>, plane:<game>:<plane> or family:<family> (the base cannot be cleared).");
+                if (!BindTuning.IsValidScope(one) || one == BindTuning.BaseScope || one == BindTuning.DeviceScope)
+                    return Fail("Invalid --clear-scope '" + one + "'. Use game:<game>, plane:<game>:<plane> or family:<family> (binds tuning clear takes the relation and the device axis curve).");
                 if (scopes.Contains(one, StringComparer.OrdinalIgnoreCase))
                     return Fail("'" + one + "' is both set (--scope) and cleared (--clear-scope).");
                 if (!clearScopes.Contains(one, StringComparer.OrdinalIgnoreCase))
                     clearScopes.Add(one);
             }
             if (scopes.Count == 0)
-                return Fail("binds tuning " + action + " requires --scope (base, game:<game>, plane:<game>:<plane>, family:<family>; repeat it for several).");
+                return Fail("binds tuning " + action + " requires --scope (device, base, game:<game>, plane:<game>:<plane>, family:<family>; repeat it for several).");
             if (bind == null)
                 return Fail("Relation '" + relationName + "' has no bind; bind an axis first.");
+            if (scopes.Contains(BindTuning.DeviceScope) && (string.IsNullOrWhiteSpace(bind.Joystick) || string.IsNullOrWhiteSpace(bind.JAxis)))
+                return Fail("--scope device is the curve of the bound device axis: '" + relationName + "' has no device axis bound.");
+            // A relation that follows another's curve: its relation, game and aircraft curves are the leader's (written
+            // there); its device axis curve and its invert stay its own.
+            string leaderName;
+            string linkProblem;
+            Bind leader = BindTuning.LeaderOf(bind, out leaderName, out linkProblem);
+            Bind target = leader ?? bind;
+            Func<string, Bind> ownerOf = s => s == BindTuning.DeviceScope ? bind : target;
+            string followedNote = leader == null ? string.Empty : " (on '" + leaderName + "': " + relationName + " follows its curve)";
 
             if (action == "clear")
             {
-                if (scopes.Contains(BindTuning.BaseScope))
-                    return Fail("The base tuning cannot be cleared; set its values instead.");
-                List<string> cleared = scopes.Where(s => BindTuning.Clear(bind, s)).ToList();
+                if (scopes.Contains(BindTuning.BaseScope) && BindTuning.DeviceCurve(target) == null)
+                    return Fail("The relation curve cannot be cleared while the device axis has no curve to inherit (--scope device); set its values instead.");
+                List<string> cleared = scopes.Where(s => BindTuning.Clear(ownerOf(s), s)).ToList();
                 List<string> without = scopes.Where(s => !cleared.Contains(s)).ToList();
                 List<string> lines = new List<string>();
                 if (cleared.Count > 0)
-                    lines.Add("Cleared " + string.Join(", ", cleared) + ".");
+                    lines.Add("Cleared " + string.Join(", ", cleared) + (cleared.Any(s => s != BindTuning.DeviceScope) ? followedNote : string.Empty) + ".");
                 if (without.Count > 0)
                     lines.Add("No tuning for " + string.Join(", ", without) + ".");
                 return EmitTuningResult(relationName, string.Join("\n", lines), outPath, textOutput);
@@ -164,35 +183,70 @@ namespace JoyPro.Engine
             // set: each scope starts from its own tuning, else from what it resolves to now; nothing is stored until the
             // options are valid for every scope.
             List<KeyValuePair<string, AxisTuning>> results = new List<KeyValuePair<string, AxisTuning>>();
+            // A follower's own invert per scope (set with --inverted): written to the follower, the leader keeps its own.
+            List<KeyValuePair<string, AxisTuning>> followerInverts = new List<KeyValuePair<string, AxisTuning>>();
             foreach (string scope in scopes)
             {
-                AxisTuning start = BindTuning.Get(bind, scope);
+                Bind owner = ownerOf(scope);
+                // The relation curve starts from what the relation has now (the device axis curve it inherits, too), so
+                // a change of invert alone keeps inheriting; a new device axis curve starts straight.
+                AxisTuning start = scope == BindTuning.BaseScope ? BindTuning.RelationLevel(owner)
+                    : scope == BindTuning.DeviceScope ? (BindTuning.DeviceCurve(owner) ?? new AxisTuning())
+                    : BindTuning.Get(owner, scope);
                 if (start == null)
                 {
                     string[] parts = scope.Split(':');
-                    start = parts[0] == "game" ? BindTuning.Resolve(bind, parts[1], null).Tuning
-                        : parts[0] == "plane" ? BindTuning.Resolve(bind, parts[1], string.Join(":", parts.Skip(2))).Tuning
-                        : BindTuning.Base(bind);
+                    start = parts[0] == "game" ? BindTuning.Resolve(owner, parts[1], null).Tuning
+                        : parts[0] == "plane" ? BindTuning.Resolve(owner, parts[1], string.Join(":", parts.Skip(2))).Tuning
+                        : BindTuning.Base(owner);
                 }
+                bool leaderInvert = start.Inverted;
                 string error = ApplyTuningOptions(start, scope, invertedProvided, inverted, sliderProvided, slider, deadzoneRaw, satXRaw, satYRaw,
                     curvatureOptions, paramOptions, curvePointsRaw);
                 if (error != null)
                     return Fail(error);
+                if (leader != null && scope != BindTuning.DeviceScope)
+                {
+                    if (invertedProvided)
+                        followerInverts.Add(new KeyValuePair<string, AxisTuning>(scope, start.Clone()));
+                    start.Inverted = leaderInvert;
+                }
                 results.Add(new KeyValuePair<string, AxisTuning>(scope, start));
             }
             foreach (KeyValuePair<string, AxisTuning> result in results)
-                BindTuning.Set(bind, result.Key, result.Value);
-            List<string> clearedToo = clearScopes.Where(c => BindTuning.Clear(bind, c)).ToList();
+                BindTuning.SetRaw(ownerOf(result.Key), result.Key, result.Value);
+            foreach (KeyValuePair<string, AxisTuning> own in followerInverts)
+                BindTuning.SetOwnInvert(bind, own.Key, own.Value);
+            List<string> clearedToo = clearScopes.Where(c => BindTuning.Clear(target, c)).ToList();
             string conflicts = SharedAxisConflicts(relationName, InternalDataManagement.AllRelations[relationName], bind);
             StringBuilder message = new StringBuilder();
             foreach (KeyValuePair<string, AxisTuning> result in results)
             {
                 if (message.Length > 0)
                     message.Append("\n");
-                message.Append("Set " + result.Key + ": " + (result.Key == BindTuning.BaseScope ? BindTuning.Base(bind).Format() : result.Value.Format()));
+                message.Append("Set " + result.Key + (result.Key == BindTuning.DeviceScope ? string.Empty : followedNote) + ": " +
+                               (result.Key == BindTuning.BaseScope ? BindTuning.Base(target).Format() : result.Key == BindTuning.DeviceScope ? BindTuning.DeviceCurve(bind).Format() : result.Value.Format()));
+                if (result.Key == BindTuning.BaseScope && !BindTuning.HasOwnRelationCurve(target) && BindTuning.DeviceCurve(target) != null)
+                    message.Append(" (the same curve as the device axis curve: it stays inherited)");
             }
             if (clearedToo.Count > 0)
-                message.Append("\nCleared " + string.Join(", ", clearedToo) + ".");
+                message.Append("\nCleared " + string.Join(", ", clearedToo) + followedNote + ".");
+            if (scopes.Contains(BindTuning.DeviceScope))
+            {
+                // The device axis curve keeps only dead zone, saturations and curve: invert and slider stay per relation.
+                List<string> notStored = new List<string>();
+                if (invertedProvided)
+                    notStored.Add("--inverted");
+                if (sliderProvided)
+                    notStored.Add("--slider");
+                if (paramOptions.Count > 0)
+                    notStored.Add("--param");
+                if (!string.IsNullOrWhiteSpace(curvePointsRaw) && !string.Equals(curvePointsRaw.Trim(), "none", StringComparison.OrdinalIgnoreCase))
+                    notStored.Add("--curve-points");
+                if (notStored.Count > 0 && scopes.Count == 1)
+                    message.Append("\nNot set: " + string.Join(", ", notStored) + (notStored.Count == 1 ? " does" : " do") + " not apply to the device axis curve (it keeps dead zone, " +
+                      "saturation and curve; invert and slider stay per relation).");
+            }
             if (scopes.Contains(BindTuning.BaseScope))
             {
                 // The base scope keeps only invert, slider, dead zone, saturation and curvature (the bind itself): model
@@ -448,13 +502,9 @@ namespace JoyPro.Engine
         private static int EmitTuningShow(string relationName, Relation relation, Bind bind, string game, string plane, string outPath, bool textOutput)
         {
             List<TuningUse> uses = TuningUses(relation, bind);
-            Dictionary<string, string> scopes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            scopes[BindTuning.BaseScope] = BindTuning.Base(bind).FormatExact();
-            if (bind != null && bind.TuningOverrides != null)
-            {
-                foreach (KeyValuePair<string, string> entry in bind.TuningOverrides.Where(e => BindTuning.IsTuningScopeKey(e.Key)).OrderBy(e => e.Key, StringComparer.OrdinalIgnoreCase))
-                    scopes[entry.Key] = entry.Value;
-            }
+            // The curves this relation uses (a follower: the leader's, with its own invert), and its device axis curve.
+            Dictionary<string, string> scopes = TuningShowScopes(bind);
+            LayerInfo layers = LayersOf(relationName, bind);
             ResolvedTuning resolved = string.IsNullOrWhiteSpace(game) ? null : BindTuning.Resolve(bind, game, plane);
             // The relation's games on the virtual Xbox pad: JoyPro's forwarder applies their curve itself (no export).
             List<string> xboxPadGames = XboxPadGames(relation);
@@ -484,6 +534,14 @@ namespace JoyPro.Engine
                         }
                     },
                     Uses = uses.Select(u => new { u.Game, u.Plane, u.Source, u.Fitted, u.Detent, u.Blocked }).ToList(),
+                    // The layers under the game curves: where the relation curve comes from ("base": its own, "device":
+                    // the device axis curve, "none": a straight line), the device axis, the curve link (#15).
+                    RelationSource = layers.RelationSource,
+                    RelationCurve = layers.RelationCurve,
+                    Device = layers.Device,
+                    Axis = layers.Axis,
+                    Link = layers.Leader.Length == 0 ? null : new { Leader = layers.Leader, Valid = layers.LinkProblem == null, Problem = layers.LinkProblem },
+                    Followers = layers.Followers,
                     XboxPadGames = xboxPadGames,
                     // The game-wide response settings of the relation's games (FSO's dead zone / sensitivity), so the GUI's
                     // preview draws what the game does (AxisModels.GameSetting).
@@ -496,6 +554,8 @@ namespace JoyPro.Engine
             }
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("Axis tuning: " + relationName);
+            foreach (string line in LayerLines(layers))
+                sb.AppendLine(line);
             foreach (KeyValuePair<string, string> entry in scopes)
                 sb.AppendLine("  " + entry.Key + ": " + entry.Value);
             if (xboxPadGames.Count > 0)

@@ -75,7 +75,7 @@ public sealed partial class MainWindowViewModel
 
     public bool AskBeforeExportRemoves
     {
-        get => ListPrefs.ShouldAsk(ConfirmExportRemovesKey);
+        get => true; // (2.7.10) an export that removes binds always asks
         set => SetConfirmationAsked(ConfirmExportRemovesKey, value);
     }
 

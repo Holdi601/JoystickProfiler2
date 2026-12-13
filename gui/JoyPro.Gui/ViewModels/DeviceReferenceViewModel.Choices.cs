@@ -181,7 +181,10 @@ public sealed partial class DeviceReferenceViewModel
                 GripChoices.Add(grip);
             OnPropertyChanged(nameof(HasGripChoices));
         }
-        await ShowAsync(chosen, DeviceReferenceService.Catalog.BaseOf(chosen), DeviceName, T("the one you picked"), generic: false);
+        // (issue #17) a grip that reports as a USB device of its own: the plain base is shown, the pick stays picked
+        RefDevice shownModel = DeviceReferenceService.Catalog.DeviceModelOf(chosen);
+        ownDeviceGripPicked = ReferenceEquals(shownModel, chosen) ? null : chosen;
+        await ShowAsync(shownModel, ownDeviceGripPicked == null ? DeviceReferenceService.Catalog.BaseOf(chosen) : null, DeviceName, T("the one you picked"), generic: false);
         if (chosen.IsGrip)
             GripChosen?.Invoke(this, chosen);
         else

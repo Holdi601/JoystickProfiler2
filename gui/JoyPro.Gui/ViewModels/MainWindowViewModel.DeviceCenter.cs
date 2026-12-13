@@ -161,7 +161,11 @@ public sealed partial class MainWindowViewModel
             RemoveOldDevicesOpen = false;
             return;
         }
+        if (!await ConfirmDeleteAsync(devices.Count == 1 ? T("Remove {0} from your profile?", devices[0]) : T("Remove {0} devices from your profile?", devices.Count),
+                DeviceRemoveMessage(devices), "Remove devices"))
+            return;
         BackupProfileBeforeChange("before-device-remove");
+
         List<PendingModifierDefinition> modifiersBefore = SnapshotProfileModifiers();
         List<string> args = ["devices", "remove"];
         foreach (string device in devices)
@@ -178,7 +182,18 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    // What a devices remove takes with it, for its question (always asked): the binds, modifiers, device axis curves
+    // and detent calibrations of the device; the relations stay.
+    private string DeviceRemoveMessage(IReadOnlyList<string> devices)
+    {
+        int binds = Binds.Count(b => b.HasBind && devices.Any(d => string.Equals(b.Device, d, StringComparison.OrdinalIgnoreCase)));
+        string names = devices.Count <= 5 ? string.Join(", ", devices) : string.Join(", ", devices.Take(5)) + " ...";
+        return T("Removed from the profile with {0}: its binds ({1} now), its modifiers, its device axis curves and its detent calibrations. The relations stay. A copy of your profile is kept next to it first; Undo brings it back.",
+            names, binds);
+    }
+
     // The Start page's line: Settings > Devices with the group open.
+
     [RelayCommand]
     private void ShowOldDevices()
     {
@@ -376,6 +391,8 @@ public sealed partial class MainWindowViewModel
             {
                 string? answer = gripOf(device);
                 RefDevice? model = answer is { Length: > 0 } && !answer.StartsWith(DeviceReferenceService.ClassChoicePrefix, StringComparison.OrdinalIgnoreCase) ? catalog.Find(answer) : null;
+                // (issue #17) the VKB grip on the Rhino's VKB adapter: this device is the Rhino base (the grip is the VKB device)
+                model = model != null ? catalog.DeviceModelOf(model) : null;
                 if (model == null)
                 {
                     DeviceMatch match = DeviceIdentifier.Identify(catalog, probe);
@@ -451,8 +468,14 @@ public sealed partial class MainWindowViewModel
                 chosenClass = answer[DeviceReferenceService.ClassChoicePrefix.Length..];
             else if (answer is { Length: > 0 })
                 model = catalog.Find(answer);
+            // (issue #17) A grip that reports as a USB device of its own (the VKB grip on the Rhino's VKB adapter): this
+            // device is the plain base, and the answer is complete (its grip is the other device).
+            RefDevice? plainBase = model != null ? catalog.DeviceModelOf(model) : null;
+            bool ownDeviceGrip = plainBase != null && !ReferenceEquals(plainBase, model);
+            if (ownDeviceGrip)
+                model = plainBase;
             // (2.7.7) The user said it is the base (one of several devices of the AB9's name): its grip is asked next.
-            if (model is { Kind: "base" } && catalog.GripsOf(model.Id).Count > 1)
+            if (!ownDeviceGrip && model is { Kind: "base" } && catalog.GripsOf(model.Id).Count > 1)
             {
                 needsAnswer = true;
                 questionKind = "grip";

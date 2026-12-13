@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -503,11 +504,20 @@ public sealed partial class VirtualFunctionEditorViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void RemoveStep(VfStepItem? step)
+    private async Task RemoveStepAsync(VfStepItem? step)
     {
-        if (step != null && Steps.Remove(step))
+        if (step == null || !await AskDeleteAsync(T("Remove step {0}?", Steps.IndexOf(step) + 1), T("The other steps of the sequence stay. Save keeps the function."), "Remove step"))
+            return;
+        if (Steps.Remove(step))
             Rebuild();
     }
+
+    // Asks before a delete (MainWindowViewModel.ConfirmDeleteAsync: every time, with the bin); null (tests): no question.
+    internal Func<string, string, string, Task<bool>>? ConfirmDelete { get; set; }
+
+    private Task<bool> AskDeleteAsync(string title, string message, string label) => ConfirmDelete?.Invoke(title, message, label) ?? Task.FromResult(true);
+
+
 
     // ---- curve
 

@@ -128,6 +128,7 @@
                                 <StackPanel Spacing="6">
                                     <TextBlock Text="{l:T 'Games'}" FontSize="{DynamicResource JP.FontSize.16}" FontWeight="SemiBold" />
                                     <TextBlock TextWrapping="Wrap" Opacity="0.8" IsVisible="{Binding VirtualJoystickShowsExpertParts}" Text="{l:T 'Native: the game uses your real devices (as before). vJoy: the game uses one virtual joystick. Xbox pad: the game gets one virtual Xbox 360 controller - for games that only read Xbox controllers (XInput) or only one device; your sticks drive its two sticks, two triggers, D-pad and 14 buttons (what does not fit is listed on the Mapping tab). After switching, export the game again.'}" />
+                                    <TextBlock x:Name="VirtualJoystickMixedNote" TextWrapping="Wrap" Opacity="0.8" IsVisible="{Binding VirtualJoystickShowsExpertParts}" Text="{l:T 'Native + functions: the game keeps your real devices exactly as in Native, and only the virtual functions you add (a button that cycles, axis bands as buttons...) run and reach the game through vJoy. Nothing is hidden.'}" />
                                     <Border x:Name="VirtualJoystickViGEmNeeded" IsVisible="{Binding VirtualJoystickNeedsViGEm}" BorderBrush="{DynamicResource JP.WarnTextBrush}" BorderThickness="1" CornerRadius="6" Padding="8">
                                         <StackPanel Spacing="6">
                                             <TextBlock Text="{Binding VirtualJoystickViGEmMissingText}" TextWrapping="Wrap" Foreground="{DynamicResource JP.WarnTextBrush}" />
@@ -155,7 +156,7 @@
                                                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontWeight="SemiBold" />
                                                     <ComboBox Grid.Column="1" ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex}" MinWidth="190" VerticalAlignment="Center"
                                                               IsVisible="{Binding $parent[UserControl].((vm:MainWindowViewModel)DataContext).VirtualJoystickShowsExpertParts, FallbackValue=True}"
-                                                              ToolTip.Tip="{l:T 'Native: your real devices. vJoy: one virtual DirectInput joystick. Xbox pad: one virtual Xbox 360 controller (for games that only take XInput or one device; needs ViGEmBus).'}" />
+                                                              ToolTip.Tip="{l:T 'Native: your real devices. Native + functions: your real devices as they are, plus the virtual functions (for example one button that cycles) on vJoy. vJoy: one virtual DirectInput joystick. Xbox pad: one virtual Xbox 360 controller (for games that only take XInput or one device; needs ViGEmBus).'}" />
                                                     <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding RelationsText}" FontSize="{DynamicResource JP.FontSize.12}" Opacity="0.8" />
                                                         <TextBlock Text="{Binding ExesText}" FontSize="{DynamicResource JP.FontSize.12}" Opacity="0.7" TextWrapping="Wrap" />
@@ -188,6 +189,21 @@
                                               ToolTip.Tip="{Binding VirtualJoystickAutoStartTip}" IsVisible="{Binding !VirtualJoystickPadOnly}" />
                                     <CheckBox IsChecked="{Binding VirtualJoystickAutoStart}" Content="{l:T 'Start and stop by itself when the game starts and ends'}"
                                               ToolTip.Tip="{Binding VirtualJoystickAutoStartTip}" IsVisible="{Binding VirtualJoystickPadOnly}" />
+                                    <!-- The vJoy devices JoyPro may use (engine vjoy settings, first and last device, kept in the profile). -->
+                                    <StackPanel x:Name="VirtualJoystickDeviceRange" Spacing="4" IsVisible="{Binding VirtualJoystickShowsExpertParts}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{l:T 'vJoy devices JoyPro may use:'}" VerticalAlignment="Center" />
+                                            <NumericUpDown x:Name="VirtualJoystickFirstDeviceBox" Value="{Binding VirtualJoystickFirstDevice}" Minimum="1" Maximum="16" Increment="1" FormatString="0" MinWidth="110"
+                                                           IsEnabled="{Binding VirtualJoystickFirstDeviceEditable}" ToolTip.Tip="{l:T 'The first vJoy device JoyPro uses (1-16).'}" />
+                                            <TextBlock Text="-" VerticalAlignment="Center" />
+                                            <NumericUpDown x:Name="VirtualJoystickLastDeviceBox" Value="{Binding VirtualJoystickLastDevice}" Minimum="1" Maximum="16" Increment="1" FormatString="0" MinWidth="110"
+                                                           ToolTip.Tip="{l:T 'The last vJoy device JoyPro uses (1-16).'}" />
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" FontSize="{DynamicResource JP.FontSize.12}" Opacity="0.8"
+                                                   Text="{l:T 'One vJoy device has at most 8 axes, 128 buttons and 4 hats. When one is full, JoyPro moves on to the next device in this range (each one must be set up in vJoy).'}" />
+                                        <TextBlock Text="{Binding VirtualJoystickDeviceRangeNote}" TextWrapping="Wrap" FontSize="{DynamicResource JP.FontSize.12}" Opacity="0.8"
+                                                   IsVisible="{Binding VirtualJoystickDeviceRangeNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
                                     <!-- Pad-only players: the expert parts of this page (vJoy, HidHide, the modes) on request, kept over a restart. -->
                                     <CheckBox x:Name="VirtualJoystickShowDetailsBox" IsChecked="{Binding VirtualJoystickShowDetails}" Content="{l:T 'Show details for experts (vJoy, HidHide, modes)'}"
                                               IsVisible="{Binding VirtualJoystickPadOnly}" />
@@ -289,7 +305,9 @@
                                                                 <TextBox Text="{Binding EditName}" MinWidth="80" ToolTip.Tip="{l:T 'The mode\'s name; type a new one and press Rename'}" />
                                                                 <Button Grid.Column="1" Content="{l:T 'Rename'}" Padding="6,2"
                                                                         Command="{Binding $parent[local:VirtualJoystickView].((vm:MainWindowViewModel)DataContext).RenameVirtualModeCommand}" CommandParameter="{Binding}" />
-                                                                <Button Grid.Column="2" Content="×" Padding="8,2" ToolTip.Tip="{l:T 'Removes the mode (asks first)'}"
+                                                                <Button Classes="icon iconOnly small" Tag="{StaticResource Icon.Delete}" Grid.Column="2" ToolTip.Tip="{l:T 'Removes the mode (asks first)'}" AutomationProperties.Name="{l:T 'Remove mode'}"
+
+
                                                                         Command="{Binding $parent[local:VirtualJoystickView].((vm:MainWindowViewModel)DataContext).RemoveVirtualModeCommand}" CommandParameter="{Binding}" />
                                                             </Grid>
                                                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
@@ -350,7 +368,7 @@
                                                         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
                                                             <Button Content="{l:T 'Edit'}" Padding="8,2" Command="{Binding $parent[local:VirtualJoystickView].((vm:MainWindowViewModel)DataContext).EditVirtualFunctionCommand}" CommandParameter="{Binding}" />
                                                             <Button Content="{l:T 'On / off'}" Padding="8,2" Command="{Binding $parent[local:VirtualJoystickView].((vm:MainWindowViewModel)DataContext).ToggleVirtualFunctionCommand}" CommandParameter="{Binding}" />
-                                                            <Button Content="{l:T 'Remove'}" Padding="8,2" Command="{Binding $parent[local:VirtualJoystickView].((vm:MainWindowViewModel)DataContext).DeleteVirtualFunctionCommand}" CommandParameter="{Binding}" />
+                                                            <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove'}" Padding="8,2" Command="{Binding $parent[local:VirtualJoystickView].((vm:MainWindowViewModel)DataContext).DeleteVirtualFunctionCommand}" CommandParameter="{Binding}" />
                                                         </StackPanel>
                                                     </StackPanel>
                                                 </Grid>

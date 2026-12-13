@@ -105,7 +105,7 @@ namespace JoyPro.Engine.Games
             if (!relation.NODES.Any(n => n != null && GameRegistry.GameMatches(game, n.Game) && IsThrottleNode(n)))
                 return null;
             ResolvedTuning own = BindTuning.ResolveWithoutDetent(bind, game.GameId, null);
-            if (own.Source != BindTuning.BaseScope)
+            if (!BindTuning.IsRelationLevel(own.Source))
                 return null;
             bool mine = BindTuning.Base(bind).Inverted;
             int count;

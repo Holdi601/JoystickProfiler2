@@ -40,8 +40,11 @@ public sealed partial class MainWindowViewModel
     [RelayCommand]
     private async Task RemoveMisfitAsync(RelationMisfitItem? item)
     {
-        if (item != null)
+        if (item != null && await ConfirmDeleteAsync(T("Remove the action '{0}' from '{1}'?", item.Title, SelectedRelation?.Name ?? string.Empty),
+                T("'{0}' ({1}) leaves the relation '{2}'. Its bind stays with the relation. Ctrl+Z undoes it.", item.Title, DisplayText.Game(item.Game), SelectedRelation?.Name ?? string.Empty),
+                "Remove"))
             await ApplyMisfitAsync(item, ["--remove", item.NodeSpec], "removed.");
+
     }
 
     private async Task ApplyMisfitAsync(RelationMisfitItem item, List<string> option, string done)

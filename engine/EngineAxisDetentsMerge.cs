@@ -196,7 +196,7 @@ namespace JoyPro.Engine
                     plan.Problems.Add("'" + name + "' has no device axis bound.");
                     continue;
                 }
-                AxisTuning baseTuning = BindTuning.Base(bind);
+                AxisTuning baseTuning = BindTuning.RelationLevel(bind);
                 // DCS thrust axes give full thrust at -1 (the relation's Invert decides which device end that is).
                 DetentMergeSource source = new DetentMergeSource
                 {

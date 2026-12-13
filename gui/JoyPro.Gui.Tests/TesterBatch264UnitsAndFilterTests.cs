@@ -605,6 +605,9 @@ public sealed class NoActionFilterRealEngineTests
             vm.CurrentStage = UiStage.Binds;
             await vm.RefreshBindsCommand.ExecuteAsync(null);
             await SameMeaningRealEngineTests.WaitLongAsync(() => !vm.IsBusy);
+            // The Binds page takes the Relations page's filter along (shared context); cleared for its own check.
+            Assert.Contains(Icp, vm.BindFilter.ToState().Devices);
+            vm.BindFilter.ClearAll();
             vm.BindFilter.SelectGame("FalconBMS");
             vm.BindFilter.SelectDevices(Mfd);
             Assert.Equal("No action in Falcon BMS (1)", vm.BindFilter.NoActionLabel);

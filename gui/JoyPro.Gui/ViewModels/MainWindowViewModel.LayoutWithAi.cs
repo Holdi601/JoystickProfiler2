@@ -350,6 +350,9 @@ public sealed partial class MainWindowViewModel
     {
         if (item == null)
             return;
+        if (!await ConfirmDeleteAsync(T("Forget the preference '{0}'?", item.Text),
+                T("Lay out with AI does not use it any more. Ctrl+Z undoes it."), "Forget"))
+            return;
         if (!item.IsNew)
         {
             EngineCommandResult? result = await RunEngineAsync(["arrange", "prefs", "remove", item.Key], includeProfile: true, mutatesProfile: true, busyLabel: N("Forgetting the preference..."), forceText: false);
@@ -365,6 +368,10 @@ public sealed partial class MainWindowViewModel
     [RelayCommand]
     private async Task ClearLayoutPreferencesAsync()
     {
+        if (!await ConfirmDeleteAsync(T("Forget all {0} preferences?", LayoutPreferences.Count),
+                T("Lay out with AI forgets every preference kept in this profile. Ctrl+Z undoes it."), "Forget all"))
+            return;
+
         EngineCommandResult? result = await RunEngineAsync(["arrange", "prefs", "clear"], includeProfile: true, mutatesProfile: true, busyLabel: N("Forgetting the preferences..."), forceText: false);
         if (result == null || result.ExitCode != 0)
             return;

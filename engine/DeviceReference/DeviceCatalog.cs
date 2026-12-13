@@ -21,6 +21,9 @@ namespace JoyPro.DeviceReference
         public string Label = string.Empty;
         public string Type = "momentary";
         public string Finger = string.Empty;
+        // (2.7.10) The real-HOTAS position this control stands in for (DB\Devices "hotas", e.g. "stick.hat.tms.up"):
+        // names a hat the maker printed no label on ("TMS hat" instead of "Hat 3").
+        public string Hotas = string.Empty;
 
         public RefControl Clone()
         {
@@ -67,6 +70,9 @@ namespace JoyPro.DeviceReference
         // on the AB9's RJ11 port). A device of its name with other inputs, or a second one, is asked for.
         public int[] Reports;
         public List<string> AddOns = new List<string>();
+        // (issue #17) A grip that reports as a USB device of its own ("ownDevice": true - the VKB grip on the Rhino's VKB
+        // adapter reports through its VKB Black Box): picked for the base's device, that device is the plain base.
+        public bool OwnDevice;
         // Reference photos (the catalog's "image" as view "main", the entry's "photos" and DB\DevicePhotos).
         public List<DevicePhoto> Photos = new List<DevicePhoto>();
 
@@ -362,6 +368,7 @@ namespace JoyPro.DeviceReference
                     device.Reports = new[] { axes, buttons, hats };
             }
             device.Virtual = string.Equals(Text(item, "virtual"), "true", StringComparison.OrdinalIgnoreCase);
+            device.OwnDevice = string.Equals(Text(item, "ownDevice"), "true", StringComparison.OrdinalIgnoreCase);
             device.Sources.AddRange(Strings(item, "sources"));
             device.FitsBases.AddRange(Strings(item, "fitsBases").Select(b => b.Trim()).Where(b => b.Length > 0));
             device.Combines.AddRange(Strings(item, "combines").Select(b => b.Trim()).Where(b => b.Length > 0));
@@ -424,6 +431,8 @@ namespace JoyPro.DeviceReference
             item["identify"] = identify;
             if (device.Virtual)
                 item["virtual"] = true;
+            if (device.OwnDevice)
+                item["ownDevice"] = true;
             if (device.Image.Length > 0)
                 item["image"] = device.Image;
             if (device.ProductUrl.Length > 0)
@@ -467,6 +476,8 @@ namespace JoyPro.DeviceReference
                 item["label"] = control.Label;
             if (control.Finger.Length > 0)
                 item["finger"] = control.Finger;
+            if (control.Hotas.Length > 0)
+                item["hotas"] = control.Hotas;
             item["type"] = control.Type.Length > 0 ? control.Type : "momentary";
             return item;
         }
@@ -479,6 +490,47 @@ namespace JoyPro.DeviceReference
         public RefDevice BaseOf(RefDevice device)
         {
             return device == null || !device.IsGrip ? null : Find(device.Base);
+        }
+
+        // (2.7.10) The base of a grip when the base has buttons or switches of its own (an Orion 2 throttle base): the
+        // layout sheets show it on a sheet of its own, from the base's own picture and spots; null otherwise (a stick
+        // base with only its gimbal axes stays on the grip's sheet).
+        public RefDevice SheetBaseOf(RefDevice device)
+        {
+            RefDevice baseModel = BaseOf(device);
+            return baseModel != null && !string.Equals(baseModel.Id, device.Id, StringComparison.OrdinalIgnoreCase) &&
+                   baseModel.Controls.Any(c => c.Input.Length > 0) ? baseModel : null;
+        }
+
+        // (2.7.10) The inputs that are only on the sheet of a base with a sheet of its own: its buttons and switches, and
+        // the sliders and knobs that sit on the base (the Orion 2's Slider and Dial levers); its main axes (a stick's
+        // gimbal, a throttle's levers) stay on the grip's sheet too.
+        public static HashSet<string> BaseSheetInputs(RefDevice baseModel)
+        {
+            HashSet<string> inputs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (baseModel == null)
+                return inputs;
+            foreach (RefControl c in baseModel.Controls.Where(c => c.Input.Length > 0))
+                inputs.Add(c.Input);
+            foreach (RefControl c in baseModel.Axes.Where(c => c.Input.Length > 0 && IsBaseKnob(c)))
+                inputs.Add(c.Input);
+            return inputs;
+        }
+
+        public static bool IsBaseKnob(RefControl axis)
+        {
+            string type = DeviceVocabulary.ElementType(axis.Control);
+            return type == "slider" || type == "knob" || type == "wheel";
+        }
+
+        // (issue #17) The model a device is when the user picked this model for it: the plain base for a grip that reports
+        // as a USB device of its own (catalog "ownDevice": the VKB grip on the Rhino's VKB adapter), else the model itself.
+        public RefDevice DeviceModelOf(RefDevice picked)
+        {
+            if (picked == null || !picked.OwnDevice || !picked.IsGrip)
+                return picked;
+            RefDevice plainBase = Find(picked.Base);
+            return plainBase != null && !plainBase.IsGrip ? plainBase : picked;
         }
 
         // The grips of a base: its own (Base) and those that also fit it (FitsBases).
@@ -540,8 +592,18 @@ namespace JoyPro.DeviceReference
                 Control = Text(item, "control"),
                 Label = Text(item, "label"),
                 Type = Text(item, "type").Length > 0 ? Text(item, "type") : "momentary",
-                Finger = Text(item, "finger")
+                Finger = Text(item, "finger"),
+                Hotas = FirstText(item, "hotas")
             };
+        }
+
+        // A text or the first text of a list ("hotas" is either).
+        private static string FirstText(Dictionary<string, object> item, string key)
+        {
+            object value;
+            if (item != null && item.TryGetValue(key, out value) && value is IList list)
+                return list.OfType<object>().Select(v => Convert.ToString(v, CultureInfo.InvariantCulture) ?? string.Empty).Select(v => v.Trim()).FirstOrDefault(v => v.Length > 0) ?? string.Empty;
+            return Text(item, key);
         }
 
         internal static string Text(Dictionary<string, object> item, string key)
