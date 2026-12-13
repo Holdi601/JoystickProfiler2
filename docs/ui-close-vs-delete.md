@@ -34,6 +34,7 @@ representative deletes ask and declining keeps the data, the vJoy graph's bins h
 | Relations, groups Remove Selected / Remove All | text, no question | bin | Remove the group 'G' from 'R'? / Remove N groups / every group |
 | Relations, Fits: Remove (misfit) | text, no question | bin | Remove the action 'A' from 'R'? |
 | Relation window: Remove (action), Unbind | text | bin | Remove the action ... / Unbind INPUT from 'R'? |
+| Binds, What it does: Remove (action, new in 2.7.11) | - | bin | Remove the action 'A' from 'R'? |
 | Binds, Unbind selected input | x | bin | Unbind INPUT on DEVICE? (names the relations) |
 | Binds, Clear Input | bin, no question | bin | Clear the input of 'R'? |
 | Binds, Clear Bind / Clear Modifiers / Clear All On Bind | text / Shift, no question | bin | Clear the bind of 'R'? / Remove every modifier from the bind of 'R'? |

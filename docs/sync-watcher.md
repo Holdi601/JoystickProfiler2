@@ -38,7 +38,8 @@ over (Settings > Run in the background): **Start with Windows (in the tray)** an
    profile (the loaded profile is never touched) and compares it with the profile. No changes (only formatting, or only
    things JoyPro does not manage): the new state is accepted silently. Otherwise a dialog lists the changes.
 5. **The dialog**: one line per change with a tick box and a choice: one of the candidate relations, *(new relation)*
-   with an editable name, or *(ignore)*. It comes with a notice in the window ("A game changed its controls", an
+   with an editable name, or *(ignore)*. **All** / **None** above the list (2.7.11, `SelectAllGameChangesCommand`,
+   `SelectNoGameChangesCommand`) tick or untick every change; **Take over** sends the unticked ones as `ignore`. It comes with a notice in the window ("A game changed its controls", an
    information, not a warning); when JoyPro's window is not the active one (the user is on the desktop or already in
    another program), its taskbar button flashes until the user switches to it. The focus is never taken. Under the title
    it names the profile the changes go into ("Into your profile 'My profile'") and when the game changed the file and

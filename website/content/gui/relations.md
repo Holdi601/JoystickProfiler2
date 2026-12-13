@@ -39,8 +39,9 @@ walk-through with diagrams and the in-game meaning is on [[page:flows/relations.
 - The **Games and aircraft** filter (Relations and Binds page) lists the aircraft by their names ("AV-8B N/A",
   "F-14B(U)", "AH-64D BLK.II"); the file name is in the tooltip, and the filter box finds both. DCS input layers such
   as Command Menu and Default are marked "not an aircraft" and come last. The chips under the bar use the same names.
-- **Suggest missing (n)** on the open relation lists what other games and aircraft lack; **More > Suggest missing
-  for every relation...** does all relations at once.
+- **Missing games and aircraft (n)** on the open relation lists only what it lacks: the same function in games and
+  aircraft it has no action for yet. The tab **Suggested for this relation** lists everything JoyPro suggests, those
+  first. **More > Suggest missing for every relation...** does all relations at once.
 - The function chip says which function JoyPro thinks the relation is; change it if the guess is wrong (it steers the
   suggestions).
 
@@ -107,7 +108,7 @@ The suggested action is already in another relation; this moves it here (it leav
 after the next export the action is on this relation's button instead.
 
 <!-- entry: OpenCatalogCommand -->
-Opens the catalog: every action of a game (DCS: of an aircraft) by its categories, with ticks and **Only free**
+The tab **Catalog** opens the catalog: every action of a game (DCS: of an aircraft) by its categories, with ticks and **Only free**
 (actions no relation uses yet). It starts on the open relation's game and aircraft; with the **Games** filter on, on the
 filtered aircraft (or game) when the relation has it. Engine: `engine relations browse`.
 The filter box keeps the actions whose name has your words and, with **Same meaning** on, those that do what they mean
@@ -140,8 +141,10 @@ Deletes the open relation (Ctrl+Z brings it back). In the game: at the next expo
 (with Replace they are removed from your devices).
 
 <!-- entry: SuggestMissingCommand -->
-"Suggest missing (n)": lists the games and aircraft this relation lacks, from the function catalog, your style and
-the same DCS id where it means the same.
+**Missing games and aircraft (n)** lists only what this relation lacks: the same function in the games and aircraft it
+has no action for yet, from the function catalog, your style and the same DCS id where it means the same. They come
+first in the tab **Suggested for this relation**, which also lists actions other relations use and more for aircraft
+already in it.
 
 <!-- entry: BindSelectedRelationCommand -->
 Opens the Binds page with this relation's bind selected: **Not bound yet: Binds page** for a relation without a bind,
@@ -644,7 +647,7 @@ switched off, so it may be suggested again. Ctrl+Z undoes it. Engine: [[cli:rela
 <!-- entry: ShowBuilderFindCommand -->
 Right panel: **Add actions** (Ctrl+Shift+F) shows the search over every game and aircraft at once; tick what belongs
 and add it with one click. When you open a relation the search box starts empty: type what you want to add, or use
-**Suggested for this relation**, which suggests by the relation itself. The list has three parts:
+the tabs **Suggested for this relation** (what JoyPro suggests by the relation itself) and **Catalog** above. The list has three parts:
 **Name has every word** (the action's title has every word you typed; singular and plural are the same word, "brakes"
 finds "Wheel Brake"; brackets and punctuation do not matter: "tacan channel (xx0x) - inc" finds "TACAN Channel (xx0x) -
 [Inc]"), **Same function** (the action does what your words mean: the same function, found by a synonym or a
@@ -679,8 +682,9 @@ Add actions: a click on **Related (n)** shows or hides the related actions (fold
 search found nothing else). A new search folds it again.
 
 <!-- entry: ShowBuilderSuggestedCommand -->
-Right panel: **Suggested for this relation (n)** shows what means the same in your other games and aircraft, from
-JoyPro's function catalog, each with its reason. Only with an open relation.
+Right panel: **Suggested for this relation (n)** shows everything JoyPro suggests to add to this relation, each with
+its reason: first the games and aircraft it has no action for yet (the list of **Missing games and aircraft**), then
+actions other relations use and more for aircraft already in it. Only with an open relation.
 
 <!-- entry: ShowBuilderAssistantCommand -->
 Right panel: **JoyPro assistant**. Say in a sentence what you want; it creates and fills relations directly, one Undo

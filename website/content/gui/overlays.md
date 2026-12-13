@@ -97,6 +97,9 @@ After the game closes, the watcher compares its controls with the last export an
 Where several relations use the changed button, each row has a box to pick the relation, or **New relation** with a
 name. Unticked rows count as ignored.
 
+**All** and **None** above the list tick or untick every change at once: untick all, then tick the few you want, or
+the other way round.
+
 ## Updates in detail
 
 - **Update now** downloads the installer, checks it and starts it; JoyPro closes and starts again. Profiles and
@@ -230,6 +233,13 @@ so and the check lists it. Engine: [[cli:sync apply]]. In the game: nothing chan
 <!-- entry: PostponeGameChangesCommand -->
 Closes the panel and keeps the game's changes as they are: nothing goes into the profile and nothing counts as seen.
 JoyPro offers them again after the game's next change or the next start.
+
+<!-- entry: SelectAllGameChangesCommand -->
+**All** above the list of game changes: ticks every change. **Take over** then takes all of them.
+
+<!-- entry: SelectNoGameChangesCommand -->
+**None** above the list of game changes: unticks every change, so you can tick only the ones you want. **Take over**
+takes only the ticked changes; the others count as ignored.
 
 <!-- entry: IgnoreGameChangesCommand -->
 Your profile stays as it is and the game's current controls count as known ([[cli:sync accept]]), so JoyPro does not

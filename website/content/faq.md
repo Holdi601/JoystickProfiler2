@@ -49,8 +49,8 @@ trims, the first lever is the throttle. Tell us about it on the [Discord](https:
 support file. See [[page:getting-started/supported-devices.html|Supported devices]].
 
 **JoyPro shows the wrong model for my device.**
-Press **Wrong device?** on the device's card (Start page, Settings > Devices or the setup) and pick the real device
-from the list. JoyPro remembers it. With problem reports switched on, the next version recognises the device for
+Press **Wrong device?** on the device's card (Start page: under **Picture and model**; Settings > Devices or the setup)
+and pick the real device from the list. JoyPro remembers it. With problem reports switched on, the next version recognises the device for
 everyone.
 
 **I use another grip on my base for some aircraft.**

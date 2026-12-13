@@ -380,6 +380,81 @@ public sealed class UiModesRealEngineTests
         Assert.Empty(vm.RelationWindows);
     }
 
+    // The window's action search filters (as in JoyPro 1): game, category, only unused; a game alone lists its whole
+    // list; the filters are kept for the next window. A double-click on a Binds row opens the window, only in this mode.
+    [Fact]
+    public async Task RelationWindow_Filters_AndDoubleClickOnABindRow()
+    {
+        string? engine = FindEngine();
+        if (engine == null)
+            return;
+        using UiFolder folder = new();
+        string profile = folder.Profile();
+        MakeProfile(engine, folder, profile);
+        MainWindowViewModel vm = folder.Vm(engine, profile);
+        await Loaded(vm);
+
+        BindListItem row = vm.Binds.First(b => b.RelationName == "Parking brake");
+        Assert.False(vm.OpenBindRowOnDoubleClick(row));
+        Assert.Empty(vm.RelationWindows);
+        vm.RelationWindowsMode = true;
+        Assert.True(vm.OpenBindRowOnDoubleClick(row));
+        RelationWindowViewModel window = Assert.Single(vm.RelationWindows);
+        Assert.Equal("Parking brake", window.RelationName);
+        Assert.False(vm.OpenBindRowOnDoubleClick(null));
+
+        await window.ReloadAsync();
+        await window.LoadFiltersAsync();
+        Assert.Equal("All games", window.GameFilters[0].Label);
+        Assert.Contains(window.GameFilters, g => g.Key == "MSFS2024");
+        Assert.Same(window.GameFilters[0], window.SelectedGameFilter);
+        Assert.False(window.HasActiveFilter);
+
+        // A game, nothing typed: its whole list, and its categories to choose from.
+        window.SelectedGameFilter = window.GameFilters.First(g => g.Key == "MSFS2024");
+        await WaitFor(() => window.SearchResults.Count > 0 && window.ShowCategoryFilter);
+        Assert.All(window.SearchResults, r => Assert.Equal("MSFS2024", r.Game));
+        Assert.True(window.HasActiveFilter);
+        int all = window.SearchResults.Count;
+
+        // Typed words within the game; Only unused hides what a relation has already.
+        window.SearchText = "parking brake";
+        await window.SearchCommand.ExecuteAsync(null);
+        Assert.Contains(window.SearchResults, r => r.Id == "KEY_PARKING_BRAKES");
+        Assert.All(window.SearchResults, r => Assert.Equal("MSFS2024", r.Game));
+        window.OnlyUnused = true;
+        await WaitFor(() => !window.SearchResults.Any(r => r.Id == "KEY_PARKING_BRAKES"));
+        Assert.True(vm.RelationWindowFilter.OnlyUnused);
+
+        // A category: only its rows.
+        window.SearchText = string.Empty;
+        window.OnlyUnused = false;
+        RelationWindowFilterOption category = window.CategoryFilters.Skip(1).First();
+        window.SelectedCategoryFilter = category;
+        await WaitFor(() => window.SearchResults.Count > 0 && window.SearchResults.Count < all);
+        Assert.Equal(category.Key, vm.RelationWindowFilter.Category);
+
+        // The next window starts with the same filters; Reset filters goes back to all games.
+        RelationWindowViewModel other = vm.OpenRelationWindow("Master warning")!;
+        await other.ReloadAsync();
+        await other.LoadFiltersAsync();
+        await WaitFor(() => other.SelectedCategoryFilter?.Key == category.Key);
+        Assert.Equal("MSFS2024", other.SelectedGameFilter?.Key);
+        await other.ClearFiltersCommand.ExecuteAsync(null);
+        Assert.Equal(string.Empty, other.SelectedGameFilter?.Key);
+        Assert.False(other.HasActiveFilter);
+        Assert.Empty(other.SearchResults);
+        Assert.Equal(RelationWindowFilterState.None, vm.RelationWindowFilter);
+    }
+
+    private static async Task WaitFor(Func<bool> done)
+    {
+        Stopwatch watch = Stopwatch.StartNew();
+        while (!done() && watch.Elapsed < TimeSpan.FromSeconds(30))
+            await Task.Delay(50);
+        Assert.True(done(), "timed out");
+    }
+
     // Renders for a look by hand (JOYPRO_UIMODES_OUT): the main window in Minimalist mode, the Binds page in the JoyPro 1
     // mode, and a relation window.
     [Fact]
@@ -430,6 +505,11 @@ public sealed class UiModesRealEngineTests
             AvaloniaRenderThread.Wait(relation.ReloadAsync());
             relation.SearchText = "parking";
             relation.Actions[0].IsEditingPlanes = false;
+            // The filters: one game, the search within it.
+            AvaloniaRenderThread.Wait(relation.LoadFiltersAsync());
+            relation.SelectedGameFilter = relation.GameFilters.First(g => g.Key == "MSFS2024");
+            AvaloniaRenderThread.Wait(WaitFor(() => relation.ShowCategoryFilter && !relation.IsSearching && relation.SearchResults.Count > 0 &&
+                                                    relation.SearchResults.All(r => r.Game == "MSFS2024")));
             using HiddenWindow window = HiddenWindow.Create(new RelationWindow { DataContext = relation }, new Size(980, 640));
             window.Settle();
             Save(window.Render(), Path.Combine(outDir, "relation-window.png"));
@@ -438,7 +518,10 @@ public sealed class UiModesRealEngineTests
             Save(window.Render(), Path.Combine(outDir, "relation-window-minimalist.png"));
             vm.MinimalistMode = false;
             vm.NewSimpleRelationCommand.Execute(null);
-            using HiddenWindow draft = HiddenWindow.Create(new RelationWindow { DataContext = vm.RelationWindows.Single(w => w.IsDraft) }, new Size(980, 640));
+            RelationWindowViewModel newOne = vm.RelationWindows.Single(w => w.IsDraft);
+            AvaloniaRenderThread.Wait(newOne.LoadFiltersAsync());
+            AvaloniaRenderThread.Wait(WaitFor(() => !newOne.IsSearching && newOne.SearchResults.Count > 0));
+            using HiddenWindow draft = HiddenWindow.Create(new RelationWindow { DataContext = newOne }, new Size(980, 640));
             draft.Settle();
             Save(draft.Render(), Path.Combine(outDir, "relation-window-new.png"));
         });

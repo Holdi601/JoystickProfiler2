@@ -102,7 +102,7 @@ Force Feedback, Settings, Advanced), the profile bar at the top, and the confirm
 |---|---|---|---|
 | `relations list/show/add` | Relations page (list, the relation editor, New relation / Start relation from a search hit, Press a button) | FULL | |
 | `relations group list/add/remove/rename` | Relations: Group Management, group chips | FULL | |
-| `relations item add/remove/enable/disable` | Relations: the editor's actions (remove); adds go through `suggest apply` | FULL | enable/disable: "dismissed" is the switched-off state. |
+| `relations item add/remove/enable/disable` | Relations: the editor's actions (remove); adds go through `suggest apply`. Binds: the What it does peek's Add action... / Remove, and the JoyPro 1 relation windows | FULL | enable/disable: "dismissed" is the switched-off state. |
 | `relations item move-to-input` (`--dry-run`, `--keep-modifiers`, `--if-taken` swap, replace or keep-both: the Move window's choices when the aircraft has another action on that button) | Relations: an action's context menu "Move to another button..."; Binds: the bind row's context menu and "Move..." under What it does (press the new button or pick device + input; the dry run tells where it goes) | FULL | `--name` (the new relation's name) and `--modifier` are CLI-only. |
 | `relations search` (`--plane`, `--axis/--button`, `--limit`) | Relations: Add actions (search as you type, tick rows, Add selected / Create relation; game chips, Axes/Buttons, aircraft) | FULL | `--game` and `--category` are CLI-only: the page filters the games of the result with its chips. |
 | `relations assistant` (`--relation`, `--llm`, `--max-steps`, `--show-prompt`) | Relations: JoyPro assistant, Expand with AI (applies at once, one Undo per answer) | FULL | `--show-prompt` and `--max-steps` are CLI-only (for experts). |
@@ -112,9 +112,9 @@ Force Feedback, Settings, Advanced), the profile bar at the top, and the confirm
 | `relations mass delete/duplicate/merge/split/add-prefix/add-postfix/remove-part` | Relations: Mass Operations (selection in the list) | FULL | Collapsed by default. |
 | `relations mass export`, `relations export/import <json>` | Relations: Import/Export Relations JSON... (file pickers) | FULL | |
 | `relations edit`, `binds edit` (text editor round trip) | Advanced page buttons | EXPERT | Editing JSON by hand is for experts by nature. |
-| `relations suggest` (`--game`) / `suggest apply` (`--add/--never/--remove/--move/--take`) / `suggest --all` | Relations: Suggested for this relation / Suggest missing (sections, Add ticked, Add, Add all, dismiss, Restore, Move here, Looks wrong; More > Next relation with suggestions) | FULL | |
+| `relations suggest` (`--game`) / `suggest apply` (`--add/--never/--remove/--move/--take`) / `suggest --all` | Relations: Suggested for this relation / Missing games and aircraft (sections, Add ticked, Add, Add all, dismiss, Restore, Move here, Looks wrong; More > Next relation with suggestions) | FULL | |
 | `relations suggest --all --missing [--per-relation N]` | Relations: More > Suggest missing for every relation... (review, tick, Add ticked, Open) | FULL | |
-| `relations browse` (`catalog`) `[--game g --plane p] [--axis/--button]` | Relations: Open catalog / Catalog tab (game, aircraft, categories, used and bound marks, Add selected) | FULL | |
+| `relations browse` (`catalog`) `[--game g --plane p] [--axis/--button]` | Relations: Catalog tab (game, aircraft, categories, used and bound marks, Add selected) | FULL | |
 | `relations auto-group` | Relations: Auto-build relations from all my actions > By function (presets in words, preview, apply) | FULL | |
 | `relations auto-assign` | Binds: Put relations on my buttons automatically (devices, grips, modifiers, mode switch, keep my layout, explain) | FULL | |
 | `arrange ask/apply/prefs` | Binds: Lay out with AI... (words, examples, preview grouped with ticks, Apply, Undo, kept preferences, forget) | FULL | `--forget-saved`, `--games`, `--dry-run` are CLI-only. |

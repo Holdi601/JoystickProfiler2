@@ -18,8 +18,8 @@ A device that is not in the list still works for binding, import and export. Joy
 throttle, pedals ...), and the Layout page draws a plain picture for it. **Use my own picture...** puts a photo of your
 device in its place.
 
-JoyPro shows the wrong model? Press **Wrong device?** on the device's card and pick the real one from the list. JoyPro
-remembers it.
+JoyPro shows the wrong model? Press **Wrong device?** on the device's card (on the Start page under **Picture and
+model**) and pick the real one from the list. JoyPro remembers it.
 
 Some products report the same name and USB id, for example the WinCtrl F/A-18 UFC1 + HUD1 and the CarrierAce
 UFC 2.0 + HUD, or a MOZA MTP throttle with the MTLP panel on the AB9's port. JoyPro then asks once which one you have (the

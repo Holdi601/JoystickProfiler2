@@ -67,8 +67,8 @@ Every change can be undone with **Ctrl+Z**, also after a restart.
   look at names only, names and actions, or everything (remembered). Ctrl/Shift+click ticks several relations for
   **Bulk changes** (groups, duplicate, delete).
 - **The open relation**: rename in place (Enter), its kind (Axis or Button), its input, the **function chip** (what
-  JoyPro thinks the relation is, from its function catalog), **Suggest missing (n)**, **Duplicate** (with or without
-  the bind), delete. Below, **Its actions**: one card per game action with the game badge, the aircraft, the title.
+  JoyPro thinks the relation is, from its function catalog), **Missing games and aircraft (n)**, **Duplicate** (with
+  or without the bind), delete. Below, **Its actions**: one card per game action with the game badge, the aircraft, the title.
   Drag a card by its grip to change the order (or Alt+Up / Alt+Down).
 - **Aircraft of an action** (DCS): a click on an action opens its aircraft, "82 of 84 aircraft", each with a tick.
   The same DCS command id can mean something else in another aircraft (`a2001cdnil` is "Pitch" in jets and

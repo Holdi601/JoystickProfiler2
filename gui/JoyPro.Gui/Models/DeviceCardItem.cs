@@ -165,7 +165,38 @@ public sealed partial class DeviceCardItem : ObservableObject
     // The card's picture bar (download the original picture, use an own picture, back to JoyPro's drawing); null for a
     // device without a catalog model.
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPictureOptions), nameof(ShowsPictureBar))]
     private DevicePictureItem? pictureChoice;
+
+    // (2.7.11) The Start page folds the card's picture bar and "Wrong device?" away (used maybe once per device, they
+    // made the list long): the small "Picture and model" button under the chips opens them for this card, a second click
+    // closes them again. Remembered per device (list-preferences.json "DeviceCardPicturesOpen"). Settings > Devices
+    // always shows them.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsPictureBar), nameof(ShowsWrongDevice))]
+    private bool pictureOptionsOpen;
+
+    // Something to open: the picture bar (a catalog model) or "Wrong device?" (a connected device).
+    public bool HasPictureOptions => PictureChoice != null || Connected;
+
+    // The bar on a folded card too while a download runs or something went wrong (the user has to see it).
+    public bool ShowsPictureBar => PictureChoice is { } bar && (PictureOptionsOpen || bar.IsDownloading || (bar.StatusIsError && bar.HasStatus));
+
+    public bool ShowsWrongDevice => Connected && PictureOptionsOpen;
+
+    partial void OnPictureChoiceChanged(DevicePictureItem? oldValue, DevicePictureItem? newValue)
+    {
+        if (oldValue != null)
+            oldValue.PropertyChanged -= OnPictureChoicePropertyChanged;
+        if (newValue != null)
+            newValue.PropertyChanged += OnPictureChoicePropertyChanged;
+    }
+
+    private void OnPictureChoicePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(DevicePictureItem.IsDownloading) or nameof(DevicePictureItem.StatusIsError) or nameof(DevicePictureItem.Status))
+            OnPropertyChanged(nameof(ShowsPictureBar));
+    }
 
     public bool HasPicture => Picture != null || Schematic != null;
 

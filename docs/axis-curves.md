@@ -46,7 +46,7 @@ Resolve: aircraft > game > family > relation > device > straight line
 - GUI: the rows **Device axis curve** and **Relation curve** come first in **Applies to**; an inherited row says
   "inherits from <layer>"; the dashed orange line is the curve it inherits.
 
-## Follow the curve of (GitHub #15, 2.7.10)
+## Follow the curve of (2.7.10)
 
 Dual throttles: `binds tuning link "Thrust Right" --to "Thrust Left"` stores `TuningOverrides["link"] = "Thrust Left"`
 on the follower (`IsTuningScopeKey` skips `link`, `detent` and `own-curve`). `BindTuning.Effective(bind)` builds the

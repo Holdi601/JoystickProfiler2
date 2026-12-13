@@ -183,7 +183,7 @@ a running virtual joystick takes it after Stop and Start.
 
 **Chaining**: an input can read another function's output instead of a device: pick `⚙ f1 ...` in the input's device
 list, or drag in the **Graph of all functions** from an output dot (right edge) to an input dot (left edge). Loops are
-refused. Click a wire, then its × to disconnect.
+refused. Click a wire, then its bin to remove it; the bin on a function removes the function. Both ask first.
 
 ```mermaid
 flowchart LR

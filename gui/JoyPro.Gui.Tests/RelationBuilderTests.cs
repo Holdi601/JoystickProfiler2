@@ -817,6 +817,23 @@ internal sealed class BuilderFakeEngine : IEngineCliClient
     // "Boat Aft" (AddBoatRelation): a button position, different functions per aircraft, until the user picks one.
     public (string State, string Label) BoatFunction { get; set; } = ("mixed", string.Empty);
 
+    // Every relation gets a button (a fully bound profile: the Binds page's setup buttons go into More).
+    public void BindEverything()
+    {
+        listBinds = true;
+        for (int i = 0; i < relations.Count; i++)
+        {
+            if (relations[i].Bind.Length == 0)
+                relations[i] = (relations[i].Name, relations[i].Axis, Stick + "::JOY_BTN" + (10 + i), relations[i].Nodes);
+        }
+    }
+
+    // "binds list" names the binds (BindEverything; else no binds, as before).
+    private bool listBinds;
+
+    // "relations item add / remove" change the relation's actions (off by default: other tests only count the calls).
+    public bool ModelItemChanges { get; set; }
+
     public void AddBoatRelation() => relations.Add(("Boat Aft", false, string.Empty, [("DCS", "d3014pnil", "F-16C_50"), ("DCS", "d3601", "AJS37"), ("DCS", "d3005", "F-5E-3")]));
 
     // "relations suggest" answers with a document the app cannot read (a title's quote marks as plain '"', as the
@@ -983,6 +1000,18 @@ internal sealed class BuilderFakeEngine : IEngineCliClient
                    "\"FunctionGroups\":[{\"Function\":\"throttle\",\"Name\":\"Throttle\",\"Count\":4},{\"Function\":\"cm_dispense\",\"Name\":\"Countermeasures dispense\",\"Count\":3}]," +
                    "\"Results\":[" + string.Join(",", shown) + "],\"Total\":" + shown.Count + "}";
         }
+        if (ModelItemChanges && (AxisTuningTests.Seq(args, "relations", "item", "add") || AxisTuningTests.Seq(args, "relations", "item", "remove")))
+        {
+            bool adding = args.Contains("add");
+            string name = After(args, adding ? "add" : "remove");
+            string[] spec = After(args, "--node").Split(':');
+            List<(string Game, string Id, string Planes)> nodes = relations.First(r => r.Name == name).Nodes;
+            if (adding)
+                nodes.Add((spec[0], spec[1], spec.Length > 2 ? spec[2].Replace('|', ',') : spec[0]));
+            else
+                nodes.RemoveAll(n => n.Game == spec[0] && n.Id == spec[1]);
+            return (adding ? "Added" : "Removed") + ": " + name;
+        }
         if (AxisTuningTests.Seq(args, "relations", "add"))
         {
             string name = After(args, "add");
@@ -1013,7 +1042,14 @@ internal sealed class BuilderFakeEngine : IEngineCliClient
             return "{\"Enabled\":" + (LlmEnabled ? "true" : "false") + ",\"Ready\":" + (LlmEnabled ? "true" : "false") + ",\"SelectedModel\":\"qwen3-8b-q4_k_m\",\"Models\":[" +
                    "{\"Id\":\"qwen3-8b-q4_k_m\",\"Label\":\"Qwen3 8B\",\"Tier\":\"large\",\"Size\":\"4.68 GB\",\"License\":\"Apache-2.0\",\"LicenseUrl\":\"\",\"Source\":\"\",\"Installed\":true,\"Recommended\":true}]}";
         if (AxisTuningTests.Seq(args, "binds", "list"))
-            return "{\"Binds\":[]}";
+        {
+            if (!listBinds)
+                return "{\"Binds\":[]}";
+            return "{\"Binds\":[" + string.Join(",", relations.Where(r => r.Bind.Length > 0).Select(r =>
+                "{\"RelationName\":\"" + r.Name + "\",\"IsAxis\":false,\"Joystick\":\"" + r.Bind[..r.Bind.LastIndexOf("::", StringComparison.Ordinal)] + "\",\"JAxis\":\"\",\"JButton\":\"" +
+                r.Bind[(r.Bind.LastIndexOf("::", StringComparison.Ordinal) + 2)..] + "\",\"Inverted\":false,\"Slider\":false,\"Deadzone\":0,\"Curvature\":[0],\"SaturationX\":1,\"SaturationY\":1," +
+                "\"AllReformers\":[],\"DoubleTap\":false}")) + "]}";
+        }
         if (MediaJson.Length > 0 && args.Contains("media"))
             return MediaJson;
         if (AircraftJson.Length > 0 && AxisTuningTests.Seq(args, "relations", "aircraft"))

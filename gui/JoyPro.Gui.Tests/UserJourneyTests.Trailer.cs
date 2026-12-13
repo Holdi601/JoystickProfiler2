@@ -140,7 +140,7 @@ public sealed partial class UserJourneyTests
                 await WaitForAsync(() => vm.RelationNodes.Count > 0 && !vm.IsBuilderSuggestLoading, 30000);
                 Note("Pitch: " + vm.RelationNodes.Count + " actions; bind " + vm.SelectedRelation?.BindLabel);
             });
-            Shot("hook-pitch", "Pitch", "Suggest missing");
+            Shot("hook-pitch", "Pitch", "Missing games and aircraft");
             WriteData("hook-pitch-before", RelationGames());
             Step("trailer: Pitch, Suggest missing", async () =>
             {

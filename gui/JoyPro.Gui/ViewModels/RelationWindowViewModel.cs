@@ -63,6 +63,54 @@ public sealed partial class RelationWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool isSearching;
 
+    // The search filters (JoyPro 1's relation window had them): game, aircraft (games with aircraft lists), category and
+    // "only unused". The first entry of each list is "All ..." (empty key). The window starts with the last filters used.
+    public ObservableCollection<RelationWindowFilterOption> GameFilters { get; } = [];
+
+    public ObservableCollection<RelationWindowFilterOption> PlaneFilters { get; } = [];
+
+    public ObservableCollection<RelationWindowFilterOption> CategoryFilters { get; } = [];
+
+    [ObservableProperty]
+    private RelationWindowFilterOption? selectedGameFilter;
+
+    [ObservableProperty]
+    private RelationWindowFilterOption? selectedPlaneFilter;
+
+    [ObservableProperty]
+    private RelationWindowFilterOption? selectedCategoryFilter;
+
+    [ObservableProperty]
+    private bool onlyUnused;
+
+    public bool ShowPlaneFilter => PlaneFilters.Count > 1;
+
+    public bool ShowCategoryFilter => CategoryFilters.Count > 1;
+
+    // A filter is set: Reset filters shows.
+    public bool HasActiveFilter => GameKey.Length > 0 || OnlyUnused;
+
+    // The search box says where it searches.
+    public string SearchWatermark => GameKey.Length > 0 ? SelectedGameFilter!.Label : T("Search every game");
+
+    private string GameKey => SelectedGameFilter?.Key ?? string.Empty;
+
+    private string PlaneKey => SelectedPlaneFilter?.Key ?? string.Empty;
+
+    private string CategoryKey => SelectedCategoryFilter?.Key ?? string.Empty;
+
+    private IReadOnlyList<CatalogGameOption> filterGames = [];
+
+    // Filters being filled in (no search, no saving while they change together).
+    private bool fillingFilters;
+
+    private Task? filtersTask;
+
+    // The whole list of the chosen game / aircraft (engine relations browse), shown while nothing is typed.
+    private string browseKey = string.Empty;
+
+    private RelationWindowBrowse? browse;
+
     // A new relation that is not in the profile yet (Binds page > New relation): its first action makes it.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsInProfile))]
@@ -80,6 +128,8 @@ public sealed partial class RelationWindowViewModel : ObservableObject
             if (IsDraft)
                 IsAxis = value == 1;
             SearchResults.Clear();
+            if (GameKey.Length > 0 || (SearchText ?? string.Empty).Trim().Length > 0)
+                _ = SearchAsync();
         }
     }
 
@@ -154,6 +204,8 @@ public sealed partial class RelationWindowViewModel : ObservableObject
             Actions.Clear();
             foreach (RelationWindowAction action in data.Actions)
                 Actions.Add(action);
+            // The filters after the relation's kind is known (the lists are of its kind).
+            _ = LoadFiltersAsync();
         }
         finally
         {
@@ -182,26 +234,177 @@ public sealed partial class RelationWindowViewModel : ObservableObject
             StatusText = T("Groups saved.");
     }
 
+    // The games and aircraft for the filters, then the last filters used (a game that is gone or hidden now: all games).
+    internal Task LoadFiltersAsync() => filtersTask ??= LoadFiltersCoreAsync();
+
+    private async Task LoadFiltersCoreAsync()
+    {
+        filterGames = await owner.LoadRelationWindowGamesAsync();
+        if (IsClosed)
+            return;
+        RelationWindowFilterState last = owner.RelationWindowFilter;
+        fillingFilters = true;
+        try
+        {
+            GameFilters.Clear();
+            GameFilters.Add(new RelationWindowFilterOption(string.Empty, T("All games")));
+            foreach (CatalogGameOption game in filterGames)
+                GameFilters.Add(new RelationWindowFilterOption(game.Game, DisplayText.Game(game.Game)));
+            SelectedGameFilter = GameFilters.FirstOrDefault(g => g.Key.Length > 0 && string.Equals(g.Key, last.Game, StringComparison.OrdinalIgnoreCase)) ?? GameFilters[0];
+            FillPlaneFilters(last.Plane);
+            OnlyUnused = last.OnlyUnused;
+        }
+        finally
+        {
+            fillingFilters = false;
+        }
+        await LoadCategoriesAsync(last.Category);
+        if (IsClosed)
+            return;
+        OnPropertyChanged(nameof(HasActiveFilter));
+        OnPropertyChanged(nameof(SearchWatermark));
+        if ((SearchText ?? string.Empty).Trim().Length > 0 || GameKey.Length > 0)
+            await SearchAsync();
+    }
+
+    private void FillPlaneFilters(string wanted)
+    {
+        PlaneFilters.Clear();
+        PlaneFilters.Add(new RelationWindowFilterOption(string.Empty, T("All aircraft")));
+        CatalogGameOption? game = filterGames.FirstOrDefault(g => string.Equals(g.Game, GameKey, StringComparison.OrdinalIgnoreCase));
+        foreach (CatalogPlaneOption plane in game?.Planes ?? [])
+            PlaneFilters.Add(new RelationWindowFilterOption(plane.Plane, plane.Plane));
+        SelectedPlaneFilter = PlaneFilters.FirstOrDefault(p => p.Key.Length > 0 && string.Equals(p.Key, wanted, StringComparison.OrdinalIgnoreCase)) ?? PlaneFilters[0];
+        OnPropertyChanged(nameof(ShowPlaneFilter));
+    }
+
+    // The chosen game's (aircraft's) categories, from its whole list.
+    private async Task LoadCategoriesAsync(string wanted)
+    {
+        RelationWindowBrowse? list = GameKey.Length > 0 ? await BrowseAsync() : null;
+        fillingFilters = true;
+        try
+        {
+            CategoryFilters.Clear();
+            CategoryFilters.Add(new RelationWindowFilterOption(string.Empty, T("All categories")));
+            foreach (string category in list?.Categories ?? [])
+                CategoryFilters.Add(new RelationWindowFilterOption(category, category));
+            SelectedCategoryFilter = CategoryFilters.FirstOrDefault(c => c.Key.Length > 0 && string.Equals(c.Key, wanted, StringComparison.OrdinalIgnoreCase)) ?? CategoryFilters[0];
+        }
+        finally
+        {
+            fillingFilters = false;
+        }
+        OnPropertyChanged(nameof(ShowCategoryFilter));
+    }
+
+    private async Task<RelationWindowBrowse?> BrowseAsync()
+    {
+        string key = GameKey + "|" + PlaneKey + "|" + (IsAxis ? "axis" : "button");
+        if (browse != null && string.Equals(key, browseKey, StringComparison.Ordinal))
+            return browse;
+        RelationWindowBrowse? list = await owner.BrowseActionsForRelationWindowAsync(GameKey, PlaneKey, IsAxis);
+        if (list != null)
+        {
+            browse = list;
+            browseKey = key;
+        }
+        return list;
+    }
+
+    partial void OnSelectedGameFilterChanged(RelationWindowFilterOption? value)
+    {
+        if (fillingFilters)
+            return;
+        fillingFilters = true;
+        try
+        {
+            FillPlaneFilters(string.Empty);
+        }
+        finally
+        {
+            fillingFilters = false;
+        }
+        _ = FiltersChangedAsync(reloadCategories: true);
+    }
+
+    partial void OnSelectedPlaneFilterChanged(RelationWindowFilterOption? value)
+    {
+        if (!fillingFilters)
+            _ = FiltersChangedAsync(reloadCategories: true);
+    }
+
+    partial void OnSelectedCategoryFilterChanged(RelationWindowFilterOption? value)
+    {
+        if (!fillingFilters)
+            _ = FiltersChangedAsync(reloadCategories: false);
+    }
+
+    partial void OnOnlyUnusedChanged(bool value)
+    {
+        if (!fillingFilters)
+            _ = FiltersChangedAsync(reloadCategories: false);
+    }
+
+    private async Task FiltersChangedAsync(bool reloadCategories)
+    {
+        OnPropertyChanged(nameof(HasActiveFilter));
+        OnPropertyChanged(nameof(SearchWatermark));
+        if (reloadCategories)
+            await LoadCategoriesAsync(CategoryKey);
+        owner.RememberRelationWindowFilter(new RelationWindowFilterState(GameKey, PlaneKey, CategoryKey, OnlyUnused));
+        await SearchAsync();
+    }
+
+    [RelayCommand]
+    private async Task ClearFiltersAsync()
+    {
+        fillingFilters = true;
+        try
+        {
+            if (GameFilters.Count > 0)
+                SelectedGameFilter = GameFilters[0];
+            FillPlaneFilters(string.Empty);
+            OnlyUnused = false;
+        }
+        finally
+        {
+            fillingFilters = false;
+        }
+        await FiltersChangedAsync(reloadCategories: true);
+    }
+
+    // What is typed, in the chosen game / aircraft / category; nothing typed and a game chosen: its whole list (of the
+    // category). "Only unused": actions no relation of the profile has yet.
     [RelayCommand]
     private async Task SearchAsync()
     {
         int version = ++searchVersion;
         string query = (SearchText ?? string.Empty).Trim();
-        if (query.Length == 0)
+        if (query.Length == 0 && GameKey.Length == 0)
         {
             SearchResults.Clear();
+            StatusText = string.Empty;
             return;
         }
         IsSearching = true;
         try
         {
-            List<BuilderSearchResultItem> found = await owner.SearchActionsForRelationWindowAsync(query, IsAxis);
+            List<BuilderSearchResultItem> found;
+            if (query.Length > 0 || CategoryKey.Length > 0)
+                found = await owner.SearchActionsForRelationWindowAsync(query, IsAxis, GameKey, PlaneKey, CategoryKey);
+            else
+                found = (await BrowseAsync())?.Rows.ToList() ?? [];
             if (version != searchVersion)
                 return;
+            if (OnlyUnused)
+                found = found.Where(f => f.InRelations.Count == 0).ToList();
             SearchResults.Clear();
             foreach (BuilderSearchResultItem item in found)
                 SearchResults.Add(item);
-            StatusText = found.Count == 0 ? T("Nothing found for '{0}'.", query) : string.Empty;
+            StatusText = found.Count > 0 ? string.Empty
+                : query.Length > 0 ? T("Nothing found for '{0}'.", query)
+                : T("Nothing found for '{0}'.", CategoryKey.Length > 0 ? CategoryKey : PlaneKey.Length > 0 ? PlaneKey : SelectedGameFilter?.Label ?? string.Empty);
         }
         finally
         {
@@ -276,6 +479,21 @@ public sealed partial class RelationWindowViewModel : ObservableObject
 
     partial void OnIsLoadingChanged(bool value) => OnPropertyChanged(nameof(HasNoActions));
 }
+
+// One entry of a filter list of the window (key empty: "All ...").
+public sealed record RelationWindowFilterOption(string Key, string Label)
+{
+    public override string ToString() => Label;
+}
+
+// The filters a window was left with (kept in ui-settings.json for the next window).
+public sealed record RelationWindowFilterState(string Game, string Plane, string Category, bool OnlyUnused)
+{
+    public static readonly RelationWindowFilterState None = new(string.Empty, string.Empty, string.Empty, false);
+}
+
+// The whole list of one game (aircraft) and its categories (engine relations browse).
+public sealed record RelationWindowBrowse(IReadOnlyList<BuilderSearchResultItem> Rows, IReadOnlyList<string> Categories);
 
 // The data a relation window shows (MainWindowViewModel.LoadRelationWindowDataAsync).
 public sealed record RelationWindowData(bool IsAxis, string Groups, string Bind, IReadOnlyList<RelationWindowAction> Actions);

@@ -1253,16 +1253,29 @@
                                                                                 Command="{Binding #RootWindow.DataContext.AnswerDeviceCardQuestionCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding QuestionTip}">
                                                                             <Border Classes="chip warn"><TextBlock Text="{Binding QuestionChip}" /></Border>
                                                                         </Button>
+                                                                        <!-- (2.7.11) The picture bar and "Wrong device?" are folded away (used maybe once): this opens them for this card -->
+                                                                        <Button x:Name="DeviceCardPictureToggle" Classes="ghost" Padding="4,1" MinHeight="0" VerticalAlignment="Center" IsVisible="{Binding HasPictureOptions}"
+                                                                                Command="{Binding #RootWindow.DataContext.ToggleDeviceCardPictureOptionsCommand}" CommandParameter="{Binding}"
+                                                                                ToolTip.Tip="{l:T 'Show or hide this device\'s picture options: the original picture, your own picture or JoyPro\'s drawing, and Wrong device? when JoyPro took it for the wrong model.'}">
+                                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                                <Panel Width="11" Height="11" VerticalAlignment="Center">
+                                                                                    <PathIcon Data="{StaticResource Icon.ChevronDown}" Width="11" Height="11" Foreground="{DynamicResource JP.TextMutedBrush}" IsVisible="{Binding !PictureOptionsOpen}" />
+                                                                                    <PathIcon Data="{StaticResource Icon.ChevronUp}" Width="11" Height="11" Foreground="{DynamicResource JP.TextMutedBrush}" IsVisible="{Binding PictureOptionsOpen}" />
+                                                                                </Panel>
+                                                                                <TextBlock Text="{l:T 'Picture and model'}" FontSize="{DynamicResource JP.FontSize.11}" Foreground="{DynamicResource JP.TextMutedBrush}" VerticalAlignment="Center" />
+                                                                            </StackPanel>
+                                                                        </Button>
                                                                     </WrapPanel>
                                                                 </StackPanel>
                                                             </Grid>
                                                         </Button>
-                                                        <!-- The card's picture bar: the original picture, an own one, back to JoyPro's drawing -->
-                                                        <Border Margin="2,0,2,8" IsVisible="{Binding PictureChoice, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                        <!-- The card's picture bar: the original picture, an own one, back to JoyPro's drawing (2.7.11: only when
+                                                             opened with "Picture and model", or while a download runs or failed) -->
+                                                        <Border Margin="2,0,2,8" IsVisible="{Binding ShowsPictureBar}">
                                                             <controls:DevicePictureBar DataContext="{Binding PictureChoice}" Compact="True" />
                                                         </Border>
                                                         <!-- (2.7.7) JoyPro took it for the wrong model: pick the real one (remembered, a report is kept) -->
-                                                        <Button Classes="small" Margin="0,-4,0,8" IsVisible="{Binding Connected}" Content="{l:T 'Wrong device?'}"
+                                                        <Button Classes="small" Margin="0,-4,0,8" IsVisible="{Binding ShowsWrongDevice}" Content="{l:T 'Wrong device?'}"
                                                                 Command="{Binding #RootWindow.DataContext.ReportWrongDeviceCardCommand}" CommandParameter="{Binding}"
                                                                 ToolTip.Tip="{l:T 'JoyPro took this device for the wrong model: pick the real one from the device list. JoyPro remembers it and keeps a short report so the next version recognises it.'}" />
                                                         <!-- Asked once per device before the maker's photo is downloaded (DevicePhotoConsent) -->
@@ -2166,7 +2179,7 @@
                                                     <TextBlock Classes="h3" VerticalAlignment="Center" Margin="0,0,4,0" Text="{l:T 'Its actions ({0})', Arg0={Binding RelationNodes.Count}}"
                                                                ToolTip.Tip="{l:T 'Ctrl+click or Shift+click selects several actions (Ctrl+A all of them): copy, move or remove them together'}" />
                                                     <Button Classes="icon small accent" Tag="{StaticResource Icon.Lightbulb}" Content="{Binding SuggestMissingLabel}" Command="{Binding SuggestMissingCommand}"
-                                                            ToolTip.Tip="{l:T 'Expand this relation: the same function in the games and aircraft it does not have yet, without the actions other relations use (no AI). Tick, add.'}" />
+                                                            ToolTip.Tip="{l:T 'Only what this relation lacks: the same function in games and aircraft it has no action for yet (no AI). They come first in the tab Suggested for this relation.'}" />
                                                     <Button Classes="icon small" Tag="{StaticResource Icon.Wand}" Content="{l:T 'Expand with AI'}" Command="{Binding ExpandWithAiCommand}"
                                                             ToolTip.Tip="{l:T 'Opens the JoyPro assistant for this relation: say in your own words what else belongs in it, or what does not, and it adds or removes it (one Undo per answer)'}" />
                                                     <Button x:Name="RelationDuplicateButton" Classes="icon small" Tag="{StaticResource Icon.Copy}" Content="{l:T 'Duplicate'}"
@@ -2402,7 +2415,7 @@
                                                           ToolTip.Tip="{l:T 'Search every game and aircraft at once, tick what belongs and add it with one click (Ctrl+Shift+F)'}" />
                                             <ToggleButton Classes="icon" Tag="{StaticResource Icon.Lightbulb}" Content="{Binding BuilderSuggestedTabLabel}" IsChecked="{Binding IsBuilderSuggestedPanel, Mode=OneWay}"
                                                           Command="{Binding ShowBuilderSuggestedCommand}" IsEnabled="{Binding HasRelationSelected}"
-                                                          ToolTip.Tip="{l:T 'What means the same in your other games and aircraft, from JoyPro\'s function catalog, each with the reason'}" />
+                                                          ToolTip.Tip="{l:T 'Everything JoyPro suggests to add to this relation, each with the reason: first the missing games and aircraft, then actions other relations use and more for aircraft already in it (no AI)'}" />
                                             <ToggleButton Classes="icon" Tag="{StaticResource Icon.Database}" Content="{l:T 'Catalog'}" IsChecked="{Binding IsBuilderCatalogPanel, Mode=OneWay}"
                                                           Command="{Binding OpenCatalogCommand}"
                                                           ToolTip.Tip="{l:T 'Browse everything a game or aircraft has, by its own categories, and see what is bound already: tick what you want and add it'}" />
@@ -2425,7 +2438,7 @@
                                         <Grid Grid.Row="2" IsVisible="{Binding IsBuilderAddPanel}" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="6" MinHeight="0">
                                             <!-- The search, the kind (a relation holds axes or buttons) and the aircraft; on a narrow pane the
                                                  filters go below the search (Views/Controls/SearchRow.cs) -->
-                                            <controls:SearchRow Spacing="6" FirstMinWidth="200">
+                                            <controls:SearchRow Spacing="6" FirstMinWidth="240">
                                                 <TextBox x:Name="RelationNodeSearchTextBox" Classes="search" Text="{Binding BuilderSearchText}" KeyDown="RelationNodeSearchTextBoxKeyDown"
                                                          Watermark="{l:T 'What does it do? throttle, flare, gear ...'}"
                                                          ToolTip.Tip="{l:T 'Searches the actions of every game and aircraft while you type: the words of the title, the function and its synonyms (throttle also finds thrust and the helicopter collective)'}" />
@@ -2460,9 +2473,6 @@
                                                         </Flyout>
                                                     </Button.Flyout>
                                                 </Button>
-                                                <Button Classes="icon small" Tag="{StaticResource Icon.Database}" Content="{l:T 'Open catalog'}" Command="{Binding OpenCatalogCommand}"
-                                                        VerticalAlignment="Center"
-                                                        ToolTip.Tip="{l:T 'Browse every action of a game or aircraft by its categories (not only what the search finds)'}" />
                                             </controls:SearchRow>
                                             <!-- The picked aircraft and the games of the result (none ticked = every game): they wrap, never scroll sideways -->
                                             <ItemsControl Grid.Row="1" ItemsSource="{Binding BuilderSearchPlanes}" IsVisible="{Binding HasBuilderSearchPlanes}">
@@ -2567,13 +2577,9 @@
                                             <!-- The empty box (an opened relation starts with it): where to start, not an empty list -->
                                             <StackPanel x:Name="BuilderSearchStart" Grid.Row="4" Spacing="8" Margin="0,8,0,0" MaxWidth="620" HorizontalAlignment="Left" VerticalAlignment="Top"
                                                         IsVisible="{Binding ShowBuilderSearchStart}">
-                                                <TextBlock Text="{Binding BuilderSearchStartText}" TextWrapping="Wrap" />
-                                                <WrapPanel ItemSpacing="6" LineSpacing="4">
-                                                    <Button Classes="icon small" Tag="{StaticResource Icon.Lightbulb}" Content="{Binding BuilderSuggestedTabLabel}" Command="{Binding ShowBuilderSuggestedCommand}"
-                                                            IsVisible="{Binding HasRelationSelected}" ToolTip.Tip="{l:T 'What JoyPro suggests for the open relation by itself, without typing'}" />
-                                                    <Button Classes="icon small" Tag="{StaticResource Icon.Database}" Content="{l:T 'Open catalog'}" Command="{Binding OpenCatalogCommand}"
-                                                            ToolTip.Tip="{l:T 'Browse every action of a game or aircraft by its categories (not only what the search finds)'}" />
-                                                </WrapPanel>
+                                                <!-- Only a short pointer to the tabs above (Suggested for this relation, Catalog): no second set of
+                                                     buttons for them (2.7.11: the tester saw each entry two or three times) -->
+                                                <TextBlock x:Name="BuilderSearchStartText" Text="{Binding BuilderSearchStartText}" TextWrapping="Wrap" />
                                             </StackPanel>
                                             <ScrollViewer x:Name="BuilderSearchScroll" Grid.Row="4" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MinHeight="0">
                                                 <ItemsControl x:Name="BuilderSearchList" ItemsSource="{Binding BuilderSearchRows}" Margin="0,0,12,0">
@@ -3176,20 +3182,28 @@
                                             ToolTip.Tip="{l:T 'Removes the selected bind\'s input from every relation that uses it'}" />
                                     <Button Classes="icon" Tag="{StaticResource Icon.Keycap}" Command="{Binding GoModifiersCommand}" Content="{l:T 'Modifiers'}"
                                             ToolTip.Tip="{l:T 'The modifier library: rename, delete, see where they are used'}" />
-                                    <ToggleButton Classes="icon" Tag="{StaticResource Icon.Joystick}" Command="{Binding ToggleAutoAssignPanelCommand}" IsChecked="{Binding IsAutoAssignPanelOpen, Mode=OneWay}" IsVisible="{Binding ShowAutoTools}"
+                                    <ToggleButton Classes="icon" Tag="{StaticResource Icon.Joystick}" Command="{Binding ToggleAutoAssignPanelCommand}" IsChecked="{Binding IsAutoAssignPanelOpen, Mode=OneWay}" IsVisible="{Binding ShowBindSetupButtons}"
                                                   Content="{l:T 'Put relations on my buttons automatically...'}"
                                                   ToolTip.Tip="{l:T 'Auto Assign: JoyPro binds your relations to fitting controls of your devices (TMS on the TMS hat, gear on the gear lever). Preview first; nothing changes until Apply.'}" />
                                     <!-- Lay out with AI (docs/layout-with-ai.md): preferences in plain words, a preview of every change, Apply / Undo. -->
-                                    <ToggleButton Classes="icon accent" Tag="{StaticResource Icon.Wand}" Command="{Binding ToggleLayoutPanelCommand}" IsChecked="{Binding IsLayoutPanelOpen, Mode=OneWay}" IsVisible="{Binding ShowAutoTools}"
+                                    <ToggleButton Classes="icon accent" Tag="{StaticResource Icon.Wand}" Command="{Binding ToggleLayoutPanelCommand}" IsChecked="{Binding IsLayoutPanelOpen, Mode=OneWay}" IsVisible="{Binding ShowBindSetupButtons}"
                                                   Content="{l:T 'Lay out with AI...'}"
                                                   ToolTip.Tip="{l:T 'Say in your words how you like your controls (throttle and left-hand stick, trim on the hat, curves softer for helis); JoyPro lays out binds, curves, force feedback and vJoy and shows every change before anything is applied.'}" />
                                     <!-- Setup wizard (docs/setup-wizard.md): relations and binds for the watched games, device roles, priorities. -->
-                                    <Button Classes="icon" Tag="{StaticResource Icon.Wand}" Command="{Binding OpenSetupWizardCommand}" Content="{l:T 'Set up my devices automatically...'}" IsVisible="{Binding ShowAutoTools}"
+                                    <!-- The three setup buttons only while something is left to set up (ShowBindSetupButtons); always in More. -->
+                                    <Button Classes="icon" Tag="{StaticResource Icon.Wand}" Command="{Binding OpenSetupWizardCommand}" Content="{l:T 'Set up my devices automatically...'}" IsVisible="{Binding ShowBindSetupButtons}"
                                             ToolTip.Tip="{l:T 'Setup wizard: relations and binds for the games you watch in one go (device roles, aircraft priorities, modifiers, where functions go), then you review before anything changes'}" />
                                 </WrapPanel>
-                                <Button Grid.Column="1" Classes="icon" Tag="{StaticResource Icon.More}" Content="{l:T 'More'}" ToolTip.Tip="{l:T 'Refresh, import and export binds, save'}">
+                                <Button Grid.Column="1" Classes="icon" Tag="{StaticResource Icon.More}" Content="{l:T 'More'}" ToolTip.Tip="{l:T 'Setup tools, refresh, import and export binds, save'}">
                                     <Button.Flyout>
                                         <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                            <MenuItem Header="{l:T 'Put relations on my buttons automatically...'}" Command="{Binding StartAutoAssignCommand}" IsVisible="{Binding ShowAutoTools}"
+                                                      ToolTip.Tip="{l:T 'Auto Assign: JoyPro binds your relations to fitting controls of your devices (TMS on the TMS hat, gear on the gear lever). Preview first; nothing changes until Apply.'}" />
+                                            <MenuItem Header="{l:T 'Lay out with AI...'}" Command="{Binding OpenLayoutPanelCommand}" IsVisible="{Binding ShowAutoTools}"
+                                                      ToolTip.Tip="{l:T 'Say in your words how you like your controls (throttle and left-hand stick, trim on the hat, curves softer for helis); JoyPro lays out binds, curves, force feedback and vJoy and shows every change before anything is applied.'}" />
+                                            <MenuItem Header="{l:T 'Set up my devices automatically...'}" Command="{Binding OpenSetupWizardCommand}" IsVisible="{Binding ShowAutoTools}"
+                                                      ToolTip.Tip="{l:T 'Setup wizard: relations and binds for the games you watch in one go (device roles, aircraft priorities, modifiers, where functions go), then you review before anything changes'}" />
+                                            <Separator IsVisible="{Binding ShowAutoTools}" />
                                             <MenuItem Header="{l:T 'Refresh binds'}" Command="{Binding RefreshBindsCommand}" />
                                             <MenuItem Header="{l:T 'Show selected in output'}" Command="{Binding ShowSelectedBindCommand}" />
                                             <MenuItem Header="{l:T 'Replace the selected bind\'s device...'}" Command="{Binding OpenReplaceDeviceCommand}" CommandParameter="{Binding SelectedBind.Device}"
@@ -3717,14 +3731,18 @@
                                         </Grid>
                                     </Border>
 
-                                    <!-- The peek at the relation's actions: per game, title, aircraft, axis / button (read-only) -->
+                                    <!-- The peek at the relation's actions: per game, title, aircraft, axis / button; Move..., the bin Remove
+                                         (asks first) and Add action... (the relation window's search) without going to Relations (GitHub #16). -->
                                     <Border x:Name="BindPeekPanel" Classes="surface" Padding="12,8" IsVisible="{Binding HasBindSelected}">
                                         <StackPanel Spacing="6">
-                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
                                                 <TextBlock Classes="h3" Text="{Binding BindPeekTitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                                <Button Grid.Column="1" Classes="small ghost" Content="{l:T 'Open in Relations'}" Command="{Binding OpenBindPeekInRelationsCommand}"
+                                                <ToggleButton x:Name="BindPeekAddButton" Grid.Column="1" Classes="icon small ghost" Tag="{StaticResource Icon.Plus}" Content="{l:T 'Add action...'}"
+                                                              Command="{Binding ToggleBindPeekAddCommand}" IsChecked="{Binding IsBindPeekAddOpen, Mode=OneWay}"
+                                                              ToolTip.Tip="{l:T 'Search every game for an action and add it to this relation, here on the Binds page'}" />
+                                                <Button Grid.Column="2" Classes="small ghost" Content="{l:T 'Open in Relations'}" Command="{Binding OpenBindPeekInRelationsCommand}" IsVisible="{Binding !RelationWindowsMode}"
                                                         ToolTip.Tip="{l:T 'Opens this relation in the relation editor to change its actions'}" />
-                                                <Button Grid.Column="2" Classes="small ghost" Content="{Binding BindPeekToggleText}" Command="{Binding ToggleBindPeekCommand}"
+                                                <Button Grid.Column="3" Classes="small ghost" Content="{Binding BindPeekToggleText}" Command="{Binding ToggleBindPeekCommand}"
                                                         ToolTip.Tip="{l:T 'Show or hide the actions of this relation'}" />
                                             </Grid>
                                             <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsBindPeekOpen}">
@@ -3740,7 +3758,7 @@
                                                                     <ItemsControl.ItemTemplate>
                                                                         <DataTemplate x:DataType="vm:BindPeekAction">
                                                                             <StackPanel Spacing="1" Margin="0,1" Classes.searchHit="{Binding IsSearchHit}">
-                                                                                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                                                                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
                                                                                     <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Title}" />
                                                                                     <Button Grid.Column="1" Classes="small ghost" Padding="4,0" Content="{Binding PlanesText}" IsVisible="{Binding HasPlanes}"
                                                                                             Command="{Binding ToggleExpandedCommand}" ToolTip.Tip="{l:T 'Show the aircraft'}" />
@@ -3748,6 +3766,9 @@
                                                                                     <Button Grid.Column="3" Classes="small ghost" Padding="4,0" Content="{l:T 'Move...'}"
                                                                                             Command="{Binding #RootWindow.DataContext.OpenMoveActionForPeekCommand}" CommandParameter="{Binding}"
                                                                                             ToolTip.Tip="{l:T 'Only one action goes to another button; the other actions stay on this one'}" />
+                                                                                    <Button Grid.Column="4" Classes="icon small ghost" Padding="4,0" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove'}"
+                                                                                            Command="{Binding #RootWindow.DataContext.RemoveBindPeekActionCommand}" CommandParameter="{Binding}"
+                                                                                            ToolTip.Tip="{l:T 'Takes this action out of the relation (asks first; Ctrl+Z undoes it)'}" />
                                                                                 </Grid>
                                                                                 <TextBlock Classes="caption" Text="{Binding PlaneNames}" TextWrapping="Wrap" IsVisible="{Binding IsExpanded}" />
                                                                             </StackPanel>
@@ -3759,7 +3780,40 @@
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
                                             </ScrollViewer>
-                                            <TextBlock Classes="caption" Text="{l:T 'No actions in this relation yet: add them in Relations.'}" IsVisible="{Binding ShowBindPeekEmpty}" />
+                                            <TextBlock Classes="caption" Text="{l:T 'No actions in this relation yet: Add action... puts some in.'}" IsVisible="{Binding ShowBindPeekEmpty}" />
+                                            <!-- Add action...: the relation window's search (every game, the relation's kind), Add puts the hit in -->
+                                            <StackPanel x:Name="BindPeekAddPanel" Spacing="4" IsVisible="{Binding ShowBindPeekAdd}">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                                    <TextBox x:Name="BindPeekSearchBox" Classes="search" Text="{Binding BindPeekSearchText}" Watermark="{l:T 'Search every game'}">
+                                                        <TextBox.KeyBindings>
+                                                            <KeyBinding Gesture="Enter" Command="{Binding SearchBindPeekActionsCommand}" />
+                                                        </TextBox.KeyBindings>
+                                                    </TextBox>
+                                                    <Button Grid.Column="1" Classes="small" Content="{l:T 'Search'}" Command="{Binding SearchBindPeekActionsCommand}" />
+                                                    <Button Grid.Column="2" Classes="icon small ghost" Tag="{StaticResource Icon.Close}" Content="{l:T 'Close'}" Command="{Binding ToggleBindPeekAddCommand}"
+                                                            ToolTip.Tip="{l:T 'Close the action search'}" />
+                                                </Grid>
+                                                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBindPeekSearching}" />
+                                                <TextBlock Classes="caption" Text="{Binding BindPeekAddStatus}" TextWrapping="Wrap" IsVisible="{Binding HasBindPeekAddStatus}" />
+                                                <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                                    <ItemsControl x:Name="BindPeekSearchList" ItemsSource="{Binding BindPeekSearchResults}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="models:BuilderSearchResultItem">
+                                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,1">
+                                                                    <Border Classes="chip" VerticalAlignment="Center"><TextBlock Text="{Binding GameName}" /></Border>
+                                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                        <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding IdTip}" />
+                                                                        <TextBlock Classes="caption" Text="{Binding PlanesText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PlanesTooltip}" />
+                                                                    </StackPanel>
+                                                                    <Button Grid.Column="2" Classes="small" Content="{l:T 'Add'}" VerticalAlignment="Center"
+                                                                            Command="{Binding #RootWindow.DataContext.AddBindPeekActionCommand}" CommandParameter="{Binding}"
+                                                                            ToolTip.Tip="{l:T 'Adds this action to the relation (Ctrl+Z undoes it)'}" />
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </ScrollViewer>
+                                            </StackPanel>
                                         </StackPanel>
                                     </Border>
 
@@ -8842,7 +8896,7 @@
                 <Border IsVisible="{Binding HasGameSyncChanges}" ZIndex="100" HorizontalAlignment="Center" VerticalAlignment="Center"
                         MaxWidth="1000" MaxHeight="660" Margin="24" Padding="14" CornerRadius="12" BorderBrush="{DynamicResource JP.AccentBrush}" BorderThickness="2"
                         Background="{DynamicResource SystemControlBackgroundAltHighBrush}" BoxShadow="0 8 32 0 #80000000">
-                    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="8">
+                    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="8">
                         <TextBlock Text="{Binding GameSyncTitle}" FontSize="{DynamicResource JP.FontSize.18}" FontWeight="Bold" TextWrapping="Wrap" />
                         <StackPanel Grid.Row="1" Spacing="8">
                             <!-- Which profile the changes go into and when the game changed them (2.7.8). -->
@@ -8857,7 +8911,14 @@
                                 <TextBlock Text="{Binding GameSyncMassRemovalWarning}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource JP.DangerTextBrush}" />
                             </Border>
                         </StackPanel>
-                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <!-- (2.7.11) Tick or untick every change at once (as the aircraft lists' All / None) -->
+                        <StackPanel x:Name="GameSyncSelectButtons" Grid.Row="2" Orientation="Horizontal" Spacing="6">
+                            <Button Content="{l:T 'All'}" Command="{Binding SelectAllGameChangesCommand}" Padding="8,2" FontSize="{DynamicResource JP.FontSize.11}"
+                                    ToolTip.Tip="{l:T 'Tick every change'}" />
+                            <Button Content="{l:T 'None'}" Command="{Binding SelectNoGameChangesCommand}" Padding="8,2" FontSize="{DynamicResource JP.FontSize.11}"
+                                    ToolTip.Tip="{l:T 'Untick every change; then tick the ones you want'}" />
+                        </StackPanel>
+                        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding GameSyncChanges}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:GameSyncChangeItem">
@@ -8879,8 +8940,8 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </ScrollViewer>
-                        <TextBlock Grid.Row="3" Text="{Binding GameSyncStatus}" TextWrapping="Wrap" Foreground="{DynamicResource JP.DangerTextBrush}" IsVisible="{Binding GameSyncStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                        <WrapPanel Grid.Row="4" IsVisible="{Binding GameSyncMassRemoval}">
+                        <TextBlock Grid.Row="4" Text="{Binding GameSyncStatus}" TextWrapping="Wrap" Foreground="{DynamicResource JP.DangerTextBrush}" IsVisible="{Binding GameSyncStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <WrapPanel Grid.Row="5" IsVisible="{Binding GameSyncMassRemoval}">
                             <Button Command="{Binding IgnoreGameChangesCommand}" Content="{l:T 'Keep my JoyPro binds'}" Classes="accent" IsDefault="{Binding GameSyncMassRemoval}" Margin="0,0,8,0" IsEnabled="{Binding CanRun}"
                                     ToolTip.Tip="{l:T 'The profile stays as it is; the next export writes it over the game\'s changes'}" />
                             <Button Command="{Binding PostponeGameChangesCommand}" Content="{l:T 'Not now'}" Margin="0,0,8,0"
@@ -8888,7 +8949,7 @@
                             <Button Command="{Binding TakeOverGameChangesCommand}" Content="{l:T 'Take over anyway'}" IsEnabled="{Binding CanRun}"
                                     ToolTip.Tip="{l:T 'The ticked changes go into the chosen relations'}" />
                         </WrapPanel>
-                        <WrapPanel Grid.Row="4" IsVisible="{Binding !GameSyncMassRemoval}">
+                        <WrapPanel Grid.Row="5" IsVisible="{Binding !GameSyncMassRemoval}">
                             <Button Command="{Binding TakeOverGameChangesCommand}" Content="{l:T 'Take over'}" Classes="accent" Margin="0,0,8,0" IsEnabled="{Binding CanRun}"
                                     ToolTip.Tip="{l:T 'The ticked changes go into the chosen relations'}" />
                             <Button Command="{Binding PostponeGameChangesCommand}" Content="{l:T 'Not now'}" Margin="0,0,8,0"

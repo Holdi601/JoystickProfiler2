@@ -49,6 +49,19 @@ public partial class MainWindow : Window
 
     private static string LayoutFilePath => Path.Combine(JoyPro.Gui.Services.AppInfo.SettingsFolder, "ui-layout.json");
 
+    // A double-click on a Binds row (not on a button or box in it) opens its relation's window in the JoyPro 1 mode.
+    private void BindsListDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm || !vm.RelationWindowsMode)
+            return;
+        Visual? source = e.Source as Visual;
+        if (source?.FindAncestorOfType<Button>(includeSelf: true) != null || source?.FindAncestorOfType<TextBox>(includeSelf: true) != null ||
+            source?.FindAncestorOfType<ComboBox>(includeSelf: true) != null)
+            return;
+        if (source?.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext is JoyPro.Gui.Models.BindListItem row && vm.OpenBindRowOnDoubleClick(row))
+            e.Handled = true;
+    }
+
     public MainWindow()
     {
         InitializeComponent();
@@ -64,6 +77,8 @@ public partial class MainWindow : Window
         RelationNodeList.AddHandler(DragDrop.DropEvent, RelationNodeListDrop);
         // Before the list's own arrow keys (which would move the selection instead).
         RelationNodeList.AddHandler(KeyDownEvent, RelationNodeListKeyDown, RoutingStrategies.Tunnel);
+        // JoyPro 1 relation windows: a double-click on a bind row opens the relation's window.
+        BindsListBox.DoubleTapped += BindsListDoubleTapped;
         // The fold "Other aircraft (n)" under the Games filter is a header row, not a card (Styles: ListBoxItem.groupHeader).
         RelationNodeList.ContainerPrepared += (_, e) =>
             e.Container.Classes.Set("groupHeader", (e.Container as ContentControl)?.Content is JoyPro.Gui.Models.RelationNodeOthersHeader);
@@ -621,6 +636,7 @@ public partial class MainWindow : Window
             observedViewModel.LayoutWindowRequested -= OnLayoutWindowRequested;
             observedViewModel.NewRelationFormRequested -= OnNewRelationFormRequested;
             observedViewModel.AssistantFocusRequested -= OnAssistantFocusRequested;
+            observedViewModel.BindPeekSearchFocusRequested -= OnBindPeekSearchFocusRequested;
             observedViewModel.SettingsSectionFocusRequested -= OnSettingsSectionFocusRequested;
             observedViewModel.AssistantMessages.CollectionChanged -= OnAssistantMessagesChanged;
             observedViewModel.FollowInputActivity -= OnFollowInputActivity;
@@ -674,6 +690,7 @@ public partial class MainWindow : Window
             observedViewModel.LayoutWindowRequested += OnLayoutWindowRequested;
             observedViewModel.NewRelationFormRequested += OnNewRelationFormRequested;
             observedViewModel.AssistantFocusRequested += OnAssistantFocusRequested;
+            observedViewModel.BindPeekSearchFocusRequested += OnBindPeekSearchFocusRequested;
             observedViewModel.SettingsSectionFocusRequested += OnSettingsSectionFocusRequested;
             observedViewModel.AssistantMessages.CollectionChanged += OnAssistantMessagesChanged;
             observedViewModel.FollowInputActivity += OnFollowInputActivity;
@@ -1724,6 +1741,19 @@ public partial class MainWindow : Window
         {
             AssistantInputBox.Focus();
             AssistantInputBox.CaretIndex = AssistantInputBox.Text?.Length ?? 0;
+        }, DispatcherPriority.Loaded);
+    }
+
+    // The Binds page's "Add action...": the cursor goes into its search box.
+    private void OnBindPeekSearchFocusRequested(object? sender, EventArgs e)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (this.FindControl<TextBox>("BindPeekSearchBox") is { } box)
+            {
+                box.Focus();
+                box.CaretIndex = box.Text?.Length ?? 0;
+            }
         }, DispatcherPriority.Loaded);
     }
 

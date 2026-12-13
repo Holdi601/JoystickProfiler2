@@ -11154,6 +11154,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasAnyBinds));
         OnPropertyChanged(nameof(HasNoBinds));
         OnPropertyChanged(nameof(HasNoBindMatches));
+        OnPropertyChanged(nameof(ShowBindSetupButtons));
     }
 
     // Relations exist, the filters hide every one.
@@ -12514,6 +12515,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             ShowStatisticsPage = state.ShowStatisticsPage;
             MinimalistMode = state.MinimalistMode;
             RelationWindowsMode = state.RelationWindowsMode;
+            relationWindowFilter = new RelationWindowFilterState(state.RelationWindowGame ?? string.Empty, state.RelationWindowPlane ?? string.Empty,
+                state.RelationWindowCategory ?? string.Empty, state.RelationWindowOnlyUnused);
             UseUsageStyle = state.UsageStyle ?? true;
             SupportIncludeProfile = state.SupportIncludeProfile ?? true;
             BuilderShowSameMeaning = state.AddActionsSameMeaning ?? true;
@@ -12607,6 +12610,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 ShowStatisticsPage = ShowStatisticsPage,
                 MinimalistMode = MinimalistMode,
                 RelationWindowsMode = RelationWindowsMode,
+                RelationWindowGame = relationWindowFilter.Game,
+                RelationWindowPlane = relationWindowFilter.Plane,
+                RelationWindowCategory = relationWindowFilter.Category,
+                RelationWindowOnlyUnused = relationWindowFilter.OnlyUnused,
                 UsageStyle = UseUsageStyle,
                 SupportIncludeProfile = SupportIncludeProfile,
                 AddActionsSameMeaning = BuilderShowSameMeaning,
@@ -12905,6 +12912,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         public bool MinimalistMode { get; set; }
 
         public bool RelationWindowsMode { get; set; }
+
+        // The action search filters of the relation windows (MainWindowViewModel.RelationWindows.cs), the last ones used.
+        public string? RelationWindowGame { get; set; }
+
+        public string? RelationWindowPlane { get; set; }
+
+        public string? RelationWindowCategory { get; set; }
+
+        public bool RelationWindowOnlyUnused { get; set; }
 
         public bool? UsageStyle { get; set; }
 

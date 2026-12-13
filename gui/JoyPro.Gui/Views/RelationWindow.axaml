@@ -102,13 +102,24 @@
             </Border>
 
             <Border Grid.Column="2" Classes="surface tight">
-                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6">
+                <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="6">
                     <TextBlock Classes="h3" Text="{l:T 'Add action'}" />
                     <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                        <TextBox x:Name="RelationSearchBox" Classes="search" Text="{Binding SearchText}" Watermark="{l:T 'Search every game'}" />
+                        <TextBox x:Name="RelationSearchBox" Classes="search" Text="{Binding SearchText}" Watermark="{Binding SearchWatermark}" />
                         <Button Grid.Column="1" Content="{l:T 'Search'}" Command="{Binding SearchCommand}" />
                     </Grid>
-                    <ListBox x:Name="RelationSearchResults" Grid.Row="2" ItemsSource="{Binding SearchResults}" Classes="compact" Background="Transparent">
+                    <!-- Filters (as in JoyPro 1): game, its aircraft, the category, only unused. A game alone lists all of it. -->
+                    <WrapPanel x:Name="RelationFilterBar" Grid.Row="2" Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
+                        <ComboBox x:Name="RelationGameFilter" ItemsSource="{Binding GameFilters}" SelectedItem="{Binding SelectedGameFilter}" MinWidth="130" MaxWidth="320" />
+                        <ComboBox x:Name="RelationPlaneFilter" ItemsSource="{Binding PlaneFilters}" SelectedItem="{Binding SelectedPlaneFilter}" MinWidth="130" MaxWidth="260"
+                                  IsVisible="{Binding ShowPlaneFilter}" />
+                        <ComboBox x:Name="RelationCategoryFilter" ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding SelectedCategoryFilter}" MinWidth="130" MaxWidth="240"
+                                  IsVisible="{Binding ShowCategoryFilter}" />
+                        <CheckBox x:Name="RelationOnlyUnusedFilter" Content="{l:T 'Only free'}" IsChecked="{Binding OnlyUnused}" VerticalAlignment="Center"
+                                  ToolTip.Tip="{l:T 'Only actions no relation uses yet'}" />
+                        <Button Classes="small" Content="{l:T 'Clear filters'}" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasActiveFilter}" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <ListBox x:Name="RelationSearchResults" Grid.Row="3" ItemsSource="{Binding SearchResults}" Classes="compact" Background="Transparent">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="models:BuilderSearchResultItem">
                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">

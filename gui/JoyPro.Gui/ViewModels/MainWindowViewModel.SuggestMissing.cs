@@ -54,10 +54,12 @@ public sealed partial class MainWindowViewModel
 
     public string BuilderAddTickedLabel => T("Add ticked ({0})", BuilderTickedCount);
 
-    // The open relation's header button: "Suggest missing (12)".
+    // The open relation's header button: "Missing games and aircraft (12)" (until 2.7.10 "Suggest missing (12)", which
+    // testers could not tell from the tab "Suggested for this relation (n)": the tab holds everything JoyPro suggests,
+    // this button only what the relation lacks, listed first in that tab).
     public string SuggestMissingLabel => allBuilderSuggestions.Count > 0 || !IsBuilderSuggestLoading
-        ? (BuilderMissingCount > 0 ? T("Suggest missing ({0})", BuilderMissingCount) : T("Suggest missing"))
-        : T("Suggest missing");
+        ? (BuilderMissingCount > 0 ? T("Missing games and aircraft ({0})", BuilderMissingCount) : T("Missing games and aircraft"))
+        : T("Missing games and aircraft");
 
     private void RebuildBuilderSuggestionSections()
     {
@@ -127,7 +129,7 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(SuggestMissingLabel));
     }
 
-    // The open relation's "Suggest missing": the suggestions panel, freshly asked.
+    // The open relation's "Missing games and aircraft": the suggestions panel, freshly asked.
     [RelayCommand]
     internal async Task SuggestMissingAsync()
     {

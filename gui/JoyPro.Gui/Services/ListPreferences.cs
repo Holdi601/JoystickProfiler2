@@ -46,6 +46,10 @@ public sealed class ListPreferences
     // Installed modules / games ("GAME|key") whose "Expand your relations" card the user answered with "Not now".
     public List<string> ExpandDismissedTargets { get; set; } = [];
 
+    // (2.7.11) The Start page's device cards whose picture options (picture bar, "Wrong device?") the user opened: the
+    // devices' names (with their instance GUID). Folded away by default.
+    public List<string> DeviceCardPicturesOpen { get; set; } = [];
+
     // The Expand window: the local AI as second opinion, and which kinds of plan lines are shown.
     public bool ExpandAskAi { get; set; }
 
@@ -73,6 +77,7 @@ public sealed class ListPreferences
                     loaded.KeptAircraft ??= [];
                     loaded.WatcherHintShownGames ??= [];
                     loaded.ExpandDismissedTargets ??= [];
+                    loaded.DeviceCardPicturesOpen ??= [];
                     loaded.Sorts = new Dictionary<string, List<string>>(loaded.Sorts ?? [], StringComparer.OrdinalIgnoreCase);
                     loaded.AxisCurveTicks = new Dictionary<string, List<string>>(loaded.AxisCurveTicks ?? [], StringComparer.OrdinalIgnoreCase);
                     return loaded;

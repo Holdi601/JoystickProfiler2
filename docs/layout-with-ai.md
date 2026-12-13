@@ -11,7 +11,8 @@ It works offline. JoyPro's phrase rules read the words, and the planner of Auto 
 it turns sentences the rules do not understand into phrases they do, including sentences in other languages. It never
 changes anything itself.
 
-- GUI: Binds > **Lay out with AI...**
+- GUI: Binds > **Lay out with AI...** (a big button while relations are unbound or the profile is empty, always in the
+  page's **More** menu)
 - CLI: `engine arrange ask | apply | prefs` (see [CLI](#cli) below)
 - Code: `engine/SetupWizard/LayoutPhrases.cs` (the phrase rules, plain C#, linked into the GUI's tests),
   `engine/EngineLayout.cs` (preview, changes, apply, the preferences in the profile, the AI step),

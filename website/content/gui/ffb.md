@@ -240,8 +240,8 @@ to save under your own name.
 
 <!-- entry: FfbTelemetrySetupCommand -->
 **Telemetry export** of the selected game: **Install** adds JoyPro's telemetry export to the game (the game file is
-backed up first; other exports keep working), **Remove** takes it out again, **Dry run** shows what Install would
-change. Close the game first. War Thunder needs none. Engine: [[cli:ffb telemetry setup]].
+backed up first; other exports keep working), **Remove** (the bin) asks first, then takes it out again, **Dry run**
+shows what Install would change. Close the game first. War Thunder needs none. Engine: [[cli:ffb telemetry setup]].
 
 <!-- entry: RefreshGraphFilesCommand -->
 Graph editor: **Rescan** reads the Graphs folder again, for example after you copied a graph file into it.

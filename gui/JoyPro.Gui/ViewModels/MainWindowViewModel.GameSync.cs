@@ -533,6 +533,21 @@ public sealed partial class MainWindowViewModel
 
     private static bool StatusSaysChanged(string output) => SyncOutput.StatusSaysChanged(output);
 
+    // (2.7.11) All / None above the list: tick or untick every change (Take over then takes only the ticked ones).
+    [RelayCommand]
+    private void SelectAllGameChanges()
+    {
+        foreach (GameSyncChangeItem item in GameSyncChanges)
+            item.IsSelected = true;
+    }
+
+    [RelayCommand]
+    private void SelectNoGameChanges()
+    {
+        foreach (GameSyncChangeItem item in GameSyncChanges)
+            item.IsSelected = false;
+    }
+
     // Take over: the ticked changes go into the chosen relations (sync apply); unticked ones count as ignored.
     [RelayCommand]
     private async Task TakeOverGameChangesAsync()

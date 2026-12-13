@@ -6,7 +6,8 @@ shows you how it did it. You review everything before your profile changes. It r
 give the same plan.
 
 - GUI: the Start page's auto setup card (below), Start page > `Your games` > **Set up my devices automatically...**, or Binds >
-  **Set up my devices automatically...**. User guide:
+  **Set up my devices automatically...** (a big button while relations are unbound or the profile is empty, always in
+  the Binds page's **More** menu). User guide:
   [GUI wiki](../gui/docs/GUI_USER_WIKI.md#setup-wizard).
 - CLI: `engine setup devices | aircraft | plan | apply | render` (below; [CLI wiki](../engine/docs/ENGINE_CLI_WIKI.md)).
 - Code: `engine/SetupWizard/*.cs` (the planner, plain C# 7.3, compiled into the engine and linked into the GUI),

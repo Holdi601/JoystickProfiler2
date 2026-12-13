@@ -68,7 +68,8 @@ kind filter shows one kind; the order (By relation, By aircraft, By game, By con
 - **Caused by**: when the profile history knows which change brought a problem, the card says so ("Caused by: Manage
   with AI (366 relation changes) on 21.10.2026").
 - **Unknown commands**: a command the aircraft's current list no longer has (an old module version, a mod that is not
-  installed) is marked "unknown command"; More offers **Remove the unknown command** and **Find similar**.
+  installed) is marked "unknown command"; More offers **Remove the unknown command** (the bin: it asks first and names
+  the commands) and **Find similar**.
 - **Vehicle classes**: in games without aircraft lists (War Thunder, MSFS, Arma) a plane's throttle and a helicopter's
   collective on one axis are no error; only actions of the same vehicle class conflict.
 :::

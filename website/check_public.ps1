@@ -11,6 +11,7 @@ if (-not (Test-Path $exporter)) { throw "tools\export_public.ps1 not found (it s
 $stage = Join-Path ([System.IO.Path]::GetTempPath()) ("joypro-site-check-" + [Guid]::NewGuid().ToString("N"))
 try {
     $count = 0
+    $issueRefs = @()
     foreach ($file in Get-ChildItem -Path $dist -Recurse -File) {
         $ext = $file.Extension.ToLowerInvariant()
         if ($ext -notin @(".html", ".js", ".css", ".json", ".svg", ".txt")) { continue }
@@ -23,6 +24,13 @@ try {
         $text = [System.IO.File]::ReadAllText($file.FullName)
         if ($ext -eq ".html") { $text = [System.Net.WebUtility]::HtmlDecode(($text -replace '<[^>]+>', ' ')) }
         [System.IO.File]::WriteAllText($target, $text)
+        # Bug tracker numbers stay off the pages ("GitHub #16", "issue #17"): the site says what JoyPro does, not
+        # which report led to it. Only these two forms: a plain "#1" (a version, a list number) is fine.
+        foreach ($m in [regex]::Matches($text, '(?i)\b(GitHub|issue) #\d+')) {
+            $from = [Math]::Max(0, $m.Index - 60)
+            $context = $text.Substring($from, [Math]::Min($text.Length, $m.Index + $m.Length + 40) - $from) -replace '\s+', ' '
+            $issueRefs += "$relative`: $($context.Trim())"
+        }
         $count++
     }
     # The site's own sources as the public repository will hold them (website\, without the build output).
@@ -32,6 +40,9 @@ try {
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
         Copy-Item -LiteralPath $file.FullName -Destination $target
         $count++
+    }
+    if ($issueRefs.Count -gt 0) {
+        throw ("Bug tracker numbers on the built pages (GitHub #n / issue #n):`n" + (($issueRefs | Select-Object -First 40) -join "`n"))
     }
     Write-Host "Checking $count website files..."
     & $exporter -CheckOnly -Destination $stage

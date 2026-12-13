@@ -332,6 +332,8 @@ public sealed partial class MainWindowViewModel
         await RefreshModifiersAsync();
         if (selected.Length > 0)
             SelectRelationByName(selected);
+        // The Binds page's peek too (an undone action comes back there; MainWindowViewModel.BindPeek.cs).
+        await ReloadBindPeekAsync();
         StatusText = status;
     }
 

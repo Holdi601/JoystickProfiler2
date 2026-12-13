@@ -902,7 +902,7 @@ public sealed partial class MainWindowViewModel
     public bool ShowBuilderSearchHint => BuilderSearchStatus.Length == 0 && !ShowBuilderSearchStart && ShowExplanations;
 
     public string BuilderSearchStartText => SelectedRelation != null
-        ? T("Type what to add: what it does or its name in the game (\"throttle\" also finds thrust and the collective). What JoyPro suggests for '{0}' by itself is under Suggested for this relation.", SelectedRelation.Name)
+        ? T("Type what to add: what it does or its name in the game (\"throttle\" also finds thrust and the collective). Without typing: the tabs Suggested for this relation (what JoyPro suggests for '{0}') and Catalog (everything a game has) above.", SelectedRelation.Name)
         : BuilderSearchHint;
 
     partial void OnBuilderSearchStatusChanged(string value) => OnPropertyChanged(nameof(ShowBuilderSearchHint));

@@ -12,9 +12,12 @@ using JoyPro.Gui.Services;
 
 namespace JoyPro.Gui.ViewModels;
 
-// The Binds page's read-only peek at the selected row's relation (docs/relation-builder.md "Binds page: what the
-// relation does"): its actions grouped by game, each with its title, axis / button and its aircraft (count, the names
-// on a click), and "Open in Relations". Collapsible; open / closed is remembered (list-preferences.json "BindPeekOpen").
+// The Binds page's peek at the selected row's relation (docs/relation-builder.md "Binds page: what the relation
+// does"): its actions grouped by game, each with its title, axis / button and its aircraft (count, the names on a
+// click), "Move..." and the bin "Remove", plus "Add action..." and "Open in Relations". Collapsible; open / closed is
+// remembered (list-preferences.json "BindPeekOpen"). Adding and removing (GitHub #16, 2.7.11: without going to
+// Relations) are the JoyPro 1 relation window's engine commands (MainWindowViewModel.RelationWindows.cs): the same
+// action search, the same question before a remove, one step in the profile's history each (Ctrl+Z).
 public sealed partial class MainWindowViewModel
 {
     public ObservableCollection<BindPeekGroup> BindPeekGroups { get; } = [];
@@ -34,6 +37,7 @@ public sealed partial class MainWindowViewModel
             OnPropertyChanged();
             OnPropertyChanged(nameof(BindPeekToggleText));
             OnPropertyChanged(nameof(ShowBindPeekEmpty));
+            OnPropertyChanged(nameof(ShowBindPeekAdd));
             if (value)
                 _ = LoadBindPeekAsync(SelectedBind?.RelationName ?? string.Empty);
         }
@@ -98,7 +102,9 @@ public sealed partial class MainWindowViewModel
             string title = ResolveNodeTitle(game, planes.Count > 0 ? planes[0] : "Default", id, StoredNodeTitle(storedTitles, id, firstPlane));
             if (string.Equals(title, id, StringComparison.OrdinalIgnoreCase) && gameTitles.TryGetValue(game + "|" + id, out string? gameTitle) && gameTitle.Length > 0)
                 title = gameTitle;
-            actions.Add(new BindPeekAction(game, title.Length > 0 ? title : T("Command not in this aircraft's current list"), axis, planes, id));
+            List<string> nodePlanes = planesRaw.Equals("<none>", StringComparison.OrdinalIgnoreCase) ? []
+                : planesRaw.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
+            actions.Add(new BindPeekAction(game, title.Length > 0 ? title : T("Command not in this aircraft's current list"), axis, planes, id, nodePlanes));
         }
         SetBindPeek(relation, actions);
     }
@@ -136,7 +142,10 @@ public sealed partial class MainWindowViewModel
 
     private void SetBindPeek(string relation, List<BindPeekAction> actions)
     {
+        bool otherRelation = !string.Equals(bindPeekRelation, relation, StringComparison.OrdinalIgnoreCase);
         bindPeekRelation = relation;
+        if (otherRelation)
+            OnBindPeekRelationChanged();
         BindPeekGroups.Clear();
         foreach (IGrouping<string, BindPeekAction> game in actions.GroupBy(a => a.Game, StringComparer.OrdinalIgnoreCase))
             BindPeekGroups.Add(new BindPeekGroup(game.Key, game.ToList()));
@@ -152,6 +161,140 @@ public sealed partial class MainWindowViewModel
     {
         foreach (BindPeekAction action in BindPeekGroups.SelectMany(g => g.Actions))
             action.ShowPlanes(BindFilter.FilteredFirst(action.Game, action.Planes));
+    }
+
+    // The peek reads the relation again after a change (an action added or removed here or in a relation window, an
+    // undo): only while it shows.
+    internal async Task ReloadBindPeekAsync()
+    {
+        if (SelectedBind is { } bind && IsBindPeekOpen && IsBindsStage)
+            await LoadBindPeekAsync(bind.RelationName);
+    }
+
+    // ---- Add and remove an action right here ----
+
+    public ObservableCollection<BuilderSearchResultItem> BindPeekSearchResults { get; } = [];
+
+    // "Add action...": the action search of the relation's kind under the list (closed with Close).
+    [ObservableProperty]
+    private bool isBindPeekAddOpen;
+
+    [ObservableProperty]
+    private string bindPeekSearchText = string.Empty;
+
+    [ObservableProperty]
+    private bool isBindPeekSearching;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasBindPeekAddStatus))]
+    private string bindPeekAddStatus = string.Empty;
+
+    public bool HasBindPeekAddStatus => BindPeekAddStatus.Length > 0;
+
+    public bool ShowBindPeekAdd => IsBindPeekOpen && IsBindPeekAddOpen;
+
+    private int bindPeekSearchVersion;
+
+    // The view puts the cursor into the search box when it opens.
+    public event EventHandler? BindPeekSearchFocusRequested;
+
+    partial void OnIsBindPeekAddOpenChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowBindPeekAdd));
+        if (value)
+            return;
+        bindPeekSearchVersion++;
+        BindPeekSearchResults.Clear();
+        BindPeekAddStatus = string.Empty;
+        IsBindPeekSearching = false;
+    }
+
+    [RelayCommand]
+    private void ToggleBindPeekAdd()
+    {
+        if (IsBindPeekAddOpen)
+        {
+            IsBindPeekAddOpen = false;
+            return;
+        }
+        if (SelectedBind == null)
+            return;
+        if (!IsBindPeekOpen)
+            IsBindPeekOpen = true;
+        IsBindPeekAddOpen = true;
+        BindPeekSearchFocusRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    // Another relation in the peek: the search follows it (its kind can differ).
+    private void OnBindPeekRelationChanged()
+    {
+        bindPeekSearchVersion++;
+        BindPeekSearchResults.Clear();
+        BindPeekAddStatus = string.Empty;
+        IsBindPeekSearching = false;
+        if (IsBindPeekAddOpen && BindPeekSearchText.Trim().Length > 0 && bindPeekRelation.Length > 0)
+            _ = SearchBindPeekActionsAsync();
+    }
+
+    // The relation window's search: every game, the relation's kind (axis or button).
+    [RelayCommand]
+    internal async Task SearchBindPeekActionsAsync()
+    {
+        int version = ++bindPeekSearchVersion;
+        string relation = SelectedBind?.RelationName ?? string.Empty;
+        string query = (BindPeekSearchText ?? string.Empty).Trim();
+        if (relation.Length == 0 || query.Length == 0)
+        {
+            BindPeekSearchResults.Clear();
+            BindPeekAddStatus = string.Empty;
+            return;
+        }
+        IsBindPeekSearching = true;
+        try
+        {
+            List<BuilderSearchResultItem> found = await SearchActionsForRelationWindowAsync(query, IsAxisRelation(relation));
+            if (version != bindPeekSearchVersion)
+                return;
+            BindPeekSearchResults.Clear();
+            foreach (BuilderSearchResultItem item in found)
+                BindPeekSearchResults.Add(item);
+            BindPeekAddStatus = found.Count == 0 ? T("Nothing found for '{0}'.", query) : string.Empty;
+        }
+        finally
+        {
+            if (version == bindPeekSearchVersion)
+                IsBindPeekSearching = false;
+        }
+    }
+
+    // "Add" on a search hit: into the selected row's relation (one step in the history), the peek shows it.
+    [RelayCommand]
+    internal async Task AddBindPeekActionAsync(BuilderSearchResultItem? item)
+    {
+        string relation = SelectedBind?.RelationName ?? string.Empty;
+        if (item == null || relation.Length == 0)
+            return;
+        if (!await AddActionFromRelationWindowAsync(relation, item))
+        {
+            BindPeekAddStatus = StatusText;
+            return;
+        }
+        BindPeekSearchResults.Remove(item);
+        // (The change reads the lists and the peek again: RunRelationWindowChangeAsync.)
+        BindPeekAddStatus = T("Added '{0}' to '{1}'. Ctrl+Z undoes it.", item.DisplayTitle, relation);
+        StatusText = BindPeekAddStatus;
+    }
+
+    // The bin of an action: asks first (naming the action and the relation), as in Relations and the relation window.
+    [RelayCommand]
+    internal async Task RemoveBindPeekActionAsync(BindPeekAction? action)
+    {
+        string relation = SelectedBind?.RelationName ?? string.Empty;
+        if (action == null || relation.Length == 0 || action.Id.Length == 0)
+            return;
+        if (!await RemoveActionFromRelationWindowAsync(relation, new RelationWindowAction(action.Game, action.Id, action.Title, action.NodePlanes)))
+            return;
+        StatusText = T("Removed '{0}' from '{1}'. Ctrl+Z undoes it.", action.Title, relation);
     }
 
     // "Open in Relations": the relation editor with this relation.
@@ -185,9 +328,10 @@ public sealed class BindPeekGroup
 // One action of the peek: its title, axis / button, its aircraft ("12 aircraft", the names on a click).
 public sealed partial class BindPeekAction : ObservableObject
 {
-    public BindPeekAction(string game, string title, bool isAxis, IReadOnlyList<string> planes, string id = "")
+    public BindPeekAction(string game, string title, bool isAxis, IReadOnlyList<string> planes, string id = "", IReadOnlyList<string>? nodePlanes = null)
     {
         Id = id ?? string.Empty;
+        NodePlanes = nodePlanes ?? planes;
         Game = game;
         Title = title;
         IsAxis = isAxis;
@@ -204,6 +348,9 @@ public sealed partial class BindPeekAction : ObservableObject
     public bool IsAxis { get; }
 
     public IReadOnlyList<string> Planes { get; }
+
+    // The aircraft as the profile stores them (IL-2's one list is its game): the action's node for Remove.
+    public IReadOnlyList<string> NodePlanes { get; }
 
     public string KindText => IsAxis ? T("Axis") : T("Button");
 

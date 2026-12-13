@@ -366,6 +366,13 @@ def page_at(regions: list[tuple[int, str]], line: int) -> str:
     return page
 
 
+# Buttons whose text is a view model property (it carries a count): the short title of their wiki entry and help row.
+# Without one the heading would be the whole tooltip.
+BOUND_LABELS = {
+    "SuggestMissingLabel": "Missing games and aircraft (n)",
+}
+
+
 def extract_gui_controls(prop_types: dict[tuple[str, str], str] | None = None) -> list[GuiEntry]:
     entries: list[GuiEntry] = []
     for path in sorted((GUI / "Views").rglob("*.axaml")):
@@ -388,6 +395,9 @@ def extract_gui_controls(prop_types: dict[tuple[str, str], str] | None = None) -
                     label = unescape_xaml(lt.group(1))
             if not label:
                 label = text_of(attrs.get("OnContent", "")) or text_of(attrs.get("AutomationProperties.Name", ""))
+            if not label:
+                bound = re.fullmatch(r"\{Binding\s+(?:Path=)?(\w+)\}", attrs.get("Content", "") or attrs.get("Header", ""))
+                label = BOUND_LABELS.get(bound.group(1), "") if bound else ""
             tooltip = public_text(text_of(attrs.get("ToolTip.Tip", "")))
             command = binding_of(attrs.get("Command", ""))
             scope = scopes.get(m.start(), "")

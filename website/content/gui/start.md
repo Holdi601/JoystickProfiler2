@@ -39,7 +39,9 @@ the binds you made in a game into JoyPro; **Export** writes them back. The impor
   also for a device set up as its kind, such as "Joystick / grip"; a new photo shows at once); a click opens the Layout
   page. Two devices with the same name show the part of their id that differs. An orange **Which grip?**
   or **Which model?** on a device means JoyPro cannot tell which one it is: a click on it opens the Layout page with the
-  choice open, and your answer stays. Devices your binds use that are not connected now are one line below ("More in your binds, not
+  choice open, and your answer stays. **Picture and model** on a device opens its picture options (the original
+  picture, your own picture or JoyPro's drawing) and **Wrong device?**; a second click folds them away again, and
+  JoyPro remembers which devices you opened. Devices your binds use that are not connected now are one line below ("More in your binds, not
   connected: 2"); it opens Settings > Devices.
 - **Recent activity** per game and the game watcher switch; the **HUD** card.
 :::
@@ -335,9 +337,17 @@ The orange **Which grip?** or **Which model?** on a device card: opens the Layou
 open. **Which grip?**: a base does not say which grip is on it. **Which model?**: several products report the same USB
 id. Your answer is kept for this device, also after a restart, and the chip goes away.
 
+<!-- entry: ToggleDeviceCardPictureOptionsCommand -->
+<!-- easy: Shows or hides the picture choice and Wrong device? of this device. -->
+**Picture and model** on a device card: opens this device's picture options below the card (**Download the original
+picture**, **Use my own picture...**, the switch between JoyPro's drawing and the picture) and **Wrong device?**. A
+second click folds them away again. They are folded at first, so the list stays short; JoyPro remembers which devices
+you opened, also after a restart. The photo question, a download that runs or failed and **Which grip?** show without
+it. Settings > Devices always shows the picture options.
+
 <!-- entry: ReportWrongDeviceCardCommand -->
-**Wrong device?** under a device card: JoyPro took the device for the wrong model. Search the device list and pick
-yours; JoyPro remembers it for this device and shows the card again. A short report (USB id, name, inputs, what JoyPro
+**Wrong device?** under a device card (on the Start page open it with **Picture and model**): JoyPro took the device
+for the wrong model. Search the device list and pick yours; JoyPro remembers it for this device and shows the card again. A short report (USB id, name, inputs, what JoyPro
 guessed and what you picked; nothing else) is kept so a later version recognises the device for everyone.
 
 <!-- entry: ShowOldDevicesCommand -->

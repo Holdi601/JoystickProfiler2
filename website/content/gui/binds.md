@@ -31,7 +31,8 @@ flowchart LR
 and the line under the buttons names the device as the list does (your name for it, if you gave it one).
 3. Optional: a **modifier** (a shift button held at the same time, so one button does two jobs) and, for an axis, its
    **curve** (dead zone, how soft or sharp the stick feels).
-4. When everything is bound, go to **Export** and write it into your games.
+4. When everything is bound, go to **Export** and write it into your games. All bound? **Auto Assign**, **Lay out
+   with AI** and the **Setup wizard** are then in **More**.
 
 The page knows whether a relation is an axis or a button: an axis relation only takes an axis you move a long way,
 a button relation only a button, hat or switch. The line under the title says what it is waiting for
@@ -88,12 +89,15 @@ the response curve; Star Citizen: the axis's options), so you see the same curve
   curves softer for helis"); JoyPro shows every change it would make, ticked, before **Apply**. Works without the
   optional AI model for English phrases like the examples. Reference: [[doc:layout-with-ai]].
 - **Set up my devices automatically...**: the [[gui:setup-wizard|Setup wizard]].
-- **More**: refresh, show the selected bind in the Output panel, replace a device, import and export binds as JSON,
-  save, merge another profile.
+- These three setup buttons show only while there is something to set up: a new or empty profile, or relations
+  without a button. When every relation is bound they leave the top of the page; **More** has them always.
+- **More**: the three setup tools, refresh, show the selected bind in the Output panel, replace a device, import and
+  export binds as JSON, save, merge another profile.
 
 **The selected bind** (right side): the device picture (small), relation, device, input, axis or button, the
-modifiers. **What it does** lists the relation's actions per game (read-only; **Open in Relations** changes them,
-**Move...** sends one action to another button and leaves the rest here).
+modifiers. **What it does** lists the relation's actions per game: **Add action...** searches every game and adds an
+action to this relation, the bin **Remove** takes one action out (it asks first; Ctrl+Z undoes it), **Move...** sends
+one action to another button and leaves the rest here, **Open in Relations** opens the relation in the editor.
 
 **Bind with your device**: **Record input**, **Cancel Record** (the x: it only stops the recording), **Clear Input** (the relation keeps its modifiers and
 curve, only the input goes), **Clear Modifiers**. **Pick the input by hand**: device and input lists, **Set Bind**,
@@ -302,8 +306,11 @@ as in JoyPro 1. Over the list:
 - **New relation** opens a window for a new relation: type its name, pick Button or Axis, search an action and press
   **Add**. The first action makes the relation.
 - **Edit relation...** opens the selected relation in a window of its own: its name, groups, bind and actions, with
-  **Remove**, **Aircraft...** (DCS) and the action search. Several windows can be open while you keep working in the
-  main window; opening the same relation again brings its window to the front.
+  **Remove**, **Aircraft...** (DCS) and the action search. A double-click on a bind does the same. Several windows can
+  be open while you keep working in the main window; opening the same relation again brings its window to the front.
+- The action search in the window has filters: the game, its aircraft (DCS), the category and **Only free** (actions no
+  relation uses yet). With a game chosen and nothing typed, the list shows all of its actions. **Clear filters** goes
+  back to every game; a new window starts with the filters you used last.
 - **Add action...** opens the relation of the selected bind with the cursor in the action search: the control first,
   then what it does.
 - **Delete relation** always asks first ('Delete the relation "X"?': the relation and its bind leave the profile).
@@ -656,8 +663,17 @@ aircraft priorities, modifiers, how real), reviewed before anything changes. A w
 comes back as you left it.
 
 <!-- entry: label:More -->
-Opens the **More** menu: refresh the binds, show the selected bind in the Output panel, replace the selected bind's
-device, import or export binds as JSON, save and merge the profile.
+Opens the **More** menu: the three setup tools (Auto Assign, Lay out with AI, the Setup wizard), refresh the binds,
+show the selected bind in the Output panel, replace the selected bind's device, import or export binds as JSON, save
+and merge the profile.
+
+<!-- entry: StartAutoAssignCommand -->
+More menu: opens **Put relations on my buttons automatically** (Auto Assign) on the Binds page, also when every
+relation is bound and its big button is hidden. Nothing changes before **Apply**.
+
+<!-- entry: OpenLayoutPanelCommand -->
+More menu: opens **Lay out with AI** on the Binds page, also when every relation is bound and its big button is
+hidden. JoyPro shows every change before anything is applied.
 
 <!-- entry: OpenReplaceDeviceCommand -->
 More menu: opens the **Replace device** window with the selected bind's device as the old device. Pick the new one;
@@ -752,7 +768,24 @@ What it does: **Open in Relations** opens this relation in the relation editor o
 page, where you change its actions.
 
 <!-- entry: ToggleBindPeekCommand -->
-What it does: **Show** / **Hide** the relation's actions per game (title, aircraft, axis or button). Read-only.
+What it does: **Show** / **Hide** the relation's actions per game (title, aircraft, axis or button).
+
+<!-- entry: ToggleBindPeekAddCommand -->
+What it does: **Add action...** opens a search under the list, the same as in a relation window: type what the action
+does and press Enter or **Search**; **Close** hides the search again.
+
+<!-- entry: SearchBindPeekActionsCommand -->
+What it does: searches every game for actions of the relation's kind (button or axis) that fit the typed words; Enter
+does the same. Engine: [[cli:relations search]].
+
+<!-- entry: AddBindPeekActionCommand -->
+What it does: **Add** puts the found action into the selected bind's relation; the list above shows it at once. One
+undo step. Engine: [[cli:relations item add]]. In the game: after the next export that action is on this input too.
+
+<!-- entry: RemoveBindPeekActionCommand -->
+What it does: the bin **Remove** takes this action out of the relation. It asks first and names the action and the
+relation; Ctrl+Z undoes it. Engine: [[cli:relations item remove]]. In the game: after the next export that action is no
+longer on this input.
 
 <!-- entry: ToggleExpandedCommand -->
 What it does: the aircraft count of an action ("12 aircraft") shows or hides the names of its aircraft.
@@ -909,8 +942,8 @@ JoyPro 1 relation windows only: opens a window for a new relation. Type its name
 action and press **Add**: the first action makes the relation ([[cli:relations add]]).
 
 <!-- entry: EditBindRelationCommand -->
-JoyPro 1 relation windows only: opens the relation of the selected bind in a window of its own. When it is open
-already, its window comes to the front.
+JoyPro 1 relation windows only: opens the relation of the selected bind in a window of its own (a double-click on the
+bind does the same). When it is open already, its window comes to the front.
 
 <!-- entry: AddActionToBindRelationCommand -->
 JoyPro 1 relation windows only: opens the relation of the selected bind with the cursor in its action search, to give
@@ -919,6 +952,10 @@ the control another action.
 <!-- entry: DeleteBindRelationCommand -->
 JoyPro 1 relation windows only: deletes the relation of the selected bind and its binds, always after a question.
 Ctrl+Z brings it back. Engine: [[cli:relations mass delete]].
+
+<!-- entry: ClearFiltersCommand -->
+In a relation's window (JoyPro 1 relation windows): sets the action search back to every game, every aircraft and every
+category and turns **Only free** off. Nothing in the relation changes.
 
 <!-- entry: RenameCommand -->
 Relation window: saves the typed name as the relation's new name ([[cli:relations rename]]).

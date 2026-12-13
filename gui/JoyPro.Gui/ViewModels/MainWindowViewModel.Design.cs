@@ -254,7 +254,7 @@ public sealed partial class MainWindowViewModel
                      nameof(ProfileRelationCount), nameof(ProfileAxisCount), nameof(ProfileBoundCount), nameof(ProfileUnboundCount),
                      nameof(ProfileBoundPercent), nameof(ProfileBoundText), nameof(ModifierCount), nameof(ConnectedDeviceCount),
                      nameof(InstalledGameCount), nameof(HasAnyRelations), nameof(HasNoRelations), nameof(HasNoRelationMatches),
-                     nameof(HasAnyBinds), nameof(HasNoBinds), nameof(HasModifiers), nameof(HasNoModifiers),
+                     nameof(HasAnyBinds), nameof(HasNoBinds), nameof(ShowBindSetupButtons), nameof(HasModifiers), nameof(HasNoModifiers),
                      nameof(SelectedBindDevicePicture), nameof(HasSelectedBindDevicePicture)
                  })
         {

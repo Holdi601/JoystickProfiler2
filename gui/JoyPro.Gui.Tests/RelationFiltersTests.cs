@@ -291,7 +291,7 @@ public sealed class RelationFiltersTests : IAsyncLifetime
         Assert.Equal("new game for this relation", games.Items[0].MissingText);
         Assert.False(vm.BuilderSuggestionSections[2].Tickable);
         Assert.Equal("new for F-14, F-15E", vm.BuilderSuggestionSections[1].Items.Single().MissingText);
-        Assert.Equal("Suggest missing (3)", vm.SuggestMissingLabel);
+        Assert.Equal("Missing games and aircraft (3)", vm.SuggestMissingLabel);
 
         games.IsChecked = true;
         Assert.Equal("Add ticked (2)", vm.BuilderAddTickedLabel);

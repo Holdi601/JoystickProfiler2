@@ -27,6 +27,7 @@ public sealed partial class MainWindowViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowAutoTools))]
+    [NotifyPropertyChangedFor(nameof(ShowBindSetupButtons))]
     [NotifyPropertyChangedFor(nameof(ToursAvailable))]
     [NotifyPropertyChangedFor(nameof(UiModesSummary))]
     private bool relationWindowsMode;
@@ -39,6 +40,11 @@ public sealed partial class MainWindowViewModel
 
     // Auto Group, Auto Assign, the Setup wizard, Lay out with AI, Suggest, Expand: not in the JoyPro 1 mode.
     public bool ShowAutoTools => !RelationWindowsMode;
+
+    // The Binds page's three big setup buttons (Auto Assign, Lay out with AI, the Setup wizard) only while there is
+    // something to set up: a new or empty profile, or relations without a button (GitHub #16, 2.7.11: a fully bound
+    // profile kept them at the top of the page). The page's More menu always has them (ShowAutoTools).
+    public bool ShowBindSetupButtons => ShowAutoTools && (ProfileRelationCount == 0 || ProfileUnboundCount > 0);
 
     // The tours point at controls these modes hide: no tours, no welcome while one of them is on.
     public bool ToursAvailable => !MinimalistMode && !RelationWindowsMode;

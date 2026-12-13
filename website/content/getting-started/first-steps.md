@@ -75,7 +75,8 @@ Then the setup only uses the free buttons. Your own binds stay.
 - **Auto-build relations from all my actions...** (Relations page) groups the same function of every aircraft and
   game (Auto Group). You see a preview first.
 - **Auto Assign** puts unbound relations on the best controls of a device. **Lay out with AI** takes wishes in plain
-  words ("trim on the hat") and shows every change before it applies.
+  words ("trim on the hat") and shows every change before it applies. Both are on the Binds page; once every relation
+  is bound they move into its **More** menu.
 - **Follow input** (Relations and Binds pages): press a button and its relation opens.
 :::
 

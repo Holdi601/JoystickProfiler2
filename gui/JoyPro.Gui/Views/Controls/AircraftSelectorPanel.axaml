@@ -2,12 +2,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="using:JoyPro.Gui.Localization"
              xmlns:models="using:JoyPro.Gui.Models"
+             xmlns:controls="using:JoyPro.Gui.Views.Controls"
              x:Class="JoyPro.Gui.Views.Controls.AircraftSelectorPanel"
              x:DataType="models:AircraftSelector">
     <!-- The aircraft of one id (Models/RelationBuilderItems.cs AircraftSelector), grouped by what the id means in each
          (same meaning, nearly the same, not in its list, something else: then with that aircraft's own title), a tick
          each (Space toggles the focused one, Shift+click ticks a range), All / None / Only same meaning / Only same title
-         / Invert on the shown aircraft and a filter box. Nothing scrolls sideways: long titles end in "...". -->
+         / Invert on the shown aircraft and a filter box. Nothing scrolls sideways: long titles wrap at words (at most three lines, then "..."). -->
     <Border Classes="sunken" Padding="8,6" Margin="0,2,0,8">
     <StackPanel Spacing="4">
         <WrapPanel ItemSpacing="4" LineSpacing="4">
@@ -33,13 +34,15 @@
                                        Classes.warnText="{Binding IsOtherFunction}" Text="{Binding GroupHeader}" IsVisible="{Binding HasGroupHeader}" />
                             <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanChange}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0"
                                       Tapped="AircraftChoiceTapped" ToolTip.Tip="{Binding Tooltip}">
-                                <Grid ColumnDefinitions="140,*,Auto" ColumnSpacing="8">
+                                <!-- Aircraft | title | marker; in a narrow card the title goes on the full width below the
+                                     aircraft (AircraftChoiceRow.cs) and wraps at words, never a few letters per line -->
+                                <controls:AircraftChoiceRow x:Name="AircraftChoiceRow" PlaneWidth="140" TitleMinWidth="180" ColumnSpacing="8">
                                     <TextBlock Text="{Binding Plane}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Classes.filterMatch="{Binding IsFilterMatch}" />
-                                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding MeaningText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                    <Border Grid.Column="2" Classes="chip" Classes.warn="{Binding IsOtherFunction}" IsVisible="{Binding HasMarker}" VerticalAlignment="Center">
+                                    <TextBlock Classes="caption" Text="{Binding MeaningText}" TextWrapping="Wrap" MaxLines="3" TextTrimming="WordEllipsis" VerticalAlignment="Center" />
+                                    <Border Classes="chip" Classes.warn="{Binding IsOtherFunction}" IsVisible="{Binding HasMarker}" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding MarkerText}" />
                                     </Border>
-                                </Grid>
+                                </controls:AircraftChoiceRow>
                             </CheckBox>
                         </StackPanel>
                     </DataTemplate>

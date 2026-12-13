@@ -102,7 +102,7 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    // "Open catalog": the panel, the games, the open relation's game and aircraft picked.
+    // The Catalog tab: the panel, the games, the open relation's game and aircraft picked.
     [RelayCommand]
     internal async Task OpenCatalogAsync()
     {

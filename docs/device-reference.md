@@ -1068,6 +1068,15 @@ The cards use the same result as the Layout page:
 - a keyboard with a gamepad mode (Wooting) gets a card for its gamepad interface, with its photo. Its other interfaces
   are one line "Also connected".
 
+On the Start page (2.7.11) a card's picture bar and **Wrong device?** are folded away: they are used maybe once per
+device and made the list long. **Picture and model** (a small chevron button in the card's chip row,
+`ToggleDeviceCardPictureOptionsCommand`, `DeviceCardItem.PictureOptionsOpen`) opens them for that card and closes them
+again; the opened devices are remembered in `list-preferences.json` (`DeviceCardPicturesOpen`, device names with their
+instance GUID). Shown on a folded card all the same (`DeviceCardItem.ShowsPictureBar`): the photo question
+(`AsksPhotoConsent`), the bar while a download runs or with an error, and the question chip ("Which grip?"). Settings >
+Devices keeps the bar and **Wrong device?** on every card (the place to manage devices). Tests:
+`StartCardPictureOptionsTests`.
+
 The Layout page's device list also shows one entry per physical device.
 
 ### Device icon
@@ -1178,7 +1187,7 @@ These fields come in addition to [devices.md](devices.md):
 - `ownDevice` (`true`): the grip reports as a USB device of its own, not through its base (the VKB grip on the Rhino's
   VKB adapter: its buttons come from the VKB Black Box). Picked for the base's device, that device is the plain base
   everywhere (engine roster, Setup wizard, Start page cards, Layout page) and nothing more is asked; the base's grips
-  stay on offer with the pick shown (issue #17).
+  stay on offer with the pick shown.
 - `photos`: more reference photos (the same fields as `DB/DevicePhotos`).
 - `reference.shape`: the drawing family. Without it, the family is chosen from the kind and the name.
 - `reference.markers`: marker positions on JoyPro's drawing (0..1 of the drawing) by part id.

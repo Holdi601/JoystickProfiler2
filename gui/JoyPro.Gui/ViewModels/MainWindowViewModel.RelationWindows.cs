@@ -122,6 +122,8 @@ public sealed partial class MainWindowViewModel
         await RefreshBindsAsync();
         if (modifiersBefore != null)
             await RefreshAndKeepModifiersAsync(modifiersBefore);
+        // The Binds page's peek shows the relation's actions as they are now (MainWindowViewModel.BindPeek.cs).
+        await ReloadBindPeekAsync();
         return true;
     }
 
@@ -168,9 +170,71 @@ public sealed partial class MainWindowViewModel
     }
 
     // The action search of a window (engine relations search over every game, of the relation's kind).
-    internal async Task<List<BuilderSearchResultItem>> SearchActionsForRelationWindowAsync(string query, bool isAxis)
+    // The last filters of the windows' action search (ui-settings.json): a new window starts with them.
+    private RelationWindowFilterState relationWindowFilter = RelationWindowFilterState.None;
+
+    internal RelationWindowFilterState RelationWindowFilter => relationWindowFilter;
+
+    internal void RememberRelationWindowFilter(RelationWindowFilterState filter)
     {
-        List<string> args = ["relations", "search", query, isAxis ? "--axis" : "--button", "--limit", "60", "--per-game", "12"];
+        if (filter == relationWindowFilter)
+            return;
+        relationWindowFilter = filter;
+        SaveUiSettings();
+    }
+
+    // The games (and their aircraft) for the window's Game and Aircraft filters: the catalog's list (engine relations
+    // browse), the profile's games and aircraft first, hidden games not.
+    internal async Task<IReadOnlyList<CatalogGameOption>> LoadRelationWindowGamesAsync()
+    {
+        await EnsureCatalogOverviewAsync();
+        return CatalogGames.Where(g => !IsGameHidden(g.Game)).ToList();
+    }
+
+    // The whole list of one game (DCS: of one aircraft) with its categories: the window's list while nothing is typed,
+    // and its Category filter.
+    internal async Task<RelationWindowBrowse?> BrowseActionsForRelationWindowAsync(string game, string plane, bool isAxis)
+    {
+        List<string> args = ["relations", "browse", "--game", game];
+        if (plane.Length > 0)
+            args.AddRange(["--plane", plane]);
+        args.Add(isAxis ? "--axis" : "--button");
+        EngineCommandResult? result = await RunEngineAsync(args, includeProfile: HasProfile, mutatesProfile: false,
+            busyLabel: T("Opening the catalog of {0}...", DisplayText.Game(game) + (plane.Length > 0 ? " " + plane : string.Empty)), forceText: false, background: true);
+        if (result == null || result.ExitCode != 0)
+            return null;
+        List<BuilderSearchResultItem> rows = [];
+        List<string> categories = [];
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(ExtractJsonPayload(result.StandardOutput));
+            if (doc.RootElement.TryGetProperty("Categories", out JsonElement list) && list.ValueKind == JsonValueKind.Array)
+                categories.AddRange(list.EnumerateArray().Select(c => ReadJsonString(c, "Name")).Where(c => c.Length > 0));
+            if (doc.RootElement.TryGetProperty("Results", out JsonElement results) && results.ValueKind == JsonValueKind.Array)
+                rows.AddRange(results.EnumerateArray().Select(ParseBuilderSearchHit));
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+        return new RelationWindowBrowse(rows, categories);
+    }
+
+    // engine relations search with the window's filters: every game (the best rows of each), or the chosen game, aircraft
+    // and category. A category alone (nothing typed) lists that category.
+    internal async Task<List<BuilderSearchResultItem>> SearchActionsForRelationWindowAsync(string query, bool isAxis, string game = "", string plane = "", string category = "")
+    {
+        List<string> args = ["relations", "search"];
+        if (query.Length > 0)
+            args.Add(query);
+        args.Add(isAxis ? "--axis" : "--button");
+        if (game.Length > 0)
+            args.AddRange(["--game", game]);
+        if (plane.Length > 0)
+            args.AddRange(["--plane", plane]);
+        if (category.Length > 0)
+            args.AddRange(["--category", category]);
+        args.AddRange(game.Length > 0 ? ["--limit", "400"] : ["--limit", "60", "--per-game", "12"]);
         EngineCommandResult? result = await RunEngineAsync(args, includeProfile: HasProfile, mutatesProfile: false, busyLabel: N("Searching every game..."),
             forceText: false, background: true);
         List<BuilderSearchResultItem> found = [];
@@ -292,6 +356,7 @@ public sealed partial class MainWindowViewModel
         RelationWindows.Add(window);
         RelationWindowRequested?.Invoke(this, window);
         window.RequestActivate(focusSearch: true);
+        _ = window.LoadFiltersAsync();
     }
 
     internal async Task<bool> CreateRelationFromDraftAsync(RelationWindowViewModel window, BuilderSearchResultItem first)
@@ -344,7 +409,16 @@ public sealed partial class MainWindowViewModel
         OpenRelationWindow(relation);
     }
 
-    // Control first, then its actions (GitHub #16): the relation's window with the cursor in the action search.
+    // A double-click on a row of the Binds list opens its relation's window, as in JoyPro 1 (only in this mode; else
+    // the double-click does nothing). True when a window opened or came to the front.
+    internal bool OpenBindRowOnDoubleClick(BindListItem? row)
+    {
+        if (!RelationWindowsMode || row == null || row.RelationName.Length == 0)
+            return false;
+        return OpenRelationWindow(row.RelationName) != null;
+    }
+
+    // Control first, then its actions: the relation's window with the cursor in the action search.
     [RelayCommand]
     private void AddActionToBindRelation(BindListItem? row)
     {

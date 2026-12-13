@@ -80,7 +80,7 @@ after the next export each fixed button does one thing.
 
 <!-- entry: click:MoreFixesClicked -->
 The other fixes of the card: switch it off on both buttons, move to another button, remove an unknown command, find
-similar commands.
+similar commands. Removing an unknown command (the bin) asks first and names the commands.
 
 <!-- entry: ToggleDuplicateAiCommand -->
 Opens the box **Fix with AI** (and closes **Fix all with a rule**): describe in a sentence where the actions of

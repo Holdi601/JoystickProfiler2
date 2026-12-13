@@ -109,6 +109,14 @@ public sealed partial class MainWindowViewModel
             await LoadLayoutPreferencesAsync();
     }
 
+    // The Binds page's More menu (the big button toggles; the menu only opens it).
+    [RelayCommand]
+    private async Task OpenLayoutPanelAsync()
+    {
+        if (!IsLayoutPanelOpen)
+            await ToggleLayoutPanelAsync();
+    }
+
     [RelayCommand]
     private void UseLayoutExample(string? example)
     {

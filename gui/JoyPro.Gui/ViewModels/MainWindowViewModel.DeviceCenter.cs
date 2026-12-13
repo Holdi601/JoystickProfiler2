@@ -280,6 +280,8 @@ public sealed partial class MainWindowViewModel
             if (card.IsKeyboardLike)
                 keyboardLikeDevices.Add(DeviceMarkerText.DeviceName(card.Device));
             card.UsesAxes = card.IsKeyboardLike && axisInputOptIns.Contains(DeviceMarkerText.DeviceName(card.Device));
+            // (2.7.11) The Start page card's picture options stay open where the user opened them.
+            card.PictureOptionsOpen = ListPrefs.DeviceCardPicturesOpen.Contains(card.Device, StringComparer.OrdinalIgnoreCase);
             DeviceCards.Add(card);
         }
         OtherDevicesText = set.Others;
@@ -732,6 +734,21 @@ public sealed partial class MainWindowViewModel
             DeviceReferenceService.GameCoversEnabled = value;
             OnPropertyChanged();
         }
+    }
+
+    // (2.7.11) A Start page card's "Picture and model" button: its picture bar and "Wrong device?" open or fold away again;
+    // remembered per device (DeviceCardItem.PictureOptionsOpen).
+    [RelayCommand]
+    private void ToggleDeviceCardPictureOptions(DeviceCardItem? card)
+    {
+        if (card == null)
+            return;
+        card.PictureOptionsOpen = !card.PictureOptionsOpen;
+        List<string> open = ListPrefs.DeviceCardPicturesOpen;
+        open.RemoveAll(d => string.Equals(d, card.Device, StringComparison.OrdinalIgnoreCase));
+        if (card.PictureOptionsOpen)
+            open.Add(card.Device);
+        SaveListPreferences();
     }
 
     // The answer on a card to "Download the maker's photo?": yes / no for its model, always / never for every device;
