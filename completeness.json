@@ -1,11 +1,13 @@
 {
  "gui": {
-  "controls": 1207,
-  "full": 1207,
-  "basic": 0,
+  "controls": 1218,
+  "full": 1217,
+  "basic": 1,
   "missing": 0,
   "missing_list": [],
-  "basic_list": []
+  "basic_list": [
+   "binds: bind:OnlyUnused (gui/JoyPro.Gui/Views/RelationWindow.axaml:118)"
+  ]
  },
  "cli": {
   "commands": 468,
@@ -14,8 +16,8 @@
   "missing": 0,
   "missing_list": []
  },
- "vm_commands": 856,
- "vm_commands_not_in_axaml": 96,
+ "vm_commands": 864,
+ "vm_commands_not_in_axaml": 95,
  "pages": {
   "full": 75,
   "skeleton": 0,

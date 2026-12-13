@@ -223,7 +223,7 @@ runs the function in the editor with sliders and press buttons; nothing goes to 
 a running virtual joystick takes it after Stop and Start.</p>
 <p><strong>Chaining</strong>: an input can read another function's output instead of a device: pick <code>⚙ f1 ...</code> in the input's device
 list, or drag in the <strong>Graph of all functions</strong> from an output dot (right edge) to an input dot (left edge). Loops are
-refused. Click a wire, then its × to disconnect.</p>
+refused. Click a wire, then its bin to remove it; the bin on a function removes the function. Both ask first.</p>
 <figure class="diagram-fig"><div class="diagram"><pre class="mermaid">flowchart LR
   T[&quot;Throttle axis&quot;] --&gt; B[&quot;f1 Axis bands&lt;br/&gt;band3 = afterburner&quot;]
   B --&gt; TG[&quot;f2 Toggle&lt;br/&gt;reads band3&quot;]

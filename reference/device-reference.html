@@ -1268,6 +1268,14 @@ outline;</li>
 <li>a keyboard with a gamepad mode (Wooting) gets a card for its gamepad interface, with its photo. Its other interfaces
 are one line &quot;Also connected&quot;.</li>
 </ul>
+<p>On the Start page (2.7.11) a card's picture bar and <strong>Wrong device?</strong> are folded away: they are used maybe once per
+device and made the list long. <strong>Picture and model</strong> (a small chevron button in the card's chip row,
+<code>ToggleDeviceCardPictureOptionsCommand</code>, <code>DeviceCardItem.PictureOptionsOpen</code>) opens them for that card and closes them
+again; the opened devices are remembered in <code>list-preferences.json</code> (<code>DeviceCardPicturesOpen</code>, device names with their
+instance GUID). Shown on a folded card all the same (<code>DeviceCardItem.ShowsPictureBar</code>): the photo question
+(<code>AsksPhotoConsent</code>), the bar while a download runs or with an error, and the question chip (&quot;Which grip?&quot;). Settings &gt;
+Devices keeps the bar and <strong>Wrong device?</strong> on every card (the place to manage devices). Tests:
+<code>StartCardPictureOptionsTests</code>.</p>
 <p>The Layout page's device list also shows one entry per physical device.</p>
 <h3 id="device-icon"><a class="anchor" href="#device-icon">#</a>Device icon</h3>
 <p>The Layout page's picture label has an &quot;Icon: ...&quot; button: it offers every picture of the shown device as its icon
@@ -1375,7 +1383,7 @@ its own (a grip on another maker's base).</li>
 <li><code>ownDevice</code> (<code>true</code>): the grip reports as a USB device of its own, not through its base (the VKB grip on the Rhino's
 VKB adapter: its buttons come from the VKB Black Box). Picked for the base's device, that device is the plain base
 everywhere (engine roster, Setup wizard, Start page cards, Layout page) and nothing more is asked; the base's grips
-stay on offer with the pick shown (issue #17).</li>
+stay on offer with the pick shown.</li>
 <li><code>photos</code>: more reference photos (the same fields as <code>DB/DevicePhotos</code>).</li>
 <li><code>reference.shape</code>: the drawing family. Without it, the family is chosen from the kind and the name.</li>
 <li><code>reference.markers</code>: marker positions on JoyPro's drawing (0..1 of the drawing) by part id.</li>

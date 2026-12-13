@@ -41,7 +41,7 @@ tooltip has the full device name); <code>not bound</code> when it has none.</li>
 import/export, next relation with suggestions, save).</li>
 <li><strong>The open relation:</strong> its name in a text box (edit in place: Enter or leaving the box renames, Esc cancels;
 <code>engine relations rename</code>), its kind (Axis / Button), its input (or <code>Not bound yet: Binds page</code>), the function chip
-(see <a href="#the-function-chip">The function chip</a>), <code>Suggest missing (n)</code>, <code>Expand with AI</code>, <code>Duplicate</code> (a menu:
+(see <a href="#the-function-chip">The function chip</a>), <code>Missing games and aircraft (n)</code> (until 2.7.10 <code>Suggest missing (n)</code>), <code>Expand with AI</code>, <code>Duplicate</code> (a menu:
 <code>Duplicate</code>, <code>Duplicate without bind</code> = <code>relations mass duplicate --no-bind</code>), delete; the row wraps in a narrow
 window. Below, <strong>Its actions</strong>: one row per game action with
 the game badge, the aircraft, the title and the kind, the bin <strong>Remove</strong> takes it out after &quot;Remove the action
@@ -56,8 +56,11 @@ aircraft of a relation that changed again) are dropped instead of queued.</li>
 <li><strong>No relation open:</strong> &quot;Pick a relation or make one&quot; and the four steps; they show only then (never over a relation's
 actions). A refresh of the relation list (after an edit, an undo, a save) keeps the open relation open; when it
 leaves the list (deleted, filtered out) its actions leave the editor with it.</li>
-<li><strong>Right, four panels:</strong> <code>Add actions</code> (with <code>Open catalog</code> next to the search), <code>Suggested for this relation (n)</code>,
-<code>Catalog</code>, <code>JoyPro assistant</code>; <code>More</code> &gt; <code>Suggest missing for every relation...</code> shows the review list there.</li>
+<li><strong>Right, four panels:</strong> <code>Add actions</code>, <code>Suggested for this relation (n)</code>, <code>Catalog</code>, <code>JoyPro assistant</code>; <code>More</code> &gt;
+<code>Suggest missing for every relation...</code> shows the review list there. Each panel has exactly one entry point, its tab
+(2.7.11: the extra <code>Open catalog</code> next to the search and the <code>Suggested for this relation</code> / <code>Open catalog</code> buttons
+of the empty search box are gone; the same entry was offered two or three times). The empty search box only names
+the tabs.</li>
 </ul>
 <h2 id="the-function-chip"><a class="anchor" href="#the-function-chip">#</a>The function chip</h2>
 <p>What the relation stands for in every aircraft and game, from the function catalog (<code>engine/EngineRelationPurpose.cs</code>,
@@ -99,11 +102,17 @@ suggestions (only the same DCS id in aircraft where it means the same, i.e. its 
 first). The function map's meanings follow the same 80 % rule. Auto Group's learned style respects the user's choice
 (a set function claims the relation, <code>none</code> teaches nothing).</p>
 <h2 id="binds-page-what-the-relation-does"><a class="anchor" href="#binds-page-what-the-relation-does">#</a>Binds page: what the relation does</h2>
-<p>Under the selected row's header the Binds page shows a read-only peek at its relation (<code>MainWindowViewModel.BindPeek.cs</code>,
+<p>Under the selected row's header the Binds page shows a peek at its relation (<code>MainWindowViewModel.BindPeek.cs</code>,
 <code>relations show</code>): <code>What it does: n actions in m games</code>, the actions grouped by game, each with its title, its
-aircraft count (a click shows the names) and axis / button, and <code>Open in Relations</code> (the relation editor with this
-relation). <code>Hide</code> / <code>Show</code> folds it; the state is remembered (<code>list-preferences.json</code> <code>BindPeekOpen</code>), folded it
-reads nothing.</p>
+aircraft count (a click shows the names), axis / button, <code>Move...</code> and the bin <code>Remove</code>, plus <code>Add action...</code> and
+<code>Open in Relations</code> (the relation editor with this relation; not in the JoyPro 1 relation windows mode). <code>Hide</code> /
+<code>Show</code> folds it; the state is remembered (<code>list-preferences.json</code> <code>BindPeekOpen</code>), folded it reads nothing.</p>
+<p>Adding and removing happen right there (2.7.11), with the JoyPro 1 relation window's code
+(<code>MainWindowViewModel.RelationWindows.cs</code>), not a copy: <code>Add action...</code> opens that window's action search under the
+list (<code>relations search</code>, the relation's kind, every game; Enter or <code>Search</code>), <code>Add</code> runs <code>relations item add</code>; the bin
+<code>Remove</code> asks first naming the action and the relation (<code>ConfirmDeleteAsync</code>, as in the editor and the window) and runs
+<code>relations item remove</code>. Each is one step in the profile's history (Ctrl+Z). After every change through those commands
+(also from a relation window) and after Undo / Redo the peek reads the relation again (<code>ReloadBindPeekAsync</code>).</p>
 <p>A relation has one bind (device, input, modifiers, axis tuning); with the experimental setting &quot;Several inputs per
 relation&quot; it can have more, each with its own device, modifiers and tuning (<a href="../reference/multi-bind.html">multi-bind.md</a>): the
 relation editor shows &quot;+1&quot; next to the bind chip.</p>
@@ -142,7 +151,7 @@ says what is on: the active filters, the search scope when it is not &quot;Name 
 and <code>n of 524 shown</code> (<code>No filters · 524 in all</code> when nothing is on). Open / folded is remembered
 (<code>list-preferences.json</code> <code>RelationFiltersOpen</code>, open by default; <code>MainWindowViewModel.RelationFilterPanel.cs</code>).</p>
 <h2 id="browse-the-catalog"><a class="anchor" href="#browse-the-catalog">#</a>Browse the catalog</h2>
-<p><code>Open catalog</code> (next to the search) or the <code>Catalog</code> tab: not what a search finds, but everything a game or an aircraft
+<p>The <code>Catalog</code> tab: not what a search finds, but everything a game or an aircraft
 has (<code>engine relations browse</code>). Pick the game (the profile's games first) and, for DCS, the aircraft (the profile's
 first; the open relation's own aircraft is picked when it opens). The actions come in the game's own categories (DCS
 <code>HOTAS</code>, <code>Landing gear panel</code> ...; an action in &quot;Control Stick; HOTAS&quot; is in both); games without categories of their
@@ -227,8 +236,8 @@ first ones and <code>+n</code>, chips wrap. Tested at 1280x800 and 1920x1080 (<c
 <ol>
 <li><code>New relation</code> (Ctrl+N), type its name (<code>Throttle ALL</code>). Left empty, it is named after its first action.</li>
 <li><code>Add actions</code>: type what it does (<code>throttle</code>). An opened relation starts with an empty box (2.6.2; before, the box
-held the relation's name, which users found &quot;usually irrelevant&quot;); the empty box says where to start and offers
-<code>Suggested for this relation</code> (which suggests by the relation itself) and <code>Open catalog</code>. The box is only filled by
+held the relation's name, which users found &quot;usually irrelevant&quot;); the empty box says where to start and names the tabs
+<code>Suggested for this relation</code> (which suggests by the relation itself) and <code>Catalog</code> above (no buttons of its own). The box is only filled by
 Find similar and Replace of a Check card and by Back (the search as it was). The search runs while you type (300 ms after the last key) over every
 game and aircraft (<code>engine relations search &quot;&lt;words&gt;&quot; [--axis|--button] [--plane ...] --limit 400</code>). The engine knows
 synonyms: <code>throttle</code> also finds thrust and the helicopter collective, <code>flare</code> the countermeasure dispense switches.</li>
@@ -478,7 +487,12 @@ brings it back. A node spec without aircraft takes the id's most common meaning.
 It lists every aircraft with that id in groups by what the id means there: <code>Same meaning: 'Pitch' (60)</code>, <code>Nearly the same (9)</code>, <code>Another name, does the same (14)</code> (a helicopter's <code>Flight Control Cyclic Pitch</code>: the function map reads it
 as pitch, no mixed meaning), <code>Not in its list (2)</code>, <code>Does something else here (its own name shown)</code>, each aircraft with its own
 title and category and a tick; <code>All</code>, <code>None</code>, <code>Only same meaning</code> (same and near), <code>Only same function</code> (also the
-other titles of the function), <code>Only same title</code>, <code>Invert</code> (on the shown aircraft), a filter box; Space toggles, Shift+click ticks a range. A search row starts with its same and near aircraft
+other titles of the function), <code>Only same title</code>, <code>Invert</code> (on the shown aircraft), a filter box; Space toggles, Shift+click ticks a range.
+Each aircraft row (<code>Views/Controls/AircraftChoiceRow.cs</code>): the aircraft in a 140 px column, its title next to it with at
+least 180 px (wrapping at words, at most three lines, the tooltip has it all) and the marker (<code>differs</code>, <code>near</code> ...) on
+the right; when the card is narrower (an action card is about 450 px wide at 1920 px, less at 1280 px or with a bigger
+text size) the title goes on the full width below the aircraft. Before 2.7.11 the aircraft column kept its 140 px and
+the title was squeezed into a few letters per line. A search row starts with its same and near aircraft
 ticked and the other meanings unticked and adds only its ticked aircraft; an action's <code>Apply</code> saves its ticks in one
 step (<code>relations aircraft set</code>, one undo step) and the list stays open. Actions whose ticked aircraft mix meanings are
 flagged inside their card (<code>In 1 ticked aircraft this command is not '...' but something else</code>; only another function counts, not another title of the same function).
@@ -602,7 +616,8 @@ with a recommended action that is no variant.</p>
 <li><code>More</code> → <code>Next relation with suggestions</code> (<code>suggest --all --min medium</code>) opens the next relation that can grow.</li>
 </ul>
 <h3 id="suggest-missing"><a class="anchor" href="#suggest-missing">#</a>Suggest missing</h3>
-<p><code>Suggest missing (n)</code> on the open relation opens the panel in sections (each suggestion knows what the relation lacks,
+<p><code>Missing games and aircraft (n)</code> (until 2.7.10 <code>Suggest missing (n)</code>; renamed because it read like the tab
+<code>Suggested for this relation (n)</code>) on the open relation opens the panel in sections (each suggestion knows what the relation lacks,
 <code>Missing</code> / <code>NewGame</code> / <code>NewPlanes</code> of <code>relations suggest</code>):</p>
 <ol>
 <li><strong>Games not in this relation yet</strong>: the same function in a game the relation has no switched-on action of.</li>
@@ -612,7 +627,10 @@ by <code>Add all</code> or <code>Add ticked</code>.</li>
 <li><strong>More for aircraft already in it</strong>: other actions of the function for aircraft the relation covers.</li>
 </ol>
 <p>High before medium before weak, then by score. Tick rows (or a section's box) and <code>Add ticked (n)</code>, or <code>Add</code> per row.
-The button's count is the free suggestions of sections 1 and 2.</p>
+The button's count is the free suggestions of sections 1 and 2 (only what the relation lacks); the tab's count is every
+suggestion of the panel. Tooltips: the button &quot;Only what this relation lacks: ... They come first in the tab Suggested
+for this relation.&quot;; the tab &quot;Everything JoyPro suggests to add to this relation, each with the reason: first the
+missing games and aircraft, then ...&quot;.</p>
 <p><strong>For every relation</strong>: <code>More</code> → <code>Suggest missing for every relation...</code> (<code>relations suggest --all --missing --min medium --per-relation 25</code>; the fast sources only, about 18 s on 524 relations): per relation what it lacks that no other
 relation uses (&quot;5 new games · 12 more aircraft · 3 used elsewhere&quot;), new games first, a tick per row and per relation,
 <code>Add ticked (n)</code> (one <code>suggest apply</code> per relation, each one undo step), <code>Open</code> opens the relation with all its

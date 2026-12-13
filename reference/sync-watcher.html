@@ -60,7 +60,8 @@ change, even with a new write time). If it changed, <code>engine sync diff --gam
 profile (the loaded profile is never touched) and compares it with the profile. No changes (only formatting, or only
 things JoyPro does not manage): the new state is accepted silently. Otherwise a dialog lists the changes.</li>
 <li><strong>The dialog</strong>: one line per change with a tick box and a choice: one of the candidate relations, <em>(new relation)</em>
-with an editable name, or <em>(ignore)</em>. It comes with a notice in the window (&quot;A game changed its controls&quot;, an
+with an editable name, or <em>(ignore)</em>. <strong>All</strong> / <strong>None</strong> above the list (2.7.11, <code>SelectAllGameChangesCommand</code>,
+<code>SelectNoGameChangesCommand</code>) tick or untick every change; <strong>Take over</strong> sends the unticked ones as <code>ignore</code>. It comes with a notice in the window (&quot;A game changed its controls&quot;, an
 information, not a warning); when JoyPro's window is not the active one (the user is on the desktop or already in
 another program), its taskbar button flashes until the user switches to it. The focus is never taken. Under the title
 it names the profile the changes go into (&quot;Into your profile 'My profile'&quot;) and when the game changed the file and
