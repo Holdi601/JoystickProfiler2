@@ -1608,7 +1608,7 @@ engine ffb telemetry setup dcs --dry-run --text
 <!-- entry: vjoy status -->
 :::layer beginner
 Shows the virtual joystick state: vJoy and HidHide installed, the vJoy devices, HidHide's state and JoyPro's session,
-each game's mode (native, vJoy, Xbox pad) and the mapping table. **Refresh** on the Virtual Joystick page's Overview
+each game's mode (`native`, `mixed` = Native + functions, `virtual` = vJoy, `xbox` = Xbox pad) and the mapping table. **Refresh** on the Virtual Joystick page's Overview
 runs it.
 
 ```powershell
@@ -1618,7 +1618,8 @@ engine vjoy status --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
 
 :::layer advanced
 - Per game: mode, relations, executables, suggested mode for one-device games, input limits and warnings, functions,
-  modes.
+  modes. A game in `mixed` (Native + functions) also lists every input that feeds one of its functions and is bound in
+  the game as well ("the game gets both").
 - Per vJoy device: what the table needs and what it has.
 - Read-only and without administrator rights: HidHide's hidden-device list usually cannot be read then and shows as
   unknown, never as empty.
@@ -1734,7 +1735,7 @@ engine vjoy functions set --game DCS --id f1 --enabled off --profile "C:\Users\P
 <!-- entry: vjoy modes -->
 :::layer beginner
 Manages a game's modes (layers) of its virtual functions: list, add, set (rename, parent), remove, and the mode at start.
-**Add mode**, **Rename**, **×** and **At start** on the Functions tab run it.
+**Add mode**, **Rename**, the bin (**Remove mode**, asks first) and **At start** on the Functions tab run it.
 
 ```powershell
 engine vjoy modes add --game DCS --name Landing --parent Combat --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
@@ -1875,8 +1876,9 @@ engine vjoy restore-hidhide --dry-run --text
 
 <!-- entry: vjoy mode -->
 :::layer beginner
-Switches one game between your physical devices (`native`), the virtual joystick (`virtual`, vJoy) and the virtual Xbox
-360 pad (`xbox`, ViGEmBus). A game's mode buttons on the Virtual Joystick page run it. Export the game again afterwards.
+Switches one game between your physical devices (`native`), your physical devices plus its virtual functions (`mixed`,
+Native + functions), the virtual joystick (`virtual`, vJoy) and the virtual Xbox 360 pad (`xbox`, ViGEmBus). A game's
+mode buttons on the Virtual Joystick page run it. Export the game again afterwards.
 
 ```powershell
 engine vjoy mode DCS virtual --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
@@ -1884,12 +1886,18 @@ engine vjoy mode DCS virtual --profile "C:\Users\Pilot\Documents\JoyPro\My Stick
 :::
 
 :::layer advanced
-- `<game>`: a game id or name JoyPro knows. Mode: `native`, `virtual` (also `vjoy`) or `xbox`.
+- `<game>`: a game id or name JoyPro knows. Mode: `native`, `mixed` (also `native+functions` or `functions`),
+  `virtual` (also `vjoy`) or `xbox`.
 - `virtual`: every input the game's relations use (axes, buttons, hats, modifier buttons) gets a fixed place on the
   vJoy device in the mapping table ([[cli:vjoy map]]); export, import and sync of the game then work on the vJoy
   inputs.
 - `xbox`: for games that read only Xbox controllers or one device. The game's gamepad layout puts actions on their pad
   controls first, the rest fills the sticks, triggers, 14 buttons and the D-pad; what does not fit is listed.
+- `mixed` (Native + functions): the binds stay on the physical devices exactly as in `native` (same export, nothing is
+  hidden by HidHide), and only the game's virtual functions run and write vJoy. Use it for one or two functions
+  without moving the whole game onto vJoy. An input that feeds a function and is also bound in the game gets a
+  warning: "... is bound in <game> (...) and also feeds ...: the game gets both. Unbind it in the game (Binds page),
+  give the function another input, or switch <game> to vJoy."
 - `native` takes the game out of virtual mode; its places stay in the table until [[cli:vjoy map]] `--prune`.
 - Without a mode chosen, a game that reads only Xbox controllers (ACE COMBAT 8, Hell Let Loose: Vietnam) is on the Xbox
   pad by itself ([[cli:vjoy status]] `AutoMode`). An explicit mode wins and is kept.
@@ -1900,10 +1908,12 @@ engine vjoy mode DCS virtual --profile "C:\Users\Pilot\Documents\JoyPro\My Stick
 :::
 
 :::layer technical
-- Output: the plan as for [[cli:vjoy map]], with the message `<game> now uses the virtual joystick (vJoy).` (or the
-  Xbox pad, or the physical devices); exit code `0`, `1` when the plan has errors (nothing is saved then).
-- Failures (exit `1`): `engine vjoy mode <game> native|virtual|xbox`, `Unknown game: ...`, `The mode is native, virtual
-  (vJoy) or xbox (virtual Xbox 360 pad).`, `Unknown vjoy mode argument(s): ...`
+- Output: the plan as for [[cli:vjoy map]], with the message `<game> now uses the virtual joystick (vJoy).` (or `the
+  virtual Xbox 360 pad (ViGEmBus)`, `its physical devices plus its virtual functions on vJoy (Native + functions)`,
+  `the physical devices`); exit code `0`, `1` when the plan has errors (nothing is saved then).
+- Failures (exit `1`): `engine vjoy mode <game> native|virtual|xbox|mixed`, `Unknown game: ...`, `The mode is native,
+  virtual (vJoy), xbox (virtual Xbox 360 pad) or mixed (your real devices plus the virtual functions).`, `Unknown vjoy
+  mode argument(s): ...`
 - Stored in the profile; one undo step with `--profile`. Reference: [[doc:virtual-joystick]]. Related:
   [[cli:vjoy status]], [[cli:vjoy limits]].
 :::

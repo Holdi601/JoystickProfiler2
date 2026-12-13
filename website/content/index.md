@@ -31,6 +31,10 @@ These are the answers of JoyPro's welcome. JoyPro asks them once, after the firs
 ## New in 2.7
 
 :::cards
+- [[page:gui/vjoy.html#native-functions|Native + functions]]: Keep your sticks in the game as they are and add only one or two virtual functions, for example one button that cycles through three settings.
+- [[page:gui/binds.html#axis-curves-per-game-and-aircraft|Device axis curve]]: One curve for a physical axis of your device. Set a dead zone for a worn axis once, and every relation on it gets it.
+- [[page:gui/settings.html#simpler-views|Minimalist mode]]: Only Relations, Binds, Export and Settings in the bottom bar, without explaining texts, tours or pictures.
+- [[page:gui/binds.html#joypro-1-relation-windows|JoyPro 1 relation windows]]: No Relations page: every relation opens in a window of its own, as in JoyPro 1.
 - [[page:how-do-i/expand-to-new-aircraft.html|A new aircraft gets my buttons]]: JoyPro gives a new aircraft or game your buttons, your way. It can do it by itself when you install one.
 - [[page:how-do-i/grip-per-aircraft.html|A grip per aircraft]]: You change the grip on your stick base between aircraft? Tick one box, and each aircraft gets the buttons of its grip.
 - [[page:faq.html#something-went-wrong-the-support-file|Report a problem in one click]]: **Send report** sends your text and the support file privately to the developer and gives you the issue number.

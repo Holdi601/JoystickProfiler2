@@ -170,6 +170,16 @@ public sealed partial class VirtualJoystickTests
         Assert.True(Seq(save, "--last-device", "9"));
     }
 
+    // The website's screenshot of the Games card (WebsiteScreenshotTests.VJoyMixedShots): DCS in Native + functions with
+    // a double input under it, IL-2 on vJoy.
+    internal Task<(MainWindowViewModel Vm, VJoyFakeEngine Engine, FakeFfbLauncher Launcher)> CreateMixedGameVmAsync()
+    {
+        VJoyFakeEngine engine = new(folder);
+        engine.Modes["DCS"] = "mixed";
+        engine.LimitWarnings["DCS"] = ["VKB Stick JOY_BTN5 is bound in DCS World (Gear) and also feeds Gear cycle: the game gets both. Unbind it in the game (Binds page), give the function another input, or switch DCS World to vJoy."];
+        return CreateVmAsync(engine);
+    }
+
     // The Overview with a game in Native + functions (its double input under it) and the device range in Options,
     // dark and light, to JOYPRO_VJOY_RENDER_OUT (else the temp folder JoyPro2.Gui.Tests, vjoy-renders).
     [Fact]

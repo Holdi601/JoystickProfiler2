@@ -196,7 +196,7 @@ public sealed class VirtualFunctionGraphModesGuiTests : IDisposable
             Assert.Contains("loop", vm.VirtualFunctionMessage);
             Assert.Equal(inputCalls, engine.Calls.Count(c => c.Contains("--input")));
 
-            // Select the wire by its input, then its × disconnects.
+            // Select the wire by its input, then its bin disconnects.
             graph.Functions = vm.VirtualFunctionGraph;
             VfGraphNode latchNow = graph.Nodes.Single(n => n.Function.Id == "f2");
             graph.PressAt(latchNow.Inputs.Single().Anchor, 1);
@@ -205,12 +205,12 @@ public sealed class VirtualFunctionGraphModesGuiTests : IDisposable
             graph.PressAt(mid, 1);
             Assert.Contains(engine.Calls, c => VirtualJoystickTests.Seq(c, "vjoy", "functions", "set", "--game", "DCS", "--id", "f2", "--input", "in="));
 
-            // Double-click opens the editor; the node's × removes (the page asks first).
+            // Double-click opens the editor; the node's bin removes (the page asks first).
             graph.Functions = vm.VirtualFunctionGraph;
             VfGraphNode curveNow = graph.Nodes.Single(n => n.Function.Id == "f3");
             graph.PressAt(new Point(curveNow.Bounds.X + 40, curveNow.Bounds.Y + 30), 2);
             Assert.Equal("f3", vm.VirtualFunctionEditor?.Id);
-            graph.PressAt(curveNow.Close.Center, 1);
+            graph.PressAt(curveNow.RemoveMark.Center, 1);
             Assert.Contains(confirms, c => c.Title.StartsWith("Remove Rudder curve", StringComparison.Ordinal));
             Assert.Contains(engine.Calls, c => VirtualJoystickTests.Seq(c, "vjoy", "functions", "remove", "--game", "DCS", "--id", "f3"));
         });

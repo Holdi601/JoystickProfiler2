@@ -98,6 +98,8 @@ except what your virtual functions make. Add a function on the **Functions** tab
 stick button), bind the game's relations to the function's vJoy outputs (**Bind relation** in the editor), export the
 game and press **Start** (or let it start by itself with the game).
 
+![The Games card: DCS World on Native + functions, with an input that is bound in the game and also feeds a function](shot:vjoy-native-functions)
+
 :::warn One input, two jobs
 If the function's input is also bound in the game (the cycle button still drives a relation natively), the game gets
 both. The function list, the game's line under **Games** and the status say so ("... is bound in DCS World (Gear) and
@@ -193,8 +195,9 @@ flowchart LR
 ```
 
 **Modes** (layers): give your inputs another job per situation (Combat, Landing ...). A mode can inherit from
-another; a function works in the ticked modes (none = every mode). **Add mode**, **Rename**, **×** (remove),
-**At start** (the mode the forwarder starts in). The running mode is marked live.
+another; a function works in the ticked modes (none = every mode). **Add mode**, **Rename**, the bin
+(**Remove mode**: asks first, then functions that worked only in that mode work in every mode and its child modes
+inherit from its parent), **At start** (the mode the forwarder starts in). The running mode is marked live.
 
 ## Coming from Joystick Gremlin
 

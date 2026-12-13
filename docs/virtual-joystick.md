@@ -553,8 +553,9 @@ The Functions tab shows every function of the chosen game as a node (`VirtualFun
 the right side; "Editor" shows the function opened with Edit): columns by dependency, inputs on the left edge of a node
 with what they read, outputs on the right edge with their target, wires from an output to the inputs that read it, the
 modes each node works in. Drag from an output dot to an input dot of another function to connect (a wrong kind or a
-loop is refused with a message), click a wire (or the input it ends at) and then its × or Delete to disconnect, × on a
-node removes the function (asks first), double-click opens the editor. Physical inputs, outputs, settings, modes, macro
+loop is refused with a message), click a wire (or the input it ends at) and then its bin or Delete to remove the wire,
+the bin on a node (tooltip "Remove the function ...") removes the function; both ask first (never an x:
+docs/ui-close-vs-delete.md), double-click opens the editor. Physical inputs, outputs, settings, modes, macro
 steps and curves are edited in the editor's rows; "Add function" adds nodes. Every change goes through the engine.
 
 ### Coming from Joystick Gremlin

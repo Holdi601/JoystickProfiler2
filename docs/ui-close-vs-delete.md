@@ -19,7 +19,8 @@ The rule (since 2.7.10), for every place of the app:
   preview), Dismiss of a suggestion (it is a hint; the x closes it), the Auto Assign planner's device list.
 
 Test: `gui/JoyPro.Gui.Tests/CloseVsDeleteTests.cs` (no x on a Remove/Delete/Clear/Unbind command, no drawn x as a delete
-mark, the representative deletes ask and declining keeps the data).
+mark, no text that names an x glyph as the way to remove, every button whose word removes shows the bin, the
+representative deletes ask and declining keeps the data, the vJoy graph's bins have a Remove tooltip and ask).
 
 ## Inventory (x -> bin, confirmations)
 
@@ -46,6 +47,7 @@ mark, the representative deletes ask and declining keeps the data).
 | Lay out with AI, Forget / Forget all | x / text | bin | Forget the preference 'P'? / Forget all N preferences? |
 | Lay out, device name (alias) | x | bin **Remove name** | Remove the name 'N'? |
 | Lay out, Remove photo / Reset markers / Remove from picture | text / refresh | bin | Remove your photo of D? / Remove your marker positions ...? / Take 'P' off the picture? |
+| Lay out, table row right-click Clear / Clear the modifier bind | text | bin (menu icon, 2.7.11) | Unbind INPUT from 'R'? |
 | Lay out, tables: Remove line (and Del) / Reset | text / undo | bin | Remove the line of this table? / Reset the tables of this picture? |
 | Lay out, file editor Remove marker / table / connector (and Del) | bin, no question | bin | Remove the marker M? / ... table overlay / ... connector line |
 | Lay out, multi view: Remove view / Remove page | text | bin | Remove the view 'V' from the page? / Remove the page with several views? |
@@ -53,8 +55,10 @@ mark, the representative deletes ask and declining keeps the data).
 | HUD, Reset places / Delete style | text | bin | Reset the HUD places? / Delete your HUD style 'S'? |
 | Overlays, DCS hook Remove | text | bin | Remove the DCS overlay hook? |
 | FFB: Clear, DCS FFB Clear / Clear Selected / Clear All / row Clear | text | bin | Clear the force feedback settings of X? |
+| FFB telemetry export: Remove (2.7.11) | text, no question | bin | Remove the telemetry export of G? |
+| Check: Remove the unknown command(s) (More menu, 2.7.11) | text, no question | bin (menu icon, `CheckFix.IsDelete`) | Remove the unknown command 'C'? / Remove N unknown commands? |
 | FFB telemetry: aircraft Remove; graph Delete node / wire / Remove point (and Del) | text | bin | Remove the settings of A? / Delete the node 'N'? / Remove the selected wire? / ...curve point? |
-| vJoy: function Remove, mode x, graph node x / wire x, step Remove | text / x / drawn x | bin (drawn bin on the graph) | Remove F? / Remove the mode M? / Remove the wire into ROLE of F? / Remove step N? |
+| vJoy: function Remove, mode x, graph node x / wire x, step Remove | text / x / drawn x | bin (drawn bin on the graph, tooltip "Remove the function F" / "Remove the wire", hint text names the bin; 2.7.11) | Remove F? / Remove the mode M? / Remove the wire into ROLE of F? / Remove step N? |
 | Setup wizard: priority Remove, Remove from the plan | text | bin | Take A out of the priorities? / Leave R out of the plan? |
 | Cheat sheet style: preset Delete, modifier colour | bin / x | bin | Delete your preset 'P'? / Remove the modifier colour 'M'? |
 | Settings: Reset order (sections), page bar Reset to default | undo | bin | Reset the order of the settings sections? / Reset the page bar? |

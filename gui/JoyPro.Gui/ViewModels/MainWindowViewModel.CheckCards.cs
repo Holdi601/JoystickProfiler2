@@ -252,8 +252,9 @@ public sealed partial class MainWindowViewModel
         more.Add(new CheckFix
         {
             Text = unknown.Count == 1 ? T("Remove the unknown command") : T("Remove the {0} unknown commands", unknown.Count),
-            Tip = T("The game's current list has no such command for these aircraft any more. JoyPro takes it out of every relation. Ctrl+Z undoes it."),
-            Command = new AsyncRelayCommand(() => RemoveUnknownActionsAsync(keys))
+            Tip = T("The game's current list has no such command for these aircraft any more. JoyPro takes it out of every relation (asks first). Ctrl+Z undoes it."),
+            Command = new AsyncRelayCommand(() => RemoveUnknownActionsAsync(keys, unknown.Select(u => u.Title).Where(t => t.Length > 0).Distinct().ToList())),
+            IsDelete = true
         });
         string name = unknown.Select(u => u.Title).FirstOrDefault(t => t.Length > 0) ?? string.Empty;
         if (name.Length > 0 && relation.Length > 0)
@@ -608,8 +609,18 @@ public sealed partial class MainWindowViewModel
         StatusText = done;
     }
 
-    internal async Task RemoveUnknownActionsAsync(IReadOnlyList<string> keys)
+    internal async Task RemoveUnknownActionsAsync(IReadOnlyList<string> keys, IReadOnlyList<string> titles)
     {
+        // Removing asks every time (docs/ui-close-vs-delete.md): the commands leave every relation.
+        string named = string.Join(", ", titles.Take(5).Select(t => "'" + t + "'")) + (titles.Count > 5 ? ", ..." : string.Empty);
+        string title = titles.Count == 0 ? T("Remove the unknown command?")
+            : titles.Count == 1 ? T("Remove the unknown command {0}?", named)
+            : T("Remove {0} unknown commands?", titles.Count);
+        string message = titles.Count > 1
+            ? T("The game's current list has none of these commands any more ({0}). JoyPro takes them out of every relation that holds them. Ctrl+Z undoes it.", named)
+            : T("The game's current list has no such command any more. JoyPro takes it out of every relation that holds it. Ctrl+Z undoes it.");
+        if (!await ConfirmDeleteAsync(title, message, "Remove"))
+            return;
         EngineCommandResult? result = await RunEngineAsync(["relations", "conflicts", "--remove-actions", "--keys", KeysArg(keys)], includeProfile: true, mutatesProfile: true,
             busyLabel: N("Removing unknown commands..."), forceText: false);
         if (result == null || result.ExitCode != 0)

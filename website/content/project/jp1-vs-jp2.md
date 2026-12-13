@@ -79,6 +79,11 @@ flowchart TB
   know an Xbox controller, a cockpit database, statistics of what you fly.
 - **Help on every button.** F1 explains any button, tours point at the real buttons, and Easy words keeps it short.
 - **No extra runtimes to hunt.** The release is one zip with everything inside; no SlimDX, no C++ runtimes.
+- **Prefer JoyPro 1's way of working?** Switch on **Settings > Simpler views > JoyPro 1 relation windows**: there is no
+  Relations page, the Binds page has **New relation**, **Edit relation...**, **Add action...** and **Delete relation**,
+  and every relation opens in a window of its own, as in JoyPro 1 (with undo). The automatic tools are hidden then.
+  More: [[page:gui/binds.html#joypro-1-relation-windows|JoyPro 1 relation windows]] and
+  [[page:gui/settings.html#simpler-views|Simpler views]].
 :::
 
 :::layer advanced

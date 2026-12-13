@@ -74,7 +74,10 @@ public sealed partial class WebsiteScreenshotTests
                 if (Wanted("ffb"))
                     FfbShots(outDir, leaks);
                 if (Wanted("vjoy"))
+                {
                     VJoyShots(outDir, leaks);
+                    VJoyMixedShots(outDir, leaks);
+                }
                 if (Wanted("wizard"))
                     WizardShots(outDir, leaks);
                 if (Wanted("setup"))
@@ -140,6 +143,10 @@ public sealed partial class WebsiteScreenshotTests
                     vm.FollowInputOnBinds = false;
                     vm.SelectedBind = vm.Binds.Single(b => b.RelationName == "Pitch");
 
+                    // (2.7.10) Settings > Simpler views: the Binds page in Minimalist mode and in the JoyPro 1 mode, and a
+                    // relation's own window.
+                    SimplerViewShots(vm, theme, outDir, leaks);
+
                     vm.CurrentStage = UiStage.Modifiers;
                     Shot(vm, "modifiers-tall", theme, 1280, 960, outDir, leaks);
                     vm.CurrentStage = UiStage.VirtualJoystick;
@@ -184,6 +191,35 @@ public sealed partial class WebsiteScreenshotTests
         {
             vm.StopHudStreamServer();
             vm.StopGameConfigWatcher();
+        }
+    }
+
+    private static void SimplerViewShots(MainWindowViewModel vm, string theme, string outDir, List<string> leaks)
+    {
+        vm.CurrentStage = UiStage.Binds;
+        vm.IsAxisTuningExpanded = false;
+        try
+        {
+            vm.MinimalistMode = true;
+            Settle();
+            Shot(vm, "binds-minimalist", theme, 1280, 800, outDir, leaks);
+            vm.MinimalistMode = false;
+            vm.RelationWindowsMode = true;
+            vm.SelectedBind = vm.Binds.Single(b => b.RelationName == "Pitch");
+            Settle();
+            Shot(vm, "binds-jp1", theme, 1280, 800, outDir, leaks);
+            RelationWindowViewModel relation = vm.OpenRelationWindow("Pitch")!;
+            AvaloniaRenderThread.Wait(Done(relation.ReloadAsync()));
+            Settle();
+            DialogShot(new RelationWindow { DataContext = relation }, new Size(980, 640), Path.Combine(outDir, "relation-window-" + theme + ".png"), "relation-window", leaks);
+        }
+        finally
+        {
+            vm.CloseAllRelationWindows();
+            vm.MinimalistMode = false;
+            vm.RelationWindowsMode = false;
+            vm.IsAxisTuningExpanded = true;
+            Settle();
         }
     }
 
@@ -567,6 +603,28 @@ public sealed partial class WebsiteScreenshotTests
                                  Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(view).OfType<TabControl>().FirstOrDefault() is { } tabs
                     ? tabs.SelectedIndex = 2
                     : 0);
+        }
+    }
+
+    // (2.7.10) The Games card of the Virtual Joystick page with a game in Native + functions and its double input.
+    private static void VJoyMixedShots(string outDir, List<string> leaks)
+    {
+        VirtualJoystickTests host = new();
+        try
+        {
+            (MainWindowViewModel vm, _, _) = AvaloniaRenderThread.Wait(host.CreateMixedGameVmAsync());
+            vm.StatusText = "Ready.";
+            vm.CurrentStage = UiStage.VirtualJoystick;
+            foreach (string theme in Themes)
+            {
+                SetTheme(theme);
+                Shot(vm, "vjoy-native-functions", theme, 1280, 4200, outDir, leaks,
+                    crop: main => main.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "VirtualJoystickGamesSection"));
+            }
+        }
+        finally
+        {
+            host.Dispose();
         }
     }
 

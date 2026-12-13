@@ -49,7 +49,8 @@ public sealed class VfGraphNode
     public required VirtualFunction Function { get; init; }
     public int Column { get; set; }
     public Rect Bounds { get; set; }
-    public Rect Close { get; set; }
+    // The bin in the header (Remove, asks first); never an x (docs/ui-close-vs-delete.md).
+    public Rect RemoveMark { get; set; }
     public List<VfGraphPort> Inputs { get; } = [];
     public List<VfGraphPort> Outputs { get; } = [];
     public string ModesText { get; set; } = string.Empty;
@@ -130,7 +131,7 @@ public static class VfGraphLayout
             double y = Top + columnY[node.Column];
             columnY[node.Column] += nodeHeight + 16;
             node.Bounds = new Rect(x, y, NodeWidth, nodeHeight);
-            node.Close = new Rect(node.Bounds.Right - 22, node.Bounds.Y + 4, 18, 18);
+            node.RemoveMark = new Rect(node.Bounds.Right - 22, node.Bounds.Y + 4, 18, 18);
             double rowY = y + Header;
             foreach (VfGraphPort port in node.Inputs.Concat(node.Outputs))
             {
@@ -178,8 +179,8 @@ public static class VfGraphLayout
 
 // The editable node view of a game's virtual functions (docs/virtual-joystick.md "Function chaining"): drag from an
 // output dot (right edge of a node) to an input dot (left edge of another node) to chain them; click a wire to select
-// it, then its × (or Delete) disconnects; the × of a node removes the function (the page asks first); a double-click
-// opens the function's editor (physical inputs, outputs, settings). Draws only when something changed.
+// it, then its bin (or Delete) disconnects; the bin of a node removes the function (tooltip Remove; the page asks
+// first, x only ever closes: docs/ui-close-vs-delete.md); a double-click opens the function's editor (physical inputs, outputs, settings). Draws only when something changed.
 public sealed class VirtualFunctionGraphView : Control
 {
     public static readonly StyledProperty<IReadOnlyList<VirtualFunction>?> FunctionsProperty =
@@ -214,6 +215,7 @@ public sealed class VirtualFunctionGraphView : Control
     private VfGraphPort? dragFrom;
     private Point dragPoint;
     private VfGraphPort? dropTarget;
+    private string shownTip = string.Empty;
 
     static VirtualFunctionGraphView()
     {
@@ -292,7 +294,7 @@ public sealed class VirtualFunctionGraphView : Control
         return null;
     }
 
-    private static Rect WireClose(VfGraphWire wire)
+    private static Rect WireRemoveMark(VfGraphWire wire)
     {
         Point mid = VfGraphLayout.WirePoint(wire.From.Anchor, wire.To.Anchor, 0.5);
         return new Rect(mid.X - 9, mid.Y - 9, 18, 18);
@@ -301,7 +303,7 @@ public sealed class VirtualFunctionGraphView : Control
     public void PressAt(Point point, int clickCount)
     {
         IVfGraphHost? host = Host;
-        if (SelectedWire != null && WireClose(SelectedWire).Contains(point))
+        if (SelectedWire != null && WireRemoveMark(SelectedWire).Contains(point))
         {
             VfGraphWire wire = SelectedWire;
             SelectedWire = null;
@@ -309,10 +311,10 @@ public sealed class VirtualFunctionGraphView : Control
             _ = host?.DisconnectVirtualFunctionInputAsync(wire.To.Node.Function.Id, wire.To.Role);
             return;
         }
-        VfGraphNode? closing = nodes.FirstOrDefault(n => n.Close.Contains(point));
-        if (closing != null)
+        VfGraphNode? removing = nodes.FirstOrDefault(n => n.RemoveMark.Contains(point));
+        if (removing != null)
         {
-            _ = host?.RemoveVirtualFunctionAsync(closing.Function.Id);
+            _ = host?.RemoveVirtualFunctionAsync(removing.Function.Id);
             return;
         }
         VfGraphPort? output = PortAt(point, false);
@@ -368,6 +370,25 @@ public sealed class VirtualFunctionGraphView : Control
         return Host.ConnectVirtualFunctionsAsync(from.Node.Function.Id, from.Role, target.Node.Function.Id, target.Role);
     }
 
+    // The tooltip of a point: the bins say what they remove (like the Remove buttons of the other pages), else none.
+    public string TipAt(Point point)
+    {
+        if (SelectedWire != null && WireRemoveMark(SelectedWire).Contains(point))
+            return T("Remove the wire (asks first)");
+        VfGraphNode? node = nodes.FirstOrDefault(n => n.RemoveMark.Contains(point));
+        return node == null ? string.Empty : T("Remove the function {0} (asks first)", node.Function.Name.Length > 0 ? node.Function.Name : node.Function.Id);
+    }
+
+    private void ShowTip(string tip)
+    {
+        if (tip == shownTip)
+            return;
+        shownTip = tip;
+        Cursor = tip.Length > 0 ? new Cursor(StandardCursorType.Hand) : Cursor.Default;
+        ToolTip.SetTip(this, tip.Length > 0 ? tip : null);
+        ToolTip.SetIsOpen(this, tip.Length > 0);
+    }
+
     public Task<bool> DisconnectSelected()
     {
         VfGraphWire? wire = SelectedWire;
@@ -389,8 +410,16 @@ public sealed class VirtualFunctionGraphView : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
+        Point point = e.GetPosition(this);
         if (dragFrom != null)
-            MoveTo(e.GetPosition(this));
+            MoveTo(point);
+        ShowTip(dragFrom == null ? TipAt(point) : string.Empty);
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        ShowTip(string.Empty);
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
@@ -443,10 +472,10 @@ public sealed class VirtualFunctionGraphView : Control
             Wire(context, wire.From.Anchor, wire.To.Anchor, selected ? SelectedWirePen : WirePen);
             if (selected)
             {
-                Rect close = WireClose(wire);
+                Rect remove = WireRemoveMark(wire);
                 // A bin, not an x: the click takes the wire out (asks first); x only ever closes.
-                context.DrawEllipse(DangerBrush, null, close.Center, 9, 9);
-                DrawBin(context, close.Center, 12, TextBrush);
+                context.DrawEllipse(DangerBrush, null, remove.Center, 9, 9);
+                DrawBin(context, remove.Center, 12, TextBrush);
             }
         }
         if (dragFrom != null)
@@ -477,7 +506,7 @@ public sealed class VirtualFunctionGraphView : Control
         context.DrawRectangle(f.Enabled ? HeaderBrush : OffHeaderBrush, null, new Rect(node.Bounds.X, node.Bounds.Y, node.Bounds.Width, 24), 6, 6);
         string name = f.Name.Length > 0 ? f.Name : type?.Name ?? f.Type;
         Text(context, Fit((type?.Icon ?? "?") + " " + name, VfGraphLayout.NodeWidth - 34), node.Bounds.X + 8, node.Bounds.Y + 4, TitleBrush, 12, bold: true);
-        DrawBin(context, node.Close.Center, 14, TitleBrush);
+        DrawBin(context, node.RemoveMark.Center, 14, TitleBrush);
         string sub = f.Id + " · " + (type?.Name ?? f.Type) + (f.Enabled ? string.Empty : " · " + T("off")) + (node.ModesText.Length > 0 ? " · " + node.ModesText : string.Empty);
         Text(context, Fit(sub, VfGraphLayout.NodeWidth - 16), node.Bounds.X + 8, node.Bounds.Y + 27, DetailBrush, 10);
         foreach (VfGraphPort port in node.Inputs)

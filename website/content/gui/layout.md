@@ -60,6 +60,11 @@ More: [[page:how-do-i/dcs-kneeboard.html|See my binds on the DCS kneeboard]].
   shows where each number is.
 - **Right: the selected input** (click a label or a row of the legend) and the **legend**: every input of the device
   with its bind, "7 of 25 inputs bound".
+- **A grip on a base with switches of its own** (for example the WinWing F-15EX handles on the Orion 2 throttle base):
+  the base has a picture of its own. **Show the base** (under the picture, next to the grip picker) shows the base's
+  switches and knobs with their tables; **Show the grip** goes back. It is the same device with the same binds.
+- **Hats have names.** The tables say **TMS hat**, **DMS hat**, **CMS hat** or **Trim hat** where JoyPro knows the
+  hat, and every hat has a short label at its spot on the picture (**TMS**, **H3** ...), so you see which hat is which.
 
 ![A device picture with the binds at every input](shot:layout-picture)
 
@@ -138,6 +143,22 @@ of all aircraft** to go back. The cheat sheets, the kneeboard, the HUD and **Whe
 aircraft; the Setup wizard and Expand ask for it when they plan. Step by step:
 [[page:how-do-i/grip-per-aircraft.html|Fly each aircraft with its own grip]].
 
+### A base with switches and knobs of its own
+
+Some grips sit on a base that has buttons, switches and knobs of its own, for example the WinWing F-15EX handles on the
+Orion 2 throttle base. Windows sees one device; JoyPro shows it on two pictures:
+
+- **The grip's picture**: the buttons and hats of the grip, and the main axes of the base (the levers of a throttle,
+  the gimbal of a stick).
+- **The base's own picture**: its buttons, switches and knobs, and the sliders and dials that sit on the base (the
+  Orion 2's Slider and Dial levers), each with its table.
+
+**Show the base** (under the picture, next to the grip picker; its tooltip names the base) switches to the base's
+picture, **Show the grip** goes back. Both pictures belong to the same device: the legend, the binds and Bind mode
+work on either. The cheat sheets and the pictures of the Setup wizard give the base a sheet of its own next to the
+grip's, so the grip's sheet no longer crams the base's switches into one box (a sheet saved before 2.7.10 loses that
+box by itself). A stick base with only its gimbal axes has no picture of its own; its axes stay on the grip's sheet.
+
 ## The marker assistant
 
 When the shown picture knows no position of a part ("No positions on this picture yet"), the marker assistant places
@@ -175,6 +196,13 @@ dropped on a row binds it there.
 The names you type into the legend for a button are the headers of its table ("Weapon release" instead of "Thumb
 button 1"), also in the grouped tables. TMS, DMS and CMS hats read **forward / aft / left / right / depress**, as printed
 on the grips, in the tables, the cheat sheets and every text.
+
+**Hats are named.** Where JoyPro knows which hat it is (a label the maker printed, or the hat a real aircraft's stick or
+throttle has in that place), its table says **TMS hat**, **DMS hat**, **CMS hat** or **Trim hat** instead of "Hat 3".
+Every hat also gets a short label right at its spot on the picture, on the side its line does not leave from: **TMS**,
+**DMS**, **CMS**, **TRIM**, or **H** and its number (**H3**) for a hat without such a name. You see which hat a table
+means without following its line; on JoyPro's drawing the letters also stand beside the hat's number. A table title
+you typed yourself stays as it is.
 
 ![Tables and lines on a device picture](shot:layout-tables)
 
@@ -305,6 +333,13 @@ grip of its own.
 <!-- entry: UseAllAircraftGripCommand -->
 **Use the grip of all aircraft** (under "The ... has a grip of its own on this base."): forgets the shown aircraft's
 own grip; it flies the base's grip again.
+
+<!-- entry: ToggleLayoutBasePartCommand -->
+<!-- easy: Shows the switches of the base. Press again for the grip. -->
+**Show the base** (next to the grip picker, on a grip whose base has switches and knobs of its own): shows the base's
+own picture with its switches and knobs and their tables. **Show the grip** goes back to the grip's picture. Both are
+the same device with the same binds; only the picture and its tables change. Example: the WinWing F-15EX handles on
+the Orion 2 throttle base.
 
 <!-- entry: ChooseAnotherModelCommand -->
 Asks **Which one is it?** again for this device, with its candidates (its identification, the grips of its base, the

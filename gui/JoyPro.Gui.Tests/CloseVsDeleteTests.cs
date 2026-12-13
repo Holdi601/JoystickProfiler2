@@ -5,8 +5,10 @@ using System.Linq;
 using System.Runtime.Versioning;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Avalonia;
 using JoyPro.Gui.Models;
 using JoyPro.Gui.ViewModels;
+using JoyPro.Gui.Views.Controls;
 using Xunit;
 
 namespace JoyPro.Gui.Tests;
@@ -67,6 +69,143 @@ public sealed class CloseVsDeleteTests
         {
             string text = File.ReadAllText(file);
             Assert.False(Regex.IsMatch(text, "Text\\([^;]*\"[×✕✖]\""), Path.GetFileName(file) + " draws an x glyph");
+        }
+    }
+
+    [Fact]
+    public void NoText_TellsToRemoveWithAnX()
+    {
+        // The vJoy graph's hint said "Click a wire, then its × ... × on a function removes it" after the marks became bins
+        // (2.7.11): no shown text (axaml, code, F1 help) may name an x glyph as the way to remove, delete or disconnect.
+        Regex removing = new("remov|delet|disconnect|unbind|clear|takes? (it|them) out", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        List<string> wrong = [];
+        IEnumerable<string> files = AxamlFiles()
+            .Concat(Directory.GetFiles(GuiFolder(), "*.cs", SearchOption.AllDirectories))
+            .Concat(Directory.GetFiles(Path.Combine(GuiFolder(), "Resources"), "*.json", SearchOption.AllDirectories))
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar) &&
+                        !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar));
+        foreach (string file in files)
+        {
+            string text = File.ReadAllText(file);
+            // The texts: '...' in an axaml markup extension (and "..." attributes), "..." in code and JSON.
+            string pattern = file.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase) ? @"'(?:[^'\\]|\\.)*'|""[^""]*""" : @"""(?:[^""\\]|\\.)*""";
+            foreach (Match m in Regex.Matches(text, pattern))
+            {
+                if (Regex.IsMatch(m.Value, "[×✕✖]") && removing.IsMatch(m.Value))
+                    wrong.Add(Path.GetFileName(file) + ":" + (text[..m.Index].Count(c => c == '\n') + 1));
+            }
+        }
+        Assert.True(wrong.Count == 0, "A text names an x as the way to remove (it is the bin; the x only closes): " + string.Join(", ", wrong));
+    }
+
+    // Buttons and menu items whose command (or Remove/Delete/Unbind/Clear word) touches no saved data: a filter, search,
+    // selection or tick, a stepper, an unsaved draft, an "ask again" reset or a size back to 100 %
+    // (docs/ui-close-vs-delete.md "Not asked"). Everything else that removes shows the bin.
+    private static readonly HashSet<string> RemovesNoData = new(StringComparer.Ordinal)
+    {
+        // filters, searches, chips, sort levels
+        "ClearFiltersCommand", "ClearCompareCommand", "RemoveBuilderSearchPlaneCommand", "ClearBuilderGameFilterCommand", "ClearAssistantContextCommand",
+        "ClearSettingsSearchCommand", "ClearGroupsCommand", "ClearDevicesCommand", "ClearGamesCommand", "ClearAllCommand", "Remove", "RemoveCommand", "ResetCommand",
+        // selections and ticks
+        "ClearGroupRemoveSelectionCommand", "ClearRelationNodeSelectionCommand", "ClearModifierSelectionCommand", "ClearBuilderChecksCommand",
+        "ClearCatalogChecksCommand", "ClearMissingReviewTicksCommand", "ClearDcsFfbDeviceSelectionCommand", "ClearRelationSelectionClicked",
+        "ClearLayoutEditorConnectorSourcePointCommand",
+        // steppers and unsaved drafts (the editor's Save keeps them)
+        "CalloutRemoveRowCommand", "RemoveBandCommand", "RemoveCountCommand", "ClearCommand", "ResetCurveLinearCommand", "ResetNodeAircraftCommand",
+        "DiscardAiPlanCommand", "DiscardLayoutCommand", "ResetHudStyleCommand", "ResetEditingThemeCommand", "RemoveAutoAssignAddedDeviceCommand",
+        "ClearBuilderFunctionCommand",
+        // "ask again", sizes, undo, cancel, close (the file stays), detect the game folder again
+        "ResetToursCommand", "ClearSkippedUpdateCommand", "ForgetPhotoAnswersCommand", "ResetTextScaleCommand", "ResetUiScaleCommand",
+        "UndoLayoutResetCommand", "CancelRemoveOldDevicesCommand", "ClearWorkspaceCommand", "ClearGameInstallFolderCommand"
+    };
+
+    [Fact]
+    public void EveryRemovingButton_ShowsTheBin()
+    {
+        // 2.7.11: the FFB telemetry export's Remove (CommandParameter="remove") was a plain text button without a question.
+        Regex removingCommand = new("Remove|Delete|Clear|Unbind|Detach|Forget|Free|Reset|Wipe|Discard|Uninstall", RegexOptions.Compiled);
+        Regex removingWord = new(@"^\{l:T '(Remove|Delete|Unbind|Clear|Uninstall)\b", RegexOptions.Compiled);
+        List<string> wrong = [];
+        int bins = 0;
+        foreach (string file in AxamlFiles())
+        {
+            string text = File.ReadAllText(file);
+            foreach (Match m in Regex.Matches(text, @"<(Button|MenuItem|SplitButton)\b([^>]*?)(/?)>", RegexOptions.Singleline))
+            {
+                string attributes = m.Groups[2].Value;
+                string inner = string.Empty;
+                if (m.Groups[3].Value != "/")
+                {
+                    int end = text.IndexOf("</" + m.Groups[1].Value + ">", m.Index, StringComparison.Ordinal);
+                    inner = end > m.Index ? text[(m.Index + m.Length)..end] : string.Empty;
+                }
+                Match command = Regex.Match(attributes, "Command=\"\\{Binding ([^}]*?)\\}\"");
+                Match click = Regex.Match(attributes, "Click=\"(\\w+)\"");
+                string name = command.Success ? command.Groups[1].Value.Split('.').Last().Split(',')[0].Trim() : click.Success ? click.Groups[1].Value : string.Empty;
+                if (name.Length == 0)
+                    continue; // a sample (the theme preview) does nothing
+                Match parameter = Regex.Match(attributes, "CommandParameter=\"([^\"]*)\"");
+                Match label = Regex.Match(attributes, "(?:Content|Header)=\"([^\"]*)\"");
+                bool removes = removingCommand.IsMatch(name) ||
+                               (parameter.Success && Regex.IsMatch(parameter.Groups[1].Value, "^(remove|delete|uninstall|clear)$", RegexOptions.IgnoreCase)) ||
+                               (label.Success && removingWord.IsMatch(label.Groups[1].Value));
+                if (!removes || RemovesNoData.Contains(name))
+                    continue;
+                if (attributes.Contains("Icon.Delete", StringComparison.Ordinal) || inner.Contains("Icon.Delete", StringComparison.Ordinal))
+                    bins++;
+                else
+                    wrong.Add(Path.GetFileName(file) + ":" + (text[..m.Index].Count(c => c == '\n') + 1) + " " + name);
+            }
+        }
+        Assert.True(bins > 30, "the scan found the bins: " + bins);
+        Assert.True(wrong.Count == 0, "A button that removes data without the bin (Icon.Delete + ConfirmDeleteAsync, or list it above when no data goes): " + string.Join(", ", wrong));
+    }
+
+    [Fact]
+    public void VJoyGraph_BinsSayRemove_AskWithTheBin_DecliningKeeps()
+    {
+        // The vJoy function graph: the bin of a node and of a selected wire say "Remove ..." (tooltip) and ask; no answer
+        // means the engine is not asked.
+        string folder = Path.Combine(Path.GetTempPath(), "JoyPro2.Gui.Tests", "cvd-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            AvaloniaRenderThread.Run(() =>
+            {
+                (MainWindowViewModel vm, VfFakeEngine engine, _) = AvaloniaRenderThread.Wait(VirtualFunctionsGuiTests.CreateVmAsync(folder, VirtualFunctionGraphModesGuiTests.EngineWithChain()));
+                Assert.True(AvaloniaRenderThread.Wait(vm.ConnectVirtualFunctionsAsync("f1", "band2", "f2", "in")));
+                List<ConfirmRequest> asked = Decline(vm);
+                VirtualFunctionGraphView graph = new() { Host = vm, Functions = vm.VirtualFunctionGraph };
+
+                VfGraphNode curve = graph.Nodes.Single(n => n.Function.Id == "f3");
+                Assert.StartsWith("Remove the function", graph.TipAt(curve.RemoveMark.Center));
+                Assert.Equal(string.Empty, graph.TipAt(new Point(curve.Bounds.X + 40, curve.Bounds.Bottom - 4)));
+                graph.PressAt(curve.RemoveMark.Center, 1);
+                Assert.StartsWith("Remove", AssertDeleteQuestion(asked, "Rudder curve").Title);
+                Assert.DoesNotContain(engine.Calls, c => VirtualJoystickTests.Seq(c, "vjoy", "functions", "remove"));
+
+                VfGraphNode latch = graph.Nodes.Single(n => n.Function.Id == "f2");
+                graph.PressAt(latch.Inputs.Single().Anchor, 1);
+                Assert.NotNull(graph.SelectedWire);
+                Point mid = VfGraphLayout.WirePoint(graph.SelectedWire!.From.Anchor, graph.SelectedWire.To.Anchor, 0.5);
+                Assert.StartsWith("Remove the wire", graph.TipAt(mid));
+                graph.PressAt(mid, 1);
+                AssertDeleteQuestion(asked, "wire");
+                Assert.DoesNotContain(engine.Calls, c => VirtualJoystickTests.Seq(c, "vjoy", "functions", "set", "--game", "DCS", "--id", "f2", "--input", "in="));
+                Assert.Equal(3, vm.VirtualFunctionGraph.Count);
+            });
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(folder, true);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
         }
     }
 

@@ -267,6 +267,8 @@ public sealed class CheckFix
     public bool IsRecommended { get; init; }
     // An "Open '<relation>'" button (drawn as a link; the light card shows it with an arrow).
     public bool IsOpen { get; init; }
+    // Removes data (the bin in the menu; the command asks first: docs/ui-close-vs-delete.md).
+    public bool IsDelete { get; init; }
     public string Label => IsOpen ? "→ " + Text : Text;
 }
 

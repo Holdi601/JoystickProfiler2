@@ -294,6 +294,8 @@ with another page in between. Each page keeps its own sort.
 
 ## JoyPro 1 relation windows
 
+![The Binds page in the JoyPro 1 mode: New relation, Edit relation..., Add action... and Delete relation over the list](shot:binds-jp1)
+
 With **Settings > Simpler views > JoyPro 1 relation windows** the Relations page is gone and the Binds page does it all,
 as in JoyPro 1. Over the list:
 
@@ -305,6 +307,8 @@ as in JoyPro 1. Over the list:
 - **Add action...** opens the relation of the selected bind with the cursor in the action search: the control first,
   then what it does.
 - **Delete relation** always asks first ('Delete the relation "X"?': the relation and its bind leave the profile).
+
+![A relation in a window of its own: name, groups, bind, its actions and the action search](shot:relation-window)
 
 The same is in the right-click menu of a bind. Every change is in the profile's history: Ctrl+Z (also in a relation
 window) undoes it. The windows follow the profile and close when their relation is deleted or the profile is closed.

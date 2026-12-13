@@ -901,6 +901,11 @@ public sealed partial class MainWindowViewModel
         }
         bool remove = string.Equals(mode, "remove", StringComparison.OrdinalIgnoreCase);
         bool dryRun = string.Equals(mode, "dry-run", StringComparison.OrdinalIgnoreCase);
+        // Remove takes JoyPro's export out of the game's files: the bin, and it asks (docs/ui-close-vs-delete.md).
+        if (remove && !await ConfirmDeleteAsync(T("Remove the telemetry export of {0}?", game.Title),
+                T("JoyPro's telemetry export leaves the files of {0} (other exports keep working); force feedback from telemetry then gets no data from {0}. Install puts it back. Close the game first.", game.Title),
+                "Remove"))
+            return;
         List<string> args = ["ffb", "telemetry", "setup", FfbTelemetrySetupId(game.Id)];
         if (remove)
             args.Add("--remove");

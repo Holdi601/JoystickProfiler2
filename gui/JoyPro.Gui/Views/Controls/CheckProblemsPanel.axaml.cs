@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using JoyPro.Gui.Models;
 
 namespace JoyPro.Gui.Views.Controls;
@@ -35,6 +36,9 @@ public partial class CheckProblemsPanel : UserControl
         foreach (CheckFix fix in fixes)
         {
             MenuItem item = new() { Header = fix.Text, Command = fix.Command };
+            // A fix that removes data shows the bin (it asks first); docs/ui-close-vs-delete.md.
+            if (fix.IsDelete && button.TryFindResource("Icon.Delete", out object? bin) && bin is Geometry geometry)
+                item.Icon = new PathIcon { Data = geometry, Width = 14, Height = 14 };
             if (fix.Tip.Length > 0)
                 ToolTip.SetTip(item, fix.Tip);
             menu.Items.Add(item);

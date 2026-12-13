@@ -7171,7 +7171,8 @@
                                                 <WrapPanel IsVisible="{Binding FfbTelemetryGameNeedsSetup}">
                                                     <Button Command="{Binding FfbTelemetrySetupCommand}" CommandParameter="install" Content="{l:T 'Install'}" IsEnabled="{Binding CanRun}" Margin="0,0,6,6"
                                                             ToolTip.Tip="{l:T 'Adds JoyPro\'s telemetry export to the game (backed up first; other exports keep working). Close the game first.'}" />
-                                                    <Button Command="{Binding FfbTelemetrySetupCommand}" CommandParameter="remove" Content="{l:T 'Remove'}" IsEnabled="{Binding CanRun}" Margin="0,0,6,6" />
+                                                    <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Command="{Binding FfbTelemetrySetupCommand}" CommandParameter="remove" Content="{l:T 'Remove'}" IsEnabled="{Binding CanRun}" Margin="0,0,6,6"
+                                                            ToolTip.Tip="{l:T 'Takes JoyPro\'s telemetry export out of the game again (asks first)'}" />
                                                     <Button Command="{Binding FfbTelemetrySetupCommand}" CommandParameter="dry-run" Content="{l:T 'Dry run'}" IsEnabled="{Binding CanRun}" Margin="0,0,6,6"
                                                             ToolTip.Tip="{l:T 'Shows what Install would change without changing anything'}" />
                                                 </WrapPanel>

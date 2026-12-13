@@ -132,12 +132,16 @@ week after that; at most 200 MB per profile and 1 GB for all. Versions you keep 
 
 ### Simpler views
 
+![Settings > Simpler views](shot:settings-views)
+
 Two switches for a calmer JoyPro, both off at first and kept for the next start; both can be on together.
 
 **Minimalist mode** leaves only **Relations**, **Binds**, **Export** and **Settings** in the bottom bar and hides the
 explaining texts, hints, tours and the pictures of devices and cockpits. Warnings, errors and the status line stay,
 and every input works as before. The other pages still open from a link; your games (import, export, undo) are in the
 top bar under **More > Your games (Start page)**.
+
+![Minimalist mode: the Binds page with four pages in the bottom bar and no explaining texts or pictures](shot:binds-minimalist)
 
 **JoyPro 1 relation windows** works like JoyPro 1: there is no Relations page, and every relation is edited in a window
 of its own ([[gui:binds|Binds page > JoyPro 1 relation windows]]). Auto Group, Auto Assign, the Setup wizard, Lay out

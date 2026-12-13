@@ -1008,7 +1008,10 @@ public sealed class CalloutSheetCanvas : Control
         bool bound = vm.RowText(table, target, column).Length > 0;
         MenuItem change = new() { Header = T("Change...") };
         change.Click += (_, _) => RowChangeRequested?.Invoke(this, (target.Input, column > 0));
+        // Clearing unbinds: the bin (the page asks first), never an x (docs/ui-close-vs-delete.md).
         MenuItem clear = new() { Header = column > 0 ? T("Clear the modifier bind") : T("Clear"), IsEnabled = bound };
+        if (this.TryFindResource("Icon.Delete", out object? bin) && bin is Geometry geometry)
+            clear.Icon = new PathIcon { Data = geometry, Width = 14, Height = 14 };
         clear.Click += (_, _) => vm.ClearRow(table, row, column);
         ContextMenu menu = new() { ItemsSource = new[] { change, clear } };
         menu.Open(this);

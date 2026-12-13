@@ -420,7 +420,7 @@
                             </Border>
                             <Grid Grid.Row="3" RowDefinitions="Auto,*" RowSpacing="6" IsVisible="{Binding VirtualFunctionShowGraph}">
                                 <TextBlock TextWrapping="Wrap" Opacity="0.75" FontSize="{DynamicResource JP.FontSize.12}"
-                                           Text="{l:T 'Drag from an output dot (right edge) to an input dot (left edge) of another function to chain them. Click a wire, then its × (or Delete) to disconnect. × on a function removes it; double-click a function to edit its devices, outputs and settings.'}" />
+                                           Text="{l:T 'Drag from an output dot (right edge) to an input dot (left edge) of another function to chain them. Click a wire, then its bin (or Delete) to remove it. The bin on a function removes the function (asks first); double-click a function to edit its devices, outputs and settings.'}" />
                                 <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                                     <controls:VirtualFunctionGraphView Functions="{Binding VirtualFunctionGraph}" Host="{Binding}" MinHeight="260" />
                                 </ScrollViewer>
