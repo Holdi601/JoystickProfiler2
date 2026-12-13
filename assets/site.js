@@ -113,6 +113,18 @@
     menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 
+  // Diagrams are drawn only where they show: Mermaid measures the text, and a diagram drawn inside a hidden detail level
+  // (display: none) comes out as an empty 16x16 picture. The level switch and opened boxes draw the rest when they show.
+  var diagramsReady = false;
+  function renderDiagrams() {
+    if (!diagramsReady || !window.mermaid) return;
+    var nodes = [];
+    document.querySelectorAll('pre.mermaid:not([data-processed])').forEach(function (pre) {
+      if (pre.getClientRects().length > 0) nodes.push(pre);
+    });
+    if (nodes.length) window.mermaid.run({ nodes: nodes });
+  }
+
   // Detail level (beginner / advanced / technical / all): one choice for the whole site, Beginner on the first visit
   // (set in the page head before anything is drawn), remembered in jp-layer.
   function level() { return html.getAttribute('data-show') || 'all'; }
@@ -127,6 +139,8 @@
         var layer = target && target.closest ? target.closest('.layer') : null;
         a.parentNode.hidden = !!(layer && lv !== 'all' && !layer.classList.contains('layer-' + lv));
       });
+      // Diagrams of a level that was hidden until now are drawn when they show (drawn hidden, they stay a blank box).
+      renderDiagrams();
     };
     switcher.addEventListener('click', function (e) {
       var lv = e.target && e.target.getAttribute && e.target.getAttribute('data-show');
@@ -175,7 +189,7 @@
     var tok = function (name, fallback) { return (css.getPropertyValue(name) || '').trim() || fallback; };
     var dark = isDark();
     var font = tok('--font', 'Segoe UI, system-ui, sans-serif');
-    window.mermaid.initialize({ startOnLoad: true, securityLevel: 'strict', theme: 'base', fontFamily: font,
+    window.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', fontFamily: font,
       themeVariables: {
         darkMode: dark, fontFamily: font, fontSize: '16px', background: tok('--surface', '#fff'),
         primaryColor: tok('--surface-2', '#F6F8FB'), primaryTextColor: tok('--text', '#0F172A'), primaryBorderColor: tok('--accent', '#2563EB'),
@@ -193,6 +207,10 @@
       },
       flowchart: { htmlLabels: true, curve: 'linear', nodeSpacing: 40, rankSpacing: 56, padding: 10, diagramPadding: 8, useMaxWidth: true },
       sequence: { useMaxWidth: true, boxMargin: 8, messageMargin: 32, mirrorActors: false } });
+    diagramsReady = true;
+    renderDiagrams();
+    // A diagram inside a folded box is drawn when the box opens ('toggle' does not bubble: listen while capturing).
+    document.addEventListener('toggle', renderDiagrams, true);
   }
 
   // Search: the index is a script (no fetch, so it works without a server), loaded on first use.
