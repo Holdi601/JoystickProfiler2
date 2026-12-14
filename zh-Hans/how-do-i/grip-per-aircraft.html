@@ -46,16 +46,16 @@
 </ol>
 <p>答案下方的 <strong>“始终使用此握把”</strong> 会对所有飞机使用该握把并停止询问。<strong>“按飞机询问”</strong> 会再次询问。</p>
 <h2 id="on-the-layout-page"><span id="在布局页面上" class="alias"></span><a class="anchor" href="#on-the-layout-page">#</a>在“布局”页面上</h2>
-<p lang="en" data-en>You can also do it later on the <strong>Layout</strong> page:</p>
+<p>你也可以稍后在 <strong>布局</strong> 页面执行此操作：</p>
 <ol>
 <li>点击左侧的底座。</li>
-<li lang="en" data-en>Tick <strong>I swap grips on this base between aircraft</strong> under the picture.</li>
+<li>在图片下方勾选 <strong>我在该底座上在不同飞机间更换握把</strong>。</li>
 <li>在表格上方，选择游戏和飞机，例如“DCS · FA-18C_hornet”。</li>
-<li lang="en" data-en>Choose <strong>For the FA-18C_hornet only</strong>, then pick the grip in the grip list.</li>
+<li>选择 <strong>仅针对 FA-18C_hornet</strong>，然后在握把列表中选择握把。</li>
 </ol>
-<p lang="en" data-en>The page now says &quot;The FA-18C_hornet has a grip of its own on this base.&quot; <strong>Use the grip of all aircraft</strong> takes it back. <strong>For all aircraft</strong> changes the grip of every aircraft that has no grip of its own.</p>
+<p>页面现在显示“FA-18C_hornet 在该底座上有自己的握把。” <strong>使用所有飞机的握把</strong> 会将其恢复。<strong>针对所有飞机</strong> 会更改每个没有自己握把的飞机的握把。</p>
 <h2 id="what-follows-the-grip"><span id="跟随握把的内容" class="alias"></span><a class="anchor" href="#what-follows-the-grip">#</a>跟随握把的内容</h2>
-<p lang="en" data-en>When you fly an aircraft, JoyPro shows the grip of that aircraft: the picture and the tables on the Layout page, the cheat sheets, the DCS kneeboard, the HUD and <strong>Where is what?</strong>.</p>
+<p>当你驾驶一架飞机时，JoyPro 会显示该飞机的握把：布局页面上的图片和表格、速查表、DCS 膝板、HUD 和 <strong>什么在哪里？</strong>。</p>
 <h2 id="a-new-aircraft"><span id="新飞机" class="alias"></span><a class="anchor" href="#a-new-aircraft">#</a>新飞机</h2>
 <p><strong>扩展到新的飞机或游戏……</strong> 也会询问：“你用什么握把驾驶 F/A-18C？”。你的绑定根据功能而非按钮编号转移到新握把。你在 Viper DMS 帽子上的传感器开关会转移到 Hornet 握把的传感器开关。参见 <a href="../../zh-Hans/how-do-i/expand-to-new-aircraft.html">将我的按钮赋予新的飞机或游戏</a>。</p>
 <div class="callout tip"><div class="callout-title">你停止更换握把了吗？</div>
@@ -67,7 +67,7 @@
 <ul>
 <li>该框保存在你的配置文件中。当你的配置文件已经为某架飞机保存了握把时（包括该功能出现之前的旧配置文件），它默认处于勾选状态。</li>
 <li>取消勾选后，安装向导、扩展和布局页面将像处理单握把底座一样工作：任何地方都不会询问握把问题。</li>
-<li lang="en" data-en>An aircraft without an answer flies the grip picked for the base. When the base has grips only per aircraft (after <strong>For the ... only</strong>), JoyPro takes the grip known on that base and the plan says so. Pick another one for that aircraft if it is wrong.</li>
+<li>没有特定设置的飞机使用为底座选择的握把。当底座仅按飞机设置握把时（在 <strong>仅针对...</strong> 之后），JoyPro 使用该底座上已知的握把，计划中会注明。如果错误，请为该飞机选择另一个。</li>
 <li>第二座位（WSO、RIO、CPG）使用其飞机的握把进行飞行。</li>
 <li>没有公布按钮编号的握把仅在其已知控制上获得功能，绝不会在底座的备用输入上获得功能。</li>
 <li>当你使用另一架飞机的握把驾驶某架飞机时（例如在 F-16 握把上驾驶 F/A-18C），其自身摇杆的每个功能都会放置在执行相同任务的控制上：扳机、武器释放、TMS 帽子上的传感器控制、DMS 帽子上的武器选择、配平、前轮转向、桨叶上的自动驾驶断开。</li>
@@ -76,7 +76,7 @@
 </section>
 <section class="layer layer-technical" data-layer="technical"><div class="layer-badge">技术细节</div>
 <h2 id="behind-it"><span id="背后的原理" class="alias"></span><a class="anchor" href="#behind-it">#</a>背后的原理</h2>
-<p lang="en" data-en>The box is <a href="../../cli/devices.html#devices-grips"><code>engine devices grips</code></a> <code>swap &lt;device&gt; on|off</code>; the answers are <code>--grip &quot;&lt;device&gt;@&lt;aircraft&gt;=&lt;grip id&gt;&quot;</code> (<code>&quot;&lt;device&gt;@*&quot;</code> for <strong>Always this grip</strong>) on <a href="../../cli/setup.html#setup-plan"><code>engine setup plan</code></a> and <a href="../../cli/relations.html#relations-expand"><code>engine relations expand</code></a>. The profile keeps them (<code>AircraftGrips</code>, <code>GripSwapBases</code>). Reference: <a href="../../reference/device-reference.html">Device reference pictures</a> and <a href="../../reference/setup-wizard.html">Setup wizard</a>.</p>
+<p>输入框是 <a href="../../cli/devices.html#devices-grips"><code>engine devices grips</code></a> <code>swap &lt;device&gt; on|off</code>；答案位于 <a href="../../cli/setup.html#setup-plan"><code>engine setup plan</code></a> 和 <a href="../../cli/relations.html#relations-expand"><code>engine relations expand</code></a>，格式为 <code>--grip &quot;&lt;device&gt;@&lt;aircraft&gt;=&lt;grip id&gt;&quot;</code>（对于 <strong>始终使用此握法</strong> 则使用 <code>&quot;&lt;device&gt;@*&quot;</code>）。配置文件会保留它们（<code>AircraftGrips</code>、<code>GripSwapBases</code>）。参考：<a href="../../reference/device-reference.html">设备参考图片</a> 和 <a href="../../reference/setup-wizard.html">设置向导</a>。</p>
 </section>
 <h2 id="related"><span id="相关内容" class="alias"></span><a class="anchor" href="#related">#</a>相关内容</h2>
 <ul>

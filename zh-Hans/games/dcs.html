@@ -238,7 +238,7 @@
 <h2 id="aircraft-curves-force-feedback"><span id="飞机曲线力反馈" class="alias"></span><a class="anchor" href="#aircraft-curves-force-feedback">#</a>飞机、曲线、力反馈</h2>
 <ul>
 <li><strong>按飞机</strong>：每个关联都为每架飞机保留各自的操作；导出只写入勾选的飞机。</li>
-<li lang="en" data-en><strong>Axis curves</strong>: dead zone, saturation X and Y, curvature or an 11-point user curve, invert and slider, written per aircraft as DCS's own filter (what <strong>Axis Tune</strong> shows). The <strong>Relation curve</strong> counts for every game; a curve can also be set for DCS or for one aircraft (<a href="../../zh-Hans/gui/binds.html">Binds</a> &gt; Axis response).</li>
+<li><strong>轴曲线</strong>：死区、X 和 Y 饱和、曲率或 11 点用户曲线、反转和滑块，按飞机写入为 DCS 自身的过滤器（即 <strong>轴调校</strong> 显示的内容）。<strong>关联曲线</strong>适用于所有游戏；也可以为 DCS 或特定飞机设置曲线（<a href="../../zh-Hans/gui/binds.html">绑定</a> &gt; 轴响应）。</li>
 <li><strong>游戏内力反馈</strong>：设置 &gt; DCS 力反馈 可以按设备设置交换轴、反转 X 和反转 Y（<a href="../../cli/dcs.html#dcs-ffb-set"><code>engine dcs ffb set</code></a>）。基于遥测数据的力反馈：<a href="../../zh-Hans/gui/ffb.html">力反馈</a> 页面会安装 JoyPro 的挂钩 <code>Saved Games\DCS\Scripts\Hooks\JoyProFfb.lua</code>（DCS 必须关闭；SRS 或 Tacview 等其他脚本照常工作）。</li>
 <li><strong>HUD</strong>：安装 DCS 挂钩后，HUD 会显示你正在驾驶的飞机的绑定（HUD 页面 &gt; <strong>安装 DCS 挂钩</strong>：一个小 Lua 文件，加上 <code>Export.lua</code> 中一行带保护的代码，事先会备份），也可以手动选择飞机。</li>
 <li><strong>监视器</strong>：你在 DCS 的 Options &gt; Controls 中更改的绑定会在 DCS 关闭后被发现；JoyPro 会询问是否采用这些更改。只比较文件发生变化的飞机，以设备的默认值加上它的差异为基准。</li>
