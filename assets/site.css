@@ -58,7 +58,7 @@ img { max-width: 100%; height: auto; }
 
 /* Layout */
 .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr) 220px; max-width: 1500px; margin: 0 auto; }
-.sidenav { position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto; padding: 16px 10px 40px 16px; border-right: 1px solid var(--border); font-size: 14.5px; }
+.sidenav { position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto; padding: 16px 10px 40px 22px; border-right: 1px solid var(--border); font-size: 14.5px; }
 .sidenav details { margin-bottom: 6px; }
 .sidenav summary { cursor: pointer; font-weight: 700; padding: 4px 6px; color: var(--text); list-style-position: outside; }
 .sidenav ul { list-style: none; margin: 2px 0 8px; padding: 0 0 0 8px; }
