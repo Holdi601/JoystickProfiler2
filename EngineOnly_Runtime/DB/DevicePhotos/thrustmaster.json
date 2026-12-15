@@ -536,6 +536,24 @@
       "archive": "https://web.archive.org/web/20240530204938id_/https://www.thrustmaster.com/wp-content/uploads/2023/10/SimTask_FarmStick_ProductPage_800x800_1-768x768-1.webp"
     },
     {
+     "model": "thrustmaster-simtask-farmstick-x",
+     "url": "https://www.thrustmaster.com/wp-content/uploads/2025/02/SimTask_FarmStickX_Lifestyle-1.png",
+     "view": "three-quarter",
+     "page": "https://www.thrustmaster.com/products/simtask-farmstick-x/",
+     "confidence": "high",
+     "archive": "https://web.archive.org/web/20261027163127id_/https://www.thrustmaster.com/wp-content/uploads/2025/02/SimTask_FarmStickX_Lifestyle-1.png",
+     "sha256": "431e17d7b2650b8b966e979b350334ce66bb83b6c5d0f1a3c8aa6c76f84371e8"
+    },
+    {
+     "model": "thrustmaster-simtask-farmstick-x",
+     "url": "https://www.thrustmaster.com/wp-content/uploads/2025/02/SimTaskFarmStickX_Beauty-1_1580x960.webp",
+     "view": "three-quarter",
+     "page": "https://www.thrustmaster.com/products/simtask-farmstick-x/",
+     "confidence": "high",
+     "archive": "https://web.archive.org/web/20260209235149id_/https://www.thrustmaster.com/wp-content/uploads/2025/02/SimTaskFarmStickX_Beauty-1_1580x960.webp",
+     "sha256": "343935280ad2b2f3d39b688c9e7fd216fbd216978b3385a56675a75251a55b9b"
+    },
+    {
       "model": "thrustmaster-sol-r-base",
       "url": "https://www.thrustmaster.com/wp-content/uploads/2025/10/Website_ProductPageGallery-SolR5_1920x1080_1.webp",
       "view": "top",

@@ -289,7 +289,8 @@ public sealed partial class ListFilterViewModel : ObservableObject
         get
         {
             int count = wholeGames.Count + planes.Select(p => p[..p.IndexOf('|')]).Distinct(StringComparer.OrdinalIgnoreCase).Count();
-            return count == 0 ? T("Games") : T("Games · {0}", count);
+            // "Games/Aircraft" (2.7.12, a tester's wish): the aircraft of a game are in the same filter, under the game.
+            return count == 0 ? T("Games/Aircraft") : T("Games/Aircraft · {0}", count);
         }
     }
 

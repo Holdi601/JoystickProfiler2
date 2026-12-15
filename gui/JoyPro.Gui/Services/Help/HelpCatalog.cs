@@ -137,6 +137,11 @@ public static class HelpCatalog
             N("JoyPro uses this to put your most-used aircraft first when it sets up buttons."),
             N("Nothing to do here; it fills by itself while you play."),
             N("What you play most.")),
+        new("reports", N("Reports"),
+            N("Report a problem to the developer, and see your reports with the developer's answers."),
+            N("A report helps to fix JoyPro for you and everyone. Only your text and the versions are public; the report file stays private."),
+            N("Write what happened and press Send report. Come back later: a number on the Reports button means a new answer."),
+            N("Tell the developer about a problem and read the answers.")),
         new("settings", N("Settings"),
             N("Settings for JoyPro itself: games, looks, language, pages, tours and more."),
             N("Settings change how JoyPro works, not your binds."),
@@ -192,6 +197,7 @@ public static class HelpCatalog
         UiStage.VirtualJoystick => "vjoy",
         UiStage.Cockpits => "cockpits",
         UiStage.Statistics => "statistics",
+        UiStage.Reports => "reports",
         _ => "start"
     };
 

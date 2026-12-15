@@ -61,7 +61,7 @@ public sealed partial class MainWindowViewModel
             : T("Follows the curve of {0}: its relation, game and aircraft curves and detent settings. A change saved here changes {0} too; invert, the device axis curve and the detent calibration stay this relation's own.", AxisTuningLeader);
 
     public string AxisTuningFollowersText => AxisTuningFollowers.Count == 0 ? string.Empty
-        : T("Followed by {0}: a change saved here changes them too.", string.Join(", ", AxisTuningFollowers));
+        : T("Followed by {0}: a change saved here changes them too. While others follow it, this relation cannot follow another one; Stop following on {0} first.", string.Join(", ", AxisTuningFollowers));
 
     // binds tuning show's Link { Leader, Valid, Problem } and Followers.
     private void ReadAxisTuningLink(JsonElement root)
@@ -91,23 +91,17 @@ public sealed partial class MainWindowViewModel
         AxisTuningFollowTarget = null;
     }
 
-    // The other bound axis relations, the other side first ("Throttle Right" -> "Throttle Left").
-    private void RebuildAxisTuningFollowTargets()
+    // The other bound axis relations, the other side first ("Throttle Right" -> "Throttle Left"); no other side: nothing
+    // picked, the user picks (2.7.12: the first one in the list was picked, and a click on Follow linked a wrong relation).
+    internal void RebuildAxisTuningFollowTargets()
     {
         string current = axisTuningRelation.Length > 0 ? axisTuningRelation : SelectedBind?.RelationName ?? string.Empty;
         string? previous = AxisTuningFollowTarget?.Relation;
-        List<AxisTuningCopyTarget> targets = Binds
-            .Where(b => b.IsAxisType && b.HasBind && !string.Equals(b.RelationName, current, StringComparison.OrdinalIgnoreCase) &&
-                        !AxisTuningFollowers.Contains(b.RelationName, StringComparer.OrdinalIgnoreCase))
-            .GroupBy(b => b.RelationName, StringComparer.OrdinalIgnoreCase)
-            .Select(g => g.First())
-            .OrderBy(b => b.RelationName, StringComparer.OrdinalIgnoreCase)
-            .Select(b => new AxisTuningCopyTarget(b.RelationName, string.Join(" · ", new[] { b.RelationName, b.DeviceShort, b.InputLabel }.Where(t => !string.IsNullOrWhiteSpace(t)))))
-            .ToList();
+        List<AxisTuningCopyTarget> targets = OtherBoundAxisTargets(current, AxisTuningFollowers);
         AxisTuningFollowTargets.Clear();
         foreach (AxisTuningCopyTarget target in targets)
             AxisTuningFollowTargets.Add(target);
-        AxisTuningFollowTarget = targets.FirstOrDefault(t => string.Equals(t.Relation, previous, StringComparison.OrdinalIgnoreCase)) ?? BestCopyTarget(current, targets);
+        AxisTuningFollowTarget = targets.FirstOrDefault(t => string.Equals(t.Relation, previous, StringComparison.OrdinalIgnoreCase)) ?? BestCopyTarget(current, targets, fallbackToFirst: false);
     }
 
     [RelayCommand]

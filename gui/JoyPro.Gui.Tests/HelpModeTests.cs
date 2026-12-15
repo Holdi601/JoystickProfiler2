@@ -34,7 +34,7 @@ public sealed class HelpModeTests(ITestOutputHelper output)
         ("start", UiStage.Start), ("relations", UiStage.Relations), ("binds", UiStage.Binds), ("modifiers", UiStage.Modifiers),
         ("layout", UiStage.Layout), ("export", UiStage.Export), ("hud", UiStage.Hud), ("ffb", UiStage.FfbTelemetry),
         ("vjoy", UiStage.VirtualJoystick), ("cockpits", UiStage.Cockpits), ("statistics", UiStage.Statistics),
-        ("settings", UiStage.Settings), ("advanced", UiStage.Advanced)
+        ("reports", UiStage.Reports), ("settings", UiStage.Settings), ("advanced", UiStage.Advanced)
     ];
 
     [Fact]

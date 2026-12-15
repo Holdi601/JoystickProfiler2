@@ -242,6 +242,7 @@ public sealed partial class MainWindowViewModel
     private void StartAutoReports()
     {
         LoadReportSettings();
+        StartMyReports();
         UpdateReportConsentQuestion();
         if (!reportQueueHooked)
         {

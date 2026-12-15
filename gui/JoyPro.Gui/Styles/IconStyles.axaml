@@ -69,6 +69,31 @@
         </Setter>
     </Style>
 
+    <!-- The Reports page's button stands out from the other page buttons: an amber outline in every state (owner's wish:
+         "Report a problem" easy to find), and a small round count of the developer's unread answers (Border.navBadge). -->
+    <Style Selector="ToggleButton.nav.reports /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="{DynamicResource JP.WarnBorderBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <!-- The outline (whole pixels: no layout rounding loop) takes its 2 from the padding, so the button is as tall as the others (the bottom bar does not grow). -->
+    <Style Selector="ToggleButton.nav.reports">
+        <Setter Property="Padding" Value="8,2" />
+    </Style>
+    <Style Selector="Border.navBadge">
+        <Setter Property="Background" Value="{DynamicResource StatusErrorBrush}" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="MinWidth" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <Style Selector="Border.navBadge > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource JP.OnAccentTextBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource JP.FontSize.11}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <Style Selector="Button.nav">
         <Setter Property="Padding" Value="10,4" />
         <Setter Property="MinWidth" Value="64" />

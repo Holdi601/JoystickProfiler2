@@ -36,7 +36,7 @@ public sealed partial class MainWindowViewModel
         (UsageSettingsSectionId, N("Usage statistics"), "usage statistics ranking most used flown aircraft ship hours logs journal steam playtime pin exclude style reference statistics page fun facts", N("Usage")),
         ("telemetry-recording", N("Telemetry recording"), "telemetry record recording tacview acmi csv flight session replay track export flight data", N("Telemetry recording")),
         ("drawings", N("Drawings"), "line art cel shaded colours colors style drawing reset layout markers default picture", N("Drawings")),
-        ("report", N("Report a problem"), "bug crash log logs issue github support report automatic send queue wrong device", N("Report a problem")),
+        ("report", N("Report a problem"), "bug crash log logs issue github support report reports page automatic send queue wrong device", N("Report a problem")),
         (LocalAiSectionId, N("Local AI"), "ai artificial intelligence local model llm llama llama.cpp qwen gguf download start stop memory idle manage edit with ai assistant describe", N("Local AI")),
         ("components", N("Components"), "install optional vjoy hidhide driver download requirements net framework ai model llama", N("Components")),
         ("devices", N("Devices"), "device new stick sold move binds remove rename", N("Devices")),

@@ -262,9 +262,9 @@ public sealed class ExportDefaultsTests : IDisposable
         vm.TurnOnWatchingFromImportCommand.Execute(null);
         Assert.True(dcs.Watch);
         Assert.False(vm.ImportWatcherOffersTurnOn);
-        // "Report a watcher problem": Settings > Report a problem with "Watcher: " started.
+        // "Report a watcher problem": the Reports page with "Watcher: " started.
         vm.ReportWatcherProblemCommand.Execute(null);
-        Assert.Equal(UiStage.Settings, vm.CurrentStage);
+        Assert.Equal(UiStage.Reports, vm.CurrentStage);
         Assert.StartsWith("Watcher: ", vm.ProblemDescription);
 
         // Once per game: the next import of DCS has no line; a game not in the profile never has one.

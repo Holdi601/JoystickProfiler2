@@ -1337,7 +1337,9 @@ namespace JoyPro.Engine
             if (term.Length > 0 && !term.StartsWith("slot ", StringComparison.Ordinal))
             {
                 string[] named = EngineFunctionMap.Tokenize(label);
-                if (!EngineFunctionMap.Tokenize(term).All(t => named.Contains(t)))
+                // (a shorthand of a word the label has, "thr" of Throttle, adds nothing)
+                string[] said = EngineFunctionMap.Tokenize(ActionTexts.ExpandAbbreviations(row.First.Game, term));
+                if (!EngineFunctionMap.Tokenize(term).All(t => named.Contains(t)) && !said.All(t => named.Contains(t)))
                     label += " (" + term + ")";
             }
             return label;
@@ -1349,7 +1351,8 @@ namespace JoyPro.Engine
             EngineFunctionMap.Function f;
             if (!map.ById.TryGetValue(row.Function, out f))
                 return true;
-            string[] titleTokens = EngineFunctionMap.Tokenize(title);
+            // (the title as the catalog shows it: "THR: Modes" names the Throttle)
+            string[] titleTokens = EngineFunctionMap.Tokenize(ActionTexts.ExpandAbbreviations(row.First.Game, title));
             return EngineFunctionMap.Tokenize(f.Name).Where(t => !Filler.Contains(t) && t != "axis").Any(t => titleTokens.Contains(t));
         }
 

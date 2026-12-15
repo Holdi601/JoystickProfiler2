@@ -92,7 +92,7 @@ fed by `GameBackups.Begin` / `GameBackups.Protect` and the game integrations):
   was asked (notice / notification) or the state was accepted without asking.
 
 ### Support file
-The engine's part of Settings > Report a problem > **Send report** / **Save only** (see "Problem report" below; engine: `engine
+The engine's part of the Reports page's **Send report** / **Save only** (see "Problem report" below; engine: `engine
 support bundle [--game <id>] [--days N] [--include-profile true|false] [--history-cap-mb N] [--list] --out <zip>`,
 `engine\EngineSupportBundle.cs` and `EngineSupportBundle.Profile.cs`). It holds everything a maintainer needs, so a
 user never has to send a second file. The GUI first lists what the zip will hold (`--list`, nothing is written: every
@@ -196,8 +196,10 @@ exception messages). The copies of the profile and its history in a report are c
 
 ## Problem report
 
-Settings > Report a Problem, for users without technical knowledge, one flow (`MainWindowViewModel.AppServices.cs`
-`SendProblemReportAsync` / `CreateProblemReportAsync`, `Services\ProblemReporter.cs`, `Services\ProblemReportUpload.cs`):
+The **Reports** page of the bottom bar (before: Settings > Report a Problem; Settings > Report a problem now keeps
+the switches of the automatic reports and a button "Open the Reports page"), for users without technical knowledge,
+one flow (`MainWindowViewModel.AppServices.cs` `SendProblemReportAsync` / `CreateProblemReportAsync`,
+`Services\ProblemReporter.cs`, `Services\ProblemReportUpload.cs`, the page `Views\ReportsView.axaml`):
 
 1. `What happened?`: the user describes the problem.
 2. The box `Include my open profile and its history (your binds and device names)` (on by default, remembered; it
@@ -245,6 +247,32 @@ When the engine cannot run, the GUI makes its own smaller zip instead (`ProblemR
 All text entries are scrubbed. Reading a report: start with `report.txt` (what the user saw), then the GUI log around
 the report time, follow `Call gui-N` into the engine log (`c:gui-N`), and check `WARN`/`ERROR` lines and the
 `[Output] stderr` blocks.
+
+## The Reports page: the user's reports, answers and replies
+
+`Services\MyReports.cs`, `Services\ReporterIdentity.cs`, `MainWindowViewModel.Reports.cs`, `Views\ReportsView.axaml`;
+the relay's side: `tools/report-relay/SETUP.md` "The Reports page".
+
+- **Who sent it.** Every request to the relay (`/report`, `/report-file`, `/my-reports`, `/reply`) carries the header
+  `x-joypro-reporter`: lowercase hex of HMAC-SHA256(key = Windows' MachineGuid from
+  `HKLM\SOFTWARE\Microsoft\Cryptography`, message = `JoyPro2 reports v1`). The MachineGuid itself is never sent or
+  stored; without a readable one a random 32-byte key is made once (`<data>\Reports\reporter.json`). The relay keeps
+  only SHA-256(REPORTER_SALT + ":" + key) and the issues it was given (KV and the private repository), never the key.
+  Only HTTPS (the relay address must be https).
+- **The list.** `<data>\Reports\mine.json`: every report the relay took from this PC (Send report: the text too;
+  automatic reports: their title and kind), with the issue number, the last known state, the thread and the last read
+  answer of the developer (`lastSeenCommentId`). `POST /my-reports` adds the state (`open`, `closed` with
+  `stateReason`, `deleted` for a 404 / 410 issue), the issue text, the comments (`maintainer`, `reporter`, `other`) and
+  the reports sent before a reinstall. The page works offline from this copy.
+- **States shown:** Deleted, New reply (an answer of the developer newer than `lastSeenCommentId`), Closed, Answered,
+  Open. A New reply puts a red count on the bottom bar's Reports button; opening the report marks it read.
+- **When it asks the relay:** when the page opens (at most once a minute, and only when this PC sent reports or the
+  user said yes to automatic reports), on **Refresh**, and once 8 seconds after the start, only when `mine.json` has
+  reports and sending reports is switched on (`consent: yes`). No timer, no polling.
+- **Replies:** **Send reply** posts `POST /reply { issue, text, appVersion }`, the text scrubbed (`LogScrubber`) and at
+  most 4000 characters; the relay scrubs again and posts it on the issue in a code block with a hidden mark. Only the
+  owner of a thread may reply (403), not on a locked (423) or deleted (410) issue; the answer's comment goes into
+  `mine.json` at once.
 
 ## Automatic problem reports
 

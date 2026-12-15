@@ -81,13 +81,14 @@ The fastest way to get help is the **support file**. It holds everything needed 
 has to ask you for a second file.
 
 :::layer beginner
-1. Open **Settings > Report a problem**.
+1. Open the **Reports** page (the button with the amber outline in the bottom bar).
 2. Describe in **What happened?** what you did and what you expected.
 3. Leave **Include my open profile and its history** ticked (it helps a lot; untick it if you do not want to share
    your binds and device names).
 4. Press **Send report**. JoyPro lists what goes into the file; confirm. The zip goes privately to the developer. A
    public GitHub issue is opened that shows only your text and the versions; the status line shows its number. A copy
-   stays in `Documents\JoyPro2\Problem Reports`.
+   stays in `Documents\JoyPro2\Problem Reports`. The report then shows under **Your reports** on the same page: there
+   you read the developer's answers and reply to them ([[page:gui/reports.html|Reports page]]).
 5. If sending did not work, press **Open GitHub Issue Page** and drag the zip into the issue, or post it on the
    [Discord](https://discord.gg/yK4gQA9xgk). **Save only** keeps the zip on your PC without sending it.
 
@@ -116,8 +117,8 @@ JoyPro asks once, in the welcome or on the Start page: **Send problem reports au
 - **Yes, send them**: when JoyPro crashes, cannot write a file, or you pick the real model with **Wrong device?**,
   JoyPro sends a short report. It becomes a public issue on JoyPro's GitHub page, so the problem gets fixed without you
   writing anything.
-- **No, keep them on this PC**: nothing is sent. The reports wait in Settings > **Report a problem**. **Send now**
-  sends them, **Delete** throws them away.
+- **No, keep them on this PC**: nothing is sent. The reports wait on the **Reports** page (and in Settings > **Report
+  a problem**). **Send now** sends them, **Delete** in Settings > **Report a problem** throws one away.
 
 Sent: the error text, the JoyPro and Windows version, your devices with their USB ids and the names of the files
 JoyPro touched. Not sent: your profile and binds (unless you tick it), your name, e-mail addresses or folder paths with

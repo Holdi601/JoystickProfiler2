@@ -1167,6 +1167,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         OnVirtualJoystickStageChanged(value == UiStage.VirtualJoystick);
         OnCockpitsStageChanged(value == UiStage.Cockpits);
         OnStatisticsStageChanged(value == UiStage.Statistics);
+        OnReportsStageChanged(value == UiStage.Reports);
         OnComponentsStageChanged(value);
         UpdateAxisTuningMonitor();
         UpdateLiveInputMonitor();
@@ -12515,6 +12516,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             ShowStatisticsPage = state.ShowStatisticsPage;
             MinimalistMode = state.MinimalistMode;
             RelationWindowsMode = state.RelationWindowsMode;
+            CheckInOwnWindow = state.CheckInOwnWindow;
             relationWindowFilter = new RelationWindowFilterState(state.RelationWindowGame ?? string.Empty, state.RelationWindowPlane ?? string.Empty,
                 state.RelationWindowCategory ?? string.Empty, state.RelationWindowOnlyUnused);
             UseUsageStyle = state.UsageStyle ?? true;
@@ -12610,6 +12612,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 ShowStatisticsPage = ShowStatisticsPage,
                 MinimalistMode = MinimalistMode,
                 RelationWindowsMode = RelationWindowsMode,
+                CheckInOwnWindow = CheckInOwnWindow,
                 RelationWindowGame = relationWindowFilter.Game,
                 RelationWindowPlane = relationWindowFilter.Plane,
                 RelationWindowCategory = relationWindowFilter.Category,
@@ -12912,6 +12915,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         public bool MinimalistMode { get; set; }
 
         public bool RelationWindowsMode { get; set; }
+
+        public bool CheckInOwnWindow { get; set; }
 
         // The action search filters of the relation windows (MainWindowViewModel.RelationWindows.cs), the last ones used.
         public string? RelationWindowGame { get; set; }

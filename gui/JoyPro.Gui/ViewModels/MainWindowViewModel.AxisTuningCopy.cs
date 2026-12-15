@@ -42,13 +42,7 @@ public sealed partial class MainWindowViewModel
     {
         string current = axisTuningRelation.Length > 0 ? axisTuningRelation : SelectedBind?.RelationName ?? string.Empty;
         string? previous = AxisTuningCopyTarget?.Relation;
-        List<AxisTuningCopyTarget> targets = Binds
-            .Where(b => b.IsAxisType && b.HasBind && !string.Equals(b.RelationName, current, StringComparison.OrdinalIgnoreCase))
-            .GroupBy(b => b.RelationName, StringComparer.OrdinalIgnoreCase)
-            .Select(g => g.First())
-            .OrderBy(b => b.RelationName, StringComparer.OrdinalIgnoreCase)
-            .Select(b => new AxisTuningCopyTarget(b.RelationName, string.Join(" · ", new[] { b.RelationName, b.DeviceShort, b.InputLabel }.Where(t => !string.IsNullOrWhiteSpace(t)))))
-            .ToList();
+        List<AxisTuningCopyTarget> targets = OtherBoundAxisTargets(current, []);
         AxisTuningCopyTargets.Clear();
         foreach (AxisTuningCopyTarget target in targets)
             AxisTuningCopyTargets.Add(target);
@@ -58,8 +52,21 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(CanCopyAxisTuning));
     }
 
-    // "Thrust Left" -> "Thrust Right" (and back), "Brake L" -> "Brake R": the other side first; else the first one.
-    internal static AxisTuningCopyTarget? BestCopyTarget(string current, IReadOnlyList<AxisTuningCopyTarget> targets)
+    // The other bound axis relations of the whole profile (2.7.12: not only those the Binds page's search and device
+    // filter show; with a search typed, the other lever was missing from Follow and the copies).
+    internal List<AxisTuningCopyTarget> OtherBoundAxisTargets(string current, IReadOnlyCollection<string> leaveOut) =>
+        allBinds
+            .Where(b => b.IsAxisType && b.HasBind && !string.Equals(b.RelationName, current, StringComparison.OrdinalIgnoreCase) &&
+                        !leaveOut.Contains(b.RelationName, StringComparer.OrdinalIgnoreCase))
+            .GroupBy(b => b.RelationName, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.First())
+            .OrderBy(b => b.RelationName, StringComparer.OrdinalIgnoreCase)
+            .Select(b => new AxisTuningCopyTarget(b.RelationName, string.Join(" · ", new[] { b.RelationName, b.DeviceShort, b.InputLabel }.Where(t => !string.IsNullOrWhiteSpace(t)))))
+            .ToList();
+
+    // "Thrust Left" -> "Thrust Right" (and back), "Brake L" -> "Brake R": the other side first; else the first one
+    // (fallbackToFirst false: else none).
+    internal static AxisTuningCopyTarget? BestCopyTarget(string current, IReadOnlyList<AxisTuningCopyTarget> targets, bool fallbackToFirst = true)
     {
         foreach ((string a, string b) in new[] { ("Left", "Right"), ("left", "right"), ("LEFT", "RIGHT"), (" L", " R"), ("_L", "_R"), ("Links", "Rechts") })
         {
@@ -73,7 +80,7 @@ public sealed partial class MainWindowViewModel
                     return match;
             }
         }
-        return targets.FirstOrDefault();
+        return fallbackToFirst ? targets.FirstOrDefault() : null;
     }
 
     [RelayCommand]

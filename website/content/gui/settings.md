@@ -48,7 +48,7 @@ The first start opens **Games** only; everything else is a click away. Most peop
 | Usage statistics | The Statistics page, the ranking of your most used aircraft |
 | Telemetry recording | Record your flights like Tacview |
 | Drawings | How JoyPro draws your devices; reset your layout changes |
-| Report a problem | One zip with everything needed to find a problem |
+| Report a problem | The automatic problem reports and the logs (the report itself: the Reports page) |
 | Local AI | The optional language model |
 | Components | vJoy, HidHide, ViGEmBus and other optional programs |
 | Devices | Your devices, their names, replace or remove a device |
@@ -134,7 +134,7 @@ week after that; at most 200 MB per profile and 1 GB for all. Versions you keep 
 
 ![Settings > Simpler views](shot:settings-views)
 
-Two switches for a calmer JoyPro, both off at first and kept for the next start; both can be on together.
+Three switches for a calmer JoyPro, all off at first and kept for the next start; they can be on together.
 
 **Minimalist mode** leaves only **Relations**, **Binds**, **Export** and **Settings** in the bottom bar and hides the
 explaining texts, hints, tours and the pictures of devices and cockpits. Warnings, errors and the status line stay,
@@ -142,6 +142,10 @@ and every input works as before. The other pages still open from a link; your ga
 top bar under **More > Your games (Start page)**.
 
 ![Minimalist mode: the Binds page with four pages in the bottom bar and no explaining texts or pictures](shot:binds-minimalist)
+
+**Check in its own window**: the bottom bar's **Check** shows the problems in a window of its own instead of on the
+Export page. Put it next to the main window; **Open** on a problem shows the relation there while the list stays
+([[page:gui/check.html|Check]]).
 
 **JoyPro 1 relation windows** works like JoyPro 1: there is no Relations page, and every relation is edited in a window
 of its own ([[gui:binds|Binds page > JoyPro 1 relation windows]]). Auto Group, Auto Assign, the Setup wizard, Lay out
@@ -230,8 +234,8 @@ only with your yes, problem reports.
   start. On: a crash, a file JoyPro could not write, or a device you marked with **Wrong device?** is sent as a short
   report that becomes a public issue on JoyPro's GitHub page. Sent: the error or crash text, the JoyPro and Windows
   version, your devices with their USB ids and the names of the files JoyPro touched. Not sent: your profile and binds,
-  your name, e-mail addresses, or folder paths with your user name. Off: nothing leaves this PC; the reports wait in
-  **Report a problem**.
+  your name, e-mail addresses, or folder paths with your user name. Off: nothing leaves this PC; the reports wait on the
+  [[page:gui/reports.html|Reports]] page and in **Report a problem**.
 
 ### Usage statistics
 
@@ -276,15 +280,9 @@ back. One device alone: the Layout page, its **Model...** menu. The drawing cont
 
 ![Settings > Report a problem](shot:settings-report)
 
-1. Write what happened into **What happened?**
-2. **Send report**: JoyPro shows what goes in, then makes one zip with your text and what is needed to find the
-   problem (JoyPro's logs of at least the last 14 days, errors and crash reports, settings and versions, your devices,
-   per game its folders and JoyPro's backups; with **Include my open profile and its history** also your profile, its
-   history and the games' current bind files), uploads it privately to the developer and opens a GitHub issue that
-   shows only your text and the versions. The status line shows the issue number. Your user name, e-mail addresses and
-   passwords are removed.
-3. **Save only** keeps the zip on your PC instead. **Open GitHub Issue Page** appears when sending did not work (or
-   after **Save only**): drag the zip into the issue there, or send it to the developer.
+The report itself (**What happened?**, **Send report**, **Save only**) and the list of your reports with the
+developer's answers are on the [[page:gui/reports.html|Reports]] page of the bottom bar; **Open the Reports page**
+here goes there. This section keeps the switches of the automatic reports and how long the logs are kept.
 
 **Automatic problem reports**: crashes, files JoyPro could not write and **Wrong device?** picks become short reports.
 
@@ -428,7 +426,7 @@ aircraft.
   JoyPro closed and opens JoyPro on the game's changes.
 - The **vJoy tunnel** device should match the device chosen on the [[page:gui/vjoy.html|Virtual Joystick]] page; then
   imports never pick up JoyPro's own output as binds and **Also clear my other devices** never empties it.
-- **Report a problem** replaces copying logs by hand: the zip has the session log of the
+- **Send report** on the Reports page replaces copying logs by hand: the zip has the session log of the
   [[page:gui/output.html|Output]] panel, the engine's logs and, when you allow it, the profile and its history.
 - **Confirmations** that matter most for safety are the export ones; switching them off makes Replace and nuke exports
   run without a question (the game files are still backed up; **Undo last export** on the Export page restores them).
@@ -526,6 +524,11 @@ command list.
 pictures of devices and cockpits. Warnings, errors, the status line and every input stay. Off by default, kept across
 restarts.
 
+<!-- entry: bind:CheckInOwnWindow -->
+**Check in its own window**: the bottom bar's **Check** shows the problems in a window of its own instead of on the
+Export page; **Open** on a problem shows the relation in the main window while the list stays. Off by default, kept
+across restarts.
+
 <!-- entry: bind:RelationWindowsMode -->
 **JoyPro 1 relation windows**: hides the Relations page and the automatic tools; relations are made, edited and
 deleted from the Binds page, each in a window of its own. Off by default, kept across restarts.
@@ -560,12 +563,9 @@ right after brings everything back. Engine: [[cli:layout image]] `--clear`.
 "Undo reset": puts back the layout changes the last reset took away (marker positions, tables, photos, layout files of
 the devices). Shown only right after a reset.
 
-<!-- entry: ShowProblemReportCommand -->
-Shows the zip **Send report** or **Save only** made, selected in Explorer, to look into it.
-
-<!-- entry: OpenProblemIssuePageCommand -->
-Shown when **Send report** could not send the report, or after **Save only**: opens a new issue on JoyPro's GitHub page in your browser with your description filled in; drag the report zip into the issue's text box there.
-JoyPro uploads nothing here.
+<!-- entry: GoReportsCommand -->
+"Open the Reports page": opens the [[page:gui/reports.html|Reports]] page, where you write a report, see your reports
+with the developer's answers and reply to them.
 
 <!-- entry: OpenLogFolderCommand -->
 Opens JoyPro's log folder in Explorer: the background logs of the GUI and the engine and the session log of the Output
@@ -1092,17 +1092,13 @@ On by default: Auto Assign, Auto Group, the Setup wizard and Lay out with AI giv
 the layout of your most used aircraft of its class (jets, helicopters, spaceships); **Pin** below picks the model.
 Off: they lay it out without that model (`--usage-style off`). Kept for the next start.
 
-<!-- entry: bind:SupportIncludeProfile -->
-On by default: **Send report** and **Save only** also put your open profile, its history and the games' current bind files (your
-binds and device names) into the zip, which helps most to find a problem. Off: the report leaves them out. Kept for
-the next start.
-
 <!-- entry: bind:AutoSendReports -->
 <!-- easy: On: problem reports are sent by themselves. Off: they stay on this PC. -->
 **Send problem reports automatically (crashes, errors, wrong devices)**: on, a crash, a file JoyPro could not write or a
 **Wrong device?** pick is sent as a short report and becomes a public issue on JoyPro's GitHub page (the error text,
 versions, your devices with their USB ids and the names of the touched files; never your profile, binds, name or user
-folder). Off: nothing leaves this PC; the reports wait in Settings > Report a problem. Kept for the next start.
+folder). Off: nothing leaves this PC; the reports wait in the list of the Reports page and of Settings > Report a problem.
+Kept for the next start.
 
 <!-- entry: bind:ReportFileContents -->
 Off by default: a problem report names the files JoyPro touched but holds nothing of them. On: it also holds up to
@@ -1118,18 +1114,6 @@ exact text that would be sent.
 
 <!-- entry: DeletePendingReportCommand -->
 Takes this report out of the list; it is not sent.
-
-<!-- entry: SendProblemReportCommand -->
-Shows what goes into the report first, then makes one zip with your text from **What happened?** and what is needed to
-find the problem, uploads it privately to the developer (only the developer can open it) and opens a GitHub issue
-that shows only your text and the versions; the status line shows the issue number. Your user folder and name are
-replaced, e-mail addresses and passwords removed. Engine: [[cli:support bundle]].
-
-<!-- entry: CreateProblemReportCommand -->
-"Save only": shows what goes into the report first, then saves one zip on this PC with your text from **What happened?** and what
-is needed to find the problem (logs, errors, settings, devices, the games' folders and JoyPro's backups; the profile
-when ticked above) and selects it in Explorer. Your user folder and name are replaced, e-mail addresses and passwords
-removed; nothing is sent. Engine: [[cli:support bundle]].
 
 <!-- entry: StartLlmServerCommand -->
 Loads the local AI model now, so your next AI request answers at once; it stops again after the idle minutes. Needs

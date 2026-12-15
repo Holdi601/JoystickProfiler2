@@ -5088,7 +5088,9 @@
                                                                          RowChangeRequested="LayoutCalloutRowChangeRequested" />
                                         </Border>
                                         <Border x:Name="DeviceReferenceHost" Classes="canvasHost" IsVisible="{Binding LayoutShowsMarkerCanvas}">
+                                            <!-- ShowChrome: no zoom bar or hint without a picture ("Pick a device on the left" lies there; quality gate I10) -->
                                             <controls:DeviceMarkerCanvas x:Name="LayoutCanvas"
+                                                                         ShowChrome="{Binding !HasNoLayoutWorkspacePicture}"
                                                                          Source="{Binding WorkspaceImage}"
                                                                          Schematic="{Binding WorkspaceSchematic}"
                                                                          SourceWidth="{Binding WorkspaceWidth}"
@@ -6663,9 +6665,17 @@
                             </StackPanel>
                         </Expander>
 
-                        <!-- The check's problems: sections, cards, fixes (Views/Controls/CheckProblemsPanel.axaml) -->
+                        <!-- The check's problems: sections, cards, fixes (Views/Controls/CheckProblemsPanel.axaml); the same list in a
+                             window of its own (Views/CheckWindow.axaml, 2.7.12) -->
                         <Border x:Name="CheckProblemsBorder" BorderBrush="{DynamicResource JP.BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Padding="8">
-                            <controls:CheckProblemsPanel x:Name="CheckProblems" />
+                            <StackPanel Spacing="6">
+                                <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                    <Button x:Name="OpenCheckWindowButton" Classes="small" Content="{l:T 'Check in its own window'}" Command="{Binding OpenCheckWindowCommand}"
+                                            IsEnabled="{Binding CanRun}" ToolTip.Tip="{l:T 'Checks the profile and shows the problems in a window of its own, so you can fix them while the main window shows the relation'}" />
+                                    <TextBlock Classes="caption" VerticalAlignment="Center" IsVisible="{Binding IsCheckWindowOpen}" Text="{l:T 'The check\'s window is open; both lists show the same.'}" />
+                                </WrapPanel>
+                                <controls:CheckProblemsPanel x:Name="CheckProblems" />
+                            </StackPanel>
                         </Border>
 
                         <Border BorderBrush="{DynamicResource JP.BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Padding="8">
@@ -7391,6 +7401,11 @@
                     <views:StatisticsView x:Name="StatisticsPage" DataContext="{Binding Statistics}" />
                 </Panel>
 
+                <!-- Reports (MainWindowViewModel.Reports.cs): a new report, the user's reports with the developer's answers. -->
+                <Panel IsVisible="{Binding IsReportsStage}">
+                    <views:ReportsView x:Name="ReportsPage" />
+                </Panel>
+
                 <Border IsVisible="{Binding IsSettingsStage}" CornerRadius="12" Padding="10">
                     <!-- Settings (MainWindowViewModel.SettingsPage.cs): sections that open and close, in the user's order (drag a
                          section's handle or a tab), a search over every setting, open all / close all. -->
@@ -7798,6 +7813,12 @@
                                     </CheckBox>
                                     <TextBlock Classes="caption" TextWrapping="Wrap" Margin="28,0,0,0"
                                                Text="{l:T 'Only the Relations, Binds, Export and Settings pages show in the bottom bar. Explaining texts, hints, tours and the pictures of devices and cockpits are hidden; warnings, errors and the status stay. The other pages still open from links.'}" />
+                                    <CheckBox x:Name="CheckInOwnWindowBox" IsChecked="{Binding CheckInOwnWindow}"
+                                              ToolTip.Tip="{l:T 'The Check button of the bottom bar opens a window of its own with the problems'}">
+                                        <TextBlock Text="{l:T 'Check in its own window'}" />
+                                    </CheckBox>
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Margin="28,0,0,0"
+                                               Text="{l:T 'The Check button of the bottom bar shows the problems in a window of its own instead of on the Export page; a problem\'s Open shows the relation in the main window while the list stays.'}" />
                                     <CheckBox x:Name="RelationWindowsModeBox" IsChecked="{Binding RelationWindowsMode}"
                                               ToolTip.Tip="{l:T 'No Relations page: make and delete relations on the Binds page, edit each relation in a window of its own; no automatic tools'}">
                                         <TextBlock Text="{l:T 'JoyPro 1 relation windows'}" />
@@ -8118,21 +8139,16 @@
 
                             <controls:SettingsSection SectionId="report" Title="{l:T 'Report a problem'}" Icon="{StaticResource Icon.Bug}">
                                 <StackPanel Spacing="6">
-                                    <!-- One flow (docs/logging.md "Problem report"): the text, one box for the personal parts (remembered:
-                                         ui-settings.json supportIncludeProfile); the zip = the engine's support file plus report.txt.
-                                         Send report = zip + private upload + public issue with the text only (ProblemReportUpload);
-                                         Save only = the zip on this PC; the issue page only as the fallback. -->
-                                    <TextBlock Text="{l:T '1. Write below what happened.  2. Press \'Send report\': JoyPro shows what goes in, then makes one zip with your text and what is needed to find the problem (JoyPro\'s logs of at least the last 14 days, errors and crash reports, JoyPro\'s settings and versions, your devices with vJoy and HidHide, and per game its folders and JoyPro\'s backups; with the box on also your open profile, its history and the games\' current bind files), uploads it privately to the developer and opens a GitHub issue that shows only your text and the versions. Only the developer can open the zip. \'Save only\' keeps the zip on this PC. Your user name, e-mail addresses and passwords are removed.'}" TextWrapping="Wrap" Opacity="0.85" />
-                                    <TextBlock Text="{l:T 'What happened?'}" />
-                                    <TextBox Text="{Binding ProblemDescription}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" Watermark="{l:T 'What did you do, what did you expect, what happened instead?'}" />
-                                    <CheckBox Content="{l:T 'Include my open profile and its history (your binds and device names)'}" IsChecked="{Binding SupportIncludeProfile}" />
-                                    <WrapPanel>
-                                        <Button x:Name="SendProblemReportButton" Command="{Binding SendProblemReportCommand}" Content="{l:T 'Send report'}" Classes="icon accent" Tag="{StaticResource Icon.Send}" Margin="0,0,8,0" />
-                                        <Button Command="{Binding CreateProblemReportCommand}" Content="{l:T 'Save only'}" Margin="0,0,8,0" />
-                                        <Button Command="{Binding ShowProblemReportCommand}" Content="{l:T 'Show Report'}" IsEnabled="{Binding HasProblemReport}" Margin="0,0,8,0" />
-                                        <Button Command="{Binding OpenProblemIssuePageCommand}" Content="{l:T 'Open GitHub Issue Page'}" IsVisible="{Binding ShowProblemIssueFallback}" />
-                                    </WrapPanel>
-                                    <TextBlock Text="{Binding ProblemReportStatus}" TextWrapping="Wrap" />
+                                    <!-- The report itself (the text, Send report, Save only) and the user's reports with the developer's
+                                         answers are on the Reports page of the bottom bar (ReportsView.axaml); here the switches. -->
+                                    <Border Classes="callout info" Padding="10,8">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"
+                                                       Text="{l:T 'Write a report, see your reports with the developer\'s answers and reply to them on the Reports page.'}" />
+                                            <Button x:Name="OpenReportsPageButton" Grid.Column="1" Classes="icon accent" Tag="{StaticResource Icon.Bug}" Content="{l:T 'Open the Reports page'}"
+                                                    Command="{Binding GoReportsCommand}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
                                     <!-- Automatic problem reports (MainWindowViewModel.AutoReports.cs): the switch, the queue, Send now. -->
                                     <Border x:Name="AutoReportsPanel" Classes="sunken" Padding="10,8" Margin="0,6,0,0">
                                         <StackPanel Spacing="6">
@@ -9240,9 +9256,23 @@
                     <ToggleButton x:Name="Nav_vjoy" Command="{Binding GoVirtualJoystickCommand}" Classes="nav" Tag="{StaticResource Icon.Joystick}" Content="{Binding VirtualJoystickNavTitle}" IsChecked="{Binding IsVirtualJoystickStage}" ToolTip.Tip="{l:T 'Virtual joystick (vJoy + HidHide): per game one virtual device instead of your real ones'}" />
                     <ToggleButton x:Name="Nav_statistics" Command="{Binding GoStatisticsCommand}" Classes="nav" Tag="{StaticResource Icon.Chart}" Content="{l:T 'Statistics'}" IsChecked="{Binding IsStatisticsStage}" IsVisible="False" ToolTip.Tip="{l:T 'Your most played games, aircraft and ships, streaks and fun facts (from your games\' logs, on this PC only)'}" />
                     <ToggleButton x:Name="Nav_cockpits" Command="{Binding GoCockpitsCommand}" Classes="nav" Tag="{StaticResource Icon.Airplane}" Content="{l:T 'Cockpits'}" IsChecked="{Binding IsCockpitsStage}" ToolTip.Tip="{l:T 'Cockpit reference: stick and throttle of real and fictional aircraft per version, with JoyPro\'s drawings, the panels and sources'}" />
-                    <ToggleButton x:Name="Nav_settings" Command="{Binding GoSettingsCommand}" Classes="nav" Tag="{StaticResource Icon.Cog}" Content="{l:T 'Settings'}" ToolTip.Tip="{l:T 'Games and their folders, devices, command lists, force feedback, updates, report a problem'}" IsChecked="{Binding IsSettingsStage}" />
+                    <!-- Reports: highlighted (an amber outline, Styles/IconStyles.axaml ToggleButton.nav.reports), with the number of
+                         unread answers of the developer. -->
+                    <ToggleButton x:Name="Nav_reports" Command="{Binding GoReportsCommand}" Classes="nav reports" ContentTemplate="{x:Null}" Tag="{StaticResource Icon.Bug}" IsChecked="{Binding IsReportsStage}"
+                                  ToolTip.Tip="{Binding ReportsNavTip}">
+                        <Panel>
+                            <StackPanel Spacing="2" HorizontalAlignment="Center">
+                                <PathIcon Classes="warn" Width="18" Height="18" HorizontalAlignment="Center" Data="{StaticResource Icon.Bug}" />
+                                <TextBlock Text="{l:T 'Reports'}" FontSize="{DynamicResource JP.FontSize.11}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                            <Border x:Name="ReportsNavBadge" Classes="navBadge" IsVisible="{Binding HasUnreadReports}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-9,0">
+                                <TextBlock Text="{Binding ReportsBadgeText}" />
+                            </Border>
+                        </Panel>
+                    </ToggleButton>
+                    <ToggleButton x:Name="Nav_settings" Command="{Binding GoSettingsCommand}" Classes="nav" Tag="{StaticResource Icon.Cog}" Content="{l:T 'Settings'}" ToolTip.Tip="{l:T 'Games and their folders, devices, command lists, force feedback, updates, automatic problem reports'}" IsChecked="{Binding IsSettingsStage}" />
                     <ToggleButton x:Name="Nav_advanced" Command="{Binding GoAdvancedCommand}" Classes="nav" Tag="{StaticResource Icon.Console}" Content="{l:T 'Advanced'}" ToolTip.Tip="{l:T 'For experts: type engine commands yourself'}" IsChecked="{Binding IsAdvancedStage}" />
-                    <Button x:Name="Nav_check" Command="{Binding ValidateProfileCommand}" Classes="nav" Tag="{StaticResource Icon.Ok}" Content="{l:T 'Check'}" ToolTip.Tip="{l:T 'Check the profile for problems (results on the Export page)'}" />
+                    <Button x:Name="Nav_check" Command="{Binding RunCheckCommand}" Classes="nav" Tag="{StaticResource Icon.Ok}" Content="{l:T 'Check'}" ToolTip.Tip="{l:T 'Check the profile for problems (results on the Export page, or in a window of its own: Settings > Simpler views)'}" />
                     <ToggleButton x:Name="EngineOutputQuickToggle" Classes="nav" Tag="{StaticResource Icon.Console}" Content="{l:T 'Output'}" ToolTip.Tip="{l:T 'What JoyPro\'s engine printed (details of the last action)'}" IsChecked="{Binding EngineOutputExpanded}" />
                     <!-- A page hidden in Settings > Pages is open (another page linked to it): it shows until it is left. -->
                     <Border x:Name="NavHiddenHint" Classes="chip" IsVisible="{Binding HasHiddenOpenPageHint}" VerticalAlignment="Center" Padding="8,2">

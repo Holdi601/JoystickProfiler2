@@ -12,6 +12,7 @@ public partial class MainWindow
     {
         vm.UiModesChanged += OnUiModesChanged;
         vm.RelationWindowRequested += OnRelationWindowRequested;
+        vm.CheckWindowRequested += OnCheckWindowRequested;
         vm.MainWindowActivateRequested += OnMainWindowActivateRequested;
         ApplyUiModeClasses(vm);
     }
@@ -20,6 +21,7 @@ public partial class MainWindow
     {
         vm.UiModesChanged -= OnUiModesChanged;
         vm.RelationWindowRequested -= OnRelationWindowRequested;
+        vm.CheckWindowRequested -= OnCheckWindowRequested;
         vm.MainWindowActivateRequested -= OnMainWindowActivateRequested;
     }
 
@@ -45,6 +47,26 @@ public partial class MainWindow
         RelationWindow window = new() { DataContext = relation };
         WindowFit.ToScreen(window, this);
         window.Show();
+    }
+
+    // The check in a window of its own (one): shown next to the main window, or brought to the front.
+    private CheckWindow? checkWindow;
+
+    private void OnCheckWindowRequested(object? sender, EventArgs e)
+    {
+        if (!IsVisible || sender is not MainWindowViewModel vm)
+            return;
+        if (checkWindow != null)
+        {
+            if (checkWindow.WindowState == WindowState.Minimized)
+                checkWindow.WindowState = WindowState.Normal;
+            checkWindow.Activate();
+            return;
+        }
+        checkWindow = new CheckWindow { DataContext = vm };
+        checkWindow.Closed += (_, _) => checkWindow = null;
+        WindowFit.ToScreen(checkWindow, this);
+        checkWindow.Show();
     }
 
     private void OnMainWindowActivateRequested(object? sender, EventArgs e)

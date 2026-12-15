@@ -27,7 +27,7 @@ namespace JoyPro.Gui.Tests;
 // 3. Speed of heat: the game chips of Add actions stay for another relation, a new search and a restart; nothing in the
 //    chosen games is said plainly with one click to show all games; the Relations page's left filter stays as well.
 // 4. Speed of heat: "Which grip?" on pedals: "Which model?" for one USB id of several products, a click opens the chooser
-//    on the Layout page, the answer stays after a restart; "MFG Crosswind V2/3" names both models: nothing to ask.
+//    on the Layout page, the answer stays after a restart; "MFG Crosswind V2/3" (also a V1 with the current firmware, 2.7.11 report) asks which model, V2 first.
 // Pictures with JOYPRO_263_RENDER_OUT=<folder> and JOYPRO_263_ENGINE=<engine.exe> (the real engine's search, sandboxed).
 [SupportedOSPlatform("windows")]
 public sealed class TesterBatch263Tests
@@ -329,18 +329,28 @@ public sealed class TesterBatch263Tests
         }
     }
 
-    // The tester's pedals: the device's own name lists both models, which have the same inputs: nothing to answer.
+    // The tester's pedals: the device's own name lists V2 and V3, but a V1 with the current MFG firmware reports the same
+    // name, USB id and inputs (his wrong-device report from 2.7.11: "MFG Crosswind V2/3" is a V1). The name does not
+    // decide: "Which model?" with V2 first (the likeliest), V1 and V3 as answers.
     [Fact]
-    public void NameThatListsBothModels_AsksNothing()
+    public void FirmwareNameOfAllGenerations_AsksWhichModel_V2First()
     {
         try
         {
             DeviceCatalog catalog = ShippedCatalog();
             DeviceCardItem card = MainWindowViewModel.BuildDeviceCards([Pedals(CrosswindBoth, "MFG Crosswind V2/3")], [CrosswindBoth], _ => null, catalog).Cards.Single();
-            Assert.False(card.NeedsGrip);
+            Assert.True(card.NeedsGrip);
+            Assert.Equal("model", card.QuestionKind);
             Assert.Equal("mfg-crosswind-v2", card.ModelId);
             DeviceProbe probe = new() { VidPid = "16D0:0A38", ProductName = "MFG Crosswind V2/3", InstanceName = CrosswindBoth, Buttons = 2, Hats = 0, Axes = ["JOY_RZ", "JOY_Y", "JOY_X"] };
-            Assert.Null(DeviceChoices.Question(DeviceIdentifier.Identify(catalog, probe), probe, catalog));
+            DeviceQuestion? question = DeviceChoices.Question(DeviceIdentifier.Identify(catalog, probe), probe, catalog);
+            Assert.NotNull(question);
+            Assert.Equal("model", question!.Kind);
+            Assert.Equal("mfg-crosswind-v2", question.Candidates.First().Model.Id);
+            Assert.Equal(["mfg-crosswind-v1", "mfg-crosswind-v2", "mfg-crosswind-v3"], question.Candidates.Select(c => c.Model.Id).Order().ToArray());
+            // V1 has the same inputs now, so picking it keeps the rudder and the brakes on their axes.
+            RefDevice v1 = catalog.Find("mfg-crosswind-v1")!;
+            Assert.Equal(["JOY_RZ", "JOY_X", "JOY_Y"], v1.AllControls.Select(c => c.Input).Where(i => !string.IsNullOrEmpty(i)).Order().ToArray());
         }
         finally
         {
@@ -430,7 +440,7 @@ public sealed class TesterBatch263Tests
             await vm.ShowDeviceReferenceForAsync(Crosswind);
             Assert.True(vm.DeviceReference.HasQuestion);
             Assert.Equal("model", vm.DeviceReference.Question!.Kind);
-            Assert.Equal(2, vm.DeviceReference.QuestionCandidates.Count);
+            Assert.Equal(3, vm.DeviceReference.QuestionCandidates.Count); // V1 (current firmware), V2, V3
         }
         finally
         {

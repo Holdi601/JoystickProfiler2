@@ -171,7 +171,43 @@ public sealed class AxisLayerTests
 
         Assert.True(vm.HasAxisTuningFollowers);
         Assert.False(vm.IsAxisTuningFollowPickerShown);
-        Assert.Equal("Followed by Thrust Right: a change saved here changes them too.", vm.AxisTuningFollowersText);
+        Assert.Equal("Followed by Thrust Right: a change saved here changes them too. While others follow it, this relation cannot follow another one; Stop following on Thrust Right first.", vm.AxisTuningFollowersText);
+    }
+
+    // Tester report (2.7.11): with a search typed on the Binds page the other lever was not offered, and Follow had the
+    // first relation of the list picked. The lists come from every bound axis; Follow picks only the other side.
+    [Fact]
+    public async Task FollowAndCopyTargets_IgnoreTheBindsSearch()
+    {
+        AxisTuningFakeEngine fake = new() { RelationSource = "base" };
+        fake.OtherAxes.Add(("Aaa Other", "JOY_Z"));
+        fake.OtherAxes.Add(("Thrust Left", "JOY_RX"));
+        MainWindowViewModel vm = await AxisTuningTests.CreateLoadedVmAsync(fake);
+
+        vm.BindSearchText = "Pitch";
+        for (int i = 0; i < 200 && vm.Binds.Any(b => b.RelationName != "Pitch"); i++)
+            await Task.Delay(10);
+        Assert.DoesNotContain(vm.Binds, b => b.RelationName == "Thrust Left");
+        vm.RebuildAxisTuningFollowTargets();
+        Assert.Contains(vm.AxisTuningFollowTargets, t => t.Relation == "Thrust Left");
+        Assert.Contains(vm.AxisTuningFollowTargets, t => t.Relation == "Aaa Other");
+        vm.PrepareAxisTuningCopyCommand.Execute(null);
+        Assert.Contains(vm.AxisTuningCopyTargets, t => t.Relation == "Thrust Left");
+    }
+
+    [Fact]
+    public async Task Follow_NoOtherSide_PicksNothing()
+    {
+        AxisTuningFakeEngine fake = new() { RelationSource = "base" };
+        fake.OtherAxes.Add(("Aaa Other", "JOY_Z"));
+        fake.OtherAxes.Add(("Bbb Other", "JOY_RX"));
+        MainWindowViewModel vm = await AxisTuningTests.CreateLoadedVmAsync(fake);
+
+        Assert.Equal(2, vm.AxisTuningFollowTargets.Count);
+        Assert.Null(vm.AxisTuningFollowTarget);
+        Assert.False(vm.CanFollowAxisTuning);
+        Assert.Equal("Thrust Left", MainWindowViewModel.BestCopyTarget("Thrust Right", [new("Aaa", "Aaa"), new("Thrust Left", "Thrust Left")], fallbackToFirst: false)?.Relation);
+        Assert.Null(MainWindowViewModel.BestCopyTarget("Pitch", [new("Aaa", "Aaa")], fallbackToFirst: false));
     }
 
     // GitHub #13: the autosave (2 s after the last change) saved while the user typed "0.25": the boxes were made again,

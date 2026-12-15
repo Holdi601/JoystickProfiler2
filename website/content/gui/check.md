@@ -26,6 +26,10 @@ by the check**. What each kind of card means and how the fixes work: [[page:flow
   afterwards see only what is new.
 - **Ignored warnings (n)** (only while you ignored some) lists the hidden ones with **Show again** for each and
   **Show all again**. Typing "ignore list", "hidden" or "muted" into the search opens it too.
+- **Check in its own window** shows the same list in a window of its own: put it next to the main window or on a
+  second monitor, press **Open** on a card and fix the relation in the main window while the list stays. A fix in one
+  list is a fix in the other; **Check again** in the window checks once more. With **Check opens this window** ticked (also in Settings > Simpler views), the bottom
+  bar's **Check** opens it every time.
 :::
 
 :::layer advanced
@@ -50,6 +54,21 @@ fixes automatically after an import.
 Looks for mistakes and shows each one as a card. It only looks; it changes nothing. It runs the whole check (`engine profile validate --fail-on-warnings false`, then the conflicts, duplicates and export
 marks) and builds the cards; nothing in the profile or the games is changed. The bottom bar's **Check** does the same
 and opens the Export page.
+
+<!-- entry: RunCheckCommand -->
+<!-- easy: Looks for mistakes, like two jobs on one button. -->
+The bottom bar's **Check**: runs the check and shows the problems on the Export page, or in their own window when
+**Check in its own window** is ticked (Settings > Simpler views). Changes nothing.
+
+<!-- entry: OpenCheckWindowCommand -->
+<!-- easy: The list of mistakes in a window of its own. -->
+Runs the check and shows the problems in a window of its own (`Views/CheckWindow.axaml`, the same list as here). Put
+it next to the main window: **Open** on a card shows the relation there while the list stays. Asked again, the open
+window comes to the front.
+
+<!-- entry: bind:CheckInOwnWindow -->
+**Check in its own window** / **Check opens this window**: the bottom bar's **Check** shows the problems in a window
+of its own instead of on the Export page. Off by default, kept across restarts.
 
 <!-- entry: ExpandAllCheckCardsCommand -->
 Opens every section and card of the list.

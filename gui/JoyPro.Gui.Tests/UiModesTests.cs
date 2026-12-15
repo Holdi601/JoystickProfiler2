@@ -447,6 +447,47 @@ public sealed class UiModesRealEngineTests
         Assert.Equal(RelationWindowFilterState.None, vm.RelationWindowFilter);
     }
 
+    // Tester wish (2.7.12): in a relation's window, choose which aircraft an action goes to, as ticks with All/None, and
+    // the same ticks for the aircraft of an action the relation has.
+    [Fact]
+    public async Task RelationWindow_AircraftTicks_WhenAddingAndEditing()
+    {
+        string? engine = FindEngine();
+        if (engine == null)
+            return;
+        using UiFolder folder = new();
+        string profile = folder.Profile();
+        MakeProfile(engine, folder, profile);
+        MainWindowViewModel vm = folder.Vm(engine, profile);
+        await Loaded(vm);
+        vm.RelationWindowsMode = true;
+        RelationWindowViewModel window = vm.OpenRelationWindow("Parking brake")!;
+        await window.ReloadAsync();
+        await window.LoadFiltersAsync();
+
+        window.SelectedGameFilter = window.GameFilters.First(g => g.Key == "DCS");
+        await Task.Delay(300);
+        window.SearchText = "wheel brake";
+        await window.SearchCommand.ExecuteAsync(null);
+        await WaitFor(() => window.SearchResults.Any(r => r.Game == "DCS" && r.HasAircraft && r.Aircraft!.Items.Count >= 2));
+        BuilderSearchResultItem row = window.SearchResults.First(r => r.Game == "DCS" && r.HasAircraft && r.Aircraft!.Items.Count >= 2);
+        row.Aircraft!.SelectNoneCommand.Execute(null);
+        string only = row.Aircraft.Items[0].Plane;
+        row.Aircraft.Items[0].IsChecked = true;
+        Assert.Equal([only], row.SelectedPlanes);
+        await window.AddActionCommand.ExecuteAsync(row);
+        await WaitFor(() => window.Actions.Any(a => a.Id == row.Id));
+        RelationWindowAction added = window.Actions.First(a => a.Id == row.Id && a.IsDcs);
+        Assert.Equal([only], added.Planes);
+
+        // Aircraft...: every aircraft of the id, the action's one ticked.
+        await window.EditAircraftCommand.ExecuteAsync(added);
+        Assert.True(added.IsEditingPlanes);
+        Assert.True(added.HasAircraftChecks);
+        Assert.Equal([only], added.Aircraft!.CheckedPlanes);
+        Assert.True(added.Aircraft.Items.Count >= 2);
+    }
+
     private static async Task WaitFor(Func<bool> done)
     {
         Stopwatch watch = Stopwatch.StartNew();

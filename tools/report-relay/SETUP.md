@@ -57,6 +57,44 @@ Getting the zips: `tools/report-relay/pull_open_reports.ps1` downloads the zip o
 to `reports-index.tsv` there. By hand: `gh release download problem-reports -R Holdi601/JoystickProfiler2-private -p <id>.zip`.
 Old zips: delete their assets in the draft release (GitHub allows 1000 assets per release).
 
+## The Reports page: a reporter's own reports and replies (`/my-reports`, `/reply`)
+
+JoyPro's **Reports** page lists the reports sent from that PC with their state (open, answered, closed, deleted), shows
+each thread (the developer's answers highlighted) and lets the reporter reply from inside JoyPro. For that the app
+sends a key of its own (header `x-joypro-reporter`: HMAC-SHA256 of the PC's Windows MachineGuid, never the guid itself)
+with every report. The Worker never stores that key: it keeps only `ownerId = SHA-256(REPORTER_SALT + ":" + key)`:
+
+- KV `own:<ownerId>` -> the issues of that ownerId (`{ issue, title, created }`, no expiry),
+- the private repository `REPORTS_REPO` (the same `REPORTS_TOKEN` as the zips: **Contents: Read and write**):
+  `reporters/<ownerId>.json` (his issues) and `threads/<issue>.json` (`{ owners: [ownerId] }`, the other way round),
+  so a lost KV or one lost file loses nothing. Neither the key nor the ownerId is ever in a public issue.
+
+Only the owner of a thread sees it in `/my-reports` and may `/reply` to it (403 otherwise). A report sent before this
+was set up, or from an older JoyPro without the Reports page, belongs to nobody.
+
+1. **The salt** (a secret of the Worker; anyone with it could link a key to its ownerId). Make a long random string,
+   for example in PowerShell `[Convert]::ToBase64String((1..48 | % { Get-Random -Max 256 }) -as [byte[]])`, then in this
+   folder: `wrangler secret put REPORTER_SALT` and paste it. **Never change it later**: every reporter would lose his
+   list (his reports stay on GitHub, the app keeps its own copy).
+2. **Deploy.** `wrangler deploy`.
+3. **Check it** (an empty key is refused, nothing reaches GitHub):
+   `curl -i -X POST -H "content-type: application/json" -H "x-joypro-report: 1" -d "{}" https://joypro-report-relay.<your-subdomain>.workers.dev/my-reports`
+   The answer is `400 no reporter id`. `503 reporter features not set up` means step 1 is missing.
+
+- `POST /my-reports` `{}` -> `{ ok, reports: [ { issue, title, url, body, state, stateReason, createdAt, updatedAt,
+  locked, comments: [ { id, at, who, text } ] } ] }`, the newest 50 issues, at most 100 comments each. `state`: `open`,
+  `closed` (`stateReason` `completed` / `not_planned`), `deleted` (GitHub answers 404 / 410) or `unknown` (not read in
+  this call: a Worker may make 50 calls to GitHub, `MY_REPORTS_SUBREQUESTS`, default 40; the app keeps its copy).
+  `who`: `maintainer` (the repository's admin, members or collaborators), `reporter` (a reply this reporter sent through
+  `/reply`) or `other` (anyone else, also another reporter of the same duplicate issue). The relay's own "Seen again"
+  counts are left out.
+- `POST /reply` `{ issue, text, appVersion }` -> `{ ok, comment }`: 1 to 4000 characters, scrubbed like the reports,
+  posted as "**Reply from the reporter** (sent from JoyPro <version>):" with the text in a code block (it pings and links
+  nothing) and a hidden mark (`<!-- joypro-reporter-reply r:<tag> -->`, a tag per owner and issue, so the issues of one
+  reporter cannot be linked). Not his: 403; deleted: 410; locked: 423.
+- Rate limits per reporter and per address and hour: `MY_REPORTS_PER_HOUR` / `MY_REPORTS_PER_IP_PER_HOUR` (30 / 60),
+  `REPLIES_PER_HOUR` / `REPLIES_PER_IP_PER_HOUR` (10 / 20); over them `429` with `Retry-After`.
+
 ## What the Worker does
 
 - Takes only `POST` with JSON (header `x-joypro-report: 1`), at most 64 KB, of the fixed schema (`src/logic.js`,

@@ -123,7 +123,7 @@ public sealed class SupportFileTests : IDisposable
             vm.CurrentStage = JoyPro.Gui.Models.UiStage.Settings;
             vm.CollapseAllSettingsCommand.Execute(null);
             vm.OpenSettingsSectionCommand.Execute("report");
-            vm.SettingsSearchText = "Include my open profile";
+            vm.SettingsSearchText = "Open the Reports page";
             AvaloniaRenderThread.Pump();
             foreach ((Avalonia.Styling.ThemeVariant theme, string name) in new[] { (Avalonia.Styling.ThemeVariant.Light, "light"), (Avalonia.Styling.ThemeVariant.Dark, "dark") })
             {

@@ -1,5 +1,6 @@
 # JoyPro report relay (Cloudflare Worker). No secrets in this file: the GitHub token is set with
 #   wrangler secret put GITHUB_TOKEN
+# The salt of the reporters' ids (Reports page): wrangler secret put REPORTER_SALT (SETUP.md).
 # Setup in ten minutes: SETUP.md.
 name = "joypro-report-relay"
 main = "src/worker.js"

@@ -32,6 +32,8 @@ public sealed partial class MainWindowViewModel
         ("cockpits", N("Cockpits"), "Icon.Airplane", UiStage.Cockpits),
         // Opt-in (Settings > Usage statistics > Show the Statistics page): not in the bar or this list until then.
         ("statistics", N("Statistics"), "Icon.Chart", UiStage.Statistics),
+        // Report a problem, the user's reports and the developer's answers (highlighted in the bar, a badge on a new reply).
+        ("reports", N("Reports"), "Icon.Bug", UiStage.Reports),
         ("settings", N("Settings"), "Icon.Cog", UiStage.Settings),
         ("advanced", N("Advanced"), "Icon.Console", UiStage.Advanced),
         ("check", N("Check"), "Icon.Ok", null),

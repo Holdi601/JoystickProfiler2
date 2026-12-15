@@ -63,5 +63,5 @@ settings. Test: `gui\JoyPro.Gui.Tests\ImportSettingsPersistTests.cs`.
 
 When a profile is open and already has the game, the Start page import shows one muted line once per game
 (`list-preferences.json` `watcherHintShownGames`): changes made in the game come in through "Watch for changes"; with
-"Turn on watching for <game>" while that game is not watched, "Report a watcher problem" (Settings > Report a problem
+"Turn on watching for <game>" while that game is not watched, "Report a watcher problem" (the Reports page
 with "Watcher: " started) and "Don't show this again" (Settings > Confirmations). Importing again stays one click.

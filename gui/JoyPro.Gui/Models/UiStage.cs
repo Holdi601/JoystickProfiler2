@@ -14,5 +14,6 @@ public enum UiStage
     FfbTelemetry = 9,
     VirtualJoystick = 10,
     Cockpits = 11,
-    Statistics = 12
+    Statistics = 12,
+    Reports = 13
 }

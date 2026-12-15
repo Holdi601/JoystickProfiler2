@@ -9,7 +9,15 @@ e-mail addresses and passwords are removed from it.
 **Automatic problem reports** (asked once; Settings > Privacy and Settings > Report a problem): only when you said yes,
 a crash, a file JoyPro could not write, or a device you marked with "Wrong device?" is sent as a short report that
 becomes a public issue on JoyPro's GitHub page. Without your yes nothing is sent; the reports wait on your PC and
-Settings > Report a problem lists them ("Send now"). See "Automatic problem reports" below.
+the Reports page (and Settings > Report a problem) lists them ("Send now"). See "Automatic problem reports" below.
+
+**Your reports** (the Reports page, 2.7.12): every report carries a key of this PC, made from Windows' machine id with a
+one-way function (the machine id itself never leaves the PC); the report service keeps only a salted hash of that key,
+so only you see your reports and only you can reply to them. JoyPro asks the report service for their state and the
+developer's answers only when you open the Reports page (at most once a minute), press Refresh, and once after the
+start when this PC sent reports and you said yes to automatic reports. A reply you send is posted on the report's
+public issue, with user name, e-mail addresses and passwords removed. Details: [logging.md](logging.md) "The Reports
+page".
 
 **Telemetry recording** (Settings > Telemetry recording, off by default; [telemetry-recording.md](telemetry-recording.md))
 records your games' telemetry into files in a folder you pick. It connects to nothing on the internet: it only listens
@@ -39,11 +47,12 @@ site it contacts (as any browser visit does). The site's own privacy policy appl
 | Local AI model (optional) | only after you tick "I accept" and press Download (Relations > Auto-build relations from all my actions > By description) | GitHub (llama.cpp), Hugging Face (model file) | IP address |
 | Optional drivers (vJoy, HidHide, ViGEmBus) | only after you tick "I have read ..." and press Install on a Components card (Settings > Components, Virtual Joystick page; docs/components.md) | GitHub release downloads (`github.com`: jshafer817/vJoy, nefarius/HidHide, nefarius/ViGEmBus) | IP address, user agent `JoyPro2/<version>` |
 | .NET Framework 4.8 installer | only when it is missing and you press Install | Microsoft (`go.microsoft.com`) | IP address |
-| Report a problem | only when you press "Send report" and confirm what goes in | JoyPro's report relay; it keeps the zip in the developer's private GitHub repository (not public) and opens a public issue with your text, the JoyPro, Windows and .NET version and the report's id | the zip (below), your text; IP address (only a daily-salted hash for the rate limit), user agent `JoyPro2/<version>` |
+| Report a problem (Reports page) | only when you press "Send report" and confirm what goes in | JoyPro's report relay; it keeps the zip in the developer's private GitHub repository (not public) and opens a public issue with your text, the JoyPro, Windows and .NET version and the report's id | the zip (below), your text; IP address (only a daily-salted hash for the rate limit), user agent `JoyPro2/<version>` |
 | Report a problem (fallback) | only when you press "Open GitHub Issue Page" (shown after "Save only" or when sending did not work) | GitHub, in your browser | what you type there |
-| Automatic problem reports | only after your yes (the welcome, or the question on the Start page; Settings > Privacy "Send problem reports automatically"), or when you press "Send now" in Settings > Report a problem: at the start and right after a crash, a refused write or a "Wrong device?" pick | JoyPro's report relay (a small web service on Cloudflare Workers whose address ships in `DB\Reports\relay.json`); it opens the issue on GitHub (JoyPro's repository) | the report below; IP address (the relay keeps only a daily-salted hash of it for its rate limit), user agent `JoyPro2/<version>` |
+| Your reports (Reports page) | when you open the Reports page (at most once a minute), press Refresh or Send reply, and once after the start when this PC sent reports and you said yes to automatic reports | JoyPro's report relay | the key of this PC (a one-way value of Windows' machine id; the relay keeps only a salted hash of it), your reply text (scrubbed); IP address (only a daily-salted hash for the rate limit), user agent `JoyPro2/<version>` |
+| Automatic problem reports | only after your yes (the welcome, or the question on the Start page; Settings > Privacy "Send problem reports automatically"), or when you press "Send now" on the Reports page or in Settings > Report a problem: at the start and right after a crash, a refused write or a "Wrong device?" pick | JoyPro's report relay (a small web service on Cloudflare Workers whose address ships in `DB\Reports\relay.json`); it opens the issue on GitHub (JoyPro's repository) | the report below; IP address (the relay keeps only a daily-salted hash of it for its rate limit), user agent `JoyPro2/<version>` |
 
-### Problem report (Settings > Report a problem)
+### Problem report (the Reports page)
 
 "Send report" makes one zip with your description and what the developer needs to find a problem, so you are not asked
 for a second file. It is made only when you press the button and lists what goes in before anything is made or sent.

@@ -43,7 +43,7 @@ public sealed class SettingsSearchScrollTests
                 double scrolled = scroller.Offset.Y;
                 Assert.True(scrolled > 1000, "the page did not scroll: " + State(scroller));
 
-                foreach (string search in new[] { "Include my open profile", "tray", "Keep background logs" })
+                foreach (string search in new[] { "Open the Reports page", "tray", "Keep background logs" })
                 {
                     vm.SettingsSearchText = search;
                     host.Settle();

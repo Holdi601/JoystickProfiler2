@@ -214,7 +214,7 @@ JoyPro touched. Not sent: your profile, binds, name or user folder. Settings > P
 
 <!-- entry: bind:WelcomeReportsNo -->
 <!-- easy: No: problem reports stay on this PC. -->
-**No, keep them on this PC**: nothing is sent; the reports wait in Settings > Report a problem, where **Send now**
+**No, keep them on this PC**: nothing is sent; the reports wait on the Reports page, where **Send now**
 sends them when you want. Not answering is the same as No.
 
 <!-- entry: StartWelcomeChoiceCommand -->

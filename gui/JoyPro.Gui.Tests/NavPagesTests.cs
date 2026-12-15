@@ -43,12 +43,12 @@ public sealed class NavPagesTests : IDisposable
     public void Defaults_EveryPageOfTheBar_InJoyProsOrder_AllShown()
     {
         MainWindowViewModel vm = Vm(persist: false);
-        Assert.Equal(["start", "relations", "binds", "modifiers", "layout", "export", "hud", "ffb", "vjoy", "cockpits", "statistics", "settings", "advanced", "check", "output"], Order(vm));
+        Assert.Equal(["start", "relations", "binds", "modifiers", "layout", "export", "hud", "ffb", "vjoy", "cockpits", "statistics", "reports", "settings", "advanced", "check", "output"], Order(vm));
         Assert.All(vm.NavPages, p => Assert.True(p.IsVisible));
         // The Statistics page is opt-in: not in the bar (nor counted) until Settings > Usage statistics shows it.
         Assert.False(vm.FindNavPage("statistics")!.IsAvailable);
         Assert.False(vm.FindNavPage("statistics")!.IsShownInBar);
-        Assert.Equal("All 14 pages shown", vm.NavPagesSummary);
+        Assert.Equal("All 15 pages shown", vm.NavPagesSummary);
         Assert.Contains(vm.SettingsSections, s => s.Id == "pages");
         Assert.True(vm.NavPages.First().IsFirst);
         Assert.True(vm.NavPages.Last().IsLast);
@@ -190,10 +190,10 @@ public sealed class NavPagesTests : IDisposable
             vm.FindSettingsSection("pages")!.IsExpanded = true;
             main.Settle();
             Avalonia.Controls.ItemsControl list = window.FindControl<Avalonia.Controls.ItemsControl>("NavPagesList")!;
-            Assert.True(list.GetRealizedContainers().Count() >= 14);
+            Assert.True(list.GetRealizedContainers().Count() >= 15);
             double thirdRow = list.ContainerFromIndex(2)!.Bounds.Center.Y;
             Assert.Equal(2, window.NavPageIndexAt(thirdRow));
-            Assert.Equal(14, window.NavPageIndexAt(100000));
+            Assert.Equal(15, window.NavPageIndexAt(100000));
         });
     }
 

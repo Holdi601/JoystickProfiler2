@@ -6595,6 +6595,303 @@
    ]
   },
   {
+   "id": "thrustmaster-simtask-farmstick-x",
+   "name": "Thrustmaster SimTask FarmStick X (farming/construction joystick, Xbox Series / PC)",
+   "kind": "stick",
+   "hand": "either",
+   "identify": {
+    "vidPids": [
+     "044F:041B"
+    ],
+    "names": [
+     "SimTask FarmStick X Right"
+    ],
+    "note": "Second-generation SimTask FarmStick (2025, Xbox Series X|S and PC; PC needs the selector on the back set to PC). Not a flight stick; listed like the first FarmStick. 044F:041B with the HID name 'SimTask FarmStick X Right' from a linux-hardware.org USB probe (right-handed mode, the default); the left-handed mode id was not found. Numbering from the manual's PC mapping (p.31-33): buttons 1-18 on the base in the same places as on the first FarmStick, 19-24 quick action buttons, 25 thumbwheel push, 26 mini-stick push, 31 the interchangeable action trigger; drive mode: rockers 27-30, thumbwheel 32/33; work mode (MODE button): rockers 34-37, thumbwheel 38/39. Axes 1-3 = handle X, Y and rotation, 4/5 = mini-stick (drive mode; the work mode figure names them XR/YR), 6 = throttle wheel on the base; the manual gives no DirectInput axis names, so no inputs are given. 044F:0416 'SimTask FarmStick Right' (another probe) is not assigned: which FarmStick reports it is not stated."
+   },
+   "image": "https://www.thrustmaster.com/wp-content/uploads/2025/02/SimTask_FarmStickX_Lifestyle-1.png",
+   "productUrl": "https://www.thrustmaster.com/products/simtask-farmstick-x/",
+   "sources": [
+    "https://ts.thrustmaster.com/download/accessories/Manuals/Farmstick/SimTask_FarmStick_X_User_manual.pdf (p.6-8, 12, 29-33)",
+    "https://support.thrustmaster.com/en/product/simtask-farmstick-x-en/",
+    "https://linux-hardware.org/?id=usb:044f-041b"
+   ],
+   "confidence": "medium",
+   "axes": [
+    {
+     "control": "stick.axis.roll"
+    },
+    {
+     "control": "stick.axis.pitch"
+    },
+    {
+     "control": "stick.axis.twist"
+    },
+    {
+     "control": "stick.axis.ministick.x",
+     "label": "mini-stick (axis 5)"
+    },
+    {
+     "control": "stick.axis.ministick.y",
+     "label": "mini-stick (axis 4)"
+    },
+    {
+     "control": "stick.axis.slider",
+     "label": "throttle wheel on the base (axis 6)"
+    }
+   ],
+   "controls": [
+    {
+     "input": "JOY_BTN1",
+     "control": "stick.base.button.1",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN2",
+     "control": "stick.base.button.2",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN3",
+     "control": "stick.base.button.3",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN4",
+     "control": "stick.base.button.4",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN5",
+     "control": "stick.base.button.5",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN6",
+     "control": "stick.base.button.6",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN7",
+     "control": "stick.base.button.7",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN8",
+     "control": "stick.base.button.8",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN9",
+     "control": "stick.base.button.9",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN10",
+     "control": "stick.base.button.10",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN11",
+     "control": "stick.base.button.11",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN12",
+     "control": "stick.base.button.12",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN13",
+     "control": "stick.base.button.13",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN14",
+     "control": "stick.base.button.14",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN15",
+     "control": "stick.base.button.15",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN16",
+     "control": "stick.base.button.16",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN17",
+     "control": "stick.base.button.17",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN18",
+     "control": "stick.base.button.18",
+     "finger": "hand",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "stick.button.thumb.1",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN20",
+     "control": "stick.button.thumb.2",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN21",
+     "control": "stick.button.thumb.3",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN22",
+     "control": "stick.button.thumb.4",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN23",
+     "control": "stick.button.thumb.5",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN24",
+     "control": "stick.button.thumb.6",
+     "finger": "thumb",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN25",
+     "control": "stick.button.thumb.7",
+     "finger": "thumb",
+     "label": "thumbwheel push",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN26",
+     "control": "stick.ministick.press",
+     "finger": "thumb",
+     "label": "mini-stick push",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "stick.button.thumb.9",
+     "finger": "thumb",
+     "label": "rocker 1 up (drive mode)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "stick.button.thumb.10",
+     "finger": "thumb",
+     "label": "rocker 1 down (drive mode)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "stick.button.thumb.11",
+     "finger": "thumb",
+     "label": "rocker 2 up (drive mode)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN30",
+     "control": "stick.button.thumb.12",
+     "finger": "thumb",
+     "label": "rocker 2 down (drive mode)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN31",
+     "control": "stick.trigger.stage1",
+     "finger": "index",
+     "label": "interchangeable action trigger",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN32",
+     "control": "stick.button.thumb.13",
+     "finger": "thumb",
+     "label": "thumbwheel up (drive mode)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN33",
+     "control": "stick.button.thumb.14",
+     "finger": "thumb",
+     "label": "thumbwheel down (drive mode)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN34",
+     "control": "stick.button.thumb.15",
+     "finger": "thumb",
+     "label": "rocker 1 up (work mode)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN35",
+     "control": "stick.button.thumb.16",
+     "finger": "thumb",
+     "label": "rocker 1 down (work mode)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN36",
+     "control": "stick.button.thumb.17",
+     "finger": "thumb",
+     "label": "rocker 2 up (work mode)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN37",
+     "control": "stick.button.thumb.18",
+     "finger": "thumb",
+     "label": "rocker 2 down (work mode)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN38",
+     "control": "stick.button.thumb.19",
+     "finger": "thumb",
+     "label": "thumbwheel up (work mode)",
+     "type": "momentary"
+    },
+    {
+     "input": "JOY_BTN39",
+     "control": "stick.button.thumb.20",
+     "finger": "thumb",
+     "label": "thumbwheel down (work mode)",
+     "type": "momentary"
+    }
+   ]
+  },
+  {
    "id": "thrustmaster-hotas-magnetic-base",
    "name": "Thrustmaster HOTAS Magnetic Base",
    "kind": "base",

@@ -145,21 +145,37 @@ public sealed class GameConfigWatcherTests : IDisposable
         Assert.True(managedGrowth <= 2 * 1024 * 1024, "the managed heap grew by " + managedGrowth / 1024 + " KB in every burst of 1000 writes.");
 
         // Idle: nothing runs (no timer, no polling).
-        // The number is for the whole test process, so a full run's leftovers of earlier tests (render threads, timers)
-        // can fall into one window. A polling or busy watcher uses CPU in every window: the quietest of up to five
-        // windows is judged.
+        // The number is for the whole test process, so a full run's leftovers of earlier tests (render threads, timers,
+        // the headless main windows of other tests) can fall into the windows. A polling or busy watcher uses CPU in every
+        // window: the quietest of up to five windows is judged, and when even that is busy, the same process with the
+        // watcher stopped is measured too and only the difference counts (the others' noise is in both).
+        double idleCpuMs = QuietestCpuMs();
+        output.WriteLine($"idle 3 s with the watcher on: {idleCpuMs:0} ms CPU for the whole test process");
+        if (idleCpuMs >= 300)
+        {
+            watcher.Update([]);
+            Assert.Empty(watcher.WatchedGames);
+            double baselineMs = QuietestCpuMs();
+            output.WriteLine($"idle 3 s with the watcher stopped: {baselineMs:0} ms CPU (noise of the rest of the process)");
+            idleCpuMs -= baselineMs;
+        }
+        Assert.True(idleCpuMs < 300, "the watcher must not use CPU while idle (" + idleCpuMs + " ms more than without it).");
+    }
+
+    // The CPU time of the whole process in the quietest of up to five 3 s windows (stops early below 300 ms).
+    private static double QuietestCpuMs()
+    {
         using Process self = Process.GetCurrentProcess();
-        double idleCpuMs = double.MaxValue;
-        for (int window = 0; window < 5 && idleCpuMs >= 300; window++)
+        double quietest = double.MaxValue;
+        for (int window = 0; window < 5 && quietest >= 300; window++)
         {
             self.Refresh();
             TimeSpan cpuBefore = self.TotalProcessorTime;
             Thread.Sleep(3000);
             self.Refresh();
-            idleCpuMs = Math.Min(idleCpuMs, (self.TotalProcessorTime - cpuBefore).TotalMilliseconds);
+            quietest = Math.Min(quietest, (self.TotalProcessorTime - cpuBefore).TotalMilliseconds);
         }
-        output.WriteLine($"idle 3 s with the watcher on: {idleCpuMs:0} ms CPU for the whole test process");
-        Assert.True(idleCpuMs < 300, "the watcher must not use CPU while idle (" + idleCpuMs + " ms).");
+        return quietest;
     }
 
     [Fact]

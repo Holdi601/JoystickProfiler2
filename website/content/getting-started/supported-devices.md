@@ -29,7 +29,7 @@ A stick base that takes several grips asks which grip is on it. Do you change gr
 [[page:how-do-i/grip-per-aircraft.html|Fly each aircraft with its own grip]].
 
 :::tip My device is missing
-Tell us on the [Discord](https://discord.gg/yK4gQA9xgk) or in a GitHub issue. The **support file** (Settings > **Report a problem**)
+Tell us on the [Discord](https://discord.gg/yK4gQA9xgk) or in a GitHub issue. The **support file** (**Send report** on the **Reports** page)
 lists your devices with their USB ids; that is all we need to add one.
 :::
 

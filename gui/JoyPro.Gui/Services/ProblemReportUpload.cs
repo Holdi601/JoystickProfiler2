@@ -100,7 +100,13 @@ public static class ProblemReportUpload
         if (result.Issue <= 0)
             result.Stopped = "failed";
         else
+        {
             JoyProLog.Info("Report", "Problem report sent: issue #" + result.Issue.ToString(CultureInfo.InvariantCulture) + ", file " + id + " (kept private)");
+            // The Reports page lists it (offline too) with the text the user wrote, scrubbed like the issue.
+            string text = LogScrubber.Scrub((description ?? string.Empty).Trim());
+            string first = text.Split('\n')[0].Trim();
+            MyReports.Record(result.Issue, T("Problem: {0}", first.Length > 80 ? first[..80] + "..." : first.Length > 0 ? first : T("(no description)")), "user", text);
+        }
         return result;
     }
 
@@ -136,6 +142,9 @@ public static class ProblemReportUpload
             using HttpRequestMessage request = new(HttpMethod.Post, url);
             request.Content = content();
             request.Headers.Add("x-joypro-report", "1");
+            // The reporter key (ReporterIdentity): the relay gives the issue to this PC's reporter (the Reports page).
+            if (ReporterIdentity.Key() is { Length: > 0 } reporter)
+                request.Headers.Add(ReporterIdentity.Header, reporter);
             using HttpResponseMessage response = await Client.SendAsync(request, limit.Token);
             JsonElement? answer = null;
             try

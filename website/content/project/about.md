@@ -21,7 +21,7 @@ JoyPro has no account and no telemetry. It goes online only for update checks (G
 your devices (only after you said yes per device), game covers missing on your PC (switchable), the optional AI model,
 the optional drivers from Settings > Components, a missing .NET Framework installer and, only after you said yes,
 short automatic problem reports (crashes, files it could not write, devices marked with **Wrong device?**). The
-support file (Settings > Report a problem) goes privately to the developer only when you press **Send report**; with
+support file (the **Reports** page) goes privately to the developer only when you press **Send report**; with
 **Save only** it stays on your PC. Details: [[doc:privacy|Privacy]].
 
 ## Help and community

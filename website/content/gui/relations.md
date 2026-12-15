@@ -14,7 +14,7 @@ walk-through with diagrams and the in-game meaning is on [[page:flows/relations.
 :::layer beginner
 ## Three areas
 
-- **Left: your relations.** A search box, filters (groups, games, devices, bound or not, axis or button) and one card
+- **Left: your relations.** A search box, filters (groups, games and their aircraft, devices, bound or not, axis or button) and one card
   per relation with its button ("Throttle - HOTAS Warthog · BTN 22 · Shift") or "not bound".
 - **Middle: the open relation.** Its name (click to rename), Axis or Button, its input, and **Its actions**: one card
   per game action.
@@ -33,10 +33,10 @@ walk-through with diagrams and the in-game meaning is on [[page:flows/relations.
 - The search, the filters and the open relation go along to the [[gui:binds|Binds]] page and back.
 - A DCS action card opens its aircraft ("82 of 84 aircraft"); untick aircraft where the command should not apply.
   **Only same meaning** keeps only aircraft where the id means the same.
-- With the **Games** filter on one aircraft ("DCS World: F-100D") the open relation still shows all its actions, so
+- With the **Games/Aircraft** filter on one aircraft ("DCS World: F-100D") the open relation still shows all its actions, so
   nothing is edited by mistake: the ones for the F-100D come first with a blue edge and **Filter: F-100D**, the rest
   is folded in **Other aircraft (n)**; a click opens it.
-- The **Games and aircraft** filter (Relations and Binds page) lists the aircraft by their names ("AV-8B N/A",
+- The **Games/Aircraft** filter (Relations and Binds page) lists the aircraft by their names ("AV-8B N/A",
   "F-14B(U)", "AH-64D BLK.II"); the file name is in the tooltip, and the filter box finds both. DCS input layers such
   as Command Menu and Default are marked "not an aircraft" and come last. The chips under the bar use the same names.
 - **Missing games and aircraft (n)** on the open relation lists only what it lacks: the same function in games and
@@ -109,7 +109,7 @@ after the next export the action is on this relation's button instead.
 
 <!-- entry: OpenCatalogCommand -->
 The tab **Catalog** opens the catalog: every action of a game (DCS: of an aircraft) by its categories, with ticks and **Only free**
-(actions no relation uses yet). It starts on the open relation's game and aircraft; with the **Games** filter on, on the
+(actions no relation uses yet). It starts on the open relation's game and aircraft; with the **Games/Aircraft** filter on, on the
 filtered aircraft (or game) when the relation has it. Engine: `engine relations browse`.
 The filter box keeps the actions whose name has your words and, with **Same meaning** on, those that do what they mean
 ("thrust" finds the throttles); while it has text, **Recommended** marks the best action for your words and the best rows
@@ -355,7 +355,7 @@ Filter bar: **Groups** lists your groups with a count each; tick one or more to 
 groups (any of them). The **Groups** button under the list adds, removes and renames groups instead.
 
 <!-- entry: label: -->
-Filter bar: **Games** lists the games of your relations with a count each. Tick a game for every relation with an
+Filter bar: **Games/Aircraft** lists the games of your relations with a count each. Tick a game for every relation with an
 action of it, or open it (>) to tick only some of its aircraft.
 
 <!-- entry: label:Devices -->
@@ -367,7 +367,7 @@ Filter switches **All** / **Bound** / **Not bound** (each with its count): every
 device, or only those with no input at all, in any game. A click on the active switch goes back to all.
 
 <!-- entry: ToggleNoActionInGamesCommand -->
-With a game or aircraft ticked under **Games**, one more switch appears, for example **No action in Falcon BMS (4)**:
+With a game or aircraft ticked under **Games/Aircraft**, one more switch appears, for example **No action in Falcon BMS (4)**:
 the relations that do NOT have an action there yet. Together with **Devices** it shows what one device still lacks in that
 game. An action added to the open relation counts at once; the relation leaves the list when you open the next one. A
 click on the switch again, or the x of its chip, goes back to the relations that have one. On the Binds page it works
@@ -382,11 +382,11 @@ the active switch shows both again.
 again.
 
 <!-- entry: label:All -->
-Games filter, inside an opened game: ticks every aircraft shown (with a filter typed, only those), so the relations
+Games/Aircraft filter, inside an opened game: ticks every aircraft shown (with a filter typed, only those), so the relations
 with an action for them show.
 
 <!-- entry: label:None -->
-Games filter, inside an opened game: unticks every aircraft shown.
+Games/Aircraft filter, inside an opened game: unticks every aircraft shown.
 
 <!-- entry: SortButton -->
 **Sort** (the label names the levels, e.g. "Sort: Device, Input"): the tiered sort of the list. Each level is a key
@@ -777,7 +777,7 @@ whole profile.
 JoyPro assistant: a relation name in an answer opens that relation in the editor.
 
 <!-- entry: ToggleRelationNodeOthersCommand -->
-**Other aircraft (n)** under the open relation's actions, shown while the Games filter is on a game or aircraft: the
+**Other aircraft (n)** under the open relation's actions, shown while the Games/Aircraft filter is on a game or aircraft: the
 relation's actions for other games and aircraft than the filter's. They stay in the relation; a click shows or hides
 them (another relation starts with them folded). The filter's own actions stand above it with a blue edge and
 **Filter: F-100D** on their aircraft line. Clearing the filter brings the plain list back.

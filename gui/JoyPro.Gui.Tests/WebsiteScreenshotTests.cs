@@ -6,6 +6,7 @@ using System.Runtime.Versioning;
 using Avalonia;
 using Avalonia.Styling;
 using JoyPro.Gui.Models;
+using JoyPro.Gui.Services;
 using JoyPro.Gui.ViewModels;
 using Xunit;
 
@@ -37,6 +38,7 @@ public sealed partial class WebsiteScreenshotTests
         ("vjoy", UiStage.VirtualJoystick),
         ("cockpits", UiStage.Cockpits),
         ("statistics", UiStage.Statistics),
+        ("reports", UiStage.Reports),
         ("settings", UiStage.Settings),
         ("advanced", UiStage.Advanced)
     ];
@@ -59,6 +61,12 @@ public sealed partial class WebsiteScreenshotTests
             return;
         Directory.CreateDirectory(outDir);
 
+        // The Reports page shows a released JoyPro: a report address is set (a placeholder that nothing calls; no report is
+        // sent while rendering), so it does not say "This version has no report address yet" (only true in tests).
+        string? relay = AutoReportSender.RelayUrlOverride;
+        AutoReportSender.RelayUrlOverride = "https://joypro-relay.example.invalid/report";
+        try
+        {
         AvaloniaRenderThread.Run(() =>
         {
             MainWindowViewModel vm = AvaloniaRenderThread.Wait(UiDesignRenderTests.CreateLoadedVmAsync());
@@ -119,6 +127,11 @@ public sealed partial class WebsiteScreenshotTests
                 Application.Current!.RequestedThemeVariant = ThemeVariant.Default;
             }
         });
+        }
+        finally
+        {
+            AutoReportSender.RelayUrlOverride = relay;
+        }
 
         List<string> files = Directory.GetFiles(outDir, "*.png").Select(Path.GetFileName).OfType<string>().ToList();
         Assert.Contains("start-light.png", files);

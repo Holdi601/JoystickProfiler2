@@ -3,6 +3,7 @@
         xmlns:l="using:JoyPro.Gui.Localization"
         xmlns:vm="using:JoyPro.Gui.ViewModels"
         xmlns:models="using:JoyPro.Gui.Models"
+        xmlns:controls="using:JoyPro.Gui.Views.Controls"
         x:Class="JoyPro.Gui.Views.RelationWindow"
         x:DataType="vm:RelationWindowViewModel"
         x:Name="RelationWindowRoot"
@@ -87,9 +88,14 @@
                                             <Button Grid.Column="3" Classes="icon small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove'}"
                                                     Command="{Binding #RelationWindowRoot.((vm:RelationWindowViewModel)DataContext).RemoveActionCommand}" CommandParameter="{Binding}" />
                                         </Grid>
+                                        <!-- (2.7.12) Every aircraft with the action's id as ticks (the action's ticked); the text box only
+                                             when JoyPro found no list for the id. -->
                                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" IsVisible="{Binding IsEditingPlanes}">
-                                            <TextBox Text="{Binding PlanesEditText}" AcceptsReturn="False" TextWrapping="Wrap" />
-                                            <Button Grid.Column="1" Classes="small" Content="{l:T 'Apply'}"
+                                            <Panel x:Name="RelationWindowActionAircraft" IsVisible="{Binding HasAircraftChecks}">
+                                                <controls:AircraftSelectorPanel DataContext="{Binding Aircraft}" />
+                                            </Panel>
+                                            <TextBox Text="{Binding PlanesEditText}" AcceptsReturn="False" TextWrapping="Wrap" IsVisible="{Binding !HasAircraftChecks}" />
+                                            <Button Grid.Column="1" Classes="small" Content="{l:T 'Apply'}" VerticalAlignment="Top"
                                                     Command="{Binding #RelationWindowRoot.((vm:RelationWindowViewModel)DataContext).ApplyAircraftCommand}" CommandParameter="{Binding}" />
                                         </Grid>
                                     </StackPanel>
@@ -124,9 +130,24 @@
                             <DataTemplate x:DataType="models:BuilderSearchResultItem">
                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                                     <Border Classes="chip"><TextBlock Text="{Binding GameName}" /></Border>
-                                    <StackPanel Grid.Column="1">
+                                    <StackPanel Grid.Column="1" Spacing="2">
                                         <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding IdTip}" />
                                         <TextBlock Text="{Binding PlanesText}" Opacity="0.75" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PlanesTooltip}" />
+                                        <!-- (2.7.12, a tester's wish) DCS: the row's aircraft as ticks, the same list as in Add actions of the
+                                             Relations page; Add puts only the ticked aircraft in. -->
+                                        <StackPanel Spacing="4" IsVisible="{Binding HasAircraft}">
+                                            <Button x:Name="RelationWindowRowAircraftButton" Classes="small ghost" Padding="4,0" HorizontalAlignment="Left"
+                                                    Command="{Binding Aircraft.ToggleExpandedCommand}"
+                                                    ToolTip.Tip="{l:T 'Every aircraft with this id, each with its own title and category: tick the ones that belong'}">
+                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
+                                                    <PathIcon Data="{StaticResource Icon.Airplane}" Width="12" Height="12" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Aircraft.ExpandLabel}" FontSize="{DynamicResource JP.FontSize.11.5}" TextWrapping="Wrap" />
+                                                </Grid>
+                                            </Button>
+                                            <Panel IsVisible="{Binding Aircraft.IsExpanded, FallbackValue=False}">
+                                                <controls:AircraftSelectorPanel DataContext="{Binding Aircraft}" />
+                                            </Panel>
+                                        </StackPanel>
                                     </StackPanel>
                                     <Button Grid.Column="2" Classes="small" Content="{l:T 'Add'}"
                                             Command="{Binding #RelationWindowRoot.((vm:RelationWindowViewModel)DataContext).AddActionCommand}" CommandParameter="{Binding}" />

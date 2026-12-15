@@ -3,10 +3,10 @@
 // the issue's title, body and labels.
 
 export const MAX_BODY_BYTES = 64 * 1024;
-// A problem report's zip (Settings > Report a problem > Send report): POST /report-file, kept in a PRIVATE repository.
+// A problem report's zip (Reports page > Send report): POST /report-file, kept in a PRIVATE repository.
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 export const SCHEMA_VERSION = 1;
-// "user": a report the user wrote and sent from Settings > Report a problem (with its zip, kept private).
+// "user": a report the user wrote and sent from the Reports page (with its zip, kept private).
 export const KINDS = ["crash", "error", "wrong-detection", "user"];
 // The id of a report file: "r-<yyyymmdd>-<12 hex>" (the Worker makes it; also the release asset's name with ".zip").
 export const REPORT_FILE_ID = /^r-\d{8}-[0-9a-f]{12}$/;
@@ -247,7 +247,7 @@ export function titleFor(report) {
 export function bodyFor(report, fp) {
   const lines = [];
   lines.push(report.kind === "user"
-    ? "Problem report from JoyPro " + neutralize(versionOf(report) || "?") + " (sent by the user from Settings > Report a problem)."
+    ? "Problem report from JoyPro " + neutralize(versionOf(report) || "?") + " (sent by the user from the Reports page)."
     : "Automatic report from JoyPro " + neutralize(versionOf(report) || "?") + " (" + report.kind + ").");
   lines.push("");
   lines.push("| | |");
@@ -332,19 +332,112 @@ export function bodyFor(report, fp) {
   return body.length > 60000 ? body.slice(0, 60000) + "\n\n(cut to fit)" : body;
 }
 
-// A short comment for one more report of an open issue.
+// A short comment for one more report of an open issue. The hidden marker tells /my-reports that the relay wrote it
+// (the relay's token is the maintainer's, so GitHub names the maintainer as its author): it is left out of the thread.
+export const DUPLICATE_MARKER = "<!-- joypro-relay-duplicate -->";
+
 export function duplicateCommentFor(report, count) {
   const parts = ["Seen again (" + count + " reports so far): JoyPro " + neutralize(versionOf(report) || "?")];
   if (report.os) parts.push(neutralize(report.os));
   if (report.context) parts.push(neutralize(report.context).slice(0, 120));
   if (report.kind === "wrong-detection" && report.device && report.device.guessedId) parts.push("guessed " + neutralize(report.device.guessedId));
   if (report.devices && report.devices.length) parts.push(report.devices.length + " device(s): " + report.devices.slice(0, 6).map((d) => neutralize(d.vidPid || "?")).join(", "));
-  return parts.join(" · ");
+  return parts.join(" · ") + "\n\n" + DUPLICATE_MARKER;
 }
 
 // Not every duplicate gets a comment (a hot crash would flood the issue): the first five, then every tenth.
 export function shouldComment(count) {
   return count <= 5 || count % 10 === 0;
+}
+
+// ---- the reporter: "my reports" and replies from inside JoyPro (POST /my-reports, /reply) ----
+
+// The app's reporter key: lowercase hex of HMAC-SHA256(MachineGuid, "JoyPro2 reports v1") (or of a random key kept on
+// the PC). The relay never stores or logs it: only ownerIdFor(salt, key) is kept.
+export const REPORTER_KEY = /^[0-9a-f]{64}$/;
+export const MAX_REPLY_CHARS = 4000;
+export const MAX_REPLY_BODY_BYTES = 32 * 1024;
+// /my-reports: at most this many issues (the newest), each with at most this many comments.
+export const MAX_MY_REPORTS = 50;
+export const MAX_MY_COMMENTS = 100;
+// The hidden mark of a reply the relay posted for a reporter: "<!-- joypro-reporter-reply r:<tag> -->". The tag is
+// replyTagFor(salt, owner, issue): the same owner on another issue has another tag, so the public issues cannot be
+// linked to one person; only the relay (with the salt) knows whose reply it is.
+export const REPLY_MARKER = /<!-- joypro-reporter-reply(?: r:([0-9a-f]{16}))? -->/;
+// The maintainer's comments: written by the repository's owner, a member or a collaborator (GitHub's author_association).
+const MAINTAINER = ["OWNER", "MEMBER", "COLLABORATOR"];
+
+// ownerId = hex SHA-256(REPORTER_SALT + ":" + key): the only form the reporter is kept in (KV, the private repository).
+export async function ownerIdFor(salt, key) {
+  return sha256Hex(String(salt) + ":" + key);
+}
+
+export async function replyTagFor(salt, owner, issue) {
+  return (await sha256Hex(String(salt) + ":reply:" + owner + ":" + issue)).slice(0, 16);
+}
+
+// A version as the app names it ("2.7.8"), never more than letters, digits, dots, plus and minus.
+export function cleanVersion(value) {
+  const text = typeof value === "string" ? value.trim().replace(/^v/i, "").replace(/\+.*$/, "") : "";
+  return /^[0-9A-Za-z.-]{1,40}$/.test(text) ? text : "";
+}
+
+// The comment of a reporter's reply: a line who sent it, the text in a code block (it cannot ping, link or format
+// anything) and the hidden mark.
+export function replyCommentFor(text, version, tag) {
+  return "**Reply from the reporter** (sent from JoyPro " + (cleanVersion(version) || "?") + "):\n\n" + fence(text) + "\n\n<!-- joypro-reporter-reply r:" + tag + " -->";
+}
+
+// The text of a reply comment as the reporter wrote it (the code block's inside).
+export function replyTextOf(body) {
+  const m = String(body || "").match(/^(`{3,})[^\n]*\n([\s\S]*?)\n\1[ \t]*$/m);
+  return m ? m[2] : stripHidden(body);
+}
+
+// A text without the hidden marks (HTML comments) and without blank lines at its ends.
+export function stripHidden(text) {
+  return String(text ?? "").replace(/<!--[\s\S]*?-->/g, "").replace(/\r\n/g, "\n").trim();
+}
+
+export function clip(text, max) {
+  const t = String(text ?? "");
+  return t.length > max ? t.slice(0, max) + "\n(cut)" : t;
+}
+
+// A duplicate count of the relay ("Seen again (N reports so far)", older ones without the mark).
+export function isRelayDuplicate(body) {
+  const text = String(body || "");
+  return text.includes(DUPLICATE_MARKER) || /^Seen again \(\d+ reports? so far\)/.test(text);
+}
+
+// One comment as /my-reports answers it (null: left out, the relay's own duplicate counts).
+//   who "maintainer": the owner, a member or a collaborator of the repository (not a comment the relay made);
+//   who "reporter":   a reply the relay posted for this owner (ownTag);
+//   who "other":      anyone else, also another reporter's reply on a shared (duplicate) issue.
+export function commentFor(comment, ownTag) {
+  if (!comment || typeof comment !== "object") return null;
+  const body = String(comment.body || "");
+  const base = { id: Number.isInteger(comment.id) ? comment.id : 0, at: typeof comment.created_at === "string" ? comment.created_at : "" };
+  const reply = body.match(REPLY_MARKER);
+  if (reply) return { ...base, who: reply[1] && reply[1] === ownTag ? "reporter" : "other", text: clip(replyTextOf(body), 8000) };
+  if (isRelayDuplicate(body)) return null;
+  const association = String(comment.author_association || "").toUpperCase();
+  return { ...base, who: MAINTAINER.includes(association) ? "maintainer" : "other", text: clip(stripHidden(body), 8000) };
+}
+
+// The owner's list of issues (KV "own:<ownerId>" and reporters/<ownerId>.json of the private repository): every issue
+// once (the first time it was given to the owner), newest first, at most 200.
+export function mergeOwned(...lists) {
+  const byIssue = new Map();
+  for (const list of lists) {
+    for (const entry of Array.isArray(list) ? list : []) {
+      if (!entry || !Number.isInteger(entry.issue) || entry.issue <= 0) continue;
+      const known = byIssue.get(entry.issue);
+      if (!known) byIssue.set(entry.issue, { issue: entry.issue, title: String(entry.title || "").slice(0, 200), created: String(entry.created || "") });
+      else if (!known.title && entry.title) known.title = String(entry.title).slice(0, 200);
+    }
+  }
+  return [...byIssue.values()].sort((a, b) => b.issue - a.issue).slice(0, 200);
 }
 
 // A zip begins with a local file header ("PK\x03\x04"); an empty zip (only the end record) is no report.

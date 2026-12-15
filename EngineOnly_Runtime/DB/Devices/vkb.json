@@ -68,19 +68,36 @@
       "base": "vkb-gladiator-nxt-evo-base",
       "identify": {
         "vidPids": [
-          "231D:0200"
+          "231D:0200",
+          "231D:0204",
+          "231D:0210",
+          "231D:0214",
+          "231D:0220",
+          "231D:0224"
         ],
         "names": [
-          "VKBsim Gladiator EVO R"
+          "VKBsim Gladiator EVO R",
+          "VKBsim Gladiator EVO R SEM",
+          "VKBsim Gladiator EVO R THQ",
+          "VKBsim Gladiator EVO R SEM THQ",
+          "VKBsim Gladiator EVO R THQx2",
+          "VKBsim Gladiator EVO R SEM THQx2",
+          "VKBsim Gladiator EVO R SEM FSM.GA"
         ],
-        "note": "Numbering from the community Elite Dangerous button map for this VID:PID (reflects the VKB factory profile). A3/A4/C1 hats also report as POV2-4 (hat mode); A1 long-press = JOY_BTN30, C1 long press = JOY_BTN31 (not listed). PID changes with attached GNX modules."
+        "note": "Numbering from the community Elite Dangerous button map for this VID:PID (reflects the VKB factory profile). A3/A4/C1 hats also report as POV2-4 (hat mode); A1 long-press = JOY_BTN30, C1 long press = JOY_BTN31 (not listed). PID changes with attached GNX modules. (2.7.12) With GNX modules chained the stick reports another PID and HID name: 231D:0204 'VKBsim Gladiator EVO R SEM', 231D:0210 'VKBsim Gladiator EVO R THQ', 231D:0214 'VKBsim Gladiator EVO R SEM THQ', 231D:0220 'VKBsim Gladiator EVO R THQx2', 231D:0224 'VKBsim Gladiator EVO R SEM THQx2', 231D:0224 'VKBsim Gladiator EVO R SEM FSM.GA' (MobiFlight definitions). The stick keeps buttons 1-40 with the same numbering (checked against the MobiFlight definition of the plain stick); module buttons follow from 41 (see vkb-gnx-sem, vkb-gnx-thq, vkb-gnx-fsm-ga). 0220/0224 are each used by two module sets, so the HID name tells them apart."
       },
       "image": "https://vkbsimcontrollers.com/cdn/shop/files/GNE_SCG-R_P_02.webp",
       "productUrl": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us",
       "sources": [
         "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/231D0200.buttonMap",
         "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us",
-        "https://www.vkbcontrollers.com/pages/downloads"
+        "https://www.vkbcontrollers.com/pages/downloads",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_evo_r_sem.joystick.json",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_evo_r_thq.joystick.json",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_evo_r_sem_thq.joystick.json",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_evo_r_thqx2.joystick.json",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_evo_r_sem_thqx2.joystick.json",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_evo_r_sem_fsm_ga.joystick.json"
       ],
       "confidence": "medium",
       "axes": [
@@ -344,19 +361,22 @@
       "base": "vkb-gladiator-nxt-evo-base",
       "identify": {
         "vidPids": [
-          "231D:0201"
+          "231D:0201",
+          "231D:0205"
         ],
         "names": [
-          "VKBsim Gladiator EVO L"
+          "VKBsim Gladiator EVO L",
+          "VKBsim Gladiator EVO L SEM"
         ],
-        "note": "Numbering from the community Elite Dangerous button map for this VID:PID (reflects the VKB factory profile). A3/A4/C1 hats also report as POV2-4 (hat mode); A1 long-press = JOY_BTN30, C1 long press = JOY_BTN31 (not listed). PID changes with attached GNX modules."
+        "note": "Numbering from the community Elite Dangerous button map for this VID:PID (reflects the VKB factory profile). A3/A4/C1 hats also report as POV2-4 (hat mode); A1 long-press = JOY_BTN30, C1 long press = JOY_BTN31 (not listed). PID changes with attached GNX modules. (2.7.12) With GNX modules chained the stick reports another PID and HID name: 231D:0205 'VKBsim Gladiator EVO L SEM' (MobiFlight definitions). The stick keeps buttons 1-40 with the same numbering (checked against the MobiFlight definition of the plain stick); module buttons follow from 41 (see vkb-gnx-sem, vkb-gnx-thq, vkb-gnx-fsm-ga). 0220/0224 are each used by two module sets, so the HID name tells them apart."
       },
       "image": "https://vkbsimcontrollers.com/cdn/shop/files/GNE_SCG-L_01.webp",
       "productUrl": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-left-hand-us",
       "sources": [
         "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/231D0201.buttonMap",
         "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-left-hand-us",
-        "https://www.vkbcontrollers.com/pages/downloads"
+        "https://www.vkbcontrollers.com/pages/downloads",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_evo_l_sem.joystick.json"
       ],
       "confidence": "medium",
       "axes": [
@@ -620,19 +640,22 @@
       "base": "vkb-gladiator-nxt-evo-base",
       "identify": {
         "vidPids": [
-          "231D:3200"
+          "231D:3200",
+          "231D:3204"
         ],
         "names": [
-          "VKBsim Gladiator EVO OT R"
+          "VKBsim Gladiator EVO OT R",
+          "VKBsim Gladiator EVO OT R SEM"
         ],
-        "note": "Button numbering identical to the plain SCG Premium on EVO; the Omni Throttle adds the throttle lever on JOY_Z. HID name guessed. Numbering from the community Elite Dangerous button map for this VID:PID (reflects the VKB factory profile). A3/A4/C1 hats also report as POV2-4 (hat mode); A1 long-press = JOY_BTN30, C1 long press = JOY_BTN31 (not listed). PID changes with attached GNX modules."
+        "note": "Button numbering identical to the plain SCG Premium on EVO; the Omni Throttle adds the throttle lever on JOY_Z. HID name guessed. Numbering from the community Elite Dangerous button map for this VID:PID (reflects the VKB factory profile). A3/A4/C1 hats also report as POV2-4 (hat mode); A1 long-press = JOY_BTN30, C1 long press = JOY_BTN31 (not listed). PID changes with attached GNX modules. (2.7.12) With GNX modules chained the stick reports another PID and HID name: 231D:3204 'VKBsim Gladiator EVO OT R SEM' (MobiFlight definitions). The stick keeps buttons 1-40 with the same numbering (checked against the MobiFlight definition of the plain stick); module buttons follow from 41 (see vkb-gnx-sem, vkb-gnx-thq, vkb-gnx-fsm-ga). 0220/0224 are each used by two module sets, so the HID name tells them apart."
       },
       "image": "https://vkbsimcontrollers.com/cdn/shop/files/GNE_OT_SCG_02.webp",
       "productUrl": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-omni-throttle-right-hand-us",
       "sources": [
         "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/231D3200.buttonMap",
         "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-omni-throttle-right-hand-us",
-        "https://www.vkbcontrollers.com/pages/downloads"
+        "https://www.vkbcontrollers.com/pages/downloads",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_evo_ot_r_sem.joystick.json"
       ],
       "confidence": "medium",
       "axes": [
@@ -900,19 +923,22 @@
       "base": "vkb-gladiator-nxt-evo-base",
       "identify": {
         "vidPids": [
-          "231D:3201"
+          "231D:3201",
+          "231D:3205"
         ],
         "names": [
-          "VKBsim Gladiator EVO OT L"
+          "VKBsim Gladiator EVO OT L",
+          "VKBsim Gladiator EVO OT L SEM"
         ],
-        "note": "Button numbering identical to the plain SCG Premium on EVO; the Omni Throttle adds the throttle lever on JOY_Z. HID name guessed. Numbering from the community Elite Dangerous button map for this VID:PID (reflects the VKB factory profile). A3/A4/C1 hats also report as POV2-4 (hat mode); A1 long-press = JOY_BTN30, C1 long press = JOY_BTN31 (not listed). PID changes with attached GNX modules."
+        "note": "Button numbering identical to the plain SCG Premium on EVO; the Omni Throttle adds the throttle lever on JOY_Z. HID name guessed. Numbering from the community Elite Dangerous button map for this VID:PID (reflects the VKB factory profile). A3/A4/C1 hats also report as POV2-4 (hat mode); A1 long-press = JOY_BTN30, C1 long press = JOY_BTN31 (not listed). PID changes with attached GNX modules. (2.7.12) With GNX modules chained the stick reports another PID and HID name: 231D:3205 'VKBsim Gladiator EVO OT L SEM' (MobiFlight definitions). The stick keeps buttons 1-40 with the same numbering (checked against the MobiFlight definition of the plain stick); module buttons follow from 41 (see vkb-gnx-sem, vkb-gnx-thq, vkb-gnx-fsm-ga). 0220/0224 are each used by two module sets, so the HID name tells them apart."
       },
       "image": "https://vkbsimcontrollers.com/cdn/shop/files/GNE_OT_SCG_01.webp",
       "productUrl": "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-omni-throttle-left-hand-us",
       "sources": [
         "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/231D3201.buttonMap",
         "https://vkbsimcontrollers.com/products/gladiator-nxt-evo-omni-throttle-left-hand-us",
-        "https://www.vkbcontrollers.com/pages/downloads"
+        "https://www.vkbcontrollers.com/pages/downloads",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_evo_ot_l_sem.joystick.json"
       ],
       "confidence": "medium",
       "axes": [
@@ -2045,14 +2071,23 @@
       "identify": {
         "vidPids": [
           "231D:0200",
-          "231D:0204"
+          "231D:0204",
+          "231D:0210",
+          "231D:0214",
+          "231D:0220",
+          "231D:0224"
         ],
         "names": [
           "VKBsim Gladiator NXT R",
           "VKB-Sim Gladiator NXT R",
-          "VKBsim Gladiator NXT R SEM"
+          "VKBsim Gladiator NXT R SEM",
+          "VKBsim Gladiator NXT R THQ",
+          "VKBsim Gladiator NXT R SEM THQ",
+          "VKBsim Gladiator NXT R THQx2",
+          "VKBsim Gladiator NXT R SEM THQx2",
+          "VKBsim Gladiator NXT R SEM FSM.GA"
         ],
-        "note": "Non-EVO Gladiator NXT with SCG grip, right hand. 231D:0200 with HID name 'VKBsim Gladiator NXT R' verified by linux-hardware.org USB probes (firmware 2.025/2.088; Star Citizen exports also show 'VKB-Sim Gladiator NXT R'). The PID is shared with the Gladiator NXT EVO SCG (name 'VKBsim Gladiator EVO R'), so the HID name tells them apart; with a SEM attached the PID becomes 0204 ('VKBsim Gladiator NXT R SEM'). Button numbering from the MobiFlight 'VKBsim Gladiator NXT R' definition: identical to the EVO SCG Premium except that the NXT base has EN1 23/24 and EN2 25/26 (EVO: Sw1); A1 push = 30. MobiFlight lists buttons only: the A1 hat as POV1 and the A1 ministick on RX/RY follow the EVO maps (EDCD 231D0200, joystick-mapper) and are assumed, not verified for the non-EVO NXT. Non-EVO NXT reports some axes inverted vs EVO (subs-curated-bindings). 231D:0204 'VKBsim Gladiator NXT R SEM' is confirmed by a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:231d-0204); the SEM's own inputs then follow the stick's 40 (see vkb-gnx-sem)."
+        "note": "Non-EVO Gladiator NXT with SCG grip, right hand. 231D:0200 with HID name 'VKBsim Gladiator NXT R' verified by linux-hardware.org USB probes (firmware 2.025/2.088; Star Citizen exports also show 'VKB-Sim Gladiator NXT R'). The PID is shared with the Gladiator NXT EVO SCG (name 'VKBsim Gladiator EVO R'), so the HID name tells them apart; with a SEM attached the PID becomes 0204 ('VKBsim Gladiator NXT R SEM'). Button numbering from the MobiFlight 'VKBsim Gladiator NXT R' definition: identical to the EVO SCG Premium except that the NXT base has EN1 23/24 and EN2 25/26 (EVO: Sw1); A1 push = 30. MobiFlight lists buttons only: the A1 hat as POV1 and the A1 ministick on RX/RY follow the EVO maps (EDCD 231D0200, joystick-mapper) and are assumed, not verified for the non-EVO NXT. Non-EVO NXT reports some axes inverted vs EVO (subs-curated-bindings). 231D:0204 'VKBsim Gladiator NXT R SEM' is confirmed by a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:231d-0204); the SEM's own inputs then follow the stick's 40 (see vkb-gnx-sem). (2.7.12) With GNX modules chained the stick reports another PID and HID name: 231D:0210 'VKBsim Gladiator NXT R THQ', 231D:0214 'VKBsim Gladiator NXT R SEM THQ', 231D:0220 'VKBsim Gladiator NXT R THQx2', 231D:0224 'VKBsim Gladiator NXT R SEM THQx2', 231D:0224 'VKBsim Gladiator NXT R SEM FSM.GA' (MobiFlight definitions). The stick keeps buttons 1-40 with the same numbering (checked against the MobiFlight definition of the plain stick); module buttons follow from 41 (see vkb-gnx-sem, vkb-gnx-thq, vkb-gnx-fsm-ga). 0220/0224 are each used by two module sets, so the HID name tells them apart."
       },
       "productUrl": "https://vkb-sim.com.au/products/gladiator-nxt-to-evo-upgrade-kit",
       "sources": [
@@ -2060,7 +2095,12 @@
         "https://subs-curated-bindings.github.io/docs/joysticks/vkb-nxt-evo/",
         "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_nxt_r.joystick.json",
         "https://linux-hardware.org/?probe=4C87B2FF27",
-        "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/231D0200.buttonMap"
+        "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/231D0200.buttonMap",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_nxt_r_thq.joystick.json",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_nxt_r_sem_thq.joystick.json",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_nxt_r_thqx2.joystick.json",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_nxt_r_sem_thqx2.joystick.json",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_nxt_r_sem_fsm_ga.joystick.json"
       ],
       "confidence": "medium",
       "axes": [
@@ -2328,14 +2368,16 @@
       "hand": "left",
       "identify": {
         "vidPids": [
-          "231D:0201"
+          "231D:0201",
+          "231D:0205"
         ],
         "names": [
           "VKBsim Gladiator NXT L",
           "VKBsim Gladiator NXT  L",
-          "VKB-Sim Gladiator NXT L"
+          "VKB-Sim Gladiator NXT L",
+          "VKBsim Gladiator NXT L SEM"
         ],
-        "note": "Non-EVO Gladiator NXT with SCG grip, left hand. 231D:0201 with HID name 'VKBsim Gladiator NXT L' verified by linux-hardware.org USB probes (firmware 2.025; a 2021 firmware reports it with a double space 'VKBsim Gladiator NXT  L'; Star Citizen exports show 'VKB-Sim Gladiator NXT L'). The PID is shared with the Gladiator NXT EVO SCG left ('VKBsim Gladiator EVO L'); the HID name tells them apart. Button numbering from the MobiFlight 'VKBsim Gladiator NXT L' definition, identical to the right-hand NXT (vkb-gladiator-nxt): EN1 23/24, EN2 25/26, F1-F3 27-29, A1 push 30. The A1 hat as POV1 and the A1 ministick on RX/RY follow the EVO maps and are assumed. X/Y/RZ copied from the right-hand entry."
+        "note": "Non-EVO Gladiator NXT with SCG grip, left hand. 231D:0201 with HID name 'VKBsim Gladiator NXT L' verified by linux-hardware.org USB probes (firmware 2.025; a 2021 firmware reports it with a double space 'VKBsim Gladiator NXT  L'; Star Citizen exports show 'VKB-Sim Gladiator NXT L'). The PID is shared with the Gladiator NXT EVO SCG left ('VKBsim Gladiator EVO L'); the HID name tells them apart. Button numbering from the MobiFlight 'VKBsim Gladiator NXT L' definition, identical to the right-hand NXT (vkb-gladiator-nxt): EN1 23/24, EN2 25/26, F1-F3 27-29, A1 push 30. The A1 hat as POV1 and the A1 ministick on RX/RY follow the EVO maps and are assumed. X/Y/RZ copied from the right-hand entry. (2.7.12) With GNX modules chained the stick reports another PID and HID name: 231D:0205 'VKBsim Gladiator NXT L SEM' (MobiFlight definitions). The stick keeps buttons 1-40 with the same numbering (checked against the MobiFlight definition of the plain stick); module buttons follow from 41 (see vkb-gnx-sem, vkb-gnx-thq, vkb-gnx-fsm-ga). 0220/0224 are each used by two module sets, so the HID name tells them apart."
       },
       "productUrl": "https://vkb-sim.com.au/products/gladiator-nxt-to-evo-upgrade-kit",
       "sources": [
@@ -2344,7 +2386,8 @@
         "https://linux-hardware.org/?probe=EDC30B8A22",
         "https://github.com/EDCD/EliteCustomButtonNames/blob/main/files/INTO%20Bindings/DeviceButtonMaps/231D0201.buttonMap",
         "https://www.vkbcontrollers.com/pages/downloads",
-        "https://subs-curated-bindings.github.io/docs/joysticks/vkb-nxt-evo/"
+        "https://subs-curated-bindings.github.io/docs/joysticks/vkb-nxt-evo/",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_nxt_l_sem.joystick.json"
       ],
       "confidence": "medium",
       "axes": [
@@ -7919,12 +7962,14 @@
       "hand": "none",
       "identify": {
         "vidPids": [
-          "231D:2210"
+          "231D:2210",
+          "231D:2230"
         ],
         "names": [
-          "VKBSim NXT THQ"
+          "VKBSim NXT THQ",
+          "VKBSim NXT THQx3 FSM.GA"
         ],
-        "note": "Button inputs are for the THQ on its own GNX USB link: 231D:2210 'VKBSim NXT THQ' (MobiFlight). Combined with a SEM it reports as 231D:2214 'VKBSim NXT SEM THQ' (linux-hardware.org probe) with THQ buttons at 25-32; chained to a Gladiator stick (e.g. 0210 'VKBsim Gladiator EVO R THQ') they sit at 41-48. Buttons: A1-A4, B1, C1, C2, B2 in that order (MobiFlight; names match the official VKB THQ template). The three levers (left, centre, right) are axes per the VKB template; their axis ids were not found. With the WWII throttle grip fitted, MobiFlight lists six more buttons after the THQ block (see vkb-gnx-wwii-throttle-grip)."
+        "note": "Button inputs are for the THQ on its own GNX USB link: 231D:2210 'VKBSim NXT THQ' (MobiFlight). Combined with a SEM it reports as 231D:2214 'VKBSim NXT SEM THQ' (linux-hardware.org probe) with THQ buttons at 25-32; chained to a Gladiator stick (e.g. 0210 'VKBsim Gladiator EVO R THQ') they sit at 41-48. Buttons: A1-A4, B1, C1, C2, B2 in that order (MobiFlight; names match the official VKB THQ template). The three levers (left, centre, right) are axes per the VKB template; their axis ids were not found. With the WWII throttle grip fitted, MobiFlight lists six more buttons after the THQ block (see vkb-gnx-wwii-throttle-grip). (2.7.12) 231D:2230 'VKBSim NXT THQx3 FSM.GA' (three THQs and an FSM-GA on one GNX link, no stick; MobiFlight): first THQ buttons A1-A4, B1, C1, C2, B2 at 1-8 as here, the other THQs and the FSM-GA follow."
       },
       "image": "https://vkbsimcontrollers.com/cdn/shop/files/15_THQ_4SH_750_1.webp",
       "productUrl": "https://vkbsimcontrollers.com/products/gnx-thq-throttle-quadrant-us",
@@ -7935,7 +7980,8 @@
         "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_evo_r_thq.joystick.json",
         "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_nxt_sem_thq.joystick.json",
         "https://linux-hardware.org/?probe=FDC65FEA9D",
-        "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-THQ-v1.0.pdf"
+        "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-THQ-v1.0.pdf",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_nxt_thqx3_fsm_ga.joystick.json"
       ],
       "confidence": "medium",
       "controls": [
@@ -9593,18 +9639,21 @@
       "hand": "right",
       "identify": {
         "vidPids": [
-          "231D:3200"
+          "231D:3200",
+          "231D:3204"
         ],
         "names": [
-          "VKBsim Gladiator NXT OT R"
+          "VKBsim Gladiator NXT OT R",
+          "VKBsim Gladiator NXT OT R SEM"
         ],
-        "note": "231D:3200 with HID name 'VKBsim Gladiator NXT OT R' (MobiFlight definition). The Gladiator NXT EVO Omni Throttle uses the same PID ('VKBsim Gladiator EVO OT R'), so the HID name tells them apart. Buttons 1-30 from the MobiFlight map, identical to the plain non-EVO NXT (vkb-gladiator-nxt): grip 1-22, NXT base EN1 23/24, EN2 25/26, F1-F3 27-29, A1 push 30. The A1 directions (POV1 on the EVO maps) are not in the MobiFlight map and have no input. The OTA turns the stick into an omnidirectional throttle; the throttle, twist and ministick axis ids were not verified for the non-EVO NXT (on the EVO OT the lever is JOY_Z), so those axes have no input. VKB's OTA is sold for NXT and EVO, left and right."
+        "note": "231D:3200 with HID name 'VKBsim Gladiator NXT OT R' (MobiFlight definition). The Gladiator NXT EVO Omni Throttle uses the same PID ('VKBsim Gladiator EVO OT R'), so the HID name tells them apart. Buttons 1-30 from the MobiFlight map, identical to the plain non-EVO NXT (vkb-gladiator-nxt): grip 1-22, NXT base EN1 23/24, EN2 25/26, F1-F3 27-29, A1 push 30. The A1 directions (POV1 on the EVO maps) are not in the MobiFlight map and have no input. The OTA turns the stick into an omnidirectional throttle; the throttle, twist and ministick axis ids were not verified for the non-EVO NXT (on the EVO OT the lever is JOY_Z), so those axes have no input. VKB's OTA is sold for NXT and EVO, left and right. (2.7.12) With GNX modules chained the stick reports another PID and HID name: 231D:3204 'VKBsim Gladiator NXT OT R SEM' (MobiFlight definitions). The stick keeps buttons 1-40 with the same numbering (checked against the MobiFlight definition of the plain stick); module buttons follow from 41 (see vkb-gnx-sem, vkb-gnx-thq, vkb-gnx-fsm-ga). 0220/0224 are each used by two module sets, so the HID name tells them apart."
       },
       "productUrl": "https://vkb-sim.com.au/products/omni-throttle-adaptor-ota-for-gladiator-nxt",
       "sources": [
         "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_nxt_ot_r.joystick.json",
         "https://vkb-sim.com.au/products/omni-throttle-adaptor-ota-for-gladiator-nxt",
-        "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-Gladiator-SCG-OTA-RH-v1.0_9bbaacdb-cf89-4ada-ba39-7f228206d676.pdf"
+        "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-Gladiator-SCG-OTA-RH-v1.0_9bbaacdb-cf89-4ada-ba39-7f228206d676.pdf",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_nxt_ot_r_sem.joystick.json"
       ],
       "confidence": "medium",
       "axes": [
@@ -9870,18 +9919,21 @@
       "hand": "left",
       "identify": {
         "vidPids": [
-          "231D:3201"
+          "231D:3201",
+          "231D:3205"
         ],
         "names": [
-          "VKBsim Gladiator NXT OT L"
+          "VKBsim Gladiator NXT OT L",
+          "VKBsim Gladiator NXT OT L SEM"
         ],
-        "note": "231D:3201 with HID name 'VKBsim Gladiator NXT OT L' (MobiFlight definition). The Gladiator NXT EVO Omni Throttle uses the same PID ('VKBsim Gladiator EVO OT L'), so the HID name tells them apart. Buttons 1-30 from the MobiFlight map, identical to the plain non-EVO NXT (vkb-gladiator-nxt-left): grip 1-22, NXT base EN1 23/24, EN2 25/26, F1-F3 27-29, A1 push 30. The A1 directions (POV1 on the EVO maps) are not in the MobiFlight map and have no input. The OTA turns the stick into an omnidirectional throttle; the throttle, twist and ministick axis ids were not verified for the non-EVO NXT (on the EVO OT the lever is JOY_Z), so those axes have no input. VKB's OTA is sold for NXT and EVO, left and right."
+        "note": "231D:3201 with HID name 'VKBsim Gladiator NXT OT L' (MobiFlight definition). The Gladiator NXT EVO Omni Throttle uses the same PID ('VKBsim Gladiator EVO OT L'), so the HID name tells them apart. Buttons 1-30 from the MobiFlight map, identical to the plain non-EVO NXT (vkb-gladiator-nxt-left): grip 1-22, NXT base EN1 23/24, EN2 25/26, F1-F3 27-29, A1 push 30. The A1 directions (POV1 on the EVO maps) are not in the MobiFlight map and have no input. The OTA turns the stick into an omnidirectional throttle; the throttle, twist and ministick axis ids were not verified for the non-EVO NXT (on the EVO OT the lever is JOY_Z), so those axes have no input. VKB's OTA is sold for NXT and EVO, left and right. (2.7.12) With GNX modules chained the stick reports another PID and HID name: 231D:3205 'VKBsim Gladiator NXT OT L SEM' (MobiFlight definitions). The stick keeps buttons 1-40 with the same numbering (checked against the MobiFlight definition of the plain stick); module buttons follow from 41 (see vkb-gnx-sem, vkb-gnx-thq, vkb-gnx-fsm-ga). 0220/0224 are each used by two module sets, so the HID name tells them apart."
       },
       "productUrl": "https://vkb-sim.com.au/products/omni-throttle-adaptor-ota-for-gladiator-nxt",
       "sources": [
         "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_nxt_ot_l.joystick.json",
         "https://vkb-sim.com.au/products/omni-throttle-adaptor-ota-for-gladiator-nxt",
-        "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-Gladiator-SCG-OTA-LH-v1.0_bf7bdf6c-2162-4c44-aa6a-34af80c25c34.pdf"
+        "https://cdn.shopify.com/s/files/1/0808/7827/2731/files/VKB-Gladiator-SCG-OTA-LH-v1.0_bf7bdf6c-2162-4c44-aa6a-34af80c25c34.pdf",
+        "https://github.com/MobiFlight/MobiFlight-Connector/blob/main/src/MobiFlightConnector/Joysticks/vkbsim/vkbsim_gladiator_nxt_ot_l_sem.joystick.json"
       ],
       "confidence": "medium",
       "axes": [

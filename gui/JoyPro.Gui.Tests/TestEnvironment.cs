@@ -71,6 +71,9 @@ internal static class TestEnvironment
         // Reports ("Send report", automatic and "Wrong device?" reports) never reach the real relay, which opens public
         // GitHub issues (issue #10 was opened by AllViewModelCommands_ExecuteWithoutThrowing): only a test's fake relay.
         AutoReportSender.BlockShippedRelay = true;
+        // The reporter key (Reports page) is never made from this PC's MachineGuid in a test: the random key of the test's
+        // data folder, or a test's own guid (ReportsPageTests).
+        ReporterIdentity.BlockRegistry = true;
         // The engine the tests start keeps its data (game folders, hidden games, sync records, last profile) in
         // JOYPRO_DATA_DIR: a fresh folder per run, never the user's %LOCALAPPDATA%\JoyPro or Documents\JoyPro.
         // Tests that need their own folder set and restore it themselves.

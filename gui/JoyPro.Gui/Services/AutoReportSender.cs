@@ -186,6 +186,8 @@ public static class AutoReportSender
                 Move(file, AutoReports.SentFolder, Path.GetFileNameWithoutExtension(file) + "-issue-" + issue.ToString(CultureInfo.InvariantCulture) + ".json");
                 result.Sent++;
                 result.Issues.Add(issue);
+                // The Reports page lists it with its state and the developer's answers.
+                MyReports.Record(issue, AutoReports.TitleOf(report), report.Kind);
             }
             else if (code is 400 or 404 or 413 or 415 or 422)
             {
@@ -215,6 +217,9 @@ public static class AutoReportSender
             using HttpRequestMessage request = new(HttpMethod.Post, url);
             request.Content = new StringContent(json, Encoding.UTF8, "application/json");
             request.Headers.Add("x-joypro-report", "1");
+            // The reporter key (ReporterIdentity): the relay gives the issue to this PC's reporter (the Reports page).
+            if (ReporterIdentity.Key() is { Length: > 0 } reporter)
+                request.Headers.Add(ReporterIdentity.Header, reporter);
             using HttpResponseMessage response = await Client.SendAsync(request, cancel);
             int issue = 0;
             try

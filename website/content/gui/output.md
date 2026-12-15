@@ -28,8 +28,8 @@ printed. It is the first place to look when something did not do what you expect
 3. Under `[stderr]`: errors and the progress lines, when there were any.
 
 :::tip
-A red status line or "see Output" means the details are here. For a problem report use Settings > **Report a
-problem**: it collects the Output's session log and everything else needed, so you do not have to copy it by hand.
+A red status line or "see Output" means the details are here. For a problem report use **Send report** on the
+[[page:gui/reports.html|Reports]] page: it collects the Output's session log and everything else needed, so you do not have to copy it by hand.
 :::
 :::
 
@@ -40,7 +40,7 @@ problem**: it collects the Output's session log and everything else needed, so y
   checks (the game config watcher, the usage harvest, the HUD's device list) do not replace it, so what you clicked last
   stays readable.
 - Very long answers are cut in the panel with "... n more characters are not shown here"; the whole answer is in the
-  session log, which goes into the support file of Settings > Report a problem.
+  session log, which goes into the support file of the Reports page (**Send report**).
 - With **Text output** off on the Advanced page, a typed command answers in JSON here.
 - Copy the `$ engine ...` line into a terminal in JoyPro's folder to run the same command by hand (see
   [[page:cli/index.html|Engine command line]]).

@@ -46,13 +46,7 @@ public sealed partial class MainWindowViewModel
     {
         string current = detentRelation;
         string? previous = DetentCopyTarget?.Relation;
-        List<AxisTuningCopyTarget> targets = Binds
-            .Where(b => b.IsAxisType && b.HasBind && !string.Equals(b.RelationName, current, StringComparison.OrdinalIgnoreCase))
-            .GroupBy(b => b.RelationName, StringComparer.OrdinalIgnoreCase)
-            .Select(g => g.First())
-            .OrderBy(b => b.RelationName, StringComparer.OrdinalIgnoreCase)
-            .Select(b => new AxisTuningCopyTarget(b.RelationName, string.Join(" · ", new[] { b.RelationName, b.DeviceShort, b.InputLabel }.Where(t => !string.IsNullOrWhiteSpace(t)))))
-            .ToList();
+        List<AxisTuningCopyTarget> targets = OtherBoundAxisTargets(current, []);
         DetentCopyTargets.Clear();
         foreach (AxisTuningCopyTarget target in targets)
             DetentCopyTargets.Add(target);

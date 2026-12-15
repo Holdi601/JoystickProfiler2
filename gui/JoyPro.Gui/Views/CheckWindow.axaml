@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:JoyPro.Gui.Localization"
+        xmlns:vm="using:JoyPro.Gui.ViewModels"
+        xmlns:controls="using:JoyPro.Gui.Views.Controls"
+        x:Class="JoyPro.Gui.Views.CheckWindow"
+        x:DataType="vm:MainWindowViewModel"
+        x:Name="CheckWindowRoot"
+        Title="{l:T 'JoyPro - Check'}"
+        Icon="/Assets/joypro2_gui.ico"
+        Width="760" Height="820" MinWidth="460" MinHeight="360"
+        WindowStartupLocation="Manual">
+    <!-- The check in a window of its own (ViewModels/MainWindowViewModel.CheckWindow.cs): the same problems panel as on
+         the Export page, on the main window's view model; a card's Open shows the relation in the main window (or its own
+         window in the JoyPro 1 mode) while this one stays. -->
+    <Grid RowDefinitions="Auto,*" Margin="12">
+        <WrapPanel Grid.Row="0" ItemSpacing="8" LineSpacing="6" Margin="0,0,0,8">
+            <Button x:Name="CheckWindowAgainButton" Classes="icon" Tag="{StaticResource Icon.Refresh}" Content="{l:T 'Check again'}"
+                    Command="{Binding ValidateProfileCommand}" IsEnabled="{Binding CanRun}"
+                    ToolTip.Tip="{l:T 'Checks the profile again; the list here and on the Export page show the new result'}" />
+            <TextBlock Text="{Binding ValidationSummary}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420" />
+            <CheckBox x:Name="CheckWindowAlwaysBox" IsChecked="{Binding CheckInOwnWindow}" VerticalAlignment="Center"
+                      ToolTip.Tip="{l:T 'The Check button of the bottom bar opens this window with its results (also in Settings > Simpler views)'}">
+                <TextBlock Text="{l:T 'Check opens this window'}" />
+            </CheckBox>
+        </WrapPanel>
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <controls:CheckProblemsPanel x:Name="CheckWindowProblems" />
+        </ScrollViewer>
+    </Grid>
+</Window>

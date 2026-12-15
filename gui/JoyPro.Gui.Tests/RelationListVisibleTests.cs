@@ -72,6 +72,7 @@ public sealed class RelationListVisibleTests
             // A sort (the tiered sort of the list): newest key first.
             ListSortBarCheck(vm);
             Check("sorted");
+            main.Snap("relations-sorted.png");
             vm.ToggleOrganizeCommand.Execute(null);
             Check("sorted, wizard open");
             vm.CloseRelationToolsCommand.Execute(null);
@@ -82,6 +83,7 @@ public sealed class RelationListVisibleTests
             main.Settle();
             vm.RelationSearchText = "Relation 00";
             Check("scrolled down, then searched");
+            main.Snap("relations-searched.png");
             vm.RelationSearchText = string.Empty;
             Check("search cleared");
 

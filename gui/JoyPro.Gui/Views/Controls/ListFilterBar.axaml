@@ -19,7 +19,7 @@
     <StackPanel Spacing="4">
         <WrapPanel ItemSpacing="4" LineSpacing="4">
             <!-- Groups -->
-            <Button Classes="small icon" Classes.accent="{Binding HasGroupFilter}" Tag="{StaticResource Icon.Tag}" Content="{Binding GroupsLabel}"
+            <Button Classes="small icon" Padding="4,4" Classes.accent="{Binding HasGroupFilter}" Tag="{StaticResource Icon.Tag}" Content="{Binding GroupsLabel}"
                     IsEnabled="{Binding HasGroups}" ToolTip.Tip="{l:T 'Only relations of these groups (several: any of them)'}">
                 <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedLeft">
@@ -48,8 +48,9 @@
                 </Button.Flyout>
             </Button>
 
-            <!-- Games, each with its aircraft -->
-            <Button Classes="small icon" Classes.accent="{Binding HasGameFilter}" Tag="{StaticResource Icon.Airplane}" Content="{Binding GamesLabel}"
+            <!-- Games, each with its aircraft. Padding 4 on these three: "Games/Aircraft" with Groups and Devices still fits one
+                 row of the Relations panel at 1280 wide (RelationListVisibleTests). -->
+            <Button Classes="small icon" Padding="4,4" Classes.accent="{Binding HasGameFilter}" Tag="{StaticResource Icon.Airplane}" Content="{Binding GamesLabel}"
                     IsEnabled="{Binding HasGames}" ToolTip.Tip="{l:T 'Only relations with an action of these games, or of some aircraft of a game (open the game)'}">
                 <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedLeft">
@@ -59,7 +60,7 @@
             </Button>
 
             <!-- Devices -->
-            <Button Classes="small icon" Classes.accent="{Binding HasDeviceFilter}" Tag="{StaticResource Icon.Joystick}" Content="{Binding DevicesLabel}"
+            <Button Classes="small icon" Padding="4,4" Classes.accent="{Binding HasDeviceFilter}" Tag="{StaticResource Icon.Joystick}" Content="{Binding DevicesLabel}"
                     IsEnabled="{Binding HasDevices}" ToolTip.Tip="{l:T 'Only relations bound to these devices'}">
                 <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedLeft">

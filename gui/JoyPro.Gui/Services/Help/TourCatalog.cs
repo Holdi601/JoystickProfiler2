@@ -645,6 +645,11 @@ public static class TourCatalog
         ]),
         ("cockpits", UiStage.Cockpits, []),
         ("statistics", UiStage.Statistics, []),
+        ("reports", UiStage.Reports,
+        [
+            new(N("A new report"), N("Write what happened, then press Send report. JoyPro shows what goes in before anything is sent."), "name:NewReportPanel"),
+            new(N("Your reports"), N("Every report sent from this PC with its state. Click one to read the developer's answers and to reply."), "name:MyReportsPanel")
+        ]),
         ("settings", UiStage.Settings,
         [
             new(N("Sections"), N("Every part of the settings. Open one by its title; the search finds a setting by name."), "name:SettingsSectionsHost"),

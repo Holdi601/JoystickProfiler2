@@ -118,7 +118,7 @@ public sealed partial class MainWindowViewModel
     private void ReportLastCrash()
     {
         ProblemDescription = T("JoyPro2 ran into an error. What I was doing:\n");
-        CurrentStage = UiStage.Settings;
+        CurrentStage = UiStage.Reports;
         ProblemReportStatus = T("Describe what you were doing, then press 'Send report'. The crash details are added automatically.");
     }
 

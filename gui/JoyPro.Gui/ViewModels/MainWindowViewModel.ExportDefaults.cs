@@ -222,14 +222,13 @@ public sealed partial class MainWindowViewModel
         ImportWatcherHintVisible = false;
     }
 
-    // "Report watcher problems": Settings > Report a problem with the text started.
+    // "Report watcher problems": the Reports page with the text started.
     [RelayCommand]
     private void ReportWatcherProblem()
     {
         if (!(ProblemDescription ?? string.Empty).TrimStart().StartsWith("Watcher:", StringComparison.OrdinalIgnoreCase))
             ProblemDescription = "Watcher: " + (ProblemDescription ?? string.Empty).Trim();
-        CurrentStage = UiStage.Settings;
-        OpenSettingsSection("report");
+        CurrentStage = UiStage.Reports;
     }
 
     // ---- "Only add": binds not written because the game uses the button for another function --------------------------

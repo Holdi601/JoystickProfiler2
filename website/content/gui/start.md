@@ -162,7 +162,7 @@ Downloads and installs the missing components the notice lists (for example a .N
 the other, then checks again whether the engine starts. Errors are shown in the notice.
 
 <!-- entry: ReportLastCrashCommand -->
-Opens Settings > Report a problem with a text started for the last crash ("JoyPro2 ran into an error. What I was
+Opens the [[page:gui/reports.html|Reports]] page with a text started for the last crash ("JoyPro2 ran into an error. What I was
 doing: ..."). Describe what you did and press **Send report**; the crash details are added by themselves.
 
 <!-- entry: DismissCrashReportsCommand -->
@@ -462,8 +462,8 @@ games (**Show again** there brings a game back on the cards, in the export and i
 devices opens the **Devices** section, where binds move to another device and an old device is removed.
 
 <!-- entry: ReportWatcherProblemCommand -->
-Opens Settings > Report a problem with the description started as "Watcher: ...". Describe what the watcher did and
-create the report there.
+Opens the [[page:gui/reports.html|Reports]] page with the description started as "Watcher: ...". Describe what the
+watcher did and press **Send report** there.
 
 <!-- entry: bind:ImportIncludeDisconnected -->
 MSFS import (wizard step 2 and the expert import): also takes the binds of devices that are not connected now. MSFS

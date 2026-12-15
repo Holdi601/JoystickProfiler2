@@ -59,6 +59,16 @@
       "confidence": "medium"
     },
     {
+      "model": "mfg-crosswind-v1",
+      "url": "https://www.mfg.simundza.com/images/velikaslika.png",
+      "view": "main",
+      "page": "https://web.archive.org/web/20130913031145/http://www.mfg.simundza.com/overview.php",
+      "sha256": "97a55ab03efda006370446a9fb408eb6c6f9c1629f6b9ea85ab0fbf05416696a",
+      "confidence": "medium",
+      "note": "The maker's product picture on the 2013 MFG site (capture of Sep 2013, image of Feb 2014), before V2 shipped in November 2014. V2 until 2019 has the same mechanics.",
+      "archive": "https://web.archive.org/web/20140221104223id_/http://www.mfg.simundza.com/images/velikaslika.png"
+    },
+    {
       "model": "mfg-crosswind-v3",
       "url": "https://mfg-sim.com/213-thickbox_default/mfg-crosswind-v3-base.jpg",
       "view": "three-quarter",

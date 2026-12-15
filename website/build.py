@@ -71,6 +71,7 @@ GUI_PAGES = [
     ("vjoy", "Virtual Joystick", "vjoy", "vJoy / Xbox pad mode for games that read too few devices, virtual functions."),
     ("cockpits", "Cockpits", "cockpits", "The cockpit database: panels, controls and pictures per aircraft."),
     ("statistics", "Statistics", "statistics", "Opt-in: what you fly most, across all games."),
+    ("reports", "Reports", "reports", "Report a problem, see your reports with the developer's answers and reply to them."),
     ("settings", "Settings", "settings", "Appearance, games, privacy, confirmations, components, local AI and more."),
     ("advanced", "Advanced", "advanced", "Expert tools: run engine commands, databases, DCS defaults, backups."),
     ("output", "Output", None, "What JoyPro's engine printed: the details of the last action."),
@@ -96,6 +97,7 @@ GUI_DOCS = {
     "vjoy": ["virtual-joystick", "components"],
     "cockpits": ["cockpits"],
     "statistics": ["usage-statistics"],
+    "reports": ["logging", "privacy"],
     "settings": ["installs", "localization", "ui/themes", "ui/pages", "privacy", "components", "logging", "updates"],
     "advanced": ["gui-cli-parity", "backups"],
     "output": ["logging"],
@@ -109,6 +111,7 @@ GUI_DOCS = {
 VIEW_PAGES = {
     "CockpitsView.axaml": "cockpits",
     "StatisticsView.axaml": "statistics",
+    "ReportsView.axaml": "reports",
     "VirtualJoystickView.axaml": "vjoy",
     "VirtualFunctionEditorView.axaml": "vjoy",
     "GameSetupWindow.axaml": "first-start",
@@ -137,13 +140,14 @@ VIEW_PAGES = {
     "ExpandRelationsWindow.axaml": "relations",
     "ConfirmWindow.axaml": "overlays",
     "RelationWindow.axaml": "binds",
+    "CheckWindow.axaml": "check",
     "HelpLayer.axaml": "help",
 }
 
 STAGE_PAGES = {
     "IsStartStage": "start", "IsRelationsStage": "relations", "IsBindsStage": "binds", "IsModifiersStage": "modifiers",
     "IsLayoutStage": "layout", "IsExportStage": "export", "IsHudStage": "hud", "IsFfbTelemetryStage": "ffb",
-    "IsVirtualJoystickStage": "vjoy", "IsCockpitsStage": "cockpits", "IsStatisticsStage": "statistics",
+    "IsVirtualJoystickStage": "vjoy", "IsCockpitsStage": "cockpits", "IsStatisticsStage": "statistics", "IsReportsStage": "reports",
     "IsSettingsStage": "settings", "IsAdvancedStage": "advanced",
 }
 

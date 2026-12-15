@@ -311,6 +311,9 @@ as in JoyPro 1. Over the list:
 - The action search in the window has filters: the game, its aircraft (DCS), the category and **Only free** (actions no
   relation uses yet). With a game chosen and nothing typed, the list shows all of its actions. **Clear filters** goes
   back to every game; a new window starts with the filters you used last.
+- A DCS row of the search shows how many aircraft have the action; a click lists them with a tick each (**All**,
+  **None** and more). **Add** puts in only the ticked aircraft. **Aircraft...** on an action of the relation shows the
+  same ticks, the relation's aircraft ticked; **Apply** keeps the ticked ones.
 - **Add action...** opens the relation of the selected bind with the cursor in the action search: the control first,
   then what it does.
 - **Delete relation** always asks first ('Delete the relation "X"?': the relation and its bind leave the profile).
@@ -953,6 +956,9 @@ the control another action.
 JoyPro 1 relation windows only: deletes the relation of the selected bind and its binds, always after a question.
 Ctrl+Z brings it back. Engine: [[cli:relations mass delete]].
 
+<!-- entry: bind:OnlyUnused -->
+**Only free**, in a relation's window: the action search lists only actions no relation of the profile uses yet.
+
 <!-- entry: ClearFiltersCommand -->
 In a relation's window (JoyPro 1 relation windows): sets the action search back to every game, every aircraft and every
 category and turns **Only free** off. Nothing in the relation changes.
@@ -989,7 +995,8 @@ Relation window: takes this action out of the relation (asks first). The last ac
 instead.
 
 <!-- entry: label:Apply -->
-Relation window: saves the changed aircraft list of a DCS action (empty = every aircraft that has it).
+Relation window: saves the changed aircraft list of a DCS action. At least one aircraft must stay ticked; to take
+the action out for every aircraft, use **Remove**.
 
 <!-- entry: SearchCommand -->
 Relation window: searches the game commands that fit the relation (button or axis) for the typed words; Enter does

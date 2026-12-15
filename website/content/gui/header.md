@@ -42,8 +42,9 @@ is on the left of the bar; hover it to see where the file is.
 ## The bottom bar
 
 One button per page: **Start**, **Relations**, **Binds**, **Modifiers**, **Layout**, **Export**, **HUD**, **Force
-Feedback**, **Virtual Joystick**, **Statistics**, **Cockpits**, **Settings**, **Advanced**, plus **Check** and the
-**Output** panel. Settings > Pages in the bottom bar hides pages you do not use and changes their order.
+Feedback**, **Virtual Joystick**, **Statistics**, **Cockpits**, **Reports**, **Settings**, **Advanced**, plus **Check**
+and the **Output** panel. **Reports** has an amber outline; a red number on it counts the developer's answers to your
+reports you have not read yet ([[page:gui/reports.html|Reports]]). Settings > Pages in the bottom bar hides pages you do not use and changes their order.
 :::
 
 :::layer advanced
@@ -398,6 +399,12 @@ this PC only. Shown only when Settings > Usage statistics > **Show the Statistic
 <!-- entry: GoCockpitsCommand -->
 Opens the Cockpits page: stick and throttle of real and fictional aircraft per version, with JoyPro's drawings, the
 panels and sources.
+
+<!-- entry: GoReportsCommand -->
+<!-- easy: Tell the developer about a problem and read the answers. -->
+Opens the Reports page: write a problem report, see the reports sent from this PC with their state and the
+developer's answers, and reply to them. The button has an amber outline so it is easy to find; a red number on it
+counts the developer's answers you have not read yet.
 
 <!-- entry: GoSettingsCommand -->
 <!-- easy: Opens the settings of JoyPro. -->

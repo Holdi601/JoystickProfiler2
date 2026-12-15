@@ -1,0 +1,175 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:JoyPro.Gui.Localization"
+             xmlns:vm="using:JoyPro.Gui.ViewModels"
+             x:Class="JoyPro.Gui.Views.ReportsView"
+             x:DataType="vm:MainWindowViewModel">
+    <UserControl.Styles>
+        <!-- A message of a thread: the developer's answers stand out (accent edge and tint), the user's own are framed. -->
+        <Style Selector="Border.message">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+        </Style>
+        <Style Selector="Border.message.maintainer">
+            <Setter Property="BorderThickness" Value="4,1,1,1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource JP.AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource JP.SurfaceAltBrush}" />
+        </Style>
+        <Style Selector="Border.message.mine">
+            <Setter Property="Margin" Value="40,3,0,3" />
+        </Style>
+    </UserControl.Styles>
+    <!-- The Reports page (MainWindowViewModel.Reports.cs, docs/logging.md "The Reports page"): a new report on the left
+         (the flow that was in Settings > Report a problem), the reports sent from this PC with their threads and the reply
+         box on the right, the waiting automatic reports below the new report. -->
+    <Border CornerRadius="12" Padding="10">
+        <ScrollViewer x:Name="ReportsScroll" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="12" Margin="0,0,8,8">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <PathIcon Classes="warn" Data="{StaticResource Icon.Bug}" Width="24" Height="24" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="{l:T 'Reports'}" FontSize="{DynamicResource JP.FontSize.22}" FontWeight="Bold" />
+                        <TextBlock Classes="caption" TextWrapping="Wrap"
+                                   Text="{l:T 'Tell the developer about a problem, see your reports with their answers and reply to them. Only your text and the versions are public on GitHub; the report file stays private.'}" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <StackPanel Spacing="12">
+                        <!-- 1. A new report: the zip (engine support bundle + report.txt), privately uploaded; the public issue shows
+                             only the text (ProblemReportUpload). Save only keeps the zip on this PC. -->
+                        <Border x:Name="NewReportPanel" Classes="surface">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="h2" Text="{l:T 'New report'}" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.85"
+                                           Text="{l:T '1. Write below what happened.  2. Press \'Send report\': JoyPro shows what goes in, then makes one zip with your text and what is needed to find the problem, uploads it privately to the developer and opens a GitHub issue that shows only your text and the versions. \'Save only\' keeps the zip on this PC. Your user name, e-mail addresses and passwords are removed.'}" />
+                                <TextBlock Text="{l:T 'What happened?'}" />
+                                <TextBox x:Name="ReportDescriptionBox" Text="{Binding ProblemDescription}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="110"
+                                         Watermark="{l:T 'What did you do, what did you expect, what happened instead?'}" />
+                                <CheckBox Content="{l:T 'Include my open profile and its history (your binds and device names)'}" IsChecked="{Binding SupportIncludeProfile}" />
+                                <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                    <Button x:Name="SendProblemReportButton" Command="{Binding SendProblemReportCommand}" Content="{l:T 'Send report'}" Classes="icon accent" Tag="{StaticResource Icon.Send}" />
+                                    <Button Command="{Binding CreateProblemReportCommand}" Content="{l:T 'Save only'}" />
+                                    <Button Command="{Binding ShowProblemReportCommand}" Content="{l:T 'Show Report'}" IsEnabled="{Binding HasProblemReport}" />
+                                    <Button Command="{Binding OpenProblemIssuePageCommand}" Content="{l:T 'Open GitHub Issue Page'}" IsVisible="{Binding ShowProblemIssueFallback}" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding ProblemReportStatus}" TextWrapping="Wrap"
+                                           IsVisible="{Binding ProblemReportStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 2. The automatic reports waiting on this PC (the same queue as Settings > Report a problem). -->
+                        <Border x:Name="WaitingReportsPanel" Classes="surface">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="h2" Text="{l:T 'Waiting automatic reports'}" />
+                                <TextBlock TextWrapping="Wrap" Text="{Binding PendingReportsSummary}" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding AutoReportModeText}" />
+                                <ItemsControl ItemsSource="{Binding PendingReports}" IsVisible="{Binding HasPendingReports}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PendingReportItem">
+                                            <Border Padding="6,3" Margin="0,1" CornerRadius="6" Background="{DynamicResource JP.SurfaceAltBrush}">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding When}" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                    <Button x:Name="ReportsSendNowButton" Classes="icon accent" Tag="{StaticResource Icon.Send}" Content="{l:T 'Send now'}" Command="{Binding SendReportsNowCommand}" IsEnabled="{Binding CanSendReportsNow}"
+                                            ToolTip.Tip="{l:T 'Send the reports of the list now (also when the automatic sending is off)'}" />
+                                    <Button Content="{l:T 'Open Folder'}" Command="{Binding OpenReportQueueFolderCommand}"
+                                            ToolTip.Tip="{l:T 'The folder of the waiting reports (one JSON file each; open them to see what is sent)'}" />
+                                    <Button Classes="icon ghost" Tag="{StaticResource Icon.Cog}" Content="{l:T 'Automatic reports settings'}" Command="{Binding OpenSettingsSectionCommand}" CommandParameter="report"
+                                            ToolTip.Tip="{l:T 'Settings > Report a problem: send problem reports automatically or not, with file contents or not'}" />
+                                </WrapPanel>
+                                <TextBlock TextWrapping="Wrap" Text="{Binding AutoReportStatus}" IsVisible="{Binding AutoReportStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="12">
+                        <!-- 3. The reports sent from this PC (mine.json + the relay's /my-reports) with their state. -->
+                        <Border x:Name="MyReportsPanel" Classes="surface">
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBlock Classes="h2" Text="{l:T 'Your reports'}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="icon small" Tag="{StaticResource Icon.Refresh}" Content="{l:T 'Refresh'}" Command="{Binding RefreshMyReportsCommand}"
+                                            ToolTip.Tip="{l:T 'Asks the report service for the state of your reports and the developer\'s answers'}" />
+                                </Grid>
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding MyReportsStatus}"
+                                           IsVisible="{Binding MyReportsStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <TextBlock TextWrapping="Wrap" Opacity="0.85" IsVisible="{Binding !HasMyReports}"
+                                           Text="{l:T 'No report sent from this PC yet. Reports you send (also the automatic ones) show here with the developer\'s answers.'}" />
+                                <ListBox x:Name="MyReportsList" ItemsSource="{Binding MyReportItems}" SelectedItem="{Binding SelectedMyReport}" IsVisible="{Binding HasMyReports}"
+                                         MaxHeight="300" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:MyReportItem">
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Background="Transparent" ToolTip.Tip="{Binding StateTip}">
+                                                <Border Classes="chip" Classes.warn="{Binding IsNewReply}" Classes.ok="{Binding IsClosed}" Classes.game="{Binding IsAnswered}"
+                                                        Opacity="{Binding ChipOpacity}" MinWidth="86">
+                                                    <TextBlock Text="{Binding StatusText}" HorizontalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Spacing="1">
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Classes="caption" Text="{Binding Line}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 4. One report's thread: the report, the developer's answers (highlighted), the user's replies, the reply box. -->
+                        <Border x:Name="MyReportThreadPanel" Classes="surface" IsVisible="{Binding HasSelectedMyReport}">
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                    <StackPanel Spacing="1">
+                                        <TextBlock Classes="h2" Text="{Binding SelectedMyReport.Title, FallbackValue=''}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="caption" Text="{Binding SelectedMyReport.Line, FallbackValue=''}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="icon small" Tag="{StaticResource Icon.Link}" Content="{l:T 'Open on GitHub'}" Command="{Binding OpenMyReportOnGitHubCommand}"
+                                            VerticalAlignment="Top" ToolTip.Tip="{l:T 'Opens the public issue of this report in your browser'}" />
+                                    <Button Grid.Column="2" Classes="icon small ghost" Tag="{StaticResource Icon.Close}" Content="{l:T 'Close'}" Command="{Binding CloseMyReportCommand}"
+                                            VerticalAlignment="Top" ToolTip.Tip="{l:T 'Closes this report and shows the list again (nothing is deleted)'}" />
+                                </Grid>
+                                <ItemsControl x:Name="MyReportThreadList" ItemsSource="{Binding MyReportThread}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:MyReportMessage">
+                                            <Border Classes="message" Classes.maintainer="{Binding IsMaintainer}" Classes.mine="{Binding IsMine}">
+                                                <StackPanel Spacing="3">
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <TextBlock Text="{Binding Who}" FontWeight="SemiBold" />
+                                                        <TextBlock Classes="caption" Text="{Binding When}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                    <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding MyReportReplyNote}" IsVisible="{Binding HasMyReportReplyNote}" />
+                                <StackPanel Spacing="6" IsVisible="{Binding !HasMyReportReplyNote}">
+                                    <TextBlock Text="{l:T 'Your reply'}" FontWeight="SemiBold" />
+                                    <TextBox x:Name="MyReportReplyBox" Text="{Binding MyReportReplyText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" MaxLength="4000"
+                                             Watermark="{l:T 'Answer the developer: more details, whether a fix works for you...'}" />
+                                    <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                        <Button x:Name="SendMyReportReplyButton" Classes="icon accent" Tag="{StaticResource Icon.Send}" Content="{l:T 'Send reply'}" Command="{Binding SendMyReportReplyCommand}"
+                                                IsEnabled="{Binding CanReplyToMyReport}"
+                                                ToolTip.Tip="{l:T 'Posts your reply on the public issue (your user name, e-mail addresses and passwords are removed)'}" />
+                                        <TextBlock TextWrapping="Wrap" Text="{Binding MyReportReplyStatus}" VerticalAlignment="Center" MaxWidth="420" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

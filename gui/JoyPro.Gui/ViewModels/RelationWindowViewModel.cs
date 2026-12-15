@@ -437,13 +437,20 @@ public sealed partial class RelationWindowViewModel : ObservableObject
             StatusText = T("Removed '{0}'. Ctrl+Z undoes it.", action.Title);
     }
 
+    // "Aircraft...": every aircraft with the action's id as ticks (2.7.12, a tester's wish; the text box when no list).
     [RelayCommand]
-    private void EditAircraft(RelationWindowAction? action)
+    private async Task EditAircraftAsync(RelationWindowAction? action)
     {
         if (action == null)
             return;
         action.PlanesEditText = action.PlanesCsv;
         action.IsEditingPlanes = !action.IsEditingPlanes;
+        if (action.IsEditingPlanes && action.Aircraft == null && action.IsDcs)
+        {
+            action.Aircraft = await owner.LoadActionAircraftForRelationWindowAsync(action, IsAxis);
+            if (action.Aircraft != null)
+                action.Aircraft.IsExpanded = true;
+        }
     }
 
     [RelayCommand]
@@ -533,4 +540,11 @@ public sealed partial class RelationWindowAction : ObservableObject
 
     [ObservableProperty]
     private string planesEditText = string.Empty;
+
+    // The ticks of "Aircraft..." (null: not loaded, or no list for the id: the text box).
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAircraftChecks))]
+    private AircraftSelector? aircraft;
+
+    public bool HasAircraftChecks => Aircraft != null;
 }

@@ -278,7 +278,9 @@ namespace JoyPro.Engine
             { "prec", "precision" }, { "gen", "general" }, { "mov", "movie" }, { "lmb", "left mouse button" }, { "rmb", "right mouse button" },
             { "ads", "aim down sights" }, { "qs", "quick select" }, { "gp", "gamepad" }, { "kp", "keypad" }, { "pl", "player" }, { "ext", "external" },
             { "msl", "missile" }, { "obi", "course (OBI)" }, { "goto", "go to" }, { "var", "reference" }, { "neg", "negative" }, { "pos", "positive" },
-            { "vjoy", "virtual joystick" }, { "zgt", "zero-g traversal" }, { "oper", "operate" }, { "mgv", "ground vehicle" }
+            { "vjoy", "virtual joystick" }, { "zgt", "zero-g traversal" }, { "oper", "operate" }, { "mgv", "ground vehicle" },
+            // (2.7.12) Falcon BMS F-15 key file: "EMERGENCY JETTISON Btn", "THR: Modes", "WEAPON Switch - Ctr (SRM)"
+            { "btn", "button" }, { "thr", "throttle" }, { "ctr", "center" }
         };
 
         // Shorthand of more than one word.

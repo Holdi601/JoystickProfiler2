@@ -274,10 +274,30 @@ public sealed partial class MainWindowViewModel
             N("Removing relation node..."));
     }
 
-    // A DCS action's aircraft: the old action out, the same with the typed aircraft in (--force: it was there before).
+    // Every aircraft with a DCS action's id, ticked where the action has it: the search row of the id (relations search
+    // by its title) gives the list; an aircraft of the action the list lacks stays in, ticked. Null: no row found.
+    internal async Task<AircraftSelector?> LoadActionAircraftForRelationWindowAsync(RelationWindowAction action, bool isAxis)
+    {
+        List<BuilderSearchResultItem> rows = await SearchActionsForRelationWindowAsync(action.Title, isAxis, action.Game);
+        BuilderSearchResultItem? row = rows.FirstOrDefault(r => string.Equals(r.Id, action.Id, StringComparison.OrdinalIgnoreCase) && r.Aircraft != null);
+        if (row?.Aircraft == null)
+            return null;
+        HashSet<string> has = new(action.Planes, StringComparer.OrdinalIgnoreCase);
+        List<AircraftChoiceItem> items = row.Aircraft.Items
+            .Select(i => new AircraftChoiceItem(i.Plane, i.Title, i.Category, i.Match, i.Note, has.Contains(i.Plane)))
+            .ToList();
+        foreach (string plane in action.Planes.Where(p => !items.Any(i => string.Equals(i.Plane, p, StringComparison.OrdinalIgnoreCase))))
+            items.Add(new AircraftChoiceItem(plane, action.Title, string.Empty, "unknown", string.Empty, true));
+        return new AircraftSelector(action.Title, items);
+    }
+
+    // A DCS action's aircraft: the old action out, the same with the ticked (or typed) aircraft in (--force: it was there
+    // before).
     internal async Task<bool> SetActionAircraftFromRelationWindowAsync(string relation, RelationWindowAction action)
     {
-        string planes = NormalizeNodePlaneCsv(action.PlanesEditText.Replace(';', ','));
+        string planes = action.Aircraft != null
+            ? NormalizeNodePlaneCsv(string.Join(",", action.Aircraft.CheckedPlanes))
+            : NormalizeNodePlaneCsv(action.PlanesEditText.Replace(';', ','));
         if (string.Equals(planes, NormalizeNodePlaneCsv(string.Join(",", action.Planes)), StringComparison.OrdinalIgnoreCase))
         {
             action.IsEditingPlanes = false;
@@ -285,7 +305,7 @@ public sealed partial class MainWindowViewModel
         }
         if (planes.Length == 0)
         {
-            StatusText = T("Type at least one aircraft, or remove the action.");
+            StatusText = action.Aircraft != null ? T("Tick at least one aircraft, or remove the action.") : T("Type at least one aircraft, or remove the action.");
             return false;
         }
         string oldSpec = BuildNodeSpec(action.Game, action.Id, string.Join(",", action.Planes));

@@ -1632,8 +1632,8 @@ engine --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" sync apply 
 
 <!-- entry: support bundle -->
 :::layer beginner
-Writes the support file: one zip with what is needed to find a problem. **Send report** and **Save only** in Settings >
-Report a problem run it: first with `--list` to show what goes in, then to write the zip. **Send report** then sends
+Writes the support file: one zip with what is needed to find a problem. **Send report** and **Save only** on the GUI's
+Reports page run it: first with `--list` to show what goes in, then to write the zip. **Send report** then sends
 the zip privately to the developer; **Save only** keeps it on your PC.
 
 ```powershell

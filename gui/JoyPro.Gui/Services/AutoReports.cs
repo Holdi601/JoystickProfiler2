@@ -456,7 +456,7 @@ public static class AutoReports
     // the relay keeps privately (POST /report-file); no devices or files (they are in the zip).
     public static string BuildUserPayload(string? description, string? reportFile)
     {
-        ReportPayload report = NewReport("user", "Settings > Report a problem");
+        ReportPayload report = NewReport("user", "Reports page"); // nonloc: the source the relay names in the issue
         report.Devices = null;
         report.Language = Clip(Localization.Loc.Current.Code, 20);
         string text = (description ?? string.Empty).Trim();
