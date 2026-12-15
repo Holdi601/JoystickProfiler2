@@ -1,0 +1,43 @@
+# Closes issues that wait for details from their reporter: label "waiting for reporter" and 14 days without any activity.
+# Any new comment (on GitHub or sent from JoyPro's Reports page) takes the label off again, so the issue stays open.
+# Order when asking for details: comment first, then set the label.
+name: Close issues waiting for their reporter
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  LABEL: waiting for reporter
+  DAYS: '14'
+
+jobs:
+  answered:
+    if: github.repository == 'Holdi601/JoystickProfiler2' && github.event_name == 'issue_comment' && !github.event.issue.pull_request && contains(github.event.issue.labels.*.name, 'waiting for reporter')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Take the label off
+        env:
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue edit "$NUMBER" --remove-label "$LABEL"
+
+  close:
+    if: github.repository == 'Holdi601/JoystickProfiler2' && github.event_name != 'issue_comment'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close issues without an answer
+        run: |
+          set -euo pipefail
+          before=$(date -u -d "$DAYS days ago" +%Y-%m-%d)
+          gh issue list --state open --label "$LABEL" --search "updated:<$before" --limit 100 --json number --jq '.[].number' |
+          while read -r number; do
+            gh issue close "$number" --reason "not planned" --comment "Closed because the details we asked for did not arrive within $DAYS days. If it still happens, just comment here or send a new report from JoyPro's Reports page, and we will look at it again."
+          done
