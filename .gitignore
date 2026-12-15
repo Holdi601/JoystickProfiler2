@@ -81,3 +81,5 @@ tools/backup_cockpit_photos.ps1
 tools/backup_device_photos.ps1
 JoyPro2-private/
 private/
+/reporters/
+/threads/

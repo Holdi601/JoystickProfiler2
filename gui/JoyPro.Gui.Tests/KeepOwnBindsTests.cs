@@ -32,12 +32,13 @@ public sealed class KeepOwnBindsTests(ITestOutputHelper output)
     private const string Fixture = "dcs-own-binds";
     private const int UserBinds = 11;
 
-    // The relation names the import gives the user's binds: DCS's own command titles.
+    // The relation names the import gives the user's binds: DCS's own command titles. One relation per button or axis for
+    // all its aircraft (2.7.13): the trigger is the F-16's and the Hornet's, pitch and roll the F-16's and the Mi-24P's, so
+    // the 11 binds are 8 relations.
     private static readonly string[] OwnNames =
     [
-        "Pitch", "Roll", "CAMERA/GUN Trigger - SECOND DETENT", "TRIM Button - NOSE UP", "Countermeasures Management Switch - Fwd",
-        "Weapon Release Button", "Gun Trigger - SECOND DETENT (Press to shoot)", "Speed Brake Switch - EXTEND", "Dispense Switch - Aft(FLARE)/Center(OFF)",
-        "Flight Control Cyclic Pitch", "Flight Control Cyclic Roll"
+        "Pitch", "Roll", "TRIM Button - NOSE UP", "Countermeasures Management Switch - Fwd",
+        "Weapon Release Button", "Gun Trigger - SECOND DETENT (Press to shoot)", "Speed Brake Switch - EXTEND", "Dispense Switch - Aft(FLARE)/Center(OFF)"
     ];
 
     // A name a person must never read: the import's machine key, a device GUID, a raw input id or a DCS folder id.
@@ -115,12 +116,12 @@ public sealed class KeepOwnBindsTests(ITestOutputHelper output)
         Assert.DoesNotContain("press the blue button", wizard.QuickSummary);
     }
 
-    // The relations after "Keep my binds": exactly the user's 11 binds, by DCS's command titles, none on the pedals.
+    // The relations after "Keep my binds": exactly the user's 11 binds (8 buttons and axes), by DCS's command titles, none on the pedals.
     private void AssertOnlyOwnRelations(MainWindowViewModel vm)
     {
         List<RelationListItem> relations = vm.AllRelationsForTests().ToList();
         output.WriteLine(string.Join(Environment.NewLine, relations.Select(r => r.Name + " | " + r.BindLabel)));
-        Assert.Equal(UserBinds, relations.Count(r => r.IsBound));
+        Assert.Equal(OwnNames.Length, relations.Count(r => r.IsBound));
         Assert.DoesNotContain(relations, r => r.IsBound && r.BindDeviceFull.Contains("Rudder", StringComparison.OrdinalIgnoreCase));
         Assert.All(relations, r => Assert.False(LooksInternal(r.Name), r.Name));
         Assert.Equal(OwnNames.OrderBy(n => n, StringComparer.Ordinal), relations.Select(r => r.Name).OrderBy(n => n, StringComparer.Ordinal));
@@ -133,7 +134,7 @@ public sealed class KeepOwnBindsTests(ITestOutputHelper output)
         SetupPlan plan = wizard.Plan!;
         List<SetupPlanRelation> kept = plan.Relations.Where(r => r.Kept).ToList();
         Assert.Equal(UserBinds, SetupWizardViewModel.KeptBindCount(plan));
-        Assert.Equal(UserBinds, kept.Count);
+        Assert.Equal(OwnNames.Length, kept.Count);
         Assert.All(kept, r => Assert.DoesNotContain("Rudder", r.Device, StringComparison.OrdinalIgnoreCase));
         if (!wizard.QuickMode)
             Assert.Contains("11 of your binds kept", wizard.PlanHeadline);

@@ -349,6 +349,9 @@ namespace JoyPro.Engine
         // One device under several instance GUIDs is read as one: the connected GUID, else the GUID of the newest file
         // (unless two or more of them are connected at once: real twins stay apart).
         public bool MergeSameNameDevices { get; set; }
+        // A bind without a name of JoyPro's joins the relation on its input (RelationToJoin) instead of becoming one
+        // relation per aircraft. Off: the game watcher's reading, which wants each command under its own title.
+        public bool JoinSameInput { get; set; }
         public Action<string> StatusSink { get; set; }
 
         public EngineDcsImportOptions()
@@ -367,6 +370,7 @@ namespace JoyPro.Engine
             ImportSaturationY = false;
             OnlyConnected = false;
             MergeSameNameDevices = true;
+            JoinSameInput = true;
             StatusSink = null;
         }
     }

@@ -67,7 +67,7 @@ Combat flight sims and combat flight games that read several joysticks.
 
 | Game | Support | Import | Export | Keyboard | Modifiers | List refresh | Watcher | Axis tuning | Game settings | In-game FFB | Telemetry FFB | Telemetry recording | vJoy mode | Xbox pad | Virtual functions | Setup wizard / Auto Assign | Cockpits | Cheat sheet | In-game test |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [DCS World](dcs.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓<sup>8</sup> | ✓ | ✗<sup>9</sup> | ✓ | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 11061 | ✓ 44 | ✓ | ✓ 56/56 |
+| [DCS World](dcs.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓<sup>8</sup> | ✓ | ✗<sup>9</sup> | ✓ | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 11182 | ✓ 44 | ✓ | ✓ 56/56 |
 | [IL-2 Sturmovik: Great Battles](README.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓<sup>10</sup> | ✓ | ✓ | ✓ | ✓ | ◐<sup>11</sup> | ✓ | ◐<sup>3</sup> | ✓ | ✓ 82 | ✓ 41 | ✓ | ✓ 38/38 |
 | [IL-2 Series: Korea](il2-korea.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓<sup>12</sup> | ✓ | ✓ | ✓ | ✓ | ◐<sup>11</sup> | ✓ | ◐<sup>3</sup> | ✓ | ✓ 84 | ✓ 2 | ✓ | ✓ 49/49 |
 | [IL-2 Sturmovik: 1946](il2-1946.md) | native | ✓ | ✓ | ✓ | ◐<sup>13</sup> | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 63 | ✗ | ✓ | ◐ 29/33<sup>14</sup> |

@@ -404,7 +404,7 @@ namespace JoyPro.Gui.ViewModels
                 {
                     ReadExpandPlan(await File.ReadAllTextAsync(reviewPlan));
                     expandPlanFile = reviewPlan;
-                    ExpandStatus = T("What the automatic expand left for you to check. Tick what you want and press Apply.");
+                    ExpandStatus = T("What the automatic expand left for you to check. Tick what you want and press Insert into profile.");
                 }
                 catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
                 {

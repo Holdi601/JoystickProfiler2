@@ -97,6 +97,9 @@ After the game closes, the watcher compares its controls with the last export an
 Where several relations use the changed button, each row has a box to pick the relation, or **New relation** with a
 name. Unticked rows count as ignored.
 
+Did you bind a new button in several aircraft? JoyPro suggests one new relation for all of them. If one aircraft has
+two commands on the button, the second one gets its own relation.
+
 **All** and **None** above the list tick or untick every change at once: untick all, then tick the few you want, or
 the other way round.
 

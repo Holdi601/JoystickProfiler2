@@ -2054,6 +2054,127 @@ Default	trimleft	dnilp93u215cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick:
 Default	trimnoseup	dnilp95u215cdnilvdnilvpnilvunil	corrected	stick	frequent	stick: trim hat aft
 Default	trimright	dnilp94u215cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: trim hat right
 Default	zoom	a2012cdnil	new	throttle	frequent	zoom axis
+F-104G	airbakeextend	dnilp3680unilcd1vdnilvp1vunil	new	throttle	frequent	throttle: speed brake switch aft
+F-104G	airbrake_toggle	d73pnilu73cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: speed brake switch
+F-104G	airbrakeretract	dnilp3681unilcd1vdnilvp1vunil	new	throttle	frequent	throttle: speed brake switch forward
+F-104G	antiskidoff	d3114pnilunilcd1vd0vpnilvunil	new	panel	occasional	
+F-104G	antiskidon	d3114pnilunilcd1vd1vpnilvunil	new	panel	occasional	
+F-104G	apu_start	d309pnilunilcdnilvdnilvpnilvunil	substitute	none	occasional	
+F-104G	autopilot_altitude_hold	d3219pnilu3219cd1vd1vpnilvu0	new	panel	frequent	autopilot panel
+F-104G	autopilot_mach_hold	d3220pnilu3220cd1vd1vpnilvu0	new	panel	occasional	autopilot panel
+F-104G	autopilot_off	d3016pnilu3016cd1vd1vpnilvu0	new	stick	frequent	stick: autopilot/APC disengage switch
+F-104G	autopilot_on	d3218pnilu3218cd1vd1vpnilvu0	new	panel	frequent	autopilot panel
+F-104G	autopilot_pitch_off	d3201pnilunilcd1vd0vpnilvunil	new	panel	rare	stability control panel
+F-104G	autopilot_pitch_on	d3201pnilunilcd1vd1vpnilvunil	new	panel	rare	stability control panel
+F-104G	autopilot_roll_off	d3203pnilunilcd1vd0vpnilvunil	new	panel	rare	stability control panel
+F-104G	autopilot_roll_on	d3203pnilunilcd1vd1vpnilvunil	new	panel	rare	stability control panel
+F-104G	autopilot_route	d3217pnilu3217cd1vd1vpnilvu0	new	panel	occasional	autopilot panel
+F-104G	autopilot_yaw_off	d3205pnilunilcd1vd0vpnilvunil	new	panel	rare	stability control panel
+F-104G	autopilot_yaw_on	d3205pnilunilcd1vd1vpnilvunil	new	panel	rare	stability control panel
+F-104G	canopy_close	d3094pnilunilcd1vd0.99vpnilvunil	new	panel	occasional	
+F-104G	canopy_open	d3094pnilunilcd1vd0.99vpnilvunil	new	panel	occasional	
+F-104G	cms_fwd_start_program_or_just_flare	d3820pnilu3820cd1vd1vpnilvu0	new	panel	frequent	glare shield: countermeasure release button
+F-104G	comm1_up	d3349pnilu3349cd1vd1vpnilvu0	new	throttle	frequent	throttle: microphone button
+F-104G	comm3_aft_ics	d3605pnilu3605cd1vd1vpnilvu0	new	panel	occasional	
+F-104G	comm4_fwd_iff	d3503pnilu3503cd1vd-1vpnilvu0	substitute	panel	rare	IFF panel
+F-104G	dragchute	d3340pnilunilcd1vd1vpnilvunil	new	panel	frequent	
+F-104G	easycomms	d179pnilunilcdnilvdnilvpnilvunil	new	none	frequent	
+F-104G	eject	d83pnilunilcdnilvdnilvpnilvunil	new	panel	occasional	
+F-104G	fbw_disconnect	d3016pnilu3016cd1vd1vpnilvu0	new	stick	occasional	stick: autopilot/APC disengage switch
+F-104G	flaps_toggle	d72pnilunilcdnilvdnilvpnilvunil	new	throttle	frequent	flap lever beside the throttle
+F-104G	flapsdown	d145pnilunilcdnilvdnilvpnilvunil	new	throttle	frequent	flap lever beside the throttle
+F-104G	flapsup	d146pnilunilcdnilvdnilvpnilvunil	new	throttle	frequent	flap lever beside the throttle
+F-104G	fov_toggle_china_hat_fwd	dnilp37u291cdnilvdnilvpnilvunil	new	none	frequent	
+F-104G	gear_toggle	d68pnilunilcdnilvdnilvpnilvunil	new	panel	frequent	
+F-104G	gearin	d430pnilunilcdnilvdnilvpnilvunil	new	panel	frequent	
+F-104G	gearout	d431pnilunilcdnilvdnilvpnilvunil	new	panel	frequent	
+F-104G	jettison_cover_weapons	d3314pnilunilcd1vd1.1vpnilvunil	new	panel	rare	right console, guards the pylon jettison switch
+F-104G	jettison_weapons	d3334pnilu3334cd1vd1vpnilvu0	new	panel	rare	
+F-104G	jettisonrack	d3311pnilu3311cd1vd1vpnilvu0	new	panel	rare	right console, guarded
+F-104G	kneeboard_next_pg	d3001pnilunilcd100vd1vpnilvunil	confirmed	none	frequent	DCS common: kneeboard next page
+F-104G	kneeboard_previous_pg	d3002pnilunilcd100vd1vpnilvunil	confirmed	none	frequent	DCS common: kneeboard previous page
+F-104G	kneeboard_toggle	d1587pnilunilcdnilvdnilvpnilvunil	confirmed	none	frequent	DCS common: kneeboard toggle
+F-104G	launchweapon	d3251pnilu3251cd1vd1vpnilvu0	new	stick	frequent	stick: bomb button
+F-104G	left_engine_start	d3039pnilu3039cd1vd1vpnilvu0	new	panel	occasional	
+F-104G	left_engine_stop	d310pnilunilcdnilvdnilvpnilvunil	substitute	none	occasional	
+F-104G	lights_ext_collision_off	d3981pnilunilcd1vd0vpnilvunil	new	panel	occasional	
+F-104G	lights_ext_collision_on	d3981pnilunilcd1vd1vpnilvunil	new	panel	occasional	
+F-104G	lights_ext_landing_taxi_off	d3140pnilunilcd1vd0vpnilvunil	new	panel	frequent	
+F-104G	lights_ext_landing_taxi_on	d3140pnilunilcd1vd1vpnilvunil	new	panel	frequent	
+F-104G	lights_ext_landing_taxi_on1	d3140pnilunilcd1vd-1vpnilvunil	new	panel	frequent	
+F-104G	lights_ext_navigation_off	d3586pnilunilcd1vd0vpnilvunil	new	panel	occasional	
+F-104G	lights_ext_navigation_on	d3586pnilunilcd1vd-1vpnilvunil	new	panel	occasional	
+F-104G	lights_ext_navigation_on1	d3586pnilunilcd1vd1vpnilvunil	new	panel	occasional	
+F-104G	lights_in_flashlight	d3256pnilunilcd0vd1vpnilvunil	new	none	rare	
+F-104G	lights_in_flood	dnilp3588unilcd1vdnilvp-1vunil	new	panel	occasional	
+F-104G	lights_in_flood1	d3144pnilunilcd1vd0vpnilvunil	new	panel	rare	
+F-104G	lights_in_flood1_2	d3144pnilunilcd1vd1vpnilvunil	new	panel	rare	
+F-104G	lights_in_flood_2	dnilp3588unilcd1vdnilvp1vunil	new	panel	occasional	
+F-104G	lights_in_instrument	dnilp3582unilcd1vdnilvp-1vunil	new	panel	occasional	
+F-104G	lights_in_instrument1	dnilp3584unilcd1vdnilvp-1vunil	new	panel	occasional	
+F-104G	lights_in_instrument1_2	dnilp3584unilcd1vdnilvp1vunil	new	panel	occasional	
+F-104G	lights_in_instrument_2	dnilp3582unilcd1vdnilvp1vunil	new	panel	occasional	
+F-104G	man_range_axis	a3920cdnil	new	panel	frequent	radar control panel
+F-104G	master_arm_off	d3397pnilunilcd1vd0vpnilvunil	new	panel	frequent	
+F-104G	master_arm_on	d3397pnilunilcd1vd1vpnilvunil	new	panel	frequent	
+F-104G	mode_a2g	d3417pnilunilcd8vd0.6vpnilvunil	new	panel	occasional	radar control panel
+F-104G	nosewheel_steering_lasing_2nd_detent	d3015pnilu3015cd1vd1vpnilvu0	new	stick	frequent	stick: nose wheel steering button
+F-104G	nvg	d8045pnilunilcd1vdnilvpnilvunil	new	none	rare	
+F-104G	pitch	a8034cdnil	new	stick	constant	
+F-104G	radar_cone_change	d3232pnilunilcd1vd1vpnilvunil	new	panel	occasional	left console
+F-104G	radar_cone_change_2	d3232pnilunilcd1vd0vpnilvunil	new	panel	occasional	left console
+F-104G	radar_elevation_axis	a3922cdnil	new	panel	frequent	radar control panel
+F-104G	radar_elevation_down	dnilp3923unilcd8vdnilvp-0.2vunil	new	panel	frequent	radar control panel
+F-104G	radar_elevation_up	dnilp3923unilcd8vdnilvp0.2vunil	new	panel	frequent	radar control panel
+F-104G	radar_gunsight_rng	d3421pnilunilcd8vd1vpnilvunil	new	panel	frequent	radar control panel
+F-104G	radar_gunsight_rng_2	d3421pnilunilcd8vd-1vpnilvunil	new	panel	frequent	radar control panel
+F-104G	radar_lock	d3014pnilu3014cd1vd1vpnilvu0	new	stick	frequent	stick: action/reject button (starts the acquisition, or back to search)
+F-104G	radar_next_mode_f1	d3417pnilunilcd8vd1vpnilvunil	new	panel	frequent	radar control panel
+F-104G	radar_on	d3417pnilunilcd8vd0.3vpnilvunil	new	panel	frequent	radar control panel
+F-104G	radar_prev_mode_f1	d3417pnilunilcd8vd-1vpnilvunil	new	panel	frequent	radar control panel
+F-104G	radar_silent	d3417pnilunilcd8vd0.1vpnilvunil	new	panel	frequent	radar control panel
+F-104G	reset_curser_fov_out_lss_china_aft	d3389pnilu3389cd1vd1vpnilvu0	substitute	panel	occasional	
+F-104G	right_engine_start	d3041pnilu3041cd1vd1vpnilvu0	new	panel	occasional	
+F-104G	roll	a8035cdnil	new	stick	constant	
+F-104G	rudder	a8036cdnil	new	pedals	constant	
+F-104G	select_gun	d3382pnilunilcd1vd0vpnilvunil	new	panel	frequent	
+F-104G	select_heater	d3382pnilunilcd1vd-1vpnilvunil	new	panel	frequent	
+F-104G	select_off	d3376pnilunilcd1vd0.1vpnilvunil	new	panel	occasional	special weapons selector panel
+F-104G	sensor_select_depress_fov_zoom_out	dnilp38u292cdnilvdnilvpnilvunil	new	none	frequent	
+F-104G	tailhook_down	d3342pnilu3342cd1vd1vpnilvu0	new	panel	rare	
+F-104G	throttlef1	a2004cdnil	new	throttle	constant	
+F-104G	toggle_units	d245pnilunilcdnilvdnilvpnilvunil	new	none	rare	
+F-104G	trigger2ndstage	d3250pnilu3250cd1vd1vpnilvu0	new	stick	constant	stick: trigger
+F-104G	trim_nosedown	dnilp96u215cdnilvdnilvpnilvunil	new	stick	constant	stick: trim hat
+F-104G	trimleft	dnilp93u215cdnilvdnilvpnilvunil	new	stick	constant	stick: trim hat
+F-104G	trimnoseup	dnilp95u215cdnilvdnilvpnilvunil	new	stick	constant	stick: trim hat
+F-104G	trimright	dnilp94u215cdnilvdnilvpnilvunil	new	stick	constant	stick: trim hat
+F-104G	trimrudderleft	d3003pnilu3003cd1vd-1vpnilvu0	new	panel	occasional	
+F-104G	trimrudderright	d3004pnilu3004cd1vd1vpnilvu0	new	panel	occasional	
+F-104G	ufc_onoff	d3626pnilunilcd1vd1vpnilvunil	new	panel	occasional	RWR control panel
+F-104G	ufc_tcn	d3480pnilunilcd1vd0.4vpnilvunil	new	panel	occasional	TACAN control panel
+F-104G	view_center	dnilp36unilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
+F-104G	view_cockpit	d7pnilunilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
+F-104G	view_external	d8pnilunilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
+F-104G	view_look_horizontal	a2010cdnil	new	throttle	occasional	view: absolute camera horizontal view axis (mini stick, head tracking fallback)
+F-104G	view_look_vertical	a2011cdnil	new	throttle	occasional	view: absolute camera vertical view axis
+F-104G	view_padlock	d19pnilunilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
+F-104G	view_snap_back	dnilp31u209cdnilvdnilvpnilvunil	new	throttle	frequent	view: look down (hat, held)
+F-104G	view_snap_forward	dnilp30u209cdnilvdnilvpnilvunil	new	throttle	frequent	view: look up (hat, held; looking around without head tracking)
+F-104G	view_snap_left	dnilp28u209cdnilvdnilvpnilvunil	new	throttle	frequent	view: look left (hat, held)
+F-104G	view_snap_right	dnilp29u209cdnilvdnilvpnilvunil	new	throttle	frequent	view: look right (hat, held)
+F-104G	weaponselector1	d3383pnilu3383cd1vd1vpnilvu0	new	panel	frequent	armament control panel
+F-104G	weaponselector2	d3384pnilu3384cd1vd1vpnilvu0	new	panel	frequent	armament control panel
+F-104G	weaponselector3	d3385pnilu3385cd1vd1vpnilvu0	new	panel	frequent	armament control panel
+F-104G	weaponselector4	d3386pnilu3386cd1vd1vpnilvu0	new	panel	frequent	armament control panel
+F-104G	weaponselector5_ground_gun	d3382pnilunilcd1vd1vpnilvunil	new	panel	frequent	
+F-104G	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	pedals	frequent	
+F-104G	wheelbrakeleftanaloginv	a2112cdnil	new	pedals	frequent	
+F-104G	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	pedals	frequent	
+F-104G	wheelbrakerightanaloginv	a2113cdnil	new	pedals	frequent	
+F-104G	wheelbrakes_button	d74pnilu75cdnilvdnilvpnilvunil	new	pedals	frequent	
+F-104G	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	
+F-104G	zoom	a2012cdnil	new	none	frequent	
 F-14	afterburner	d3757pnilu3757cd20vd1vpnilvu0	new	throttle	occasional	throttle: afterburner gate (finger lift)
 F-14	ai_menu_down	d3560pnilu3560cd62vd-1vpnilvu0	confirmed	none	constant	Jester menu down
 F-14	ai_menu_left	d3559pnilu3559cd62vd-1vpnilvu0	confirmed	none	constant	Jester menu left

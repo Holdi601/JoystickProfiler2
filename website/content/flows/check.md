@@ -57,7 +57,7 @@ kind filter shows one kind; the order (By relation, By aircraft, By game, By con
 | One button runs two commands | error | One relation has two commands of the same aircraft (or game) on. | Keep only 'A', Ignore; More: Move one to another button, Switch all off |
 | Other errors | error | For example a modifier button that is also a normal button. | as the card says |
 | Same command on two buttons | warning | One command of an aircraft is on in two relations: the game gets it on two buttons. | Keep only on X (JoyPro's suggestion), Ignore; More: Switch it off on both |
-| Copied relations | warning | An import made copies of a relation on the same button. | Merge into one; Merge all copied relations |
+| Copied relations | warning | An import made copies of a relation on the same button, or (DCS) an import or a take-over made one relation per aircraft for one button. | Merge into one; Merge all copied relations |
 | Not written to the game | warning | "Only add" left a bind out because the game uses the button for something else, or the game has no free place (Elite: Primary and Secondary in use). | Export with 'Update' to replace it, Move to another button, Keep as is |
 | Notes | note | Harmless, worth a look. | |
 
@@ -67,6 +67,10 @@ kind filter shows one kind; the order (By relation, By aircraft, By game, By con
   **Show again** and **Show all again**.
 - **Caused by**: when the profile history knows which change brought a problem, the card says so ("Caused by: Manage
   with AI (366 relation changes) on 21.10.2026").
+- **One button has several relations** (DCS, under Copied relations): an older JoyPro made one relation per aircraft
+  for the same button. **Merge into one** makes it one relation with every aircraft's command. A relation you named
+  yourself is never merged away; it can only take in the others. An aircraft's second command on the button stays in
+  its own relation.
 - **Unknown commands**: a command the aircraft's current list no longer has (an old module version, a mod that is not
   installed) is marked "unknown command"; More offers **Remove the unknown command** (the bin: it asks first and names
   the commands) and **Find similar**.

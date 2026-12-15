@@ -920,6 +920,10 @@ engine relations expand --apply --plan-file "C:\Users\Pilot\Documents\JoyPro\exp
 - `--apply --plan-file <plan.json>`: writes the lines ticked in the plan (`Selected`), without `--skip` ids, or only the
   `--only` ids; `--dry-run` reports without saving.
 - Without a connected device only the joins are planned (a note says so).
+- Commands of the target that the load correction put into your relations by their id are placed again by their
+  function; what you ticked yourself stays.
+- An aircraft the function catalog does not know is matched by its commands' titles. Lines that are not sure have
+  `Confidence` medium and say "matched by its title, please check"; [[cli:relations expand auto]] leaves them open.
 - `--grip "<device>=<grip id>"` (the base's grip) and `--grip "<device>@<aircraft>=<grip id>"` (the grip a target is
   flown with, [[cli:devices grips]]): a target flown with another grip than your relations' aircraft is planned on
   that grip. Your relations' functions are mapped by what they do and by the control they are on (the DMS hat's
@@ -1429,7 +1433,8 @@ The actions a fix is about: `--keys "game|id|aircraft;..."` or `--node game:id -
 <!-- entry: relations merge-copies -->
 :::layer beginner
 Merges relations an import copied ("Gear", "Gear__1", "Gear__2" ...) that have the same bind back into one relation.
-Such copies came from devices Windows gave new IDs over time. The Check's cards for copied relations offer **Merge into
+Such copies came from devices Windows gave new IDs over time. It also joins relations of one button that an import or a
+take-over made one per aircraft, each named after its aircraft's command. The Check's cards for copied relations offer **Merge into
 one** and **Merge all copied relations**; the Check finds them with `--dry-run`.
 
 ```powershell
@@ -1440,6 +1445,10 @@ engine relations merge-copies --dry-run --profile "C:\Users\Pilot\Documents\JoyP
 :::layer advanced
 - A copy family is `<name>` and `<name>__N` with the same device, input, kind and modifiers. The same device under
   another Windows ID counts as the same device unless two of those IDs are connected at once.
+- Relations of one button (`Reason` `same-button`): DCS relations on the same device, input and modifiers that are still
+  named after the game's own command, each for other aircraft. A relation you named yourself is never merged away: it
+  takes in the others when it is the only such one on the button. Axes with another tuning, relations with several
+  inputs and an aircraft's second command on the button stay as they are.
 - The merged relation gets every action and aircraft of the copies and their groups; each copy's axis tuning becomes
   the tuning of its aircraft. The copies are removed.
 - `--name <relation>` merges only the family of that name (or of one of its copies). `--dry-run` only lists.
@@ -1448,7 +1457,7 @@ engine relations merge-copies --dry-run --profile "C:\Users\Pilot\Documents\JoyP
 
 :::layer technical
 - Output: JSON (`Count`, `CopiesRemoved`, relations and binds before and after, `Families` with the relation, copies,
-  device, input and aircraft), or `--text`. The profile is saved with `--profile` after a merge.
+  `Reason` (`copy` or `same-button`), device, input and aircraft), or `--text`. The profile is saved with `--profile` after a merge.
 - Exit code `0`; `1` for an unknown argument.
 - Related: [[cli:relations duplicates]].
 :::

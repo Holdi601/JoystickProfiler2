@@ -43,6 +43,15 @@ change is saved and can be undone, also after a restart).
 **Nothing.** Import only reads the game's files. The game keeps its binds exactly as they are, whether you export
 later or not.
 
+### DCS: one button, one relation
+
+In DCS, the same button often has a job in many aircraft. The import makes **one relation** for the button, with each
+aircraft's command in it. If one aircraft has two commands on the button, the second one gets its own relation. A
+relation you already have keeps its name.
+
+Did an older JoyPro give you one relation per aircraft for the same button? Press **Check** in the bottom bar. On the
+card **One button has several relations**, press **Merge into one**.
+
 ### Import, then let JoyPro fill the gaps
 
 On the Start page, the card "Set up your devices" lists games where you made binds yourself. **Import, then fill the
@@ -122,8 +131,9 @@ and named in the result.
 2. **Engine.** For DCS: `engine dcs import [--path <Saved Games\DCS>] --merge --include-defaults [--plane <a> --plane <b>]
    --include-keyboard true|false --ignore-easy-planes false --only-connected false --merge-same-name true`. The importer reads each device file, maps the
    device by its DirectInput instance GUID and name, maps every command id to the game's command list (`DB\<game>`
-   in `%LOCALAPPDATA%\JoyPro2\GameData`), and builds one relation per function and input. Load-time corrections
-   (`--load-corrections`, `--correction-mode`) remap renamed command ids with a confidence score.
+   in `%LOCALAPPDATA%\JoyPro2\GameData`), and builds one relation per input for all aircraft. A bind JoyPro exported
+   keeps its relation, an aircraft's second command on an input gets its own, and DCS default binds get one relation
+   per function and input. Load-time corrections (`--load-corrections`, `--correction-mode`) remap renamed command ids with a confidence score.
 3. **Profile.** The relations are merged by name and by the same input; modifiers are created from `modifiers.lua`
    (DCS) or the game's shift settings. The profile is saved atomically and every save is a version in
    `<data>\ProfileHistory` (Undo works across restarts).

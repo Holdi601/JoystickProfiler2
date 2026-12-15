@@ -78,9 +78,7 @@ namespace JoyPro.Engine
                 return result;
             // Only the tables of the files: with the map Auto Group maps what they do not know itself, and --no-map
             // means the hand-made tables alone (no derived rows either).
-            HashSet<string> rejected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (string file in Directory.GetFiles(folder, "*.rejected.tsv"))
-                rejected.UnionWith(LoadRejected(file));
+            HashSet<string> rejected = RejectedGuesses(folder);
 
             HashSet<string> filter = new HashSet<string>(planeFilter ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
             Dictionary<string, HashSet<string>> dbIds = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
@@ -507,6 +505,8 @@ namespace JoyPro.Engine
             Dictionary<string, int> actionsPerPlane = map.Entries.GroupBy(e => e.Command.Plane).ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
             Dictionary<string, KeyValuePair<EngineFunctionMap.Entry, double>> best = new Dictionary<string, KeyValuePair<EngineFunctionMap.Entry, double>>(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, string> slotOf = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            // Also for the Setup wizard's planner and the expand: a rejected guess takes no slot from a better title.
+            HashSet<string> rejected = RejectedGuesses(EngineNlGroup.FunctionsFolder());
             foreach (EngineFunctionMap.Entry entry in map.Entries)
             {
                 EngineRelationSuggest.Command c = entry.Command;
@@ -526,7 +526,7 @@ namespace JoyPro.Engine
                     if (!slots.TryGetValue(slotId, out slot) || slot.Axis != c.IsAxis || slot.Scope == "aircraft" || slot.Kind == "mfd-osb" || slot.Kind == "ufc-key")
                         continue;
                     string key = plane + "|" + slotId;
-                    if (covered.Contains(key))
+                    if (covered.Contains(key) || rejected.Contains(key + "|" + c.Id) || EngineCatalogFallback.NotThatFunction(c.Game, plane, c.Id, slotId))
                         continue;
                     // The clearest title wins: full weight, few words.
                     double score = a.Weight * 10 - entry.TitleTokens.Length * 0.1;
@@ -559,6 +559,7 @@ namespace JoyPro.Engine
                 if (!ownPlanes.Contains(plane))
                     AddUnique(result.MapAircraft, plane);
                 usable.Add(new Row { Game = c.Game, Plane = plane, Slot = slotOf[pick.Key], Action = c.Id, Status = "map" });
+                EngineCatalogFallback.NoteMapRow(c.Game, plane, c.Id);
                 added++;
             }
             return added;
@@ -818,6 +819,17 @@ namespace JoyPro.Engine
         {
             return source.Id.StartsWith("kneeboard", StringComparison.OrdinalIgnoreCase) &&
                    !target.Id.StartsWith("kneeboard", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // plane|slot|action of every guess the manuals rejected (DB\Functions\*.rejected.tsv).
+        internal static HashSet<string> RejectedGuesses(string folder)
+        {
+            HashSet<string> rejected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (!Directory.Exists(folder))
+                return rejected;
+            foreach (string file in Directory.GetFiles(folder, "*.rejected.tsv"))
+                rejected.UnionWith(LoadRejected(file));
+            return rejected;
         }
 
         private static HashSet<string> LoadRejected(string file)

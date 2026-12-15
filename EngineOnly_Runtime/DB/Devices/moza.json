@@ -2753,13 +2753,18 @@
    "kind": "other",
    "hand": "none",
    "identify": {
+    "vidPids": [
+     "346E:0005",
+     "346E:0015"
+    ],
     "names": [
      "MOZA R3 Base"
     ],
-    "note": "Car direct-drive wheel base, NOT a flight device. PID not verified."
+    "note": "Car direct-drive wheel base, NOT a flight device. 346E:0005 and 346E:0015 (R3, second id) from the Linux kernel id list (USB_DEVICE_ID_MOZA_R3, _R3_2)."
    },
    "productUrl": "https://mozaracing.com/",
    "sources": [
+    "https://github.com/torvalds/linux/blob/master/drivers/hid/hid-ids.h",
     "https://mozaracing.com/"
    ],
    "confidence": "low",
@@ -2797,15 +2802,17 @@
    "hand": "none",
    "identify": {
     "vidPids": [
-     "346E:0002"
+     "346E:0002",
+     "346E:0012"
     ],
     "names": [
      "MOZA R9 Base"
     ],
-    "note": "Car direct-drive wheel base, NOT a flight device: left out of flight setups unless the user gives it a role. 346E:0002 and the name \"MOZA R9 Base\" seen in a tester's support file (2026-12)."
+    "note": "Car direct-drive wheel base, NOT a flight device: left out of flight setups unless the user gives it a role. 346E:0002 and the name \"MOZA R9 Base\" seen in a tester's support file (2026-12). 346E:0012 is the second R9 id in the Linux kernel id list (USB_DEVICE_ID_MOZA_R9_2)."
    },
    "productUrl": "https://mozaracing.com/",
    "sources": [
+    "https://github.com/torvalds/linux/blob/master/drivers/hid/hid-ids.h",
     "https://mozaracing.com/",
     "https://linux-hardware.org/?id=usb:346e-0002"
    ],
@@ -2822,13 +2829,15 @@
     "names": [
      "MOZA R12 Base"
     ],
-    "note": "Car direct-drive wheel base, NOT a flight device. 346E:0006 with the HID name 'MOZA R12 Base' from a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:346e-0006).",
+    "note": "Car direct-drive wheel base, NOT a flight device. 346E:0006 with the HID name 'MOZA R12 Base' from a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:346e-0006). 346E:0016 is the second R12 id in the Linux kernel id list (USB_DEVICE_ID_MOZA_R12_2).",
     "vidPids": [
-     "346E:0006"
+     "346E:0006",
+     "346E:0016"
     ]
    },
    "productUrl": "https://mozaracing.com/",
    "sources": [
+    "https://github.com/torvalds/linux/blob/master/drivers/hid/hid-ids.h",
     "https://mozaracing.com/",
     "https://linux-hardware.org/?id=usb:346e-0006"
    ],
@@ -2842,13 +2851,18 @@
    "kind": "other",
    "hand": "none",
    "identify": {
+    "vidPids": [
+     "346E:0000",
+     "346E:0010"
+    ],
     "names": [
      "MOZA R16/R21 Base"
     ],
-    "note": "Car direct-drive wheel base, NOT a flight device. PID not verified."
+    "note": "Car direct-drive wheel base, NOT a flight device. 346E:0000 and 346E:0010 (second id) from the Linux kernel id list (USB_DEVICE_ID_MOZA_R16_R21, _R16_R21_2); R16 and R21 share them."
    },
    "productUrl": "https://mozaracing.com/",
    "sources": [
+    "https://github.com/torvalds/linux/blob/master/drivers/hid/hid-ids.h",
     "https://mozaracing.com/"
    ],
    "confidence": "low",

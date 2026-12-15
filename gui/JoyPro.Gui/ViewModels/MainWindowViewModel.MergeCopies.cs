@@ -11,7 +11,7 @@ namespace JoyPro.Gui.ViewModels;
 
 // The check's "copied relations" cards (engine relations merge-copies): relations an import copied ("<name>__1",
 // "<name>__2", ...) that have the same input as "<name>", e.g. after a DCS import of a device Windows had given new IDs
-// over time. The check lists them from a dry run (the card is the preview: which copies, the input, the aircraft);
+// over time, and the relations an import or a take-over made per aircraft for one button. The check lists them from a dry run (the card is the preview: which copies, the input, the aircraft);
 // "Merge into one" merges a family, "Merge all" every family, each as one profile version (one undo step).
 public sealed partial class MainWindowViewModel
 {
@@ -29,7 +29,7 @@ public sealed partial class MainWindowViewModel
     public void ApplyMergeCopies(string output)
     {
         copyCards.Clear();
-        List<(string Relation, List<string> Copies, string Device, string Input, List<string> Modifiers, List<string> Aircraft)> families = [];
+        List<(string Relation, List<string> Copies, string Device, string Input, List<string> Modifiers, List<string> Aircraft, bool SameButton)> families = [];
         try
         {
             if (!string.IsNullOrWhiteSpace(output))
@@ -39,7 +39,7 @@ public sealed partial class MainWindowViewModel
                 {
                     foreach (JsonElement f in list.EnumerateArray())
                         families.Add((ReadJsonString(f, "Relation"), ReadStringArray(f, "Copies"), ReadJsonString(f, "Device"), ReadJsonString(f, "Input"),
-                            ReadStringArray(f, "Modifiers"), ReadStringArray(f, "Aircraft")));
+                            ReadStringArray(f, "Modifiers"), ReadStringArray(f, "Aircraft"), ReadJsonString(f, "Reason") == "same-button"));
                 }
             }
         }
@@ -55,7 +55,10 @@ public sealed partial class MainWindowViewModel
             List<string> planes = family.Aircraft.Select(a => a.Contains('|') ? a[(a.IndexOf('|') + 1)..] : a).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             string game = family.Aircraft.Select(a => a.Contains('|') ? a[..a.IndexOf('|')] : "DCS").FirstOrDefault() ?? "DCS";
             string button = bind.Length > 0 ? bind : DisplayText.ShortDevice(family.Device);
-            string sentence = family.Copies.Count == 1
+            // Relations of one button an import or a take-over made per aircraft (their names differ: no "copy of").
+            string sentence = family.SameButton
+                ? T("An import or a take-over made several relations for this button, one per aircraft. Merged into one, '{0}' keeps every command of every aircraft ({1}).", relation, planes.Count)
+                : family.Copies.Count == 1
                 ? T("An import made a copy of '{0}' on the same button. Merged into one, '{0}' keeps every aircraft ({1}), the groups and the tuning per aircraft.", relation, planes.Count)
                 : T("An import made {0} copies of '{1}' on the same button. Merged into one, '{1}' keeps every aircraft ({2}), the groups and the tuning per aircraft.", family.Copies.Count, relation, planes.Count);
             List<string> names = [relation, .. family.Copies];
@@ -66,10 +69,10 @@ public sealed partial class MainWindowViewModel
             {
                 Kind = "copies",
                 Severity = "warning",
-                Title = family.Copies.Count == 1 ? T("A relation was copied") : T("A relation was copied {0} times", family.Copies.Count),
+                Title = family.SameButton ? T("One button has several relations") : family.Copies.Count == 1 ? T("A relation was copied") : T("A relation was copied {0} times", family.Copies.Count),
                 ButtonsLine = SideWords(button, relation),
                 Sentence = sentence,
-                Rows = [.. family.Copies.Take(8).Select(c => new CheckTableRow { Left = "'" + c + "'", Right = T("copy of '{0}'", relation) })],
+                Rows = [.. family.Copies.Take(8).Select(c => new CheckTableRow { Left = "'" + c + "'", Right = family.SameButton ? T("same button, other aircraft") : T("copy of '{0}'", relation) })],
                 RowsHeaderLeft = T("Relation"),
                 RowsHeaderRight = T("What it is"),
                 Recommended = new CheckFix { Text = T("Merge into one"), Tip = T("One relation with every aircraft of the copies, their groups and their tuning per aircraft; the copies are removed. Ctrl+Z undoes it."), Command = new AsyncRelayCommand(() => MergeRelationCopiesAsync(relation, family.Copies.Count)), IsRecommended = true },

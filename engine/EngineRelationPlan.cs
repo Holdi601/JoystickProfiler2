@@ -518,7 +518,7 @@ namespace JoyPro.Engine
                 {
                     if (!op.Planes.Any(p => PlaneMatches(plane, p)) || node.AIRCRAFT[plane] == op.On.Value)
                         continue;
-                    node.AIRCRAFT[plane] = op.On.Value;
+                    node.SetAircraftActivity(plane, op.On.Value);
                     if (!touched.Contains(plane, StringComparer.OrdinalIgnoreCase))
                         touched.Add(plane);
                 }

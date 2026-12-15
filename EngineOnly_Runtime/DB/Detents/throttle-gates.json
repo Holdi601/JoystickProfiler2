@@ -30,6 +30,16 @@
     },
     {
       "game": "DCS",
+      "plane": "F-104G",
+      "title": "F-104G Starfighter (Aerges)",
+      "afterburner": 0.58,
+      "confidence": "high",
+      "source": "<DCS>\\Mods\\aircraft\\F-104\\Options\\optionsDb.lua (F104_SelectedABDetentPos 58), optionsData.lua ('Afterburner Detent Position'); Docs\\F-104 Flight Manual.pdf, 3.2 Engine, Throttle",
+      "gameOption": "F104_SelectedABDetentPos (default 58, percent of axis (slider 50..95); <DCS>\\Mods\\aircraft\\F-104\\Options\\optionsDb.lua)",
+      "notes": "Same option as the Mirage F1 of the same maker. The engine start switches 1 and 2 are keybinds, not an axis region."
+    },
+    {
+      "game": "DCS",
       "plane": "Mirage-F1CE",
       "title": "Mirage F1CE (Aerges)",
       "afterburner": 0.59,

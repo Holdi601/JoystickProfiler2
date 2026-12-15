@@ -150,6 +150,12 @@
   "role": "fighter",
   "type": "spaceship"
  },
+ "F-104G": {
+  "era": "cold_war_early",
+  "module": "F-104",
+  "role": "multirole",
+  "type": "fixed_wing"
+ },
  "F-14": {
   "era": "cold_war_late",
   "module": "F14",

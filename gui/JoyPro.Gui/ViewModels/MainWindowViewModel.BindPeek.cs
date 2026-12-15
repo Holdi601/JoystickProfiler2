@@ -207,6 +207,7 @@ public sealed partial class MainWindowViewModel
         BindPeekSearchResults.Clear();
         BindPeekAddStatus = string.Empty;
         IsBindPeekSearching = false;
+        IsBindPeekSuggesting = false;
     }
 
     [RelayCommand]
@@ -223,6 +224,7 @@ public sealed partial class MainWindowViewModel
             IsBindPeekOpen = true;
         IsBindPeekAddOpen = true;
         BindPeekSearchFocusRequested?.Invoke(this, EventArgs.Empty);
+        _ = SearchBindPeekActionsAsync();
     }
 
     // Another relation in the peek: the search follows it (its kind can differ).
@@ -232,7 +234,8 @@ public sealed partial class MainWindowViewModel
         BindPeekSearchResults.Clear();
         BindPeekAddStatus = string.Empty;
         IsBindPeekSearching = false;
-        if (IsBindPeekAddOpen && BindPeekSearchText.Trim().Length > 0 && bindPeekRelation.Length > 0)
+        IsBindPeekSuggesting = false;
+        if (IsBindPeekAddOpen && bindPeekRelation.Length > 0)
             _ = SearchBindPeekActionsAsync();
     }
 
@@ -245,10 +248,11 @@ public sealed partial class MainWindowViewModel
         string query = (BindPeekSearchText ?? string.Empty).Trim();
         if (relation.Length == 0 || query.Length == 0)
         {
-            BindPeekSearchResults.Clear();
-            BindPeekAddStatus = string.Empty;
+            // Nothing typed: what fits this relation (the Relations page's suggestions).
+            await LoadBindPeekSuggestionsAsync();
             return;
         }
+        IsBindPeekSuggesting = false;
         IsBindPeekSearching = true;
         try
         {

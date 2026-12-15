@@ -77,6 +77,25 @@ public sealed class DcsDeviceCopiesTests
         }
     }
 
+    // Relations of one button made per aircraft have names of their own: the card must not call them copies.
+    [Fact]
+    public async Task Check_ListsRelationsOfOneButton_WithTheirOwnWording()
+    {
+        CopiesFakeEngine fake = new() { SameButton = true };
+        MainWindowViewModel vm = NewVm(fake);
+
+        await vm.ValidateProfileCommand.ExecuteAsync(null);
+
+        CheckIssueSection copies = Assert.Single(vm.CheckSections, s => s.Kind == "copies");
+        CheckIssueCard card = copies.Cards.Single(c => c.RelationsSort == "Speed Brake Switch - OUT");
+        Assert.Equal("One button has several relations", card.Title);
+        Assert.Contains("'Speed Brake Switch - OUT' keeps every command of every aircraft (3)", card.Sentence);
+        Assert.DoesNotContain("cop", card.Sentence);
+        Assert.Equal(["'Speedbrake Switch - EXTEND'", "'Speed Brake - AFT'"], card.Rows.Select(r => r.Left));
+        Assert.All(card.Rows, r => Assert.Equal("same button, other aircraft", r.Right));
+        Assert.Equal("Merge into one", card.Recommended!.Text);
+    }
+
     [Fact]
     public async Task Check_ListsCopiedRelations_AndMergesThemInOneStep()
     {
@@ -142,6 +161,7 @@ public sealed class DcsDeviceCopiesTests
     internal sealed class CopiesFakeEngine : IEngineCliClient
     {
         public List<IReadOnlyList<string>> Calls { get; } = [];
+        public bool SameButton { get; init; }
         private readonly HashSet<string> merged = new(StringComparer.OrdinalIgnoreCase);
 
         private const string Device = "Joystick (Razer Tartarus V2) {40509BC0-8DCE-11f1-8015-444553540000}";
@@ -174,6 +194,9 @@ public sealed class DcsDeviceCopiesTests
                     families.Add(Family("Razer BTN12 - PREV KNEEBOARD PAGE", 3, "JOY_BTN12", "\"DCS|F-16C_50\",\"DCS|FA-18C_hornet\",\"DCS|A-10C_2\",\"DCS|AH-64D_BLK_II_PLT\""));
                 if (!merged.Contains("Razer BTN07 - EJECT"))
                     families.Add(Family("Razer BTN07 - EJECT", 1, "JOY_BTN7", "\"DCS|F-16C_50\",\"DCS|F-14\""));
+                if (SameButton)
+                    families.Add("{\"Relation\":\"Speed Brake Switch - OUT\",\"Copies\":[\"Speedbrake Switch - EXTEND\",\"Speed Brake - AFT\"],\"Reason\":\"same-button\",\"Device\":\"" + Device +
+                        "\",\"Input\":\"JOY_BTN33\",\"IsAxis\":false,\"Modifiers\":[],\"Aircraft\":[\"DCS|F-16C_50\",\"DCS|FA-18C_hornet\",\"DCS|A-10C_2\"],\"NewAircraft\":2}");
                 output = "{\"DryRun\":" + (dry ? "true" : "false") + ",\"Count\":" + families.Count + ",\"Families\":[" + (dry ? string.Join(",", families) : string.Empty) + "]}";
             }
             else if (AxisTuningTests.Seq(arguments, "relations", "list"))

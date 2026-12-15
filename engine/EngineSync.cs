@@ -554,13 +554,22 @@ namespace JoyPro.Engine
                     applied++;
                     continue;
                 }
+                // The name of a relation this take-over just made, on the same input: the bind goes into it.
+                if (change.Kind == "added" && target.Equals("new", StringComparison.OrdinalIgnoreCase))
+                {
+                    string wanted = (string.IsNullOrWhiteSpace(choice.Name) ? change.NewRelationName : choice.Name).Trim();
+                    if (created.Contains(wanted, StringComparer.OrdinalIgnoreCase))
+                        target = EngineDcsImport.RelationToJoin(InternalDataManagement.AllRelations, InternalDataManagement.AllBinds,
+                            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { wanted }, change.Device, change.IsAxis, change.Input, ProfileModifiers(change.Modifiers),
+                            game.Id, new[] { change.Plane }, actionId => ActionKey(game, actionId) == change.ActionKey, change.ActionTitle) ?? target;
+                }
                 string relationName;
                 if (ApplyChange(game, change, target, choice.Name, steps, warnings, out relationName))
                 {
                     applied++;
                     if (target.Equals("new", StringComparison.OrdinalIgnoreCase))
                         created.Add(relationName);
-                    else if (!changed.Contains(relationName, StringComparer.OrdinalIgnoreCase))
+                    else if (!changed.Contains(relationName, StringComparer.OrdinalIgnoreCase) && !created.Contains(relationName, StringComparer.OrdinalIgnoreCase))
                         changed.Add(relationName);
                 }
             }
@@ -1347,7 +1356,7 @@ namespace JoyPro.Engine
                 Fingerprint = CombinedFingerprint(stamps),
                 Items = stamps,
                 // An export writes the profile into the game, a first import takes the game into the profile: both are
-                // "in step" from here on. Accept and apply keep what was in step (the user's own edits stay pending).
+                // "in step" from here on. Accept and apply keep the user's own edits pending (KeysInStep).
                 ProfileKeys = reason == "export" || reason == "import" || previous == null
                     ? ProfileKeysOf(game)
                     : previous.ProfileKeys
@@ -1367,6 +1376,8 @@ namespace JoyPro.Engine
                     HashSet<string> inGame = new HashSet<string>(record.BaselineKeys, StringComparer.Ordinal);
                     record.ProfileKeys = record.ProfileKeys.Where(k => inGame.Contains(k.Split('\t')[0])).ToList();
                 }
+                else if (record.ProfileKeys != null && ProfileSyncKey() != null)
+                    record.ProfileKeys = KeysInStep(record.ProfileKeys, ProfileKeysOf(game), new HashSet<string>(record.BaselineKeys, StringComparer.Ordinal));
             }
             else
                 warnings.Add("The config could not be read for the baseline (" + string.Join(" | ", readErrors) + "); a diff compares with the profile only.");
@@ -1377,6 +1388,20 @@ namespace JoyPro.Engine
                 SaveRecord(game.Id, record);
             SaveProfileRecord(game.Id, record);
             return record;
+        }
+
+        // What game and profile agreed on, after changes made in the game were taken over or ignored: a bind that came in
+        // from the game (both have it now) joins, one that left both goes. Without this a button moved in the game, taken
+        // over and later moved back counted as "exported already" and was accepted silently. The user's own edits stay
+        // pending: a bind removed in JoyPro is still in the game, one added in JoyPro is not in the game yet.
+        private static List<string> KeysInStep(List<string> before, List<string> profile, HashSet<string> inGame)
+        {
+            Func<string, string> hash = k => k.Split('\t')[0];
+            HashSet<string> inProfile = new HashSet<string>(profile.Select(hash), StringComparer.Ordinal);
+            return before.Where(k => inGame.Contains(hash(k)) || inProfile.Contains(hash(k)))
+                .Concat(profile.Where(k => inGame.Contains(hash(k))))
+                .GroupBy(hash, StringComparer.Ordinal).Select(g => g.First())
+                .OrderBy(k => k, StringComparer.Ordinal).ToList();
         }
 
         private static string SyncDirectory()
@@ -1465,7 +1490,8 @@ namespace JoyPro.Engine
                                 ImportCurvature = true,
                                 ImportDeadzone = true,
                                 ImportSaturationX = true,
-                                ImportSaturationY = true
+                                ImportSaturationY = true,
+                                JoinSameInput = false
                             };
                             EngineDcsImportResult result = EngineDcsImport.Import(location.ConfigPath, false, options);
                             errors.AddRange(result.Errors ?? new List<string>());
@@ -1757,6 +1783,7 @@ namespace JoyPro.Engine
                 HashSet<string> game_ = readErrors.Count == 0
                     ? new HashSet<string>(file.Select(e => ShortHash(e.Key)), StringComparer.Ordinal)
                     : new HashSet<string>(record.BaselineKeys ?? new List<string>(), StringComparer.Ordinal);
+                HashSet<string> recordedGame = record.BaselineKeys == null ? null : new HashSet<string>(record.BaselineKeys, StringComparer.Ordinal);
                 Dictionary<string, PendingAction> byAction = new Dictionary<string, PendingAction>(StringComparer.OrdinalIgnoreCase);
                 Action<string, string, string, string> note = (kind, actionId, plane, title) =>
                 {
@@ -1787,7 +1814,8 @@ namespace JoyPro.Engine
                 }
                 foreach (KeyValuePair<string, string[]> pair in exported)
                 {
-                    if (!now.Contains(pair.Key) && game_.Contains(pair.Key))
+                    // (not in the game at the last record: the game put it back itself, no change of the user's)
+                    if (!now.Contains(pair.Key) && game_.Contains(pair.Key) && (recordedGame == null || recordedGame.Contains(pair.Key)))
                         note("removed", pair.Value[2], pair.Value[1], PendingTitle(game, pair.Value[2], pair.Value[1]));
                 }
             }
@@ -1889,8 +1917,9 @@ namespace JoyPro.Engine
             HashSet<string> baseKeys = diff.HasBaseline ? new HashSet<string>(record.BaselineKeys, StringComparer.Ordinal) : null;
             HashSet<string> baseStates = diff.HasBaseline ? new HashSet<string>(record.BaselineStates ?? new List<string>(), StringComparer.Ordinal) : null;
             // What the profile held at the last export: a bind the user removed or moved in JoyPro since is no game-side
-            // "added", one the user added in JoyPro is no game-side "removed" (only real game changes are offered).
-            HashSet<string> exported = record != null && record.ProfileKeys != null
+            // "added", one the user added in JoyPro is no game-side "removed" (only real game changes are offered). The
+            // baseline (all the game had then) says both; this list only stands in for a config that could not be read.
+            HashSet<string> exported = baseKeys == null && record != null && record.ProfileKeys != null
                 ? new HashSet<string>(record.ProfileKeys.Select(k => k.Split('\t')[0]), StringComparer.Ordinal)
                 : null;
             Dictionary<string, List<SyncEntry>> profileByKey = profile.GroupBy(e => e.Key).ToDictionary(g => g.Key, g => g.ToList());
@@ -1961,6 +1990,7 @@ namespace JoyPro.Engine
                     change.ActionTitle = InternalDataManagement.DcsDisplayTitle(change.ActionId, change.Plane, change.ActionTitle);
                 Complete(game, change, profile);
             }
+            ShareNewRelations(diff.Changes);
             diff.Changes = diff.Changes
                 .OrderBy(c => c.Plane, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(c => c.ActionTitle.Length > 0 ? c.ActionTitle : c.ActionId, StringComparer.OrdinalIgnoreCase)
@@ -2120,6 +2150,40 @@ namespace JoyPro.Engine
 
             change.Id = "c" + ShortHash(change.Kind + Sep + change.Plane.ToLowerInvariant() + Sep + change.ActionKey + Sep + signature + Sep +
                                         GameProfileBridge.BuildSignature(change.Device, change.IsAxis, change.Input, change.OldModifiers)).Substring(0, 10);
+        }
+
+        // New binds of several aircraft on the same input go into one new relation: they get the same name, and the
+        // take-over puts them together (ApplyChange with the name of a relation it just made). Each was compared with the
+        // profile alone before, so one new button in three aircraft became three relations (tester report on 2.7.12). An
+        // aircraft with two commands on the button needs a second relation, which the others' second commands share.
+        private static void ShareNewRelations(List<SyncChange> changes)
+        {
+            foreach (IGrouping<string, SyncChange> input in changes
+                         .Where(c => c.Kind == "added" && c.Suggested == "new")
+                         .GroupBy(c => GameProfileBridge.BuildSignature(c.Device, c.IsAxis, c.Input, c.Modifiers), StringComparer.OrdinalIgnoreCase)
+                         .Where(g => g.Count() > 1))
+            {
+                List<List<SyncChange>> shared = new List<List<SyncChange>>();
+                foreach (SyncChange change in input.OrderBy(c => c.Plane, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.ActionTitle, StringComparer.OrdinalIgnoreCase))
+                {
+                    List<SyncChange> home = shared
+                        .Where(s => !s.Any(o => o.ActionKey != change.ActionKey && string.Equals(o.Plane, change.Plane, StringComparison.OrdinalIgnoreCase)))
+                        .OrderByDescending(s => s.Any(o => o.ActionKey == change.ActionKey) ? 2 : s.Any(o => string.Equals(o.ActionTitle, change.ActionTitle, StringComparison.OrdinalIgnoreCase)) ? 1 : 0)
+                        .FirstOrDefault();
+                    if (home == null)
+                        shared.Add(home = new List<SyncChange>());
+                    home.Add(change);
+                }
+                HashSet<string> taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (List<SyncChange> together in shared)
+                {
+                    string name = together[0].NewRelationName;
+                    for (int index = 2; !taken.Add(name) || (index > 2 && InternalDataManagement.AllRelations.ContainsKey(name)); index++)
+                        name = together[0].NewRelationName + " (" + index.ToString(CultureInfo.InvariantCulture) + ")";
+                    foreach (SyncChange change in together)
+                        change.NewRelationName = name;
+                }
+            }
         }
 
         private static string UniqueName(string baseName, Dictionary<string, Relation> existing)

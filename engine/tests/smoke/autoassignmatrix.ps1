@@ -21,6 +21,15 @@ try {
         $amPlanFile = Join-Path $amDir ($amSet + ".json")
         $amArgs = @("setup", "plan", "--games", "DCS,StarCitizen", "--priorities", "F-16C_50>FA-18C_hornet|A-10C II>AH-64D_BLK_II_PLT|UH-1H>StarCitizen", "--modifiers", "1", "--prefer-fewer", "--realism", "0.3", "--out-plan", $amPlanFile, "--text")
         if ($amSet -eq "mode-switch-small") { $amArgs += @("--phase-layers", "on") }
+        # The space set's gear / flaps case below needs an aircraft that wastes buttons. Which one does depends on the whole
+        # fleet: with the F-104G in it the planner takes one shift button less and none does. So this set plans without it.
+        $amLists = Join-Path $amData "GameData\DB\DCS"
+        if ($amSet -eq "space-dual-sticks") {
+            New-Item -Path $amLists -ItemType Directory -Force | Out-Null
+            Copy-Item (Join-Path (Split-Path -Parent $script:EngineExe) "DB\DCS\*") $amLists -Force
+            Remove-Item (Join-Path $amLists "F-104G.html") -Force
+        }
+        elseif (Test-Path $amLists) { Remove-Item $amLists -Recurse -Force }
         $amPlan = Run-Engine $amArgs
         Assert-True ($amPlan.ExitCode -eq 0) ("setup plan failed for " + $amSet + ": " + $amPlan.Output)
         $amCheck = Run-Engine @("setup", "check", "--plan", $amPlanFile, "--text")

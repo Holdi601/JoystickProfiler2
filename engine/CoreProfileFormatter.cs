@@ -11,13 +11,14 @@ namespace JoyPro
     // field existed: the same members in the same order with the same types, so a profile without them keeps its bytes
     // (old vs new engine, checked on a copy of a real profile) and every older JoyPro reads it as always. A relation with
     // extra binds gets the member too; an older JoyPro 2 skips it on reading (version tolerant serialization) and keeps
-    // the main bind.
+    // the main bind. The same for a relation's action without aircraft the load correction added (RelationItem.AutoAdded).
     internal static class ProfileFormatter
     {
         public static BinaryFormatter Writer()
         {
             SurrogateSelector selector = new SurrogateSelector();
-            selector.AddSurrogate(typeof(Relation), new StreamingContext(StreamingContextStates.All), new RelationSurrogate());
+            selector.AddSurrogate(typeof(Relation), new StreamingContext(StreamingContextStates.All), new OptionalMemberSurrogate(typeof(Relation), nameof(Relation.ExtraBinds), o => ((Relation)o).ExtraBinds != null && ((Relation)o).ExtraBinds.Count > 0));
+            selector.AddSurrogate(typeof(RelationItem), new StreamingContext(StreamingContextStates.All), new OptionalMemberSurrogate(typeof(RelationItem), nameof(RelationItem.AutoAdded), o => ((RelationItem)o).AutoAdded != null && ((RelationItem)o).AutoAdded.Count > 0));
             return new BinaryFormatter
             {
                 Binder = new LegacyJoyProSerializationBinder(),
@@ -30,19 +31,28 @@ namespace JoyPro
             return new BinaryFormatter { Binder = new LegacyJoyProSerializationBinder() };
         }
 
-        private sealed class RelationSurrogate : ISerializationSurrogate
+        // Writes every member of the type, the optional one only where it holds something.
+        private sealed class OptionalMemberSurrogate : ISerializationSurrogate
         {
-            private static readonly MemberInfo[] Members = FormatterServices.GetSerializableMembers(typeof(Relation), new StreamingContext(StreamingContextStates.All));
+            private readonly MemberInfo[] members;
+            private readonly string optional;
+            private readonly Func<object, bool> used;
+
+            public OptionalMemberSurrogate(Type type, string optional, Func<object, bool> used)
+            {
+                members = FormatterServices.GetSerializableMembers(type, new StreamingContext(StreamingContextStates.All));
+                this.optional = optional;
+                this.used = used;
+            }
 
             public void GetObjectData(object obj, SerializationInfo info, StreamingContext context)
             {
-                Relation relation = (Relation)obj;
-                object[] values = FormatterServices.GetObjectData(relation, Members);
-                bool hasExtras = relation.ExtraBinds != null && relation.ExtraBinds.Count > 0;
-                for (int i = 0; i < Members.Length; i++)
+                object[] values = FormatterServices.GetObjectData(obj, members);
+                bool writeOptional = used(obj);
+                for (int i = 0; i < members.Length; i++)
                 {
-                    FieldInfo field = (FieldInfo)Members[i];
-                    if (!hasExtras && field.Name == nameof(Relation.ExtraBinds))
+                    FieldInfo field = (FieldInfo)members[i];
+                    if (!writeOptional && field.Name == optional)
                         continue;
                     info.AddValue(field.Name, values[i], field.FieldType);
                 }

@@ -1030,7 +1030,7 @@ namespace JoyPro.Engine
                     string key = node.AIRCRAFT.Keys.FirstOrDefault(k => string.Equals(k, plane, StringComparison.OrdinalIgnoreCase));
                     if (key == null || !node.AIRCRAFT[key])
                         continue;
-                    node.AIRCRAFT[key] = false;
+                    node.SetAircraftActivity(key, false);
                     if (!changed.Contains(relation.NAME ?? string.Empty))
                         changed.Add(relation.NAME ?? string.Empty);
                 }

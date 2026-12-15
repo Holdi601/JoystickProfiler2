@@ -18,7 +18,13 @@ namespace JoyPro.Engine
     //   twin     an aircraft the catalog does not know (or whose rows are mostly gone): each command whose title (the
     //            game's tags and fillers removed, EngineIdMeanings.NormTitle) a catalogued aircraft of the same game has
     //            too gets that row's function, when at least 60 % of those rows agree; then the same words in another
-    //            order. One command per function and aircraft, the row's hotas / frequency / control copied.
+    //            order. One command per function and aircraft, the row's hotas / frequency / control copied. Every
+    //            catalogued aircraft that has the title votes, also those that do not use it for that function: a title
+    //            most of them have for something else ("Aircraft Bank Left" beside a real trim switch, "Auto Start") is
+    //            no match, and the function map does not bring it back (NotThatFunction). A match is sure when three
+    //            quarters of them, at least two or one related aircraft (a variant, the same maker: it shares a fifth of the
+    //            less common titles), agree and it is the function's only command; every other one, and every
+    //            function map match of such an aircraft, is to check (ToCheck): offered, never applied without a look.
     // The function map's rules (EngineAutoGroup.AddMapRows) fill the functions still open, as for every game without a
     // table. Used by Auto Group (so Fill and Expand find joins), the setup wizard (new relations, important functions)
     // and the aircraft lists (an installed module the catalog does not know is a target).
@@ -30,6 +36,15 @@ namespace JoyPro.Engine
         // Aircraft with fewer commands are layers and menus (EngineAutoGroup.AddMapRows uses the same bar).
         private const int MinCommands = 300;
         private const double TwinAgreement = 0.6;
+        // Of the catalogued aircraft that have the title at all: the share that uses it for the function.
+        private const double TwinShare = 0.5;
+        private const double SureShare = 0.75;
+        private const int SureAircraft = 2;
+        private const double RelatedShare = 0.2;
+        // A title this many aircraft have (a kneeboard, a view) says nothing about a relation between two of them.
+        private const int CommonTitle = 12;
+        // Aircraft with fewer catalog rows do not say what a title is not used for.
+        private const int MinVoterRows = 40;
 
         private static readonly string[] NoAircraftMarks = { "Camera", "Menu", "UiLayer", "_UI", "TrackIR", "AimingStation", "VoiceChat", "RadioVoIP", "Personal Weapon", "_easy" };
 
@@ -58,6 +73,12 @@ namespace JoyPro.Engine
         private static readonly object Sync = new object();
         private static List<Derived> cache;
         private static string cacheKey = string.Empty;
+        // "plane|action" matched by its title only, not surely; every title match; the aircraft the catalog does not know; "plane|action|slot"
+        // the other aircraft with the title do not use it for.
+        private static readonly HashSet<string> unsure = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly HashSet<string> twins = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly HashSet<string> newPlanes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly HashSet<string> notThat = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private static Dictionary<string, string> titles;
         private static string titlesFile = string.Empty;
 
@@ -69,6 +90,49 @@ namespace JoyPro.Engine
                 cacheKey = string.Empty;
                 titles = null;
                 titlesFile = string.Empty;
+                unsure.Clear();
+                twins.Clear();
+                newPlanes.Clear();
+                notThat.Clear();
+            }
+        }
+
+        // The match of this command is a guess by its title: offered to check, not applied by the automatic expand.
+        internal static bool ToCheck(string game, string plane, string action)
+        {
+            if (GameKey(game) != "DCS")
+                return false;
+            lock (Sync)
+                return unsure.Contains(plane + "|" + action);
+        }
+
+        // An aircraft the function catalog does not know: what a suggestion finds for it is to check as well.
+        internal static bool NewAircraft(string game, string plane)
+        {
+            if (GameKey(game) != "DCS")
+                return false;
+            lock (Sync)
+                return newPlanes.Contains(plane);
+        }
+
+        // Most aircraft with this command's title use it for something else than the function.
+        internal static bool NotThatFunction(string game, string plane, string action, string slot)
+        {
+            if (GameKey(game) != "DCS")
+                return false;
+            lock (Sync)
+                return notThat.Contains(plane + "|" + action + "|" + slot);
+        }
+
+        // A function map match of an aircraft the catalog does not know is to check.
+        internal static void NoteMapRow(string game, string plane, string action)
+        {
+            if (GameKey(game) != "DCS")
+                return;
+            lock (Sync)
+            {
+                if (newPlanes.Contains(plane) && !twins.Contains(plane + "|" + action))
+                    unsure.Add(plane + "|" + action);
             }
         }
 
@@ -275,6 +339,23 @@ namespace JoyPro.Engine
                 titleVotes.Add(TitleKey(pair.Value), pair.Key);
                 wordVotes.Add(WordsKey(pair.Value), pair.Key);
             }
+            // Who has a title at all (the aircraft the catalog knows well).
+            foreach (KeyValuePair<string, List<EngineRelationSuggest.Command>> plane in byPlane.Where(p => p.Key.StartsWith("DCS|", StringComparison.OrdinalIgnoreCase)))
+            {
+                string name = plane.Key.Substring(4);
+                int rowsLive;
+                if (!LooksLikeAircraft(name, plane.Value.Count) || !live.TryGetValue(plane.Key, out rowsLive) || rowsLive < MinVoterRows)
+                    continue;
+                foreach (EngineRelationSuggest.Command command in plane.Value)
+                {
+                    titleVotes.Have(TitleKey(command), name);
+                    wordVotes.Have(WordsKey(command), name);
+                }
+            }
+            unsure.Clear();
+            twins.Clear();
+            newPlanes.Clear();
+            notThat.Clear();
             foreach (KeyValuePair<string, List<EngineRelationSuggest.Command>> plane in byPlane.Where(p => p.Key.StartsWith("DCS|", StringComparison.OrdinalIgnoreCase)).OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
             {
                 string name = plane.Key.Substring(4);
@@ -284,6 +365,9 @@ namespace JoyPro.Engine
                 // Known aircraft keep their catalog (manual-checked); only one it does not know, or whose rows are mostly gone.
                 if (!LooksLikeAircraft(name, plane.Value.Count) || (all > 0 && alive * 2 >= all))
                     continue;
+                newPlanes.Add(name);
+                Dictionary<string, double> related = titleVotes.Related(plane.Value.Select(TitleKey), name, CommonTitle);
+                Dictionary<string, List<string>> slotActions = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
                 // The functions the aircraft has from its own rows stay as they are.
                 HashSet<string> ownSlots = covered.ContainsKey(plane.Key) ? new HashSet<string>(covered[plane.Key], StringComparer.OrdinalIgnoreCase) : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 HashSet<string> taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -293,14 +377,31 @@ namespace JoyPro.Engine
                     {
                         if (Contains(usedIds, plane.Key, command.Id) || taken.Contains(command.Id))
                             continue;
-                        List<KeyValuePair<string, CatalogRow>> slots = (words ? wordVotes : titleVotes).Slots(words ? WordsKey(command) : TitleKey(command), name, TwinAgreement);
+                        Vote vote = words ? wordVotes : titleVotes;
+                        string voteKey = words ? WordsKey(command) : TitleKey(command);
+                        List<KeyValuePair<string, CatalogRow>> slots = vote.Slots(voteKey, name, TwinAgreement);
                         bool any = false;
                         foreach (KeyValuePair<string, CatalogRow> slot in slots)
                         {
                             bool? axis = slotAxis(slot.Key);
                             if (!axis.HasValue || axis.Value != command.IsAxis || ownSlots.Contains(slot.Key))
                                 continue;
+                            int voters;
+                            double share = vote.Share(voteKey, slot.Key, name, out voters);
+                            if (share < TwinShare)
+                            {
+                                notThat.Add(name + "|" + command.Id + "|" + slot.Key);
+                                continue;
+                            }
                             any = true;
+                            twins.Add(name + "|" + command.Id);
+                            double kin;
+                            if (share < SureShare || (voters < SureAircraft && !(related.TryGetValue(slot.Value.Plane, out kin) && kin >= RelatedShare)))
+                                unsure.Add(name + "|" + command.Id);
+                            List<string> actions;
+                            if (!slotActions.TryGetValue(slot.Key, out actions))
+                                slotActions[slot.Key] = actions = new List<string>();
+                            actions.Add(command.Id);
                             result.Add(new Derived
                             {
                                 Game = "DCS", Plane = name, Slot = slot.Key, Action = command.Id, Status = TwinStatus, FromPlane = slot.Value.Plane, FromAction = slot.Value.Action
@@ -310,6 +411,9 @@ namespace JoyPro.Engine
                             taken.Add(command.Id);
                     }
                 }
+                // Several commands for one function: which one is the user's call.
+                foreach (List<string> actions in slotActions.Values.Where(a => a.Count > 1))
+                    unsure.UnionWith(actions.Select(a => name + "|" + a));
             }
             return result;
         }
@@ -318,6 +422,7 @@ namespace JoyPro.Engine
         private sealed class Vote
         {
             private readonly Dictionary<string, HashSet<string>> planes = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            private readonly Dictionary<string, HashSet<string>> having = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
             private readonly Dictionary<string, Dictionary<string, KeyValuePair<HashSet<string>, CatalogRow>>> slots = new Dictionary<string, Dictionary<string, KeyValuePair<HashSet<string>, CatalogRow>>>(StringComparer.Ordinal);
 
             public void Add(string key, CatalogRow row)
@@ -333,6 +438,48 @@ namespace JoyPro.Engine
                 if (!perSlot.TryGetValue(row.Slot, out entry))
                     perSlot[row.Slot] = entry = new KeyValuePair<HashSet<string>, CatalogRow>(new HashSet<string>(StringComparer.OrdinalIgnoreCase), row);
                 entry.Key.Add(row.Plane);
+            }
+
+            public void Have(string key, string plane)
+            {
+                HashSet<string> set;
+                if (!having.TryGetValue(key, out set))
+                    having[key] = set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                set.Add(plane);
+            }
+
+            // Per aircraft the catalog knows: the share of these titles it has too, the common ones left out.
+            public Dictionary<string, double> Related(IEnumerable<string> keys, string except, int common)
+            {
+                Dictionary<string, int> shared = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                int all = 0;
+                foreach (string key in keys.Distinct(StringComparer.Ordinal))
+                {
+                    HashSet<string> set;
+                    List<string> who = having.TryGetValue(key, out set) ? set.Where(p => !string.Equals(p, except, StringComparison.OrdinalIgnoreCase)).ToList() : new List<string>();
+                    if (who.Count > common)
+                        continue;
+                    all++;
+                    foreach (string plane in who)
+                        shared[plane] = (shared.ContainsKey(plane) ? shared[plane] : 0) + 1;
+                }
+                return shared.ToDictionary(p => p.Key, p => (double)p.Value / all, StringComparer.OrdinalIgnoreCase);
+            }
+
+            // The share of the other aircraft with the title that use it for the function, and how many do.
+            public double Share(string key, string slot, string except, out int voters)
+            {
+                voters = PerSlotPlanes(key, slot).Count(p => !string.Equals(p, except, StringComparison.OrdinalIgnoreCase));
+                HashSet<string> all;
+                int have = having.TryGetValue(key, out all) ? all.Union(planes[key], StringComparer.OrdinalIgnoreCase).Count(p => !string.Equals(p, except, StringComparison.OrdinalIgnoreCase)) : 0;
+                return have == 0 ? 1 : (double)voters / have;
+            }
+
+            private IEnumerable<string> PerSlotPlanes(string key, string slot)
+            {
+                Dictionary<string, KeyValuePair<HashSet<string>, CatalogRow>> perSlot;
+                KeyValuePair<HashSet<string>, CatalogRow> entry;
+                return slots.TryGetValue(key, out perSlot) && perSlot.TryGetValue(slot, out entry) ? entry.Key : new HashSet<string>();
             }
 
             // The functions at least share of the other aircraft with the title give it.

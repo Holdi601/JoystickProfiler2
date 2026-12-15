@@ -721,8 +721,18 @@ Aircraft, modules and game versions that come out after your JoyPro version work
   is found again by the title it had (`DB/Functions/catalog-titles.tsv`, written by `db catalog-titles`; a game update
   that renamed its ids keeps every join), and an aircraft the catalog does not know gets the function of each command
   whose title a catalogued aircraft of the game has too (when at least 60 % of those aircraft agree; then the same
-  words in another order). The function map's rules (synonyms, game terms, categories) fill the rest, as for every
-  game without a table. Auto Group, the Setup wizard, the important functions and the target list all use it.
+  words in another order). Every catalogued aircraft that has the title votes, also those that do not use it for the
+  function: a title most of them have beside the real switch ("Aircraft Bank Left", "Auto Start") is no match. The
+  function map's rules (synonyms, game terms, categories) fill the rest, as for every game without a table. Auto Group,
+  the Setup wizard, the important functions and the target list all use it.
+- **Sure or to check.** A match counts as sure when three quarters of the aircraft with the title agree, at least two of
+  them or one related aircraft (a variant, the same maker: it shares a fifth of the less common titles), and no other
+  command is there for the function. Everything else of such an aircraft says "matched by its title, please check": it
+  is in the plan with medium confidence, and the automatic expand leaves it in the review list.
+
+Measured with every DCS aircraft left out in turn (titles only, 71 aircraft): sure matches agree with the manual-checked
+catalog in 98 %. Titles alone find a bit less than half of an aircraft's functions, more for a variant of a known one;
+the rest comes with the aircraft's own rows in the function catalog.
 
 Tested with a copy of the F/A-18C's list under a new name with every id changed (a new aircraft) and with the F/A-18C's
 own list with every id changed (an update): the F-16C profile gets about as many joins and important functions on an
@@ -967,7 +977,12 @@ the next click. Since 2.6.2:
   a dry run, `sync diff`, `setup plan`) shows the corrected profile but leaves the file alone;
 - the correction report (`--correction-report`) has an `added` entry per aircraft switched on
   (`relation-item-auto-add`) next to the `left-out` ones, and a `db-plane-set` entry (`recorded` or `compared`, the new
-  aircraft).
+  aircraft);
+- the node remembers the aircraft this pass put in, on or off (`RelationItem.AutoAdded`), until you change their tick.
+  The pass only knows the id and takes the first relation that fits (the F-104G's thrust went into a relation for
+  propeller controls). [Expand](#expand-my-relations-to-a-new-aircraft-or-game) to that aircraft places the commands by their function, so its plan and its
+  apply take these entries out first; what you ticked yourself stays. An action that is switched off in a relation does
+  not count as used there, so Expand can put it into another one.
 
 **Repair for profiles 2.6.1 and earlier filled up**: `engine profile auto-added` reads the profile history: a step made
 by a change (not an undo, a restore, an import, a take-over or a builder like Auto Group) whose version has another DB

@@ -74,7 +74,7 @@ WARDOGS. `--planes` also takes a game id (`StarCitizen`, `X4`, `EliteDangerous`,
   (MSFS 2024's G1000 keys in the NS430 relations, its TDC vertical and canopy) and Auto Group's ignored mods are left
   out.
 - `<Game>.rejected.tsv`: old profile entries the manuals or game docs proved wrong. They are for guesses: a catalog
-  substitute or a function map row on that list is not used. What you put into your own relations is your style and
+  substitute or a function map row on that list is not used, nor proposed by the Setup wizard or Expand. What you put into your own relations is your style and
   counts even when the list rejects it (2.6.0).
 
 Every aircraft was checked against its own manual. The catalog is shipped with updates, so new aircraft arrive

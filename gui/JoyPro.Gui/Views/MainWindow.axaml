@@ -126,10 +126,13 @@
                                     </MenuFlyout>
                                 </Button.Flyout>
                             </Button>
-                            <Border Width="1" Margin="4,6" Background="{DynamicResource JP.Banner.TextBrush}" Opacity="0.35" />
-                            <Button Command="{Binding SetThemeLightCommand}" Classes="icon" Tag="{StaticResource Icon.Sun}" Content="{l:T 'Light'}" ToolTip.Tip="{l:T 'Light colors'}" />
-                            <Button Command="{Binding SetThemeDarkCommand}" Classes="icon" Tag="{StaticResource Icon.Moon}" Content="{l:T 'Dark'}" ToolTip.Tip="{l:T 'Dark colors'}" />
-                            <Button Command="{Binding SetThemeSystemCommand}" Classes="icon" Tag="{StaticResource Icon.Contrast}" Content="{l:T 'System'}" ToolTip.Tip="{l:T 'Follow the Windows setting'}" />
+                            <!-- Set once: not in Minimalist mode (Settings > Appearance has them too, GitHub #16). -->
+                            <StackPanel x:Name="BannerThemeButtons" Orientation="Horizontal" Spacing="6" IsVisible="{Binding !MinimalistMode}">
+                                <Border Width="1" Margin="4,6" Background="{DynamicResource JP.Banner.TextBrush}" Opacity="0.35" />
+                                <Button Command="{Binding SetThemeLightCommand}" Classes="icon" Tag="{StaticResource Icon.Sun}" Content="{l:T 'Light'}" ToolTip.Tip="{l:T 'Light colors'}" />
+                                <Button Command="{Binding SetThemeDarkCommand}" Classes="icon" Tag="{StaticResource Icon.Moon}" Content="{l:T 'Dark'}" ToolTip.Tip="{l:T 'Dark colors'}" />
+                                <Button Command="{Binding SetThemeSystemCommand}" Classes="icon" Tag="{StaticResource Icon.Contrast}" Content="{l:T 'System'}" ToolTip.Tip="{l:T 'Follow the Windows setting'}" />
+                            </StackPanel>
                         </StackPanel>
                     </Grid>
                     </ThemeVariantScope>
@@ -3676,6 +3679,50 @@
                                     </Grid>
                                 </Border>
 
+                                    <!-- A pressed control nothing is bound to (MainWindowViewModel.IdleInput.cs): search an action, Add makes
+                                         the relation on this input. -->
+                                    <Border x:Name="IdleInputCard" Classes="surface" Padding="12,8" IsVisible="{Binding ShowIdleInputCard}">
+                                        <StackPanel Spacing="6">
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                                <Border Classes="iconBadge"><PathIcon Data="{StaticResource Icon.Gamepad}" /></Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Classes="h3" Text="{Binding IdleInputTitle}" TextWrapping="Wrap" />
+                                                    <TextBlock Classes="caption" Text="{l:T 'Search what it should do. Add makes a relation on this control.'}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <Button Grid.Column="2" Classes="icon small ghost" Tag="{StaticResource Icon.Close}" Content="{l:T 'Close'}" Command="{Binding CloseIdleInputCommand}"
+                                                        VerticalAlignment="Top" ToolTip.Tip="{l:T 'Close this card; the control stays free'}" />
+                                            </Grid>
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                <TextBox x:Name="IdleInputSearchBox" Classes="search" Text="{Binding IdleInputSearchText}" Watermark="{l:T 'Search every game'}">
+                                                    <TextBox.KeyBindings>
+                                                        <KeyBinding Gesture="Enter" Command="{Binding SearchIdleInputCommand}" />
+                                                    </TextBox.KeyBindings>
+                                                </TextBox>
+                                                <Button Grid.Column="1" Classes="small" Content="{l:T 'Search'}" Command="{Binding SearchIdleInputCommand}" />
+                                            </Grid>
+                                            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsIdleInputSearching}" />
+                                            <TextBlock Classes="caption keep" Text="{Binding IdleInputStatus}" TextWrapping="Wrap" IsVisible="{Binding HasIdleInputStatus}" />
+                                            <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                                <ItemsControl x:Name="IdleInputSearchList" ItemsSource="{Binding IdleInputResults}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:BuilderSearchResultItem">
+                                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,1">
+                                                                <Border Classes="chip" VerticalAlignment="Center"><TextBlock Text="{Binding GameName}" /></Border>
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding IdTip}" />
+                                                                    <TextBlock Classes="caption" Text="{Binding PlanesText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PlanesTooltip}" />
+                                                                </StackPanel>
+                                                                <Button Grid.Column="2" Classes="small" Content="{l:T 'Add'}" VerticalAlignment="Center"
+                                                                        Command="{Binding #RootWindow.DataContext.AddIdleInputActionCommand}" CommandParameter="{Binding}"
+                                                                        ToolTip.Tip="{l:T 'Makes a relation with this action on the pressed control (Ctrl+Z undoes it)'}" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </StackPanel>
+                                    </Border>
+
                                     <Border Classes="emptyState" IsVisible="{Binding HasNoBindSelected}">
                                         <StackPanel Spacing="8" HorizontalAlignment="Center" MaxWidth="520">
                                             <PathIcon Classes="emptyIcon" Data="{StaticResource Icon.Gamepad}" />
@@ -3795,6 +3842,7 @@
                                                 </Grid>
                                                 <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBindPeekSearching}" />
                                                 <TextBlock Classes="caption" Text="{Binding BindPeekAddStatus}" TextWrapping="Wrap" IsVisible="{Binding HasBindPeekAddStatus}" />
+                                                <TextBlock Classes="caption keep" Text="{l:T 'Suggestions for this relation. Type to search every game.'}" TextWrapping="Wrap" IsVisible="{Binding IsBindPeekSuggesting}" />
                                                 <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                                     <ItemsControl x:Name="BindPeekSearchList" ItemsSource="{Binding BindPeekSearchResults}">
                                                         <ItemsControl.ItemTemplate>

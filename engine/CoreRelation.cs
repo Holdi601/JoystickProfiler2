@@ -17,6 +17,11 @@ namespace JoyPro
         // older nodes). The check "same id, different meaning" never proposes to take these out (EngineIdMeanings.Check).
         [OptionalField]
         public List<string> FromGameFiles;
+        // The aircraft the load correction put into the node by the id alone, on or off (an aircraft new in the command
+        // lists), that the user has not touched since: Expand places them by their function instead (EngineRelationExpand).
+        // Null or empty for every other node; such a node is written exactly as before (ProfileFormatter).
+        [OptionalField]
+        public List<string> AutoAdded;
 
         public RelationItem()
         {
@@ -52,7 +57,35 @@ namespace JoyPro
             copy.AllInputs = AllInputs == null ? new DCSInput[0] : AllInputs.Select(i => i == null ? null : i.Copy()).ToArray();
             copy.OtherInputs = OtherInputs == null ? new OtherGameInput[0] : OtherInputs.Select(i => i == null ? null : i.Copy()).ToArray();
             copy.FromGameFiles = FromGameFiles == null ? null : new List<string>(FromGameFiles);
+            copy.AutoAdded = AutoAdded == null ? null : new List<string>(AutoAdded);
             return copy;
+        }
+
+        // The load correction's own entry for an aircraft (no choice of the user).
+        internal void SetAutoAdded(string plane, bool activity)
+        {
+            SetAircraftActivity(plane, activity);
+            if (AutoAdded == null)
+                AutoAdded = new List<string>();
+            AutoAdded.Add(plane);
+        }
+
+        // Takes the correction's entries of these aircraft out again; false = the node had none.
+        internal bool DropAutoAdded(ICollection<string> planes)
+        {
+            List<string> drop = (AutoAdded ?? new List<string>()).Where(planes.Contains).ToList();
+            foreach (string plane in drop)
+                DeleteAircraftFromActivity(plane);
+            return drop.Count > 0;
+        }
+
+        private void ForgetAutoAdded(string plane)
+        {
+            if (AutoAdded == null)
+                return;
+            AutoAdded.RemoveAll(p => string.Equals(p, plane, StringComparison.OrdinalIgnoreCase));
+            if (AutoAdded.Count == 0)
+                AutoAdded = null;
         }
 
         // An import or take-over put this aircraft in from the user's own bind files.
@@ -89,6 +122,7 @@ namespace JoyPro
             if (AIRCRAFT == null)
                 AIRCRAFT = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
             AIRCRAFT[plane] = activity;
+            ForgetAutoAdded(plane);
             return true;
         }
 
@@ -98,6 +132,7 @@ namespace JoyPro
                 return;
             if (AIRCRAFT.ContainsKey(plane))
                 AIRCRAFT.Remove(plane);
+            ForgetAutoAdded(plane);
         }
 
         public List<string> GetActiveAircraftList()

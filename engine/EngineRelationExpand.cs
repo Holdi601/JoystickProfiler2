@@ -188,7 +188,25 @@ namespace JoyPro.Engine
             return set;
         }
 
-        // The profile's commands: "GAME|id|plane" (non-DCS: plane = game) -> the relation that has it.
+        // Takes the load correction's entries of the targets out of the relations (RelationItem.AutoAdded: an aircraft new
+        // in the command lists, put in by its id and never touched by the user): the plan places the commands itself.
+        // DCS only, the game with aircraft of its own (another game's action without an entry would count as on).
+        private static void DropAutoAdded(IEnumerable<string> targets)
+        {
+            HashSet<string> planes = new HashSet<string>(targets.Where(t => EngineRelationFill.GameOf(t) == "DCS").Select(EngineRelationFill.PlaneOf), StringComparer.OrdinalIgnoreCase);
+            foreach (Relation relation in InternalDataManagement.AllRelations.Values.Where(r => planes.Count > 0 && r != null && r.NODES != null))
+            {
+                bool dropped = false;
+                foreach (RelationItem node in relation.NODES.Where(n => n != null && n.AutoAdded != null && EngineRelationSuggest.GameKey(n.Game ?? string.Empty) == "DCS"))
+                    dropped |= node.DropAutoAdded(planes);
+                if (dropped)
+                    relation.RecalculateElementCount();
+            }
+        }
+
+        // The profile's commands: "GAME|id|plane" (non-DCS: plane = game) -> the relation that has it switched on. A
+        // switched-off one is not in use: the load correction puts a new aircraft switched off into every relation that
+        // has the id for another function (with the ids the modules share, the F-104G's thrust and brakes were "taken").
         private static Dictionary<string, string> UsedCommands()
         {
             Dictionary<string, string> used = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -199,10 +217,10 @@ namespace JoyPro.Engine
                     string game = EngineRelationSuggest.GameKey(node.Game ?? string.Empty);
                     if (game == "DCS")
                     {
-                        foreach (string plane in (node.AIRCRAFT ?? new Dictionary<string, bool>()).Keys)
+                        foreach (string plane in (node.AIRCRAFT ?? new Dictionary<string, bool>()).Where(p => p.Value).Select(p => p.Key))
                             used[SetupPlanner.CommandKey("DCS", node.ID, plane)] = pair.Key;
                     }
-                    else
+                    else if (node.AIRCRAFT == null || node.AIRCRAFT.Count == 0 || node.AIRCRAFT.Values.Any(a => a))
                     {
                         used[SetupPlanner.CommandKey(game, node.ID, game)] = pair.Key;
                     }
@@ -264,6 +282,8 @@ namespace JoyPro.Engine
                 EngineSetupWizard.CacheCatalog = true;
             try
             {
+                // What the load correction put in by the id alone is planned again, by the function.
+                DropAutoAdded(targets);
                 Dictionary<string, string> usedBefore = UsedCommands();
 
                 // 1. Joins: the relations whose function the target has too (Fill: catalog, suggestions, optionally AI).
@@ -790,6 +810,7 @@ namespace JoyPro.Engine
                             Why = "your relation of this function (Setup wizard planner)", Selected = true, Function = relation.Function, Category = relation.Category, Score = 90
                         };
                         line.Commands.AddRange(perTarget.Select(n => Command(n, relation)));
+                        NoteToCheck(line);
                         DescribeBind(line, profileName);
                         plan.Lines.Add(line);
                     }
@@ -834,6 +855,7 @@ namespace JoyPro.Engine
                     Groups = groups.TryGetValue(relation.Category, out learnedGroups) ? learnedGroups.ToList() : new List<string>()
                 };
                 created.Commands.AddRange(nodes.Select(n => Command(n, relation)));
+                NoteToCheck(created);
                 created.Targets.AddRange(nodes.Select(TargetOf).Distinct(StringComparer.OrdinalIgnoreCase));
                 plan.Lines.Add(created);
                 foreach (SetupNode node in nodes)
@@ -859,6 +881,16 @@ namespace JoyPro.Engine
                 line.Targets.AddRange(items.Select(ItemTarget).Distinct(StringComparer.OrdinalIgnoreCase));
                 plan.Lines.Add(line);
             }
+        }
+
+        // A command JoyPro knows by its title only (an aircraft newer than the function catalog) is to check: the
+        // automatic expand leaves it in the review list (EngineAutoExpand.Confident).
+        private static void NoteToCheck(EngineExpandLine line)
+        {
+            if (!line.Commands.Any(c => EngineCatalogFallback.ToCheck(c.Game, c.Plane, c.Id)))
+                return;
+            line.Confidence = "medium";
+            line.Why = (string.IsNullOrEmpty(line.Why) ? string.Empty : line.Why + "; ") + EngineRelationFill.ToCheckWhy;
         }
 
         private static EngineExpandCommand Command(SetupNode node, SetupPlanRelation relation)
@@ -1229,6 +1261,9 @@ namespace JoyPro.Engine
             Snapshot snapshot = dryRun ? Snapshot.Take() : null;
             try
             {
+                // (the plan placed these too: an id alone put the F-104G's thrust into the relation of a propeller control)
+                if (lines.Count > 0)
+                    DropAutoAdded(plan.Targets);
                 Dictionary<string, string> used = UsedCommands();
                 // Joins: the target's commands into his relations; name, groups, modifiers and bind stay.
                 foreach (IGrouping<string, EngineExpandLine> group in lines.Where(l => l.Kind == "join").GroupBy(l => l.Relation, StringComparer.OrdinalIgnoreCase))
@@ -1374,6 +1409,7 @@ namespace JoyPro.Engine
             private Dictionary<string, Modifier> modifiers;
             private readonly Dictionary<Relation, List<RelationItem>> nodes = new Dictionary<Relation, List<RelationItem>>();
             private readonly Dictionary<RelationItem, Dictionary<string, bool>> ticks = new Dictionary<RelationItem, Dictionary<string, bool>>();
+            private readonly Dictionary<RelationItem, List<string>> autoAdded = new Dictionary<RelationItem, List<string>>();
             private readonly Dictionary<Relation, List<string>> groups = new Dictionary<Relation, List<string>>();
             private readonly Dictionary<Relation, Bind> relationBinds = new Dictionary<Relation, Bind>();
 
@@ -1392,8 +1428,10 @@ namespace JoyPro.Engine
                     s.relationBinds[relation] = relation.bind;
                     foreach (RelationItem node in relation.NODES ?? new List<RelationItem>())
                     {
-                        if (node != null && !s.ticks.ContainsKey(node))
-                            s.ticks[node] = node.AIRCRAFT == null ? null : new Dictionary<string, bool>(node.AIRCRAFT);
+                        if (node == null || s.ticks.ContainsKey(node))
+                            continue;
+                        s.ticks[node] = node.AIRCRAFT == null ? null : new Dictionary<string, bool>(node.AIRCRAFT);
+                        s.autoAdded[node] = node.AutoAdded == null ? null : new List<string>(node.AutoAdded);
                     }
                 }
                 return s;
@@ -1418,6 +1456,8 @@ namespace JoyPro.Engine
                     pair.Key.bind = pair.Value;
                 foreach (KeyValuePair<RelationItem, Dictionary<string, bool>> pair in ticks)
                     pair.Key.AIRCRAFT = pair.Value;
+                foreach (KeyValuePair<RelationItem, List<string>> pair in autoAdded)
+                    pair.Key.AutoAdded = pair.Value;
                 foreach (Relation relation in relations.Values.Where(r => r != null))
                     relation.RecalculateElementCount();
             }

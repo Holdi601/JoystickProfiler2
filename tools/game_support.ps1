@@ -1,5 +1,5 @@
 # Writes docs/games/support.md, the game support page, from the engine's code and docs/games/support-notes.json:
-#   powershell -ExecutionPolicy Bypass -File tools\game_support.ps1 [-CheckOnly] [-Configuration Debug] [-Platform x64] [-EngineExePath <engine.exe>]
+#   powershell -ExecutionPolicy Bypass -File tools\game_support.ps1 [-CheckOnly] [-Configuration Release] [-Platform x64] [-EngineExePath <engine.exe>]
 #
 # The page comes from "engine games support --markdown --notes docs/games/support-notes.json": the feature marks from
 # the game integrations (interfaces, axis and settings models, watcher, telemetry, vJoy/Xbox modes, input limits,
@@ -8,7 +8,7 @@
 #              game without an entry, an unknown game or cell, a note that claims more than the code, a partial mark
 #              without a reason). The engine smoke test runs it.
 param(
-    [string]$Configuration = "Debug",
+    [string]$Configuration = "Release",
     [string]$Platform = "x64",
     [string]$EngineExePath = "",
     [switch]$CheckOnly

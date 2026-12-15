@@ -1723,6 +1723,7 @@ DCS	C-130J	d3009pnilunilcd39vd-1vpnilvunil	Nav Lights - Steady
 DCS	C-130J	d3010pnilunilcd39vd1vpnilvunil	Navigation Lights Brightness - BRIGHT
 DCS	C-130J	d3008pnilunilcd39vd0vpnilvunil	Exterior Lights Master - NORM
 DCS	C-130J	d3256pnilunilcd0vd1vpnilvunil	Flashlight
+DCS	C-130J	a2608cdnil	Nose Wheel Steering
 DCS	C-130J	d438pnilunilcdnilvdnilvpnilvunil	Night Vision Goggles
 DCS	C-130J	dnilp841unilcdnilvdnilvpnilvunil	Night Vision Goggles Gain Down
 DCS	C-130J	dnilp840unilcdnilvdnilvpnilvunil	Night Vision Goggles Gain Up
@@ -1942,6 +1943,7 @@ DCS	CH-47F	d3103pnilu3103cd4vd1vpnilvu0	MFD, Outboard MFD, T3
 DCS	CH-47F	d3104pnilu3104cd4vd1vpnilvu0	MFD, Outboard MFD, T4
 DCS	CH-47F	d3105pnilu3105cd4vd1vpnilvu0	MFD, Outboard MFD, T5
 DCS	CH-47F	d3106pnilu3106cd4vd1vpnilvu0	MFD, Outboard MFD, T6
+DCS	CH-47F	a3003cd23	Steering Control Knob - AXIS
 DCS	CH-47F	d438pnilunilcdnilvdnilvpnilvunil	Night Vision Goggles
 DCS	CH-47F	dnilp841unilcdnilvdnilvpnilvunil	Night Vision Goggles Gain Down
 DCS	CH-47F	dnilp840unilcdnilvdnilvpnilvunil	Night Vision Goggles Gain Up
@@ -2091,7 +2093,6 @@ DCS	Default	a2001cdnil	Pitch
 DCS	Default	a2002cdnil	Roll
 DCS	Default	a2003cdnil	Rudder
 DCS	Default	d101pnilunilcdnilvdnilvpnilvunil	Weapon Change
-DCS	Default	dnilp38u292cdnilvdnilvpnilvunil	Zoom out
 DCS	Default	a2004cdnil	Thrust
 DCS	Default	d245pnilunilcdnilvdnilvpnilvunil	Coordinates units change
 DCS	Default	dnilp96u215cdnilvdnilvpnilvunil	Trim: Nose Down
@@ -2099,6 +2100,121 @@ DCS	Default	dnilp93u215cdnilvdnilvpnilvunil	Trim: Left Wing Down
 DCS	Default	dnilp95u215cdnilvdnilvpnilvunil	Trim: Nose Up
 DCS	Default	dnilp94u215cdnilvdnilvpnilvunil	Trim: Right Wing Down
 DCS	Default	a2012cdnil	Zoom View
+DCS	F-104G	dnilp3680unilcd1vdnilvp1vunil	Airbrake On
+DCS	F-104G	d73pnilu73cdnilvdnilvpnilvunil	Airbrake
+DCS	F-104G	dnilp3681unilcd1vdnilvp1vunil	Airbrake Off
+DCS	F-104G	d3114pnilunilcd1vd0vpnilvunil	Anti-skid switch - OFF
+DCS	F-104G	d3114pnilunilcd1vd1vpnilvunil	Anti-skid switch - ON
+DCS	F-104G	d3219pnilu3219cd1vd1vpnilvu0	Altitude hold switch
+DCS	F-104G	d3220pnilu3220cd1vd1vpnilvu0	Mach hold switch
+DCS	F-104G	d3016pnilu3016cd1vd1vpnilvu0	Autopilot/APC disengage switch
+DCS	F-104G	d3218pnilu3218cd1vd1vpnilvu0	Engage switch
+DCS	F-104G	d3201pnilunilcd1vd0vpnilvunil	Pitch damper switch - OFF
+DCS	F-104G	d3201pnilunilcd1vd1vpnilvunil	Pitch damper switch - ON
+DCS	F-104G	d3203pnilunilcd1vd0vpnilvunil	Roll damper switch - OFF
+DCS	F-104G	d3203pnilunilcd1vd1vpnilvunil	Roll damper switch - ON
+DCS	F-104G	d3217pnilu3217cd1vd1vpnilvu0	Heading switch - NAV
+DCS	F-104G	d3205pnilunilcd1vd0vpnilvunil	Yaw damper switch - OFF
+DCS	F-104G	d3205pnilunilcd1vd1vpnilvunil	Yaw damper switch - ON
+DCS	F-104G	d3094pnilunilcd1vd0.99vpnilvunil	Canopy handle - OPEN/CLOSE
+DCS	F-104G	d3820pnilu3820cd1vd1vpnilvu0	Countermeasure release button
+DCS	F-104G	d3349pnilu3349cd1vd1vpnilvu0	Microphone button
+DCS	F-104G	d3605pnilu3605cd1vd1vpnilvu0	Communication menu - Ground Crew (Intercom)
+DCS	F-104G	d3340pnilunilcd1vd1vpnilvunil	Drag chute handle - Pull
+DCS	F-104G	d179pnilunilcdnilvdnilvpnilvunil	Communication menu
+DCS	F-104G	d83pnilunilcdnilvdnilvpnilvunil	Eject (3 times)
+DCS	F-104G	d72pnilunilcdnilvdnilvpnilvunil	Slat/Flap lever - one step up/down
+DCS	F-104G	d145pnilunilcdnilvdnilvpnilvunil	Slat/Flap lever - one step down
+DCS	F-104G	d146pnilunilcdnilvdnilvpnilvunil	Slat/Flap lever - one step up
+DCS	F-104G	dnilp37u291cdnilvdnilvpnilvunil	Zoom in
+DCS	F-104G	d68pnilunilcdnilvdnilvpnilvunil	Landing Gear Up/Down
+DCS	F-104G	d430pnilunilcdnilvdnilvpnilvunil	Landing Gear Up
+DCS	F-104G	d431pnilunilcdnilvdnilvpnilvunil	Landing Gear Down
+DCS	F-104G	d3314pnilunilcd1vd1.1vpnilvunil	Pylon jettison guard - OPEN
+DCS	F-104G	d3334pnilu3334cd1vd1vpnilvu0	External stores jettison button
+DCS	F-104G	d3311pnilu3311cd1vd1vpnilvu0	Pylon jettison switch
+DCS	F-104G	d3001pnilunilcd100vd1vpnilvunil	Kneeboard Next Page
+DCS	F-104G	d3002pnilunilcd100vd1vpnilvunil	Kneeboard Previous Page
+DCS	F-104G	d1587pnilunilcdnilvdnilvpnilvunil	Kneeboard ON/OFF
+DCS	F-104G	d3251pnilu3251cd1vd1vpnilvu0	Droppable stores release button (bomb button)
+DCS	F-104G	d3039pnilu3039cd1vd1vpnilvu0	Start switch 1 - START
+DCS	F-104G	d3981pnilunilcd1vd0vpnilvunil	Anti-collision light switch - OFF
+DCS	F-104G	d3981pnilunilcd1vd1vpnilvunil	Anti-collision light switch - ON
+DCS	F-104G	d3140pnilunilcd1vd0vpnilvunil	Landing-taxi light switch - OFF
+DCS	F-104G	d3140pnilunilcd1vd1vpnilvunil	Landing-taxi light switch - LANDING
+DCS	F-104G	d3140pnilunilcd1vd-1vpnilvunil	Landing-taxi light switch - TAXI
+DCS	F-104G	d3586pnilunilcd1vd0vpnilvunil	Exterior lights steady-off-flash switch - OFF
+DCS	F-104G	d3586pnilunilcd1vd-1vpnilvunil	Exterior lights steady-off-flash switch - STEADY
+DCS	F-104G	d3586pnilunilcd1vd1vpnilvunil	Exterior lights steady-off-flash switch - FLASH
+DCS	F-104G	d3256pnilunilcd0vd1vpnilvunil	Flashlight
+DCS	F-104G	dnilp3588unilcd1vdnilvp-1vunil	Interior flood knob - Counterclockwise
+DCS	F-104G	d3144pnilunilcd1vd0vpnilvunil	Storm lights switch - OFF
+DCS	F-104G	d3144pnilunilcd1vd1vpnilvunil	Storm lights switch - ON
+DCS	F-104G	dnilp3588unilcd1vdnilvp1vunil	Interior flood knob - Clockwise
+DCS	F-104G	dnilp3582unilcd1vdnilvp-1vunil	Interior instrument knob - Counterclockwise
+DCS	F-104G	dnilp3584unilcd1vdnilvp-1vunil	Interior console knob - Counterclockwise
+DCS	F-104G	dnilp3584unilcd1vdnilvp1vunil	Interior console knob - Clockwise
+DCS	F-104G	dnilp3582unilcd1vdnilvp1vunil	Interior instrument knob - Clockwise
+DCS	F-104G	a3920cdnil	Altitude set and range gate knob - Axis
+DCS	F-104G	d3397pnilunilcd1vd0vpnilvunil	Forward firing master arming switch - OFF
+DCS	F-104G	d3397pnilunilcd1vd1vpnilvunil	Forward firing master arming switch - ARMT & CAM
+DCS	F-104G	d3417pnilunilcd8vd0.6vpnilvunil	Radar mode selector - AG
+DCS	F-104G	d3015pnilu3015cd1vd1vpnilvu0	Nose wheel steering button
+DCS	F-104G	d8045pnilunilcd1vdnilvpnilvunil	Helmet glass
+DCS	F-104G	a8034cdnil	Pitch
+DCS	F-104G	d3232pnilunilcd1vd1vpnilvunil	Narrow scan switch - Forward
+DCS	F-104G	d3232pnilunilcd1vd0vpnilvunil	Narrow scan switch - Aft
+DCS	F-104G	a3922cdnil	Antenna tilt thumbwheel - Axis
+DCS	F-104G	dnilp3923unilcd8vdnilvp-0.2vunil	Antenna tilt thumbwheel - Down
+DCS	F-104G	dnilp3923unilcd8vdnilvp0.2vunil	Antenna tilt thumbwheel - Up
+DCS	F-104G	d3421pnilunilcd8vd1vpnilvunil	Range switch - 10-1000
+DCS	F-104G	d3421pnilunilcd8vd-1vpnilvunil	Range switch - 40-2000
+DCS	F-104G	d3014pnilu3014cd1vd1vpnilvu0	Radar action reject button
+DCS	F-104G	d3417pnilunilcd8vd1vpnilvunil	Radar mode selector - Clockwise
+DCS	F-104G	d3417pnilunilcd8vd0.3vpnilvunil	Radar mode selector - AA
+DCS	F-104G	d3417pnilunilcd8vd-1vpnilvunil	Radar mode selector - Counterclockwise
+DCS	F-104G	d3417pnilunilcd8vd0.1vpnilvunil	Radar mode selector - SBY
+DCS	F-104G	d3041pnilu3041cd1vd1vpnilvu0	Start switch 2 - START
+DCS	F-104G	a8035cdnil	Roll
+DCS	F-104G	a8036cdnil	Rudder
+DCS	F-104G	d3382pnilunilcd1vd0vpnilvunil	Armament mode selector switch - GUN
+DCS	F-104G	d3382pnilunilcd1vd-1vpnilvunil	Armament mode selector switch - MISSILE
+DCS	F-104G	d3376pnilunilcd1vd0.1vpnilvunil	External stores rotary selector switch - SAFE
+DCS	F-104G	dnilp38u292cdnilvdnilvpnilvunil	Zoom out
+DCS	F-104G	d3342pnilu3342cd1vd1vpnilvu0	Arresting hook release button
+DCS	F-104G	a2004cdnil	Thrust
+DCS	F-104G	d245pnilunilcdnilvdnilvpnilvunil	Info bar coordinate units toggle
+DCS	F-104G	d3250pnilu3250cd1vd1vpnilvu0	Trigger switch
+DCS	F-104G	dnilp96u215cdnilvdnilvpnilvunil	Trim: Nose Down
+DCS	F-104G	dnilp93u215cdnilvdnilvpnilvunil	Trim: Left Wing Down
+DCS	F-104G	dnilp95u215cdnilvdnilvpnilvunil	Trim: Nose Up
+DCS	F-104G	dnilp94u215cdnilvdnilvpnilvunil	Trim: Right Wing Down
+DCS	F-104G	d3003pnilu3003cd1vd-1vpnilvu0	Rudder trim switch - LEFT
+DCS	F-104G	d3004pnilu3004cd1vd1vpnilvu0	Rudder trim switch - RIGHT
+DCS	F-104G	d3626pnilunilcd1vd1vpnilvunil	EL-70/EL-73 power switch - PWR ON
+DCS	F-104G	d3480pnilunilcd1vd0.4vpnilvunil	Function selector switch - T/R NORM
+DCS	F-104G	dnilp36unilcdnilvdnilvpnilvunil	View Center
+DCS	F-104G	d7pnilunilcdnilvdnilvpnilvunil	F1 Cockpit view
+DCS	F-104G	d8pnilunilcdnilvdnilvpnilvunil	F2 Aircraft view
+DCS	F-104G	a2010cdnil	Absolute Camera Horizontal View
+DCS	F-104G	a2011cdnil	Absolute Camera Vertical View
+DCS	F-104G	d19pnilunilcdnilvdnilvpnilvunil	Lock View (cycle padlock)
+DCS	F-104G	dnilp31u209cdnilvdnilvpnilvunil	View down
+DCS	F-104G	dnilp30u209cdnilvdnilvpnilvunil	View up
+DCS	F-104G	dnilp28u209cdnilvdnilvpnilvunil	View left
+DCS	F-104G	dnilp29u209cdnilvdnilvpnilvunil	View right
+DCS	F-104G	d3383pnilu3383cd1vd1vpnilvu0	External stores selector button 1
+DCS	F-104G	d3384pnilu3384cd1vd1vpnilvu0	External stores selector button 2
+DCS	F-104G	d3385pnilu3385cd1vd1vpnilvu0	External stores selector button 3
+DCS	F-104G	d3386pnilu3386cd1vd1vpnilvu0	External stores selector button 4
+DCS	F-104G	d3382pnilunilcd1vd1vpnilvunil	Armament mode selector switch - ROCKET
+DCS	F-104G	d961pnilu962cdnilvdnilvpnilvunil	Wheel Brake Left On/Off
+DCS	F-104G	a2112cdnil	Wheel Brake Left
+DCS	F-104G	d963pnilu964cdnilvdnilvpnilvunil	Wheel Brake Right On/Off
+DCS	F-104G	a2113cdnil	Wheel Brake Right
+DCS	F-104G	d74pnilu75cdnilvdnilvpnilvunil	Wheel Brake On
+DCS	F-104G	a2101cdnil	Wheel Brakes
+DCS	F-104G	a2012cdnil	Zoom View
 DCS	F-14	d3757pnilu3757cd20vd1vpnilvu0	Afterburner Gate
 DCS	F-14	d3560pnilu3560cd62vd-1vpnilvu0	Jester Menu Down
 DCS	F-14	d3559pnilu3559cd62vd-1vpnilvu0	Jester Menu Left
@@ -2829,6 +2945,7 @@ DCS	F-16C_50	d3014pnilunilcd2vd-1vpnilvunil	Autopilot ROLL Switch - STRG SEL
 DCS	F-16C_50	d3003pnilu3003cd10vd-1vpnilvu0	Canopy Switch - CLOSE
 DCS	F-16C_50	d3002pnilunilcd10vd1vpnilvunil	Canopy Switch - OPEN
 DCS	F-16C_50	d3015pnilu3015cd16vd-1vpnilvu0	Countermeasures Management Switch - Aft
+DCS	F-16C_50	d3011pnilu3011cd32vd1vpnilvu0	CHAFF/FLARE Dispense Button
 DCS	F-16C_50	d3014pnilu3014cd16vd1vpnilvu0	Countermeasures Management Switch - Fwd
 DCS	F-16C_50	d3016pnilu3016cd16vd-1vpnilvu0	Countermeasures Management Switch - Left
 DCS	F-16C_50	d3017pnilu3017cd16vd1vpnilvu0	Countermeasures Management Switch - Right
@@ -2887,6 +3004,7 @@ DCS	F-16C_50	d3008pnilu3008cd12vd1vpnilvu0	MAL & IND LTS Switch - BRT/Center
 DCS	F-16C_50	dnilp3016unilcd12vdnilvp-0.3vunil	PRIMARY DATA ENTRY DISPLAY BRT Knob - CCW/Decrease
 DCS	F-16C_50	dnilp3016unilcd12vdnilvp0.3vunil	PRIMARY DATA ENTRY DISPLAY BRT Knob - CW/Increase
 DCS	F-16C_50	dnilp3014unilcd12vdnilvp0.3vunil	PRIMARY INST PNL BRT Knob - CW/Increase
+DCS	F-16C_50	a3028cd16	MAN RNG Knob
 DCS	F-16C_50	d3002pnilunilcd19vd0vpnilvunil	MASTER ARM Switch - OFF
 DCS	F-16C_50	d3002pnilunilcd19vd1vpnilvunil	MASTER ARM Switch - MASTER ARM
 DCS	F-16C_50	d3002pnilu3002cd19vd1vpnilvu0	MASTER ARM Switch (special) - MASTER ARM/OFF
@@ -2939,6 +3057,7 @@ DCS	F-16C_50	dnilp841unilcdnilvdnilvpnilvunil	Gain goggles down
 DCS	F-16C_50	dnilp840unilcdnilvdnilvpnilvunil	Gain goggles up
 DCS	F-16C_50	d3014pnilu3014cd7vd1vpnilvu0	ANTI-SKID Switch - PARKING BRAKE
 DCS	F-16C_50	a2001cdnil	Pitch
+DCS	F-16C_50	a3032cd16	ANT ELEV Knob
 DCS	F-16C_50	dnilp3034unilcd16vdnilvp-0.3vunil	ANT ELEV Knob - CCW
 DCS	F-16C_50	dnilp3033unilcd16vdnilvp0.3vunil	ANT ELEV Knob - CW
 DCS	F-16C_50	d3006pnilunilcd22vd1vpnilvunil	LEFT HDPT Switch - ON/OFF
@@ -10164,6 +10283,7 @@ FalconBMS	FalconBMS	AFCanopyClose	LEFT WALL: CANOPY - Close (Shortcut)
 FalconBMS	FalconBMS	AFCanopyOpen	LEFT WALL: CANOPY - Open (Shortcut)
 FalconBMS	FalconBMS	SimCMSDown	STICK: CMS Down
 FalconBMS	FalconBMS	SimECMOn	SHORT: Toggle Jammer
+FalconBMS	FalconBMS	SimSlapSwitch	LEFT WALL: SLAP Switch (ECM-PGRM # 5)
 FalconBMS	FalconBMS	SimCMSUp	STICK: CMS Up
 FalconBMS	FalconBMS	SimCMSLeft	STICK: CMS Left
 FalconBMS	FalconBMS	SimCMSRight	STICK: CMS Right
@@ -10218,6 +10338,7 @@ FalconBMS	FalconBMS	SimPrimaryConsoleLightCW	LIGHT: CONSOLES Knob (Primary) - St
 FalconBMS	FalconBMS	SimDedBrightnessCCW	LIGHT: DED Knob (Primary) - Step Down
 FalconBMS	FalconBMS	SimDedBrightnessCW	LIGHT: DED Knob (Primary) - Step Up
 FalconBMS	FalconBMS	SimInstrumentLightCW	LIGHT: INST PNL Knob (Primary) - Step Up
+FalconBMS	FalconBMS	axis/Range_Knob	Range Knob
 FalconBMS	FalconBMS	SimSafeMasterArm	MISC: MASTER ARM Switch - OFF
 FalconBMS	FalconBMS	SimArmMasterArm	MISC: MASTER ARM Switch - ON
 FalconBMS	FalconBMS	SimStepMasterArm	MISC: MASTER ARM Switch - Cycle

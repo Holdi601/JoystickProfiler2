@@ -65,7 +65,7 @@ DCS can show a page per aircraft on its kneeboard. JoyPro puts a list of your bu
 ## What JoyPro does for DCS
 
 - **Import**: every aircraft's binds on your sticks, throttles and pedals come into your profile, with your modifiers
-  and axis settings. By default the DCS default binds that are active on your devices come in too, so nothing gets
+  and axis settings. A button becomes one relation for all aircraft that use it. By default the DCS default binds that are active on your devices come in too, so nothing gets
   lost when you export again.
 - **Relations**: one relation is one function in every aircraft. "Weapon release" can be the pickle button in the
   F-16C and in the A-10C II, with one button on your stick.
@@ -79,6 +79,19 @@ DCS can show a page per aircraft on its kneeboard. JoyPro puts a list of your bu
 3. Press **Import now**. **See my relations** opens what came in.
 
 ![The Start page with your games](shot:start)
+
+## A new DCS module
+
+Did you install a new aircraft? Your buttons can go to it too.
+
+1. On the **Start** page, press **Update** on the DCS card once. JoyPro reads the new module's controls. DCS stays
+   closed.
+2. Open **Relations** and press **Expand to a new aircraft or game...**. Tick the aircraft and press **Make the plan**.
+3. Look at the plan, then press **Insert into profile**. See
+   [[page:how-do-i/expand-to-new-aircraft.html|Give a new aircraft or game my buttons]].
+
+New in JoyPro 2.7.13: the **F-104G Starfighter**. JoyPro knows its controls, so Expand, Auto Group and the Setup wizard
+put each one where its function belongs.
 
 ## Build and check relations
 
@@ -117,6 +130,8 @@ modifier list. Axis curves show in **Axis Tune** of the axis. Other aircraft you
 - **"DCS is running"**: close DCS (also the launcher's background process) and export again.
 - **An aircraft kept its old binds**: it was not ticked under **Aircraft...** on the DCS card, or the profile has no
   relation for it.
+- **One button has a relation for every aircraft**: an older JoyPro made them from your DCS binds. Press
+  **Check** in the bottom bar, then **Merge into one** on the card **One button has several relations**.
 - **A stick has binds you never made**: these are DCS's default binds on a device JoyPro did not write. Tick **Also
   clear my other devices**, or see *Default binds* below.
 - **Two identical devices**: DCS tells them apart by their instance ID; keep **Treat devices with the same name as one

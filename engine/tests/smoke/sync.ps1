@@ -166,6 +166,39 @@ try {
     [System.IO.File]::AppendAllText($profFile, "`r`n-- touched by the game`r`n")
     Assert-True ((SyncJson (Run-Engine @("--profile", $profB, "sync", "status", "--game", "DCS", "--path", $profRoot)).Output).Games[0].State -eq "changed") "a new change in the game is offered to B again."
 
+    # ---- DCS: a button moved in the game, taken over, and moved back (tester report on 2.7.7) ----------------------
+    # The take-over kept the list of what the last export wrote: the button moved back counted as "exported already",
+    # the one it left as "never exported", so nothing was offered and the change was accepted silently.
+    $backProfile = Join-Path $syncRoot "back.pr0file"
+    $backRoot = Join-Path $syncRoot "back-saved-games"
+    Run-Engine @("--profile", $backProfile, "relations", "add", "Back Fire", "--button", "--node", "DCS:d3001pnilunilcd2vd1vpnilvunil:F-16C_50", "--device", $syncStick, "--input", "JOY_BTN3", "--text") | Out-Null
+    Run-Engine @("--profile", $backProfile, "relations", "add", "Back Other", "--button", "--node", "DCS:d3002pnilunilcd2vd1vpnilvunil:F-16C_50", "--device", $syncStick, "--input", "JOY_BTN6", "--text") | Out-Null
+    Assert-True ((Run-Engine @("--profile", $backProfile, "dcs", "export", $backRoot, "--planes", "F-16C_50", "--text")).ExitCode -eq 0) "dcs export (moved back) failed."
+    $backFile = @(Get-ChildItem -Path (Join-Path $backRoot "Config\Input\F-16C_50\joystick") -Filter "*.diff.lua")[0].FullName
+    foreach ($step in @(@("JOY_BTN3", "JOY_BTN4"), @("JOY_BTN4", "JOY_BTN3"), @("JOY_BTN3", "JOY_BTN4"))) {
+        $backText = [System.IO.File]::ReadAllText($backFile)
+        Assert-True ($backText.Contains('"' + $step[0] + '"')) ("the game's file should hold " + $step[0] + ".")
+        [System.IO.File]::WriteAllText($backFile, $backText.Replace('"' + $step[0] + '"', '"' + $step[1] + '"'), $syncUtf8)
+        $backDiff = SyncJson (Run-Engine @("--profile", $backProfile, "sync", "diff", "--game", "DCS", "--path", $backRoot)).Output
+        $backAdded = @($backDiff.Changes | Where-Object { $_.Kind -eq "added" -and $_.Input -eq $step[1] })
+        $backRemoved = @($backDiff.Changes | Where-Object { $_.Kind -eq "removed" -and $_.Input -eq $step[0] })
+        Assert-True ($backAdded.Count -eq 1 -and $backRemoved.Count -eq 1 -and @($backDiff.Changes).Count -eq 2) ("moved in the game from " + $step[0] + " to " + $step[1] + ": both sides should be offered: " + ($backDiff | ConvertTo-Json -Depth 3))
+        # A move made in the game is no change the user made in JoyPro.
+        $backPend = SyncJson (Run-Engine @("--profile", $backProfile, "sync", "pending", "--game", "DCS", "--path", $backRoot)).Output
+        Assert-True (@($backPend.Actions | Where-Object { $_.Kind -eq "removed" }).Count -eq 0) ("a button moved in the game is not 'removed in JoyPro': " + ($backPend | ConvertTo-Json -Depth 3))
+        $backChoices = Join-Path $syncRoot "back-choices.json"
+        $backTarget = if ([string]$backAdded[0].Suggested -eq "new") { @{ Id = $backAdded[0].Id; Target = "new"; Name = $backAdded[0].NewRelationName } } else { @{ Id = $backAdded[0].Id; Target = $backAdded[0].Suggested } }
+        SyncChoices $backChoices @($backTarget, @{ Id = $backRemoved[0].Id; Target = $backRemoved[0].Suggested })
+        $backApply = Run-Engine @("--profile", $backProfile, "sync", "apply", "--game", "DCS", "--path", $backRoot, "--choices", $backChoices)
+        Assert-True ($backApply.ExitCode -eq 0) ("sync apply (moved back) failed: " + $backApply.Output)
+        Assert-True ((SyncJson (Run-Engine @("--profile", $backProfile, "sync", "pending", "--game", "DCS", "--path", $backRoot)).Output).Count -eq 0) "after the take-over nothing is pending."
+    }
+    # Ignored instead of taken over: the profile's button stays what the user wants in the game, and it is not asked again.
+    [System.IO.File]::WriteAllText($backFile, [System.IO.File]::ReadAllText($backFile).Replace('"JOY_BTN4"', '"JOY_BTN5"'), $syncUtf8)
+    Assert-True ((Run-Engine @("--profile", $backProfile, "sync", "accept", "--game", "DCS", "--path", $backRoot)).ExitCode -eq 0) "sync accept (moved back) failed."
+    Assert-True (@((SyncJson (Run-Engine @("--profile", $backProfile, "sync", "diff", "--game", "DCS", "--path", $backRoot)).Output).Changes).Count -eq 0) "an ignored move is not offered again."
+    Assert-True ((SyncJson (Run-Engine @("--profile", $backProfile, "sync", "pending", "--game", "DCS", "--path", $backRoot)).Output).Count -eq 0) "an ignored move is no change made in JoyPro."
+
     # ---- DCS: a new bind on a button other aircraft use joins that button's relation (tester report on 2.4.1) -------
     # Only the Hornet's file changes; "Shared Btn" binds JOY_BTN5 for the F-16 only. Up to 2.4.1 the take-over only
     # looked at relations of the changed aircraft and made a relation of its own; the DCS import "add to my profile"

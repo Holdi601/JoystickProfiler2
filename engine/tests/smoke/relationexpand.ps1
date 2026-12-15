@@ -249,6 +249,31 @@ try {
         Assert-ExpandKeptHisRelations $exCaseBefore (Get-ExpandState $exCaseProfile $case[0]) $case[1]
         Assert-Match (Run-Engine @("--profile", $exCaseProfile, "relations", "conflicts", "--text")).Output "Inputs that do two things: 0" ($case[1] + ": the expand made an input do two things.")
     }
+
+    # An aircraft no catalogued one is a copy of: the F-5E's list under a new name, the F-5E itself gone from the lists
+    # (the two cases above have the F/A-18C in the catalog, so they find themselves). Sure matches are right and the rest
+    # is to check: a title most aircraft use for something else ("Aircraft Bank Left" beside the trim switch, the mouse's
+    # cursor axes, "Auto Start") is no match, and nothing JoyPro only guessed is "high" (what the automatic expand applies).
+    New-ExpandSyntheticList (Join-Path $exLists "F-5E-3.html") (Join-Path $exLists "XF-90.html") 13
+    Remove-Item (Join-Path $exLists "F-5E-3*.html") -Force
+    $exOddPlanFile = Join-Path $exDir "newer-XF-90.json"
+    $exOddRun = Run-Engine @("--profile", $exBase, "relations", "expand", "--target", "DCS:XF-90", "--out-plan", $exOddPlanFile, "--text")
+    Assert-True ($exOddRun.ExitCode -eq 0) ("the unknown aircraft: the plan failed: " + $exOddRun.Output)
+    $exOddLines = @(([IO.File]::ReadAllText($exOddPlanFile) | ConvertFrom-Json).Lines | Where-Object { $_.Kind -ne "unplaced" })
+    $exOddSure = @($exOddLines | Where-Object { $_.Selected -and $_.Confidence -eq "high" -and -not $_.Conflict })
+    $exOddSureTitles = @($exOddSure | ForEach-Object { $_.Commands } | ForEach-Object { $_.Title })
+    $exOddTitles = @($exOddLines | ForEach-Object { $_.Commands } | ForEach-Object { $_.Title })
+    Write-Host ("  expand an unknown aircraft: " + $exOddSure.Count + " sure, " + ($exOddLines.Count - $exOddSure.Count) + " to check")
+    foreach ($title in @("Pitch", "Roll", "Rudder", "Weapon Release Button", "Elevator Trimmer Switch - PULL(CLIMB)")) {
+        Assert-True ($exOddSureTitles -contains $title) ("the unknown aircraft: '" + $title + "' is not a sure match: " + ($exOddSureTitles -join "; "))
+    }
+    foreach ($title in @("Aircraft Bank Left", "Aircraft Bank Right", "TDC Slew Horizontal (mouse)", "TDC Slew Vertical (mouse)", "Auto Start", "Auto Stop")) {
+        Assert-True ($exOddSureTitles -notcontains $title) ("the unknown aircraft: '" + $title + "' counts as a sure match.")
+    }
+    foreach ($title in @("Aircraft Bank Left", "Aircraft Bank Right")) {
+        Assert-True ($exOddTitles -notcontains $title) ("the unknown aircraft: '" + $title + "' is matched although the aircraft has a trim switch.")
+    }
+    Assert-True (@($exOddLines | Where-Object { $_.Confidence -eq "medium" -and $_.Why -match "please check" }).Count -gt 0) "the unknown aircraft: no line says it is to check."
     $env:JOYPRO_DATA_DIR = $exData
 
     # Wrong input.

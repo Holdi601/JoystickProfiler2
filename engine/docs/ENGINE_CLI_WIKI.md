@@ -7339,7 +7339,7 @@ engine relations conflicts [--keep <relation> --text
 ```
 
 ### `engine relations merge-copies [--dry-run] [--name <relation>]`
-What it does: Merges relations an import copied ('<name>__N' with the same device, input and modifiers as '<name>') back into one: aircraft, groups and per-aircraft tuning; one undo step. --dry-run lists them only.
+What it does: Merges relations an import copied ('<name>__N' with the same device, input and modifiers as '<name>') back into one: aircraft, groups and per-aircraft tuning; also relations of one button an import or a take-over made one per aircraft, still named after the game's command; one undo step. --dry-run lists them only.
 
 Arguments and example values:
 - `--dry-run`: Report what the command would do; nothing is written or changed.

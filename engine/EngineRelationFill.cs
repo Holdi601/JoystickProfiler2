@@ -164,6 +164,9 @@ namespace JoyPro.Engine
         // The run
         // ------------------------------------------------------------------------------------------------------
 
+        // A command of an aircraft newer than the function catalog, matched by its title (EngineCatalogFallback).
+        internal const string ToCheckWhy = "matched by its title, please check (an aircraft newer than JoyPro's catalog)";
+
         private sealed class Pair
         {
             public string Relation;
@@ -223,10 +226,12 @@ namespace JoyPro.Engine
                             string id = spec.Substring(game.Length + 1, spec.Length - game.Length - plane.Length - 2);
                             EngineRelationSuggest.Command command;
                             byKey.TryGetValue(game + "|" + id + "|" + plane, out command);
+                            bool toCheck = EngineCatalogFallback.ToCheck(game, plane, id);
                             pair.Rules.Add(new EngineFillAction
                             {
                                 Spec = spec, Game = game, Id = id, Title = EngineActionInfo.Readable(game, id, command != null ? command.Title : string.Empty), Category = command != null ? command.Category : string.Empty, Plane = plane,
-                                IsAxis = relation.ISAXIS, Source = "rules", Confidence = "high", Why = "same function in the manual-checked catalog (Auto Group)", Score = 100
+                                IsAxis = relation.ISAXIS, Source = "rules", Confidence = toCheck ? "medium" : "high",
+                                Why = toCheck ? ToCheckWhy : "same function in the manual-checked catalog (Auto Group)", Score = toCheck ? 80 : 100
                             });
                         }
                     }
@@ -243,6 +248,8 @@ namespace JoyPro.Engine
             List<string> leftovers = pairs.Where(p => p.Rules.Count == 0 && p.Evidence >= 3).Select(p => p.Relation).Distinct().ToList();
             List<string> targetGames = planes.Select(GameOf).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             int suggested = 0;
+            // Guesses the manuals rejected for the aircraft and function (DB\Functions\*.rejected.tsv), as in Auto Group.
+            HashSet<string> rejected = EngineAutoGroup.RejectedGuesses(EngineNlGroup.FunctionsFolder());
             foreach (string name in leftovers)
             {
                 if (suggestWatch.Elapsed.TotalSeconds > SuggestSeconds)
@@ -272,10 +279,12 @@ namespace JoyPro.Engine
                         Pair pair;
                         if (!pairByKey.TryGetValue(name + "|" + game + "|" + plane, out pair) || pair.Rules.Any(r => r.Id == s.Id))
                             continue;
+                        if (!string.IsNullOrEmpty(s.Function) && rejected.Contains(plane + "|" + s.Function + "|" + s.Id))
+                            continue;
                         pair.Rules.Add(new EngineFillAction
                         {
                             Spec = game + ":" + s.Id + ":" + plane, Game = game, Id = s.Id, Title = EngineActionInfo.Readable(game, s.Id, s.Title ?? string.Empty), Category = s.Category ?? string.Empty, Plane = plane, IsAxis = s.IsAxis,
-                            Source = "rules", Confidence = string.IsNullOrEmpty(s.Confidence) ? "medium" : s.Confidence, Why = s.Why ?? string.Empty, Score = s.Score,
+                            Source = "rules", Confidence = string.IsNullOrEmpty(s.Confidence) || (s.Confidence == "high" && EngineCatalogFallback.NewAircraft(pair.Game, pair.Plane)) ? "medium" : s.Confidence, Why = s.Why ?? string.Empty, Score = s.Score,
                             Function = s.Function ?? string.Empty
                         });
                     }
@@ -420,7 +429,7 @@ namespace JoyPro.Engine
 
         private static List<EngineFillAction> Combine(Pair pair)
         {
-            EngineFillAction rule = pair.Rules.FirstOrDefault();
+            EngineFillAction rule = pair.Rules.OrderByDescending(r => r.Score).FirstOrDefault();
             List<EngineFillAction> list = new List<EngineFillAction>();
             if (!pair.Asked)
             {

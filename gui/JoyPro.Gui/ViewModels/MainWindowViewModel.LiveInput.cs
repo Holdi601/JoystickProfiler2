@@ -323,6 +323,8 @@ public sealed partial class MainWindowViewModel
         {
             lastFollow = (device, input, -1);
             ShowFollowToast(T("{0} on {1}: nothing bound", label, deviceName));
+            // The Binds page: a card to put an action on it right away (MainWindowViewModel.IdleInput.cs).
+            ShowIdleInput(device, input);
             return;
         }
         int index = lastFollow is { } last && OverlayResolver.SameDevice(last.Device, device) &&
@@ -330,6 +332,7 @@ public sealed partial class MainWindowViewModel
             ? (last.Index + 1) % relations.Count
             : 0;
         lastFollow = (device, input, index);
+        LeaveIdleInput();
         (string relation, bool shifted) = relations[index];
         bool shown = IsRelationsStage ? FollowOnRelationsPage(relation) : FollowOnBindsPage(relation);
         string what = relation;

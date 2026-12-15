@@ -281,17 +281,19 @@
    "hand": "either",
    "identify": {
     "vidPids": [
-     "10F5:7004"
+     "10F5:7004",
+     "10F5:7001"
     ],
     "names": [
      "VelocityOne Flight",
      "Turtle Beach VelocityOne Flight"
     ],
-    "note": "Yoke (180 deg, Hall) + quadrant with trim wheel. Labels B1/B2, B5-B14, A/B/X/Y as printed on the device. Left/right handle POV taken as POV1/POV2. Levers left to right: speedbrake, throttle 1, throttle 2, flaps; plus trim wheel and a yaw axis (DirectInput axis names not known). Buttons 7, 8, 11, 12 and 31 are not placed. VID:PID 10F5:7004 and HID name not publicly confirmed either. Button numbering not confirmed by public documentation (originally derived from a local game configuration file); verify on a real device."
+    "note": "Yoke (180 deg, Hall) + quadrant with trim wheel. Labels B1/B2, B5-B14, A/B/X/Y as printed on the device. Left/right handle POV taken as POV1/POV2. Levers left to right: speedbrake, throttle 1, throttle 2, flaps; plus trim wheel and a yaw axis (DirectInput axis names not known). Buttons 7, 8, 11, 12 and 31 are not placed. VID:PID 10F5:7004 not publicly confirmed either; 10F5:7001 with the USB name 'Turtle Beach, VelocityOne Flight' from a user's USB server log of 2022 (virtualhere.com/node/3668). Button numbering not confirmed by public documentation (originally derived from a local game configuration file); verify on a real device."
    },
    "image": "https://cdn.shopify.com/s/files/1/0556/5795/5430/files/2-VelocityOneFlight.jpg",
    "productUrl": "https://www.turtlebeach.com/products/velocity-one-flight",
    "sources": [
+    "https://www.virtualhere.com/node/3668",
     "https://www.turtlebeach.com/products/velocity-one-flight"
    ],
    "confidence": "low",

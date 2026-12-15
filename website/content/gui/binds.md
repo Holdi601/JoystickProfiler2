@@ -44,6 +44,11 @@ relation bound to it. Press the same button again for the next relation on it. H
 doing?". It pauses while Record runs, while you type and while the device picture is open.
 :::
 
+:::tip A free button: start with the control
+Press a button that does nothing yet. A card shows "BTN 7 on your stick: nothing bound". Type what it should do, press
+Enter and click **Add**: JoyPro makes the relation on this button. Ctrl+Z undoes it.
+:::
+
 ![Follow input: a pressed button selects its relation](shot:binds-live)
 
 ### Three ways to bind
@@ -95,8 +100,8 @@ the response curve; Star Citizen: the axis's options), so you see the same curve
   export binds as JSON, save, merge another profile.
 
 **The selected bind** (right side): the device picture (small), relation, device, input, axis or button, the
-modifiers. **What it does** lists the relation's actions per game: **Add action...** searches every game and adds an
-action to this relation, the bin **Remove** takes one action out (it asks first; Ctrl+Z undoes it), **Move...** sends
+modifiers. **What it does** lists the relation's actions per game: **Add action...** lists suggestions for this relation and,
+once you type, searches every game; **Add** puts the action into the relation, the bin **Remove** takes one action out (it asks first; Ctrl+Z undoes it), **Move...** sends
 one action to another button and leaves the rest here, **Open in Relations** opens the relation in the editor.
 
 **Bind with your device**: **Record input**, **Cancel Record** (the x: it only stops the recording), **Clear Input** (the relation keeps its modifiers and
@@ -632,6 +637,19 @@ profile (`engine binds unbind`). In the game: no relation is on that button afte
 next relation on it (without modifiers first). Not while recording or typing. On by default; the same setting as on
 the Relations page and in Settings > Binds, kept across restarts.
 
+<!-- entry: SearchIdleInputCommand -->
+The card of a pressed control that nothing is bound to (**Follow input** on): type what the control should do; Enter or
+**Search** looks in every game, for buttons or axes as the control is one. Engine: [[cli:relations search]].
+
+<!-- entry: AddIdleInputActionCommand -->
+The card of a free control: **Add** makes a relation named after the action, with this action, bound to the pressed
+control, and selects it; **What it does** then takes more actions, **Modifiers** the modifiers. One undo step. Engine:
+[[cli:relations add]]. In the game: after the next export the control does this action.
+
+<!-- entry: CloseIdleInputCommand -->
+The card of a free control: **Close** takes the card away; the control stays free. It also goes when you press a control
+that is bound, unless you typed something into its search.
+
 <!-- entry: OpenMoveActionForBindCommand -->
 Right-click on a bind card: opens **Move to another button** with every action of the relation to pick from. Only the
 picked action (with its aircraft) moves to the new input you press or pick; the other actions stay on this one. One
@@ -774,8 +792,9 @@ page, where you change its actions.
 What it does: **Show** / **Hide** the relation's actions per game (title, aircraft, axis or button).
 
 <!-- entry: ToggleBindPeekAddCommand -->
-What it does: **Add action...** opens a search under the list, the same as in a relation window: type what the action
-does and press Enter or **Search**; **Close** hides the search again.
+What it does: **Add action...** opens a search under the list, the same as in a relation window. While nothing is typed it
+lists suggestions that fit this relation; type what the action does and press Enter or **Search** to look in every game.
+**Close** hides the search again.
 
 <!-- entry: SearchBindPeekActionsCommand -->
 What it does: searches every game for actions of the relation's kind (button or axis) that fit the typed words; Enter

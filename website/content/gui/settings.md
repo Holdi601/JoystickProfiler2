@@ -138,7 +138,7 @@ Three switches for a calmer JoyPro, all off at first and kept for the next start
 
 **Minimalist mode** leaves only **Relations**, **Binds**, **Export** and **Settings** in the bottom bar and hides the
 explaining texts, hints, tours and the pictures of devices and cockpits. Warnings, errors and the status line stay,
-and every input works as before. The other pages still open from a link; your games (import, export, undo) are in the
+and every input works as before. The color buttons leave the top bar (**Appearance** here has them). The other pages still open from a link; your games (import, export, undo) are in the
 top bar under **More > Your games (Start page)**.
 
 ![Minimalist mode: the Binds page with four pages in the bottom bar and no explaining texts or pictures](shot:binds-minimalist)

@@ -43,6 +43,9 @@ again** under the list. JoyPro reads the controls from the installed game (DCS d
 start). Then the new aircraft is in the list. When JoyPro notices it first, the card on the Start page has a **Read
 the controls** button.
 
+JoyPro may not know such an aircraft yet. Then it goes by the names of the commands. Some lines of the plan may say
+"matched by its title, please check". Look at these before you insert the plan, and untick what is wrong.
+
 ## Another grip for the new aircraft
 
 Do you fly the new aircraft with another grip on your stick base? Tick **I swap grips on this base between aircraft**
@@ -64,6 +67,7 @@ JoyPro makes the plan by itself. Nothing changes in your profile yet. A notice a
 add, for example "F-4E Phantom II: 41 commands ready to place, 3 to check".
 
 - **Insert into profile** puts the sure lines on your buttons in one step. Then **Undo** takes all of it back.
+- Lines JoyPro is not sure of are not inserted. They wait for you: press **Review** to see them.
 - **Review** opens this window with the plan, so you can check every line first.
 - **Not now** closes the notice. It comes again only when something new appears.
 
@@ -88,9 +92,14 @@ Aircraft you had before you ticked it are not touched. For them, use the window 
   follow your ticks.
 - Relations that are a button position (each aircraft uses the button for something else) are left to you.
 - Without a connected device JoyPro plans only the joins.
+- **By function, not by command id.** When JoyPro reads the controls of a new aircraft, it can already put some of its
+  commands into relations that have the same command id. Expand places these commands again, each where its function
+  belongs. What you ticked yourself stays.
 - **Newer than JoyPro.** An aircraft or game update JoyPro's function catalog does not know yet is matched by the names
-  of its commands: the same name in an aircraft JoyPro knows means the same function, and JoyPro's word list for
-  functions fills the rest. A game update that renamed its command ids keeps your joins too.
+  of its commands. JoyPro looks at every aircraft it knows that has a command of that name: when most of them use it for
+  the same function, the new aircraft's command gets that function too. JoyPro's word list for functions fills the rest.
+  A match that is not sure says "please check", and the automatic expand does not insert it. A game update that renamed
+  its command ids keeps your joins too.
 :::
 
 :::layer technical

@@ -218,6 +218,12 @@ removed). Before an import the GUI asks when something is pending (Export first 
 `sync diff` never offers such a bind as a game change (no take-over that undoes the user's own edit). Records written
 before 2.4.3 have no `ProfileKeys`: nothing is known until the next export (`Known` false).
 
+Taking over or ignoring changes made in the game (`sync apply`, `sync accept`, with a profile) brings that list up to
+date (2.7.13): a bind that came in from the game joins it, one that left the game and the profile goes. `sync diff`
+decides by the baseline (all the game had at the last record) and uses `ProfileKeys` only when the config could not be
+read then. Before 2.7.13 a button moved in the game, taken over and later moved back was accepted silently: the old
+button still counted as exported, the new one as never exported. Test: `smoke\sync.ps1` ("moved back").
+
 ## What counts as a change
 
 Only binds and axis tuning JoyPro manages:

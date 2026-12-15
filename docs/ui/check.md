@@ -21,7 +21,7 @@ Errors first (red, with their own icon), then warnings (amber), then notes:
 | One button runs two commands | error | one relation has two commands of the same aircraft (or game) on |
 | Other errors | error | the rest of the check's errors (a modifier button that is also a normal button, ...) |
 | Same command on two buttons | warning | one command of an aircraft is on in two relations: the game gets it on two buttons |
-| Copied relations | warning | an import made copies of a relation on the same button |
+| Copied relations | warning | an import made copies of a relation on the same button, or one relation per aircraft for one button |
 | Not written to the game | warning | "Only add" left a bind out: the game already uses the button for something else; or the game has no free place for another input of the command (Elite: Primary and Secondary in use) |
 | Notes | note | harmless, worth a look |
 

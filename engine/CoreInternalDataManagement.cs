@@ -1929,7 +1929,7 @@ namespace JoyPro
                             canActivate = false;
                             RecordAutoAddLeftOut(relation, item, "DCS", db.Plane, leftOut);
                         }
-                        item.AIRCRAFT[db.Plane] = canActivate;
+                        item.SetAutoAdded(db.Plane, canActivate);
                         if (canActivate)
                         {
                             NoteCorrectionActivated("DCS", item.ID, db.Plane, relation);
@@ -2054,7 +2054,7 @@ namespace JoyPro
                             canActivate = false;
                             RecordAutoAddLeftOut(relation, item, game, dbPlane, leftOut);
                         }
-                        item.AIRCRAFT[dbPlane] = canActivate;
+                        item.SetAutoAdded(dbPlane, canActivate);
                         if (canActivate)
                         {
                             NoteCorrectionActivated(game, item.ID, dbPlane, relation);

@@ -19,6 +19,8 @@ namespace JoyPro.Engine
         // Aircraft of the copies ("game|plane"), and those the relation gets that it did not have.
         public List<string> Aircraft { get; set; } = new List<string>();
         public int NewAircraft { get; set; }
+        // "copy": an import's "<name>__N"; "same-button": relations an import or take-over made per aircraft on one button.
+        public string Reason { get; set; } = "copy";
     }
 
     public sealed class EngineMergeCopiesResult
@@ -42,8 +44,11 @@ namespace JoyPro.Engine
     // aircraft, the groups, and each copy's axis tuning kept as the tuning of its aircraft (BindTuning.PlaneScope).
     // Within a copy family the same device under another instance GUID counts as the same device, unless two or more
     // of those GUIDs are connected at once (real twins); the merged bind is on the connected GUID when one is.
+    // Second kind (FindSameButton): a DCS import or a take-over up to 2.7.12 made one relation per aircraft for a button.
     internal static class EngineRelationMergeCopies
     {
+        private static readonly HashSet<string> ImportGroups = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "GENERATED", "DCS", "DCS World" };
+
         internal sealed class Member
         {
             public Relation Relation;
@@ -58,6 +63,7 @@ namespace JoyPro.Engine
             public List<Member> Copies = new List<Member>();
             public string Device;
             public EngineMergeCopiesFamily Family;
+            public bool SameButton;
         }
 
         // The copy families to merge (all, or the one of a relation name: "<name>" or one of its copies).
@@ -144,7 +150,140 @@ namespace JoyPro.Engine
                     plans.Add(plan);
                 }
             }
+            HashSet<string> used = new HashSet<string>(plans.SelectMany(p => p.Copies.Select(c => c.Relation.NAME).Concat(new[] { p.Target.NAME })), StringComparer.OrdinalIgnoreCase);
+            plans.AddRange(FindSameButton(relations, binds, used).Where(p => string.IsNullOrWhiteSpace(onlyName) ||
+                string.Equals(p.Target.NAME, onlyName.Trim(), StringComparison.OrdinalIgnoreCase) ||
+                p.Copies.Any(c => string.Equals(c.Relation.NAME, onlyName.Trim(), StringComparison.OrdinalIgnoreCase))));
             return plans;
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex NumberRegex =
+            new System.Text.RegularExpressions.Regex(@"^(?<base>.+?) \(\d+\)$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        private static string WithoutNumber(string name)
+        {
+            System.Text.RegularExpressions.Match m = NumberRegex.Match((name ?? string.Empty).Trim());
+            return m.Success ? m.Groups["base"].Value : (name ?? string.Empty).Trim();
+        }
+
+        // Relations on exactly the same input that an import or a take-over made one per aircraft: numbered ("Trigger",
+        // "Trigger (2)") or named after the game's command. A relation the user named is never merged away: users split a
+        // button by function on purpose ("A10 - DMS Down" next to "Radar Elevation Down"). It only takes in numbered copies
+        // of itself, and the command-named ones when it is the only such relation on the button. Nothing is merged that
+        // would give an aircraft a second command in one relation, nor axes with another tuning, nor relations with
+        // several inputs.
+        private static List<Plan> FindSameButton(Dictionary<string, Relation> relations, Dictionary<string, Bind> binds, HashSet<string> used)
+        {
+            Dictionary<string, List<Member>> byInput = new Dictionary<string, List<Member>>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, Relation> entry in relations)
+            {
+                Relation relation = entry.Value;
+                Bind bind;
+                if (relation == null || used.Contains(entry.Key) || MultiBind.HasExtras(relation))
+                    continue;
+                if (!binds.TryGetValue(entry.Key, out bind) || bind == null)
+                    bind = relation.bind;
+                if (bind == null || string.IsNullOrWhiteSpace(bind.Joystick) || string.IsNullOrWhiteSpace(relation.ISAXIS ? bind.JAxis : bind.JButton) || !ActivePlanes(relation).Any())
+                    continue;
+                string key = EngineDcsImport.FamilyKey(string.Empty, bind.Joystick, relation.ISAXIS ? bind.JAxis : bind.JButton, relation.ISAXIS, bind.AllReformers) +
+                             (relation.ISAXIS ? BindTuning.Base(bind).Format() : bind.doubleTap ? "2x" : string.Empty);
+                List<Member> list;
+                if (!byInput.TryGetValue(key, out list))
+                    byInput[key] = list = new List<Member>();
+                list.Add(new Member { Relation = relation, Bind = bind, Order = ActivePlanes(relation).Count() });
+            }
+
+            List<Plan> plans = new List<Plan>();
+            foreach (List<Member> members in byInput.Values.Where(m => m.Count > 1))
+            {
+                HashSet<Member> titled = new HashSet<Member>(members.Where(m => IsCommandTitle(m.Relation)));
+                // The user's names on this button, without numbers ("Stick Hat Up" for "Stick Hat Up (3)").
+                HashSet<string> own = new HashSet<string>(members.Where(m => !titled.Contains(m)).Select(m => WithoutNumber(m.Relation.NAME)), StringComparer.OrdinalIgnoreCase);
+
+                // The user's names first, unnumbered before numbered, then the one with the most aircraft: the others go into these.
+                List<Plan> homes = new List<Plan>();
+                foreach (Member m in members.OrderBy(m => titled.Contains(m) ? 1 : 0).ThenBy(m => NumberRegex.IsMatch(m.Relation.NAME) ? 1 : 0).ThenByDescending(m => m.Order)
+                             .ThenBy(m => m.Relation.NAME, StringComparer.OrdinalIgnoreCase))
+                {
+                    string name = WithoutNumber(m.Relation.NAME);
+                    Plan home = homes
+                        .Where(h => !Conflicts(h, m))
+                        .Select(h => new { Plan = h, Same = string.Equals(WithoutNumber(h.Target.NAME), name, StringComparison.OrdinalIgnoreCase) })
+                        .Where(h => h.Same || (own.Count <= 1 && titled.Contains(m)))
+                        .OrderByDescending(h => h.Same)
+                        .Select(h => h.Plan).FirstOrDefault();
+                    if (home == null)
+                        homes.Add(new Plan { Target = m.Relation, TargetBind = m.Bind, Device = m.Bind.Joystick, SameButton = true });
+                    else
+                        home.Copies.Add(m);
+                }
+                foreach (Plan plan in homes.Where(h => h.Copies.Count > 0))
+                {
+                    plan.Family = Describe(plan);
+                    plan.Family.Reason = "same-button";
+                    plans.Add(plan);
+                }
+            }
+            return plans.OrderBy(p => p.Target.NAME, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        // A relation as an import or a take-over makes it: DCS commands only, and every one of them has the relation's name as
+        // its title (without the number, and without the modifier's name in front: "IGM§Seat Height Down"). One the user
+        // collected commands of several titles in is their own, also when its name happens to be one of the titles.
+        private static bool IsCommandTitle(Relation relation)
+        {
+            string name = WithoutNumber(relation.NAME);
+            int modifier = name.LastIndexOf('§');
+            if (modifier >= 0)
+                name = name.Substring(modifier + 1).Trim();
+            bool any = false;
+            foreach (RelationItem node in relation.NODES ?? new List<RelationItem>())
+            {
+                if (node == null || node.AIRCRAFT == null || !node.AIRCRAFT.Any(p => p.Value))
+                    continue;
+                if (!string.Equals(string.IsNullOrWhiteSpace(node.Game) ? "DCS" : node.Game, "DCS", StringComparison.OrdinalIgnoreCase))
+                    return false;
+                foreach (string plane in node.AIRCRAFT.Where(p => p.Value).Select(p => p.Key))
+                {
+                    string title = InternalDataManagement.DcsTitleOrEmpty(node.ID, plane);
+                    if (title.Length == 0)
+                        continue;
+                    if (!string.Equals(title, name, StringComparison.OrdinalIgnoreCase) && !string.Equals(EngineReadableNames.DcsTitle(title), name, StringComparison.OrdinalIgnoreCase))
+                        return false;
+                    any = true;
+                }
+            }
+            return any;
+        }
+
+        // Whether an aircraft of the member has another command in the plan's relations already.
+        private static bool Conflicts(Plan plan, Member member)
+        {
+            Dictionary<string, HashSet<string>> there = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (Relation relation in new[] { plan.Target }.Concat(plan.Copies.Select(c => c.Relation)))
+            {
+                foreach (KeyValuePair<string, string> active in ActiveCommands(relation))
+                {
+                    HashSet<string> ids;
+                    if (!there.TryGetValue(active.Key, out ids))
+                        there[active.Key] = ids = new HashSet<string>(StringComparer.Ordinal);
+                    ids.Add(active.Value);
+                }
+            }
+            return ActiveCommands(member.Relation).Any(a => there.ContainsKey(a.Key) && there[a.Key].Any(id => id != a.Value));
+        }
+
+        // "game|aircraft" -> command id.
+        private static IEnumerable<KeyValuePair<string, string>> ActiveCommands(Relation relation)
+        {
+            foreach (RelationItem node in relation.NODES ?? new List<RelationItem>())
+            {
+                if (node == null || node.AIRCRAFT == null || string.IsNullOrWhiteSpace(node.ID))
+                    continue;
+                string game = string.IsNullOrWhiteSpace(node.Game) ? "DCS" : node.Game;
+                foreach (KeyValuePair<string, bool> plane in node.AIRCRAFT.Where(p => p.Value && !string.IsNullOrWhiteSpace(p.Key)))
+                    yield return new KeyValuePair<string, string>(game + "|" + plane.Key.Trim(), node.ID.Trim());
+            }
         }
 
         // "<name>" = 0, "<name>__N" = N.
@@ -296,6 +435,9 @@ namespace JoyPro.Engine
                         target.Groups = new List<string>();
                     foreach (string group in source.Groups ?? new List<string>())
                     {
+                        // The group an import or take-over gives its own relations says nothing about the user's.
+                        if (plan.SameButton && ImportGroups.Contains((group ?? string.Empty).Trim()))
+                            continue;
                         if (!string.IsNullOrWhiteSpace(group) && !target.Groups.Any(g => string.Equals(g, group, StringComparison.OrdinalIgnoreCase)))
                             target.Groups.Add(group.Trim());
                     }
@@ -324,7 +466,7 @@ namespace JoyPro.Engine
             sb.AppendLine("Binds: " + result.BindsBefore.ToString(CultureInfo.InvariantCulture) + " -> " + result.BindsAfter.ToString(CultureInfo.InvariantCulture));
             foreach (EngineMergeCopiesFamily family in result.Families)
             {
-                sb.AppendLine("- " + family.Relation + " | " + family.Device + " " + family.Input +
+                sb.AppendLine("- " + (family.Reason == "copy" ? string.Empty : "(" + family.Reason + ") ") + family.Relation + " | " + family.Device + " " + family.Input +
                               (family.Modifiers.Count > 0 ? " + " + string.Join(" + ", family.Modifiers) : string.Empty) +
                               " | copies=" + family.Copies.Count.ToString(CultureInfo.InvariantCulture) +
                               " | aircraft=" + family.Aircraft.Count.ToString(CultureInfo.InvariantCulture) +

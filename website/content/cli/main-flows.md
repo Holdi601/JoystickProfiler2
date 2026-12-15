@@ -49,7 +49,7 @@ DCS's defaults into `<aircraft>\joystick\<device>.diff.lua`, with JoyPro's `.jp`
 
 <!-- entry: dcs import -->
 :::layer beginner
-Reads the binds you already have in DCS into your JoyPro profile, one relation per function and button. Use it once
+Reads the binds you already have in DCS into your JoyPro profile, one relation per button for all aircraft. Use it once
 at the start, or after you changed binds inside DCS; nothing in DCS changes. The GUI's **Import** on the Start page
 runs it.
 
@@ -59,7 +59,7 @@ engine dcs import "C:\Users\Pilot\Saved Games\DCS" --merge --include-defaults --
 :::
 
 :::layer advanced
-Reads `Saved Games\DCS\Config\Input` (or `--path`) into the profile: one relation per function and input, modifiers
+Reads `Saved Games\DCS\Config\Input` (or `--path`) into the profile: one relation per input, modifiers
 from `modifiers.lua`, tuning from the files, names and groups from JoyPro's `.jp` files.
 
 - `--merge` adds to the open profile instead of replacing it.
@@ -74,6 +74,9 @@ from `modifiers.lua`, tuning from the files, names and groups from JoyPro's `.jp
   `--import-saturation-y` bring that axis setting into the profile.
 - `--only-connected true` skips devices that are not plugged in; `--merge-same-name` (default `true`) reads one
   device under several Windows IDs as one.
+- One button is one relation: binds of several aircraft on the same input go into one relation, also when the aircraft
+  name the command differently. Binds JoyPro exported before keep the relation they came from, and an aircraft's second
+  command on a button gets a relation of its own.
 - Safety: reads only; the profile is kept as the version "Before import from DCS" first.
 :::
 

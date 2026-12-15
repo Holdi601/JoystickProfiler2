@@ -1446,6 +1446,18 @@ namespace JoyPro.Engine
             Dictionary<string, Relation> byTitle = new Dictionary<string, Relation>(StringComparer.OrdinalIgnoreCase);
             // The names JoyPro's .jp metadata gives binds of this import: a readable name never takes one of them.
             HashSet<string> ownNames = new HashSet<string>(parsed.Where(p => p != null && !string.IsNullOrWhiteSpace(p.RelationName)).Select(p => p.RelationName.Trim()), StringComparer.OrdinalIgnoreCase);
+            // Input signature -> the relations on it (the joins below look only at these). The binds JoyPro has a name for
+            // come first, so a bind made in DCS on the same button finds their relation.
+            bool joinSameInput = options == null || options.JoinSameInput;
+            Dictionary<string, List<string>> onInput = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<string, Relation> entry in relations)
+            {
+                Bind there;
+                if (entry.Value != null && binds.TryGetValue(entry.Key, out there) && there != null)
+                    NoteOnInput(onInput, entry.Key, there.Joystick, entry.Value.ISAXIS, entry.Value.ISAXIS ? there.JAxis : there.JButton, there.AllReformers);
+            }
+            if (joinSameInput && ownNames.Count > 0)
+                parsed = parsed.OrderBy(p => p != null && !string.IsNullOrWhiteSpace(p.RelationName) ? 0 : 1).ToList();
             for (int i = 0; i < parsed.Count; i++)
             {
                 ParsedBind parsedBind = parsed[i];
@@ -1516,10 +1528,26 @@ namespace JoyPro.Engine
 
                 // Adding to the profile: a bind on an input one of the profile's relations already uses joins that
                 // relation (also when it holds the bind already) instead of becoming a second relation on the input.
-                if (preexisting != null && !parsedBind.IsDefault)
+                // A bind JoyPro has no name for (made in DCS) joins a relation of this import on its input too, so one
+                // button is one relation for all aircraft, not one per aircraft (tester report on 2.7.12). Binds with a
+                // name of JoyPro's keep their own relation: the user may have split a button on purpose.
+                bool unnamed = string.IsNullOrWhiteSpace(parsedBind.RelationName);
+                if (!parsedBind.IsDefault && (preexisting != null || (joinSameInput && unnamed)))
                 {
-                    string joinName = RelationToJoin(relations, binds, preexisting, parsedBind.Device, parsedBind.IsAxis, parsedBind.Key, parsedBind.Reformers,
-                        "DCS", new[] { parsedBind.Plane }, id => string.Equals(id, (parsedBind.Id ?? string.Empty).Trim(), StringComparison.Ordinal), parsedBind.Name);
+                    string joinName = null;
+                    List<string> there;
+                    if (onInput.TryGetValue(Games.GameProfileBridge.BuildSignature(parsedBind.Device, parsedBind.IsAxis, parsedBind.Key, parsedBind.Reformers), out there))
+                    {
+                        Dictionary<string, Relation> candidates = new Dictionary<string, Relation>(StringComparer.OrdinalIgnoreCase);
+                        foreach (string name in there)
+                        {
+                            Relation candidate;
+                            if (relations.TryGetValue(name, out candidate))
+                                candidates[name] = candidate;
+                        }
+                        joinName = RelationToJoin(candidates, binds, joinSameInput && unnamed ? null : preexisting, parsedBind.Device, parsedBind.IsAxis, parsedBind.Key, parsedBind.Reformers,
+                            "DCS", new[] { parsedBind.Plane }, id => string.Equals(id, (parsedBind.Id ?? string.Empty).Trim(), StringComparison.Ordinal), parsedBind.Name);
+                    }
                     Relation joined;
                     Bind joinedBind;
                     if (joinName != null && relations.TryGetValue(joinName, out joined) && joined != null && binds.TryGetValue(joinName, out joinedBind) && joinedBind != null)
@@ -1528,7 +1556,8 @@ namespace JoyPro.Engine
                         family[familyKey] = joined;
                         if (titleKey != null && !byTitle.ContainsKey(titleKey))
                             byTitle[titleKey] = joined;
-                        result.JoinedExistingRelations++;
+                        if (preexisting != null && preexisting.Contains(joinName))
+                            result.JoinedExistingRelations++;
                         continue;
                     }
                 }
@@ -1546,6 +1575,7 @@ namespace JoyPro.Engine
 
                 relations[relationName] = relation;
                 binds[relationName] = bind;
+                NoteOnInput(onInput, relationName, parsedBind.Device, parsedBind.IsAxis, parsedBind.Key, parsedBind.Reformers);
                 family[familyKey] = relation;
                 if (titleKey != null && !byTitle.ContainsKey(titleKey))
                     byTitle[titleKey] = relation;
@@ -1590,6 +1620,17 @@ namespace JoyPro.Engine
             InternalDataManagement.ResyncBindsToMods();
             InternalDataManagement.ResyncRelations();
             InternalDataManagement.RecalcFigures();
+        }
+
+        private static void NoteOnInput(Dictionary<string, List<string>> onInput, string relation, string device, bool isAxis, string input, IEnumerable<string> reformers)
+        {
+            if (string.IsNullOrWhiteSpace(device) || string.IsNullOrWhiteSpace(input))
+                return;
+            string signature = Games.GameProfileBridge.BuildSignature(device, isAxis, input, reformers);
+            List<string> names;
+            if (!onInput.TryGetValue(signature, out names))
+                onInput[signature] = names = new List<string>();
+            names.Add(relation);
         }
 
         private static readonly Regex CopySuffixRegex = new Regex(@"^(?<base>.+?)__(?<n>\d+)$", RegexOptions.Compiled);

@@ -124,8 +124,12 @@ public sealed class BindPeekEditTests
             await RelationBuilderTests.WaitForAsync(() => vm.BindPeekActionCount == 1);
 
             // Add action...: the relation window's search (every game, button relations get buttons).
+            // With nothing typed it lists the relation's suggestions.
             vm.ToggleBindPeekAddCommand.Execute(null);
             Assert.True(vm.ShowBindPeekAdd);
+            await RelationBuilderTests.WaitForAsync(() => vm.IsBindPeekSuggesting);
+            Assert.NotEmpty(vm.BindPeekSearchResults);
+            Assert.Contains(fake.Calls, c => AxisTuningTests.Seq(c, "relations", "suggest", "Flare", "--min", "medium"));
             vm.BindPeekSearchText = "flare";
             await vm.SearchBindPeekActionsCommand.ExecuteAsync(null);
             Assert.Contains("--button", fake.Calls.Last(c => AxisTuningTests.Seq(c, "relations", "search")));
@@ -265,6 +269,50 @@ public sealed class BindPeekEditRealEngineTests
         Assert.Single(Regex.Matches(canopy, "id="));
     }
 
+    // The control first (GitHub #16, 2.7.13): a pressed control nothing is bound to gets a card; Add makes the relation
+    // on it. A bound control closes the card, unless the user searches in it.
+    [Fact]
+    public async Task FreeControl_AddMakesTheRelationOnIt_UndoTakesItBack()
+    {
+        string? engine = FindEngine();
+        if (engine == null)
+            return;
+        using Folder folder = new();
+        string profile = folder.Profile();
+        Engine(engine, folder, "--profile", profile, "relations", "add", "Canopy", "--button", "--node", "MSFS2024:KEY_TOGGLE_AIRCRAFT_EXIT",
+            "--device", Panel, "--input", "JOY_BTN2");
+        MainWindowViewModel vm = folder.Vm(engine, profile);
+        await vm.RefreshRelationsCommand.ExecuteAsync(null);
+        await vm.RefreshBindsCommand.ExecuteAsync(null);
+        vm.CurrentStage = UiStage.Binds;
+        await Idle(vm);
+
+        vm.FollowInput(Panel, "JOY_BTN7");
+        Assert.True(vm.ShowIdleInputCard);
+        Assert.Contains("nothing bound", vm.IdleInputTitle);
+        // A bound control: the card goes and its row is selected.
+        vm.FollowInput(Panel, "JOY_BTN2");
+        Assert.False(vm.ShowIdleInputCard);
+        Assert.Equal("Canopy", vm.SelectedBind?.RelationName);
+
+        vm.FollowInput(Panel, "JOY_BTN7");
+        vm.IdleInputSearchText = "gear";
+        // While searching, a touched bound control does not take the card away.
+        vm.FollowInput(Panel, "JOY_BTN2");
+        Assert.True(vm.ShowIdleInputCard);
+        BuilderSearchResultItem gear = new("MSFS2024", "KEY_GEAR_TOGGLE", "Gear Toggle", string.Empty, false, ["MSFS2024"], [], string.Empty);
+        await vm.AddIdleInputActionCommand.ExecuteAsync(gear);
+        Assert.False(vm.ShowIdleInputCard);
+        Assert.Equal("Gear Toggle", vm.SelectedBind?.RelationName);
+        Assert.Equal("JOY_BTN7", vm.SelectedBind?.Input);
+        string made = Engine(engine, folder, "--profile", profile, "relations", "show", "Gear Toggle", "--text");
+        Assert.Contains("KEY_GEAR_TOGGLE", made);
+
+        await vm.UndoLastChangeCommand.ExecuteAsync(null);
+        await Idle(vm);
+        Assert.DoesNotContain(vm.Binds, b => b.RelationName == "Gear Toggle");
+    }
+
     [Fact]
     public void Render_BindsPage_FullyBound_PeekWithSearch_AndUnbound()
     {
@@ -295,6 +343,16 @@ public sealed class BindPeekEditRealEngineTests
                 AvaloniaRenderThread.Wait(RelationBuilderTests.WaitForAsync(() => vm.BindPeekActionCount == 2));
                 main.Settle();
                 Save(main.Render(), Path.Combine(outDir, "binds-peek-add.png"));
+
+                vm.ToggleBindPeekAddCommand.Execute(null);
+                vm.BindPeekSearchText = string.Empty;
+                vm.ToggleBindPeekAddCommand.Execute(null);
+                AvaloniaRenderThread.Wait(RelationBuilderTests.WaitForAsync(() => vm.BindPeekSearchResults.Count > 0 && !vm.IsBindPeekSearching));
+                vm.FollowInput("Panel {03725130-D2C1-11F0-8003-444553540000}", "JOY_BTN77");
+                vm.IdleInputSearchText = "flare";
+                AvaloniaRenderThread.Wait(vm.SearchIdleInputCommand.ExecuteAsync(null));
+                main.Settle();
+                Save(main.Render(), Path.Combine(outDir, "binds-free-control.png"));
             }
 
             MainWindowViewModel partly = AvaloniaRenderThread.Wait(RelationBuilderTests.CreateVmAsync(new BuilderFakeEngine(), "bind-peek-render-" + Guid.NewGuid().ToString("N")[..8] + ".pr0file"));

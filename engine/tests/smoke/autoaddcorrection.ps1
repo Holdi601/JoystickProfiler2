@@ -96,6 +96,41 @@ try {
     $aaAgainShow = Run-Engine @("--profile", $aaNew, "--load-corrections", "false", "relations", "show", "Pitch", "--text")
     Assert-Match $aaAgainShow.Output "(?m)id=a2001cdnil, aircraft=F-16C_50, FA-18C_hornet\r?$" "a second load switched on more aircraft."
 
+    # 2b. Expand places what that pass put in by the id alone: the new aircraft's thrust has the id of both relations, the
+    #     pass takes the first one, the plan the one of the function; the pass's entry gives way, also when expand
+    #     --apply is the first change after the new lists. What the user switched on himself stays.
+    $aaThrustPlanes = @($aaAll | Where-Object { $_ -ne "DCS`tF-104G" })
+    $aaThrustJson = New-AaProfileJson @{
+        "A propeller" = @(@("a2004cdnil", @("I-16")), @("a3026cd2", @("P-51D-30-NA", "TF-51D")));
+        "Throttle" = @(, @("a2004cdnil", @("Mirage-F1CE", "Mirage-F1EE", "Mirage-F1BE"))) } $aaThrustPlanes $null
+    $aaLoad = @("--load-corrections", "true", "--auto-add-db-items", "true", "--confirm-corrections", "false")
+    function Get-AaThrust([string]$File) {
+        return @("A propeller", "Throttle" | Where-Object {
+            (Run-Engine @("--profile", $File, "--load-corrections", "false", "relations", "show", $_, "--text")).Output -match "(?m)id=a2004cdnil, aircraft=[^\r\n]*F-104G" })
+    }
+    foreach ($aaCase in @("after another change", "as the first change", "chosen by the user")) {
+        $aaThrust = Join-Path $aaDir ("thrust-" + $aaCase.Replace(" ", "-") + ".pr0file")
+        [IO.File]::WriteAllText($aaThrust, $aaThrustJson, $aaUtf8)
+        if ($aaCase -ne "as the first change") {
+            $aaRun = Run-Engine (@("--profile", $aaThrust) + $aaLoad + @("relations", "group", "add", "Throttle", "Flight"))
+            Assert-True ($aaRun.ExitCode -eq 0) ("relations group add failed: " + $aaRun.Output)
+            Assert-SetEquivalent (Get-AaThrust $aaThrust) @("A propeller") "the pass put the new aircraft's thrust elsewhere (the case tests nothing)."
+        }
+        if ($aaCase -eq "chosen by the user") {
+            foreach ($aaTick in @("--off", "--on")) {
+                $aaRun = Run-Engine @("--profile", $aaThrust, "relations", "aircraft", "set", "A propeller", "--node", "DCS:a2004cdnil", $aaTick, "F-104G", "--text")
+                Assert-True ($aaRun.ExitCode -eq 0) ("relations aircraft set failed: " + $aaRun.Output)
+            }
+        }
+        $aaThrustPlan = Join-Path $aaDir "thrust-plan.json"
+        $aaRun = Run-Engine (@("--profile", $aaThrust) + $aaLoad + @("relations", "expand", "--target", "DCS:F-104G", "--out-plan", $aaThrustPlan, "--text"))
+        Assert-True ($aaRun.ExitCode -eq 0) ("relations expand failed: " + $aaRun.Output)
+        $aaRun = Run-Engine (@("--profile", $aaThrust) + $aaLoad + @("relations", "expand", "--apply", "--plan-file", $aaThrustPlan, "--text"))
+        Assert-True ($aaRun.ExitCode -eq 0) ("relations expand --apply failed: " + $aaRun.Output)
+        $aaExpected = if ($aaCase -eq "chosen by the user") { "A propeller" } else { "Throttle" }
+        Assert-SetEquivalent (Get-AaThrust $aaThrust) @($aaExpected) ("expand (" + $aaCase + ") has the new aircraft's thrust in the wrong relation.")
+    }
+
     # 3. The repair: a history built like the tester's (version 2: the command lists changed and the old pass switched
     #    on 17 aircraft in 'THROTTLE - SLIDER -HELO POWER BOTH' and more in two other relations, under the label of the
     #    user's click; version 3: the user switched one of them off himself).
