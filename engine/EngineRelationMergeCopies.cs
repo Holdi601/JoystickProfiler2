@@ -7,6 +7,13 @@ using JoyPro.Engine.Axis;
 
 namespace JoyPro.Engine
 {
+    public sealed class EngineMergeCopiesMember
+    {
+        public string Relation { get; set; } = string.Empty;
+        // "game|plane"
+        public List<string> Aircraft { get; set; } = new List<string>();
+    }
+
     public sealed class EngineMergeCopiesFamily
     {
         // The relation the copies go into ("<name>", else the lowest "<name>__N").
@@ -21,6 +28,8 @@ namespace JoyPro.Engine
         public int NewAircraft { get; set; }
         // "copy": an import's "<name>__N"; "same-button": relations an import or take-over made per aircraft on one button.
         public string Reason { get; set; } = "copy";
+        // Each relation with the aircraft it is for: the one that stays first, then its copies.
+        public List<EngineMergeCopiesMember> Members { get; set; } = new List<EngineMergeCopiesMember>();
     }
 
     public sealed class EngineMergeCopiesResult
@@ -64,6 +73,8 @@ namespace JoyPro.Engine
             public string Device;
             public EngineMergeCopiesFamily Family;
             public bool SameButton;
+            // The target's input the copies are on, when that is one of its extra inputs (null: its main input).
+            public Bind OnInput;
         }
 
         // The copy families to merge (all, or the one of a relation name: "<name>" or one of its copies).
@@ -170,23 +181,40 @@ namespace JoyPro.Engine
         // "Trigger (2)") or named after the game's command. A relation the user named is never merged away: users split a
         // button by function on purpose ("A10 - DMS Down" next to "Radar Elevation Down"). It only takes in numbered copies
         // of itself, and the command-named ones when it is the only such relation on the button. Nothing is merged that
-        // would give an aircraft a second command in one relation, nor axes with another tuning, nor relations with
-        // several inputs.
+        // would give an aircraft a second command in one relation, nor axes with another tuning. A relation with several
+        // inputs only takes in what it does on that input already (another aircraft would get its other inputs too). DCS's UI
+        // layer is no aircraft: its commands stay in relations of their own.
         private static List<Plan> FindSameButton(Dictionary<string, Relation> relations, Dictionary<string, Bind> binds, HashSet<string> used)
         {
             Dictionary<string, List<Member>> byInput = new Dictionary<string, List<Member>>(StringComparer.Ordinal);
+            // Commands JoyPro only knows from the user's own DCS files: their title may be the relation's name an export wrote.
+            HashSet<string> fromFiles = new HashSet<string>(DcsFoundCommands.Load().Select(e => (e.Plane ?? string.Empty).Trim() + "|" + (e.Id ?? string.Empty).Trim()), StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, List<Plan>> severalInputs = new Dictionary<string, List<Plan>>(StringComparer.Ordinal);
             foreach (KeyValuePair<string, Relation> entry in relations)
             {
                 Relation relation = entry.Value;
                 Bind bind;
-                if (relation == null || used.Contains(entry.Key) || MultiBind.HasExtras(relation))
+                if (relation == null || used.Contains(entry.Key))
                     continue;
+                if (MultiBind.HasExtras(relation))
+                {
+                    if (!binds.TryGetValue(entry.Key, out bind) || bind == null)
+                        bind = relation.bind;
+                    foreach (Bind input in MultiBind.ActiveBinds(relation, bind).Where(b => MultiBind.IsBound(relation, b)))
+                    {
+                        string inputKey = InputKey(relation, input);
+                        List<Plan> homesThere;
+                        if (!severalInputs.TryGetValue(inputKey, out homesThere))
+                            severalInputs[inputKey] = homesThere = new List<Plan>();
+                        homesThere.Add(new Plan { Target = relation, TargetBind = bind, Device = bind.Joystick, SameButton = true, OnInput = input });
+                    }
+                    continue;
+                }
                 if (!binds.TryGetValue(entry.Key, out bind) || bind == null)
                     bind = relation.bind;
                 if (bind == null || string.IsNullOrWhiteSpace(bind.Joystick) || string.IsNullOrWhiteSpace(relation.ISAXIS ? bind.JAxis : bind.JButton) || !ActivePlanes(relation).Any())
                     continue;
-                string key = EngineDcsImport.FamilyKey(string.Empty, bind.Joystick, relation.ISAXIS ? bind.JAxis : bind.JButton, relation.ISAXIS, bind.AllReformers) +
-                             (relation.ISAXIS ? BindTuning.Base(bind).Format() : bind.doubleTap ? "2x" : string.Empty);
+                string key = InputKey(relation, bind);
                 List<Member> list;
                 if (!byInput.TryGetValue(key, out list))
                     byInput[key] = list = new List<Member>();
@@ -194,22 +222,43 @@ namespace JoyPro.Engine
             }
 
             List<Plan> plans = new List<Plan>();
+            // Relations with several inputs first: what an import made beside them for an input they have already.
+            foreach (KeyValuePair<string, List<Plan>> several in severalInputs.OrderBy(e => e.Key, StringComparer.Ordinal))
+            {
+                List<Member> members;
+                if (!byInput.TryGetValue(several.Key, out members))
+                    continue;
+                foreach (Member m in members.ToList())
+                {
+                    Plan home = several.Value.FirstOrDefault(h => (IsImportMade(m, fromFiles) || SameBaseName(h.Target, m.Relation)) && Covers(h, m));
+                    if (home == null)
+                        continue;
+                    home.Copies.Add(m);
+                    members.Remove(m);
+                }
+                foreach (Plan plan in several.Value.Where(h => h.Copies.Count > 0))
+                {
+                    plan.Family = Describe(plan);
+                    plan.Family.Reason = "same-button";
+                    plans.Add(plan);
+                }
+            }
             foreach (List<Member> members in byInput.Values.Where(m => m.Count > 1))
             {
-                HashSet<Member> titled = new HashSet<Member>(members.Where(m => IsCommandTitle(m.Relation)));
+                HashSet<Member> titled = new HashSet<Member>(members.Where(m => IsImportMade(m, fromFiles)));
                 // The user's names on this button, without numbers ("Stick Hat Up" for "Stick Hat Up (3)").
                 HashSet<string> own = new HashSet<string>(members.Where(m => !titled.Contains(m)).Select(m => WithoutNumber(m.Relation.NAME)), StringComparer.OrdinalIgnoreCase);
 
                 // The user's names first, unnumbered before numbered, then the one with the most aircraft: the others go into these.
                 List<Plan> homes = new List<Plan>();
-                foreach (Member m in members.OrderBy(m => titled.Contains(m) ? 1 : 0).ThenBy(m => NumberRegex.IsMatch(m.Relation.NAME) ? 1 : 0).ThenByDescending(m => m.Order)
+                foreach (Member m in members.OrderBy(m => own.Contains(WithoutNumber(m.Relation.NAME)) ? 0 : 1).ThenBy(m => NumberRegex.IsMatch(m.Relation.NAME) ? 1 : 0).ThenByDescending(m => m.Order)
                              .ThenBy(m => m.Relation.NAME, StringComparer.OrdinalIgnoreCase))
                 {
                     string name = WithoutNumber(m.Relation.NAME);
                     Plan home = homes
                         .Where(h => !Conflicts(h, m))
                         .Select(h => new { Plan = h, Same = string.Equals(WithoutNumber(h.Target.NAME), name, StringComparison.OrdinalIgnoreCase) })
-                        .Where(h => h.Same || (own.Count <= 1 && titled.Contains(m)))
+                        .Where(h => h.Same || (titled.Contains(m) && ((own.Count <= 1 && OnlyUiLayer(h.Plan.Target) == OnlyUiLayer(m.Relation)) || Covers(h.Plan, m))))
                         .OrderByDescending(h => h.Same)
                         .Select(h => h.Plan).FirstOrDefault();
                     if (home == null)
@@ -227,10 +276,68 @@ namespace JoyPro.Engine
             return plans.OrderBy(p => p.Target.NAME, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
+        // Commands of DCS's UI layer ("End mission", "recenter VR Headset") work beside every aircraft's own: never what the
+        // button does "in another aircraft".
+        private static bool OnlyUiLayer(Relation relation)
+        {
+            return ActivePlanes(relation).All(p => string.Equals(p.Value, "UiLayer", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static string InputKey(Relation relation, Bind bind)
+        {
+            return EngineDcsImport.FamilyKey(string.Empty, bind.Joystick, relation.ISAXIS ? bind.JAxis : bind.JButton, relation.ISAXIS, bind.AllReformers) +
+                   (relation.ISAXIS ? BindTuning.Base(bind).Format() : bind.doubleTap ? "2x" : string.Empty);
+        }
+
+        private static bool SameBaseName(Relation a, Relation b)
+        {
+            return string.Equals(WithoutNumber(a.NAME), WithoutNumber(b.NAME), StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Whether the plan's relation does everything the member does on this input already, for the same aircraft and with
+        // the same axis tuning: the member adds nothing and can go.
+        private static bool Covers(Plan plan, Member member)
+        {
+            HashSet<string> there = new HashSet<string>(ActiveCommands(plan.Target).Select(a => a.Key + "|" + a.Value), StringComparer.OrdinalIgnoreCase);
+            List<KeyValuePair<string, string>> commands = ActiveCommands(member.Relation).ToList();
+            if (commands.Count == 0 || commands.Any(a => !there.Contains(a.Key + "|" + a.Value)))
+                return false;
+            if (!member.Relation.ISAXIS)
+                return true;
+            foreach (KeyValuePair<string, string> plane in ActivePlanes(member.Relation))
+            {
+                AxisTuning mine = BindTuning.ResolveWithoutDetent(member.Bind, plane.Key, plane.Value).Tuning;
+                AxisTuning theirs = BindTuning.ResolveWithoutDetent(plan.OnInput ?? plan.TargetBind, plane.Key, plane.Value).Tuning;
+                if ((mine == null ? string.Empty : mine.Format()) != (theirs == null ? string.Empty : theirs.Format()))
+                    return false;
+            }
+            return true;
+        }
+
+        // A relation an import or a take-over made: named after the game's command (IsCommandTitle), or, when the command
+        // list has another title for it (DCS renames commands between versions and modules), one command in an import's
+        // group whose name is the title the game's file had for it. A command the list does not have at all says nothing (an
+        // export writes the relation's own name for it), so that relation counts as the user's.
+        private static bool IsImportMade(Member member, HashSet<string> fromFiles)
+        {
+            Relation relation = member.Relation;
+            if (IsCommandTitle(relation, fromFiles))
+                return true;
+            List<string> groups = (relation.Groups ?? new List<string>()).Where(g => !string.IsNullOrWhiteSpace(g)).Select(g => g.Trim()).ToList();
+            if (groups.Count == 0 || groups.Any(g => !ImportGroups.Contains(g)))
+                return false;
+            string info = (member.Bind.AdditionalImportInfo ?? string.Empty).Trim();
+            List<KeyValuePair<string, string>> commands = ActiveCommands(relation).ToList();
+            return info.Length > 0 && string.Equals(info, WithoutNumber(relation.NAME), StringComparison.OrdinalIgnoreCase) &&
+                   commands.All(c => KnownTitle(c.Value, c.Key.Substring(c.Key.IndexOf('|') + 1), fromFiles).Length > 0) &&
+                   commands.All(c => c.Key.StartsWith("DCS|", StringComparison.OrdinalIgnoreCase)) &&
+                   commands.Select(c => c.Value).Distinct(StringComparer.Ordinal).Count() == 1;
+        }
+
         // A relation as an import or a take-over makes it: DCS commands only, and every one of them has the relation's name as
         // its title (without the number, and without the modifier's name in front: "IGM§Seat Height Down"). One the user
         // collected commands of several titles in is their own, also when its name happens to be one of the titles.
-        private static bool IsCommandTitle(Relation relation)
+        private static bool IsCommandTitle(Relation relation, HashSet<string> fromFiles)
         {
             string name = WithoutNumber(relation.NAME);
             int modifier = name.LastIndexOf('§');
@@ -245,7 +352,7 @@ namespace JoyPro.Engine
                     return false;
                 foreach (string plane in node.AIRCRAFT.Where(p => p.Value).Select(p => p.Key))
                 {
-                    string title = InternalDataManagement.DcsTitleOrEmpty(node.ID, plane);
+                    string title = KnownTitle(node.ID, plane, fromFiles);
                     if (title.Length == 0)
                         continue;
                     if (!string.Equals(title, name, StringComparison.OrdinalIgnoreCase) && !string.Equals(EngineReadableNames.DcsTitle(title), name, StringComparison.OrdinalIgnoreCase))
@@ -254,6 +361,12 @@ namespace JoyPro.Engine
                 }
             }
             return any;
+        }
+
+        // The command list's own title ("" when it has none, or knows the command only from the user's files).
+        private static string KnownTitle(string id, string plane, HashSet<string> fromFiles)
+        {
+            return fromFiles.Contains((plane ?? string.Empty).Trim() + "|" + (id ?? string.Empty).Trim()) ? string.Empty : InternalDataManagement.DcsTitleOrEmpty(id, plane);
         }
 
         // Whether an aircraft of the member has another command in the plan's relations already.
@@ -364,18 +477,39 @@ namespace JoyPro.Engine
         {
             HashSet<string> before = new HashSet<string>(ActivePlanes(plan.Target).Select(p => p.Key + "|" + p.Value), StringComparer.OrdinalIgnoreCase);
             HashSet<string> copies = new HashSet<string>(plan.Copies.SelectMany(c => ActivePlanes(c.Relation)).Select(p => p.Key + "|" + p.Value), StringComparer.OrdinalIgnoreCase);
+            Bind shown = plan.OnInput ?? plan.TargetBind;
             return new EngineMergeCopiesFamily
             {
                 Relation = plan.Target.NAME,
                 Copies = plan.Copies.Select(c => c.Relation.NAME).ToList(),
-                Device = plan.Device ?? string.Empty,
-                Input = (plan.Target.ISAXIS ? plan.TargetBind.JAxis : plan.TargetBind.JButton) ?? string.Empty,
+                Device = (plan.OnInput != null ? plan.OnInput.Joystick : plan.Device) ?? string.Empty,
+                Input = (plan.Target.ISAXIS ? shown.JAxis : shown.JButton) ?? string.Empty,
                 IsAxis = plan.Target.ISAXIS,
-                Modifiers = (plan.TargetBind.AllReformers ?? new List<string>())
+                Modifiers = (shown.AllReformers ?? new List<string>())
                     .Select(r => (r ?? string.Empty).Split('§')[0].Trim()).Where(r => r.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
                 Aircraft = copies.Union(before, StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase).ToList(),
-                NewAircraft = copies.Count(c => !before.Contains(c))
+                NewAircraft = copies.Count(c => !before.Contains(c)),
+                Members = new[] { plan.Target }.Concat(plan.Copies.Select(c => c.Relation)).Select(r => new EngineMergeCopiesMember
+                {
+                    Relation = r.NAME,
+                    Aircraft = ActivePlanes(r).Select(p => p.Key + "|" + p.Value).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a, StringComparer.OrdinalIgnoreCase).ToList()
+                }).ToList()
             };
+        }
+
+        // After a DCS import: the relations it made for one button go together (JoyPro's own marks in the game's files bring
+        // back the names of a profile that had a button split per aircraft, also after a fresh import). Relations the
+        // profile had before (merge) are only a home for new ones; their own copies wait for the check's "Merge into one".
+        internal static int JoinImported(ICollection<string> before)
+        {
+            List<Plan> plans = Find().Where(p => p.SameButton).ToList();
+            if (before != null && before.Count > 0)
+            {
+                foreach (Plan plan in plans)
+                    plan.Copies.RemoveAll(c => before.Contains(c.Relation.NAME));
+                plans = plans.Where(p => p.Copies.Count > 0).ToList();
+            }
+            return plans.Count == 0 ? 0 : Apply(plans);
         }
 
         // Merges the copies of the plans into their relations and removes them; returns the copies removed.

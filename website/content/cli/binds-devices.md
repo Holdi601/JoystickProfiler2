@@ -396,7 +396,8 @@ engine binds tuning link "Thrust Right" --to "Thrust Left" --profile "C:\Users\P
   own) and its detent calibration.
 - A change saved on either of them ([[cli:binds tuning set]], [[cli:binds detent set]]) goes to the leader, so both
   change; `--inverted` on the follower stays the follower's.
-- No chains or cycles: a relation that follows another cannot be followed, and one that is followed cannot follow.
+- No chains or cycles: a relation that follows another cannot be followed. One that others follow can follow another
+  one; its followers go along.
 - When the leader is removed or renamed away, the follower uses its own curves again and [[cli:binds tuning show]]
   warns. A renamed relation keeps its followers. An import that brings in only one of the two warns.
 :::

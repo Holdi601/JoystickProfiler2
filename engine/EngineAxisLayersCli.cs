@@ -151,17 +151,23 @@ namespace JoyPro.Engine
                 return Fail("'" + leaderName + "' is no axis relation: only an axis relation's curve can be followed.");
             if (!InternalDataManagement.AllBinds.TryGetValue(leaderName, out leader) || leader == null)
                 return Fail("'" + leaderName + "' has no bind; bind an axis first.");
-            // No chains: the leader follows nobody, and nobody follows the follower.
+            List<string> followers = FollowersOf(relationName);
+            if (string.Equals(BindTuning.LinkOf(leader), relationName, StringComparison.OrdinalIgnoreCase))
+                return Fail("'" + leaderName + "' follows the curve of '" + relationName + "' already: both have the same curve, and a change on either changes both.");
+            // No chains: the leader follows nobody, and who followed this relation follows the leader with it.
             if (BindTuning.LinkOf(leader).Length > 0)
                 return Fail("'" + leaderName + "' follows the curve of '" + BindTuning.LinkOf(leader) + "' itself: follow that one instead (no chains).");
-            List<string> followers = FollowersOf(relationName);
-            if (followers.Count > 0)
-                return Fail("'" + relationName + "' is followed by " + string.Join(", ", followers.Select(f => "'" + f + "'")) + ": a relation others follow cannot follow another one (no chains).");
-            if (bind.TuningOverrides == null)
-                bind.TuningOverrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            bind.TuningOverrides[BindTuning.LinkKey] = leaderName;
+            foreach (string name in followers.Concat(new[] { relationName }))
+            {
+                Bind follower = InternalDataManagement.AllBinds[name];
+                if (follower.TuningOverrides == null)
+                    follower.TuningOverrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                follower.TuningOverrides[BindTuning.LinkKey] = leaderName;
+            }
             string message = "'" + relationName + "' follows the curve of '" + leaderName + "' now: its relation, game and aircraft curves and detent settings. " +
                              "Invert, the device axis curve and the detent calibration stay its own.";
+            if (followers.Count > 0)
+                message += " So do the relations that followed it: " + string.Join(", ", followers.Select(f => "'" + f + "'")) + ".";
             return EmitTuningResult(relationName, message, outPath, textOutput);
         }
 

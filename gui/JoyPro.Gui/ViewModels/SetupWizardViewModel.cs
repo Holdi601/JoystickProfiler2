@@ -801,9 +801,11 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         if (SelectedTier == null || SelectedTierAircraft == null || SelectedTier.Aircraft.Count < 2)
             return;
         int index = Tiers.IndexOf(SelectedTier);
-        SelectedTier.Aircraft.Remove(SelectedTierAircraft);
+        // Kept in a local: the list drops its selection with the removed item, and the property is null then.
+        SetupAircraftItem plane = SelectedTierAircraft;
+        SelectedTier.Aircraft.Remove(plane);
         SetupTierItem tier = new();
-        tier.Aircraft.Add(SelectedTierAircraft);
+        tier.Aircraft.Add(plane);
         Tiers.Insert(index + 1, tier);
         AfterTierChange();
     }

@@ -267,6 +267,8 @@ namespace JoyPro.Engine
         public int ImportedBinds { get; set; }
         // Binds that joined a relation of the profile on the same input (adding to the profile).
         public int JoinedExistingRelations { get; set; }
+        // Relations of one button the import put together (EngineRelationMergeCopies.JoinImported).
+        public int JoinedSplitRelations { get; set; }
         public int ForceFeedbackDevicesImported { get; set; }
         public int SkippedEntries { get; set; }
         // .jp binds dropped because the .diff.lua no longer has them (removed in DCS).

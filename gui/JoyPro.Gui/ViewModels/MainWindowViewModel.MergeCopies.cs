@@ -29,7 +29,7 @@ public sealed partial class MainWindowViewModel
     public void ApplyMergeCopies(string output)
     {
         copyCards.Clear();
-        List<(string Relation, List<string> Copies, string Device, string Input, List<string> Modifiers, List<string> Aircraft, bool SameButton)> families = [];
+        List<(string Relation, List<string> Copies, string Device, string Input, List<string> Modifiers, List<string> Aircraft, bool SameButton, List<(string Relation, List<string> Aircraft)> Members)> families = [];
         try
         {
             if (!string.IsNullOrWhiteSpace(output))
@@ -39,7 +39,9 @@ public sealed partial class MainWindowViewModel
                 {
                     foreach (JsonElement f in list.EnumerateArray())
                         families.Add((ReadJsonString(f, "Relation"), ReadStringArray(f, "Copies"), ReadJsonString(f, "Device"), ReadJsonString(f, "Input"),
-                            ReadStringArray(f, "Modifiers"), ReadStringArray(f, "Aircraft"), ReadJsonString(f, "Reason") == "same-button"));
+                            ReadStringArray(f, "Modifiers"), ReadStringArray(f, "Aircraft"), ReadJsonString(f, "Reason") == "same-button",
+                            f.TryGetProperty("Members", out JsonElement members) && members.ValueKind == JsonValueKind.Array
+                                ? [.. members.EnumerateArray().Select(m => (ReadJsonString(m, "Relation"), ReadStringArray(m, "Aircraft")))] : []));
                 }
             }
         }
@@ -72,9 +74,11 @@ public sealed partial class MainWindowViewModel
                 Title = family.SameButton ? T("One button has several relations") : family.Copies.Count == 1 ? T("A relation was copied") : T("A relation was copied {0} times", family.Copies.Count),
                 ButtonsLine = SideWords(button, relation),
                 Sentence = sentence,
-                Rows = [.. family.Copies.Take(8).Select(c => new CheckTableRow { Left = "'" + c + "'", Right = family.SameButton ? T("same button, other aircraft") : T("copy of '{0}'", relation) })],
+                Rows = family.SameButton && family.Members.Count > 1
+                    ? [.. family.Members.Take(9).Select((m, i) => new CheckTableRow { Left = "'" + m.Relation + "'", Right = AircraftOfCopy(m.Aircraft, i == 0) })]
+                    : [.. family.Copies.Take(8).Select(c => new CheckTableRow { Left = "'" + c + "'", Right = family.SameButton ? T("same button, other aircraft") : T("copy of '{0}'", relation) })],
                 RowsHeaderLeft = T("Relation"),
-                RowsHeaderRight = T("What it is"),
+                RowsHeaderRight = family.SameButton && family.Members.Count > 1 ? T("Aircraft") : T("What it is"),
                 Recommended = new CheckFix { Text = T("Merge into one"), Tip = T("One relation with every aircraft of the copies, their groups and their tuning per aircraft; the copies are removed. Ctrl+Z undoes it."), Command = new AsyncRelayCommand(() => MergeRelationCopiesAsync(relation, family.Copies.Count)), IsRecommended = true },
                 MoreFixes = more,
                 OpenButtons = [OpenFix(relation, button, game, [], planes)],
@@ -90,6 +94,14 @@ public sealed partial class MainWindowViewModel
         }
         checkDataVersion++;
         BuildCheckSections();
+    }
+
+    // "F-5E-3", "F-14, F-15C, F-16C_50 and 17 more"; the relation that stays says so.
+    private string AircraftOfCopy(List<string> aircraft, bool stays)
+    {
+        List<string> planes = aircraft.Select(a => a.Contains('|') ? a[(a.IndexOf('|') + 1)..] : a).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        string text = planes.Count <= 5 ? string.Join(", ", planes) : T("{0} and {1} more", string.Join(", ", planes.Take(4)), planes.Count - 4);
+        return stays ? T("{0} (this one stays)", text) : text;
     }
 
     internal async Task MergeRelationCopiesAsync(string relation, int copies)

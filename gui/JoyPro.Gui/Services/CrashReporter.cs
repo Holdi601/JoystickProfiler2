@@ -98,6 +98,27 @@ public static class CrashReporter
             .ToList();
     }
 
+    // The version and the time a report was written with ("2.7.9", "2026-12-08 21:14"); empty when the file does not say.
+    public static (string Version, string Time) Origin(string reportFile)
+    {
+        try
+        {
+            string version = string.Empty, time = string.Empty;
+            foreach (string line in File.ReadLines(reportFile).Take(12))
+            {
+                if (line.StartsWith("Version: ", StringComparison.Ordinal))
+                    version = line["Version: ".Length..].Trim();
+                else if (line.StartsWith("Time: ", StringComparison.Ordinal))
+                    time = line["Time: ".Length..].Trim();
+            }
+            return (version, time.Length > 16 ? time[..16] : time);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return (string.Empty, string.Empty);
+        }
+    }
+
     // Reports the user has not been told about yet.
     public static List<string> UnseenReports()
     {

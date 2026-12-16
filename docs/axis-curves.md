@@ -55,7 +55,8 @@ axis and invert (`ResolveWithoutDetent` / `ResolveBase` patch `Inverted` from th
 lever keeps its invert per scope); `EngineAxisDetents.Resolve` takes `SettingsOf(Effective(bind))`, the calibration
 stays the follower's per device axis. With a leader without a relation curve each lever inherits its own device axis
 curve. Rules:
-- no chains or cycles (`LinkProblem`: itself, a follower as leader, a leader that is followed); `link` refuses them;
+- no chains or cycles (`LinkProblem`: itself, a follower as leader); `link` refuses them. A relation others follow may
+  follow another one: its followers are linked to the new leader with it;
 - leader missing (removed, renamed away, no axis relation): `LeaderOf` gives null, the follower resolves its own
   stored curves, `binds tuning show` warns ("Warning: follows the curve of 'X', but ...: it uses its own curves.");
 - `binds tuning set` / `binds detent set` on a follower write to the leader ("Stored on '...'"); `--inverted` goes to

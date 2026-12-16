@@ -143,6 +143,17 @@ try {
     Assert-True ((Run-Engine @("--profile", $alProfile, "binds", "tuning", "link", "Throttle Left", "--to", "Throttle Right", "--text")).ExitCode -ne 0) "a leader cannot follow its follower (no cycles)."
     Assert-True ((Run-Engine @("--profile", $alProfile, "binds", "tuning", "link", "Zoom", "--to", "Zoom", "--text")).ExitCode -ne 0) "a relation cannot follow itself."
 
+    # A leader may follow another relation: who followed it goes along (tester report on 2.7.13).
+    $alCopy = $alProfile + ".lead.pr0file"
+    Copy-Item -LiteralPath $alProfile -Destination $alCopy
+    $alMove = Run-Engine @("--profile", $alCopy, "binds", "tuning", "link", "Throttle Left", "--to", "Zoom", "--text")
+    Assert-True ($alMove.ExitCode -eq 0 -and $alMove.Output -match "So do the relations that followed it: 'Throttle Right'") ("a followed relation should be able to follow another one: " + $alMove.Output)
+    foreach ($alName in @("Throttle Left", "Throttle Right")) {
+        $alLink = (Invoke-AlJson @("--profile", $alCopy, "binds", "tuning", "show", $alName)).Link
+        Assert-True ($alLink.Leader -eq "Zoom" -and $alLink.Valid) ("'" + $alName + "' should follow Zoom: " + ($alLink | ConvertTo-Json -Compress))
+    }
+    Remove-Item -LiteralPath $alCopy -Force
+
     # A renamed leader keeps its followers.
     $alRename = Run-Engine @("--profile", $alProfile, "relations", "rename", "Throttle Left", "Thrust Left", "--text")
     Assert-True ($alRename.ExitCode -eq 0) ("relations rename failed: " + $alRename.Output)

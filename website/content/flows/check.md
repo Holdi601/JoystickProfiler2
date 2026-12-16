@@ -68,7 +68,8 @@ kind filter shows one kind; the order (By relation, By aircraft, By game, By con
 - **Caused by**: when the profile history knows which change brought a problem, the card says so ("Caused by: Manage
   with AI (366 relation changes) on 21.10.2026").
 - **One button has several relations** (DCS, under Copied relations): an older JoyPro made one relation per aircraft
-  for the same button. **Merge into one** makes it one relation with every aircraft's command. A relation you named
+  for the same button. The card lists each relation with its aircraft. **Merge into one** makes it one relation with
+  every aircraft's command. A relation you named
   yourself is never merged away; it can only take in the others. An aircraft's second command on the button stays in
   its own relation.
 - **Unknown commands**: a command the aircraft's current list no longer has (an old module version, a mod that is not

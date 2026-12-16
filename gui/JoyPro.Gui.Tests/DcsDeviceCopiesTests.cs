@@ -94,6 +94,14 @@ public sealed class DcsDeviceCopiesTests
         Assert.Equal(["'Speedbrake Switch - EXTEND'", "'Speed Brake - AFT'"], card.Rows.Select(r => r.Left));
         Assert.All(card.Rows, r => Assert.Equal("same button, other aircraft", r.Right));
         Assert.Equal("Merge into one", card.Recommended!.Text);
+
+        // The engine of 2.7.14 names each relation's aircraft: the table says who uses the button for what.
+        vm = NewVm(new CopiesFakeEngine { SameButton = true, Members = true });
+        await vm.ValidateProfileCommand.ExecuteAsync(null);
+        card = vm.CheckSections.Single(s => s.Kind == "copies").Cards.Single(c => c.RelationsSort == "Speed Brake Switch - OUT");
+        Assert.Equal("Aircraft", card.RowsHeaderRight);
+        Assert.Equal(["'Speed Brake Switch - OUT'", "'Speedbrake Switch - EXTEND'", "'Speed Brake - AFT'"], card.Rows.Select(r => r.Left));
+        Assert.Equal(["F-16C_50 (this one stays)", "FA-18C_hornet", "A, B, C, D and 2 more"], card.Rows.Select(r => r.Right));
     }
 
     [Fact]
@@ -162,6 +170,7 @@ public sealed class DcsDeviceCopiesTests
     {
         public List<IReadOnlyList<string>> Calls { get; } = [];
         public bool SameButton { get; init; }
+        public bool Members { get; init; }
         private readonly HashSet<string> merged = new(StringComparer.OrdinalIgnoreCase);
 
         private const string Device = "Joystick (Razer Tartarus V2) {40509BC0-8DCE-11f1-8015-444553540000}";
@@ -196,7 +205,9 @@ public sealed class DcsDeviceCopiesTests
                     families.Add(Family("Razer BTN07 - EJECT", 1, "JOY_BTN7", "\"DCS|F-16C_50\",\"DCS|F-14\""));
                 if (SameButton)
                     families.Add("{\"Relation\":\"Speed Brake Switch - OUT\",\"Copies\":[\"Speedbrake Switch - EXTEND\",\"Speed Brake - AFT\"],\"Reason\":\"same-button\",\"Device\":\"" + Device +
-                        "\",\"Input\":\"JOY_BTN33\",\"IsAxis\":false,\"Modifiers\":[],\"Aircraft\":[\"DCS|F-16C_50\",\"DCS|FA-18C_hornet\",\"DCS|A-10C_2\"],\"NewAircraft\":2}");
+                        "\",\"Input\":\"JOY_BTN33\",\"IsAxis\":false,\"Modifiers\":[],\"Aircraft\":[\"DCS|F-16C_50\",\"DCS|FA-18C_hornet\",\"DCS|A-10C_2\"],\"NewAircraft\":2" + (Members
+                        ? ",\"Members\":[{\"Relation\":\"Speed Brake Switch - OUT\",\"Aircraft\":[\"DCS|F-16C_50\"]},{\"Relation\":\"Speedbrake Switch - EXTEND\",\"Aircraft\":[\"DCS|FA-18C_hornet\"]},{\"Relation\":\"Speed Brake - AFT\",\"Aircraft\":[\"DCS|A\",\"DCS|B\",\"DCS|C\",\"DCS|D\",\"DCS|E\",\"DCS|F\"]}]"
+                        : string.Empty) + "}");
                 output = "{\"DryRun\":" + (dry ? "true" : "false") + ",\"Count\":" + families.Count + ",\"Families\":[" + (dry ? string.Join(",", families) : string.Empty) + "]}";
             }
             else if (AxisTuningTests.Seq(arguments, "relations", "list"))

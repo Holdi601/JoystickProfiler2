@@ -208,6 +208,45 @@ public sealed class UxFix276Tests
         Assert.Equal(seat.Ancestors().Count(), tree.PriorityTree.AllNodes().Count(n => n.IsExpanded));
     }
 
+    // 'Own row' (crash reports of 2.7.9): taking the aircraft out of its row clears the list's selection at once.
+    [Fact]
+    public void OwnRow_KeepsTheAircraft_WhenTheListDropsItsSelection()
+    {
+        SetupWizardViewModel vm = Wizard((_, _, _, _, _) => Task.FromResult<EngineCommandResult?>(null));
+        SetupTierItem tier = new();
+        SetupAircraftItem hornet = new("FA-18C_hornet", "DCS", "Fixed wing", "F/A-18C", "FA-18C"), viper = new("F-16C_50", "DCS", "Fixed wing", "F-16C", "F-16C");
+        tier.Aircraft.Add(hornet);
+        tier.Aircraft.Add(viper);
+        vm.Tiers.Add(tier);
+        vm.SelectedTier = tier;
+        vm.SelectedTierAircraft = viper;
+        tier.Aircraft.CollectionChanged += (_, _) => vm.SelectedTierAircraft = null;
+
+        vm.SplitFromRowCommand.Execute(null);
+
+        Assert.Equal(2, vm.Tiers.Count);
+        Assert.Equal([hornet], vm.Tiers[0].Aircraft);
+        Assert.Equal([viper], vm.Tiers[1].Aircraft);
+    }
+
+    // An error of an older version, found at the start after an update, is not reported like a new one.
+    [Fact]
+    public void CrashNotice_OfAnOlderVersion_SaysWhichAndWhen()
+    {
+        MainWindowViewModel vm = new(new DcsDeviceCopiesTests.CopiesFakeEngine(), new AxisTuningFakeCapture(), loadPersistedUiSettings: false);
+        string folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "JoyPro2.Gui.Tests", "crash-" + Guid.NewGuid().ToString("N")[..8])).FullName;
+        string old = Path.Combine(folder, "gui-old.txt"), now = Path.Combine(folder, "gui-now.txt");
+        File.WriteAllText(old, "JoyPro2 crash report\nTime: 2026-12-08 21:14:05\nVersion: 2.7.9\n\nSystem.NullReferenceException");
+        File.WriteAllText(now, "JoyPro2 crash report\nTime: 2026-12-16 10:00:00\nVersion: " + AppInfo.Version + "\n");
+
+        Assert.Equal("JoyPro2 2.7.9 ran into an error on 2026-12-08 21:14. You have " + AppInfo.Version + " now, so it may be fixed. Report it if it happens again.", vm.CrashNotice([old]));
+        Assert.Contains("Please report it", vm.CrashNotice([now]));
+        Assert.Equal(string.Empty, vm.CrashNotice([]));
+        Assert.StartsWith("JoyPro2 2.7.9 ran into an error on 2026-12-08 21:14.", vm.CrashReportStart(old));
+        Assert.StartsWith("JoyPro2 ran into an error.", vm.CrashReportStart(null));
+        Directory.Delete(folder, true);
+    }
+
     [Fact]
     public void CoverMore_LittleGain_IsSaidPlainly()
     {

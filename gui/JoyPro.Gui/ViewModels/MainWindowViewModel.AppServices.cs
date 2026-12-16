@@ -91,9 +91,7 @@ public sealed partial class MainWindowViewModel
         if (crashes.Count > 0)
             JoyProLog.Info("Startup", "Unseen crash reports: " + string.Join(", ", crashes.Select(Path.GetFileName)));
         HasCrashReports = crashes.Count > 0;
-        CrashReportNotice = crashes.Count == 0
-            ? string.Empty
-            : T("{0} ({1}). Please report it so it can be fixed.", (crashes.Count == 1 ? T("JoyPro2 ran into an error last time") : T("JoyPro2 ran into {0} errors since the last start", crashes.Count)), Path.GetFileName(crashes[0]));
+        CrashReportNotice = CrashNotice(crashes);
 
         // A new user (the welcome shows, or no profile and no profiles folder yet): the missing and old command lists are
         // brought up to date in the background, with one plain line why (no warning popup). Everyone else: the notice.
@@ -114,10 +112,30 @@ public sealed partial class MainWindowViewModel
             await CheckForUpdatesCoreAsync(manual: false);
     }
 
+    // An error of an older version says so: it may be fixed by now, and a report of it must not read like a new one.
+    internal string CrashNotice(IReadOnlyList<string> crashes)
+    {
+        if (crashes.Count == 0)
+            return string.Empty;
+        (string version, string time) = CrashReporter.Origin(crashes[0]);
+        if (version.Length > 0 && version != AppInfo.Version)
+            return T("JoyPro2 {0} ran into an error on {1}. You have {2} now, so it may be fixed. Report it if it happens again.", version, time, AppInfo.Version);
+        return T("{0} ({1}). Please report it so it can be fixed.", (crashes.Count == 1 ? T("JoyPro2 ran into an error last time") : T("JoyPro2 ran into {0} errors since the last start", crashes.Count)), Path.GetFileName(crashes[0]));
+    }
+
+    // The start of a report about an error: which version had it, and when.
+    internal string CrashReportStart(string? reportFile)
+    {
+        (string version, string time) = reportFile == null ? (string.Empty, string.Empty) : CrashReporter.Origin(reportFile);
+        return version.Length == 0
+            ? T("JoyPro2 ran into an error. What I was doing:\n")
+            : T("JoyPro2 {0} ran into an error on {1}. What I was doing:\n", version, time);
+    }
+
     [RelayCommand]
     private void ReportLastCrash()
     {
-        ProblemDescription = T("JoyPro2 ran into an error. What I was doing:\n");
+        ProblemDescription = CrashReportStart(CrashReporter.UnseenReports().FirstOrDefault());
         CurrentStage = UiStage.Reports;
         ProblemReportStatus = T("Describe what you were doing, then press 'Send report'. The crash details are added automatically.");
     }

@@ -3,6 +3,9 @@
 #   - dcs import of binds made in DCS (no JoyPro name): the aircraft's different commands on one button make one relation;
 #     an aircraft's second command on it goes into a second one; the export after it gives DCS the same binds.
 #   - sync diff / apply: a new button in three aircraft becomes one new relation, not three.
+#   - import of binds a profile with split buttons exported (tester report on 2.7.13: the .jp marks brought the split names
+#     back): the split ones become one relation, what a relation with several inputs does already gets no relation beside
+#     it, and the user's own split of a button stays.
 #   - relations merge-copies: puts such relations of older imports and take-overs together, and leaves the user's own
 #     split of a button, another axis tuning and a second command of an aircraft alone.
 $sbRoot = Join-Path $tempDir "samebutton"
@@ -71,13 +74,42 @@ try {
     $sbAgain = Run-Engine @("--auto-add-db-items", "false", "--profile", $sbSync, "sync", "diff", "--game", "DCS", "--path", $sbGame, "--text")
     Assert-Match $sbAgain.Output "Changes: 0" "after the take-over nothing is offered again."
 
+    # ---- import of a split profile's own export
+    $sbTwin = "Same Stick Two {44444444-2222-3333-4444-5555555555AA}"
+    $sbSplit = Join-Path $sbRoot "split.pr0file"
+    $sbSplitGame = Join-Path $sbRoot "split-saved-games"
+    foreach ($s in @(
+        @("My Trigger", "d_t1:F-14;DCS:d_t2:AJS37", $sbStick, "JOY_BTN20"), @("My Trigger (2)", "d_t2:AJS37", $sbTwin, "JOY_BTN20"),
+        @("Trim Left", "d_l1:F-14", $sbStick, "JOY_BTN21"), @("Trim Left (2)", "d_l2:AJS37", $sbStick, "JOY_BTN21"), @("Trim Left (3)", "d_l3:M-2000C", $sbStick, "JOY_BTN21"),
+        @("A10 - DMS Down", "d_dms:A-10C II", $sbStick, "JOY_BTN22"), @("Radar Elevation Down", "d_radar:F-15C", $sbStick, "JOY_BTN22"))) {
+        $add = Run-Engine (@("--auto-add-db-items", "false", "--profile", $sbSplit, "relations", "add", $s[0], "--button") + @(("DCS:" + $s[1]) -split ";" | ForEach-Object { "--node"; $_ }) + @("--device", $s[2], "--input", $s[3], "--text"))
+        Assert-True ($add.ExitCode -eq 0) ("relations add " + $s[0] + " failed: " + $add.Output)
+    }
+    $sbExtra = Run-Engine @("--auto-add-db-items", "false", "--profile", $sbSplit, "binds", "extra", "add", "My Trigger", "--device", $sbTwin, "--input", "JOY_BTN20", "--text")
+    Assert-True ($sbExtra.ExitCode -eq 0) ("binds extra add failed: " + $sbExtra.Output)
+    $sbSplitBefore = @(Get-SbCommands (Get-SbRelations $sbSplit) | Sort-Object -Unique)
+    $sbSplitDry = Run-Engine @("--auto-add-db-items", "false", "--profile", $sbSplit, "relations", "merge-copies", "--dry-run", "--text")
+    Assert-Match $sbSplitDry.Output "My Trigger \| Same Stick Two" ("merge-copies should find the copy beside a relation with several inputs: " + $sbSplitDry.Output)
+    Assert-True ((Run-Engine @("--auto-add-db-items", "false", "--profile", $sbSplit, "dcs", "export", $sbSplitGame, "--text")).ExitCode -eq 0) "dcs export of the split profile failed."
+    $sbBack = Join-Path $sbRoot "split-back.pr0file"
+    $sbBackRun = Run-Engine @("--auto-add-db-items", "false", "--profile", $sbBack, "dcs", "import", $sbSplitGame, "--confirm", "false", "--text")
+    Assert-True ($sbBackRun.ExitCode -eq 0) ("dcs import of the split profile's export failed: " + $sbBackRun.Output)
+    $sbBackRel = Get-SbRelations $sbBack
+    $sbBackNames = ($sbBackRel | ForEach-Object { $_.Name + "=" + $_.Bind.JButton }) -join ", "
+    Assert-Match $sbBackRun.Output "Relations Of One Button Put Together: [1-9]" "the import should say that it put relations together."
+    Assert-True (@($sbBackRel | Where-Object { $_.Bind.JButton -eq "JOY_BTN21" }).Count -eq 1 -and @($sbBackRel | Where-Object { $_.Name -eq "Trim Left" }).Count -eq 1) ("the split trim should come back as one relation with its name: " + $sbBackNames)
+    Assert-True (@($sbBackRel | Where-Object { $_.Name -like "My Trigger (*" }).Count -eq 0) ("no numbered copy beside a relation that does the same: " + $sbBackNames)
+    Assert-True (@($sbBackRel | Where-Object { $_.Bind.JButton -eq "JOY_BTN22" }).Count -eq 2) ("the user's own split of a button must stay: " + $sbBackNames)
+    Assert-SetEquivalent @(Get-SbCommands $sbBackRel | Sort-Object -Unique) $sbSplitBefore "the import must keep every command of every aircraft"
+
     # ---- clean-up
     $sbClean = Join-Path $sbRoot "clean.pr0file"
     $sbSetup = @(
         @("Hat Up", "d_one:F-14", "JOY_BTN5"), @("Hat Up (2)", "d_two:AJS37", "JOY_BTN5"), @("Hat Up (3)", "d_three:F-14", "JOY_BTN5"), @("Hat Up (4)", "d_four:M-2000C", "JOY_BTN5"),
         @("Target Management Switch - Down", ($sbF16 + ":F-16C_50"), "JOY_BTN5"),
         @("A10 - DMS Down", "d_dms:A-10C II", "JOY_BTN9"), @("Radar Elevation Down", "d_radar:F-15C", "JOY_BTN9"),
-        @("Hat Up (5)", "d_five:F-15E", "JOY_BTN6"))
+        @("Hat Up (5)", "d_five:F-15E", "JOY_BTN6"),
+        @("Kneeboard previous", "d_knee:F-14", "JOY_BTN49"), @("End mission", "d51pnilunilcdnilvdnilvpnilvunil:UiLayer", "JOY_BTN49"))
     foreach ($s in $sbSetup) {
         $add = Run-Engine @("--auto-add-db-items", "false", "--profile", $sbClean, "relations", "add", $s[0], "--button", "--node", ("DCS:" + $s[1]), "--device", $sbStick, "--input", $s[2], "--text")
         Assert-True ($add.ExitCode -eq 0) ("relations add " + $s[0] + " failed: " + $add.Output)
@@ -93,7 +125,7 @@ try {
     Assert-True ($sbMerge.ExitCode -eq 0) ("relations merge-copies failed: " + $sbMerge.Output)
     $sbAfter = Get-SbRelations $sbClean
     # 'Hat Up' takes (2), (4) and the one named after a DCS command; (3) is a second command of the F-14 and stays.
-    Assert-SetEquivalent @($sbAfter | ForEach-Object { $_.Name }) @("Hat Up", "Hat Up (3)", "Hat Up (5)", "A10 - DMS Down", "Radar Elevation Down", "Knob", "Knob (2)") "merge-copies must keep the user's split button, another button, another tuning and an aircraft's second command"
+    Assert-SetEquivalent @($sbAfter | ForEach-Object { $_.Name }) @("Hat Up", "Hat Up (3)", "Hat Up (5)", "A10 - DMS Down", "Radar Elevation Down", "Knob", "Knob (2)", "Kneeboard previous", "End mission") "merge-copies must keep the user's split button, another button, another tuning, an aircraft's second command and a UI layer command"
     Assert-SetEquivalent (Get-SbCommands $sbAfter) $sbBefore "merge-copies must keep every command of every aircraft on its input"
     Assert-Match (Run-Engine @("--auto-add-db-items", "false", "--profile", $sbClean, "relations", "merge-copies", "--dry-run", "--text")).Output "Families: 0" "merge-copies must have nothing left to do."
 }

@@ -227,7 +227,7 @@ often differ), its own detent calibration and its own device axis curve: when th
 curve of its own, each lever inherits its own device axis curve. A box at the top of the panel says "Follows the
 curve of Thrust Left", with **Stop following**: Thrust Right keeps a copy of the curves it followed, in one step
 (one Ctrl+Z). The lever that is followed says "Followed by Thrust Right". A curve that follows another cannot be
-followed itself (no chains). When the curve it follows is removed or renamed away, the box turns orange and the lever
+followed itself; if the lever others follow starts to follow another one, they go along. When the curve it follows is removed or renamed away, the box turns orange and the lever
 uses its own curves again until you pick another one; an import that brings in only one of the two says so as a
 warning. Engine: [[cli:binds tuning link]], [[cli:binds tuning unlink]].
 

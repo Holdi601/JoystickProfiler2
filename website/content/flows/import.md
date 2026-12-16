@@ -50,7 +50,8 @@ aircraft's command in it. If one aircraft has two commands on the button, the se
 relation you already have keeps its name.
 
 Did an older JoyPro give you one relation per aircraft for the same button? Press **Check** in the bottom bar. On the
-card **One button has several relations**, press **Merge into one**.
+card **One button has several relations**, press **Merge into one**. A new import puts such relations together by itself;
+relations that are already in your profile wait for **Merge into one**.
 
 ### Import, then let JoyPro fill the gaps
 

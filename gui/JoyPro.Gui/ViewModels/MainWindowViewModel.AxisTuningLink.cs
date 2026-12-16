@@ -39,21 +39,18 @@ public sealed partial class MainWindowViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAxisTuningFollowers))]
     [NotifyPropertyChangedFor(nameof(AxisTuningFollowersText))]
-    [NotifyPropertyChangedFor(nameof(CanFollowAxisTuning))]
-    [NotifyPropertyChangedFor(nameof(IsAxisTuningFollowPickerShown))]
     private IReadOnlyList<string> axisTuningFollowers = [];
 
     public bool IsAxisTuningFollowing => AxisTuningLeader.Length > 0;
 
-    // The picker: not while it follows one, nor while others follow it (no chains).
-    public bool IsAxisTuningFollowPickerShown => AxisTuningLeader.Length == 0 && AxisTuningFollowers.Count == 0;
+    // The picker: not while it follows one. Others may follow it: they go along to the new leader (no chains).
+    public bool IsAxisTuningFollowPickerShown => AxisTuningLeader.Length == 0;
 
     public bool IsAxisTuningLinkBroken => AxisTuningLinkProblem.Length > 0;
 
     public bool HasAxisTuningFollowers => AxisTuningFollowers.Count > 0;
 
-    // A relation others follow cannot follow one itself (no chains).
-    public bool CanFollowAxisTuning => AxisTuningFollowTarget != null && AxisTuningLeader.Length == 0 && AxisTuningFollowers.Count == 0;
+    public bool CanFollowAxisTuning => AxisTuningFollowTarget != null && AxisTuningLeader.Length == 0;
 
     public string AxisTuningFollowText => AxisTuningLeader.Length == 0 ? string.Empty
         : AxisTuningLinkProblem.Length > 0
@@ -61,7 +58,7 @@ public sealed partial class MainWindowViewModel
             : T("Follows the curve of {0}: its relation, game and aircraft curves and detent settings. A change saved here changes {0} too; invert, the device axis curve and the detent calibration stay this relation's own.", AxisTuningLeader);
 
     public string AxisTuningFollowersText => AxisTuningFollowers.Count == 0 ? string.Empty
-        : T("Followed by {0}: a change saved here changes them too. While others follow it, this relation cannot follow another one; Stop following on {0} first.", string.Join(", ", AxisTuningFollowers));
+        : T("Followed by {0}: a change saved here changes them too. If you let this relation follow another one, they follow that one too.", string.Join(", ", AxisTuningFollowers));
 
     // binds tuning show's Link { Leader, Valid, Problem } and Followers.
     private void ReadAxisTuningLink(JsonElement root)
@@ -111,11 +108,13 @@ public sealed partial class MainWindowViewModel
         string relation = axisTuningRelation;
         if (target == null || relation.Length == 0 || !CanFollowAxisTuning)
             return;
+        string others = string.Join(", ", AxisTuningFollowers);
         EngineCommandResult? result = await RunEngineAsync(["binds", "tuning", "link", relation, "--to", target.Relation], includeProfile: true, mutatesProfile: true,
             busyLabel: N("Saving axis tuning..."));
         if (result?.ExitCode != 0)
             return;
-        StatusText = T("{0} follows the curve of {1} now. Ctrl+Z undoes it.", relation, target.Relation);
+        StatusText = others.Length == 0 ? T("{0} follows the curve of {1} now. Ctrl+Z undoes it.", relation, target.Relation)
+            : T("{0} follows the curve of {1} now, and so does {2}. Ctrl+Z undoes it.", relation, target.Relation, others);
         await ReloadAxisTuningAsync();
     }
 

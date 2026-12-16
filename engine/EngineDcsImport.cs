@@ -72,6 +72,8 @@ namespace JoyPro.Engine
             }
             sb.AppendLine("Imported Relations: " + result.ImportedRelations);
             sb.AppendLine("Imported Binds: " + result.ImportedBinds);
+            if (result.JoinedSplitRelations > 0)
+                sb.AppendLine("Relations Of One Button Put Together: " + result.JoinedSplitRelations);
             if (result.JoinedExistingRelations > 0)
                 sb.AppendLine("Joined Relations On The Same Input: " + result.JoinedExistingRelations);
             sb.AppendLine("Force Feedback Devices Imported: " + result.ForceFeedbackDevicesImported);
@@ -1616,6 +1618,8 @@ namespace JoyPro.Engine
             InternalDataManagement.AllRelations = relations;
             InternalDataManagement.AllBinds = binds;
             InternalDataManagement.JoystickFFB = ffb;
+            if (joinSameInput)
+                result.JoinedSplitRelations = EngineRelationMergeCopies.JoinImported(preexisting);
             result.ForceFeedbackDevicesImported = parsedFfbByDevice == null ? 0 : parsedFfbByDevice.Count;
             InternalDataManagement.ResyncBindsToMods();
             InternalDataManagement.ResyncRelations();

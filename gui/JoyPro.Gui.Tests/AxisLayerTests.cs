@@ -163,15 +163,23 @@ public sealed class AxisLayerTests
     }
 
     [Fact]
-    public async Task Leader_ShowsItsFollowers_AndOffersNoPicker()
+    public async Task Leader_ShowsItsFollowers_AndCanFollowAnother()
     {
         AxisTuningFakeEngine fake = new() { RelationSource = "base" };
+        fake.OtherAxes.Add(("Thrust Left", "JOY_Z"));
+        fake.OtherAxes.Add(("Thrust Right", "JOY_RZ"));
         fake.Followers.Add("Thrust Right");
         MainWindowViewModel vm = await AxisTuningTests.CreateLoadedVmAsync(fake);
 
         Assert.True(vm.HasAxisTuningFollowers);
-        Assert.False(vm.IsAxisTuningFollowPickerShown);
-        Assert.Equal("Followed by Thrust Right: a change saved here changes them too. While others follow it, this relation cannot follow another one; Stop following on Thrust Right first.", vm.AxisTuningFollowersText);
+        Assert.Equal("Followed by Thrust Right: a change saved here changes them too. If you let this relation follow another one, they follow that one too.", vm.AxisTuningFollowersText);
+        // Tester report (2.7.13): the picker was gone, with the reason in a line below. Its own follower is not offered.
+        Assert.True(vm.IsAxisTuningFollowPickerShown);
+        Assert.DoesNotContain(vm.AxisTuningFollowTargets, t => t.Relation == "Thrust Right");
+        vm.AxisTuningFollowTarget = vm.AxisTuningFollowTargets.Single(t => t.Relation == "Thrust Left");
+        Assert.True(vm.CanFollowAxisTuning);
+        await vm.FollowAxisTuningCurveCommand.ExecuteAsync(null);
+        Assert.Contains(fake.Calls, c => AxisTuningTests.Seq(c, "binds", "tuning", "link", "Pitch", "--to", "Thrust Left"));
     }
 
     // Tester report (2.7.11): with a search typed on the Binds page the other lever was not offered, and Follow had the
