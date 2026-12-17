@@ -337,6 +337,7 @@ panel **More inputs**:
 - **Record another input** / **Add the input picked by hand**: one more input of this relation.
 - **Make main**: that input becomes the main input (games that keep one input per action get the main input).
 - **Remove**: takes the input off.
+- Each input is in a relation only once. If you record one of these inputs as the main input, it leaves this list.
 - **Copy every bind of a device to another device**: pick the **First device** and the **Second device**, **Preview**
   shows which input goes where (matched like Replace device), **Copy** adds them in one step (Ctrl+Z undoes it). The
   first device keeps its binds.

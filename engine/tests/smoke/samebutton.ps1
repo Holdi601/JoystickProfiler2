@@ -102,6 +102,31 @@ try {
     Assert-True (@($sbBackRel | Where-Object { $_.Bind.JButton -eq "JOY_BTN22" }).Count -eq 2) ("the user's own split of a button must stay: " + $sbBackNames)
     Assert-SetEquivalent @(Get-SbCommands $sbBackRel | Sort-Object -Unique) $sbSplitBefore "the import must keep every command of every aircraft"
 
+    # ---- names JoyPro 1 wrote: the modifier in front ("IGM§Seat Up")
+    $sbOldName = Join-Path $sbRoot "oldnames.pr0file"
+    $sbSign = [string][char]0xA7
+    foreach ($s in @(@("Seat Up", "d_seat1:F-14"), @("IGM${sbSign}Seat Up", "d_seat2:AJS37"), @("IGM${sbSign}Seat Up (2)", "d_seat3:M-2000C"), @("IGM${sbSign}Boat Switch", "d_boat:F-14"))) {
+        $add = Run-Engine @("--auto-add-db-items", "false", "--profile", $sbOldName, "relations", "add", $s[0], "--button", "--node", ("DCS:" + $s[1]), "--device", $sbStick, "--input", "JOY_BTN30", "--text")
+        Assert-True ($add.ExitCode -eq 0) ("relations add " + $s[0] + " failed: " + $add.Output)
+    }
+    Assert-SetEquivalent @(Get-SbRelations $sbOldName | ForEach-Object { $_.Name }) @("Seat Up", "Seat Up (IGM)", "Seat Up (IGM) (2)", "Boat Switch (IGM)") "a name with JoyPro 1's modifier in front is shown as a readable name"
+
+    # The same action with the same modifier on two sticks: the names tell the sticks apart, and a merge keeps both inputs.
+    $sbTwo = Join-Path $sbRoot "twosticks.pr0file"
+    $sbOther = "FFB-Bridge Pro Joystick {E83D39D0-F4C4-11F1-8001-444553540000}"
+    foreach ($s in @(@("Seat Up", "d_seat1:F-14", $sbStick), @("IGM${sbSign}Seat Up", "d_seat1:F-14", $sbOther), @("IGM${sbSign}Seat Up (2)", "d_seat2:AJS37", $sbOther))) {
+        $add = Run-Engine @("--auto-add-db-items", "false", "--profile", $sbTwo, "relations", "add", $s[0], "--button", "--node", ("DCS:" + $s[1]), "--device", $s[2], "--input", "JOY_BTN21", "--text")
+        Assert-True ($add.ExitCode -eq 0) ("relations add " + $s[0] + " failed: " + $add.Output)
+    }
+    $sbNames = @(Get-SbRelations $sbTwo | ForEach-Object { $_.Name })
+    Assert-SetEquivalent $sbNames @("Seat Up", "Seat Up (FFB-Bridge Pro Joystick)", "Seat Up (FFB-Bridge Pro Joystick) (2)") "the same action on a second stick is named after the stick"
+    Assert-True ((Run-Engine @("--profile", $sbTwo, "relations", "group", "add", $sbNames[0], "Cockpit")).ExitCode -eq 0) "group add failed."
+    $sbJoin = Run-Engine (@("--auto-add-db-items", "false", "--profile", $sbTwo, "relations", "mass", "merge", "Seat Up") + @($sbNames | ForEach-Object { "--relation"; $_ }) + @("--text"))
+    Assert-True ($sbJoin.ExitCode -eq 0) ("relations mass merge failed: " + $sbJoin.Output)
+    $sbJoined = @(Get-SbRelations $sbTwo)
+    Assert-True ($sbJoined.Count -eq 1 -and $sbJoined[0].Name -eq "Seat Up" -and $sbJoined[0].Bind.Joystick -eq $sbStick -and @($sbJoined[0].Bind.ExtraBinds).Count -eq 1 -and @($sbJoined[0].Bind.ExtraBinds)[0].Joystick -eq $sbOther) ("merging the same action of two sticks must keep both inputs: " + ($sbJoined | ConvertTo-Json -Depth 8 -Compress))
+    Assert-True (@($sbJoined[0].Groups) -contains "Cockpit") "merging relations must keep their groups."
+
     # ---- clean-up
     $sbClean = Join-Path $sbRoot "clean.pr0file"
     $sbSetup = @(

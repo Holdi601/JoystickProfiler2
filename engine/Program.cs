@@ -8204,10 +8204,15 @@ namespace JoyPro.Engine
             }
 
             // All merged relations bound the same (one input, the same modifiers): the merged relation keeps that bind.
-            // Different binds cannot be one bind, they go (the GUI keeps their modifiers in the library).
-            List<Bind> sourceBinds = selected
+            // Different binds all stay, as the inputs of the merged relation (the same action on two sticks): the first
+            // relation's is the main input. With --multi-bind off a relation has one input: different binds go then.
+            List<Relation> boundSources = selected
                 .Where(r => r != null && !string.IsNullOrWhiteSpace(r.NAME) && InternalDataManagement.AllBinds.ContainsKey(r.NAME) && InternalDataManagement.AllBinds[r.NAME] != null)
-                .Select(r => InternalDataManagement.AllBinds[r.NAME])
+                .ToList();
+            List<Bind> sourceBinds = boundSources.Select(r => InternalDataManagement.AllBinds[r.NAME]).ToList();
+            List<Bind> everyInput = boundSources.SelectMany(r => new[] { InternalDataManagement.AllBinds[r.NAME] }.Concat(MultiBind.Extras(r)).Where(b => MultiBind.IsBound(r, b)))
+                .GroupBy(b => MultiBind.Press(selected[0], b), StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
                 .ToList();
             bool sameBind = sourceBinds.Count > 0 && sourceBinds
                 .Select(b => (b.Joystick ?? string.Empty).Trim().ToLowerInvariant() + "|" + (b.JAxis ?? string.Empty).Trim().ToLowerInvariant() + "|" + (b.JButton ?? string.Empty).Trim().ToLowerInvariant() + "|" +
@@ -8240,13 +8245,16 @@ namespace JoyPro.Engine
                     merged.IncludeRelationItem(node.Copy());
                 }
             }
+            merged.Groups = selected.Where(r => r != null && r.Groups != null).SelectMany(r => r.Groups).Where(g => !string.IsNullOrWhiteSpace(g)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             merged.RecalculateElementCount();
             InternalDataManagement.AllRelations[merged.NAME] = merged;
-            if (sameBind)
+            if (sameBind || (MultiBind.Enabled && everyInput.Count > 0))
             {
-                Bind kept = sourceBinds[0].Copy(merged);
+                Bind kept = (everyInput.Count > 0 ? everyInput[0] : sourceBinds[0]).Copy(merged);
                 merged.bind = kept;
                 InternalDataManagement.AllBinds[merged.NAME] = kept;
+                foreach (Bind more in MultiBind.Enabled ? everyInput.Skip(1) : Enumerable.Empty<Bind>())
+                    MultiBind.Add(merged, more.CopyAsExtra(merged));
             }
 
             InternalDataManagement.ResyncBindsToMods();

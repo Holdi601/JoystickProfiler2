@@ -26,6 +26,7 @@ public sealed partial class MainWindowViewModel
         ("tours", N("Tours"), "tour tours welcome help first start guide show around f1 help mode essentials every feature joypro 1 new beginner", N("Tours")),
         ("startup", N("Startup"), "last profile open start autosave history versions folder documents location move profiles controlled folder access", N("Startup")),
         ("views", N("Simpler views"), "minimalist minimal simple simpler less text no pictures images clean joypro 1 jp1 classic relation windows window binds only no automatic tools", N("Simpler views")),
+        (MyViewSectionId, N("My view"), "my view own ui interface layout customize customise hide show element button move drag place resize size template share export import build simple clean", N("My view")),
         ("pages", N("Pages in the bottom bar"), "pages tabs navigation bottom bar menu hide show order reorder move drag", N("Pages")),
         ("language", N("Language"), "language translation locale english deutsch windows", N("Language")),
         ("appearance", N("Appearance"), "theme colours colors dark light custom own font fonts text size bigger smaller scale zoom contrast editor import export share accessibility", N("Appearance")),

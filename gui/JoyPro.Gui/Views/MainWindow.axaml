@@ -80,7 +80,7 @@
     <Grid x:Name="RootLayoutGrid" RowDefinitions="Auto,*,6,Auto,Auto" RowSpacing="10" Margin="12"
           Container.Name="RootLayout" Container.Sizing="Height">
 
-        <Border Grid.Row="0" CornerRadius="12" Padding="0,0,0,4">
+        <Border Grid.Row="0" CornerRadius="12" Padding="0,0,0,4" controls:ViewParts.Area="header">
             <StackPanel Spacing="8">
                 <!-- Banner: the JoyPro mark (Styles/Branding.axaml) and wordmark; it shrinks with the window (Viewbox, never grows). -->
                 <Border x:Name="BrandBanner" Background="{DynamicResource JP.Banner.GradientBrush}" CornerRadius="12" BorderBrush="{DynamicResource JP.Banner.AccentBrush}"
@@ -432,7 +432,7 @@
 
                 <!-- Start: the dashboard. Profile counts, what to do next, your games (import wizard), connected devices,
                      recent activity per game and the game watcher (MainWindowViewModel.Design.cs, GameHub.cs). -->
-                <Border IsVisible="{Binding IsStartStage}" Padding="0,4,0,0">
+                <Border IsVisible="{Binding IsStartStage}" controls:ViewParts.Area="start" Padding="0,4,0,0">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Spacing="16" Margin="0,0,12,8">
                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
@@ -1409,7 +1409,7 @@
                      in place, its actions) and one of three panels: Add actions (one search over every game, tick rows, Add
                      selected), Suggested for this relation, and the JoyPro assistant. Binding stays on the Binds page. The
                      whole-profile tool (Auto-build relations from all my actions) takes the editor's place while it is open. -->
-                <Border IsVisible="{Binding IsRelationsStage}" Padding="0,4,0,0">
+                <Border IsVisible="{Binding IsRelationsStage}" controls:ViewParts.Area="relations" Padding="0,4,0,0">
                     <Grid x:Name="RelationsPaneGrid" ColumnDefinitions="300,12,*">
                         <Border Classes="surface" Padding="12">
                             <Grid x:Name="RelationsLeftGrid" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="10">
@@ -3004,7 +3004,7 @@
                 <!-- Bind Studio: every relation with its input on the left (search, device and group filters, sort); on the right
                      the selected one: its device and input, recording the input from the device, picking it by hand, the
                      modifiers on it, the axis response curve and the advanced behavior. -->
-                <Border IsVisible="{Binding IsBindsStage}" Padding="0,4,0,0">
+                <Border IsVisible="{Binding IsBindsStage}" controls:ViewParts.Area="binds" Padding="0,4,0,0">
                     <Grid x:Name="BindsPaneGrid" ColumnDefinitions="440,12,*">
                         <Border Classes="surface" Padding="12">
                             <Grid x:Name="BindsLeftGrid" RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="10">
@@ -4642,7 +4642,7 @@
 
                 <!-- Modifiers: the shift buttons of the profile as cards (key cap, device, how many binds use them); on the right
                      the picked one with where it is used, and creating, renaming and deleting modifiers. -->
-                <Border IsVisible="{Binding IsModifiersStage}" Padding="0,4,0,0">
+                <Border IsVisible="{Binding IsModifiersStage}" controls:ViewParts.Area="modifiers" Padding="0,4,0,0">
                     <Grid ColumnDefinitions="400,12,*">
                         <Border Classes="surface" Padding="12">
                             <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
@@ -4800,7 +4800,7 @@
                      picture canvas, MainWindowViewModel.LayoutWorkspace.cs) and "Cheat sheets" (printable pictures of the devices
                      with what every button does, MainWindowViewModel.CheatSheets.cs). The canvas region DeviceReferenceHost is the
                      place of the device reference control; its contract: docs/ui/layout-redesign.md. -->
-                <Border IsVisible="{Binding IsLayoutStage}" Padding="0,4,0,0">
+                <Border IsVisible="{Binding IsLayoutStage}" controls:ViewParts.Area="layout" Padding="0,4,0,0">
                     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
                             <Border Classes="iconBadge large"><PathIcon Data="{StaticResource Icon.Image}" /></Border>
@@ -6428,7 +6428,7 @@
                     </Grid>
                 </Border>
 
-                <Border IsVisible="{Binding IsExportStage}" CornerRadius="12" Padding="10">
+                <Border IsVisible="{Binding IsExportStage}" controls:ViewParts.Area="export" CornerRadius="12" Padding="10">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="10" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal" Spacing="10">
@@ -6774,7 +6774,7 @@
 
                 <!-- HUD Designer (docs/hud.md): outputs (screen, page for OBS, stream window), widgets (screen / stream), the
                      look (presets, own styles, design options per element type), the live preview, the selected widget. -->
-                <Border IsVisible="{Binding IsHudStage}" CornerRadius="12" Padding="10">
+                <Border IsVisible="{Binding IsHudStage}" controls:ViewParts.Area="hud" CornerRadius="12" Padding="10">
                     <Border.Resources>
                         <DataTemplate x:Key="HudChoiceTemplate" x:DataType="models:HudChoice">
                             <TextBlock Text="{Binding Name, Converter={x:Static l:TConverter.Instance}}" TextTrimming="CharacterEllipsis" />
@@ -7085,7 +7085,7 @@
                     </Grid>
                 </Border>
 
-                <Border IsVisible="{Binding IsFfbTelemetryStage}" CornerRadius="12" Padding="10">
+                <Border IsVisible="{Binding IsFfbTelemetryStage}" controls:ViewParts.Area="ffb" CornerRadius="12" Padding="10">
                     <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                             <StackPanel Orientation="Horizontal" Spacing="10">
@@ -7439,22 +7439,22 @@
                     </Grid>
                 </Border>
 
-                <views:VirtualJoystickView IsVisible="{Binding IsVirtualJoystickStage}" />
+                <views:VirtualJoystickView IsVisible="{Binding IsVirtualJoystickStage}" controls:ViewParts.Area="vjoy" />
 
-                <Panel IsVisible="{Binding IsCockpitsStage}">
+                <Panel IsVisible="{Binding IsCockpitsStage}" controls:ViewParts.Area="cockpits">
                     <views:CockpitsView DataContext="{Binding Cockpits}" />
                 </Panel>
 
-                <Panel IsVisible="{Binding IsStatisticsStage}">
+                <Panel IsVisible="{Binding IsStatisticsStage}" controls:ViewParts.Area="statistics">
                     <views:StatisticsView x:Name="StatisticsPage" DataContext="{Binding Statistics}" />
                 </Panel>
 
                 <!-- Reports (MainWindowViewModel.Reports.cs): a new report, the user's reports with the developer's answers. -->
-                <Panel IsVisible="{Binding IsReportsStage}">
+                <Panel IsVisible="{Binding IsReportsStage}" controls:ViewParts.Area="reports">
                     <views:ReportsView x:Name="ReportsPage" />
                 </Panel>
 
-                <Border IsVisible="{Binding IsSettingsStage}" CornerRadius="12" Padding="10">
+                <Border IsVisible="{Binding IsSettingsStage}" controls:ViewParts.Area="settings" CornerRadius="12" Padding="10">
                     <!-- Settings (MainWindowViewModel.SettingsPage.cs): sections that open and close, in the user's order (drag a
                          section's handle or a tab), a search over every setting, open all / close all. -->
                     <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
@@ -7873,6 +7873,45 @@
                                     </CheckBox>
                                     <TextBlock Classes="caption" TextWrapping="Wrap" Margin="28,0,0,0"
                                                Text="{l:T 'As in JoyPro 1: the Relations page is gone. The Binds page has New relation and Delete relation; Edit relation... and Add action... open the relation in a window of its own, and several can be open while you keep working in the main window. Auto Group, Auto Assign, the Setup wizard, Lay out with AI and the suggestions are hidden.'}" />
+                                </StackPanel>
+                            </controls:SettingsSection>
+
+                            <!-- Settings > My view (MainWindowViewModel.MyView.cs): hide, move and resize single parts of the window, and
+                                 the whole view as a file to share. -->
+                            <controls:SettingsSection SectionId="myview" Title="{l:T 'My view'}" Icon="{StaticResource Icon.Pencil}">
+                                <controls:SettingsSection.HeaderContent>
+                                    <TextBlock Classes="caption" Text="{Binding MyViewSummary}" VerticalAlignment="Center" />
+                                </controls:SettingsSection.HeaderContent>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Classes="caption" TextWrapping="Wrap"
+                                               Text="{l:T 'Build JoyPro as you like it: hide single buttons, texts and cards, drag them to another place or page, and make them bigger or smaller. Nothing is lost: every change is listed here, and Put it back undoes it.'}" />
+                                    <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                        <Button x:Name="ChangeMyViewButton" Classes="icon accent" Tag="{StaticResource Icon.Pencil}" Content="{l:T 'Change my view'}" Command="{Binding StartViewEditingCommand}"
+                                                ToolTip.Tip="{l:T 'Click parts of the window to hide, move or resize them; go to the page you want with the buttons at the bottom'}" />
+                                        <Button x:Name="ExportViewButton" Classes="icon" Tag="{StaticResource Icon.Export}" Content="{l:T 'Export my view...'}" Click="ExportViewClicked"
+                                                ToolTip.Tip="{l:T 'Saves your view as a file to share: your changes, the pages of the bottom bar, the simpler views and the order of these sections. Nothing about your devices, binds or profile is in it.'}" />
+                                        <Button x:Name="ImportViewButton" Classes="icon" Tag="{StaticResource Icon.Import}" Content="{l:T 'Import a view...'}" Click="ImportViewClicked"
+                                                ToolTip.Tip="{l:T 'Uses the view of a file someone shared. Your own view is kept: Back to my earlier view brings it back.'}" />
+                                        <Button x:Name="EarlierViewButton" Classes="icon" Tag="{StaticResource Icon.History}" Content="{l:T 'Back to my earlier view'}" Command="{Binding RestorePreviousViewCommand}" IsVisible="{Binding HasPreviousView}"
+                                                ToolTip.Tip="{l:T 'The view before the last import or reset; press again to change back'}" />
+                                        <Button x:Name="ResetViewButton" Classes="icon" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Put everything back...'}" Command="{Binding ResetMyViewCommand}" IsVisible="{Binding HasViewChanges}"
+                                                ToolTip.Tip="{l:T 'Shows every hidden part again and puts moved and resized parts back to the place and size JoyPro gives them'}" />
+                                    </WrapPanel>
+                                    <ItemsControl x:Name="ViewChangesList" ItemsSource="{Binding ViewChangeItems}" MaxWidth="760" HorizontalAlignment="Left" IsVisible="{Binding HasViewChanges}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ViewChangeItem">
+                                                <Border Padding="8,3" Margin="0,1" CornerRadius="6" Background="{DynamicResource JP.SurfaceAltBrush}">
+                                                    <Grid ColumnDefinitions="90,*,Auto,Auto" ColumnSpacing="10">
+                                                        <TextBlock Text="{Binding What}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding Title}" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding Where}" Foreground="{DynamicResource JP.TextMutedBrush}" VerticalAlignment="Center" />
+                                                        <Button Grid.Column="3" Classes="icon small" Tag="{StaticResource Icon.Undo}" Content="{l:T 'Put it back'}" Command="{Binding #RootWindow.DataContext.RemoveViewChangeCommand}" CommandParameter="{Binding}"
+                                                                ToolTip.Tip="{l:T 'Takes this one change back'}" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </StackPanel>
                             </controls:SettingsSection>
 
@@ -8921,7 +8960,7 @@
                     </Grid>
                 </Border>
 
-                <Border IsVisible="{Binding IsAdvancedStage}" CornerRadius="12" Padding="10">
+                <Border IsVisible="{Binding IsAdvancedStage}" controls:ViewParts.Area="advanced" CornerRadius="12" Padding="10">
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <PathIcon Data="{StaticResource Icon.Console}" Width="26" Height="26" />
@@ -9258,7 +9297,7 @@
         </Border>
 
         <!-- Bottom bar: the status line on its own row (never covered), the page buttons below it; they wrap on small windows. -->
-        <Border x:Name="BottomBar" Grid.Row="4" CornerRadius="12" Padding="8,4" Background="{DynamicResource JP.BottomBar.BackgroundBrush}">
+        <Border x:Name="BottomBar" controls:ViewParts.Area="bottom" Grid.Row="4" CornerRadius="12" Padding="8,4" Background="{DynamicResource JP.BottomBar.BackgroundBrush}">
             <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
                     <!-- A longer command on any page but Start (which has the large busy area): bar, step, count, time,
                          Cancel. Its own row above the status line, so neither covers the other. -->
@@ -9334,6 +9373,8 @@
             </Grid>
         </Border>
     </Grid>
+    <!-- "Change my view": pick, hide, move and resize parts of the window (Views/Controls/ViewEditLayer.axaml). -->
+    <controls:ViewEditLayer x:Name="ViewEditLayer" IsVisible="{Binding IsViewEditing}" />
     <controls:HelpLayer x:Name="HelpLayer" />
     </Panel>
     </LayoutTransformControl>

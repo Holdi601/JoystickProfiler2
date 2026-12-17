@@ -461,8 +461,9 @@ engine relations mass merge "Trim" --relations "Trim Pitch,Trim Roll" --profile 
 - All selected relations must be of one kind (all axes or all buttons).
 - The actions are copied with their aircraft; an action in several of them becomes one with the switched-on aircraft of
   all.
-- The bind: kept when every selected relation had the same input with the same modifiers; otherwise the new relation
-  has no bind. The groups of the old relations are not carried over.
+- The binds: every different input stays, each with its own device, modifiers and axis curve. The first relation's input
+  is the main one, the others are more inputs (the same action on two sticks). With `--multi-bind off` the new relation
+  has a bind only when all were equal. The groups of the old relations are not carried over.
 - One profile version (one undo step). The game files change only with the next export.
 :::
 
@@ -609,7 +610,7 @@ engine relations mass move-actions --relations "TMS Up,TMS Down" --to "TMS" --de
 - Exit code `1` with `relations mass move-actions needs either --to <relation> or --new <name>.`, `relations mass
   move-actions needs relations of one kind: all axis or all button (--force moves them anyway).` or the selection
   errors of the mass commands.
-- Related: [[cli:relations mass merge]] (several relations into one new relation, binds merged only when equal),
+- Related: [[cli:relations mass merge]] (several relations into one new relation, all their inputs stay),
   [[cli:relations item move-to]].
 :::
 

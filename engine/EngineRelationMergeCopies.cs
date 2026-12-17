@@ -249,9 +249,13 @@ namespace JoyPro.Engine
                 // The user's names on this button, without numbers ("Stick Hat Up" for "Stick Hat Up (3)").
                 HashSet<string> own = new HashSet<string>(members.Where(m => !titled.Contains(m)).Select(m => WithoutNumber(m.Relation.NAME)), StringComparer.OrdinalIgnoreCase);
 
+                // The aircraft of each name with all its numbers: the name most aircraft have is the one that stays.
+                Dictionary<string, int> aircraftOfName = members.GroupBy(m => WithoutNumber(m.Relation.NAME), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Sum(m => m.Order), StringComparer.OrdinalIgnoreCase);
+
                 // The user's names first, unnumbered before numbered, then the one with the most aircraft: the others go into these.
                 List<Plan> homes = new List<Plan>();
-                foreach (Member m in members.OrderBy(m => own.Contains(WithoutNumber(m.Relation.NAME)) ? 0 : 1).ThenBy(m => NumberRegex.IsMatch(m.Relation.NAME) ? 1 : 0).ThenByDescending(m => m.Order)
+                foreach (Member m in members.OrderBy(m => own.Contains(WithoutNumber(m.Relation.NAME)) ? 0 : 1).ThenBy(m => NumberRegex.IsMatch(m.Relation.NAME) ? 1 : 0)
+                             .ThenByDescending(m => aircraftOfName[WithoutNumber(m.Relation.NAME)]).ThenByDescending(m => m.Order)
                              .ThenBy(m => m.Relation.NAME, StringComparer.OrdinalIgnoreCase))
                 {
                     string name = WithoutNumber(m.Relation.NAME);
@@ -321,28 +325,25 @@ namespace JoyPro.Engine
         private static bool IsImportMade(Member member, HashSet<string> fromFiles)
         {
             Relation relation = member.Relation;
-            if (IsCommandTitle(relation, fromFiles))
+            if (IsCommandTitle(relation, member.Bind, fromFiles))
                 return true;
             List<string> groups = (relation.Groups ?? new List<string>()).Where(g => !string.IsNullOrWhiteSpace(g)).Select(g => g.Trim()).ToList();
             if (groups.Count == 0 || groups.Any(g => !ImportGroups.Contains(g)))
                 return false;
             string info = (member.Bind.AdditionalImportInfo ?? string.Empty).Trim();
             List<KeyValuePair<string, string>> commands = ActiveCommands(relation).ToList();
-            return info.Length > 0 && string.Equals(info, WithoutNumber(relation.NAME), StringComparison.OrdinalIgnoreCase) &&
+            return info.Length > 0 && string.Equals(EngineOldNames.Title(info), EngineOldNames.WithoutModifiers(WithoutNumber(relation.NAME), member.Bind), StringComparison.OrdinalIgnoreCase) &&
                    commands.All(c => KnownTitle(c.Value, c.Key.Substring(c.Key.IndexOf('|') + 1), fromFiles).Length > 0) &&
                    commands.All(c => c.Key.StartsWith("DCS|", StringComparison.OrdinalIgnoreCase)) &&
                    commands.Select(c => c.Value).Distinct(StringComparer.Ordinal).Count() == 1;
         }
 
         // A relation as an import or a take-over makes it: DCS commands only, and every one of them has the relation's name as
-        // its title (without the number, and without the modifier's name in front: "IGM§Seat Height Down"). One the user
+        // its title (without the number, and without the modifier's name: "Seat Height Down (IGM)"). One the user
         // collected commands of several titles in is their own, also when its name happens to be one of the titles.
-        private static bool IsCommandTitle(Relation relation, HashSet<string> fromFiles)
+        private static bool IsCommandTitle(Relation relation, Bind bind, HashSet<string> fromFiles)
         {
-            string name = WithoutNumber(relation.NAME);
-            int modifier = name.LastIndexOf('§');
-            if (modifier >= 0)
-                name = name.Substring(modifier + 1).Trim();
+            string name = EngineOldNames.WithoutModifiers(WithoutNumber(relation.NAME), bind);
             bool any = false;
             foreach (RelationItem node in relation.NODES ?? new List<RelationItem>())
             {

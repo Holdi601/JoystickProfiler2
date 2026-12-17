@@ -49,6 +49,12 @@ try {
     Assert-True ($mbAddAxis.ExitCode -eq 0) ("binds extra add of an axis failed: " + $mbAddAxis.Output)
     $mbDup = Run-Engine ($mbOn + @("binds", "extra", "add", "Weapon Release", "--device", $mbA, "--input", "JOY_BTN2", "--text"))
     Assert-True ($mbDup.ExitCode -ne 0) "the main input again must be refused."
+    # The main input set to what is an extra input already: the relation has it once (a tester's axis was there twice).
+    $mbTwice = Join-Path $tempDir "multi-bind-twice.pr0file"
+    Copy-Item -LiteralPath $mbProfile -Destination $mbTwice
+    $mbSame = Run-Engine @("--profile", $mbTwice, "--remap-missing-devices", "false", "binds", "set", "Pitch", "--device", $mbB, "--input", "JOY_Y", "--text")
+    Assert-True ($mbSame.ExitCode -eq 0) ("binds set to an extra input failed: " + $mbSame.Output)
+    Assert-Match (Run-Engine @("--profile", $mbTwice, "--remap-missing-devices", "false", "binds", "extra", "list", "Pitch", "--text")).Output "(?s)1 \(main\): .*JOY_Y(?!.*JOY_Y)" "an input that became the main input must not stay an extra input."
     $mbList = Run-Engine @("--profile", $mbProfile, "--remap-missing-devices", "false", "binds", "list", "--text")
     Assert-Match $mbList.Output ("\+ input 2: device=" + [regex]::Escape($mbB) + " \| input=JOY_BTN2 \| modifiers\(1\)=RShift") "binds list should list the extra input with its modifier."
     $mbShow = Run-Engine @("--profile", $mbProfile, "--remap-missing-devices", "false", "relations", "show", "Pitch", "--text")

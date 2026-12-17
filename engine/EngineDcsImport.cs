@@ -1189,7 +1189,7 @@ namespace JoyPro.Engine
 
                     ParsedBind bind = new ParsedBind();
                     bind.Id = entry.Id;
-                    bind.Name = string.IsNullOrWhiteSpace(displayName) ? entry.Id : displayName;
+                    bind.Name = string.IsNullOrWhiteSpace(displayName) ? entry.Id : EngineOldNames.Title(displayName);
                     bind.IsAxis = isAxis;
                     bind.Plane = string.IsNullOrWhiteSpace(plane) ? "UnknownPlane" : plane;
                     bind.Device = string.IsNullOrWhiteSpace(device) ? "UnknownDevice" : device;
@@ -1198,7 +1198,7 @@ namespace JoyPro.Engine
                     bind.Reformers = NormalizeImportedReformers(addedEntry.Reformers, modifierLookup);
                     if (devicePlan != null && devicePlan.HasRemaps && bind.Reformers.Count > 0)
                         bind.Reformers = bind.Reformers.Select(devicePlan.RemapReformer).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                    bind.RelationName = NormalizeOptionalString(addedEntry.RelationName);
+                    bind.RelationName = EngineOldNames.RelationName(NormalizeOptionalString(addedEntry.RelationName));
                     bind.Groups = NormalizeGroups(addedEntry.Groups);
                     bind.HasInverted = addedEntry.HasInverted;
                     bind.Inverted = addedEntry.Inverted;

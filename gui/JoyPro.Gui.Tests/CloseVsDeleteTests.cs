@@ -116,7 +116,7 @@ public sealed class CloseVsDeleteTests
         "ClearBuilderFunctionCommand",
         // "ask again", sizes, undo, cancel, close (the file stays), detect the game folder again
         "ResetToursCommand", "ClearSkippedUpdateCommand", "ForgetPhotoAnswersCommand", "ResetTextScaleCommand", "ResetUiScaleCommand",
-        "UndoLayoutResetCommand", "CancelRemoveOldDevicesCommand", "ClearWorkspaceCommand", "ClearGameInstallFolderCommand"
+        "UndoLayoutResetCommand", "RemoveViewChangeCommand", "CancelRemoveOldDevicesCommand", "ClearWorkspaceCommand", "ClearGameInstallFolderCommand"
     };
 
     [Fact]

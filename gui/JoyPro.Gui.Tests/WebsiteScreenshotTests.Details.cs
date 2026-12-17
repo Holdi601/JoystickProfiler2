@@ -204,6 +204,7 @@ public sealed partial class WebsiteScreenshotTests
             Settle();
             Shot(vm, "binds-minimalist", theme, 1280, 800, outDir, leaks);
             vm.MinimalistMode = false;
+            MyViewDragShot(vm, theme, outDir, leaks);
             vm.RelationWindowsMode = true;
             vm.SelectedBind = vm.Binds.Single(b => b.RelationName == "Pitch");
             Settle();
@@ -219,6 +220,36 @@ public sealed partial class WebsiteScreenshotTests
             vm.MinimalistMode = false;
             vm.RelationWindowsMode = false;
             vm.IsAxisTuningExpanded = true;
+            Settle();
+        }
+    }
+
+    // Settings > My view: a button on its way to the Follow input button. The marks need a window with a real layout.
+    private static void MyViewDragShot(MainWindowViewModel vm, string theme, string outDir, List<string> leaks)
+    {
+        string realProfile = vm.ProfilePath;
+        vm.ProfilePath = DemoProfilePath;
+        try
+        {
+            using HiddenWindow hidden = HiddenWindow.Create(new MainWindow { DataContext = vm }, new Size(1280, 800));
+            MainWindow main = (MainWindow)hidden.Window;
+            vm.IsViewEditing = true;
+            hidden.Settle();
+            List<Control> buttons = hidden.Page.GetVisualDescendants().OfType<Control>()
+                .Where(c => c is Button && ViewParts.IsPart(c) && c.IsEffectivelyVisible && ViewParts.Describe(c)!.Area == "binds").ToList();
+            Control Titled(string title) => buttons.First(b => ViewParts.TitleOf(ViewParts.Describe(b)!) == title);
+            main.ViewEditLayer.ShowDragForTests(Titled("Unbind selected input"), Titled("Follow input"), JoyPro.Gui.Models.ViewSide.Left);
+            hidden.Settle();
+            Neutralize(hidden.Page);
+            hidden.Settle();
+            using RenderTargetBitmap bitmap = hidden.Render();
+            bitmap.Save(Path.Combine(outDir, "myview-drag-" + theme + ".png"));
+            Scan(hidden.Page, "myview-drag", leaks);
+        }
+        finally
+        {
+            vm.IsViewEditing = false;
+            vm.ProfilePath = realProfile;
             Settle();
         }
     }

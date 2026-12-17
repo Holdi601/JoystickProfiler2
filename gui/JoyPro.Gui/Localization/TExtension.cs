@@ -78,6 +78,9 @@ public sealed class TExtension : MarkupExtension
         if (serviceProvider.GetService(typeof(IProvideValueTarget)) is IProvideValueTarget { TargetObject: Avalonia.Controls.TextBlock block } fixedTarget
             && ReferenceEquals(fixedTarget.TargetProperty, Avalonia.Controls.TextBlock.TextProperty))
             block.Classes.Add(FixedTextClass);
+        // The English text stays with the control: the user's own view (Views/Controls/ViewParts.cs) knows its parts by it.
+        if (LabelTarget(serviceProvider) is { } labelled)
+            Views.Controls.ViewParts.RememberText(labelled.Control, labelled.Property, Text);
         if (!avaloniaTarget && !setterTarget)
             return Plural != null ? Loc.Plural(Text, Plural, 1) : Loc.T(Text);
 
@@ -93,6 +96,9 @@ public sealed class TExtension : MarkupExtension
             multi.Bindings.Add(arg);
         return multi;
     }
+
+    private static (Avalonia.Controls.Control Control, AvaloniaProperty Property)? LabelTarget(IServiceProvider services) =>
+        services.GetService(typeof(IProvideValueTarget)) is IProvideValueTarget { TargetObject: Avalonia.Controls.Control control, TargetProperty: AvaloniaProperty property } ? (control, property) : null;
 
     // values[0]: the (translated) text, which only changes with the language; the plural form is looked up again from
     // the English texts. Then the count (plural texts) and the arguments.

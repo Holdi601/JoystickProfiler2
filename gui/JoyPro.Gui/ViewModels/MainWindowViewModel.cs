@@ -12517,6 +12517,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             MinimalistMode = state.MinimalistMode;
             RelationWindowsMode = state.RelationWindowsMode;
             CheckInOwnWindow = state.CheckInOwnWindow;
+            LoadMyView(state.MyView, state.PreviousView, state.ImportedView);
             relationWindowFilter = new RelationWindowFilterState(state.RelationWindowGame ?? string.Empty, state.RelationWindowPlane ?? string.Empty,
                 state.RelationWindowCategory ?? string.Empty, state.RelationWindowOnlyUnused);
             UseUsageStyle = state.UsageStyle ?? true;
@@ -12613,6 +12614,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 MinimalistMode = MinimalistMode,
                 RelationWindowsMode = RelationWindowsMode,
                 CheckInOwnWindow = CheckInOwnWindow,
+                MyView = viewChanges.Count == 0 ? null : viewChanges,
+                PreviousView = previousView,
+                ImportedView = importedView,
                 RelationWindowGame = relationWindowFilter.Game,
                 RelationWindowPlane = relationWindowFilter.Plane,
                 RelationWindowCategory = relationWindowFilter.Category,
@@ -12798,6 +12802,14 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         public bool StartWithWindows { get; set; }
 
         public bool CloseToTray { get; set; }
+
+        // Settings > My view (MainWindowViewModel.MyView.cs): the hidden, moved and resized parts, and the view before the
+        // last import or reset.
+        public List<ViewChange>? MyView { get; set; }
+
+        public ViewTemplate? PreviousView { get; set; }
+
+        public string? ImportedView { get; set; }
 
         // War Thunder's command list is read from the game's packed archives (on by default since 2026-10-12; a new key,
         // so the old opt-in "AllowWarThunderArchives" = false of earlier builds is not taken as the user turning it off).

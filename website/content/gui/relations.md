@@ -29,6 +29,9 @@ walk-through with diagrams and the in-game meaning is on [[page:flows/relations.
 
 - Ctrl/Shift+click several cards for **Bulk changes** (groups, duplicate, delete) and **Groups** (add, remove,
   rename).
+- **Merge relations** that do the same: Ctrl+click them (all buttons or all axes), press **Bulk changes**, choose
+  `merge`, type the new name into **Value** and press **Run Mass Operation**. All their actions, inputs and groups stay.
+  Ctrl+Z undoes it.
 - **Follow input**: press a button on your stick and its relation opens.
 - The search, the filters and the open relation go along to the [[gui:binds|Binds]] page and back.
 - A DCS action card opens its aircraft ("82 of 84 aircraft"); untick aircraft where the command should not apply.
@@ -193,7 +196,7 @@ play; the import makes relations from them.
 
 <!-- entry: RunRelationMassOperationCommand -->
 Runs the chosen bulk operation on the ticked relations (`engine relations mass`): delete, duplicate, merge (into the
-name in Value), split (the listed aircraft move into a new relation), add-prefix, add-postfix, remove-part (text from
+name in Value; all their inputs stay, for example the same button on two sticks), split (the listed aircraft move into a new relation), add-prefix, add-postfix, remove-part (text from
 the names) or export (to a file). One undo step. In the game: deleted or merged relations change what the next
 export writes.
 

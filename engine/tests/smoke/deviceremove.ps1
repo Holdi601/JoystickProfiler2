@@ -63,7 +63,7 @@ Assert-True ($rmModList.ExitCode -eq 0) ("binds modifier list after devices remo
 Assert-Match $rmModList.Output "(?m)^\s+- KeptShift \(2\)" ("the kept instance's modifier is gone after devices remove: " + $rmModList.Output)
 Assert-NotMatch $rmModList.Output "(?m)^\s+- OldShift" "the removed device's modifier is still in the profile."
 
-# Relation merge: the same bind on both relations stays on the merged relation; different binds cannot be one.
+# Relation merge: the same bind on both relations stays on the merged relation; different binds all stay, as its inputs.
 $rmSame = @(@("Same A", "JOY_BTN7"), @("Same B", "JOY_BTN7"), @("Diff A", "JOY_BTN8"), @("Diff B", "JOY_BTN9"))
 $rmIndex = 10
 foreach ($rmRelation in $rmSame) {
@@ -78,5 +78,6 @@ Assert-True ($rmMergeDiff.ExitCode -eq 0) ("relations mass merge (different bind
 $rmDoc = (Run-Engine @("--profile", $rmProfile, "--remap-missing-devices", "false", "binds", "list")).Output | ConvertFrom-Json
 $rmMerged = @($rmDoc.Binds) | Where-Object { $_.RelationName -eq "Same Merged" }
 Assert-True ($null -ne $rmMerged -and $rmMerged.Joystick -eq $rmKept -and $rmMerged.JButton -eq "JOY_BTN7") "relations mass merge dropped the bind both relations had."
-Assert-True ($null -eq (@($rmDoc.Binds) | Where-Object { $_.RelationName -eq "Diff Merged" })) "relations mass merge invented a bind from two different binds."
+$rmDiff = @($rmDoc.Binds) | Where-Object { $_.RelationName -eq "Diff Merged" } | Select-Object -First 1
+Assert-True ($null -ne $rmDiff -and $rmDiff.JButton -eq "JOY_BTN8" -and @($rmDiff.ExtraBinds).Count -eq 1 -and @($rmDiff.ExtraBinds)[0].JButton -eq "JOY_BTN9") "relations mass merge must keep both inputs of two different binds."
 Assert-True (@($rmDoc.Binds | Where-Object { $_.RelationName -eq "Kept Fire" }).Count -eq 1) "relations mass merge touched another relation's bind."

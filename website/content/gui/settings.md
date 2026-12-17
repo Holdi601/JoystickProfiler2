@@ -38,6 +38,7 @@ The first start opens **Games** only; everything else is a click away. Most peop
 | Binds | Follow input, recording of buttons that rest pressed |
 | Tours | The welcome, help mode (F1) and every tour, to start again |
 | Startup | Open the last profile at start |
+| My view | Hide, move and resize single buttons, texts and cards; share your view as a file |
 | Pages in the bottom bar | Hide pages, change their order |
 | Language | JoyPro's language |
 | Appearance | Light, dark or your own colours, text size, UI scale, theme editor |
@@ -150,6 +151,44 @@ Export page. Put it next to the main window; **Open** on a problem shows the rel
 **JoyPro 1 relation windows** works like JoyPro 1: there is no Relations page, and every relation is edited in a window
 of its own ([[gui:binds|Binds page > JoyPro 1 relation windows]]). Auto Group, Auto Assign, the Setup wizard, Lay out
 with AI and the suggestions are hidden.
+
+### My view
+
+![Settings > My view](shot:settings-myview)
+
+Build JoyPro as you like it. Press **Change my view**: the window stays as it is, but a click now picks a part instead
+of running it.
+
+1. Go to the page you want with the buttons at the bottom.
+2. Click a part: a button, a field, a text, a card. **Choose the larger part** picks the group around it, for example
+   the whole card instead of one button.
+3. Then:
+   - **Hide** it (or press Del). It stays visible but pale until you are done, so you can pick it and **Show again**.
+   - **Drag** it to another place. The thick line shows where it lands: left of, right of, above or below another part.
+     Hold it over a page button, a tab or a closed section to open that, so a button can move to another page or into
+     the top bar. It does the same there as before.
+   - **Resize** it with the round handle at its corner.
+4. **Done** ends it. (Esc first drops the chosen part, then ends it.) Everything is saved at once and kept for the
+   next start.
+
+![Change my view: a button is dragged, the thick line shows where it lands](shot:myview-drag)
+
+Nothing is lost:
+
+- While you change your view, **Undo** (Ctrl+Z) takes back the last change.
+- The list in this section names every change, each with a **Put it back** of its own.
+- **Put everything back...** shows every hidden part and returns moved and resized parts. Hidden pages and the simpler
+  views have their own sections in Settings.
+
+A warning itself, the Help button, the Settings button and the sections My view, Simpler views and Pages in the bottom
+bar cannot be hidden. In a list (for example the relations)
+hiding a part hides it in every row; parts of a row cannot be moved.
+
+**Share your view**: **Export my view...** saves a `.joypro-view` file with your changes, the pages of the bottom bar,
+the simpler views and the order of the Settings sections. It holds nothing about your devices, binds or profile.
+**Import a view...** uses such a file. Your own view is kept: **Back to my earlier view** changes back, also after a
+restart and after you tried several imported views. A view works in every language; parts your version of JoyPro does not have are marked in the list and change
+nothing.
 
 ### Pages in the bottom bar
 
@@ -532,6 +571,35 @@ across restarts.
 <!-- entry: bind:RelationWindowsMode -->
 **JoyPro 1 relation windows**: hides the Relations page and the automatic tools; relations are made, edited and
 deleted from the Binds page, each in a window of its own. Off by default, kept across restarts.
+
+<!-- entry: StartViewEditingCommand -->
+<!-- easy: Hide, move and resize parts of JoyPro with your mouse. -->
+**Change my view**: a click picks a part of the window instead of running it. Hide it, drag it to another place or
+page, or resize it. Esc or **Done** ends it; everything is kept for the next start.
+
+<!-- entry: click:ExportViewClicked -->
+<!-- easy: Saves your view as a file for a friend. -->
+**Export my view...** saves your view as a `.joypro-view` file to share: the hidden, moved and resized parts, the pages
+of the bottom bar, the simpler views and the order of the Settings sections. Nothing about your devices, binds or
+profile is in it.
+
+<!-- entry: click:ImportViewClicked -->
+<!-- easy: Uses the view a friend gave you. -->
+**Import a view...** uses the view of a file someone shared. Your own view is kept; **Back to my earlier view** brings
+it back.
+
+<!-- entry: RestorePreviousViewCommand -->
+<!-- easy: Brings back the view you had before. -->
+**Back to my earlier view**: the view you had before the last import or reset. Press it again to change back.
+
+<!-- entry: ResetMyViewCommand -->
+<!-- easy: Puts every button back where it was. -->
+**Put everything back...** shows every hidden part again and puts moved and resized parts back to where JoyPro has them.
+Asks first; **Back to my earlier view** undoes it.
+
+<!-- entry: RemoveViewChangeCommand -->
+<!-- easy: Takes this one change back. -->
+**Put it back** on a line of the list: this one change is gone, the others stay.
 
 <!-- entry: bind:IsVisible -->
 Shows (ticked) or hides (unticked) this page in the bottom bar. A hidden page still opens from other pages and shows

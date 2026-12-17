@@ -21,6 +21,7 @@ Now both inputs do the same job. The card in the list shows **+1**.
 
 - **Make main** makes that input the main one.
 - **Remove** takes an input off again.
+- Each input is there only once. Record it again as the main input, and it leaves the list of more inputs.
 
 :::note Some games keep only one
 Some games keep only one input per function. They get the main input. Export tells you which one did not fit.

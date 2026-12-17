@@ -107,6 +107,7 @@
   <ItemGroup>
     <Compile Include="CoreInternalDataManagement.cs" />
     <Compile Include="EngineAircraftGrips.cs" />
+    <Compile Include="EngineOldNames.cs" />
     <Compile Include="EngineSetupPerGrip.cs" />
     <Compile Include="EngineExpandGrips.cs" />
     <Compile Include="CoreLoadCorrectionGuard.cs" />

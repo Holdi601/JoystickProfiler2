@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:JoyPro.Gui.ViewModels"
+             xmlns:l="using:JoyPro.Gui.Localization"
+             x:Class="JoyPro.Gui.Views.Controls.ViewEditLayer"
+             x:DataType="vm:MainWindowViewModel">
+    <!-- Settings > My view > Change my view: the window stays as it is, a click picks a part, dragging moves it (the thick
+         line shows where it lands), the handle at its corner resizes it. The page buttons at the bottom still work. -->
+    <Panel x:Name="LayerRoot">
+        <Border x:Name="EditCatcher" Background="Transparent" />
+        <Canvas x:Name="MarkCanvas">
+            <Border x:Name="HoverOutline" BorderBrush="{DynamicResource JP.AccentBrush}" BorderThickness="1.5" CornerRadius="6" Opacity="0.75" IsHitTestVisible="False" IsVisible="False" />
+            <Border x:Name="ChosenOutline" BorderBrush="{DynamicResource JP.AccentBrush}" BorderThickness="3" CornerRadius="6" IsHitTestVisible="False" IsVisible="False" />
+            <Border x:Name="DropTargetOutline" BorderBrush="{DynamicResource JP.AccentBrush}" BorderThickness="1" CornerRadius="6" Opacity="0.6" IsHitTestVisible="False" IsVisible="False" />
+            <Border x:Name="DropLine" Background="{DynamicResource JP.AccentBrush}" CornerRadius="3" IsHitTestVisible="False" IsVisible="False" />
+            <Border x:Name="SizeHandle" Width="16" Height="16" CornerRadius="8" Background="{DynamicResource JP.AccentBrush}" BorderBrush="{DynamicResource JP.OnAccentTextBrush}" BorderThickness="2"
+                    Cursor="BottomRightCorner" IsVisible="False" ToolTip.Tip="{l:T 'Drag to make this part bigger or smaller'}" />
+            <Border x:Name="DragTag" Background="{DynamicResource JP.AccentBrush}" CornerRadius="8" Padding="10,5" IsHitTestVisible="False" IsVisible="False" BoxShadow="0 4 12 0 #60000000">
+                <TextBlock x:Name="DragTagText" Foreground="{DynamicResource JP.OnAccentTextBrush}" FontWeight="SemiBold" />
+            </Border>
+        </Canvas>
+        <Border x:Name="EditBar" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="12,6" Padding="14,10" CornerRadius="12" Background="{DynamicResource JP.SurfaceBrush}"
+                BorderBrush="{DynamicResource JP.AccentBrush}" BorderThickness="2" BoxShadow="0 8 28 0 #70000000">
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <PathIcon Data="{StaticResource Icon.Pencil}" Width="16" Height="16" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="1">
+                        <TextBlock x:Name="EditTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="820" HorizontalAlignment="Left" />
+                        <TextBlock x:Name="EditHint" FontSize="{DynamicResource JP.FontSize.12}" Foreground="{DynamicResource JP.TextMutedBrush}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Grid>
+                <WrapPanel ItemSpacing="8" LineSpacing="6">
+                    <Button x:Name="ViewHideButton" Classes="icon small" Tag="{StaticResource Icon.EyeOff}" Content="{l:T 'Hide'}" Click="HideClicked"
+                            ToolTip.Tip="{l:T 'Hides the chosen part (Del). While you change your view it stays visible but pale, so you can show it again.'}" />
+                    <Button x:Name="ViewShowButton" Classes="icon small" Tag="{StaticResource Icon.Eye}" Content="{l:T 'Show again'}" Click="HideClicked"
+                            ToolTip.Tip="{l:T 'The chosen part is hidden: show it again (Del)'}" />
+                    <Button x:Name="ViewLargerButton" Classes="icon small" Tag="{StaticResource Icon.ExpandAll}" Content="{l:T 'Choose the larger part'}" Click="LargerClicked"
+                            ToolTip.Tip="{l:T 'Chooses the group around the chosen part, for example the whole card instead of one button'}" />
+                    <Button x:Name="ViewOpenButton" Classes="icon small" Tag="{StaticResource Icon.FolderOpen}" Content="{l:T 'Open it'}" Click="OpenClicked"
+                            ToolTip.Tip="{l:T 'Opens this tab or section, so you can change the parts in it'}" />
+                    <Button x:Name="ViewPutBackButton" Classes="icon small" Tag="{StaticResource Icon.Home}" Content="{l:T 'Put it back'}" Click="PutBackClicked"
+                            ToolTip.Tip="{l:T 'The chosen part goes back to the place, size and visibility JoyPro gives it'}" />
+                    <Button x:Name="ViewUndoButton" Classes="icon small" Tag="{StaticResource Icon.Undo}" Content="{l:T 'Undo'}" Command="{Binding UndoViewChangeCommand}" IsEnabled="{Binding CanUndoViewChange}"
+                            ToolTip.Tip="{l:T 'Takes the last change of your view back (Ctrl+Z)'}" />
+                    <Button x:Name="ViewRedoButton" Classes="icon small" Tag="{StaticResource Icon.Redo}" Content="{l:T 'Redo'}" Command="{Binding RedoViewChangeCommand}" IsEnabled="{Binding CanRedoViewChange}"
+                            ToolTip.Tip="{l:T 'Makes the change again (Ctrl+Y)'}" />
+                    <Button x:Name="ViewDoneButton" Classes="icon small accent" Tag="{StaticResource Icon.Ok}" Content="{l:T 'Done'}" Command="{Binding EndViewEditingCommand}"
+                            ToolTip.Tip="{l:T 'Ends changing your view (Esc); it is saved already'}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+    </Panel>
+</UserControl>

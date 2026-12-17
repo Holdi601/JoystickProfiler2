@@ -45,6 +45,8 @@ public sealed partial class MainWindowViewModel
     {
         if (!value)
             HelpTopic = null;
+        else
+            IsViewEditing = false;
         StatusText = value
             ? T("Help mode: click anything to see what it does. F1 or Esc ends it.")
             : T("Help mode ended.");

@@ -633,6 +633,7 @@ public partial class MainWindow : Window
             observedViewModel.OpenProfileRequested -= OnOpenProfileRequested;
             observedViewModel.ProfilePromptBrowseRequested -= OnProfilePromptBrowseRequested;
             HelpLayer.Detach();
+            DetachMyView(observedViewModel);
             observedViewModel.LayoutWindowRequested -= OnLayoutWindowRequested;
             observedViewModel.NewRelationFormRequested -= OnNewRelationFormRequested;
             observedViewModel.AssistantFocusRequested -= OnAssistantFocusRequested;
@@ -687,6 +688,7 @@ public partial class MainWindow : Window
             observedViewModel.OpenProfileRequested += OnOpenProfileRequested;
             observedViewModel.ProfilePromptBrowseRequested += OnProfilePromptBrowseRequested;
             AttachHelpLayer(observedViewModel);
+            AttachMyView(observedViewModel);
             observedViewModel.LayoutWindowRequested += OnLayoutWindowRequested;
             observedViewModel.NewRelationFormRequested += OnNewRelationFormRequested;
             observedViewModel.AssistantFocusRequested += OnAssistantFocusRequested;

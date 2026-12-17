@@ -278,6 +278,35 @@ public sealed class UiModesRealEngineTests
         Assert.Equal(3, vm.Relations.Count);
     }
 
+    // Settings > My view with a profile open: moving the pages' parts around changes neither the choices nor the profile.
+    [Fact]
+    public void MyView_RandomParts_LeaveTheOpenProfileAlone()
+    {
+        string? engine = FindEngine();
+        if (engine == null)
+            return;
+        using UiFolder folder = new();
+        string profile = folder.Profile();
+        MakeProfile(engine, folder, profile);
+        AvaloniaRenderThread.Run(() =>
+        {
+            MainWindowViewModel vm = folder.Vm(engine, profile);
+            AvaloniaRenderThread.Wait(Loaded(vm));
+            using HiddenWindow main = HiddenWindow.Create(new MainWindow { DataContext = vm }, new Size(1400, 860));
+            vm.CurrentStage = UiStage.Relations;
+            AvaloniaRenderThread.Wait(Idle(vm));
+            vm.SelectedRelation = vm.Relations.First(r => r.Name == "Parking brake");
+            vm.CurrentStage = UiStage.Binds;
+            AvaloniaRenderThread.Wait(Idle(vm));
+            main.Settle();
+            string before = File.ReadAllText(profile);
+            MyViewTests.Shuffle(vm, main, 11, 80, _ => { }, () => AvaloniaRenderThread.Wait(Idle(vm)));
+            AvaloniaRenderThread.Wait(Idle(vm));
+            Assert.Equal("Parking brake", vm.SelectedRelation?.Name);
+            Assert.Equal(before, File.ReadAllText(profile));
+        });
+    }
+
     [Fact]
     public async Task RelationWindows_OpenTwo_Edit_Undo_Delete_ProfileClose()
     {

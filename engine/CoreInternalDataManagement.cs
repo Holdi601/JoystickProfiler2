@@ -354,6 +354,12 @@ namespace JoyPro
         public static void ResyncBindsToMods()
         {
             Dictionary<string, Modifier> rebuilt = new Dictionary<string, Modifier>(StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<string, Relation> relation in AllRelations ?? CreateRelationMap())
+            {
+                Bind main;
+                if (relation.Value != null && relation.Value.ExtraBinds != null)
+                    JoyPro.Engine.MultiBind.DropSameInputs(relation.Value, AllBinds.TryGetValue(relation.Key, out main) ? main : null);
+            }
 
             // The main binds, then the extra binds of the relations (experimental multi-bind, kept also while it is off).
             IEnumerable<Bind> everyBind = AllBinds.Values;
@@ -391,6 +397,7 @@ namespace JoyPro
                 AllRelations = CreateRelationMap();
             if (AllBinds == null)
                 AllBinds = CreateBindMap();
+            JoyPro.Engine.EngineOldNames.CleanProfile();
 
             List<string> relationKeys = AllRelations.Keys.ToList();
             for (int i = 0; i < relationKeys.Count; i++)

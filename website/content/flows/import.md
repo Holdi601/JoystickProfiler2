@@ -53,6 +53,11 @@ Did an older JoyPro give you one relation per aircraft for the same button? Pres
 card **One button has several relations**, press **Merge into one**. A new import puts such relations together by itself;
 relations that are already in your profile wait for **Merge into one**.
 
+### Names from JoyPro 1
+
+Names such as "IGM§Seat Height Up" become "Seat Height Up (IGM)" when you open the profile or import from DCS: first
+the action, then its modifier. Your binds stay the same.
+
 ### Import, then let JoyPro fill the gaps
 
 On the Start page, the card "Set up your devices" lists games where you made binds yourself. **Import, then fill the

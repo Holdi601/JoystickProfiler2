@@ -125,6 +125,36 @@ the other way round.
 - Updates: `MainWindowViewModel.Updates.cs`, the GitHub releases API ([[doc:updates]]).
 :::
 
+<!-- entry: click:HideClicked -->
+<!-- easy: Makes this part go away. Click again to show it. -->
+**Hide** / **Show again** while you change your view: the chosen part disappears when you are done, or comes back.
+Key: Del. A part of a list row is hidden in every row.
+
+<!-- entry: click:LargerClicked -->
+<!-- easy: Picks the bigger box around this part. -->
+**Choose the larger part**: picks the group around the chosen part, for example the whole card instead of one button.
+Press it again for the next larger group.
+
+<!-- entry: click:OpenClicked -->
+<!-- easy: Opens this tab or section. -->
+**Open it**: opens the chosen tab or section, so you can change the parts in it.
+
+<!-- entry: click:PutBackClicked -->
+<!-- easy: Puts this part back where it was. -->
+**Put it back**: the chosen part goes back to the place, size and visibility JoyPro gives it.
+
+<!-- entry: UndoViewChangeCommand -->
+<!-- easy: Takes your last change back. -->
+**Undo** takes the last change of your view back (Ctrl+Z).
+
+<!-- entry: RedoViewChangeCommand -->
+<!-- easy: Makes the change again. -->
+**Redo** makes the change again (Ctrl+Y).
+
+<!-- entry: EndViewEditingCommand -->
+<!-- easy: Click this when you like your view. -->
+**Done** ends changing your view (Esc does the same). It is saved already.
+
 <!-- entry: click:ConfirmClicked -->
 The main answer of a confirmation window; its text names the action ("Export", "Delete", "Merge", "Restore"). JoyPro
 goes on with it. With **Do not ask again** ticked, this question is answered like this from now on.

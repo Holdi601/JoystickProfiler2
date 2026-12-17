@@ -165,6 +165,26 @@ namespace JoyPro.Engine
                 relation.ExtraBinds = null;
         }
 
+        // A relation has each input once: an extra input that is the main input too (the main input was set to it later,
+        // or two devices became one) or that is there twice goes; the main input's own tuning stays.
+        public static void DropSameInputs(Relation relation, Bind main)
+        {
+            if (relation == null || relation.ExtraBinds == null)
+                return;
+            HashSet<string> have = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (IsBound(relation, main))
+                have.Add(Press(relation, main));
+            relation.ExtraBinds.RemoveAll(b => IsBound(relation, b) && !have.Add(Press(relation, b)));
+            if (relation.ExtraBinds.Count == 0)
+                relation.ExtraBinds = null;
+        }
+
+        // The input and how it is pressed (once or twice).
+        public static string Press(Relation relation, Bind bind)
+        {
+            return Signature(relation, bind) + (bind != null && bind.doubleTap ? "|2" : string.Empty);
+        }
+
         // The signature of the physical input a bind presses (device, input, modifier keys).
         public static string Signature(Relation relation, Bind bind)
         {

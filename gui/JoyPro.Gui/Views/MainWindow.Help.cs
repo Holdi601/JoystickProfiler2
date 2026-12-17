@@ -16,7 +16,7 @@ public partial class MainWindow
 
     private void HelpKeyDown(object? sender, KeyEventArgs e)
     {
-        if (DataContext is not MainWindowViewModel vm)
+        if (DataContext is not MainWindowViewModel vm || HandleViewEditKey(vm, e))
             return;
         if (e.Key == Key.F1 && e.KeyModifiers == KeyModifiers.None)
         {
