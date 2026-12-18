@@ -180,8 +180,8 @@ namespace JoyPro.Engine.VJoy
             return StoredMode(gameId).Length == 0 && ReadsOnlyXbox(gameId);
         }
 
-        // Stores the user's choice. "native" is kept as a word only where it differs from what the game would get
-        // without a choice (an Xbox-only game); elsewhere no entry means native.
+        // Stores the user's choice. "native" is kept as a word too: an import must tell a profile whose user chose the
+        // physical devices from one where nothing was chosen yet (EngineVJoy.BeginGameCommand, VJoyExportRecord).
         public void SetMode(string gameId, string mode)
         {
             if (Games == null)
@@ -189,10 +189,7 @@ namespace JoyPro.Engine.VJoy
             string id = (gameId ?? string.Empty).Trim();
             if (id.Length == 0)
                 return;
-            if (string.Equals(mode, ModeNative, StringComparison.OrdinalIgnoreCase) && !ReadsOnlyXbox(id))
-                Games.Remove(id);
-            else
-                Games[id] = (mode ?? string.Empty).Trim().ToLowerInvariant();
+            Games[id] = (mode ?? string.Empty).Trim().ToLowerInvariant();
         }
 
         // The game uses the virtual Xbox 360 pad (ViGEmBus).

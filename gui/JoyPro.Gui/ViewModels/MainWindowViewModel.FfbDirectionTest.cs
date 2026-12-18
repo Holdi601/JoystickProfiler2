@@ -79,6 +79,7 @@ public sealed partial class MainWindowViewModel
             return;
         }
         CloseFfbWizardOutput();
+        CloseFfbTry(wait: true);
         string device = SelectedFfbTelemetryDevice?.InstanceGuid ?? string.Empty;
         ffbWizardOutput = (FfbTestOutputFactory ?? CreateFfbTestOutput)(device);
         ffbWizard = new FfbDirectionWizard(ffbWizardOutput, FfbTelemetryInvertX, FfbTelemetryInvertY, FfbTelemetryIsVpforce, FfbWizardDelay);
@@ -160,6 +161,8 @@ public sealed partial class MainWindowViewModel
         {
             FfbTelemetryInvertX = wizard.InvertX;
             FfbTelemetryInvertY = wizard.InvertY;
+            if (wizard.FoundSwapAxes is { } swap && HasFfbTelemetryDevice)
+                FfbTelemetrySwapAxes = swap;
             FfbTelemetryMessage = T("Direction test done: invert X {0}, invert Y {1}{2}.", (wizard.InvertX ? "on" : "off"), (wizard.InvertY ? "on" : "off"), (SelectedFfbTelemetryDevice != null ? T(" for {0}", SelectedFfbTelemetryDevice.Name) : string.Empty));
         }
         CloseFfbWizardOutput();

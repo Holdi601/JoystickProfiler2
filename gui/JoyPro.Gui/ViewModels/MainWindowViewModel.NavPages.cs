@@ -113,20 +113,22 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    // A hidden page shows in the bar while it is open (a link of another page opened it), and Output while its panel is.
+    // A hidden page shows in the bar while it is open (a link of another page opened it), Output while its panel is, and
+    // Reports while an answer to the user's report is unread.
     private void UpdateTemporaryNavPages()
     {
         foreach (NavPageItem page in NavPages)
         {
             bool open = page.Stage is UiStage stage ? CurrentStage == stage : page.Id == "output" && EngineOutputExpanded;
-            page.IsTemporarilyShown = (!page.IsVisible || !page.IsAllowedByMode) && open && page.IsAvailable;
+            bool news = page.Stage == UiStage.Reports && ReportsUnreadCount > 0;
+            page.IsTemporarilyShown = (!page.IsVisible || !page.IsAllowedByMode) && (open || news) && page.IsAvailable;
         }
         OnPropertyChanged(nameof(HiddenOpenPageHint));
         OnPropertyChanged(nameof(HasHiddenOpenPageHint));
     }
 
     // "Binds is hidden in the bar: it shows while it is open." (a line over the bar while a hidden page is open)
-    public string HiddenOpenPageHint => NavPages.FirstOrDefault(p => p.IsTemporarilyShown && p.Stage != null && p.IsAllowedByMode) is { } page
+    public string HiddenOpenPageHint => NavPages.FirstOrDefault(p => p.IsTemporarilyShown && p.Stage != null && p.Stage == CurrentStage && p.IsAllowedByMode) is { } page
         ? T("{0} is hidden in the bar and shows only while it is open.", T(page.Title))
         : string.Empty;
 
@@ -136,7 +138,7 @@ public sealed partial class MainWindowViewModel
     [RelayCommand]
     private void ShowOpenHiddenPage()
     {
-        foreach (NavPageItem page in NavPages.Where(p => p.IsTemporarilyShown && p.Stage != null).ToList())
+        foreach (NavPageItem page in NavPages.Where(p => p.IsTemporarilyShown && p.Stage != null && p.Stage == CurrentStage).ToList())
             page.IsVisible = true;
     }
 

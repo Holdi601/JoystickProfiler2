@@ -404,8 +404,49 @@ public sealed partial class MainWindowViewModel
 
     private void OnVirtualJoystickStageChanged(bool visible)
     {
-        if (visible && VirtualJoystickGames.Count == 0 && !IsBusy)
+        // Read again after another profile was opened or an import changed this one (it can bring a game's virtual joystick back).
+        if (visible && !IsBusy && (VirtualJoystickGames.Count == 0 || virtualJoystickProfileStamp != VirtualJoystickProfileStamp()))
             _ = RefreshVirtualJoystickAsync();
+    }
+
+    // What the last import brought back of the virtual joystick (EngineVJoy.FinishRestore); the import wizard's result shows it.
+    [ObservableProperty]
+    private string virtualJoystickImportNote = string.Empty;
+
+    [RelayCommand]
+    private void CloseVirtualJoystickImportNote() => VirtualJoystickImportNote = string.Empty;
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^[\s""-]*(?<game>[^\r\n]+?) was exported with the virtual joystick[^\r\n]*", System.Text.RegularExpressions.RegexOptions.Multiline)]
+    private static partial System.Text.RegularExpressions.Regex VirtualJoystickNotePattern();
+
+    private void NoteVirtualJoystickBack(string output) => VirtualJoystickImportNote = VirtualJoystickNoteText(output);
+
+    internal string VirtualJoystickNoteText(string output)
+    {
+        // The engine's warning line (EngineVJoy.FinishRestore): "<game> was exported with the virtual joystick ...".
+        System.Text.RegularExpressions.Match match = VirtualJoystickNotePattern().Match(output ?? string.Empty);
+        if (!match.Success)
+            return string.Empty;
+        string game = match.Groups["game"].Value;
+        string line = match.Value;
+        return line.Contains("from another profile", StringComparison.Ordinal)
+            ? T("{0} was exported with the virtual joystick from another profile. The binds are on your own devices; this profile keeps {0} without the virtual joystick (Virtual Joystick page to change it).", game)
+            : T("{0} was exported with the virtual joystick. It is back in this profile: mode, mapping table, virtual functions and modes. The binds are on your own devices.", game);
+    }
+
+    private string virtualJoystickProfileStamp = string.Empty;
+
+    private string VirtualJoystickProfileStamp()
+    {
+        string path = (ProfilePath ?? string.Empty).Trim();
+        try
+        {
+            return path + "|" + (path.Length > 0 && File.Exists(path) ? File.GetLastWriteTimeUtc(path).Ticks.ToString(CultureInfo.InvariantCulture) : string.Empty);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return path;
+        }
     }
 
     private void NotifyVirtualJoystickState()
@@ -451,7 +492,10 @@ public sealed partial class MainWindowViewModel
         EngineCommandResult? result = await RunEngineAsync(["vjoy", "status"], includeProfile: !string.IsNullOrWhiteSpace(ProfilePath), mutatesProfile: false,
             busyLabel: N("Checking vJoy and HidHide..."), forceText: false);
         if (result != null && result.ExitCode == 0)
+        {
+            virtualJoystickProfileStamp = VirtualJoystickProfileStamp();
             ApplyVirtualJoystickStatus(result.StandardOutput);
+        }
     }
 
     private string vigemVersion = string.Empty;

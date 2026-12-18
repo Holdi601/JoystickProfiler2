@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using JoyPro.Gui.Models;
 using JoyPro.Gui.Services;
 using JoyPro.Logging;
 
@@ -141,6 +142,39 @@ public sealed partial class MainWindowViewModel
         return T(check.Purpose) + ": " + check.Folder + Environment.NewLine + UiErrors.Reason(check.Probe);
     }
 
+    // (2.7.16) The folder to suggest: the first candidate both the app and the engine can write. Controlled folder access
+    // decides per program: on a tester's PC the app could write in Documents and the engine could not.
+    internal async Task<string?> SafeFolderAsync(JoyProFolderKind kind)
+    {
+        foreach (string candidate in JoyProFolders.SafeFolderCandidates(kind))
+        {
+            if (!await Task.Run(() => JoyProFolders.Probe(candidate).Ok))
+                continue;
+            if (await EngineCanWriteAsync(candidate))
+                return candidate;
+        }
+        return null;
+    }
+
+    // The engine's own write check of one folder ("engine folders probe"). Only an answer that says the folder cannot
+    // be written counts as no; no engine, an old engine or an unreadable answer count as yes (the app's check passed).
+    private async Task<bool> EngineCanWriteAsync(string folder)
+    {
+        try
+        {
+            string engine = ResolveEnginePath();
+            if (string.IsNullOrWhiteSpace(engine) || !File.Exists(engine))
+                return true;
+            EngineCommandResult result = await cliClient.RunAsync(engine, ["folders", "probe", folder, "--text"]);
+            string line = result.StandardOutput.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.EndsWith(folder.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase)) ?? string.Empty;
+            return line.Length == 0 || line.StartsWith("ok ", StringComparison.Ordinal);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return true;
+        }
+    }
+
     // The one question (see the class comment). True when JoyPro can write now.
     internal async Task<bool> ResolveFolderProblemsAsync(List<JoyProFolderCheck> failing)
     {
@@ -154,7 +188,7 @@ public sealed partial class MainWindowViewModel
             JoyProFolderCheck main = failing.FirstOrDefault(c => c.CanMove) ?? failing[0];
             bool cfa = failing.Any(c => c.Probe.LikelyControlledFolderAccess);
             bool admin = !cfa && failing.All(c => JoyProFolders.AdministratorWouldHelp(c.Probe));
-            string? safe = main.CanMove ? await Task.Run(() => JoyProFolders.SafeFolderFor(main.Kind)) : null;
+            string? safe = main.CanMove ? await SafeFolderAsync(main.Kind) : null;
 
             List<string> lines = [];
             foreach (JoyProFolderCheck check in failing)

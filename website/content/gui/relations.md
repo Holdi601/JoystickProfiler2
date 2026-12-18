@@ -267,6 +267,13 @@ conflicts, merge suggestions) on the Export page.
 <!-- entry: DismissDuplicateImportNoticeCommand -->
 Hides the notice about new duplicates for now; the Check still finds them.
 
+<!-- entry: GoVirtualJoystickCommand -->
+The imported game had been exported with the virtual joystick: opens the [[gui:vjoy|Virtual Joystick]] page, where its
+mode and mapping table can be seen and changed.
+
+<!-- entry: CloseVirtualJoystickImportNoteCommand -->
+Hides the note about the virtual joystick; nothing else changes.
+
 <!-- entry: ToggleRelationCheckExpandedCommand -->
 Shows or hides the list of aircraft the open relation's aircraft check is about (aircraft where an action's id may
 mean something else).

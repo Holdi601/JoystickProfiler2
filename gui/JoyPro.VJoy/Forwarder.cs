@@ -624,6 +624,7 @@ internal sealed class Forwarder : IDisposable
     private long _idlePasses;
     private volatile bool _idle;
     private readonly VJoyPosition[] _sent;
+    private readonly StickCentreCorrection _centre;
     private readonly object _gate = new();
     private readonly IntPtr _stopEvent;
     private readonly IntPtr _timer;
@@ -667,6 +668,7 @@ internal sealed class Forwarder : IDisposable
         }
         _sources = config.Sources.Select((s, i) => fakeSources is null ? (InputSource)new DirectInputSource(i, s) : new FakeSource(i, s, fakeSources)).ToArray();
         _sent = new VJoyPosition[_table.DeviceIds.Length];
+        _centre = new StickCentreCorrection(_sources.Select(s => s.Source.InstanceGuid), sink.AxisMin, sink.AxisMax);
         _stopEvent = Native.CreateEventW(IntPtr.Zero, true, false, IntPtr.Zero);
         _timer = Native.CreateWaitableTimerExW(IntPtr.Zero, IntPtr.Zero, Native.CreateWaitableTimerHighResolution, Native.TimerAllAccess);
         _timerHighResolution = _timer != IntPtr.Zero;
@@ -870,7 +872,7 @@ internal sealed class Forwarder : IDisposable
 
                 // Next pass: one period after a change (blind meanwhile) or while polled devices / the clock need it;
                 // at a virtual function's next due time; else the safety poll (a change event wakes the loop at once).
-                if (changed || PollOnly || AnyPolledSource())
+                if (changed || PollOnly || _centre.Active || AnyPolledSource())
                     timerDue = lastPass + period;
                 else
                     timerDue = FunctionsDue(now, lastPass + period, lastPass + safety);
@@ -947,6 +949,7 @@ internal sealed class Forwarder : IDisposable
     {
         Interlocked.Increment(ref _passes);
         var changed = false;
+        var moved = _centre.Refresh(now);
         for (var i = 0; i < _sources.Length; i++)
         {
             var source = _sources[i];
@@ -963,6 +966,13 @@ internal sealed class Forwarder : IDisposable
                     changed = true;
                 }
                 continue;
+            }
+
+            // Force feedback moved the stick's centre: the same position means something else to the game now.
+            if (moved && _centre.Changed(i))
+            {
+                Hand(i, source.State);
+                changed = true;
             }
 
             var signalled = true;
@@ -996,13 +1006,7 @@ internal sealed class Forwarder : IDisposable
             {
                 if (!signalled)
                     Interlocked.Increment(ref _missed);
-                lock (_gate)
-                {
-                    _table.Apply(i, source.State);
-                    _xbox?.Apply(i, source.State);
-                    if (_functions is not null)
-                        source.State.CopyTo(_functions.State(i));
-                }
+                Hand(i, source.State);
                 changed = true;
             }
         }
@@ -1048,6 +1052,19 @@ internal sealed class Forwarder : IDisposable
         }
 
         return changed;
+    }
+
+    // A device's state to the table, the Xbox pad and the functions, without the movement force feedback gave the stick.
+    private void Hand(int source, ReadOnlySpan<byte> raw)
+    {
+        var state = _centre.Apply(source, raw);
+        lock (_gate)
+        {
+            _table.Apply(source, state);
+            _xbox?.Apply(source, state);
+            if (_functions is not null)
+                state.CopyTo(_functions.State(source));
+        }
     }
 
     private bool Reconnect(InputSource source, long now)
@@ -1169,6 +1186,7 @@ internal sealed class Forwarder : IDisposable
         Wait(3000);
         foreach (var source in _sources)
             source.Dispose();
+        _centre.Dispose();
         if (_directInput is not null)
         {
             Marshal.ReleaseComObject(_directInput);

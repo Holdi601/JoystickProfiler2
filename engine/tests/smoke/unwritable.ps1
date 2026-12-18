@@ -71,6 +71,35 @@ try {
     Assert-True ($uwLogged.ExitCode -eq 0) ("unwritable / logs refused: the command must still work: " + $uwLogged.Output)
     Assert-True (@(Get-ChildItem -Recurse -ErrorAction SilentlyContinue -Path $env:JOYPRO_DATA_DIR -Filter "engine-*.txt").Count -eq 0) "unwritable / Documents: a refused write left a crash report"
 
+    # --- Documents refused the way Controlled folder access does it ---------------------------------------------------
+    # Windows then says "Could not find file" for the create (a deny rule says "access denied"): the sandbox's
+    # JOYPRO_TEST_REFUSE_NOT_FOUND makes the engine's streams below that folder fail like that. Up to 2.7.15 a profile
+    # save and the support zip ended in a crash report there.
+    $cfa = Join-Path $uwRoot "Documents-cfa"
+    $cfaProfile = Join-Path $cfa "JoyPro2\profiles\saved.pr0file"
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $cfaProfile) | Out-Null
+    Copy-Item $uwProfile $cfaProfile
+    $env:JOYPRO_DATA_DIR = Join-Path $uwRoot "data-cfa"
+    $env:JOYPRO_LOG_DIR = $null
+    $env:JOYPRO_TEST_REFUSE_NOT_FOUND = $cfa
+    try {
+        $cfaNew = Run-Engine @("profile", "new", (Join-Path $cfa "JoyPro2\profiles\new.pr0file"))
+        Assert-UwFriendly $cfaNew "Controlled folder access: new profile" $true
+        Assert-Match $cfaNew.Output "\[engine-write-blocked\] blocked " ("unwritable / Controlled folder access: new profile should say [engine-write-blocked] blocked: " + $cfaNew.Output)
+        Assert-UwFriendly (Run-Engine @("--profile", $cfaProfile, "relations", "add", "UW Save", "--button", "--node", "DCS:d3011pnilu3011cd16vd1vpnilvu0:F-16C_50", "--text")) "Controlled folder access: save" $true
+        Assert-UwFriendly (Run-Engine @("--profile", $cfaProfile, "--out", (Join-Path $cfa "JoyPro2\Problem Reports\report.zip"), "support", "bundle", "--text")) "Controlled folder access: support zip" $true
+        Assert-True (@(Get-ChildItem -Recurse -ErrorAction SilentlyContinue -Path $env:JOYPRO_DATA_DIR -Filter "engine-*.txt").Count -eq 0) "unwritable / Controlled folder access: a refused write left a crash report"
+        # The app asks the engine before it suggests a folder: refused there, fine in the data folder.
+        $cfaOk = Join-Path $uwRoot "probe-ok"
+        $cfaProbe = Run-Engine @("folders", "probe", (Join-Path $cfa "JoyPro2\profiles"), $cfaOk, "--text")
+        Assert-True ($cfaProbe.ExitCode -eq 1) ("unwritable / folders probe: one refused folder should give exit code 1: " + $cfaProbe.Output)
+        Assert-Match $cfaProbe.Output "(?m)^blocked .*Documents-cfa" ("unwritable / folders probe: the refused folder should say blocked: " + $cfaProbe.Output)
+        Assert-Match $cfaProbe.Output ("(?m)^ok " + [regex]::Escape($cfaOk)) ("unwritable / folders probe: the free folder should say ok: " + $cfaProbe.Output)
+        Assert-True (Test-Path $cfaOk) "unwritable / folders probe: a missing folder should be made"
+        Assert-True (@(Get-ChildItem -Force -Path $cfaOk).Count -eq 0) "unwritable / folders probe: the check file should be gone"
+    }
+    finally { $env:JOYPRO_TEST_REFUSE_NOT_FOUND = $null }
+
     # --- data folder refused --------------------------------------------------------------------------------------------
     $data = Join-Path $uwRoot "data-locked"
     New-Item -ItemType Directory -Force -Path $data | Out-Null

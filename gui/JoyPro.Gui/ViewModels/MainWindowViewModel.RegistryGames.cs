@@ -376,6 +376,7 @@ public sealed partial class MainWindowViewModel
         await AfterCommandListBuiltAsync(result);
         if (result?.ExitCode != 0)
             return;
+        NoteVirtualJoystickBack(result.StandardOutput);
         await ReportNewDuplicatesAsync(duplicatesBefore, T("The import from {0}", importedGame));
         // MSFS 2024: binds found only in some aircraft's profiles came in for all aircraft; the Relations page offers to limit them.
         ShowMsfsAircraftOnlyBinds(SelectedRegistryGameIsMsfs2024 ? result.StandardOutput : null);

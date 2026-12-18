@@ -17,9 +17,9 @@ public class DirectionWizardTests
         /// <summary>True while a force or spring was started and not stopped since.</summary>
         public bool ForceOn { get; private set; }
 
-        public Task SetInvertAsync(bool invertX, bool invertY, CancellationToken token)
+        public Task SetInvertAsync(bool invertX, bool invertY, bool swapAxes, CancellationToken token)
         {
-            Calls.Add($"invert {(invertX ? 1 : 0)} {(invertY ? 1 : 0)}");
+            Calls.Add($"invert {(invertX ? 1 : 0)} {(invertY ? 1 : 0)}{(swapAxes ? " 1" : "")}");
             return Task.CompletedTask;
         }
 
@@ -70,6 +70,24 @@ public class DirectionWizardTests
         Assert.True(wizard.WaitingForReady);
         await wizard.ReadyAsync();
         return wizard;
+    }
+
+    [Fact]
+    public async Task SwappedMotors_AreFoundAndTurnedRound()
+    {
+        var output = new FakeOutput();
+        var wizard = new FfbDirectionWizard(output, false, false, false, NoWait);
+        await wizard.ReadyAsync();
+        await wizard.ReadyAsync();
+        Assert.Contains(wizard.Choices, c => c.Answer == FfbWizardAnswer.OtherAxis);
+        await wizard.AnswerAsync(FfbWizardAnswer.OtherAxis);
+        Assert.Equal(FfbWizardStep.ReadyRight, wizard.Step);
+        await wizard.ReadyAsync();
+        Assert.DoesNotContain(wizard.Choices, c => c.Answer == FfbWizardAnswer.OtherAxis);
+        await wizard.AnswerAsync(FfbWizardAnswer.Left);
+        Assert.True(wizard.FoundSwapAxes);
+        Assert.True(wizard.InvertX);
+        Assert.Equal(["invert 0 0", "push X 0.2", "stop", "stop", "invert 0 0 1", "push X 0.2", "stop"], output.Calls);
     }
 
     [Fact]

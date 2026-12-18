@@ -572,6 +572,8 @@ public sealed partial class WebsiteScreenshotTests
     {
         (MainWindowViewModel vm, _, FakeFfbLauncher launcher) = AvaloniaRenderThread.Wait(FfbTelemetryTests.CreateLoadedVmAsync());
         vm.SelectedFfbTelemetryGame = vm.FfbTelemetryGames.First(g => g.Id == "DCS");
+        // The test config names a graph file the fake data folder does not have: the picture shows the built-in graph.
+        vm.SelectedFfbTelemetryGame.Graph = vm.FfbTelemetryGraphOptions.First(o => o.IsBuiltIn);
         FakeFfbHostProcess process = FfbTelemetryTests.StartProcess(vm, launcher, "DCS");
         process.Emit(JoyPro.Ffb.Core.Host.HostProtocol.ValuesLine("telemetry",
             new Dictionary<string, double> { ["ac.ias"] = 154.2, ["ac.aoa"] = 6.5, ["ac.g"] = 2.1, ["dcs.mach"] = 0.48, ["dcs.shells"] = 510 }, 12.3));
@@ -590,6 +592,7 @@ public sealed partial class WebsiteScreenshotTests
                 Shot(vm, "ffb-inspector", theme, 1280, 900, outDir, leaks);
                 vm.FfbTelemetryTab = MainWindowViewModel.FfbTelemetrySettingsTab;
                 AvaloniaRenderThread.Pump();
+                Shot(vm, "ffb", theme, 1280, 800, outDir, leaks);
                 Shot(vm, "ffb-tall", theme, 1280, 2000, outDir, leaks);
             }
         }

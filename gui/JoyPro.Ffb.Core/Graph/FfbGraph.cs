@@ -246,11 +246,13 @@ public static class FfbNodeFactory
         NodeKind.Spring => new SpringNode(),
         NodeKind.Damper => new DamperNode(),
         NodeKind.Friction => new FrictionNode(),
+        NodeKind.Inertia => new InertiaNode(),
         NodeKind.Periodic => new PeriodicNode(),
         NodeKind.Invert => new InvertNode(),
         NodeKind.DeviceButton => new DeviceButtonNode(),
         NodeKind.StickPosition => new StickPositionNode(),
         NodeKind.Trim => new TrimNode(),
+        NodeKind.GameCentre => new GameCentreNode(),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown node kind")
     };
 }

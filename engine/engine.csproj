@@ -316,6 +316,7 @@
     <Compile Include="VJoy\HidHideSession.cs" />
     <Compile Include="VJoy\VJoyMapping.cs" />
     <Compile Include="VJoy\VJoyTunnel.cs" />
+    <Compile Include="VJoy\VJoyExportRecord.cs" />
     <Compile Include="VJoy\XboxMapping.cs" />
     <Compile Include="VJoy\XboxPadAutoSetup.cs" />
     <Compile Include="VJoy\VirtualFunctions.cs" />

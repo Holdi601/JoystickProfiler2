@@ -277,6 +277,9 @@ namespace JoyPro.Engine.Games
             string joinOffer = EngineJoinInputs.ImportOffer(game.GameId);
             if (joinOffer != null)
                 result.Warnings.Add(joinOffer);
+            string restoredNote = EngineVJoy.FinishRestore();
+            if (restoredNote.Length > 0)
+                result.Warnings.Add(restoredNote);
             result.Steps.Add(merge ? "Merged into the loaded profile." : "Replaced the relations of the loaded profile.");
             IGameSettingsFile settingsFile = game as IGameSettingsFile;
             if (settingsFile != null)

@@ -242,11 +242,13 @@ public sealed partial class MainWindowViewModel
     }
 
     // "Press the button now" for the graph editor's button and trim nodes: buttons and hats of every device (DirectInput,
-    // in the background), no keyboard and no axes.
-    private async Task<(string Device, string Input)?> CaptureFfbInputAsync(TimeSpan timeout, CancellationToken token)
+    // in the background), no axes; keys only where one makes sense (the pause button).
+    private Task<(string Device, string Input)?> CaptureFfbInputAsync(TimeSpan timeout, CancellationToken token) => CaptureFfbInputAsync(timeout, false, token);
+
+    private async Task<(string Device, string Input)?> CaptureFfbInputAsync(TimeSpan timeout, bool keyboard, CancellationToken token)
     {
         JoystickCaptureService.CaptureResult? result = await joystickCaptureService.CaptureNextAsync(
-            new JoystickCaptureService.CaptureOptions { AxisMode = false, IncludeKeyboard = false, TimeoutMs = (int)timeout.TotalMilliseconds },
+            new JoystickCaptureService.CaptureOptions { AxisMode = false, IncludeKeyboard = keyboard, TimeoutMs = (int)timeout.TotalMilliseconds },
             token);
         return result == null || string.IsNullOrWhiteSpace(result.Input) ? null : (result.Device, result.Input);
     }
@@ -255,7 +257,7 @@ public sealed partial class MainWindowViewModel
         new(id, title, processNames, FfbTelemetryGraphOptions)
         {
             Changed = OnFfbTelemetryItemChanged,
-            SetupNeeded = !string.Equals(id, TelemetryGame.WarThunder, StringComparison.OrdinalIgnoreCase)
+            SetupNeeded = TelemetryGame.Find(id)?.NeedsSetup ?? true
         };
 
     private static void DispatchFfbToUi(Action action)
@@ -273,6 +275,8 @@ public sealed partial class MainWindowViewModel
 
     private void OnFfbTelemetryStageChanged(bool open)
     {
+        if (!open)
+            CloseFfbTry();
         if (open && !ffbTelemetryStatusLoaded)
         {
             ffbTelemetryStatusLoaded = true;
@@ -467,6 +471,7 @@ public sealed partial class MainWindowViewModel
             (FfbTelemetryInvertX, FfbTelemetryInvertY) = config.InvertFor(config.Device);
             FfbTelemetryCentringSpring = config.CentringSpring;
             FfbTelemetryCentringStiffness = Math.Round(config.CentringStiffness * 100);
+            ApplyFfbExtraSettings(config);
             if (config.Device.Length == 0)
             {
                 SelectedFfbTelemetryDevice = null;
@@ -494,33 +499,26 @@ public sealed partial class MainWindowViewModel
 
                 game.Effects.Clear();
                 foreach ((string name, string title) in ffbTelemetryEffects)
-                {
-                    FfbTelemetryEffectItem effect = new(game.Id, name, title) { Loading = true, Changed = OnFfbTelemetryItemChanged };
-                    if (settings.Effects.TryGetValue(name, out EffectSetting? stored))
-                    {
-                        effect.Enabled = stored.Enabled;
-                        effect.Strength = Math.Round(stored.Strength * 100);
-                    }
-                    effect.Loading = false;
-                    game.Effects.Add(effect);
-                }
+                    game.Effects.Add(CreateFfbEffectItem(game.Id, null, name, title));
 
                 game.Aircraft.Clear();
                 foreach (KeyValuePair<string, AircraftFfbSettings> plane in settings.Aircraft.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
-                    game.Aircraft.Add(CreateFfbTelemetryAircraft(game.Id, plane.Key, plane.Value.Graph, plane.Value.Strength));
+                    game.Aircraft.Add(CreateFfbTelemetryAircraft(game.Id, plane.Key, plane.Value.Graph, plane.Value.Strength, plane.Value.Feel));
             }
         }
         finally
         {
             ffbTelemetryLoading = false;
         }
+        RebuildFfbEffectTargets();
         UpdateFfbTelemetryPolling();
     }
 
-    private FfbTelemetryAircraftItem CreateFfbTelemetryAircraft(string game, string name, string graph, double strength)
+    private FfbTelemetryAircraftItem CreateFfbTelemetryAircraft(string game, string name, string graph, double strength, string feel = "")
     {
-        FfbTelemetryAircraftItem item = new(game, name, FfbTelemetryAircraftGraphOptions) { Loading = true, Changed = OnFfbTelemetryItemChanged };
+        FfbTelemetryAircraftItem item = new(game, name, FfbTelemetryAircraftGraphOptions, FfbFeelOptions) { Loading = true, Changed = OnFfbTelemetryItemChanged };
         item.Graph = FfbTelemetryAircraftGraphOptions.FirstOrDefault(o => string.Equals(o.Value, graph, StringComparison.OrdinalIgnoreCase)) ?? FfbTelemetryAircraftGraphOptions.FirstOrDefault();
+        item.Feel = FfbFeelOptions.FirstOrDefault(o => string.Equals(o.Value, feel, StringComparison.OrdinalIgnoreCase)) ?? FfbFeelOptions[0];
         item.Strength = Math.Round(strength * 100);
         item.Loading = false;
         return item;
@@ -687,6 +685,7 @@ public sealed partial class MainWindowViewModel
         try
         {
             (FfbTelemetryInvertX, FfbTelemetryInvertY) = ffbTelemetryConfig.InvertFor(value.InstanceGuid);
+            ApplyFfbDeviceExtras(value.InstanceGuid);
         }
         finally
         {
@@ -702,6 +701,7 @@ public sealed partial class MainWindowViewModel
     {
         FfbTelemetrySetupChanges = string.Empty;
         OnPropertyChanged(nameof(FfbTelemetryGameNeedsSetup));
+        RebuildFfbEffectTargets();
         RefreshFfbTelemetryKeyOptions();
     }
 
@@ -711,9 +711,10 @@ public sealed partial class MainWindowViewModel
             return;
         if (scope.Plane == null && scope.Effect == null && key == "enabled" && scope.Game != null)
         {
-            ffbTelemetryConfig.Game(scope.Game).Enabled = value == "true";
+            FfbGameSettings(scope.Game).Enabled = value == "true";
             UpdateFfbTelemetryStatusLine();
         }
+        RememberFfbItemChange(scope, key, value);
         QueueFfbTelemetrySet(scope, key, value);
     }
 
@@ -768,7 +769,12 @@ public sealed partial class MainWindowViewModel
         {
             FfbTelemetryMessage = T("Saved.");
             ffbBlockedGamePid = null;
-            SendFfbHostCommand(HostProtocol.Reload);
+            // Another stick or other pedals: the process opens its devices at its start, so it starts again (the look for
+            // running games does that). Everything else is taken over while it runs.
+            if (batch.Any(b => b.Scope == FfbTelemetryScope.Global && (b.Values.ContainsKey("device") || b.Values.ContainsKey("pedal-device"))))
+                StopFfbHost(waitForExit: true);
+            else
+                SendFfbHostCommand(HostProtocol.Reload);
         }
         return ok;
     }
@@ -867,12 +873,13 @@ public sealed partial class MainWindowViewModel
             if (current.Length > 0 && !devices.Any(d => string.Equals(d.InstanceGuid, current, StringComparison.OrdinalIgnoreCase)))
                 FfbTelemetryDevices.Add(new FfbTelemetryDeviceOption(current, ffbTelemetryConfig.DeviceName.Length > 0 ? ffbTelemetryConfig.DeviceName : current, T("not connected"), false));
             SelectedFfbTelemetryDevice = FfbTelemetryDevices.FirstOrDefault(d => string.Equals(d.InstanceGuid, current, StringComparison.OrdinalIgnoreCase));
+            RebuildFfbPedalOptions();
         }
         finally
         {
             ffbTelemetryLoading = false;
         }
-        if (SelectedFfbTelemetryDevice == null && devices.FirstOrDefault(d => d.HasForceAxes) is { } first)
+        if (SelectedFfbTelemetryDevice == null && devices.FirstOrDefault(d => d.HasForceAxes && !IsFfbPedalDevice(d.InstanceGuid)) is { } first)
             SelectedFfbTelemetryDevice = first;
     }
 
@@ -975,6 +982,8 @@ public sealed partial class MainWindowViewModel
         }
         game.Aircraft.Add(CreateFfbTelemetryAircraft(game.Id, name, string.Empty, 1));
         FfbTelemetryNewAircraft = string.Empty;
+        FfbGameSettings(game.Id).Aircraft.TryAdd(name, new AircraftFfbSettings());
+        RebuildFfbEffectTargets();
         QueueFfbTelemetrySet(new FfbTelemetryScope(game.Id, name), "strength", "1");
     }
 
@@ -992,6 +1001,8 @@ public sealed partial class MainWindowViewModel
  "--game", game.Id, "--plane", plane.Name], "Removing aircraft settings..."))
             return;
         game.Aircraft.Remove(plane);
+        FfbGameSettings(game.Id).Aircraft.Remove(plane.Name);
+        RebuildFfbEffectTargets();
         FfbTelemetryMessage = T("{0} uses the game's settings again.", plane.Name);
         SendFfbHostCommand(HostProtocol.Reload);
     }
@@ -1092,6 +1103,8 @@ public sealed partial class MainWindowViewModel
     {
         // A recording of this game without force feedback gives the game's port back first (this process records now).
         StopTelemetryRecordHostFor(game.Id);
+        // The game's forces need the stick: an effect being tried ends first.
+        CloseFfbTry(wait: true);
         List<string> args =
         [
             "run", "--game", game.Id,
@@ -1179,6 +1192,7 @@ public sealed partial class MainWindowViewModel
         ffbPreviewCts = null;
         ffbTelemetryPollCts?.Cancel();
         ffbTelemetryPollCts = null;
+        CloseFfbTry(wait: true);
         StopFfbHost(waitForExit: true);
     }
 
@@ -1267,6 +1281,8 @@ public sealed partial class MainWindowViewModel
             "active" => "active" + (aircraft.Length > 0 ? " - " + aircraft : string.Empty),
             "waiting" => "idle - waiting for the game",
             "silent" => "idle - no telemetry",
+            "paused" => "paused" + (aircraft.Length > 0 ? " - " + aircraft : string.Empty),
+            "safetystop" => "safety stop - the stick was swinging by itself",
             "faulted" => "stopped after an error",
             "" => "starting",
             _ => state
@@ -1275,6 +1291,9 @@ public sealed partial class MainWindowViewModel
 
     internal void UpdateFfbTelemetryStatusLine()
     {
+        OnPropertyChanged(nameof(FfbForcesCanPause));
+        OnPropertyChanged(nameof(FfbForcesPaused));
+        OnPropertyChanged(nameof(FfbForcesSafetyStopped));
         if (ffbHost != null)
         {
             FfbTelemetryStatusText = ffbHostLastReason;

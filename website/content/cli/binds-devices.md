@@ -201,6 +201,7 @@ engine binds modifier add "Gear Up/Down" LShift --profile "C:\Users\Pilot\Docume
 
 :::layer advanced
 - Modifiers the bind already has (any case) are not added twice.
+- `--bind <n>` changes input `n` of a relation with several inputs, `--bind all` every input; without it the main input.
 - The relation needs a bind ([[cli:binds set]] first).
 - The game gets the modifier combination at the next export (DCS shows it in its modifier list).
 :::
@@ -225,6 +226,7 @@ engine binds modifier remove "Gear Up/Down" --all --profile "C:\Users\Pilot\Docu
 
 :::layer advanced
 - A name removes every stored form of that modifier on the bind (any device and input).
+- `--bind <n>` changes input `n` of a relation with several inputs, `--bind all` every input; without it the main input.
 - After the next export the button works without holding the shift button; binds that only differed by the modifier
   now share one button (the Check shows it).
 :::
@@ -2185,6 +2187,8 @@ engine binds extra add "Weapon Release" --device "MOZA AB9 Base {...}" --input J
 - Inputs are numbered as the pages show them: 1 = the main bind, 2.. = the others; [[cli:binds extra list]],
   `binds extra set <relation> <n>`, `binds extra remove <relation> <n>|--all`, `binds extra move <relation> <n> --to <m>`
   (`--to 1` makes it the main bind) or `--to-relation <name>`.
+- It works with the main bind's modifiers, unless you give `--modifier` or `--copy-modifiers false` (since 2.7.16;
+  before, it had none).
 - An axis starts with the main bind's tuning (`--copy-tuning false`: neutral); `binds tuning set <relation> --bind <n>`
   tunes one input per game or aircraft.
 - On by default since 2.7.0 (experimental before, behind `--multi-bind on`). With the global option `--multi-bind off`
@@ -2219,7 +2223,8 @@ engine binds extra set "Weapon Release" 2 --input JOY_BTN3 --profile "C:\Users\P
 :::
 
 :::layer advanced
-- `--modifier` can be given several times; `--clear-modifiers` takes them all off first.
+- `--modifier` can be given several times; `--clear-modifiers` takes them all off first; `--copy-modifiers true` takes
+  the main bind's.
 - Tuning for one game or aircraft only: `binds tuning set <relation> --bind <n> --scope ...`.
 - A warning says when another relation uses the same input; the change is made anyway.
 :::

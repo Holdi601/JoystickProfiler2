@@ -94,6 +94,26 @@ public static class LocExtractor
         string help = Path.Combine(guiRoot, "Resources", "help-controls.json");
         if (File.Exists(help))
             found.AddRange(ScanHelpCatalog("Resources/help-controls.json", File.ReadAllText(help)));
+        // The force feedback effects (title, heading, description) come from the force feedback core.
+        string effects = Path.Combine(guiRoot, "..", "JoyPro.Ffb.Core", "Graph", "FfbEffectCatalogue.cs");
+        if (File.Exists(effects))
+            found.AddRange(ScanEffectCatalogue("../JoyPro.Ffb.Core/Graph/FfbEffectCatalogue.cs", File.ReadAllText(effects)));
+        return found;
+    }
+
+    private static readonly Regex EffectEntry = new(@"new\(\w+, ""(?<t>[^""]+)"", \w+, (?:true|false),\s*""(?<d>[^""]+)""", RegexOptions.Compiled);
+    private static readonly Regex EffectHeading = new(@"private const string \w+ = ""(?<t>[^""]+)"";", RegexOptions.Compiled);
+
+    public static List<FoundText> ScanEffectCatalogue(string file, string content)
+    {
+        List<FoundText> found = [];
+        foreach (Match match in EffectHeading.Matches(content).Concat(EffectEntry.Matches(content)))
+        {
+            int line = content.AsSpan(0, match.Index).Count('\n') + 1;
+            found.Add(new FoundText(match.Groups["t"].Value, null, true, file, line, "effect"));
+            if (match.Groups["d"].Success)
+                found.Add(new FoundText(match.Groups["d"].Value, null, true, file, line, "effect"));
+        }
         return found;
     }
 

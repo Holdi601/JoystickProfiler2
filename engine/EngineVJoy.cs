@@ -1861,6 +1861,66 @@ namespace JoyPro.Engine
                 return scope;
             }
 
+            // An import into a profile without a virtual joystick for the game, from files an export in virtual mode wrote
+            // (VJoyExportRecord). The binds go back to the physical inputs by the table of that export. A profile that has
+            // nothing of the game yet also gets its mode, table, functions and modes; one that has keeps its own choice.
+            // vJoy itself is not needed for this: the record knows what its devices were called.
+            public static GameScope BeginRestored(VJoyExportRecord record, string gameId)
+            {
+                GameScope scope = new GameScope();
+                // Asked now: after the import the profile has the game.
+                bool takesMode = TakesMode(gameId);
+                List<VJoySlot> slots = record.Settings.Slots;
+                Dictionary<int, string> names = DeviceNames(slots.Select(s => s.Device));
+                scope.backward = new Dictionary<string, KeyValuePair<string, string>>(StringComparer.OrdinalIgnoreCase);
+                foreach (VJoySlot slot in slots)
+                {
+                    string now, then;
+                    names.TryGetValue(slot.Device, out now);
+                    record.DeviceNames.TryGetValue(slot.Device.ToString(CultureInfo.InvariantCulture), out then);
+                    // The name at the export first: after vJoy was installed again another device can have it.
+                    foreach (string name in new[] { then, now }.Where(n => !string.IsNullOrWhiteSpace(n)))
+                    {
+                        string key = VJoyPlanner.Key(name, slot.Target);
+                        if (!scope.backward.ContainsKey(key))
+                            scope.backward[key] = new KeyValuePair<string, string>(slot.Source, slot.Input);
+                    }
+                }
+                List<VJoySlot> xbox = record.Settings.XboxTable(gameId);
+                if (xbox.Count > 0)
+                {
+                    scope.xboxBackward = new Dictionary<string, KeyValuePair<string, string>>(StringComparer.OrdinalIgnoreCase);
+                    foreach (VJoySlot slot in xbox.Where(s => !scope.xboxBackward.ContainsKey(s.Target)))
+                        scope.xboxBackward[slot.Target] = new KeyValuePair<string, string>(slot.Source, slot.Input);
+                }
+                scope.reverseAfter = true;
+                int functions = record.Settings.FunctionsOf(gameId).Count;
+                string note = takesMode
+                    ? GameName(gameId) + " was exported with the virtual joystick: its mode, " + (slots.Count + xbox.Count).ToString(CultureInfo.InvariantCulture) + " mapped input(s) and " +
+                      functions.ToString(CultureInfo.InvariantCulture) + " virtual function(s) are back in this profile, and the binds are on your own devices again."
+                    : GameName(gameId) + " was exported with the virtual joystick from another profile. The binds are on your own devices again; this profile keeps " + GameName(gameId) +
+                      " without the virtual joystick (Virtual Joystick page to change it).";
+                HashSet<string> devices = new HashSet<string>(names.Values.Concat(record.DeviceNames.Values).Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n.Trim()), StringComparer.OrdinalIgnoreCase);
+                if (xbox.Count > 0)
+                    devices.Add(XboxDeviceName);
+                pendingRestore = () =>
+                {
+                    // Other files than the ones of that export (a friend's folder): nothing on a virtual joystick, nothing to bring back.
+                    if (!MultiBind.WithActiveExtras(InternalDataManagement.AllBinds).Any(b => b.Value != null && devices.Contains((b.Value.Joystick ?? string.Empty).Trim())))
+                        return string.Empty;
+                    if (takesMode)
+                    {
+                        bool untouched = string.IsNullOrWhiteSpace(InternalDataManagement.VirtualJoystickConfig);
+                        VJoySettings settings = LoadSettings();
+                        record.RestoreInto(settings, untouched);
+                        SaveSettings(settings);
+                        scope.MappingChanged = true;
+                    }
+                    return note;
+                };
+                return scope;
+            }
+
             private void SwapForward(Dictionary<int, string> names)
             {
                 foreach (KeyValuePair<string, Bind> entry in MultiBind.WithActiveExtras(InternalDataManagement.AllBinds))
@@ -2059,6 +2119,40 @@ namespace JoyPro.Engine
             }
         }
 
+        private static Func<string> pendingRestore;
+
+        // After the import put its binds into the profile (they still are on the virtual devices): gives the profile the
+        // mode, table, functions and modes of the export and returns the line for the import's result (empty: nothing came back).
+        internal static string FinishRestore()
+        {
+            Func<string> restore = pendingRestore;
+            pendingRestore = null;
+            return restore == null ? string.Empty : restore();
+        }
+
+        // The DirectInput names of these vJoy devices, as far as they are there.
+        internal static Dictionary<int, string> DeviceNames(IEnumerable<int> devices)
+        {
+            List<int> wanted = devices.Distinct().ToList();
+            if (wanted.Count == 0)
+                return new Dictionary<int, string>();
+            DeviceScan scan = ScanDevices(null, ReadVJoyDevices());
+            return wanted.Where(d => !string.IsNullOrEmpty(scan.NameOf(d))).ToDictionary(d => d, scan.NameOf);
+        }
+
+        // An import may give the profile the game's mode: the user chose none yet and nothing of the game is in it.
+        private static bool TakesMode(string gameId)
+        {
+            return LoadSettings().StoredMode(gameId).Length == 0 && !ProfileHasGame(gameId);
+        }
+
+        // The profile has an action of the game.
+        private static bool ProfileHasGame(string gameId)
+        {
+            return (InternalDataManagement.AllRelations ?? new Dictionary<string, Relation>()).Values.Any(r => r != null && r.NODES != null &&
+                r.NODES.Any(n => n != null && string.Equals(string.IsNullOrWhiteSpace(n.Game) ? "DCS" : n.Game.Trim(), gameId, StringComparison.OrdinalIgnoreCase)));
+        }
+
         // The game a command of the game areas works on, when it reads or writes the game's binds.
         public static GameScope BeginGameCommand(string gameId, string area, List<string> command)
         {
@@ -2075,6 +2169,21 @@ namespace JoyPro.Engine
             else if (action != "export" && action != "import" && action != "scan")
             {
                 return GameScope.None();
+            }
+            pendingRestore = null;
+            // The profile has no virtual joystick for the game, but the game's files come from an export that had one.
+            string stored = string.IsNullOrWhiteSpace(gameId) ? string.Empty : LoadSettings().StoredMode(gameId);
+            if ((action == "import" || action == "scan") && !string.Equals(area, "sync", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(gameId) &&
+                (stored.Length == 0 || stored == VJoySettings.ModeNative))
+            {
+                VJoyExportRecord record = VJoyExportRecord.Load(gameId);
+                // In Native + functions only the functions' outputs are on vJoy: nothing to turn back for a profile that
+                // keeps the game native, and the tunnel device stays left out there.
+                if (record != null && (TakesMode(gameId) || record.Settings.StoredMode(gameId) != VJoySettings.ModeMixed))
+                {
+                    VJoyTunnel.VirtualGame = true;
+                    return action == "scan" ? GameScope.None() : GameScope.BeginRestored(record, gameId);
+                }
             }
             // A game that reads only Xbox controllers is on the virtual Xbox pad even without any virtual joystick settings.
             if (string.IsNullOrWhiteSpace(gameId) || (string.IsNullOrWhiteSpace(InternalDataManagement.VirtualJoystickConfig) && !VJoySettings.ReadsOnlyXbox(gameId)))

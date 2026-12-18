@@ -37,6 +37,12 @@ public sealed record TelemetryGame(string Id, string Title, IReadOnlyList<string
     public const string Il2 = "IL2Game";
     public const string Il2Korea = "IL2Korea";
     public const string WarThunder = "WarThunder";
+    public const string Bms = "FalconBMS";
+    public const string Msfs2024 = "MSFS2024";
+    public const string Msfs2020 = "MSFS2020";
+    public const string XPlane12 = "XPlane12";
+    public const string XPlane11 = "XPlane11";
+    public const string Elite = "EliteDangerous";
 
     /// <summary>JoyPro's IL-2 telemetry port (the game sends to it through an extra addrN line in startup.cfg).</summary>
     public const int Il2Port = 41994;
@@ -46,8 +52,27 @@ public sealed record TelemetryGame(string Id, string Title, IReadOnlyList<string
         new(Dcs, "DCS World", ["DCS", "DCS_mt"], Telemetry.Dcs.DcsTelemetryProtocol.Port, "UDP"),
         new(Il2, "IL-2 Great Battles", ["Il-2"], Il2Port, "UDP"),
         new(Il2Korea, "IL-2 Series: Korea", ["IL2Series"], Il2Port, "UDP"),
-        new(WarThunder, "War Thunder", ["aces", "aces_be"], 8111, "HTTP")
+        new(WarThunder, "War Thunder", ["aces", "aces_be"], 8111, "HTTP"),
+        FromRecording(Msfs2024, "SimConnect"),
+        FromRecording(Msfs2020, "SimConnect"),
+        FromRecording(XPlane12, "UDP request"),
+        FromRecording(XPlane11, "UDP request"),
+        FromRecording(Bms, "Memory"),
+        FromRecording(Elite, "File")
     ];
+
+    /// <summary>Title and process names as the telemetry recording knows the game (one list for both).</summary>
+    private static TelemetryGame FromRecording(string id, string transport)
+    {
+        var game = JoyPro.TelemetrySessions.TelemetryRecordingGames.Find(id)!;
+        return new TelemetryGame(id, game.Title, game.ProcessNames, 0, transport);
+    }
+
+    /// <summary>DCS and IL-2 need a small setup in the game; the others offer their telemetry by themselves.</summary>
+    public bool NeedsSetup => Id is Dcs or Il2 or Il2Korea;
+
+    /// <summary>JoyPro listens on a port of its own for this game (the user may change it).</summary>
+    public bool UsesPort => Transport == "UDP";
 
     public static TelemetryGame? Find(string id)
     {
@@ -71,10 +96,28 @@ public sealed class DeviceFfbSettings
 {
     public bool InvertX { get; set; }
     public bool InvertY { get; set; }
+
+    /// <summary>The device's motors for left/right and forward/back are the other way round.</summary>
+    public bool SwapAxes { get; set; }
+
+    /// <summary>The weakest push the device can be felt with, 0..0.3 (gears and belts swallow small forces).</summary>
+    public double MinForce { get; set; }
 }
 
 public sealed class AircraftFfbSettings
 {
+    /// <summary>The control feel of this aircraft: "" = automatic, or "cable", "hydraulic", "flybywire", "helicopter".</summary>
+    public string Feel { get; set; } = "";
+
+    /// <summary>The names of <see cref="Feel"/> in the order of the choice.</summary>
+    public static IReadOnlyList<(string Name, Telemetry.ControlFeel Feel)> Feels { get; } =
+    [
+        ("cable", Telemetry.ControlFeel.Cable),
+        ("hydraulic", Telemetry.ControlFeel.Hydraulic),
+        ("flybywire", Telemetry.ControlFeel.FlyByWire),
+        ("helicopter", Telemetry.ControlFeel.Helicopter)
+    ];
+
     /// <summary>A graph file for this aircraft ("" = the game's graph).</summary>
     public string Graph { get; set; } = "";
     public double Strength { get; set; } = 1;
@@ -111,10 +154,12 @@ public sealed class GameFfbSettings
 ///   "device": "{instance guid}", "deviceName": "VPforce Rhino FFB Joystick",
 ///   "strength": 1.0, "maxForce": 0.6, "invertX": false, "invertY": false, "tickRateHz": 50, "timeoutSeconds": 0.5,
 ///   "centringSpring": true, "centringStiffness": 0.3,
-///   "devices": { "{instance guid}": { "invertX": false, "invertY": true } },
+///   "maxVibration": 1.0, "softStartSeconds": 0.9, "safetyStop": true, "pauseDevice": "Name {guid}", "pauseButton": "JOY_BTN5",
+///   "pedalDevice": "{instance guid}", "pedalDeviceName": "FFB Pedals", "pedalStrength": 1.0,
+///   "devices": { "{instance guid}": { "invertX": false, "invertY": true, "swapAxes": false, "minForce": 0 } },
 ///   "games": { "DCS": { "enabled": true, "port": 41992, "graph": "", "strength": 1.0,
 ///                       "effects": { "buffet": { "enabled": true, "strength": 0.8 } },
-///                       "aircraft": { "F-16C_50": { "graph": "viper.jpffb.json", "strength": 1.0, "effects": {} } } } } }
+///                       "aircraft": { "F-16C_50": { "graph": "viper.jpffb.json", "strength": 1.0, "feel": "", "effects": {} } } } } }
 /// </code>
 /// </remarks>
 public sealed class TelemetryFfbConfig
@@ -143,6 +188,28 @@ public sealed class TelemetryFfbConfig
     public double CentringStiffness { get; set; } = DefaultCentringStiffness;
 
     public const double DefaultCentringStiffness = 0.3;
+    public const double DefaultSoftStart = 0.9;
+
+    /// <summary>The strongest combined vibration per axis, 0..1 (1 = only the force cap limits it).</summary>
+    public double MaxVibration { get; set; } = 1;
+
+    /// <summary>How long the forces take to grow to full when they begin, 0..5 s.</summary>
+    public double SoftStartSeconds { get; set; } = DefaultSoftStart;
+
+    /// <summary>All forces off when the stick swings by itself.</summary>
+    public bool SafetyStop { get; set; } = true;
+
+    /// <summary>The button that pauses and resumes the forces ("" = none): the device as the capture names it, and the
+    /// input ("JOY_BTN5", "JOY_BTN_POV1_U").</summary>
+    public string PauseDevice { get; set; } = "";
+    public string PauseButton { get; set; } = "";
+
+    /// <summary>Force feedback rudder pedals: their DirectInput instance GUID ("" = none) and name.</summary>
+    public string PedalDevice { get; set; } = "";
+    public string PedalDeviceName { get; set; } = "";
+
+    /// <summary>Strength of everything on the pedals, 0..2 (times the overall and the game's strength).</summary>
+    public double PedalStrength { get; set; } = 1;
 
     /// <summary>Per force feedback device (instance guid "{...}"): the direction found by the direction test. A device
     /// without an entry uses <see cref="InvertX"/>/<see cref="InvertY"/>.</summary>
@@ -153,6 +220,27 @@ public sealed class TelemetryFfbConfig
     {
         var key = NormaliseDeviceKey(device);
         return key.Length > 0 && Devices.TryGetValue(key, out var settings) ? (settings.InvertX, settings.InvertY) : (InvertX, InvertY);
+    }
+
+    /// <summary>The settings of a device, or the defaults.</summary>
+    public DeviceFfbSettings DeviceFor(string? device)
+    {
+        var key = NormaliseDeviceKey(device);
+        return key.Length > 0 && Devices.TryGetValue(key, out var settings) ? settings : new DeviceFfbSettings { InvertX = InvertX, InvertY = InvertY };
+    }
+
+    /// <summary>The control feel the user chose for an aircraft, or null (automatic).</summary>
+    public Telemetry.ControlFeel? FeelFor(string game, string? aircraft)
+    {
+        if (aircraft is null || !Game(game).Aircraft.TryGetValue(aircraft, out var plane))
+            return null;
+        foreach (var (name, feel) in AircraftFfbSettings.Feels)
+        {
+            if (name.Equals(plane.Feel, StringComparison.OrdinalIgnoreCase))
+                return feel;
+        }
+
+        return null;
     }
 
     /// <summary>"{GUID}" in upper case (the form JoyPro.Ffb devices prints), or "" when it is not a guid.</summary>
@@ -175,11 +263,19 @@ public sealed class TelemetryFfbConfig
         return port is > 0 and < 65536 ? port : game.DefaultPort;
     }
 
-    /// <summary>Strength per effect name for a game and aircraft (0 = off); effects not mentioned play at 1.</summary>
+    /// <summary>Strength per effect name for a game and aircraft (0 = off); effects not mentioned play at 1. Effects the
+    /// user has not touched and that are off by default are listed with 0.</summary>
     public Dictionary<string, double> EffectScales(string game, string? aircraft)
     {
         var scales = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         var settings = Game(game);
+        foreach (var effect in FfbEffectNames.Catalogue)
+        {
+            var on = FfbEffectNames.IsOnByDefault(effect.Name, game);
+            if (!on || !effect.Default)
+                scales[effect.Name] = on ? 1 : 0;
+        }
+
         foreach (var pair in settings.Effects)
             scales[pair.Key] = pair.Value.Enabled ? Math.Max(0, pair.Value.Strength) : 0;
         if (aircraft is not null && settings.Aircraft.TryGetValue(aircraft, out var plane))
@@ -248,9 +344,25 @@ public sealed class TelemetryFfbConfig
             {
                 var key = NormaliseDeviceKey(pair.Key);
                 if (key.Length > 0 && pair.Value is JsonObject d)
-                    config.Devices[key] = new DeviceFfbSettings { InvertX = Bool(d, "invertX", false), InvertY = Bool(d, "invertY", false) };
+                {
+                    config.Devices[key] = new DeviceFfbSettings
+                    {
+                        InvertX = Bool(d, "invertX", false),
+                        InvertY = Bool(d, "invertY", false),
+                        SwapAxes = Bool(d, "swapAxes", false),
+                        MinForce = Math.Clamp(Num(d, "minForce", 0), 0, 0.3)
+                    };
+                }
             }
         }
+        config.MaxVibration = Clamp01(Num(root, "maxVibration", 1));
+        config.SoftStartSeconds = Math.Clamp(Num(root, "softStartSeconds", DefaultSoftStart), 0, 5);
+        config.SafetyStop = Bool(root, "safetyStop", true);
+        config.PauseDevice = Str(root, "pauseDevice", "");
+        config.PauseButton = Str(root, "pauseButton", "");
+        config.PedalDevice = Str(root, "pedalDevice", "");
+        config.PedalDeviceName = Str(root, "pedalDeviceName", "");
+        config.PedalStrength = Math.Clamp(Num(root, "pedalStrength", 1), 0, 2);
         config.TickRateHz = Math.Clamp(Num(root, "tickRateHz", 50), 10, 200);
         config.TimeoutSeconds = Math.Clamp(Num(root, "timeoutSeconds", 0.5), 0.1, 5);
         if (Get(root, "games") is JsonObject games)
@@ -275,7 +387,7 @@ public sealed class TelemetryFfbConfig
                     {
                         if (plane.Value is not JsonObject p)
                             continue;
-                        var settings = new AircraftFfbSettings { Graph = Str(p, "graph", ""), Strength = Math.Clamp(Num(p, "strength", 1), 0, 2) };
+                        var settings = new AircraftFfbSettings { Graph = Str(p, "graph", ""), Feel = Str(p, "feel", ""), Strength = Math.Clamp(Num(p, "strength", 1), 0, 2) };
                         ReadEffects(Get(p, "effects") as JsonObject, settings.Effects);
                         game.Aircraft[plane.Key] = settings;
                     }
@@ -296,7 +408,7 @@ public sealed class TelemetryFfbConfig
             var g = pair.Value;
             var aircraft = new JsonObject();
             foreach (var plane in g.Aircraft.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
-                aircraft[plane.Key] = new JsonObject { ["graph"] = plane.Value.Graph, ["strength"] = plane.Value.Strength, ["effects"] = WriteEffects(plane.Value.Effects) };
+                aircraft[plane.Key] = new JsonObject { ["graph"] = plane.Value.Graph, ["strength"] = plane.Value.Strength, ["feel"] = plane.Value.Feel, ["effects"] = WriteEffects(plane.Value.Effects) };
             games[pair.Key] = new JsonObject
             {
                 ["enabled"] = g.Enabled,
@@ -323,6 +435,14 @@ public sealed class TelemetryFfbConfig
             ["invertY"] = InvertY,
             ["centringSpring"] = CentringSpring,
             ["centringStiffness"] = CentringStiffness,
+            ["maxVibration"] = MaxVibration,
+            ["softStartSeconds"] = SoftStartSeconds,
+            ["safetyStop"] = SafetyStop,
+            ["pauseDevice"] = PauseDevice,
+            ["pauseButton"] = PauseButton,
+            ["pedalDevice"] = PedalDevice,
+            ["pedalDeviceName"] = PedalDeviceName,
+            ["pedalStrength"] = PedalStrength,
             ["devices"] = WriteDevices(),
             ["tickRateHz"] = TickRateHz,
             ["timeoutSeconds"] = TimeoutSeconds,
@@ -343,7 +463,7 @@ public sealed class TelemetryFfbConfig
     {
         var json = new JsonObject();
         foreach (var pair in Devices.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
-            json[pair.Key] = new JsonObject { ["invertX"] = pair.Value.InvertX, ["invertY"] = pair.Value.InvertY };
+            json[pair.Key] = new JsonObject { ["invertX"] = pair.Value.InvertX, ["invertY"] = pair.Value.InvertY, ["swapAxes"] = pair.Value.SwapAxes, ["minForce"] = pair.Value.MinForce };
         return json;
     }
 

@@ -126,6 +126,15 @@ public sealed class ExtraBindRow
 
     public IReadOnlyList<string> Modifiers { get; set; } = [];
 
+    // The main input's modifiers this input works without ("IGM"): in the game this button then does the relation without
+    // holding them. Wanted now and then (two grips with different layouts), so it is said, not changed.
+    public IReadOnlyList<string> MissingModifiers { get; set; } = [];
+
+    public bool MissesModifiers => MissingModifiers.Count > 0;
+
+    public string MissingModifiersText => MissesModifiers
+        ? T("Works without {0}: the main input needs it held, this input does not.", string.Join(" + ", MissingModifiers)) : string.Empty;
+
     public string NumberText => T("Input {0}", Number);
 
     // "WarBRD · BTN 8 · Shift A".

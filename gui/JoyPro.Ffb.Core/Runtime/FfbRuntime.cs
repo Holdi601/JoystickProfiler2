@@ -27,6 +27,14 @@ public sealed class FfbRuntimeOptions
 
     /// <summary>Graph evaluations per second while idle with <see cref="FfbRuntime.PreviewWhileIdle"/> (the editor's live view).</summary>
     public double PreviewRateHz { get; init; } = 10;
+
+    /// <summary>The forces grow from nothing to full over this time when they begin (after enabling, a pause or a menu);
+    /// springs that were held meanwhile stay as they are. 0 = at once.</summary>
+    public double SoftStartSeconds { get; init; }
+
+    /// <summary>The device has one axis to drive (pedals): X. Nothing goes to another axis, also when the driver reports
+    /// one, and the stick's roll share of the spring does not count.</summary>
+    public bool OneAxis { get; init; }
 }
 
 /// <summary>Who centres the stick while JoyPro drives it.</summary>
@@ -65,6 +73,12 @@ public enum FfbRuntimeState
     /// <summary>Forces are being sent.</summary>
     Active,
 
+    /// <summary>The user paused the forces (button or program); the device is released.</summary>
+    Paused,
+
+    /// <summary>The stick was swinging by itself: all forces off until <see cref="FfbRuntime.Rearm"/> or off and on.</summary>
+    SafetyStop,
+
     /// <summary>An error stopped all forces and switched the runtime off; enable again to retry.</summary>
     Faulted
 }
@@ -84,6 +98,9 @@ public enum FfbRuntimeState
 ///    whose firmware spring the user switched off must not go slack while the game pauses. Disable, Stop, Dispose and
 ///    faults still send STOP ALL and release the device.
 ///  - Per-device gain cap (<see cref="FfbMixer"/>).
+///  - Soft start (<see cref="FfbRuntimeOptions.SoftStartSeconds"/>), only steady forces while the telemetry says the game
+///    is in a menu or in fast forward (<see cref="AircraftTelemetry.Calm"/>), and a latched stop when the stick swings by
+///    itself (<see cref="OscillationGuard"/>, <see cref="SafetyStop"/>).
 ///  - STOP ALL on disable, on <see cref="Stop"/>, on <see cref="Dispose"/> and on any exception in a tick (which
 ///    also switches the runtime off: <see cref="FfbRuntimeState.Faulted"/>).
 /// Cost: while forces are sent the loop wakes <see cref="FfbRuntimeOptions.TickRateHz"/> times a second on a
@@ -116,12 +133,23 @@ public sealed class FfbRuntime : IDisposable
     private IReadOnlyDictionary<string, double> _nodeValues = NoValues;
     private FfbCentring _centring = FfbCentring.GraphOnly;
     private double _lastHold = double.NegativeInfinity;
+    private readonly FfbHeadroom _headroom = new();
+    private readonly StrengthKeys _keys = new();
+    private readonly OscillationGuard _guardX = new();
+    private readonly OscillationGuard _guardY = new();
+    private double _rampFrom = double.NegativeInfinity;
+    private bool _rampSprings;
+    private bool _calm;
+    private bool _paused;
+    private bool _pauseHeld;
+    private bool _tripped;
 
     public FfbRuntime(IFfbBackend backend, IFfbClock clock, FfbRuntimeOptions? options = null)
     {
         _backend = backend;
         _clock = clock;
         Options = options ?? new FfbRuntimeOptions();
+        SoftStartSeconds = Options.SoftStartSeconds;
     }
 
     public FfbRuntimeOptions Options { get; }
@@ -142,6 +170,66 @@ public sealed class FfbRuntime : IDisposable
     public bool Holding { get; private set; }
     public FfbRuntimeState State { get; private set; } = FfbRuntimeState.Idle;
     public Exception? LastError { get; private set; }
+
+    /// <summary>Stop all forces when the stick swings by itself (needs <see cref="Inputs"/> with the stick's position).</summary>
+    public bool SafetyStop { get; set; } = true;
+
+    /// <summary>See <see cref="FfbRuntimeOptions.SoftStartSeconds"/>; takes effect with the next start of the forces.</summary>
+    public double SoftStartSeconds { get; set; }
+
+    /// <summary>Pauses and resumes the forces; null = none. Watched while forces are sent or paused.</summary>
+    public FfbPauseButton? PauseButton { get; set; }
+
+    /// <summary>The user's pause. It lasts until it is lifted or the runtime is switched off.</summary>
+    public bool Paused
+    {
+        get
+        {
+            lock (_gate)
+                return _paused;
+        }
+        set
+        {
+            lock (_gate)
+            {
+                if (_paused == value)
+                    return;
+                _paused = value;
+                if (value && _enabled)
+                {
+                    SilenceLocked(force: _outputActive);
+                    _needsReset = true;
+                    SetState(FfbRuntimeState.Paused);
+                }
+            }
+
+            Wake();
+        }
+    }
+
+    /// <summary>Ends a safety stop.</summary>
+    public void Rearm()
+    {
+        lock (_gate)
+        {
+            _tripped = false;
+            _needsReset = true;
+        }
+
+        Wake();
+    }
+
+    /// <summary>Where the virtual joystick learns how far the game itself moves this stick; null = nobody asks.</summary>
+    public StickCentreShare? CentreShare { get; set; }
+
+    /// <summary>The stick's DirectInput instance guid for <see cref="CentreShare"/>.</summary>
+    public Guid CentreDevice { get; set; }
+
+    /// <summary>The centre told to the virtual joystick last (x, y, tolerance).</summary>
+    public (double X, double Y, double Hold) GameCentre { get; private set; }
+
+    private bool _centreShared;
+
     public long Ticks { get; private set; }
 
     /// <summary>Ticks that evaluated the graph (active or preview); <see cref="Ticks"/> counts idle checks too.</summary>
@@ -161,8 +249,12 @@ public sealed class FfbRuntime : IDisposable
     /// <summary>The first output of every node after the last capture (empty unless <see cref="CaptureNodeValues"/>).</summary>
     public IReadOnlyDictionary<string, double> NodeValues => Volatile.Read(ref _nodeValues);
 
+    /// <summary>The strength an effect plays with: as listed, else 1, or 0 for the built-in effects that are off by default.</summary>
+    public static double StrengthOf(IReadOnlyDictionary<string, double> scales, string effect) =>
+        scales.TryGetValue(effect, out var scale) ? scale : FfbEffectNames.IsOnByDefault(effect, null) ? 1 : 0;
+
     /// <summary>Strength per effect name (the sinks' <see cref="EffectSinkNode.Effect"/>): 0 switches it off, 1 is
-    /// unchanged. Effects not listed play at 1.</summary>
+    /// unchanged. Effects not listed play at 1 unless they are off by default (<see cref="FfbEffectNames.Catalogue"/>).</summary>
     public IReadOnlyDictionary<string, double> EffectScales
     {
         get => Volatile.Read(ref _effectScales);
@@ -212,6 +304,7 @@ public sealed class FfbRuntime : IDisposable
                 if (_enabled == value)
                     return;
                 _enabled = value;
+                _tripped = false;
                 if (value)
                 {
                     _needsReset = true;
@@ -219,6 +312,7 @@ public sealed class FfbRuntime : IDisposable
                 }
                 else
                 {
+                    _paused = false;
                     SilenceLocked(force: true);
                     SetState(FfbRuntimeState.Idle);
                 }
@@ -305,6 +399,30 @@ public sealed class FfbRuntime : IDisposable
             try
             {
                 var now = _clock.Now;
+                if (_tripped)
+                {
+                    SetState(FfbRuntimeState.SafetyStop);
+                    return;
+                }
+
+                if (_paused || State == FfbRuntimeState.Active)
+                {
+                    PollInputs();
+                    if (PausePressedLocked())
+                    {
+                        _paused = !_paused;
+                        if (_paused)
+                            SilenceLocked(force: true);
+                        _needsReset = true;
+                    }
+                }
+
+                if (_paused)
+                {
+                    SetState(FfbRuntimeState.Paused);
+                    return;
+                }
+
                 var source = Source;
                 var received = source?.LastReceiveTime;
                 if (source is null || received is null || now - received.Value > Options.StaleAfterSeconds)
@@ -326,7 +444,7 @@ public sealed class FfbRuntime : IDisposable
                     {
                         _lastPreview = now;
                         PollInputs();
-                        _evaluator.Evaluate(source, now, Inputs);
+                        _evaluator.Evaluate(Keys(source), now, Inputs);
                         Evaluations++;
                         CaptureLocked(now, force: true);
                     }
@@ -338,18 +456,35 @@ public sealed class FfbRuntime : IDisposable
                 {
                     _evaluator.Reset();
                     _needsReset = false;
+                    _headroom.Reset();
+                    _guardX.Reset();
+                    _guardY.Reset();
+                    _rampFrom = now;
+                    _rampSprings = !Holding;
+                    _calm = false;
                 }
 
-                PollInputs();
-                var commands = _evaluator.Evaluate(source, now, Inputs);
+                if (State != FfbRuntimeState.Active)
+                    PollInputs();
+                if (SafetyStop && SwingingLocked(now))
+                {
+                    _tripped = true;
+                    SilenceLocked(force: true);
+                    SetState(FfbRuntimeState.SafetyStop);
+                    return;
+                }
+
+                var commands = _evaluator.Evaluate(Keys(source), now, Inputs);
                 Evaluations++;
                 CaptureLocked(now, force: false);
+                var centre = TakeGameCentre(commands);
                 var routed = ApplyCentring(Route(commands));
+                SoftenLocked(routed, source, now);
                 Holding = false;
-                var maxRate = Math.Max(1, _backend.Devices.Count == 0 ? Options.TickRateHz : _backend.Devices.Min(d => d.MaxUpdateRateHz));
+                var maxRate = Math.Max(1, Devices.Count == 0 ? Options.TickRateHz : Devices.Min(d => d.MaxUpdateRateHz));
                 var rate = Math.Max(1, Math.Min(Options.TickRateHz, maxRate));
                 var duration = Math.Max(Options.EffectDurationSeconds, 3 / rate);
-                var output = FfbMixer.Mix(routed, SettingsFor, duration);
+                var output = FfbMixer.Mix(routed, SettingsFor, duration, _headroom, now);
 
                 if (now - _lastSend >= 1 / maxRate - 1e-6)
                 {
@@ -359,6 +494,7 @@ public sealed class FfbRuntime : IDisposable
                 }
 
                 _lastOutput = output;
+                ShareCentreLocked(centre, output, _rampSprings && SoftStartSeconds > 0 ? Math.Clamp((now - _rampFrom) / SoftStartSeconds, 0, 1) : 1);
                 SetState(FfbRuntimeState.Active);
             }
             catch (Exception ex)
@@ -434,6 +570,8 @@ public sealed class FfbRuntime : IDisposable
 
             timer.Pause();
             var wait = PreviewWhileIdle ? 1 / Math.Max(0.1, Options.PreviewRateHz) : Math.Max(0.01, Options.IdleWaitSeconds);
+            if (State == FfbRuntimeState.Paused && PauseButton is not null)
+                wait = Math.Min(wait, 0.05);
             _wake.WaitOne(TimeSpan.FromSeconds(wait));
         }
     }
@@ -456,9 +594,73 @@ public sealed class FfbRuntime : IDisposable
         StateChanged?.Invoke(state);
     }
 
+    // The "this is the game's own movement" commands are no forces: out of the list before the mixer.
+    private static (double X, double Y, double Hold) TakeGameCentre(List<FfbEffectCommand> commands)
+    {
+        double x = 0, y = 0, hold = 0;
+        for (var i = commands.Count - 1; i >= 0; i--)
+        {
+            if (commands[i].Type != FfbEffectType.GameCentre)
+                continue;
+            if (commands[i].Axis == FfbAxis.X)
+                x += commands[i].Magnitude;
+            else
+                y += commands[i].Magnitude;
+            hold = Math.Max(hold, commands[i].Coefficient);
+            commands.RemoveAt(i);
+        }
+
+        return (x, y, hold);
+    }
+
+    // Only an axis that a centring spring holds now really goes where the game wants it.
+    private void ShareCentreLocked((double X, double Y, double Hold) centre, IReadOnlyList<FfbEffectCommand> output, double grown)
+    {
+        bool Held(FfbAxis axis)
+        {
+            foreach (var c in output)
+            {
+                if (c.Type == FfbEffectType.Spring && c.Axis == axis && c.Coefficient > 0 && !IsExtraSpring(c) && c.Tag != FfbCentring.Tag)
+                    return true;
+            }
+
+            return false;
+        }
+
+        GameCentre = (Held(FfbAxis.X) ? centre.X * grown : 0, Held(FfbAxis.Y) ? centre.Y * grown : 0, centre.Hold);
+        if (GameCentre is (0, 0, 0))
+            ClearCentreLocked();
+        else
+            WriteCentreLocked(CentreSeconds);
+    }
+
+    /// <summary>How long a shared centre is valid without a new one.</summary>
+    private const double CentreSeconds = 0.3;
+
+    private void WriteCentreLocked(double seconds)
+    {
+        if (CentreShare is not { } share)
+            return;
+        share.Write(CentreDevice, GameCentre.X, GameCentre.Y, GameCentre.Hold, seconds);
+        _centreShared = true;
+    }
+
+    private void ClearCentreLocked()
+    {
+        GameCentre = default;
+        if (_centreShared)
+            CentreShare?.Clear();
+        _centreShared = false;
+    }
+
+    private IReadOnlyList<FfbDeviceCapabilities>? _oneAxis;
+
+    private IReadOnlyList<FfbDeviceCapabilities> Devices => !Options.OneAxis ? _backend.Devices :
+        _oneAxis ??= [.. _backend.Devices.Select(d => d with { Axes = FfbDeviceCapabilities.XOnly })];
+
     private List<FfbEffectCommand> Route(List<FfbEffectCommand> commands)
     {
-        var devices = _backend.Devices;
+        var devices = Devices;
         var scales = EffectScales;
         var routed = new List<FfbEffectCommand>(commands.Count);
         foreach (var command in commands)
@@ -471,21 +673,89 @@ public sealed class FfbRuntime : IDisposable
                 continue;
             }
 
-            if (target.Tag.Length > 0 && scales.TryGetValue(target.Tag, out var scale))
+            if (target.Tag.Length > 0)
             {
+                var scale = StrengthOf(scales, target.Tag);
                 if (!(scale > 0))
                     continue;
                 if (scale != 1)
                     target = FfbMixer.Scale(target, scale);
             }
 
+            if (target.Type == FfbEffectType.Spring && target.Tag.Equals(FfbEffectNames.Spring, StringComparison.OrdinalIgnoreCase))
+                target = AdjustSpring(target, scales, Options.OneAxis);
             routed.Add(target);
         }
 
         return routed;
     }
 
+    /// <summary>The dead zone of the spring at strength 1, as a share of the travel to one side.</summary>
+    public const double DeadBandAtFull = 0.04;
+
+    /// <summary>The least stiffness of the spring at strength 1.</summary>
+    public const double FloorAtFull = 0.25;
+
+    // The effects that have no force of their own but change the centring spring; they work with every graph.
+    private static FfbEffectCommand AdjustSpring(FfbEffectCommand spring, IReadOnlyDictionary<string, double> scales, bool oneAxis)
+    {
+        var axis = oneAxis ? 1 : StrengthOf(scales, spring.Axis == FfbAxis.X ? FfbEffectNames.SpringRoll : FfbEffectNames.SpringPitch);
+        if (axis != 1)
+            spring = FfbMixer.Scale(spring, Math.Max(0, axis));
+        var floor = FloorAtFull * StrengthOf(scales, FfbEffectNames.SpringFloor);
+        if (floor > 0)
+            spring = spring with { Coefficient = Math.Max(spring.Coefficient, floor), Saturation = Math.Max(spring.Saturation, floor) };
+        var deadBand = DeadBandAtFull * StrengthOf(scales, FfbEffectNames.DeadBand);
+        return deadBand > 0 ? spring with { DeadBand = Math.Min(1, spring.DeadBand + deadBand) } : spring;
+    }
+
     private void PollInputs() => Inputs?.Poll();
+
+    private StrengthKeys Keys(ITelemetrySource? source)
+    {
+        _keys.Inner = source;
+        _keys.Scales = EffectScales;
+        return _keys;
+    }
+
+    private bool PausePressedLocked()
+    {
+        var held = PauseButton is { } button && !button.Input.IsNone && Inputs is { } inputs &&
+                   inputs.TryGetButton(button.Device, button.Input, out var pressed) && pressed;
+        var fresh = held && !_pauseHeld;
+        _pauseHeld = held;
+        return fresh;
+    }
+
+    private bool SwingingLocked(double now)
+    {
+        if (Inputs is not { } inputs)
+            return false;
+        var x = inputs.TryGetStick("", FfbAxis.X, out var px) && _guardX.Next(px, now);
+        var y = inputs.TryGetStick("", FfbAxis.Y, out var py) && _guardY.Next(py, now);
+        return x || y;
+    }
+
+    // Menu, pause, fast forward: only the passive effects. Beginning (again): the forces grow.
+    private void SoftenLocked(List<FfbEffectCommand> routed, ITelemetrySource source, double now)
+    {
+        var calm = source.TryGet(AircraftTelemetry.Calm, out var value) && value > 0.5;
+        if (calm)
+            routed.RemoveAll(c => !DirectInputLayout.IsCondition(c.Type));
+        else if (_calm)
+            (_rampFrom, _rampSprings) = (now, false);
+        _calm = calm;
+
+        var length = SoftStartSeconds;
+        var grown = length > 0 ? Math.Clamp((now - _rampFrom) / length, 0, 1) : 1;
+        if (grown >= 1)
+            return;
+        for (var i = 0; i < routed.Count; i++)
+        {
+            if (_rampSprings || !DirectInputLayout.IsCondition(routed[i].Type))
+                routed[i] = FfbMixer.Scale(routed[i], grown);
+        }
+    }
 
     /// <summary>Off: no springs; Ensure: a plain centring spring on every spring-capable axis that has none.</summary>
     internal List<FfbEffectCommand> ApplyCentring(List<FfbEffectCommand> routed)
@@ -494,16 +764,16 @@ public sealed class FfbRuntime : IDisposable
         switch (centring.Mode)
         {
             case FfbCentringMode.Off:
-                routed.RemoveAll(c => c.Type == FfbEffectType.Spring);
+                routed.RemoveAll(c => c.Type == FfbEffectType.Spring && !IsExtraSpring(c));
                 return routed;
             case FfbCentringMode.Ensure:
-                foreach (var device in _backend.Devices)
+                foreach (var device in Devices)
                 {
                     if (!device.SupportedEffects.Contains(FfbEffectType.Spring))
                         continue;
                     foreach (var axis in device.Axes)
                     {
-                        if (!routed.Exists(c => c.Type == FfbEffectType.Spring && c.Device == device.DeviceId && c.Axis == axis))
+                        if (!routed.Exists(c => c.Type == FfbEffectType.Spring && !IsExtraSpring(c) && c.Device == device.DeviceId && c.Axis == axis))
                             routed.Add(PlainSpring(device.DeviceId, axis, centring));
                     }
                 }
@@ -513,6 +783,9 @@ public sealed class FfbRuntime : IDisposable
                 return routed;
         }
     }
+
+    /// <summary>The centre notch and the end stops use springs but do not centre the stick.</summary>
+    private static bool IsExtraSpring(FfbEffectCommand c) => c.Tag is FfbEffectNames.CentreCam or FfbEffectNames.EndStop;
 
     private static FfbEffectCommand PlainSpring(string device, FfbAxis axis, FfbCentring centring) =>
         new(device, axis, FfbEffectType.Spring, Centre: 0, Coefficient: Math.Clamp(centring.Stiffness, 0, 1),
@@ -525,6 +798,9 @@ public sealed class FfbRuntime : IDisposable
     private void HoldLocked(double now)
     {
         Holding = true;
+        // The springs keep the stick where the game put it: the virtual joystick keeps taking that out.
+        if (_centreShared)
+            WriteCentreLocked(3 * Math.Max(HoldRefreshSeconds, Options.IdleWaitSeconds));
         if (now - _lastHold < HoldRefreshSeconds - 1e-6)
             return;
         var hold = new List<FfbEffectCommand>();
@@ -535,13 +811,13 @@ public sealed class FfbRuntime : IDisposable
         }
 
         var centring = Centring;
-        foreach (var device in _backend.Devices)
+        foreach (var device in Devices)
         {
             if (!device.SupportedEffects.Contains(FfbEffectType.Spring))
                 continue;
             foreach (var axis in device.Axes)
             {
-                if (!hold.Exists(c => c.Device == device.DeviceId && c.Axis == axis))
+                if (!hold.Exists(c => !IsExtraSpring(c) && c.Device == device.DeviceId && c.Axis == axis))
                     hold.Add(PlainSpring(device.DeviceId, axis, centring));
             }
         }
@@ -565,6 +841,7 @@ public sealed class FfbRuntime : IDisposable
             return;
         _outputActive = false;
         Holding = false;
+        ClearCentreLocked();
         _lastOutput = [];
         _lastSend = double.NegativeInfinity;
         _lastHold = double.NegativeInfinity;

@@ -31,6 +31,7 @@ These are the answers of JoyPro's welcome. JoyPro asks them once, after the firs
 ## New in 2.7
 
 :::cards
+- [[page:gui/ffb.html|Force feedback from the game]]: 55 effects from what the game sends, to try without a game. DCS, IL-2, War Thunder, MSFS, X-Plane, Falcon BMS, Elite Dangerous; also FFB pedals.
 - [[page:gui/vjoy.html#native-functions|Native + functions]]: Keep your sticks in the game as they are and add only one or two virtual functions, for example one button that cycles through three settings.
 - [[page:gui/binds.html#axis-curves-per-game-and-aircraft|Device axis curve]]: One curve for a physical axis of your device. Set a dead zone for a worn axis once, and every relation on it gets it.
 - [[page:gui/settings.html#simpler-views|Minimalist mode]]: Only Relations, Binds, Export and Settings in the bottom bar, without explaining texts, tours or pictures.

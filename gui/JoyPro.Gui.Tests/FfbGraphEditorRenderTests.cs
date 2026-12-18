@@ -107,7 +107,7 @@ public sealed class FfbGraphEditorRenderTests
             (MainWindowViewModel vm, _, FakeFfbLauncher launcher) = AvaloniaRenderThread.Wait(FfbTelemetryTests.CreateLoadedVmAsync());
             vm.SelectedFfbTelemetryGame = vm.FfbTelemetryGames.First(g => g.Id == "DCS");
             vm.FfbTelemetrySetupChanges = "Dry run - would change:\n  Export.lua: add the JoyPro telemetry line";
-            RenderPage(vm, Path.Combine(outDir, "ffb-page-settings.png"), 2000);
+            RenderPage(vm, Path.Combine(outDir, "ffb-page-settings.png"), 4600);
 
             // The direction test (fake output): the intro with "Start", then step 1 with "Ready", at 100 % and 150 %.
             vm.FfbTestOutputFactory = _ => new FfbTrimDirectionTests.FakeTestOutput();

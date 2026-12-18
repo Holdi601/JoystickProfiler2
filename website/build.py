@@ -139,6 +139,7 @@ VIEW_PAGES = {
     "ReplaceDeviceWindow.axaml": "header",
     "ExpandRelationsWindow.axaml": "relations",
     "ConfirmWindow.axaml": "overlays",
+    "FfbEffectsPanel.axaml": "ffb",
     "RelationWindow.axaml": "binds",
     "CheckWindow.axaml": "check",
     "HelpLayer.axaml": "help",

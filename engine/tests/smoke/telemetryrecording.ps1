@@ -100,6 +100,27 @@ try {
     $trPreview = (Run-Engine @("telemetry", "preview", "latest", "--folder", $trFolder, "--points", "40")).Output | ConvertFrom-Json
     Assert-True (@($trPreview.Series).Count -ge 2 -and @($trPreview.Series)[0].Values.Count -ge 2) "telemetry preview returned no series."
 
+    # 3b. The session on the stick without the game (Settings > Telemetry recording > Play on the stick; dry sink).
+    $trReplayFile = Join-Path $trDir "my flight.jptel"
+    Copy-Item (Join-Path $trFolder $trSession.FileName) $trReplayFile
+    $trReplayRecord = Join-Path $trDir "replay.jsonl"
+    $trStart = New-Object System.Diagnostics.ProcessStartInfo $trExe, ('test --sink dry --record "' + $trReplayRecord + '"')
+    $trStart.UseShellExecute = $false
+    $trStart.CreateNoWindow = $true
+    $trStart.RedirectStandardInput = $true
+    $trStart.RedirectStandardOutput = $true
+    $trReplay = [System.Diagnostics.Process]::Start($trStart)
+    $trProcesses.Add($trReplay)
+    $trReplay.StandardInput.WriteLine("replay " + $trReplayFile)
+    Start-Sleep -Seconds 9
+    $trReplay.StandardInput.WriteLine("quit")
+    $trReplay.StandardInput.Close()
+    Assert-True ($trReplay.WaitForExit(10000)) "JoyPro.Ffb test did not end after quit."
+    $trReplayOut = $trReplay.StandardOutput.ReadToEnd()
+    Assert-True ($trReplayOut -match '"name":"replay","message":"3"') ("the replay did not tell its position: " + $trReplayOut)
+    Assert-True ($trReplayOut -match '"type":"effect","name":""') ("the replay did not tell its end: " + $trReplayOut)
+    Assert-True (@(Get-Content $trReplayRecord | Where-Object { $_ -match '"tag":"[a-z]+"' }).Count -ge 10) "the replay sent no effects."
+
     # 4. Killed mid-session, then recovered.
     $trPort = Get-TrFreeUdpPort
     $trRecord = Start-TrRecord -Port $trPort -Seconds 60

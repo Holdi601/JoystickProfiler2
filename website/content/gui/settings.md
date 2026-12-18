@@ -302,7 +302,8 @@ engines, weapons, events), like Tacview does for DCS, for every game JoyPro read
   **Also keep the raw data as the game sent it** (about twice the size).
 - **Games**: tick the games to record.
 - **Recorded sessions**: date, game, aircraft, length and size, a small timeline of the selected one, **Show in
-  folder**, **Export for Tacview (ACMI)**, **Export CSV** and **Delete**.
+  folder**, **Export for Tacview (ACMI)**, **Export CSV**, **Play on the stick** (feel the flight again with the effects of the Force Feedback page) and
+  **Delete**.
 
 ### Drawings
 
@@ -897,6 +898,14 @@ telemetry of my games** is on). The line below says what JoyPro listens to for t
 
 <!-- entry: RefreshTelemetrySessionsCommand -->
 Reads the list of recorded sessions from the recordings folder again (newest first).
+
+<!-- entry: PlayTelemetrySessionOnStickCommand -->
+**Play on the stick**: plays the force feedback of the selected recording on your stick, without the game. The effects
+and strengths are those of the **Force Feedback** page for that game and aircraft. Pauses in the recording are cut
+short. Hold the stick loosely.
+
+<!-- entry: StopFfbTryCommand -->
+**Stop**: ends the recorded flight and switches every force off at once.
 
 <!-- entry: DeleteTelemetrySessionCommand -->
 Deletes the selected recording (asks first; the file is deleted, not moved to the recycle bin).

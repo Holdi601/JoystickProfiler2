@@ -7,7 +7,12 @@ public enum FfbEffectType
     Spring,
     Damper,
     Friction,
-    Periodic
+    Periodic,
+    Inertia,
+
+    /// <summary>Not a force: how far the game itself moves the stick (<see cref="StickCentreShare"/>). The runtime takes
+    /// these commands out before the mixer. Magnitude = the centre, Coefficient = the tolerance.</summary>
+    GameCentre
 }
 
 public enum FfbAxis
@@ -30,11 +35,12 @@ public enum FfbWaveform
 /// Units, all normalised to the device's full force:
 ///   ConstantForce: Magnitude -1..1 (sign = direction).
 ///   Spring: Centre -1..1 (stick position), Coefficient 0..1 (force per unit of deflection), Saturation 0..1 (force cap).
-///   Damper/Friction: Coefficient 0..1.
+///     DeadBand 0..1: no force within this distance of the centre.
+///   Damper/Friction/Inertia: Coefficient 0..1.
 ///   Periodic: Magnitude 0..1, FrequencyHz, Waveform.
 /// Duration is finite on purpose: the runtime refreshes every effect every tick, so a hung loop or crashed process
 /// leaves the stick silent after at most Duration (hardware backends must download it as the DirectInput duration).
-/// Tag is the effect name of the sink ("buffet", ...) for the per-game switches; Slot (0..3) separates effects of
+/// Tag is the effect name of the sink ("buffet", ...) for the per-game switches; Slot (0..5) separates effects of
 /// the same type on one axis (same slot: the strongest wins).
 /// </remarks>
 public readonly record struct FfbEffectCommand(
@@ -50,13 +56,16 @@ public readonly record struct FfbEffectCommand(
     double DurationSeconds = 0,
     string SourceNodeId = "",
     string Tag = "",
-    int Slot = 0)
+    int Slot = 0,
+    double DeadBand = 0)
 {
     /// <summary>The strongest force this effect can produce, used for the gain cap and for "is it silent".</summary>
     public double PeakForce => Type switch
     {
         FfbEffectType.ConstantForce or FfbEffectType.Periodic => Math.Abs(Magnitude),
-        FfbEffectType.Spring => Math.Min(Math.Abs(Coefficient) * 2, Math.Abs(Saturation)),
+        // The furthest the stick can be from the centre: twice the travel, less the dead zone (end stops).
+        FfbEffectType.Spring => Math.Min(Math.Abs(Coefficient) * (DeadBand > 0 ? Math.Max(0, 1 + Math.Abs(Centre) - DeadBand) : 2), Math.Abs(Saturation)),
+        FfbEffectType.GameCentre => 0,
         _ => Math.Abs(Coefficient)
     };
 }

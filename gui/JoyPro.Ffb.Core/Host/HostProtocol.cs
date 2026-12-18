@@ -15,13 +15,16 @@ namespace JoyPro.Ffb.Core.Host;
 /// {"type":"exit","reason":"game exited"}
 /// </code>
 /// and reads commands, one per line, from stdin: "watch on", "watch off", "reload" (config and graphs changed),
-/// "stop". End of stdin (the GUI went away) stops the process as well.
+/// "pause on", "pause off" (the user's pause), "rearm" (after a safety stop), "stop". End of stdin (the GUI went away) stops the process as well.
 /// </remarks>
 public static class HostProtocol
 {
     public const string WatchOn = "watch on";
     public const string WatchOff = "watch off";
     public const string Reload = "reload";
+    public const string PauseOn = "pause on";
+    public const string PauseOff = "pause off";
+    public const string Rearm = "rearm";
     public const string Stop = "stop";
 
     public static string StatusLine(TelemetryFfbStatus status, string device) => new JsonObject

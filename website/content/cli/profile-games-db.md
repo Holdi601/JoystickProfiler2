@@ -1630,6 +1630,29 @@ engine --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" sync apply 
 - Related: [[cli:sync accept]], [[cli:sync pending]].
 :::
 
+<!-- entry: folders probe -->
+:::layer beginner
+Checks whether the engine may write into folders. When Windows refuses JoyPro a folder, the app runs it on the
+folders it wants to suggest, so it only suggests one where the engine can save too.
+
+```powershell
+engine folders probe "C:\Users\Pilot\AppData\Local\JoyPro2" "C:\Users\Pilot\JoyPro2" --text
+```
+:::
+
+:::layer advanced
+- Per folder: makes it when it is missing, writes a small file and deletes it again.
+- Windows Security's Controlled folder access decides per program: the app may write where the engine may not. That
+  is why the app asks the engine and does not only check by itself.
+:::
+
+:::layer technical
+- Output: JSON list of `Folder`, `Ok`, `Problem` (`ok`, `blocked`, `access-denied`, `read-only`, `full`,
+  `missing-drive`, `other`) and `Detail`; with `--text` one line per folder: `ok <folder>` or `<problem> <folder>`.
+- Exit code `0` when every folder can be written, else `1`.
+- Related: [[cli:support bundle]].
+:::
+
 <!-- entry: support bundle -->
 :::layer beginner
 Writes the support file: one zip with what is needed to find a problem. **Send report** and **Save only** on the GUI's

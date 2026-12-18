@@ -50,10 +50,10 @@ Civil and general flight simulators. JoyPro takes over the devices it writes (cl
 
 | Game | Support | Import | Export | Keyboard | Modifiers | List refresh | Watcher | Axis tuning | Game settings | In-game FFB | Telemetry FFB | Telemetry recording | vJoy mode | Xbox pad | Virtual functions | Setup wizard / Auto Assign | Cockpits | Cheat sheet | In-game test |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [Microsoft Flight Simulator 2024](msfs.md) | native | ✓ | ✓ | ✗ | ◐<sup>1</sup> | ✓ | ✓<sup>2</sup> | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 301 | ✓ 40 | ✓ | ✓ 26/26 |
-| [Microsoft Flight Simulator 2020](msfs.md) | native | ✓ | ✓ | ✗ | ◐<sup>1</sup> | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 212 | ✓ 38 | ✓ | ✓ 41/41 |
-| [X-Plane 12](xplane.md) | native | ✓ | ✓ | ✗ | ✗ | ✓ | ✓<sup>4</sup> | ✓ | ✓ | ◐<sup>5</sup> | ✗ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 236 | ✓ 13 | ✓ | ✓ 33/33 |
-| [X-Plane 11](xplane.md) | native | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 222 | ✓ 12 | ✓ | ✗ |
+| [Microsoft Flight Simulator 2024](msfs.md) | native | ✓ | ✓ | ✗ | ◐<sup>1</sup> | ✓ | ✓<sup>2</sup> | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 301 | ✓ 40 | ✓ | ✓ 26/26 |
+| [Microsoft Flight Simulator 2020](msfs.md) | native | ✓ | ✓ | ✗ | ◐<sup>1</sup> | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 212 | ✓ 38 | ✓ | ✓ 41/41 |
+| [X-Plane 12](xplane.md) | native | ✓ | ✓ | ✗ | ✗ | ✓ | ✓<sup>4</sup> | ✓ | ✓ | ◐<sup>5</sup> | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 236 | ✓ 13 | ✓ | ✓ 33/33 |
+| [X-Plane 11](xplane.md) | native | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 222 | ✓ 12 | ✓ | ✗ |
 | [Microsoft Flight Simulator X](fsx-p3d.md) | native | ✓ | ✓ | ✓ | ◐<sup>6</sup> | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 99 | ✓ 11 | ✓ | ✗ |
 | [Microsoft Flight Simulator X: Steam Edition](fsx-p3d.md) | native | ✓ | ✓ | ✓ | ◐<sup>6</sup> | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 99 | ✗ | ✓ | ✗ |
 | [Prepar3D v4](fsx-p3d.md) | native | ✓ | ✓ | ✓ | ◐<sup>6</sup> | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 99 | ✗ | ✓ | ✗ |
@@ -73,7 +73,7 @@ Combat flight sims and combat flight games that read several joysticks.
 | [IL-2 Sturmovik: 1946](il2-1946.md) | native | ✓ | ✓ | ✓ | ◐<sup>13</sup> | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 63 | ✗ | ✓ | ◐ 29/33<sup>14</sup> |
 | [IL-2 Sturmovik: Cliffs of Dover](il2-cliffs-of-dover.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 65 | ✗ | ✓ | ✗ |
 | [IL-2 Sturmovik: Cliffs of Dover Blitz](il2-cliffs-of-dover.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 65 | ✗ | ✓ | ✗ |
-| [Falcon BMS](falcon-bms.md) | native | ✓ | ✓ | ✗<sup>15</sup> | ◐<sup>16</sup> | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 285 | ✓ 3 | ✓ | ◐ 20/21<sup>17</sup> |
+| [Falcon BMS](falcon-bms.md) | native | ✓ | ✓ | ✗<sup>15</sup> | ◐<sup>16</sup> | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 285 | ✓ 3 | ✓ | ◐ 20/21<sup>17</sup> |
 | [Falcon 4.0 / Allied Force](falcon-bms.md) | documented only | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | [War Thunder](war-thunder.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 159 | ✓ 74 | ✓ | ✓ 29/29 |
 | [VTOL VR (BYOJoystick mod)](vtol-vr.md) | native | ✓ | ✓ | ✓ | ◐<sup>18</sup> | ◐<sup>19</sup> | ✓ | ◐<sup>20</sup> | ✓ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 173 | ✓ 6 | ✓ | ✗ |
@@ -90,7 +90,7 @@ Space sims: clean and nuke touch only the cataloged ship actions, on-foot and ve
 | Game | Support | Import | Export | Keyboard | Modifiers | List refresh | Watcher | Axis tuning | Game settings | In-game FFB | Telemetry FFB | Telemetry recording | vJoy mode | Xbox pad | Virtual functions | Setup wizard / Auto Assign | Cockpits | Cheat sheet | In-game test |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | [Star Citizen](starcitizen.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 125 | ✓ 12 | ✓ | ✓ 54/54 |
-| [Elite Dangerous](elite-dangerous.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ◐<sup>11</sup> | ✓ | ◐<sup>3</sup> | ✓ | ✓ 72 | ✓ 7 | ✓ | ✓ 23/23 |
+| [Elite Dangerous](elite-dangerous.md) | native | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ◐<sup>11</sup> | ✓ | ◐<sup>3</sup> | ✓ | ✓ 72 | ✓ 7 | ✓ | ✓ 23/23 |
 | [X4: Foundations](x4.md) | native | ✓ | ✓ | ✓ | ◐<sup>27</sup> | ✓ | ✓ | ✗<sup>28</sup> | ✓ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 60 | ✓ 6 | ✓ | ✓ 36/36 |
 | [Fate of the Galaxy](fate-of-the-galaxy.md) | virtual vJoy | ✓ | ✓ | ✓ | ◐<sup>29</sup> | ✓ | ✓ | ✓<sup>30</sup> | ✓ | ✗ | ✗ | ✗ | ✓ | ◐<sup>3</sup> | ✓ | ✓ 47 | ✗ | ✓ | ✗ |
 | [No Man's Sky](no-mans-sky.md) | documented only | — | — | — | — | — | — | — | — | — | — | — | — | —<sup>31</sup> | — | — | — | — | — |

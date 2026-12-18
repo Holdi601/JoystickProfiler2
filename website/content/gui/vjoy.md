@@ -107,6 +107,17 @@ also feeds Gear cycle: the game gets both"). Unbind it in the game on the [[gui:
 another input, or set the game to **vJoy**.
 :::
 
+## Import into a new profile
+
+You exported a game with the virtual joystick and now import it into an empty profile? JoyPro brings everything back:
+the game is on the virtual joystick again, with the same mapping table, virtual functions and modes, and your binds are
+on your own devices. A line on the Relations page says so.
+
+- This works for exports made with JoyPro 2.7.16 or newer, on the PC you exported on. For another PC take the profile
+  file along: everything is in it.
+- A profile that already has the game, or where you set it to **Native**, keeps its choice. Only the binds come in, on
+  your real devices.
+
 ## More than one vJoy device
 
 A vJoy device has at most 8 axes (DirectInput's maximum), 128 buttons and 4 hats. When one is full, JoyPro moves on to

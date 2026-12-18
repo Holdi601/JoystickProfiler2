@@ -36,7 +36,7 @@ public sealed class MyReportItem
         MyReports.NewReply => T("New reply"),
         MyReports.Closed => Report.StateReason == "not_planned" ? T("Closed (not planned)") : T("Closed"),
         MyReports.Answered => T("Answered"),
-        _ => T("Open")
+        _ => T("Still open")
     };
 
     public bool IsNewReply => Status == MyReports.NewReply;
@@ -62,7 +62,9 @@ public sealed class MyReportItem
     public string StateTip => Report.Status switch
     {
         MyReports.Deleted => T("The issue is gone from GitHub (deleted or moved). JoyPro keeps its last copy here."),
-        MyReports.NewReply => T("The developer answered since you last looked. Open it to read the answer."),
+        MyReports.NewReply => Report.HasUnreadMaintainerReply
+            ? T("The developer answered since you last looked. Open it to read the answer.")
+            : T("Someone answered since you last looked. Open it to read the answer."),
         MyReports.Closed => T("The developer closed it (fixed, or nothing to change). You can still read it and reply."),
         MyReports.Answered => T("The developer answered. Open it to read the answer."),
         _ => T("Waiting for the developer.")
@@ -81,9 +83,9 @@ public sealed class MyReportMessage
 
 // The Reports page (docs/logging.md "The Reports page"): a new report (Send report, Save only), the reports sent from
 // this PC with their state and threads (Services/MyReports.cs, <data>\Reports\mine.json), a reply from inside JoyPro
-// and the waiting automatic reports. The relay is asked when the page opens (at most once a minute), on Refresh, and
-// once in the background a few seconds after the start, only when this PC sent reports and the user said yes to
-// sending reports. No timer runs for it.
+// and the waiting automatic reports. The relay is asked when the page opens (at most once a minute), on Refresh, a few
+// seconds after the start and then every 15 minutes in the background, only while a report sent from this PC is open
+// or was closed in the last two weeks (one small request; nothing else runs).
 public sealed partial class MainWindowViewModel
 {
     // Tests: a fake relay. The app: HTTPS through HttpClient.
@@ -93,6 +95,10 @@ public sealed partial class MainWindowViewModel
     internal TimeSpan MyReportsStartDelay { get; set; } = TimeSpan.FromSeconds(8);
 
     private DateTime lastMyReportsRefresh = DateTime.MinValue;
+    private Avalonia.Threading.DispatcherTimer? myReportsTimer;
+
+    // How often the background looks for answers.
+    internal static readonly TimeSpan MyReportsCheckInterval = TimeSpan.FromMinutes(15);
     private bool myReportsHooked;
 
     public ObservableCollection<MyReportItem> MyReportItems { get; } = [];
@@ -129,6 +135,9 @@ public sealed partial class MainWindowViewModel
     public bool HasSelectedMyReport => SelectedMyReport != null;
 
     public bool HasUnreadReports => ReportsUnreadCount > 0;
+
+    // A new answer brings the Reports button back into the bar even when the user hid the page (until it is read).
+    partial void OnReportsUnreadCountChanged(int value) => UpdateTemporaryNavPages();
 
     public string ReportsBadgeText => ReportsUnreadCount > 9 ? "9+" : ReportsUnreadCount.ToString(CultureInfo.InvariantCulture);
 
@@ -231,7 +240,7 @@ public sealed partial class MainWindowViewModel
         {
             // Read now: the badge goes down (mine.json keeps it, the list reloads through MyReports.Changed).
             MyReports.MarkSeen(report.Issue);
-            report.LastSeenCommentId = report.Comments.Where(c => c.Who == MyReports.Maintainer).Select(c => c.Id).DefaultIfEmpty(0).Max();
+            report.LastSeenCommentId = Math.Max(report.LastSeenCommentId, report.NewestOthersCommentId);
             ReportsUnreadCount = MyReportItems.Count(i => i.Report.HasUnreadReply);
         }
     }
@@ -327,23 +336,43 @@ public sealed partial class MainWindowViewModel
         }
     }
 
-    // The start (StartAutoReports): the badge from mine.json, and one look at the relay a few seconds later, only when
-    // this PC sent reports and the user said yes to sending reports (a quiet background task, then nothing).
+    // The start (StartAutoReports): the badge from mine.json, one look at the relay a few seconds later and then one every
+    // 15 minutes, only while this PC has a report worth asking about (MyReport.IsActive). The user sent those reports, so
+    // asking for their answers needs no further yes; a new answer shows as the badge on Reports (MyReports.Changed).
     private void StartMyReports()
     {
         HookMyReports();
         LoadMyReports();
-        if (!persistUiFiles || !AutoReportSettings.SendsAutomatically || !AutoReportSender.IsSetUp || !HasMyReports)
+        if (!persistUiFiles || !AutoReportSender.IsSetUp)
             return;
         TimeSpan delay = MyReportsStartDelay;
-        IReportRelayTransport transport = ReportRelayTransport;
         _ = Task.Run(async () =>
         {
             await Task.Delay(delay);
-            MyReportsResult result = await MyReports.RefreshAsync(transport);
-            if (result.Ok)
-                lastMyReportsRefresh = DateTime.UtcNow;
-            JoyProLog.Info("Report", "Reports page: background check " + (result.Ok ? "done" : result.Stopped));
+            await CheckMyReportsInBackgroundAsync();
         });
+        myReportsTimer ??= new Avalonia.Threading.DispatcherTimer { Interval = MyReportsCheckInterval };
+        myReportsTimer.Tick -= OnMyReportsTimer;
+        myReportsTimer.Tick += OnMyReportsTimer;
+        myReportsTimer.Start();
+    }
+
+    private void OnMyReportsTimer(object? sender, EventArgs e)
+    {
+        // (the page or Refresh asked a moment ago: no second request)
+        if (DateTime.UtcNow - lastMyReportsRefresh > TimeSpan.FromMinutes(5))
+            _ = Task.Run(CheckMyReportsInBackgroundAsync);
+    }
+
+    // One quiet request when a report is still active; nothing when none is.
+    internal async Task<bool> CheckMyReportsInBackgroundAsync()
+    {
+        if (!MyReports.Read().Reports.Any(r => r.IsActive))
+            return false;
+        MyReportsResult result = await MyReports.RefreshAsync(ReportRelayTransport);
+        if (result.Ok)
+            lastMyReportsRefresh = DateTime.UtcNow;
+        JoyProLog.Info("Report", "Reports page: background check " + (result.Ok ? "done" : result.Stopped));
+        return result.Ok;
     }
 }

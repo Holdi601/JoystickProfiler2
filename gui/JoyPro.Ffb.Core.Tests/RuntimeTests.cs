@@ -204,9 +204,9 @@ public class RuntimeTests(Xunit.Abstractions.ITestOutputHelper output)
         var x = mixed.Single(c => c.Device == "a" && c.Axis == FfbAxis.X);
         Assert.Equal(0.5, x.Magnitude, 9);                    // 1.4 -> clamped 1 -> capped 0.5
         var y = mixed.Where(c => c.Device == "a" && c.Axis == FfbAxis.Y).ToList();
-        Assert.Equal(-0.25, y.Single(c => c.Type == FfbEffectType.ConstantForce).Magnitude, 9);
-        Assert.Equal(0.25, y.Single(c => c.Type == FfbEffectType.Periodic).Magnitude, 9);
-        Assert.True(y.Sum(c => c.PeakForce) <= 0.5 + 1e-9);
+        Assert.Equal(-0.3, y.Single(c => c.Type == FfbEffectType.ConstantForce).Magnitude, 9);
+        Assert.Equal(0.2, y.Single(c => c.Type == FfbEffectType.Periodic).Magnitude, 9);   // vibrations give way first, to 40 % of the cap
+        Assert.Equal(0.5, y.Sum(c => c.PeakForce), 9);
 
         var spring = mixed.Single(c => c.Device == "b");      // same slot: the stronger spring wins
         Assert.Equal(0.2, spring.Coefficient, 9);             // 0.4 * gain 0.5

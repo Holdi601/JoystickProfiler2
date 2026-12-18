@@ -6,8 +6,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>JoyPro.Ffb.Core</RootNamespace>
-    <Version>2.7.15</Version>
+    <Version>2.7.16</Version>
     <IsPackable>false</IsPackable>
+    <!-- The block shared with the virtual joystick's forwarder (Output/StickCentreShare.cs). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

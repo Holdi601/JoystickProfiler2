@@ -658,6 +658,9 @@ namespace JoyPro.Engine
                 return result;
 
             ApplyImportCandidates(candidates, merge, result);
+            string restoredNote = EngineVJoy.FinishRestore();
+            if (restoredNote.Length > 0)
+                result.Warnings.Add(restoredNote);
             ReportStatus(
                 effectiveOptions,
                 "Star Citizen import complete. Relations: " +

@@ -88,6 +88,8 @@ Data lines (tab separated, texts escaped): `C idx key unit title category min ma
 (key frame, the first frame of each block: every value present), `F t idx=value ...` (the values that changed;
 `idx=` = the value is gone), `E t kind text` (an event). `t` = seconds since the session start on the receive clock,
 so pauses and gaps are kept. The derived force feedback model (`ac.*`) is not stored: replay derives it again.
+- **On the stick.** Settings > Telemetry recording > **Play on the stick** plays a session without the game
+  (`JoyPro.Ffb test`, command `replay <file>`, see ffb-telemetry.md).
 
 The `nav.*` header entries tell the exporter where a game's position and attitude are (`nav.lat=dcs.lat*1+0`,
 `nav.roll=dcs.true_bank*57.29577951+0`): the export has no per-game code. Other objects come as `objects` events

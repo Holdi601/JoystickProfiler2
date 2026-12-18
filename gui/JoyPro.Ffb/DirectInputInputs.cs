@@ -23,6 +23,7 @@ public sealed class DirectInputInputs : IFfbInputs, IDisposable
     private const double RetrySeconds = 3;
 
     private readonly Guid _ffbDevice;
+    private readonly Guid _firstAxis;
     private readonly Dictionary<string, Reader?> _readers = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, double> _lastAttempt = new(StringComparer.OrdinalIgnoreCase);
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
@@ -32,7 +33,15 @@ public sealed class DirectInputInputs : IFfbInputs, IDisposable
     private bool _disposed;
 
     /// <param name="ffbDevice">The force feedback device ("" in a node means this one).</param>
-    public DirectInputInputs(Guid ffbDevice) => _ffbDevice = ffbDevice;
+    /// <param name="firstAxis">The axis read as X (pedals whose force axis is another one).</param>
+    public DirectInputInputs(Guid ffbDevice, Guid? firstAxis = null)
+    {
+        _ffbDevice = ffbDevice;
+        _firstAxis = firstAxis ?? DirectInputFfb.GuidXAxis;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int key);
 
     /// <summary>Messages for the log (a device that was not found, a read that failed); drained by the caller.</summary>
     public List<string> Warnings { get; } = [];
@@ -48,6 +57,13 @@ public sealed class DirectInputInputs : IFfbInputs, IDisposable
     public bool TryGetButton(string device, FfbInputRef input, out bool pressed)
     {
         pressed = false;
+        // A key: its state only, so the game gets the key too.
+        if (input.Kind == FfbInputKind.Key)
+        {
+            pressed = (GetAsyncKeyState(input.Index) & 0x8000) != 0;
+            return true;
+        }
+
         if (input.IsNone || Get(device) is not { Valid: true } reader)
             return false;
         if (input.Kind == FfbInputKind.Button)
@@ -137,7 +153,7 @@ public sealed class DirectInputInputs : IFfbInputs, IDisposable
                 return null;
             }
 
-            _format = _format == IntPtr.Zero ? BuildFormat() : _format;
+            _format = _format == IntPtr.Zero ? BuildFormat(_firstAxis) : _format;
             _window ??= HiddenWindow.Create();
             if (device.SetDataFormat(_format) < 0 || device.SetCooperativeLevel(_window.Handle, DisclNonExclusive | DisclBackground) < 0)
             {
@@ -187,7 +203,7 @@ public sealed class DirectInputInputs : IFfbInputs, IDisposable
     }
 
     /// <summary>X and Y (by axis guid), 4 POVs and 128 buttons (by instance, as JoyPro's capture numbers them).</summary>
-    private static IntPtr BuildFormat()
+    private static IntPtr BuildFormat(Guid first)
     {
         const int objectSize = 24;     // DIOBJECTDATAFORMAT on x64
         const int formatSize = 32;     // DIDATAFORMAT on x64
@@ -201,7 +217,7 @@ public sealed class DirectInputInputs : IFfbInputs, IDisposable
         var memory = Marshal.AllocHGlobal(formatSize + count * objectSize + 2 * 16);
         var objects = memory + formatSize;
         var guids = objects + count * objectSize;
-        Marshal.StructureToPtr(DirectInputFfb.GuidXAxis, guids, false);
+        Marshal.StructureToPtr(first, guids, false);
         Marshal.StructureToPtr(DirectInputFfb.GuidYAxis, guids + 16, false);
         void Write(int index, IntPtr guid, int offset, uint type)
         {

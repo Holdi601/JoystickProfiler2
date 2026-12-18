@@ -377,8 +377,38 @@ namespace JoyPro.Logging
             // A file JoyPro writes into a folder that is not there (Windows did not let JoyPro make it before, a drive
             // that is gone): "Could not find a part of the path" from a write, not from a read.
             if (code == 2 || code == 3 || code == 21 || code == 53 || code == 67)
-                return WriteFrames.Any(frame => stack.IndexOf(frame, StringComparison.Ordinal) >= 0);
+            {
+                if (WriteFrames.Any(frame => stack.IndexOf(frame, StringComparison.Ordinal) >= 0))
+                    return true;
+                // The engine's own "new FileStream(...)" (SandboxedIo): its frame is the same for a read and a write, so
+                // the stream notes the file it opens for writing. Controlled folder access refuses the create of that file
+                // as "Could not find file" (a profile save, a support zip).
+                string writing = openingForWrite;
+                return !string.IsNullOrEmpty(writing) && (ex.Message ?? string.Empty).IndexOf(writing, StringComparison.OrdinalIgnoreCase) >= 0;
+            }
             return false;
+        }
+
+        [ThreadStatic]
+        private static string openingForWrite;
+
+        // Called by the engine's FileStream before it opens a file: the path when the stream writes, else nothing.
+        public static void NoteFileOpen(string path, bool write)
+        {
+            if (!write || string.IsNullOrWhiteSpace(path))
+            {
+                openingForWrite = null;
+                return;
+            }
+            try
+            {
+                // Windows' message names the full path.
+                openingForWrite = Path.GetFullPath(path);
+            }
+            catch (Exception)
+            {
+                openingForWrite = path;
+            }
         }
 
         private static readonly string[] WriteFrames =

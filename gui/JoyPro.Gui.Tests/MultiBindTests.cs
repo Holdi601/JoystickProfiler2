@@ -101,6 +101,71 @@ public sealed class MultiBindTests
         vm.StopGameConfigWatcher();
     }
 
+    // A tester's second stick lost the modifier without a word (2.7.15): the engine copies it now, the row says which
+    // modifier an input works without, and the modifier buttons pick the input.
+    [Fact]
+    public async Task Modifiers_AreSaidAndChangedPerInput()
+    {
+        MultiBindFakeEngine fake = new();
+        MainWindowViewModel vm = await LoadAsync(fake);
+        vm.SelectedBind = vm.Binds.Single(b => b.RelationName == "Gun Trigger");
+        Assert.False(vm.HasModifierInputChoices);
+        Assert.Empty(new ExtraBindRow().MissingModifiersText);
+        vm.SelectedBind = vm.Binds.Single(b => b.RelationName == "Weapon Release");
+        Assert.True(vm.HasModifierInputChoices);
+        Assert.Equal([0, 1, 2], vm.ModifierInputChoices.Select(c => c.Number));
+        // Main and extra input differ: the main input is picked, as before.
+        Assert.Equal(1, vm.SelectedModifierInput?.Number);
+        vm.ModifierNameInput = "Shift";
+        async Task<IReadOnlyList<string>> AddOn(int number)
+        {
+            vm.SelectedModifierInput = vm.ModifierInputChoices.Single(c => c.Number == number);
+            await vm.AddModifierToSelectedBindCommand.ExecuteAsync(null);
+            return fake.Calls.Last(c => AxisTuningTests.Seq(c, "binds", "modifier", "add"));
+        }
+        Assert.DoesNotContain("--bind", await AddOn(1));
+        Assert.Equal("2", ValueAfter(await AddOn(2), "--bind"));
+        Assert.Equal("all", ValueAfter(await AddOn(0), "--bind"));
+
+        // The row of an input without the main input's modifier says so and offers it.
+        ExtraBindRow bare = new() { Relation = "Weapon Release", Number = 2, Device = Moza, Input = "JOY_BTN2", MissingModifiers = ["IGM"] };
+        Assert.True(bare.MissesModifiers);
+        Assert.Contains("without IGM", bare.MissingModifiersText);
+        await vm.TakeMainModifiersCommand.ExecuteAsync(bare);
+        IReadOnlyList<string> set = fake.Calls.Last(c => AxisTuningTests.Seq(c, "binds", "extra", "set"));
+        Assert.Equal(["binds", "extra", "set", "Weapon Release", "2", "--copy-modifiers", "true"], set.SkipWhile(a => a != "binds").Take(7));
+        vm.StopGameConfigWatcher();
+    }
+
+    // The check's card of such a button: the first fix gives the input its main input's modifier.
+    [Fact]
+    public async Task Check_OffersTheMissingModifierFirst()
+    {
+        MultiBindFakeEngine fake = new(bareInput: true);
+        MainWindowViewModel vm = await LoadAsync(fake);
+        vm.ApplyConflicts("{\"InputConflicts\":[{\"Key\":\"k\",\"Game\":\"DCS\",\"Plane\":\"A-10C_2\",\"Device\":\"" + Moza + "\",\"Input\":\"JOY_BTN6\",\"Modifiers\":[]," +
+            "\"Sides\":[{\"Relation\":\"Boat Switch\",\"Actions\":[{\"Id\":\"d1\",\"Title\":\"Boat switch\"}]},{\"Relation\":\"Master Arm\",\"Actions\":[{\"Id\":\"d2\",\"Title\":\"Seat up\"}]}]}]}");
+        CheckIssueCard card = Assert.Single(vm.CheckSections.Single(s => s.Kind == "input-conflicts").Cards);
+        Assert.NotNull(card.Recommended);
+        Assert.Equal("Run 'Master Arm' only with Shift held", card.Recommended!.Text);
+        Assert.Contains("The other input of 'Master Arm' needs Shift held", card.Sentence);
+        Assert.Empty(CheckTextGate.Problems([card]));
+        await ((CommunityToolkit.Mvvm.Input.IAsyncRelayCommand)card.Recommended.Command!).ExecuteAsync(null);
+        IReadOnlyList<string> add = fake.Calls.Last(c => AxisTuningTests.Seq(c, "binds", "modifier", "add"));
+        Assert.Equal(["binds", "modifier", "add", "Master Arm", "Shift", "--bind", "2"], add.SkipWhile(a => a != "binds").Take(7));
+        // The other way round (an import made the bare stick the main input): Weapon Release's main input has no Shift.
+        vm.ApplyConflicts("{\"InputConflicts\":[{\"Key\":\"k\",\"Game\":\"DCS\",\"Plane\":\"A-10C_2\",\"Device\":\"" + AxisTuningTests.Stick + "\",\"Input\":\"JOY_BTN2\",\"Modifiers\":[]," +
+            "\"Sides\":[{\"Relation\":\"Boat Switch\",\"Actions\":[{\"Id\":\"d1\",\"Title\":\"Boat switch\"}]},{\"Relation\":\"Weapon Release\",\"Actions\":[{\"Id\":\"d2\",\"Title\":\"Seat up\"}]}]}]}");
+        card = Assert.Single(vm.CheckSections.Single(s => s.Kind == "input-conflicts").Cards);
+        Assert.Equal("Run 'Weapon Release' only with Shift held", card.Recommended!.Text);
+        await ((CommunityToolkit.Mvvm.Input.IAsyncRelayCommand)card.Recommended.Command!).ExecuteAsync(null);
+        Assert.Equal("1", ValueAfter(fake.Calls.Last(c => AxisTuningTests.Seq(c, "binds", "modifier", "add")), "--bind"));
+        vm.SelectedBind = vm.Binds.Single(b => b.RelationName == "Master Arm");
+        Assert.True(Assert.Single(vm.SelectedExtraBinds).MissesModifiers);
+        Assert.Contains(card.Fixes, f => f.Text.StartsWith("Keep only", StringComparison.Ordinal));
+        vm.StopGameConfigWatcher();
+    }
+
     // 2.6.5 notes: "some pages still only show the main input". Each lookup below found only the main bind before.
     [Fact]
     public async Task ThePagesFindARelationByItsOtherInputs()
@@ -333,10 +398,12 @@ public sealed class MultiBindTests
 
         private readonly ExtraInputsEngine extras;
 
-        public MultiBindFakeEngine()
+        // bareInput: Master Arm (with Shift) also on the MOZA's BTN 6, without Shift.
+        public MultiBindFakeEngine(bool bareInput = false)
         {
             extras = new ExtraInputsEngine(Design, new Dictionary<string, string>
             {
+                ["Master Arm"] = bareInput ? "[" + ExtraJson("Master Arm", false, Moza, "JOY_BTN6", []) + "]" : "[]",
                 ["Weapon Release"] = "[" + ExtraJson("Weapon Release", false, Moza, "JOY_BTN2", ["Shift\\u00A7" + Moza + "\\u00A7JOY_BTN4\\u00A7False"]) + "]",
                 ["Pitch"] = "[" + ExtraJson("Pitch", true, Moza, "JOY_Y", []) + "]"
             });

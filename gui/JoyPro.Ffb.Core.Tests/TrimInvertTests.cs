@@ -23,14 +23,14 @@ public class TrimInvertTests
     [InlineData("", FfbInputKind.None, 0)]
     [InlineData("JOY_BTN0", FfbInputKind.None, 0)]
     [InlineData("JOY_BTN129", FfbInputKind.None, 0)]
-    [InlineData("LCtrl", FfbInputKind.None, 0)]
+    [InlineData("LCtrl", FfbInputKind.Key, 0xA2)]
     public void InputRef_ParsesCaptureNames(string text, FfbInputKind kind, int index)
     {
         var parsed = FfbInputRef.Parse(text);
         Assert.Equal(kind, parsed.Kind);
         Assert.Equal(index, parsed.Index);
         if (kind != FfbInputKind.None)
-            Assert.Equal(text.ToUpperInvariant(), parsed.ToString());
+            Assert.Equal(text, parsed.ToString(), ignoreCase: true);
     }
 
     [Fact]
@@ -320,7 +320,7 @@ public class TrimInvertTests
             Assert.Equal("", button.Input);          // assigned by the user
         }
 
-        var springs = graph.Nodes.OfType<SpringNode>().ToList();
+        var springs = graph.Nodes.OfType<SpringNode>().Where(s => s.Effect == FfbEffectNames.Spring).ToList();
         Assert.Equal(2, springs.Count);
         Assert.All(springs, s => Assert.Contains(graph.Connections, c => c.ToNode == s.Id && c.ToPort == "centre"));
 
@@ -334,9 +334,9 @@ public class TrimInvertTests
         List<FfbEffectCommand> commands = [];
         for (var t = 0.01; t < 1; t += 0.01)
             commands = evaluator.Evaluate(null, t, inputs);
-        var pitch = commands.Single(c => c.Type == FfbEffectType.Spring && c.Axis == FfbAxis.Y);
+        var pitch = commands.Single(c => c.Tag == FfbEffectNames.Spring && c.Axis == FfbAxis.Y);
         Assert.True(pitch.Centre < -0.05, "pitch centre " + pitch.Centre);
-        Assert.Equal(0, commands.Single(c => c.Type == FfbEffectType.Spring && c.Axis == FfbAxis.X).Centre, 9);
+        Assert.Equal(0, commands.Single(c => c.Tag == FfbEffectNames.Spring && c.Axis == FfbAxis.X).Centre, 9);
     }
 
     // ------------------------------------------------------------------ centring spring

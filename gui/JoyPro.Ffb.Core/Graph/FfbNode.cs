@@ -48,7 +48,9 @@ public enum NodeKind
     Invert,
     DeviceButton,
     StickPosition,
-    Trim
+    Trim,
+    Inertia,
+    GameCentre
 }
 
 /// <summary>What a node sees in one tick.</summary>
@@ -138,7 +140,7 @@ public abstract class EffectSinkNode : FfbNode
     /// <summary>The effect name the per-game on/off switches and strengths refer to ("buffet", "guns", ...; empty = none).</summary>
     public string Effect { get; set; } = "";
 
-    /// <summary>Effect slot 0..3: nodes of the same type on the same slot compete (strongest wins), other slots add up.</summary>
+    /// <summary>Effect slot 0..5: nodes of the same type on the same slot compete (strongest wins), other slots add up.</summary>
     public int Slot { get; set; }
 
     /// <summary>How several wires into "in" are merged.</summary>
@@ -158,7 +160,7 @@ public abstract class EffectSinkNode : FfbNode
     protected FfbEffectCommand Command(FfbAxis axis, FfbEffectType type) =>
         new(Device, axis, type, SourceNodeId: Id, Tag: Effect, Slot: Math.Clamp(Slot, 0, MaxSlot));
 
-    public const int MaxSlot = 3;
+    public const int MaxSlot = 5;
 
     public sealed override void Evaluate(in FfbEvalContext context, ReadOnlySpan<Signal> inputs, Span<Signal> outputs)
     {

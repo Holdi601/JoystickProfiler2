@@ -76,7 +76,7 @@ function Write-FfbtConfig {
     }
     $json = '{ "format": "joypro-ffb-telemetry-config", "version": 1, "enabled": true, "strength": 1, "maxForce": ' +
         $MaxForce.ToString([System.Globalization.CultureInfo]::InvariantCulture) + ', "tickRateHz": 50, "timeoutSeconds": ' +
-        $Timeout.ToString([System.Globalization.CultureInfo]::InvariantCulture) + ', "centringSpring": ' + $(if ($Centring) { "true" } else { "false" }) +
+        $Timeout.ToString([System.Globalization.CultureInfo]::InvariantCulture) + ', "pedalDevice": "{AD5168C0-B52F-11F1-8001-444553540001}", "centringSpring": ' + $(if ($Centring) { "true" } else { "false" }) +
         ', "games": { ' + ($effects -join ", ") + ' } }'
     [System.IO.File]::WriteAllText($Path, $json, $ffbtUtf8)
 }
@@ -261,7 +261,7 @@ try {
     Assert-True ($ffbtBad.ExitCode -ne 0) "max-force above 1 must be refused."
     $ffbtBad = Run-Engine @("ffb", "telemetry", "config", "set", "--game", "WarThunder", "--param", "url=http://example.com:8111/", "--text")
     Assert-True ($ffbtBad.ExitCode -ne 0) "A War Thunder URL off this PC must be refused."
-    $ffbtBad = Run-Engine @("ffb", "telemetry", "config", "set", "--game", "Elite", "--param", "enabled=true", "--text")
+    $ffbtBad = Run-Engine @("ffb", "telemetry", "config", "set", "--game", "StarCitizen", "--param", "enabled=true", "--text")
     Assert-True ($ffbtBad.ExitCode -ne 0) "An unsupported game must be refused."
     $ffbtConfigPath = Join-Path $ffbtData "Ffb\Telemetry\telemetry-ffb.json"
     $ffbtConfig = Get-Content -Raw $ffbtConfigPath | ConvertFrom-Json
@@ -288,6 +288,42 @@ try {
     $ffbtClear = Run-Engine @("ffb", "telemetry", "config", "clear", "--device", "{AD5168C0-B52F-11F1-8001-444553540000}", "--text")
     Assert-True ($ffbtClear.ExitCode -eq 0) ("config clear --device failed: " + $ffbtClear.Output)
     Assert-True ($null -eq (Get-Content -Raw $ffbtConfigPath | ConvertFrom-Json).devices.'{AD5168C0-B52F-11F1-8001-444553540000}') "config clear --device should drop the device."
+    # The feel, safety and device settings; an effect that is off by default stays off until it is switched on.
+    foreach ($ffbtArgs in @(
+            @("--param", "max-vibration=0.4", "--param", "soft-start=2", "--param", "safety-stop=false", "--param", "pause-device=Keyboard", "--param", "pause-button=F9"),
+            @("--param", "pause-device=Stick", "--param", "pause-button=JOY_BTN_POV1_U"),
+            @("--param", "pedal-device={AD5168C0-B52F-11F1-8001-444553540001}", "--param", "pedal-device-name=FFB Pedals", "--param", "pedal-strength=0.7"),
+            @("--device", "{AD5168C0-B52F-11F1-8001-444553540000}", "--param", "swap-axes=true", "--param", "min-force=0.08"),
+            @("--game", "msfs", "--plane", "A320neo", "--param", "feel=flybywire"),
+            @("--game", "bms", "--effect", "endstop", "--param", "strength=0.6"),
+            @("--game", "xp12", "--effect", "guns", "--param", "strength=0.6"))) {
+        $ffbtSet = Run-Engine (@("ffb", "telemetry", "config", "set") + $ffbtArgs + @("--text"))
+        Assert-True ($ffbtSet.ExitCode -eq 0) ("config set " + ($ffbtArgs -join " ") + " failed: " + $ffbtSet.Output)
+    }
+    foreach ($ffbtArgs in @(
+            @("--param", "pause-button=JOYKEY"),
+            @("--device", "{AD5168C0-B52F-11F1-8001-444553540000}", "--param", "min-force=0.9"),
+            @("--game", "DCS", "--plane", "F-16C_50", "--param", "feel=rubber"))) {
+        $ffbtBad = Run-Engine (@("ffb", "telemetry", "config", "set") + $ffbtArgs + @("--text"))
+        Assert-True ($ffbtBad.ExitCode -ne 0) ("config set " + ($ffbtArgs -join " ") + " must be refused.")
+    }
+    $ffbtConfig = Get-Content -Raw $ffbtConfigPath | ConvertFrom-Json
+    Assert-True ($ffbtConfig.maxVibration -eq 0.4 -and $ffbtConfig.softStartSeconds -eq 2 -and $ffbtConfig.safetyStop -eq $false -and $ffbtConfig.pauseButton -eq "JOY_BTN_POV1_U") "config set should write the safety settings."
+    Assert-True ($ffbtConfig.pedalDevice -eq "{AD5168C0-B52F-11F1-8001-444553540001}" -and $ffbtConfig.pedalDeviceName -eq "FFB Pedals" -and $ffbtConfig.pedalStrength -eq 0.7) "config set should write the pedals."
+    Assert-True ($ffbtConfig.devices.'{AD5168C0-B52F-11F1-8001-444553540000}'.swapAxes -and $ffbtConfig.devices.'{AD5168C0-B52F-11F1-8001-444553540000}'.minForce -eq 0.08) "config set --device should write swap-axes and min-force."
+    Assert-True ($ffbtConfig.games.MSFS2024.aircraft.A320neo.feel -eq "flybywire") "config set --plane should write the control feel."
+    Assert-True ($ffbtConfig.games.FalconBMS.effects.endstop.enabled -eq $false -and $ffbtConfig.games.XPlane12.effects.guns.enabled -eq $true) "The strength alone must not switch an effect on that is off by default."
+    # Effects without a game (the Try buttons): each one is announced, plays, and ends by itself.
+    $ffbtTry = Join-Path $ffbtDir "try.jsonl"
+    $ffbtLines = "effect touchdown 1", "effect nonsense", "stop", "quit" | & $ffbtExe test --sink dry --record $ffbtTry --config $ffbtConfigPath
+    Assert-Match ($ffbtLines -join "`n") "unknown effect: nonsense" "An unknown effect must be answered with an error."
+    Assert-Match (Get-Content -Raw $ffbtTry) '"tag":"centring"' "Trying an effect should drive the (dry) stick."
+    # Games that need no setup: the process starts, says what it waits for and ends.
+    foreach ($game in @("FalconBMS", "EliteDangerous", "XPlane12")) {
+        $ffbtLines = & $ffbtExe run --game $game --sink dry --duration 1 --no-status-file --no-game-check --config $ffbtConfigPath --bms-memory-prefix "JoyProSmoke" --elite-folder $ffbtDir --xplane "127.0.0.1:1"
+        Assert-Match ($ffbtLines -join "`n") "idle - no telemetry" ($game + ": should wait for telemetry.")
+    }
+
     $ffbtStatus = Run-Engine @("ffb", "telemetry", "status", "--text")
     Assert-True ($ffbtStatus.ExitCode -eq 0) ("ffb telemetry status failed: " + $ffbtStatus.Output)
     Assert-Match $ffbtStatus.Output "force cap: 50 %" "status should show the force cap."
@@ -364,7 +400,7 @@ try {
     foreach ($game in @("DCS", "IL2Game", "WarThunder")) {
         $port = Get-FfbtFreePort
         $record = Join-Path $ffbtDir ("flight-" + $game + ".jsonl")
-        $runArgs = @("run", "--game", $game, "--sink", "dry", "--record", $record, "--config", $ffbtFlightConfig, "--no-game-check", "--no-status-file", "--duration", "15")
+        $runArgs = @("run", "--game", $game, "--sink", "dry", "--record", $record, "--config", $ffbtFlightConfig, "--no-game-check", "--no-status-file", "--duration", "15", "--record-pedals", ($record + ".pedals"))
         if ($game -eq "WarThunder") { $runArgs += @("--wt-url", ("http://127.0.0.1:" + $port + "/")) } else { $runArgs += @("--port", [string]$port) }
         $run = Start-Ffbt -Arguments $runArgs -Name ("run-" + $game)
         Start-Sleep -Milliseconds 700
@@ -384,6 +420,13 @@ try {
         Assert-FfbtCap $record 1.0 $r.Game
         $out = Get-Content -Raw (Join-Path $ffbtDir ("run-" + $r.Game + ".out.txt"))
         Assert-Match $out "active" ($r.Game + ": the status line should say active: " + $out)
+    }
+    # The pedals fly along: one axis, the spring and the shaking of the ground and the airframe.
+    foreach ($r in $ffbtRuns) {
+        $pedals = @((Read-FfbtRecord ($r.Record + ".pedals")) | Where-Object { $null -ne $_.effects } | ForEach-Object { $_.effects })
+        Assert-True ($pedals.Count -gt 100) ($r.Game + ": the pedals got no forces.")
+        Assert-True (@($pedals | Where-Object { $_.axis -ne "X" }).Count -eq 0) ($r.Game + ": the pedals have one axis.")
+        Assert-True (@($pedals | Where-Object { $_.tag -eq "buffet" }).Count -gt 0) ($r.Game + ": the pedals should feel the stall buffet.")
     }
     Assert-Match (Get-Content -Raw (Join-Path $ffbtDir "run-DCS.out.txt")) "active - Synthetic-F" "DCS: the status should name the aircraft from the hook's plane line."
     Assert-Match (Get-Content -Raw (Join-Path $ffbtDir "run-WarThunder.out.txt")) "active - synthetic_fighter" "War Thunder: the status should name the vehicle from /indicators."

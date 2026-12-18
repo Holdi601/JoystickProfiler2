@@ -1976,6 +1976,13 @@
                                         <!-- The profile check (relations check-aircraft): the open relation's question, and a link for all relations -->
                                         <StackPanel Grid.Row="1" Spacing="6">
                                             <!-- An import or take-over put actions into a second relation (MainWindowViewModel.Duplicates.cs) -->
+                                            <Border x:Name="VirtualJoystickImportBanner" Classes="callout" Padding="8,6" IsVisible="{Binding VirtualJoystickImportNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                    <TextBlock Text="{Binding VirtualJoystickImportNote}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="1" Classes="small" Content="{l:T 'Virtual Joystick'}" Command="{Binding GoVirtualJoystickCommand}" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="2" Classes="small ghost" Content="{l:T 'Close'}" Command="{Binding CloseVirtualJoystickImportNoteCommand}" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Border>
                                             <Border x:Name="DuplicateImportBanner" Classes="callout warn" Padding="8,6" IsVisible="{Binding HasDuplicateImportNotice}">
                                                 <StackPanel Spacing="4">
                                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
@@ -3949,6 +3956,7 @@
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="models:ExtraBindRow">
                                                         <Border Classes="raised" Padding="8,6" Margin="0,2">
+                                                            <StackPanel Spacing="4">
                                                             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
                                                                 <TextBlock Text="{Binding NumberText}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                                                 <TextBlock Grid.Column="1" Text="{Binding Label}" ToolTip.Tip="{Binding Tooltip}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
@@ -3959,6 +3967,13 @@
                                                                 <Button Grid.Column="4" Classes="icon small ghost" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove'}"
                                                                         Command="{Binding #RootWindow.DataContext.RemoveExtraBindCommand}" CommandParameter="{Binding}" />
                                                             </Grid>
+                                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding MissesModifiers}">
+                                                                <TextBlock Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding MissingModifiersText}" />
+                                                                <Button Grid.Column="1" Classes="small" Content="{l:T 'Same modifiers as main'}"
+                                                                        Command="{Binding #RootWindow.DataContext.TakeMainModifiersCommand}" CommandParameter="{Binding}"
+                                                                        ToolTip.Tip="{l:T 'This input gets the modifiers of the main input. For other modifiers, pick this input under Modifiers on this bind.'}" />
+                                                            </Grid>
+                                                            </StackPanel>
                                                         </Border>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
@@ -4014,6 +4029,13 @@
                                                         ToolTip.Tip="{l:T 'Show the modifiers of this bind again'}" />
                                             </Grid>
                                             <StackPanel x:Name="BindModifiersBody" Spacing="10" IsVisible="{Binding IsBindModifiersOpen}">
+                                            <!-- Several inputs: which one Attach, Detach and Clear work on -->
+                                            <Grid x:Name="ModifierInputPicker" ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding HasModifierInputChoices}">
+                                                <TextBlock Text="{l:T 'Input'}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ModifierInputChoices}" SelectedItem="{Binding SelectedModifierInput}"
+                                                          DisplayMemberBinding="{Binding Label, x:DataType=models:AxisTuningInputChoice}"
+                                                          ToolTip.Tip="{l:T 'Each input of the relation has its own modifiers: pick the input to change, or every input'}" />
+                                            </Grid>
                                             <Grid ColumnDefinitions="*,12,*">
                                                 <StackPanel Spacing="6">
                                                     <TextBlock Classes="label" Text="{l:T 'Your modifiers (tick to attach or detach)'}" />
@@ -7087,7 +7109,7 @@
 
                 <Border IsVisible="{Binding IsFfbTelemetryStage}" controls:ViewParts.Area="ffb" CornerRadius="12" Padding="10">
                     <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <PathIcon Data="{StaticResource Icon.Vibrate}" Width="26" Height="26" />
                                 <TextBlock Text="{l:T 'Force Feedback (Telemetry)'}" FontSize="{DynamicResource JP.FontSize.22}" FontWeight="Bold" VerticalAlignment="Center" />
@@ -7095,7 +7117,15 @@
                             <Border Grid.Column="1" Background="{DynamicResource JP.AccentSoftBrush}" BorderBrush="{DynamicResource JP.AccentBrush}" BorderThickness="1" CornerRadius="8" Padding="10,5" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding FfbTelemetryStatusText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FfbTelemetryStatusText}" />
                             </Border>
-                            <ToggleSwitch Grid.Column="2" IsChecked="{Binding FfbTelemetryEnabled}" OnContent="{l:T 'On'}" OffContent="{l:T 'Off'}" VerticalAlignment="Center"
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button Command="{Binding PauseFfbForcesCommand}" Content="{l:T 'Pause forces'}" IsVisible="{Binding FfbForcesCanPause}"
+                                        ToolTip.Tip="{l:T 'The stick goes slack at once; JoyPro keeps reading the game.'}" />
+                                <Button Command="{Binding ResumeFfbForcesCommand}" Classes="accent" Content="{l:T 'Forces on again'}" IsVisible="{Binding FfbForcesPaused}"
+                                        ToolTip.Tip="{l:T 'The forces come back slowly, not with a jolt.'}" />
+                                <Button Command="{Binding RearmFfbForcesCommand}" Classes="accent" Content="{l:T 'Start the forces again'}" IsVisible="{Binding FfbForcesSafetyStopped}"
+                                        ToolTip.Tip="{l:T 'JoyPro switched every force off because the stick was swinging by itself. Lower the strength or raise the damping first if it happens again.'}" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="3" IsChecked="{Binding FfbTelemetryEnabled}" OnContent="{l:T 'On'}" OffContent="{l:T 'Off'}" VerticalAlignment="Center"
                                           ToolTip.Tip="{l:T 'On: JoyPro starts its force feedback process whenever a supported game runs (checked every 5 seconds). Off: nothing runs or polls.'}" />
                         </Grid>
                         <TextBlock Grid.Row="1" Text="{Binding FfbTelemetryMessage}" Opacity="0.8" TextWrapping="Wrap"
@@ -7105,7 +7135,7 @@
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <StackPanel Spacing="8" Margin="0,8,8,0">
                                         <TextBlock TextWrapping="Wrap" Opacity="0.8"
-                                                   Text="{l:T 'JoyPro reads the game\'s telemetry (airspeed, angle of attack, G, gear, guns, hits ...) and drives your force feedback stick through a graph of nodes, like the Forza haptics blueprint. It runs only while DCS World, IL-2 Great Battles, IL-2 Korea or War Thunder runs, and stops by itself when the game exits.'}" />
+                                                   Text="{l:T 'JoyPro reads the game\'s telemetry (airspeed, angle of attack, G, gear, guns, hits ...) and drives your force feedback stick through a graph of nodes, like the Forza haptics blueprint. It runs only while a supported game runs (DCS World, IL-2 Great Battles and Korea, War Thunder, Microsoft Flight Simulator, X-Plane, Falcon BMS, Elite Dangerous), and stops by itself when the game exits.'}" />
                                         <Border BorderBrush="{DynamicResource JP.BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Padding="8">
                                             <StackPanel Spacing="8">
                                                 <TextBlock Text="{l:T 'Device and forces'}" FontSize="{DynamicResource JP.FontSize.16}" FontWeight="SemiBold" />
@@ -7129,6 +7159,8 @@
                                                                   ToolTip.Tip="{l:T 'Saved for this device. The direction test below finds it for you.'}" />
                                                         <CheckBox Content="{l:T 'Invert Y (forward/back)'}" IsChecked="{Binding FfbTelemetryInvertY}"
                                                                   ToolTip.Tip="{l:T 'Saved for this device. The direction test below finds it for you.'}" />
+                                                        <CheckBox Content="{l:T 'Swap X and Y'}" IsChecked="{Binding FfbTelemetrySwapAxes}" IsEnabled="{Binding HasFfbTelemetryDevice}"
+                                                                  ToolTip.Tip="{l:T 'For a device whose motors are the other way round: the push to the right moves it forward or back. The direction test finds it for you.'}" />
                                                     </StackPanel>
                                                     <Button Grid.Row="4" Grid.Column="2" Command="{Binding StartFfbDirectionTestCommand}" Content="{l:T '↔ Direction test'}" MinWidth="120"
                                                             ToolTip.Tip="{l:T 'JoyPro gently pushes the stick (20 %), asks which way it went and sets Invert X / Y. Also checks the centring spring and trim.'}" />
@@ -7141,6 +7173,45 @@
                                                     <Slider Grid.Row="1" Grid.Column="1" Minimum="5" Maximum="100" Value="{Binding FfbTelemetryCentringStiffness}" IsEnabled="{Binding FfbTelemetryCentringSpring}"
                                                             ToolTip.Tip="{l:T 'The plain centring spring on axes the graph has no spring for (the built-in graph\'s own springs stiffen with airspeed)'}" />
                                                     <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding FfbTelemetryCentringStiffnessText}" VerticalAlignment="Center" MinWidth="60" />
+                                                </Grid>
+                                                <Grid ColumnDefinitions="120,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                                                    <TextBlock Text="{l:T 'Max vibration'}" VerticalAlignment="Center" />
+                                                    <Slider Grid.Column="1" Minimum="10" Maximum="100" Value="{Binding FfbTelemetryMaxVibration}"
+                                                            ToolTip.Tip="{l:T 'How strong all shaking together may get, as a part of Max force. When it gets too much, the shaking gives way first and the steady forces stay.'}" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding FfbTelemetryMaxVibrationText}" VerticalAlignment="Center" MinWidth="60" />
+                                                    <TextBlock Grid.Row="1" Text="{l:T 'Weakest push'}" VerticalAlignment="Center" />
+                                                    <Slider Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="30" Value="{Binding FfbTelemetryMinForce}" IsEnabled="{Binding HasFfbTelemetryDevice}"
+                                                            ToolTip.Tip="{l:T 'For sticks with gears or belts that swallow small forces: raise it until you just feel the weakest push. 0 for direct-drive sticks. Saved for this device.'}" />
+                                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding FfbTelemetryMinForceText}" VerticalAlignment="Center" MinWidth="60" />
+                                                    <TextBlock Grid.Row="2" Text="{l:T 'Soft start'}" VerticalAlignment="Center" />
+                                                    <Slider Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="5" Value="{Binding FfbTelemetrySoftStart}"
+                                                            ToolTip.Tip="{l:T 'How long the forces take to grow to full when they begin or come back after a pause'}" />
+                                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding FfbTelemetrySoftStartText}" VerticalAlignment="Center" MinWidth="60" />
+                                                    <TextBlock Grid.Row="3" Text="{l:T 'Safety'}" VerticalAlignment="Center" />
+                                                    <CheckBox Grid.Row="3" Grid.Column="1" Content="{l:T 'Switch every force off when the stick swings by itself'}" IsChecked="{Binding FfbTelemetrySafetyStop}"
+                                                              ToolTip.Tip="{l:T 'A stick nobody holds can start to swing hard. JoyPro then stops every force until you start them again on this page.'}" />
+                                                    <TextBlock Grid.Row="4" Text="{l:T 'Pause button'}" VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                                        <TextBlock Text="{Binding FfbPauseButtonText}" VerticalAlignment="Center" MinWidth="120" />
+                                                        <Button Command="{Binding CaptureFfbPauseButtonCommand}" Content="{l:T 'Choose a button'}" IsVisible="{Binding !FfbPauseCapturing}"
+                                                                ToolTip.Tip="{l:T 'Then press a button of your stick, throttle or button box, or a key. In the game it switches the forces off and on.'}" />
+                                                        <TextBlock Text="{l:T 'Press the button or key now...'}" FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="{Binding FfbPauseCapturing}" />
+                                                        <Button Command="{Binding ClearFfbPauseButtonCommand}" Content="{l:T 'No button'}" IsVisible="{Binding FfbPauseButtonSet}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="120,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                                                    <TextBlock Text="{l:T 'Rudder pedals'}" VerticalAlignment="Center" />
+                                                    <ComboBox Grid.Column="1" Grid.ColumnSpan="2" ItemsSource="{Binding FfbPedalOptions}" SelectedItem="{Binding SelectedFfbPedals}" HorizontalAlignment="Stretch"
+                                                              ToolTip.Tip="{l:T 'Pedals with force feedback of their own: they get stiffer with airspeed, follow the rudder trim and shake with the runway, the brakes, a skid and a stall, beside the stick.'}" />
+                                                    <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding FfbPedalNote}" TextWrapping="Wrap" FontSize="{DynamicResource JP.FontSize.12}"
+                                                               IsVisible="{Binding FfbPedalNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                    <TextBlock Grid.Row="2" Text="{l:T 'Pedal strength'}" VerticalAlignment="Center" IsVisible="{Binding HasFfbPedals}" />
+                                                    <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding HasFfbPedals}">
+                                                        <Slider Minimum="0" Maximum="200" Value="{Binding FfbPedalStrength}" ToolTip.Tip="{l:T 'Every force on the pedals compared with the stick'}" />
+                                                        <CheckBox Grid.Column="1" Content="{l:T 'Invert the pedals'}" IsChecked="{Binding FfbPedalInvert}"
+                                                                  ToolTip.Tip="{l:T 'When the pedals push away from the middle instead of back to it'}" />
+                                                    </Grid>
+                                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding FfbPedalStrengthText}" VerticalAlignment="Center" MinWidth="60" IsVisible="{Binding HasFfbPedals}" />
                                                 </Grid>
                                                 <Border IsVisible="{Binding FfbTelemetryIsVpforce}" Background="{DynamicResource JP.Chip.WarnBrush}" BorderBrush="{DynamicResource JP.WarnBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8">
                                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
@@ -7238,31 +7309,19 @@
                                                                                IsVisible="{Binding Endpoint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                                                 </Grid>
 
-                                                                <TextBlock Text="{l:T 'Effects of the built-in graph'}" FontWeight="SemiBold" Margin="0,4,0,0" />
-                                                                <ItemsControl ItemsSource="{Binding Effects}">
-                                                                    <ItemsControl.ItemTemplate>
-                                                                        <DataTemplate x:DataType="models:FfbTelemetryEffectItem">
-                                                                            <Grid ColumnDefinitions="330,*,60" ColumnSpacing="8" Margin="0,0,0,2">
-                                                                                <CheckBox Content="{Binding Title}" IsChecked="{Binding Enabled}" ToolTip.Tip="{Binding Name}" />
-                                                                                <Slider Grid.Column="1" Minimum="0" Maximum="200" Value="{Binding Strength}" IsEnabled="{Binding Enabled}"
-                                                                                        ToolTip.Tip="{l:T 'How strong this effect is, in percent (100 = as the graph makes it)'}" />
-                                                                                <TextBlock Grid.Column="2" Text="{Binding StrengthText}" VerticalAlignment="Center" />
-                                                                            </Grid>
-                                                                        </DataTemplate>
-                                                                    </ItemsControl.ItemTemplate>
-                                                                </ItemsControl>
-
-                                                                <TextBlock Text="{l:T 'Aircraft with their own graph or strength'}" FontWeight="SemiBold" Margin="0,4,0,0" />
+                                                                <TextBlock Text="{l:T 'Aircraft with their own settings'}" FontWeight="SemiBold" Margin="0,4,0,0" />
                                                                 <ItemsControl ItemsSource="{Binding Aircraft}">
                                                                     <ItemsControl.ItemTemplate>
                                                                         <DataTemplate x:DataType="models:FfbTelemetryAircraftItem">
-                                                                            <Grid ColumnDefinitions="180,260,*,60,Auto" ColumnSpacing="8" Margin="0,0,0,4">
+                                                                            <Grid ColumnDefinitions="180,220,220,*,60,Auto" ColumnSpacing="8" Margin="0,0,0,4">
                                                                                 <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                                                                 <ComboBox Grid.Column="1" ItemsSource="{Binding GraphOptions}" SelectedItem="{Binding Graph}" HorizontalAlignment="Stretch" />
-                                                                                <Slider Grid.Column="2" Minimum="0" Maximum="200" Value="{Binding Strength}"
+                                                                                <ComboBox Grid.Column="2" ItemsSource="{Binding FeelOptions}" SelectedItem="{Binding Feel}" HorizontalAlignment="Stretch"
+                                                                                          ToolTip.Tip="{l:T 'How the controls of this aircraft feel: light cables, heavy hydraulics, a fly-by-wire stick or a helicopter. JoyPro picks it by the aircraft; change it when it picked wrong.'}" />
+                                                                                <Slider Grid.Column="3" Minimum="0" Maximum="200" Value="{Binding Strength}"
                                                                                         ToolTip.Tip="{l:T 'How strong the force feedback is in this aircraft, in percent'}" />
-                                                                                <TextBlock Grid.Column="3" Text="{Binding StrengthText}" VerticalAlignment="Center" />
-                                                                                <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Grid.Column="4" Content="{l:T 'Remove'}" Command="{Binding #RootWindow.DataContext.RemoveFfbTelemetryAircraftCommand}" CommandParameter="{Binding}" />
+                                                                                <TextBlock Grid.Column="4" Text="{Binding StrengthText}" VerticalAlignment="Center" />
+                                                                                <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Grid.Column="5" Content="{l:T 'Remove'}" Command="{Binding #RootWindow.DataContext.RemoveFfbTelemetryAircraftCommand}" CommandParameter="{Binding}" />
                                                                             </Grid>
                                                                         </DataTemplate>
                                                                     </ItemsControl.ItemTemplate>
@@ -7277,6 +7336,8 @@
                                                     <TextBlock Grid.Column="2" Text="{l:T 'Flying: {0}', Arg0={Binding FfbTelemetryCurrentAircraft}}" VerticalAlignment="Center" Opacity="0.75"
                                                                IsVisible="{Binding FfbTelemetryCurrentAircraft, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                                 </Grid>
+
+                                                <controls:FfbEffectsPanel />
 
                                                 <TextBlock Text="{l:T 'Telemetry export'}" FontWeight="SemiBold" Margin="0,4,0,0" />
                                                 <TextBlock Text="{Binding SelectedFfbTelemetryGame.SetupStateText}" TextWrapping="Wrap" Opacity="0.85" />
@@ -8645,7 +8706,7 @@
                                     <Grid ColumnDefinitions="Auto,*,Auto,*,Auto" ColumnSpacing="8">
                                         <TextBlock Text="{l:T 'Saved Games'}" VerticalAlignment="Center" />
                                         <TextBox Grid.Column="1" Text="{Binding DcsSavedGamesPath}" />
-                                        <TextBlock Grid.Column="2" Text="{l:T 'Install'}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{l:T 'Installation'}" VerticalAlignment="Center" />
                                         <TextBox Grid.Column="3" Text="{Binding DcsInstallPath}" />
                                         <Button Grid.Column="4" Command="{Binding AutoDetectSettingsPathsCommand}" Content="{l:T 'Find the folders'}" Classes="icon" Tag="{StaticResource Icon.Search}" />
                                     </Grid>
@@ -8689,7 +8750,7 @@
                                             <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="8">
                                                 <TextBlock Text="{l:T 'Saved Games'}" VerticalAlignment="Center" />
                                                 <TextBox Grid.Column="1" Text="{Binding DcsSavedGamesPath}" />
-                                                <TextBlock Grid.Column="2" Text="{l:T 'Install'}" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="2" Text="{l:T 'Installation'}" VerticalAlignment="Center" />
                                                 <TextBox Grid.Column="3" Text="{Binding DcsInstallPath}" />
                                             </Grid>
                                             <WrapPanel ItemSpacing="8">

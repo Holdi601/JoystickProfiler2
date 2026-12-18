@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:JoyPro.Gui.ViewModels"
+             xmlns:models="using:JoyPro.Gui.Models"
+             xmlns:l="using:JoyPro.Gui.Localization"
+             x:Name="EffectsRoot"
+             x:Class="JoyPro.Gui.Views.Controls.FfbEffectsPanel"
+             x:DataType="vm:MainWindowViewModel">
+    <StackPanel Spacing="6" Margin="0,4,0,0">
+        <TextBlock Text="{l:T 'Effects of the built-in graph'}" FontWeight="SemiBold" />
+        <TextBlock Text="{l:T 'Switch each one on or off and set how strong it is. Try plays it on your stick without a game, as strong as it will be in flight.'}"
+                   Opacity="0.8" TextWrapping="Wrap" />
+        <WrapPanel>
+            <TextBlock Text="{l:T 'For'}" VerticalAlignment="Center" Margin="0,0,8,6" />
+            <ComboBox ItemsSource="{Binding FfbEffectTargets}" SelectedItem="{Binding SelectedFfbEffectTarget}" MinWidth="280" Margin="0,0,8,6"
+                      ToolTip.Tip="{l:T 'Every aircraft of the game, or one aircraft from the list above with effects of its own'}" />
+            <Button Command="{Binding TryAllFfbEffectsCommand}" Content="{l:T 'Try all, one after another'}" IsVisible="{Binding !FfbTryRunning}" Margin="0,0,8,6"
+                    ToolTip.Tip="{l:T 'Plays every effect that is switched on for three seconds each. Hold the stick loosely.'}" />
+            <Button Command="{Binding OpenSettingsSectionCommand}" CommandParameter="telemetry-recording" Content="{l:T 'Play a recorded flight'}" IsVisible="{Binding !FfbTryRunning}" Margin="0,0,8,6"
+                    ToolTip.Tip="{l:T 'Opens your recorded flights. Pick one and press Play on the stick: you feel the whole flight again, with the settings of this page.'}" />
+            <Button Command="{Binding StopFfbTryCommand}" Classes="accent" Content="{l:T 'Stop'}" IsVisible="{Binding FfbTryRunning}" Margin="0,0,8,6"
+                    ToolTip.Tip="{l:T 'Every force off at once'}" />
+            <Button Command="{Binding ResetFfbEffectsCommand}" Content="{l:T 'Recommended settings'}" Margin="0,0,8,6"
+                    ToolTip.Tip="{l:T 'Takes back every change in this list (asks first)'}" />
+            <TextBlock Text="{Binding FfbTryText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,0,6" IsVisible="{Binding FfbTryRunning}" />
+        </WrapPanel>
+        <ItemsControl ItemsSource="{Binding FfbEffectGroups}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:FfbEffectGroupItem">
+                    <Expander IsExpanded="{Binding IsOpen}" Header="{Binding Title}" HorizontalAlignment="Stretch" Margin="0,0,0,4">
+                        <ItemsControl ItemsSource="{Binding Effects}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:FfbTelemetryEffectItem">
+                                    <Grid ColumnDefinitions="3*,2*,60,90,90" ColumnSpacing="8" Margin="0,0,0,6">
+                                        <CheckBox IsChecked="{Binding Enabled}" ToolTip.Tip="{Binding Name}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Opacity="0.7" FontSize="{DynamicResource JP.FontSize.12}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <Slider Grid.Column="1" Minimum="0" Maximum="200" Value="{Binding Strength}" IsEnabled="{Binding Enabled}" VerticalAlignment="Center"
+                                                ToolTip.Tip="{l:T 'How strong this effect is, in percent (100 = as the graph makes it)'}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding StrengthText}" VerticalAlignment="Center" />
+                                        <Panel Grid.Column="3" VerticalAlignment="Center">
+                                            <Button Command="{Binding #EffectsRoot.((vm:MainWindowViewModel)DataContext).TryFfbEffectCommand}" CommandParameter="{Binding}" Content="{l:T 'Try'}"
+                                                    IsVisible="{Binding !IsTrying}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                    ToolTip.Tip="{l:T 'Plays this effect on your stick for a few seconds. Hold the stick loosely.'}" />
+                                            <Button Command="{Binding #EffectsRoot.((vm:MainWindowViewModel)DataContext).TryFfbEffectCommand}" CommandParameter="{Binding}" Classes="accent" Content="{l:T 'Stop'}"
+                                                    IsVisible="{Binding IsTrying}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                                        </Panel>
+                                        <Button Grid.Column="4" Command="{Binding #EffectsRoot.((vm:MainWindowViewModel)DataContext).ResetFfbEffectCommand}" CommandParameter="{Binding}" Content="{l:T 'Reset'}"
+                                                IsVisible="{Binding IsOwn}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalAlignment="Center"
+                                                ToolTip.Tip="{l:T 'Back to the recommended setting (an aircraft: back to the setting of the game)'}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Expander>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

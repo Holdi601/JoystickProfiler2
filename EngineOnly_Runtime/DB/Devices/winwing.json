@@ -24,7 +24,11 @@
      "WINWING Orion2 Joystick Base",
      "JOYSTICK BASE2 + JGRIP-F16",
      "Orion Joystick Base 2 + JGRIP-F16",
-     "Orion Joystick Base 2 + ZAXIS + JGRIP-F16"
+     "Orion Joystick Base 2 + ZAXIS + JGRIP-F16",
+     "Orion Joystick Base Metal 2",
+     "WINCTRL Orion Joystick Base Metal 2",
+     "WINCTRL Orion Joystick Base Metal 2 + JGRIP-F16",
+     "WINCTRL Orion Joystick Base Metal 2 + ZAXIS + JGRIP-F16"
     ],
     "note": "VID:PID 4098:BEA8 per WinCtrl udev list (X-Plane plugin). The HID device is base+grip; the user picks the grip. Orion 1 base (J2) reports 4098:BEA1. The twist exists only with WinWing's Z-axis module under the grip (the HID name then says \"ZAXIS\"; without it the base reports X / Y only); its slot JOY_Z is assumed (not confirmed). JoyPro plans only the axes the device reports. With the Z-axis module the id becomes 4098:BEA9, HID name 'Orion Joystick Base 2 + ZAXIS + JGRIP-F16' (linux-hardware.org USB probe, https://linux-hardware.org/?id=usb:4098-bea9)."
    },
@@ -1040,7 +1044,8 @@
      "WINWING Orion Joystick Base 2 + JGRIP-F16",
      "WINWING Orion Joystick Base 2 + JGRIP-F16 + MFSSB",
      "WINWING Orion Joystick Base 2 + ZAXIS + JGRIP-F16 + MFSSB",
-     "Orion Joystick Base 2 + ZAXIS + JGRIP-F16"
+     "Orion Joystick Base 2 + ZAXIS + JGRIP-F16",
+     "JGRIP-F16"
     ],
     "note": "Orion 1/2 and Super Libra. Numbers from the manual. Axis Slider = pinky paddle (buttons 7/8 at its ends). POV hat 19. Hat names inferred from drawing: 9-13 and 14-18 = hats on front/side, 31-35 = flat rocker key, 36-40 = cross on left. Weapon release = 20 (round button). The trim hat has a centre press (19; the manual numbers every hat's press at its centre). On a MOZA AB9 base the pinky paddle axis is reported as the second slider (JOY_SLIDER2, a user's correction); the grip has no twist, that needs WinWing's Z-axis module on an Orion 2 base."
    },
@@ -1301,11 +1306,15 @@
    "fitsBases": ["moza-ab9"],
    "identify": {
     "vidPids": [
-     "4098:BEA8"
+     "4098:BEA8",
+     "4098:BE48",
+     "4098:BEA9"
     ],
     "names": [
      "F16EX JOYSTICK GRIP",
-     "ViperAce EX"
+     "ViperAce EX",
+     "JGRIP-F16EX",
+     "JGRIP-F16"
     ],
     "note": "EX adds: analog ministick (Rx/Ry, press = 26, optional digital 27-30), extra cross hat 21-25, and a top-rear lever (axis Rz, with end/detent buttons 1,2,41,42,3). Other controls as ViperAce. Lever buttons are listed as index.N but the lever sits on the back of the head (finger approximate). The trim hat has a centre press (19; the manual numbers every hat's press at its centre). On a MOZA AB9 base the pinky paddle axis is reported as the second slider (JOY_SLIDER2, a user's correction); the grip has no twist, that needs WinWing's Z-axis module on an Orion 2 base."
    },

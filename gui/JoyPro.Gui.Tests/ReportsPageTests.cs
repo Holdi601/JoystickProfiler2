@@ -277,6 +277,71 @@ public sealed class ReportsPageTests : IDisposable
         }
     }
 
+    // Anyone's answer counts (the developer or another user), the user's own never; reading clears it; the Reports
+    // button comes back into the bar while an answer is unread even when the user hid the page; the background check
+    // asks only while a report is still active.
+    [Fact]
+    public async Task AnyonesAnswer_IsANewReply_UntilRead_AndShowsAHiddenReportsButton()
+    {
+        MyReports.Record(200, "Problem: two sticks", "user", "text");
+        const string answer = """
+            { "ok": true, "reports": [
+              { "issue": 200, "title": "Problem: two sticks", "url": "https://github.com/Holdi601/JoystickProfiler2/issues/200", "state": "open",
+                "comments": [ { "id": 9001, "who": "reporter", "text": "mine" }, { "id": 9002, "who": "other", "text": "Same here, merge helped." } ] }
+            ] }
+            """;
+        FakeRelay relay = new() { Answer = (_, _) => new RelayAnswer(200, answer) };
+        MainWindowViewModel vm = Vm(relay);
+        try
+        {
+            NavPageItem reports = vm.NavPages.Single(p => p.Id == "reports");
+            reports.IsVisible = false;
+            Assert.False(reports.IsShownInBar);
+
+            Assert.True(await vm.CheckMyReportsInBackgroundAsync());
+            vm.LoadMyReports();
+            MyReportItem item = vm.MyReportItems.Single();
+            Assert.Equal(MyReports.NewReply, item.Status);
+            Assert.Contains("Someone answered", item.StateTip, StringComparison.Ordinal);
+            Assert.Equal(1, vm.ReportsUnreadCount);
+            Assert.True(reports.IsShownInBar);
+            Assert.False(vm.HasHiddenOpenPageHint);
+
+            vm.CurrentStage = UiStage.Reports;
+            vm.SelectedMyReport = vm.MyReportItems.Single();        // (opening the page reloads the list)
+            Assert.Equal(0, vm.ReportsUnreadCount);
+            vm.CurrentStage = UiStage.Start;
+            Assert.False(reports.IsShownInBar);
+            Assert.False(reports.IsVisible);        // the user's choice stays
+
+            // the developer answers too: a new reply again, said so
+            const string again = """
+                { "ok": true, "reports": [
+                  { "issue": 200, "state": "open", "comments": [ { "id": 9002, "who": "other", "text": "x" }, { "id": 9003, "who": "maintainer", "text": "Fixed." } ] }
+                ] }
+                """;
+            relay.Answer = (_, _) => new RelayAnswer(200, again);
+            Assert.True(await vm.CheckMyReportsInBackgroundAsync());
+            vm.LoadMyReports();
+            Assert.Contains("The developer answered", vm.MyReportItems.Single().StateTip, StringComparison.Ordinal);
+
+            // nothing active (closed long ago): no request at all
+            MyReports.Update(d =>
+            {
+                MyReport r = d.Reports.Single();
+                r.State = MyReports.Closed;
+                r.UpdatedAt = DateTime.UtcNow.AddDays(-30);
+            });
+            int asked = relay.Requests.Count;
+            Assert.False(await vm.CheckMyReportsInBackgroundAsync());
+            Assert.Equal(asked, relay.Requests.Count);
+        }
+        finally
+        {
+            vm.StopGameConfigWatcher();
+        }
+    }
+
     [Fact]
     public void NavButton_IsHighlighted_WithTheBadge_AndOpensThePage()
     {

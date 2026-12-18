@@ -136,7 +136,7 @@ Force Feedback, Settings, Advanced), the profile bar at the top, and the confirm
 |---|---|---|---|
 | `ffb models/show/set/clear` (game FFB settings per device and aircraft) | Settings: "Force feedback settings of the games" (game, device and aircraft pickers, sliders, Apply/Revert/Clear) | FULL | |
 | `dcs ffb list/set/clear` | Settings: "DCS force feedback: swap and invert per device" (table with Apply/Clear per row) | IMPROVED | Plain hint; **Clear All** now asks first. |
-| `ffb telemetry status/effects/config show/set/clear` | **Force Feedback** page: Settings tab (game, aircraft, effects with sliders), Graph editor, Telemetry inspector | FULL | |
+| `ffb telemetry status/effects/config show/set/clear` | **Force Feedback** page: Settings tab (device, pedals, safety, game, aircraft with feel, effects with sliders and Try), Graph editor, Telemetry inspector | FULL | |
 | `ffb telemetry setup dcs\|il2\|il2korea\|warthunder [--remove] [--dry-run]` | Force Feedback page: per game Set up / Remove / Check | FULL | Backed up by the engine. |
 | `telemetry games / config show / config set` | **Settings > Telemetry recording**: the switch, folder (picker), values per second, space, delete after, raw data, one switch per game with what it reads | FULL | Off by default. |
 | `telemetry sessions / show / preview / export / delete` | Settings > Telemetry recording: the sessions list, a timeline of the selected session, Export for Tacview (ACMI), Export CSV, Delete (asks first) | FULL | |

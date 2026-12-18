@@ -86,7 +86,8 @@ public sealed partial class MainWindowViewModel
         KneeboardListPage = KneeboardListPage,
         KneeboardPicture = KneeboardPicture,
         KneeboardWithExport = ExportKneeboardWithGames,
-        GripThisAircraftOnly = LayoutGripThisAircraftOnly
+        GripThisAircraftOnly = LayoutGripThisAircraftOnly,
+        FfbClosedEffectGroups = ffbClosedEffectGroups.Count == 0 ? null : [.. ffbClosedEffectGroups.Order(StringComparer.Ordinal)]
     };
 
     // Called while the settings load (loadingUiSettings: nothing is saved meanwhile); a value not in the file keeps
@@ -135,6 +136,9 @@ public sealed partial class MainWindowViewModel
         KneeboardPicture = s.KneeboardPicture ?? KneeboardPicture;
         ExportKneeboardWithGames = s.KneeboardWithExport ?? ExportKneeboardWithGames;
         LayoutGripThisAircraftOnly = s.GripThisAircraftOnly ?? LayoutGripThisAircraftOnly;
+        ffbClosedEffectGroups.Clear();
+        ffbClosedEffectGroups.UnionWith(s.FfbClosedEffectGroups ?? []);
+        RebuildFfbEffectGroups();
 
         static string Text(string? value, string fallback) => string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
 
@@ -149,6 +153,9 @@ public sealed partial class MainWindowViewModel
     {
         // (2.7.7) A grip picked on the Layout page while an aircraft is shown: for this aircraft only (true) or for all.
         public bool? GripThisAircraftOnly { get; set; }
+
+        // Force Feedback page: the effect headings the user closed.
+        public List<string>? FfbClosedEffectGroups { get; set; }
 
         // The picture's switches (Layout page).
         public bool? Snap { get; set; }

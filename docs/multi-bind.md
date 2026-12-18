@@ -33,8 +33,9 @@ exactly as before either way and is written byte for byte as before (checked by 
 ## Command line
 
     engine binds extra list <relation>
-    engine binds extra add <relation> --device <d> --input <i> [--format dcs|il2] [--modifier <m>]... [--copy-tuning true|false] [--inverted ..] [--slider ..] [--deadzone ..] [--saturation-x ..] [--saturation-y ..] [--curvature ..]
-    engine binds extra set <relation> <n> [same options] [--clear-modifiers]
+    engine binds extra add <relation> --device <d> --input <i> [--format dcs|il2] [--modifier <m>]... [--copy-modifiers true|false] [--copy-tuning true|false] [--inverted ..] [--slider ..] [--deadzone ..] [--saturation-x ..] [--saturation-y ..] [--curvature ..]
+    engine binds extra set <relation> <n> [same options] [--clear-modifiers] [--copy-modifiers true]
+    engine binds modifier add|remove <relation> <m>... --bind <n>|all
     engine binds extra remove <relation> <n>|--all
     engine binds extra move <relation> <n> --to <m>            (--to 1: it becomes the main bind, the main bind takes its place)
     engine binds extra move <relation> <n> --to-relation <name>
@@ -45,6 +46,13 @@ exactly as before either way and is written byte for byte as before (checked by 
 Changing commands are refused with `--multi-bind off`; `list` and `remove` work always. `add` on an axis copies the main bind's tuning (every scope) unless `--copy-tuning
 false`; a relation without a bind gets the input as its main bind. `binds list` and `relations show` list the extra
 binds ("+ input 2: device=... | input=... | modifiers(n)=..."; JSON: `ExtraBinds` of the main bind).
+
+A new input also takes the main bind's modifiers (2.7.16; `--copy-modifiers false` or `--modifier` say otherwise; a modifier
+that is this very input is left out). Before, it had none without a word and its button ran two relations at once. The
+Binds page says which modifier an input works without; "Modifiers on this bind" picks the input (every input by default
+while they all have the same ones). The check's conflict card offers the missing modifier first, in both directions (the
+bare input may be the main one), and the card of relations that do exactly the same on different inputs offers
+`relations join-inputs` (`JoinInto` in `relations duplicates`).
 
 ## Checks
 

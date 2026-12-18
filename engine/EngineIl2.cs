@@ -381,6 +381,9 @@ namespace JoyPro.Engine
             string joinOffer = EngineJoinInputs.ImportOffer(Il2Game);
             if (joinOffer != null)
                 result.Warnings.Add(joinOffer);
+            string restoredNote = EngineVJoy.FinishRestore();
+            if (restoredNote.Length > 0)
+                result.Warnings.Add(restoredNote);
             ReportStatus(
                 effectiveOptions,
                 "IL2 import complete. Relations: " +

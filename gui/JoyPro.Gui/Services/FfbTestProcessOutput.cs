@@ -9,11 +9,28 @@ using JoyPro.Ffb.Core.Output;
 
 namespace JoyPro.Gui.Services;
 
+// Plays effects of the built-in graph without a game (the "Try" buttons); a fake in the tests.
+public interface IFfbEffectTryOutput : IDisposable
+{
+    Task SetInvertAsync(bool invertX, bool invertY, bool swapAxes, CancellationToken token);
+
+    Task EffectAsync(string name, double strength, CancellationToken token);
+
+    // One after another; the process says which one plays.
+    Task TourAsync(IReadOnlyList<string> names, CancellationToken token);
+
+    // A recorded flight (*.jptel); EffectChanged says "replay" and the second it is at.
+    Task ReplayAsync(string path, CancellationToken token);
+
+    // The effect playing now ("" = all ended) and why it ended, if not by itself. Comes on any thread.
+    event Action<string, string>? EffectChanged;
+}
+
 // The direction test's output: a "JoyPro.Ffb test" process of its own (started on the first command, with the GUI's
 // pid so it ends with the GUI), one command line per call and one JSON answer line back ("ok", "position", "error").
 // The process clamps every force to 25 % and stops pushes after a few seconds on its own; Dispose sends "quit" and
 // kills the process if it does not end, which releases the stick in every case.
-public sealed class FfbTestProcessOutput : IFfbTestOutput, IDisposable
+public sealed class FfbTestProcessOutput : IFfbTestOutput, IFfbEffectTryOutput
 {
     private readonly IFfbHostLauncher launcher;
     private readonly string exePath;
@@ -36,8 +53,18 @@ public sealed class FfbTestProcessOutput : IFfbTestOutput, IDisposable
 
     public TimeSpan AnswerTimeout { get; init; } = TimeSpan.FromSeconds(5);
 
-    public Task SetInvertAsync(bool invertX, bool invertY, CancellationToken token) =>
-        SendAsync("invert " + (invertX ? "1" : "0") + " " + (invertY ? "1" : "0"), token);
+    public event Action<string, string>? EffectChanged;
+
+    public Task SetInvertAsync(bool invertX, bool invertY, bool swapAxes, CancellationToken token) =>
+        SendAsync("invert " + (invertX ? "1" : "0") + " " + (invertY ? "1" : "0") + (swapAxes ? " 1" : string.Empty), token);
+
+    public Task EffectAsync(string name, double strength, CancellationToken token) =>
+        SendAsync("effect " + name + " " + strength.ToString("0.###", CultureInfo.InvariantCulture), token);
+
+    public Task TourAsync(IReadOnlyList<string> names, CancellationToken token) =>
+        SendAsync(("tour " + string.Join(" ", names)).TrimEnd(), token);
+
+    public Task ReplayAsync(string path, CancellationToken token) => SendAsync("replay " + path, token);
 
     public Task PushAsync(FfbAxis axis, double magnitude, CancellationToken token) =>
         SendAsync("push " + axis + " " + magnitude.ToString("0.###", CultureInfo.InvariantCulture), token);
@@ -127,6 +154,8 @@ public sealed class FfbTestProcessOutput : IFfbTestOutput, IDisposable
         {
             lock (pendingGate)
                 pending?.TrySetException(new InvalidOperationException(T("The force feedback test process has ended.")));
+            if (!disposed)
+                EffectChanged?.Invoke(string.Empty, string.Empty);
         };
     }
 
@@ -145,6 +174,13 @@ public sealed class FfbTestProcessOutput : IFfbTestOutput, IDisposable
         string kind = json.TryGetProperty("type", out JsonElement type) ? type.GetString() ?? string.Empty : string.Empty;
         if (kind == "log")
             return;
+        // Not an answer: an effect of a tour begins, or the effect ended by itself.
+        if (kind == "effect")
+        {
+            EffectChanged?.Invoke(json.TryGetProperty("name", out JsonElement name) ? name.GetString() ?? string.Empty : string.Empty,
+                json.TryGetProperty("message", out JsonElement why) ? why.GetString() ?? string.Empty : string.Empty);
+            return;
+        }
         // A "no device" error before any command also ends the pending one.
         lock (pendingGate)
             pending?.TrySetResult(json);

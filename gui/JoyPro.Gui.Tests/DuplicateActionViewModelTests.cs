@@ -94,6 +94,24 @@ public sealed class DuplicateActionViewModelTests
         Assert.DoesNotContain(vm.CheckSections, s => s.Kind == "duplicates");
     }
 
+    // Two relations that do exactly the same on two sticks: the first fix makes them one relation with both inputs.
+    [Fact]
+    public async Task SameRelationsOnTwoDevices_AreJoinedInOneClick()
+    {
+        DuplicatesFakeEngine fake = new() { JoinInto = "Trim Right" };
+        MainWindowViewModel vm = NewVm(fake);
+        await vm.ValidateProfileCommand.ExecuteAsync(null);
+        CheckIssueCard card = Assert.Single(Assert.Single(vm.CheckSections, s => s.Kind == "duplicates").Cards);
+        Assert.Equal("Make them one relation", card.Recommended!.Text);
+        Assert.Equal("These relations do exactly the same. Want it on all of these buttons? Make them one relation.", card.Sentence);
+        // Nothing is taken away: both "Keep only on" stay.
+        Assert.Equal(2, card.Fixes.Count(f => f.Text.StartsWith("Keep only on", StringComparison.Ordinal)));
+        Assert.Empty(CheckTextGate.Problems([card]));
+        await ((CommunityToolkit.Mvvm.Input.IAsyncRelayCommand)card.Recommended.Command!).ExecuteAsync(null);
+        IReadOnlyList<string> join = fake.Calls.Last(c => c.Contains("join-inputs"));
+        Assert.Equal(["relations", "join-inputs", "--relation", "Trim Right", "--apply"], join.SkipWhile(a => a != "relations").Take(5));
+    }
+
     [Fact]
     public async Task Ignore_SwitchOff_AndThePreviewApplyExactlyTheTickedChanges()
     {
@@ -218,6 +236,8 @@ public sealed class DuplicateActionViewModelTests
     {
         public List<IReadOnlyList<string>> Calls { get; } = [];
         public bool Resolved { get; set; }
+        // The two relations do exactly the same (engine JoinInto).
+        public string JoinInto { get; init; } = string.Empty;
 
         private const string GroupMessage = "AH-64D Block II (CPG and Pilot): 'Force Trim/Hold Mode Switch - AL/Right' is in 2 relations: 'Mode Button 07' (Total Controls MFBB · BTN 39) and 'Trim Right' (MOZA AB9 FFB Base · BTN 4). DCS gets two binds for it. 96% sure: keep it in 'Trim Right'.";
 
@@ -232,7 +252,7 @@ public sealed class DuplicateActionViewModelTests
         private string DuplicatesJson(string changes, string understood) => Resolved
             ? "{\"Count\":0,\"Duplicates\":[],\"Groups\":[],\"Changes\":[" + changes + "],\"Understood\":[" + understood + "]}"
             : "{\"Count\":2,\"Duplicates\":[" + Duplicate("AH-64D_BLK_II_CPG", 96) + "," + Duplicate("AH-64D_BLK_II_PLT", 60) + "],\"Groups\":[{" +
-              "\"Key\":\"DCS|Mode Button 07\\tTrim Right\",\"Game\":\"DCS\",\"Relations\":[" +
+              "\"Key\":\"DCS|Mode Button 07\\tTrim Right\",\"JoinInto\":\"" + JoinInto + "\",\"Game\":\"DCS\",\"Relations\":[" +
               "{\"Relation\":\"Mode Button 07\",\"Device\":\"Total Controls MFBB {037D9BD0-D2C1-11f0-8011-444553540000}\",\"Input\":\"JOY_BTN39\"}," +
               "{\"Relation\":\"Trim Right\",\"Device\":\"MOZA AB9 FFB Base {021126F0-9255-11f1-8001-444553540000}\",\"Input\":\"JOY_BTN4\"}]," +
               "\"Actions\":[{\"Id\":\"" + TrimId + "\",\"Title\":\"Force Trim/Hold Mode Switch - AL/Right\",\"Planes\":[\"AH-64D_BLK_II_CPG\",\"AH-64D_BLK_II_PLT\"]}]," +

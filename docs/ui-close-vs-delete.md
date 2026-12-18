@@ -16,7 +16,9 @@ The rule (since 2.7.10), for every place of the app:
 - Not asked (no data goes): filters, searches, selections, ticks, sort levels, steppers (Row -, count -, Remove the
   last band), "ask again" resets (tours, skipped update, photo answers), text size / UI scale back to 100 %, dropping
   an unsaved draft ("Undo changes" of a HUD style, theme "Reset colours" before Save, Discard of an AI plan or layout
-  preview), Dismiss of a suggestion (it is a hint; the x closes it), the Auto Assign planner's device list.
+  preview), Dismiss of a suggestion (it is a hint; the x closes it), the Auto Assign planner's device list, force
+  feedback effects back to the recommended setting (one effect's **Reset**; **Recommended settings** for all asks
+  first) and **No button** for the pause button.
 
 Test: `gui/JoyPro.Gui.Tests/CloseVsDeleteTests.cs` (no x on a Remove/Delete/Clear/Unbind command, no drawn x as a delete
 mark, no text that names an x glyph as the way to remove, every button whose word removes shows the bin, the

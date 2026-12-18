@@ -79,7 +79,10 @@ leads to the same question, once:
 
 - **Use the suggested folder**: the profiles (and problem reports, cockpit pages) go into the data folder
   `%LOCALAPPDATA%\JoyPro2`, which Controlled folder access does not protect; for the data folder itself the suggestion
-  is `%USERPROFILE%\JoyPro2`.
+  is `%USERPROFILE%\JoyPro2`. Since 2.7.16 JoyPro tries more than one: for the profiles the data folder, then
+  `%USERPROFILE%\JoyPro2`, then `C:\Users\Public\JoyPro2`; it suggests the first that both the app and the engine
+  can write (`engine folders probe`: Controlled folder access decides per program, and the app may write where the
+  engine may not).
 - **Pick another folder...**: any folder JoyPro can write.
 - **Open Windows Security** (only for Controlled folder access): there, allow `JoyPro.Gui.exe` and
   `engine\engine.exe`. Running as administrator does not help against it, so JoyPro does not offer it then.

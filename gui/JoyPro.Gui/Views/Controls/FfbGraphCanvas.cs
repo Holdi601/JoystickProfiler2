@@ -309,7 +309,7 @@ public sealed class FfbGraphCanvas : Control
         NodeKind.Curve => HeaderBrushes.Curve,
         NodeKind.LowPass or NodeKind.SlewLimit or NodeKind.Derivative or NodeKind.CounterDeltaToEvent or NodeKind.Envelope or NodeKind.Threshold => HeaderBrushes.Stateful,
         NodeKind.MakeVec2 or NodeKind.SplitVec2 => HeaderBrushes.Vector,
-        NodeKind.ConstantForce or NodeKind.Spring or NodeKind.Damper or NodeKind.Friction or NodeKind.Periodic => HeaderBrushes.Effect,
+        NodeKind.ConstantForce or NodeKind.Spring or NodeKind.Damper or NodeKind.Friction or NodeKind.Inertia or NodeKind.GameCentre or NodeKind.Periodic => HeaderBrushes.Effect,
         _ => HeaderBrushes.Maths
     };
 

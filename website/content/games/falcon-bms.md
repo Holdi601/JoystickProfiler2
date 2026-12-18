@@ -147,8 +147,9 @@ file of that model, else an empty file in the launcher's layout.
   deadband, analog idle cutoff, click at the AB detent, virtual rudder, Depr-Ret axis as brake.
 - **Force feedback**: Enable Force Feedback, gun, bounce, centring spring, bomb drop and stall gains, the force feedback
   dead band. An export without BMS binds still writes settings and detents.
-- **Telemetry recording**: read only from BMS's shared memory, with position (a Tacview track is possible). No
-  telemetry force feedback.
+- **Telemetry recording**: read only from BMS's shared memory, with position (a Tacview track is possible).
+- **Telemetry force feedback**: the [[gui:ffb|Force Feedback]] page drives your stick from the same data, with nothing to
+  install. Switch **Enable Force Feedback** of the game off then: only one program can hold the stick.
 - **Watcher**: changes in the device files, User.cfg, Feedback.ini or the pilot file are noticed after BMS closes
   ([[doc:sync-watcher|the watcher]]).
 :::

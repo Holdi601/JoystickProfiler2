@@ -30,7 +30,10 @@ public enum FfbInputKind
 {
     None,
     Button,
-    Hat
+    Hat,
+
+    /// <summary>A key of the keyboard (Index = virtual key code); device "Keyboard".</summary>
+    Key
 }
 
 public enum FfbHatDirection
@@ -45,7 +48,8 @@ public enum FfbHatDirection
     UpLeft = 31500
 }
 
-/// <summary>A parsed input name in JoyPro's (DCS) notation: "JOY_BTN5" (button 5 = index 4), "JOY_BTN_POV1_U" (hat 1 up).</summary>
+/// <summary>A parsed input name in JoyPro's (DCS) notation: "JOY_BTN5" (button 5 = index 4), "JOY_BTN_POV1_U" (hat 1 up);
+/// or a key by the name JoyPro's key capture gives it ("F9", "CapsLock", "NumPad0").</summary>
 public readonly record struct FfbInputRef(FfbInputKind Kind, int Index, FfbHatDirection Direction = FfbHatDirection.Up)
 {
     public static readonly FfbInputRef None = default;
@@ -75,6 +79,8 @@ public readonly record struct FfbInputRef(FfbInputKind Kind, int Index, FfbHatDi
                 "UL" => FfbHatDirection.UpLeft,
                 _ => FfbHatDirection.Up
             });
+        if (Keys.TryGetValue(value, out var key))
+            return new FfbInputRef(FfbInputKind.Key, key);
         return None;
     }
 
@@ -92,8 +98,48 @@ public readonly record struct FfbInputRef(FfbInputKind Kind, int Index, FfbHatDi
             FfbHatDirection.UpLeft => "UL",
             _ => "U"
         },
+        FfbInputKind.Key => KeyName(Index),
         _ => ""
     };
+
+    /// <summary>Key names -> virtual key codes; the same names as the GUI's capture (JoystickCaptureService).</summary>
+    public static IReadOnlyDictionary<string, int> Keys { get; } = KeyNames();
+
+    private static string KeyName(int key)
+    {
+        foreach (var pair in Keys)
+        {
+            if (pair.Value == key)
+                return pair.Key;
+        }
+
+        return "";
+    }
+
+    private static Dictionary<string, int> KeyNames()
+    {
+        var map = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["LShift"] = 0xA0, ["RShift"] = 0xA1, ["LCtrl"] = 0xA2, ["RCtrl"] = 0xA3, ["LAlt"] = 0xA4, ["RAlt"] = 0xA5,
+            ["Space"] = 0x20, ["Tab"] = 0x09, ["Enter"] = 0x0D, ["Backspace"] = 0x08, ["Escape"] = 0x1B, ["CapsLock"] = 0x14,
+            ["Left"] = 0x25, ["Up"] = 0x26, ["Right"] = 0x27, ["Down"] = 0x28, ["PageUp"] = 0x21, ["PageDown"] = 0x22, ["End"] = 0x23,
+            ["Home"] = 0x24, ["Insert"] = 0x2D, ["Delete"] = 0x2E,
+            ["Multiply"] = 0x6A, ["Add"] = 0x6B, ["Subtract"] = 0x6D, ["Decimal"] = 0x6E, ["Divide"] = 0x6F,
+            ["Semicolon"] = 0xBA, ["Equals"] = 0xBB, ["Comma"] = 0xBC, ["Minus"] = 0xBD, ["Period"] = 0xBE, ["Slash"] = 0xBF,
+            ["Grave"] = 0xC0, ["LBracket"] = 0xDB, ["Backslash"] = 0xDC, ["RBracket"] = 0xDD, ["Apostrophe"] = 0xDE
+        };
+        for (var i = 0; i < 26; i++)
+            map[((char)('A' + i)).ToString()] = 0x41 + i;
+        for (var i = 0; i < 10; i++)
+        {
+            map["D" + i.ToString(CultureInfo.InvariantCulture)] = 0x30 + i;
+            map["NumPad" + i.ToString(CultureInfo.InvariantCulture)] = 0x60 + i;
+        }
+
+        for (var i = 1; i <= 24; i++)
+            map["F" + i.ToString(CultureInfo.InvariantCulture)] = 0x6F + i;
+        return map;
+    }
 
     /// <summary>Whether a hat at <paramref name="hundredths"/> of a degree (DirectInput POV; -1 or &gt;= 36000 = centred)
     /// counts as this direction. A straight direction also matches its two diagonals (a trim hat pressed slightly off

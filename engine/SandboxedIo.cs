@@ -181,8 +181,13 @@ namespace JoyPro
 
         private static string Check(string path, FileMode mode, FileAccess access)
         {
-            if (mode != FileMode.Open || (access & FileAccess.Write) != 0)
+            bool write = mode != FileMode.Open || (access & FileAccess.Write) != 0;
+            JoyPro.Logging.JoyProLocations.NoteFileOpen(path, write);
+            if (write)
+            {
                 JoyPro.Engine.TestSandbox.EnsureWritable(path, "FileStream " + mode + "/" + access);
+                JoyPro.Engine.TestSandbox.RefuseLikeControlledFolderAccess(path);
+            }
             return path;
         }
     }

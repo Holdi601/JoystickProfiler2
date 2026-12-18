@@ -9,7 +9,8 @@ namespace JoyPro.Ffb.Core.Host;
 /// own after a few seconds without a command.</remarks>
 public interface IFfbTestOutput
 {
-    Task SetInvertAsync(bool invertX, bool invertY, CancellationToken token);
+    /// <param name="swapAxes">The motors for left/right and forward/back are the other way round.</param>
+    Task SetInvertAsync(bool invertX, bool invertY, bool swapAxes, CancellationToken token);
 
     /// <summary>A constant force on one axis until the next command (or the output's own time limit).</summary>
     Task PushAsync(FfbAxis axis, double magnitude, CancellationToken token);
@@ -51,6 +52,7 @@ public enum FfbWizardAnswer
     Forward,
     Back,
     Nothing,
+    OtherAxis,
     Yes,
     No
 }
@@ -111,6 +113,7 @@ public sealed class FfbDirectionWizard
     private readonly Func<TimeSpan, CancellationToken, Task> _delay;
     private readonly bool _initialInvertX;
     private readonly bool _initialInvertY;
+    private bool _swapTried;
     private CancellationTokenSource _cts = new();
     private (double X, double Y)? _trimStart;
 
@@ -151,6 +154,12 @@ public sealed class FfbDirectionWizard
     public bool InvertX => FoundInvertX ?? _initialInvertX;
     public bool InvertY => FoundInvertY ?? _initialInvertY;
 
+    /// <summary>The motors are the other way round: the push to the right moved the stick forward or back.</summary>
+    public bool SwapAxes { get; private set; }
+
+    /// <summary><see cref="SwapAxes"/> when the test could tell, else null (keep the current setting).</summary>
+    public bool? FoundSwapAxes => FoundInvertX is null ? null : SwapAxes;
+
     public bool? SpringWorks { get; private set; }
     public bool? TrimWorks { get; private set; }
 
@@ -173,11 +182,13 @@ public sealed class FfbDirectionWizard
             switch (Step)
             {
                 case FfbWizardStep.Intro:
-                    await _output.SetInvertAsync(false, false, token).ConfigureAwait(false);
+                    await _output.SetInvertAsync(false, false, SwapAxes, token).ConfigureAwait(false);
                     Show(FfbWizardStep.ReadyRight);
                     return;
                 case FfbWizardStep.ReadyRight:
                     Show(FfbWizardStep.PushingRight);
+                    if (_swapTried)
+                        await _output.SetInvertAsync(false, false, SwapAxes, token).ConfigureAwait(false);
                     await RunPushAsync(FfbAxis.X, PushMagnitude, token).ConfigureAwait(false);
                     Show(FfbWizardStep.AskRight);
                     return;
@@ -189,7 +200,7 @@ public sealed class FfbDirectionWizard
                     return;
                 case FfbWizardStep.ReadySpring:
                     Show(FfbWizardStep.SpringRunning);
-                    await _output.SetInvertAsync(InvertX, InvertY, token).ConfigureAwait(false);
+                    await _output.SetInvertAsync(InvertX, InvertY, SwapAxes, token).ConfigureAwait(false);
                     await _output.SpringAsync(SpringStiffness, 0, 0, token).ConfigureAwait(false);
                     Show(FfbWizardStep.AskSpring);
                     return;
@@ -223,6 +234,14 @@ public sealed class FfbDirectionWizard
             return;
         switch (Step)
         {
+            case FfbWizardStep.AskRight when answer == FfbWizardAnswer.OtherAxis:
+                // The motors are swapped: turn them round and push to the right once more.
+                _swapTried = true;
+                SwapAxes = !SwapAxes;
+                await _output.StopAsync().ConfigureAwait(false);
+                Notes.Add("Left/right and forward/back of this device are the other way round; JoyPro swaps them.");
+                Show(FfbWizardStep.ReadyRight);
+                break;
             case FfbWizardStep.AskRight:
                 FoundInvertX = answer switch { FfbWizardAnswer.Right => false, FfbWizardAnswer.Left => true, _ => null };
                 if (answer == FfbWizardAnswer.Nothing)
@@ -316,6 +335,7 @@ public sealed class FfbDirectionWizard
     {
         _cts = new CancellationTokenSource();
         FoundInvertX = FoundInvertY = null;
+        SwapAxes = _swapTried = false;
         SpringWorks = TrimWorks = null;
         TrimMeasured = null;
         Notes.Clear();
@@ -355,8 +375,12 @@ public sealed class FfbDirectionWizard
             FfbWizardStep.PushingRight => ("Pushing...", "The stick is being pushed now. Watch which way it goes.", FfbWizardIcons.Right, []),
             FfbWizardStep.AskRight => ("Which way did the stick move?", "JoyPro pushed it to the right.",
                 FfbWizardIcons.Right,
-                [new(FfbWizardAnswer.Right, "Right", FfbWizardIcons.Right), new(FfbWizardAnswer.Left, "Left", FfbWizardIcons.Left),
-                 new(FfbWizardAnswer.Nothing, "It did not move", FfbWizardIcons.Nothing)]),
+                _swapTried
+                    ? [new(FfbWizardAnswer.Right, "Right", FfbWizardIcons.Right), new(FfbWizardAnswer.Left, "Left", FfbWizardIcons.Left),
+                       new(FfbWizardAnswer.Nothing, "It did not move", FfbWizardIcons.Nothing)]
+                    : [new(FfbWizardAnswer.Right, "Right", FfbWizardIcons.Right), new(FfbWizardAnswer.Left, "Left", FfbWizardIcons.Left),
+                       new(FfbWizardAnswer.OtherAxis, "Forward or back", FfbWizardIcons.Trim),
+                       new(FfbWizardAnswer.Nothing, "It did not move", FfbWizardIcons.Nothing)]),
             FfbWizardStep.ReadyForward => ("Step 2 of 4: push forward",
                 "Next, JoyPro pushes the stick FORWARD (away from you) for " + seconds + " s. Click Ready.",
                 FfbWizardIcons.Forward, []),

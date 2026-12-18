@@ -201,6 +201,9 @@ namespace JoyPro.Engine
             string joinOffer = EngineJoinInputs.ImportOffer("DCS");
             if (joinOffer != null)
                 result.Warnings.Add(joinOffer);
+            string restoredNote = EngineVJoy.FinishRestore();
+            if (restoredNote.Length > 0)
+                result.Warnings.Add(restoredNote);
             ReportStatus(
                 effectiveOptions,
                 "DCS import complete. Relations: " +

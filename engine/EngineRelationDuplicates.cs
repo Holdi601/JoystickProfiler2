@@ -130,6 +130,9 @@ namespace JoyPro.Engine
         public string CausedSummary { get; set; } = string.Empty;
         public string CausedAt { get; set; } = string.Empty;
         public int CausedVersion { get; set; }
+        // All of these relations do exactly the same on different inputs: "relations join-inputs --relation <this> --apply"
+        // makes them one relation with all inputs (empty: they differ, or only one input).
+        public string JoinInto { get; set; } = string.Empty;
     }
 
     // One change a fix makes: the action of the aircraft stays on only in Keep (Off: in none).
@@ -777,6 +780,7 @@ namespace JoyPro.Engine
         internal static List<EngineDuplicateGroup> Group(List<EngineDuplicateAction> duplicates)
         {
             List<EngineDuplicateGroup> groups = new List<EngineDuplicateGroup>();
+            List<EngineJoinInputs.Group> joinable = MultiBind.Enabled && duplicates.Count > 0 ? EngineJoinInputs.Find(null, null) : new List<EngineJoinInputs.Group>();
             // Ignored ones and the others of the same relations are cards of their own (the check and its ignored list).
             foreach (IGrouping<string, EngineDuplicateAction> set in duplicates.GroupBy(d => d.GroupKey + (d.Kept ? "\u0001" : string.Empty), StringComparer.OrdinalIgnoreCase))
             {
@@ -832,6 +836,10 @@ namespace JoyPro.Engine
                     group.SuggestionSource = members.All(m => m.SuggestionSource == "history") ? "history" : "meaning";
                 }
                 group.Reasons = members.SelectMany(m => m.Reasons).GroupBy(r => r.Code + "|" + r.Relation).Select(r => r.First()).ToList();
+                EngineJoinInputs.Group join = joinable.FirstOrDefault(j => group.Relations.All(p => string.Equals(p.Relation, j.Target.NAME, StringComparison.OrdinalIgnoreCase) ||
+                    j.Others.Any(o => string.Equals(p.Relation, o.NAME, StringComparison.OrdinalIgnoreCase))));
+                if (join != null)
+                    group.JoinInto = join.Target.NAME;
                 group.Message = GroupMessage(group);
                 groups.Add(group);
             }

@@ -13,6 +13,7 @@ public sealed record FfbDeviceCapabilities(
 {
     public static readonly IReadOnlyCollection<FfbEffectType> AllEffects = Enum.GetValues<FfbEffectType>();
     public static readonly IReadOnlyList<FfbAxis> BothAxes = [FfbAxis.X, FfbAxis.Y];
+    public static readonly IReadOnlyList<FfbAxis> XOnly = [FfbAxis.X];
 
     public bool Supports(FfbEffectCommand command) =>
         Axes.Contains(command.Axis) && SupportedEffects.Contains(command.Type);
@@ -38,10 +39,34 @@ public interface IFfbBackend : IDisposable
 /// <summary>Per-device output limits.</summary>
 /// <param name="Gain">Multiplier for every force of the device (the user's strength slider).</param>
 /// <param name="GainCap">The strongest combined force per axis, 0..1, after the gain. A hard safety limit.</param>
-public sealed record FfbDeviceSettings(double Gain = 1, double GainCap = FfbDeviceSettings.DefaultCap)
+/// <param name="VibrationCap">The strongest combined vibration per axis, 0..1 (the steady forces are not touched).</param>
+/// <param name="MinForce">Added to every push and vibration, 0..0.3: what a stick with gears or belts needs before it
+/// moves at all. Springs, damping and friction are not raised.</param>
+public sealed record FfbDeviceSettings(double Gain = 1, double GainCap = FfbDeviceSettings.DefaultCap, double VibrationCap = 1, double MinForce = 0)
 {
     public const double DefaultCap = 0.8;
     public static readonly FfbDeviceSettings Default = new();
+}
+
+/// <summary>Remembers how far the steady forces had to make room for vibrations: they give way at once and come back
+/// slowly, so pulsed effects (guns) do not make the spring pulse along.</summary>
+public sealed class FfbHeadroom
+{
+    /// <summary>How much of the full force comes back per second.</summary>
+    public const double ReturnPerSecond = 1.5;
+
+    private readonly Dictionary<(string, FfbAxis), (double Factor, double Time)> _last = new();
+
+    public double Next(string device, FfbAxis axis, double factor, double time)
+    {
+        var key = (device, axis);
+        if (_last.TryGetValue(key, out var last) && time >= last.Time)
+            factor = Math.Min(factor, last.Factor + (time - last.Time) * ReturnPerSecond);
+        _last[key] = (factor, time);
+        return factor;
+    }
+
+    public void Reset() => _last.Clear();
 }
 
 /// <summary>Turns the sinks' commands into what a device gets: merged, gained, capped, with a duration.</summary>
@@ -50,15 +75,17 @@ public static class FfbMixer
     /// <remarks>
     /// Per effect slot (device, axis, effect type, <see cref="FfbEffectCommand.Slot"/>) the strongest command wins,
     /// as several outputs on one actuator in the Forza graph (ties: the first). Effects on different slots stay
-    /// separate and add up on the device. Then the device gain is applied and all ranges are clamped. Finally the gain
-    /// cap: when the effects of one axis could together push harder than the cap (sum of
-    /// <see cref="FfbEffectCommand.PeakForce"/>), all of them are scaled down by the same factor, so even the worst
-    /// case stays within the cap.
+    /// separate and add up on the device. Then the device gain is applied and all ranges are clamped, the vibrations are
+    /// held under their own cap, and finally the gain cap: when the effects of one axis could together push harder than
+    /// the cap (sum of <see cref="FfbEffectCommand.PeakForce"/>), they are scaled down until even the worst case stays
+    /// within it. Vibrations give way first, down to 40 % of the cap; then the steady forces do.
     /// </remarks>
     public static List<FfbEffectCommand> Mix(
         IEnumerable<FfbEffectCommand> commands,
         Func<string, FfbDeviceSettings> settings,
-        double durationSeconds)
+        double durationSeconds,
+        FfbHeadroom? headroom = null,
+        double time = 0)
     {
         var merged = new List<FfbEffectCommand>();
         foreach (var group in commands.GroupBy(c => (c.Device, c.Axis, c.Type, c.Slot)))
@@ -81,15 +108,35 @@ public static class FfbMixer
             var device = settings(axis.Key.Device);
             var gain = Math.Max(0, device.Gain);
             var cap = Math.Clamp(device.GainCap, 0, 1);
-            var effects = axis.Select(c => Clamp(Scale(c, gain)) with { DurationSeconds = durationSeconds }).ToList();
-            var peak = effects.Sum(c => c.PeakForce);
-            var factor = peak > cap ? (peak > 0 ? cap / peak : 0) : 1;
+            var minimum = gain > 0 ? Math.Clamp(device.MinForce, 0, 0.3) : 0;
+            var effects = axis.Select(c => Raise(Clamp(Scale(c, gain)), minimum) with { DurationSeconds = durationSeconds }).ToList();
+            var steady = effects.Where(c => c.Type != FfbEffectType.Periodic).Sum(c => c.PeakForce);
+            var vibration = effects.Where(c => c.Type == FfbEffectType.Periodic).Sum(c => c.PeakForce);
+            var allowed = Math.Min(vibration, Math.Clamp(device.VibrationCap, 0, 1));
+            if (steady + allowed > cap)
+                allowed = Math.Min(allowed, Math.Max(cap - steady, cap * VibrationShare));
+            var steadyFactor = steady + allowed > cap ? Math.Max(0, cap - allowed) / steady : 1;
+            if (headroom is not null)
+                steadyFactor = headroom.Next(axis.Key.Device, axis.Key.Axis, steadyFactor, time);
+            var vibrationFactor = vibration > allowed ? allowed / vibration : 1;
             foreach (var effect in effects)
+            {
+                var factor = effect.Type == FfbEffectType.Periodic ? vibrationFactor : steadyFactor;
                 result.Add(factor < 1 ? Scale(effect, factor) : effect);
+            }
         }
 
         return result;
     }
+
+    /// <summary>The share of the cap that vibrations keep when the steady forces alone would use it up.</summary>
+    public const double VibrationShare = 0.4;
+
+    // A push or vibration below this is nothing and is not raised to the minimum force.
+    private static FfbEffectCommand Raise(FfbEffectCommand c, double minimum) =>
+        minimum <= 0 || c.Type is not (FfbEffectType.ConstantForce or FfbEffectType.Periodic) || Math.Abs(c.Magnitude) < 0.002
+            ? c
+            : c with { Magnitude = Math.Sign(c.Magnitude) * (minimum + (1 - minimum) * Math.Abs(c.Magnitude)) };
 
     /// <summary>The same effect with its force scaled (magnitude, coefficient, spring saturation).</summary>
     public static FfbEffectCommand Scale(FfbEffectCommand c, double factor) => c with
@@ -105,7 +152,8 @@ public static class FfbMixer
         Centre = Math.Clamp(c.Centre, -1, 1),
         Coefficient = Math.Clamp(c.Coefficient, 0, 1),
         Saturation = Math.Clamp(c.Saturation, 0, 1),
-        FrequencyHz = Math.Clamp(c.FrequencyHz, 0, 500)
+        FrequencyHz = Math.Clamp(c.FrequencyHz, 0, 500),
+        DeadBand = Math.Clamp(c.DeadBand, 0, 1)
     };
 }
 
@@ -231,6 +279,8 @@ public sealed class MockFfbBackend : IFfbBackend
 
     public void Dispose() => StopAll();
 
+    private static double Beyond(double distance, double deadBand) => Math.Sign(distance) * Math.Max(0, Math.Abs(distance) - deadBand);
+
     private int CountLocked(string device, FfbAxis axis) => _active.Count(c => c.Device == device && c.Axis == axis);
 
     private double ForceLocked(string device, FfbAxis axis, double time)
@@ -244,7 +294,7 @@ public sealed class MockFfbBackend : IFfbBackend
             force += c.Type switch
             {
                 FfbEffectType.ConstantForce => c.Magnitude,
-                FfbEffectType.Spring => Math.Clamp(-c.Coefficient * (position - c.Centre), -c.Saturation, c.Saturation),
+                FfbEffectType.Spring => Math.Clamp(-c.Coefficient * Beyond(position - c.Centre, c.DeadBand), -c.Saturation, c.Saturation),
                 FfbEffectType.Damper => Math.Clamp(-c.Coefficient * velocity, -1, 1),
                 FfbEffectType.Friction => -c.Coefficient * Math.Sign(velocity),
                 FfbEffectType.Periodic => c.Magnitude * FfbWaveforms.Sample(c.Waveform, c.FrequencyHz * time),

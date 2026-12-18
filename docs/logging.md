@@ -261,14 +261,18 @@ the relay's side: `tools/report-relay/SETUP.md` "The Reports page".
   Only HTTPS (the relay address must be https).
 - **The list.** `<data>\Reports\mine.json`: every report the relay took from this PC (Send report: the text too;
   automatic reports: their title and kind), with the issue number, the last known state, the thread and the last read
-  answer of the developer (`lastSeenCommentId`). `POST /my-reports` adds the state (`open`, `closed` with
+  answer of someone else (`lastSeenCommentId`). `POST /my-reports` adds the state (`open`, `closed` with
   `stateReason`, `deleted` for a 404 / 410 issue), the issue text, the comments (`maintainer`, `reporter`, `other`) and
   the reports sent before a reinstall. The page works offline from this copy.
-- **States shown:** Deleted, New reply (an answer of the developer newer than `lastSeenCommentId`), Closed, Answered,
-  Open. A New reply puts a red count on the bottom bar's Reports button; opening the report marks it read.
+- **States shown:** Deleted, New reply (a comment of the developer or of another user, `maintainer` or `other`, newer
+  than `lastSeenCommentId`; the user's own replies never count), Closed, Answered, Open. A New reply puts a red count
+  on the bottom bar's Reports button, also when the user hid the Reports page (it shows until the answer is read);
+  opening the report marks it read and the count goes. A reply the user wrote on GitHub itself, not through JoyPro,
+  counts as `other`.
 - **When it asks the relay:** when the page opens (at most once a minute, and only when this PC sent reports or the
-  user said yes to automatic reports), on **Refresh**, and once 8 seconds after the start, only when `mine.json` has
-  reports and sending reports is switched on (`consent: yes`). No timer, no polling.
+  user said yes to automatic reports), on **Refresh**, 8 seconds after the start and then every 15 minutes, only while
+  `mine.json` has an active report (open, or closed in the last 14 days). One small request; the user sent those
+  reports, so no further yes is needed.
 - **Replies:** **Send reply** posts `POST /reply { issue, text, appVersion }`, the text scrubbed (`LogScrubber`) and at
   most 4000 characters; the relay scrubs again and posts it on the issue in a code block with a hidden mark. Only the
   owner of a thread may reply (403), not on a locked (423) or deleted (410) issue; the answer's comment goes into

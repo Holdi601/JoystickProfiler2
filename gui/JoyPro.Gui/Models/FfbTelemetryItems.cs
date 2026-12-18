@@ -91,21 +91,37 @@ public abstract class FfbTelemetrySettingItem : ObservableObject
     internal static string Format(bool value) => value ? "true" : "false";
 }
 
-// One effect of the built-in graph for a game: on/off and a strength in % (0..200).
+// One effect of the built-in graph for a game, or for one aircraft of it: on/off and a strength in % (0..200).
 public sealed partial class FfbTelemetryEffectItem : FfbTelemetrySettingItem
 {
     private readonly string game;
 
-    public FfbTelemetryEffectItem(string game, string name, string title)
+    public FfbTelemetryEffectItem(string game, string name, string title, string description = "", string? plane = null)
     {
         this.game = game;
+        Plane = plane;
         Name = name;
         Title = title;
+        Description = description;
     }
 
     public string Name { get; }
 
     public string Title { get; }
+
+    // What the hand feels, in one sentence.
+    public string Description { get; }
+
+    // The aircraft this line is for; null = every aircraft of the game.
+    public string? Plane { get; }
+
+    // The user changed it here (for an aircraft: it differs from the game's list); "Reset" takes that back.
+    [ObservableProperty]
+    private bool isOwn;
+
+    // The "Try" button of this row plays it now.
+    [ObservableProperty]
+    private bool isTrying;
 
     [ObservableProperty]
     private bool enabled = true;
@@ -115,7 +131,7 @@ public sealed partial class FfbTelemetryEffectItem : FfbTelemetrySettingItem
 
     public string StrengthText => Strength.ToString("0", CultureInfo.InvariantCulture) + " %";
 
-    protected override FfbTelemetryScope Scope => new(game, null, Name);
+    protected override FfbTelemetryScope Scope => new(game, Plane, Name);
 
     partial void OnEnabledChanged(bool value) => Report("enabled", Format(value));
 
@@ -126,13 +142,46 @@ public sealed partial class FfbTelemetryEffectItem : FfbTelemetrySettingItem
     }
 }
 
-// An aircraft with its own graph and/or strength (overrides the game's).
+// The effects of one heading ("Ground", "Engine"), as the page lists them; open or closed is remembered.
+public sealed partial class FfbEffectGroupItem : ObservableObject
+{
+    public FfbEffectGroupItem(string id, string title, IReadOnlyList<FfbTelemetryEffectItem> effects)
+    {
+        Id = id;
+        Title = title;
+        Effects = effects;
+    }
+
+    public string Id { get; }
+
+    public string Title { get; }
+
+    public IReadOnlyList<FfbTelemetryEffectItem> Effects { get; }
+
+    [ObservableProperty]
+    private bool isOpen = true;
+}
+
+// Whose effects the list shows: every aircraft of the game ("") or one aircraft with settings of its own.
+public sealed record FfbEffectTarget(string Plane, string Label)
+{
+    public override string ToString() => Label;
+}
+
+// How the controls of an aircraft feel: "" = by the aircraft's type.
+public sealed record FfbFeelOption(string Value, string Label)
+{
+    public override string ToString() => Label;
+}
+
+// An aircraft with its own graph, control feel and/or strength (overrides the game's).
 public sealed partial class FfbTelemetryAircraftItem : FfbTelemetrySettingItem
 {
     private readonly string game;
 
-    public FfbTelemetryAircraftItem(string game, string name, ObservableCollection<FfbGraphOption> graphOptions)
+    public FfbTelemetryAircraftItem(string game, string name, ObservableCollection<FfbGraphOption> graphOptions, IReadOnlyList<FfbFeelOption> feelOptions)
     {
+        FeelOptions = feelOptions;
         this.game = game;
         Name = name;
         GraphOptions = graphOptions;
@@ -151,6 +200,17 @@ public sealed partial class FfbTelemetryAircraftItem : FfbTelemetrySettingItem
     public string StrengthText => Strength.ToString("0", CultureInfo.InvariantCulture) + " %";
 
     protected override FfbTelemetryScope Scope => new(game, Name, null);
+
+    public IReadOnlyList<FfbFeelOption> FeelOptions { get; }
+
+    [ObservableProperty]
+    private FfbFeelOption? feel;
+
+    partial void OnFeelChanged(FfbFeelOption? value)
+    {
+        if (value != null)
+            Report("feel", value.Value.Length == 0 ? "auto" : value.Value);
+    }
 
     // A combo box clears its selection while its list is rebuilt: null is never sent.
     partial void OnGraphChanged(FfbGraphOption? value)

@@ -176,9 +176,9 @@ namespace JoyPro.Engine
                     case "effects":
                     {
                         if (textOutput)
-                            EmitPayload(string.Join(Environment.NewLine, EngineFfbTelemetry.Effects.Select(e => e[0] + " - " + e[1])), outPath);
+                            EmitPayload(string.Join(Environment.NewLine, EngineFfbTelemetry.Effects.Select(e => e.Name + " - " + e.Title + " (" + e.Group + (e.Default ? ")" : ", off by default)"))), outPath);
                         else
-                            EmitPayload(EngineSerialization.ToJson(new { Effects = EngineFfbTelemetry.Effects.Select(e => new { Name = e[0], Title = e[1] }).ToList() }), outPath);
+                            EmitPayload(EngineSerialization.ToJson(new { Effects = EngineFfbTelemetry.Effects.Select(e => new { e.Name, e.Title, e.Group, e.Default }).ToList() }), outPath);
                         return 0;
                     }
                     case "config":

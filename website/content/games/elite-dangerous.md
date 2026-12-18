@@ -157,7 +157,8 @@ Game"). The same holds for an axis action whose one place holds another axis of 
   increment, head look mode, increment, sensitivity, smoothing and reset on toggle. Set them in **Settings > Force
   feedback settings of the games** (pick Elite Dangerous) or with [[cli:ffb set]]. Only settings you set are written,
   in place; a setting missing from the file is reported, never added. Mouse, SRV and on-foot settings are not managed.
-- **Force feedback**: Elite has none for joysticks.
+- **Force feedback**: Elite has none for joysticks; JoyPro makes some from the game's status file and journal (landing
+  gear, touchdown, hits, weapons): the [[gui:ffb|Force Feedback]] page.
 - **Telemetry recording**: JoyPro can record `Status.json` and the journal (`Saved Games\Frontier
   Developments\Elite Dangerous`, read only) as a CSV session; the game gives no world position, so there is no
   Tacview track.

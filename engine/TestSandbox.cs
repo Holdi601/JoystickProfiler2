@@ -137,6 +137,20 @@ namespace JoyPro.Engine
             return path;
         }
 
+        // Tests: with the sandbox on, a stream that writes below JOYPRO_TEST_REFUSE_NOT_FOUND fails the way Controlled
+        // folder access refuses it ("Could not find file", ERROR_FILE_NOT_FOUND), which a deny rule cannot make.
+        public const string RefuseNotFoundVariable = "JOYPRO_TEST_REFUSE_NOT_FOUND";
+
+        public static void RefuseLikeControlledFolderAccess(string path)
+        {
+            if (!IsActive || string.IsNullOrWhiteSpace(path))
+                return;
+            string folder = Normalize(Environment.GetEnvironmentVariable(RefuseNotFoundVariable));
+            string full = Normalize(path);
+            if (folder.Length > 0 && full.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                throw new FileNotFoundException("Could not find file '" + full + "'.", full);
+        }
+
         // Game settings in HKCU: never written under the sandbox, unless JOYPRO_TEST_REGISTRY_ROOT redirects them. Returns
         // the sub key to open (redirected or the game's own when there is no sandbox).
         public static string RegistrySubKeyForWrite(string subKey, string operation)

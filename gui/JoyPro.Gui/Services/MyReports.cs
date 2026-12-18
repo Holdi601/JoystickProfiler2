@@ -46,7 +46,8 @@ public sealed class MyReport
     public DateTime? UpdatedAt { get; set; }
     public bool Locked { get; set; }
 
-    // The last maintainer comment the user saw (its id): newer ones are a "New reply".
+    // The newest comment of someone else (the developer or another user) the user saw (its id): newer ones are a "New
+    // reply". The user's own replies never are.
     public long LastSeenCommentId { get; set; }
     public DateTime? LastSeenAt { get; set; }
     public List<MyReportComment> Comments { get; set; } = [];
@@ -55,7 +56,19 @@ public sealed class MyReport
     public bool HasMaintainerReply => Comments.Any(c => c.Who == MyReports.Maintainer);
 
     [JsonIgnore]
-    public bool HasUnreadReply => State != MyReports.Deleted && Comments.Any(c => c.Who == MyReports.Maintainer && c.Id > LastSeenCommentId);
+    public bool HasUnreadReply => State != MyReports.Deleted && Comments.Any(c => c.Who != MyReports.Reporter && c.Id > LastSeenCommentId);
+
+    // The developer is among the unread ones (the tip says who answered).
+    [JsonIgnore]
+    public bool HasUnreadMaintainerReply => State != MyReports.Deleted && Comments.Any(c => c.Who == MyReports.Maintainer && c.Id > LastSeenCommentId);
+
+    // The newest comment of someone else (what "read" moves to).
+    [JsonIgnore]
+    public long NewestOthersCommentId => Comments.Where(c => c.Who != MyReports.Reporter).Select(c => c.Id).DefaultIfEmpty(0).Max();
+
+    // Still worth asking the relay about in the background: open, or closed in the last two weeks (an answer can follow).
+    [JsonIgnore]
+    public bool IsActive => State is MyReports.Open or MyReports.Unknown || (State == MyReports.Closed && (UpdatedAt ?? SentAt ?? DateTime.MinValue) > DateTime.UtcNow.AddDays(-14));
 
     // What the list shows: deleted, new reply, closed, answered, open (in that order of weight).
     [JsonIgnore]
@@ -243,15 +256,14 @@ public static class MyReports
 
     public static int UnreadCount(MyReportsData data) => data.Reports.Count(r => r.HasUnreadReply);
 
-    // The user opened the thread: its maintainer comments count as read.
+    // The user opened the thread: the comments of others count as read.
     public static void MarkSeen(int issue)
     {
         Update(data =>
         {
             if (data.Reports.FirstOrDefault(r => r.Issue == issue) is not { } report)
                 return;
-            long newest = report.Comments.Where(c => c.Who == Maintainer).Select(c => c.Id).DefaultIfEmpty(0).Max();
-            report.LastSeenCommentId = Math.Max(report.LastSeenCommentId, newest);
+            report.LastSeenCommentId = Math.Max(report.LastSeenCommentId, report.NewestOthersCommentId);
             report.LastSeenAt = DateTime.UtcNow;
         });
     }

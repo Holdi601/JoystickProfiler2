@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using JoyPro.Logging;
 
 namespace JoyPro.Gui.Services;
@@ -80,14 +81,25 @@ public static class JoyProFolders
         return checks;
     }
 
-    // What JoyPro suggests instead: the data folder for the profiles (Documents is what Windows protects), a folder in
-    // the user folder for the data; null when that one cannot be written either.
-    public static string? SafeFolderFor(JoyProFolderKind kind)
+    // What JoyPro suggests instead: the first that can be written of the data folder (Documents is what Windows protects),
+    // a folder in the user folder and (profiles only) one in %PUBLIC% (the Public user folder); for the data a folder in the user folder.
+    // null when none can be written.
+    public static string? SafeFolderFor(JoyProFolderKind kind) => SafeFolderCandidates(kind).FirstOrDefault(c => Probe(c).Ok);
+
+    // (2.7.16) The folders tried in this order (a tester's PC let JoyPro write nowhere in Documents).
+    public static List<string> SafeFolderCandidates(JoyProFolderKind kind)
     {
-        string candidate = kind == JoyProFolderKind.Data
-            ? Path.Combine(UserFolders.Get(Environment.SpecialFolder.UserProfile), JoyProLocations.DocumentsFolderName)
-            : DataRoot;
-        return Probe(candidate).Ok ? candidate : null;
+        string user = Path.Combine(UserFolders.Get(Environment.SpecialFolder.UserProfile), JoyProLocations.DocumentsFolderName);
+        if (kind == JoyProFolderKind.Data)
+            return [user];
+        List<string> candidates = [DataRoot, user];
+        // %PUBLIC% (not its Documents, which Windows protects); under the test sandbox a folder of the sandbox.
+        string publicRoot = UserFolders.IsSandboxed
+            ? Path.Combine(UserFolders.SandboxRoot!, "UserFolders", "Public")
+            : Environment.GetEnvironmentVariable("PUBLIC") ?? string.Empty;
+        if (publicRoot.Length > 0)
+            candidates.Add(Path.Combine(publicRoot, JoyProLocations.DocumentsFolderName));
+        return candidates;
     }
 
     // Keeps JoyPro's visible files (or its data) in `folder` from now on and moves what is in the old place. The result

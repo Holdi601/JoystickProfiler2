@@ -167,6 +167,131 @@ try {
     Assert-Match $vjImported.Output ("VJ Fire \| type=button \| device=VJ Stick \{11111111-2222-3333-4444-000000000001\} \| input=JOY_BTN1 \| modifiers\(1\)=Shift" + $vjSection + "VJ Throttle") "dcs import must turn the vJoy modifier back into the physical button."
     Assert-NotMatch $vjImported.Output "vJoy Device" "dcs import in virtual mode must not leave vJoy binds in the profile."
 
+    # ---- 3b. the same export into a NEW, empty profile (docs/virtual-joystick.md "Import into a new profile"): mode, table,
+    # functions, aliases, names, groups, modifiers, curves and every input come back, as in the profile that was exported.
+    $vnFull = Join-Path $vjDir "full.pr0file"
+    $vnSaved = Join-Path $vjDir "saved-full"
+    Copy-Item $vjProfile $vnFull
+    Run-Engine @("--profile", $vnFull, "vjoy", "functions", "add", "--game", "DCS", "--type", "bands", "--name", "Throttle detents", "--input", ("in=" + $vjThrottle + "|JOY_Z"), "--edges", "0.05,0.95", "--output", "band3=auto:enter") | Out-Null
+    Run-Engine @("--profile", $vnFull, "vjoy", "modes", "add", "--game", "DCS", "--name", "Combat") | Out-Null
+    Assert-True ((Run-Engine @("--profile", $vnFull, "binds", "set", "VJ Pitch", "--curvature", "0.25", "--deadzone", "0.05")).ExitCode -eq 0) "The curve for the new-profile check could not be set."
+    Assert-True ((Run-Engine @("--profile", $vnFull, "relations", "group", "add", "VJ Fire", "Weapons")).ExitCode -eq 0) "The group for the new-profile check could not be set."
+    Assert-True ((Run-Engine @("--profile", $vnFull, "devices", "alias", "set", $vjStick, "My Stick")).ExitCode -eq 0) "The alias for the new-profile check could not be set."
+    Assert-True ((Run-Engine @("--profile", $vnFull, "binds", "extra", "add", "VJ Fire", "--device", $vjThrottle, "--input", "JOY_BTN9")).ExitCode -eq 0) "The second input for the new-profile check could not be added."
+    Run-Engine @("--profile", $vnFull, "vjoy", "configure-vjoy") | Out-Null
+    $vnExport = Run-Engine @("--profile", $vnFull, "dcs", "export", $vnSaved, "--text")
+    Assert-True ($vnExport.ExitCode -eq 0) "dcs export for the new-profile check failed. Output: $($vnExport.Output)"
+    function Get-VnDcsBinds([string]$Profile) {
+        # What the DCS relations look like: every input with its device, modifiers and axis values.
+        $list = (Run-Engine @("--profile", $Profile, "binds", "list")).Output | ConvertFrom-Json
+        return (@($list.Binds | Where-Object { $_.RelationName -ne "IL2 Only" } | ForEach-Object {
+            $bind = $_
+            @(@($bind) + @($bind.ExtraBinds | Where-Object { $_ }) | ForEach-Object { ($bind.RelationName + "|" + $_.Joystick + "|" + $_.JAxis + "|" + $_.JButton + "|" + (@($_.AllReformers) -join "+") + "|" + (@($_.Curvature) -join ",") + "|" + $_.Deadzone).ToUpperInvariant() })
+        } | ForEach-Object { $_ }) | Sort-Object) -join "`n"
+    }
+    $vnWant = Get-VnDcsBinds $vnFull
+    Assert-Match $vnWant "VJ PITCH\|VJ STICK .*\|0\.25\|0\.05" "The comparison must see the curve."
+    foreach ($vnTunnel in @("", "1")) {
+        $vnNew = Join-Path $vjDir ("new" + $vnTunnel + ".pr0file")
+        $vnArgs = @(); if ($vnTunnel) { $vnArgs = @("--vjoy-tunnel", $vnTunnel) }
+        Run-Engine @("profile", "new", $vnNew) | Out-Null
+        $vnScan = Run-Engine (@("--profile", $vnNew, "dcs", "scan", $vnSaved, "--text") + $vnArgs)
+        Assert-Match $vnScan.Output "vJoy Device" "The scan must show the vJoy device of such an export (tunnel '$vnTunnel')."
+        $vnImport = Run-Engine (@("--profile", $vnNew, "dcs", "import", $vnSaved, "--confirm", "false", "--text") + $vnArgs)
+        Assert-True ($vnImport.ExitCode -eq 0) "dcs import into a new profile failed. Output: $($vnImport.Output)"
+        Assert-Match $vnImport.Output "DCS World was exported with the virtual joystick: its mode, 8 mapped input\(s\) and 1 virtual function\(s\) are back" "The import must say what it brought back (tunnel '$vnTunnel')."
+        $vnGot = Get-VnDcsBinds $vnNew
+        Assert-True ($vnGot -eq $vnWant) ("A new profile must get exactly the exported binds (tunnel '$vnTunnel'). Want:`n" + $vnWant + "`nGot:`n" + $vnGot)
+        $vnStatus = Run-Engine @("--profile", $vnNew, "vjoy", "status", "--text")
+        Assert-Match $vnStatus.Output "DCS \| virtual" "DCS must be on the virtual joystick again."
+        Assert-Match $vnStatus.Output "Mapping: 8 slot\(s\)" "The table must be back."
+        Assert-Match (Run-Engine @("--profile", $vnNew, "vjoy", "functions", "list", "--game", "DCS", "--text")).Output "Throttle detents" "The virtual function must be back."
+        Assert-Match (Run-Engine @("--profile", $vnNew, "vjoy", "modes", "list", "--game", "DCS", "--text")).Output "Combat" "The modes must be back."
+        Assert-Match (Run-Engine @("--profile", $vnNew, "devices", "alias", "list", "--text")).Output "My Stick" "The device's own name must be back."
+        Assert-Match (Run-Engine @("--profile", $vnNew, "relations", "show", "VJ Fire", "--text")).Output "Weapons" "The group must be back."
+        # Exported again from the new profile: the same files.
+        $vnAgain = Join-Path $vjDir ("saved-again" + $vnTunnel)
+        Assert-True ((Run-Engine @("--profile", $vnNew, "dcs", "export", $vnAgain)).ExitCode -eq 0) "The export from the new profile failed."
+        foreach ($vnFile in @(Get-ChildItem (Join-Path $vnSaved "Config\Input\F-16C_50") -Recurse -File -Filter "*.lua")) {
+            $vnOther = $vnFile.FullName.Replace($vnSaved, $vnAgain)
+            Assert-True ((Test-Path -LiteralPath $vnOther) -and ([System.IO.File]::ReadAllText($vnFile.FullName) -eq [System.IO.File]::ReadAllText($vnOther))) ("The new profile must export the same file: " + $vnFile.Name)
+        }
+    }
+    # A profile that has the game already keeps its own choice (native); the binds still come back on the real devices.
+    $vnOwn = Join-Path $vjDir "own.pr0file"
+    Run-Engine @("--profile", $vnOwn, "relations", "add", "Own", "--button", "--node", "DCS:d3017pnilunilcd2vd1vpnilvunil:F-16C_50", "--device", $vjStick, "--input", "JOY_BTN4") | Out-Null
+    $vnOwnImport = Run-Engine @("--profile", $vnOwn, "dcs", "import", $vnSaved, "--merge", "--confirm", "false", "--vjoy-tunnel", "1", "--text")
+    Assert-Match $vnOwnImport.Output "this profile keeps DCS World without the virtual joystick" "The import must say that the profile's own choice stays. Output: $($vnOwnImport.Output)"
+    $vnOwnBinds = (Run-Engine @("--profile", $vnOwn, "binds", "list", "--text")).Output
+    Assert-Match $vnOwnBinds "VJ Roll \| type=axis \| device=VJ Stick" "The binds must come back on the real devices."
+    Assert-NotMatch $vnOwnBinds "vJoy Device" "No bind may stay on the vJoy device."
+    Assert-NotMatch (Run-Engine @("--profile", $vnOwn, "vjoy", "status", "--text")).Output "DCS \| virtual" "The profile's own mode must stay."
+    # vJoy gone (a new PC, uninstalled): the import still knows the real devices.
+    $vnNoVJoy = Join-Path $vjDir "devices-none.tsv"
+    Get-Content (Join-Path $vjFixture "devices.tsv") | Where-Object { $_ -notmatch "^vJoy" } | Set-Content $vnNoVJoy
+    $env:JOYPRO_FAKE_DEVICES = $vnNoVJoy
+    $vnLater = Join-Path $vjDir "later.pr0file"
+    Run-Engine @("profile", "new", $vnLater) | Out-Null
+    $vnLaterImport = Run-Engine @("--profile", $vnLater, "dcs", "import", $vnSaved, "--confirm", "false", "--text")
+    $env:JOYPRO_FAKE_DEVICES = Join-Path $vjFixture "devices.tsv"
+    Assert-True ($vnLaterImport.ExitCode -eq 0 -and (Get-VnDcsBinds $vnLater) -eq $vnWant) ("Without vJoy the import must bring the same binds. Output: " + $vnLaterImport.Output)
+    # A native export afterwards: the game's files hold the real devices, so nothing virtual comes back any more.
+    $vnNative = Join-Path $vjDir "native.pr0file"
+    $vnNativeSaved = Join-Path $vjDir "saved-native-new"
+    Copy-Item $vnFull $vnNative
+    Run-Engine @("--profile", $vnNative, "vjoy", "mode", "DCS", "native") | Out-Null
+    Assert-True ((Run-Engine @("--profile", $vnNative, "dcs", "export", $vnNativeSaved)).ExitCode -eq 0) "The native export failed."
+    $vnPlain = Join-Path $vjDir "plain.pr0file"
+    Run-Engine @("profile", "new", $vnPlain) | Out-Null
+    Run-Engine @("--profile", $vnPlain, "dcs", "import", $vnNativeSaved, "--confirm", "false") | Out-Null
+    Assert-NotMatch (Run-Engine @("--profile", $vnPlain, "vjoy", "status", "--text")).Output "DCS \| virtual" "After a native export nothing virtual may come back."
+
+    # Other files than the ones of the last virtual export (a friend's folder): the profile stays native.
+    Assert-True ((Run-Engine @("--profile", $vnFull, "dcs", "export", $vnSaved)).ExitCode -eq 0) "The second virtual export failed."
+    $vnFriend = Join-Path $vjDir "friend.pr0file"
+    Run-Engine @("profile", "new", $vnFriend) | Out-Null
+    $vnFriendImport = Run-Engine @("--profile", $vnFriend, "dcs", "import", $vnNativeSaved, "--confirm", "false", "--text")
+    Assert-NotMatch $vnFriendImport.Output "was exported with the virtual joystick" "Files without a virtual joystick must not be called a virtual export."
+    Assert-NotMatch (Run-Engine @("--profile", $vnFriend, "vjoy", "status", "--text")).Output "DCS \| virtual" "Files without a virtual joystick must not switch a new profile to it."
+    # A new profile whose user chose the physical devices keeps that choice; the binds come back on them.
+    $vnChosen = Join-Path $vjDir "chosen.pr0file"
+    Run-Engine @("--profile", $vnChosen, "vjoy", "mode", "DCS", "native") | Out-Null
+    Run-Engine @("--profile", $vnChosen, "dcs", "import", $vnSaved, "--confirm", "false", "--vjoy-tunnel", "1") | Out-Null
+    Assert-True ((Get-VnDcsBinds $vnChosen) -eq $vnWant) "A profile set to the physical devices must get the binds on them."
+    Assert-NotMatch (Run-Engine @("--profile", $vnChosen, "vjoy", "status", "--text")).Output "DCS \| virtual" "An explicit native choice must stay."
+
+    # ---- 3c. the same for IL-2 and for a registry game (War Thunder)
+    $vnIl2Root = Join-Path $vjDir "il2"
+    New-Item -ItemType Directory -Force -Path (Join-Path $vnIl2Root "data\input") | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $vnIl2Root "data\input\devices.txt"), "configId,guid,model|`r`n", $vjUtf8)
+    [System.IO.File]::WriteAllText((Join-Path $vnIl2Root "data\input\global.actions"), "// Input map preset.`r`n&actions=action,command,invert|`r`ngear, key_g, 0|`r`nflaps_up, key_f, 0|", $vjUtf8)
+    $vnBlk = Join-Path $vjDir "machine.blk"
+    # War Thunder writes only devices it has listed once: the vJoy device takes the first one's place.
+    $vnBlkText = [System.IO.File]::ReadAllText((Join-Path $engineDir "tests\fixtures\warthunder\machine_settings.blk")).Replace("1234:5678", "1234:BEAD").Replace("Smoke Stick", "vJoy Device").Replace("buttonsCount:i=16", "buttonsCount:i=48").Replace("axesCount:i=5", "axesCount:i=16").Replace("axesOffset:i=12", "axesOffset:i=23").Replace("buttonsOffset:i=44", "buttonsOffset:i=76")
+    [System.IO.File]::WriteAllText($vnBlk, $vnBlkText, $vjUtf8)
+    foreach ($vnGame in @(
+        @{ Id = "IL2Game"; Area = "il2"; Path = $vnIl2Root; Extra = @("--confirm", "false"); Nodes = @("gear", "flaps_up") },
+        @{ Id = "WarThunder"; Area = "warthunder"; Path = $vnBlk; Extra = @(); Nodes = @("ID_AIR_BRAKE", "ID_ROCKETS") })) {
+        $vnFrom = Join-Path $vjDir ($vnGame.Id + "-from.pr0file")
+        $vnTo = Join-Path $vjDir ($vnGame.Id + "-to.pr0file")
+        Run-Engine @("--profile", $vnFrom, "relations", "add", "One", "--button", "--node", ($vnGame.Id + ":" + $vnGame.Nodes[0]), "--device", $vjStick, "--input", "JOY_BTN6") | Out-Null
+        Run-Engine @("--profile", $vnFrom, "relations", "add", "Two", "--button", "--node", ($vnGame.Id + ":" + $vnGame.Nodes[1]), "--device", $vjThrottle, "--input", "JOY_BTN6") | Out-Null
+        Assert-True ((Run-Engine @("--profile", $vnFrom, "vjoy", "mode", $vnGame.Id, "virtual")).ExitCode -eq 0) ($vnGame.Id + " could not be set to the virtual joystick.")
+        $vnOut = Run-Engine @("--profile", $vnFrom, $vnGame.Area, "export", $vnGame.Path, "--text")
+        Assert-True ($vnOut.ExitCode -eq 0) ($vnGame.Id + " export in virtual mode failed: " + $vnOut.Output)
+        Run-Engine @("profile", "new", $vnTo) | Out-Null
+        $vnIn = Run-Engine (@("--profile", $vnTo, $vnGame.Area, "import", $vnGame.Path, "--text") + $vnGame.Extra)
+        Assert-True ($vnIn.ExitCode -eq 0) ($vnGame.Id + " import failed: " + $vnIn.Output)
+        Assert-Match $vnIn.Output "was exported with the virtual joystick: its mode" ($vnGame.Id + ": the import must bring the virtual joystick back.")
+        $vnBack = (Run-Engine @("--profile", $vnTo, "binds", "list", "--text")).Output
+        Assert-Match $vnBack "device=VJ Stick .*JOY_BTN6" ($vnGame.Id + ": the stick's button must be back. " + $vnBack)
+        Assert-Match $vnBack "device=VJ Throttle .*JOY_BTN6" ($vnGame.Id + ": the throttle's button must be back. " + $vnBack)
+        # (The War Thunder fixture has older binds of its own on the first device: they are not from the export.)
+        if ($vnGame.Id -eq "IL2Game") { Assert-NotMatch $vnBack "vJoy Device" ($vnGame.Id + ": no bind may stay on vJoy.") }
+        $vnMode = @(((Run-Engine @("--profile", $vnTo, "vjoy", "status")).Output | ConvertFrom-Json).Games | Where-Object { $_.Id -eq $vnGame.Id })[0]
+        Assert-True ($vnMode.Mode -eq "virtual") ($vnGame.Id + " must be on the virtual joystick again.")
+    }
+
     # A missing vJoy device stops the export with a clear message instead of writing binds nobody can use.
     $vjNoVJoy = Join-Path $vjDir "devices-novjoy.tsv"
     Get-Content (Join-Path $vjFixture "devices.tsv") | Where-Object { $_ -notmatch "^vJoy" } | Set-Content $vjNoVJoy

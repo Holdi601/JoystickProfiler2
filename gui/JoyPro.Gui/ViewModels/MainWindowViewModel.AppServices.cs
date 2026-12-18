@@ -136,6 +136,7 @@ public sealed partial class MainWindowViewModel
     private void ReportLastCrash()
     {
         ProblemDescription = CrashReportStart(CrashReporter.UnseenReports().FirstOrDefault());
+        problemReportIsCrash = true;
         CurrentStage = UiStage.Reports;
         ProblemReportStatus = T("Describe what you were doing, then press 'Send report'. The crash details are added automatically.");
     }
@@ -216,10 +217,44 @@ public sealed partial class MainWindowViewModel
         OpenExternal("explorer.exe", "/select,\"" + report.ZipPath + "\"");
     }
 
+    // Set by "Report it" after a crash: the crash report itself says what went wrong.
+    private bool problemReportIsCrash;
+
+    // Raised to put the cursor into the description box (ReportsView).
+    public event Action? ProblemDescriptionFocusRequested;
+
+    // Fewer letters than this: the report says nothing about the problem.
+    internal const int ProblemDescriptionMinimumLetters = 15;
+
+    // A report without words helps hardly at all, unless JoyPro crashed: then the crash report carries the error.
+    internal bool ProblemDescriptionTooThin()
+    {
+        if (problemReportIsCrash || CrashReporter.UnseenReports().Count > 0)
+            return false;
+        string text = (ProblemDescription ?? string.Empty).Trim();
+        if (text.StartsWith("Watcher:", StringComparison.OrdinalIgnoreCase))
+            text = text["Watcher:".Length..]; // nonloc
+        return text.Count(char.IsLetterOrDigit) < ProblemDescriptionMinimumLetters;
+    }
+
     [RelayCommand]
     private async Task SendProblemReportAsync()
     {
         ShowProblemIssueFallback = false;
+        if (ProblemDescriptionTooThin())
+        {
+            ConfirmChoice answer = await ConfirmChoiceAsync(T("Describe the problem first?"),
+                T("A report without a description helps us hardly at all, unless JoyPro crashed. The logs rarely show what went wrong in your eyes.") + "\n\n" +
+                T("Please write in a few words: what did you do, what did you expect, what happened instead? Which game and aircraft?"),
+                T("Send anyway"), T("Write a description"), secondaryIsPrimary: true);
+            if (answer != ConfirmChoice.Confirm)
+            {
+                ProblemReportStatus = T("Write what happened in the box above, then press 'Send report' again.");
+                ProblemDescriptionFocusRequested?.Invoke();
+                return;
+            }
+        }
+
         if (!AutoReportSender.IsSetUp)
         {
             // No relay in this version: the zip is saved, the issue page is the way.
@@ -250,6 +285,7 @@ public sealed partial class MainWindowViewModel
         if (result.Sent)
         {
             SentProblemIssue = result.Issue;
+            problemReportIsCrash = false;
             ProblemReportStatus = T("Sent. Issue #{0} was created with your text; the report file (id {1}) is kept private for the developer. A copy is saved as {2}.", result.Issue, result.FileId, name);
             return;
         }

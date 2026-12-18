@@ -88,6 +88,10 @@
                     ToolTip.Tip="{l:T 'A .zip.acmi file Tacview opens: the track, attitude, speeds and the other objects the game reported. Only for games whose telemetry has a position.'}" />
             <Button Classes="icon" Tag="{StaticResource Icon.Export}" Content="{l:T 'Export CSV'}" Command="{Binding ExportTelemetryCsvCommand}" IsEnabled="{Binding HasSelectedTelemetrySession}"
                     ToolTip.Tip="{l:T 'A folder with one table of every value per moment, the events, the channel list and one small file per channel (comma separated, decimal point).'}" />
+            <Button Classes="icon" Tag="{StaticResource Icon.Vibrate}" Content="{l:T 'Play on the stick'}" Command="{Binding PlayTelemetrySessionOnStickCommand}" IsEnabled="{Binding CanChangeSelectedTelemetrySession}"
+                    IsVisible="{Binding !FfbTryRunning}" ToolTip.Tip="{l:T 'Force feedback of this flight without the game: the effects and strengths are those of the Force Feedback page. Hold the stick loosely.'}" />
+            <Button Classes="accent" Content="{l:T 'Stop'}" Command="{Binding StopFfbTryCommand}" IsVisible="{Binding FfbTryRunning}" ToolTip.Tip="{l:T 'Every force off at once'}" />
+            <TextBlock Text="{Binding FfbTryText}" FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="{Binding FfbTryRunning}" />
             <Button Classes="icon" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Delete'}" Command="{Binding DeleteTelemetrySessionCommand}" IsEnabled="{Binding CanChangeSelectedTelemetrySession}" />
         </WrapPanel>
         <TextBlock Text="{Binding TelemetryPreviewText}" Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasSelectedTelemetrySession}" />

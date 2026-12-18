@@ -145,7 +145,8 @@ public sealed class FfbGraphEvaluator
         Centre = Finite(command.Centre),
         Coefficient = Finite(command.Coefficient),
         Saturation = Finite(command.Saturation),
-        FrequencyHz = Finite(command.FrequencyHz)
+        FrequencyHz = Finite(command.FrequencyHz),
+        DeadBand = Finite(command.DeadBand)
     };
 
     private static double Finite(double value) => double.IsFinite(value) ? value : 0;

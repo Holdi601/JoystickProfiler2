@@ -318,6 +318,16 @@ public static class XPlaneProtocol
         Arr("sim/flightmodel2/engines/afterburner_ratio", engines, "afterburner", "Afterburner", "0..1", 0, 1, "Engines");
         Arr("sim/flightmodel2/engines/thrust_reverser_deploy_ratio", engines, "reverser", "Thrust reverser", "0..1", 0, 1, "Engines");
         Add("sim/aircraft/engine/acf_num_engines", "engines", "Number of engines", "", 0, 16, "Engines", S);
+        Add("sim/aircraft/prop/acf_en_type[0]", "engine_type", "Engine type (0/1 piston, 3 electric, 4-7 jet, 2/8-10 turboprop)", "", 0, 10, "Engines", S);
+        Add("sim/aircraft/prop/acf_num_blades[0]", "blades", "Propeller / main rotor blades", "", 0, 10, "Engines", S);
+
+        // The aircraft
+        Add("sim/aircraft2/metadata/is_helicopter", "is_helicopter", "Helicopter", "0/1", 0, 1, "Aircraft", S);
+        Add("sim/aircraft/view/acf_Vne", "vne", "Never-exceed speed", "kt", 0, 800, "Aircraft", S);
+        Add("sim/aircraft/overflow/acf_stall_warn_alpha", "stall_warn_alpha", "Stall warning angle of attack", "deg", 0, 30, "Aircraft", S);
+        Add("sim/flightmodel/ground/surface_texture_type", "surface", "Surface under the wheels", "", 0, 10, "Gear", S);
+        Add("sim/cockpit2/hydraulics/indicators/hydraulic_pressure_1", "hydraulics_1", "Hydraulic pressure 1", "psi", 0, 5000, "Systems", S);
+        Add("sim/cockpit2/hydraulics/indicators/hydraulic_pressure_2", "hydraulics_2", "Hydraulic pressure 2", "psi", 0, 5000, "Systems", S);
 
         // Fuel and weight
         Add("sim/flightmodel/weight/m_fuel_total", "fuel_total", "Fuel (total)", "kg", 0, 20000, "Fuel");

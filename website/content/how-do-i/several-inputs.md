@@ -21,7 +21,14 @@ Now both inputs do the same job. The card in the list shows **+1**.
 
 - **Make main** makes that input the main one.
 - **Remove** takes an input off again.
+- The new input takes the modifier of the main input along. If the first button needs your shift button held, the
+  second one does too.
 - Each input is there only once. Record it again as the main input, and it leaves the list of more inputs.
+
+:::note Two relations that do the same?
+Maybe you have one relation per stick for the same function. Open **Check**. The card of such a pair has the button
+**Make them one relation**. Both buttons stay, each with its modifier.
+:::
 
 :::note Some games keep only one
 Some games keep only one input per function. They get the main input. Export tells you which one did not fit.
@@ -57,6 +64,11 @@ All their actions go to that one relation. The empty relations are deleted.
 
 - **Every input has its own device, modifiers and axis curve.** For an axis on two devices, **Axis response** has an
   **Input** list at the top. Pick input 1 (the main one) or input 2 and set its own curve.
+- **Another modifier for one input**: under **Modifiers on this bind**, pick the input in the **Input** list, then attach
+  or detach. **Every input** changes all of them at once.
+- **An input works without the modifier of the main input?** Its line in **More inputs** says so. Press **Same modifiers
+  as main** to add it. Leave it if you want it like that.
+- **Check** finds the rest: when such a button does two things, the first fix on the card adds the missing modifier.
 - **Add the input picked by hand** makes the device and input picked by hand one more input.
 - **Copy every bind of a device to another device**: pick the **First device** and the **Second device**, **Preview**,
   then **Copy**. Every bind on the first device also gets the matching input of the second one. Good for the same

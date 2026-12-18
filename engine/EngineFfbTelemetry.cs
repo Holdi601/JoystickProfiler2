@@ -15,36 +15,114 @@ namespace JoyPro.Engine
     //   engine ffb telemetry status                                     settings, game setup, process, last status
     //   engine ffb telemetry config show
     //   engine ffb telemetry config set [--game G] [--plane P] [--effect E] | [--device {guid}] --param key=value ...
-    //       global keys incl. centring-spring, centring-stiffness; --device: invert-x, invert-y (per force feedback device)
+    //       global keys incl. centring-spring, centring-stiffness, max-vibration, soft-start,
+    //       safety-stop, pause-device, pause-button, pedal-device, pedal-device-name, pedal-strength; --device: invert-x, invert-y, swap-axes, min-force; --plane: feel
     //   engine ffb telemetry config clear [--game G] [--plane P] [--effect E] | [--device {guid}]
-    //   engine ffb telemetry setup dcs|il2|il2korea|warthunder [--remove] [--dry-run] [--path P]
+    //   engine ffb telemetry setup dcs|il2|il2korea [--remove] [--dry-run] [--path P]
     //   engine ffb telemetry effects                                    the effect names of the built-in graph
     // Settings: <data>\Ffb\Telemetry\telemetry-ffb.json (data = JOYPRO_DATA_DIR or %LOCALAPPDATA%\JoyPro2); the same
     // format gui/JoyPro.Ffb.Core/Host/TelemetryFfbConfig.cs reads.
     internal static class EngineFfbTelemetry
     {
+        // The key names of the GUI's capture (FfbInputRef.Keys in JoyPro.Ffb.Core).
+        private static readonly Regex PauseKey = new Regex(
+            @"^([A-Z]|D\d|NumPad\d|F([1-9]|1\d|2[0-4])|[LR](Shift|Ctrl|Alt)|Space|Tab|Enter|Backspace|Escape|CapsLock|Left|Up|Right|Down|PageUp|PageDown|End|Home|Insert|Delete|Multiply|Add|Subtract|Decimal|Divide|Semicolon|Equals|Comma|Minus|Period|Slash|Grave|LBracket|Backslash|RBracket|Apostrophe)$",
+            RegexOptions.IgnoreCase);
+
         public const string ConfigFormat = "joypro-ffb-telemetry-config";
         public const double DefaultMaxForce = 0.6;
         public const double DefaultCentringStiffness = 0.3;
+        public const double DefaultSoftStart = 0.9;
+        public static readonly string[] Feels = { "cable", "hydraulic", "flybywire", "helicopter" };
         public const int DcsPort = 41992;
         public const int Il2Port = 41994;
         public const string DcsHookFileName = "JoyProFfb.lua";
         public const string DcsHookMarker = "-- JoyPro2 telemetry force feedback";
 
-        // Keep in step with FfbEffectNames in gui/JoyPro.Ffb.Core/Graph/FfbPresets.cs.
-        public static readonly string[][] Effects =
+        public sealed class EffectSpec
         {
-            new[] { "buffet", "Stall / AoA buffet" },
-            new[] { "gforce", "G-force stick weight" },
-            new[] { "gear", "Gear moving rumble" },
-            new[] { "flaps", "Flaps moving rumble" },
-            new[] { "speedbrake", "Speed brake buffet" },
-            new[] { "runway", "Runway rumble" },
-            new[] { "guns", "Gun fire bursts" },
-            new[] { "hits", "Hits taken" },
-            new[] { "shake", "Cockpit shake (IL-2)" },
-            new[] { "spring", "Centring spring: airspeed stiffening and trim" }
+            public readonly string Name;
+            public readonly string Title;
+            public readonly string Group;
+            public readonly bool Default;
+
+            public EffectSpec(string name, string title, string group, bool on)
+            {
+                Name = name;
+                Title = title;
+                Group = group;
+                Default = on;
+            }
+        }
+
+        // The same list as FfbEffectNames.Catalogue in gui/JoyPro.Ffb.Core/Graph/FfbEffectCatalogue.cs (a test compares both).
+        public static readonly EffectSpec[] Effects =
+        {
+            new EffectSpec("spring", "Centring spring: airspeed stiffening and trim", "Stick feel", true),
+            new EffectSpec("springpitch", "Spring strength, pitch only", "Stick feel", true),
+            new EffectSpec("springroll", "Spring strength, roll only", "Stick feel", true),
+            new EffectSpec("springfloor", "Spring never softer than", "Stick feel", false),
+            new EffectSpec("deadband", "Loose centre (dead zone of the spring)", "Stick feel", false),
+            new EffectSpec("centrecam", "Centre notch", "Stick feel", false),
+            new EffectSpec("endstop", "Soft end stops", "Stick feel", false),
+            new EffectSpec("damper", "Damping", "Stick feel", true),
+            new EffectSpec("friction", "Friction", "Stick feel", true),
+            new EffectSpec("inertia", "Stick weight (inertia)", "Stick feel", false),
+            new EffectSpec("ratedamping", "Resistance while the aircraft rotates", "Stick feel", false),
+            new EffectSpec("gforce", "G-force stick weight", "Stick feel", true),
+            new EffectSpec("gspring", "G-force stiffens the spring", "Stick feel", false),
+            new EffectSpec("stickdrop", "Stick falls forward without airflow", "Stick feel", false),
+            new EffectSpec("hydraulics", "Heavy stick without hydraulic pressure", "Stick feel", true),
+            new EffectSpec("trim", "The spring centre follows the game's trim", "Trim and autopilot", false),
+            new EffectSpec("apfollow", "The stick follows the autopilot", "Trim and autopilot", false),
+            new EffectSpec("buffet", "Stall / AoA buffet", "Air", true),
+            new EffectSpec("shaker", "Stick shaker", "Air", true),
+            new EffectSpec("overspeed", "Overspeed buffet", "Air", true),
+            new EffectSpec("mach", "Buffet near the speed of sound", "Air", true),
+            new EffectSpec("turbulence", "Turbulence", "Air", true),
+            new EffectSpec("skid", "Skid and slip", "Air", true),
+            new EffectSpec("propwash", "Propeller wash", "Air", true),
+            new EffectSpec("gear", "Gear moving rumble", "Gear, flaps and brakes", true),
+            new EffectSpec("gearlock", "Gear locks in place", "Gear, flaps and brakes", true),
+            new EffectSpec("gearbuffet", "Wheels in the airstream", "Gear, flaps and brakes", true),
+            new EffectSpec("flaps", "Flaps moving rumble", "Gear, flaps and brakes", true),
+            new EffectSpec("flapstep", "Flaps start to move", "Gear, flaps and brakes", true),
+            new EffectSpec("flapbuffet", "Flaps in the airstream", "Gear, flaps and brakes", true),
+            new EffectSpec("speedbrake", "Speed brake buffet", "Gear, flaps and brakes", true),
+            new EffectSpec("drag", "Pitch pull of gear, flaps and brakes", "Gear, flaps and brakes", false),
+            new EffectSpec("runway", "Runway rumble", "Ground", true),
+            new EffectSpec("bumps", "Bumps while taxiing", "Ground", true),
+            new EffectSpec("touchdown", "Touchdown", "Ground", true),
+            new EffectSpec("brake", "Brake shudder", "Ground", true),
+            new EffectSpec("shimmy", "Nose wheel shimmy", "Ground", true),
+            new EffectSpec("accel", "Catapult, arresting wire, hard braking", "Ground", true),
+            new EffectSpec("engine", "Engine vibration", "Engine", true),
+            new EffectSpec("afterburner", "Afterburner", "Engine", true),
+            new EffectSpec("reverse", "Reverse thrust", "Engine", true),
+            new EffectSpec("guns", "Gun fire bursts", "Weapons and damage", true),
+            new EffectSpec("stores", "Bombs, rockets and missiles", "Weapons and damage", true),
+            new EffectSpec("hits", "Hits taken", "Weapons and damage", true),
+            new EffectSpec("shake", "Cockpit shake (IL-2)", "Weapons and damage", true),
+            new EffectSpec("rotor", "Rotor", "Helicopter", true),
+            new EffectSpec("rotorshake", "Slow rotor shake", "Helicopter", true),
+            new EffectSpec("skidscrape", "Skids scrape over the ground", "Helicopter", true),
+            new EffectSpec("hoverguide", "Hover guide for the cyclic", "Helicopter", false),
+            new EffectSpec("etl", "Translational lift", "Helicopter", true),
+            new EffectSpec("vrs", "Vortex ring state", "Helicopter", true),
+            new EffectSpec("bladestall", "Retreating blade stall", "Helicopter", true),
+            new EffectSpec("collective", "Collective pulled quickly", "Helicopter", true),
+            new EffectSpec("bladeslap", "Blade slap", "Helicopter", true),
+            new EffectSpec("flapback", "Stick pushed back with speed", "Helicopter", false)
         };
+
+        // Whether an effect plays in a game when the user has not decided (FfbEffectNames.IsOnByDefault).
+        public static bool IsOnByDefault(string effect, string gameId)
+        {
+            if (string.Equals(effect, "trim", StringComparison.OrdinalIgnoreCase))
+                return gameId == "WarThunder";
+            EffectSpec spec = Effects.FirstOrDefault(e => string.Equals(e.Name, effect, StringComparison.OrdinalIgnoreCase));
+            return spec == null || spec.Default;
+        }
 
         public sealed class GameSpec
         {
@@ -53,6 +131,9 @@ namespace JoyPro.Engine
             public string[] ProcessNames;
             public int DefaultPort;
             public string Transport;
+
+            // DCS and IL-2 need a small setup in the game; the others offer their telemetry by themselves.
+            public bool NeedsSetup { get { return Transport == "UDP"; } }
         }
 
         public static readonly GameSpec[] Games =
@@ -60,8 +141,20 @@ namespace JoyPro.Engine
             new GameSpec { Id = "DCS", Title = "DCS World", ProcessNames = new[] { "DCS", "DCS_mt" }, DefaultPort = DcsPort, Transport = "UDP" },
             new GameSpec { Id = "IL2Game", Title = "IL-2 Great Battles", ProcessNames = new[] { "Il-2" }, DefaultPort = Il2Port, Transport = "UDP" },
             new GameSpec { Id = "IL2Korea", Title = "IL-2 Series: Korea", ProcessNames = new[] { "IL2Series" }, DefaultPort = Il2Port, Transport = "UDP" },
-            new GameSpec { Id = "WarThunder", Title = "War Thunder", ProcessNames = new[] { "aces", "aces_be" }, DefaultPort = 8111, Transport = "HTTP" }
+            new GameSpec { Id = "WarThunder", Title = "War Thunder", ProcessNames = new[] { "aces", "aces_be" }, DefaultPort = 8111, Transport = "HTTP" },
+            FromRecording("MSFS2024", "SimConnect"),
+            FromRecording("MSFS2020", "SimConnect"),
+            FromRecording("XPlane12", "UDP 49000 (request)"),
+            FromRecording("XPlane11", "UDP 49000 (request)"),
+            FromRecording("FalconBMS", "shared memory"),
+            FromRecording("EliteDangerous", "Status.json")
         };
+
+        private static GameSpec FromRecording(string id, string transport)
+        {
+            JoyPro.TelemetrySessions.TelemetryRecordingGame game = JoyPro.TelemetrySessions.TelemetryRecordingGames.Find(id);
+            return new GameSpec { Id = game.Id, Title = game.Title, ProcessNames = game.ProcessNames, Transport = transport };
+        }
 
         public static GameSpec FindGame(string game)
         {
@@ -72,6 +165,11 @@ namespace JoyPro.Engine
                 case "il2": case "il-2": case "il2game": case "il2gb": key = "IL2Game"; break;
                 case "il2korea": case "korea": key = "IL2Korea"; break;
                 case "wt": case "warthunder": case "war thunder": key = "WarThunder"; break;
+                default:
+                    JoyPro.TelemetrySessions.TelemetryRecordingGame known = JoyPro.TelemetrySessions.TelemetryRecordingGames.Find(key);
+                    if (known != null)
+                        key = known.Id;
+                    break;
             }
             return Games.FirstOrDefault(g => string.Equals(g.Id, key, StringComparison.OrdinalIgnoreCase));
         }
@@ -144,6 +242,14 @@ namespace JoyPro.Engine
             config["timeoutSeconds"] = Clamp(Num(raw, "timeoutSeconds", 0.5), 0.1, 5);
             config["centringSpring"] = Bool(raw, "centringSpring", true);
             config["centringStiffness"] = Clamp(Num(raw, "centringStiffness", DefaultCentringStiffness), 0, 1);
+            config["maxVibration"] = Clamp(Num(raw, "maxVibration", 1), 0, 1);
+            config["softStartSeconds"] = Clamp(Num(raw, "softStartSeconds", DefaultSoftStart), 0, 5);
+            config["safetyStop"] = Bool(raw, "safetyStop", true);
+            config["pauseDevice"] = Str(raw, "pauseDevice", string.Empty);
+            config["pauseButton"] = Str(raw, "pauseButton", string.Empty);
+            config["pedalDevice"] = Str(raw, "pedalDevice", string.Empty);
+            config["pedalDeviceName"] = Str(raw, "pedalDeviceName", string.Empty);
+            config["pedalStrength"] = Clamp(Num(raw, "pedalStrength", 1), 0, 2);
             Dictionary<string, object> devices = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, object> rawDevices = Obj(raw, "devices");
             if (rawDevices != null)
@@ -181,6 +287,8 @@ namespace JoyPro.Engine
             Dictionary<string, object> device = new Dictionary<string, object>(StringComparer.Ordinal);
             device["invertX"] = Bool(d, "invertX", false);
             device["invertY"] = Bool(d, "invertY", false);
+            device["swapAxes"] = Bool(d, "swapAxes", false);
+            device["minForce"] = Clamp(Num(d, "minForce", 0), 0, 0.3);
             return device;
         }
 
@@ -213,6 +321,8 @@ namespace JoyPro.Engine
                     Dictionary<string, object> settings = new Dictionary<string, object>(StringComparer.Ordinal);
                     settings["graph"] = Str(p, "graph", string.Empty);
                     settings["strength"] = Clamp(Num(p, "strength", 1), 0, 2);
+                    string feel = Str(p, "feel", string.Empty).Trim().ToLowerInvariant();
+                    settings["feel"] = Feels.Contains(feel) ? feel : string.Empty;
                     settings["effects"] = NormalizeEffects(Obj(p, "effects"));
                     aircraft[plane.Key] = settings;
                 }
@@ -261,7 +371,13 @@ namespace JoyPro.Engine
                     return "--device needs the device's instance guid ({...}), as 'JoyPro.Ffb devices' lists it: " + device;
                 Dictionary<string, object> devices = (Dictionary<string, object>)config["devices"];
                 if (!devices.ContainsKey(key))
-                    devices[key] = NormalizeDevice(new Dictionary<string, object>());
+                {
+                    // A new entry starts with the directions the device uses now (the global ones).
+                    Dictionary<string, object> now = new Dictionary<string, object>(StringComparer.Ordinal);
+                    now["invertX"] = config["invertX"];
+                    now["invertY"] = config["invertY"];
+                    devices[key] = NormalizeDevice(now);
+                }
                 scope = (Dictionary<string, object>)devices[key];
                 scopeName = "device " + key;
                 scopeKind = "device";
@@ -292,13 +408,21 @@ namespace JoyPro.Engine
                     if (!Uri.TryCreate((string)parsed, UriKind.Absolute, out uri) || !uri.IsLoopback || (uri.Scheme != "http" && uri.Scheme != "https"))
                         return "url must be an http address on this PC (e.g. http://127.0.0.1:8111/).";
                 }
+                if (field == "feel")
+                {
+                    parsed = ((string)parsed).ToLowerInvariant() == "auto" ? string.Empty : ((string)parsed).ToLowerInvariant();
+                    if (((string)parsed).Length > 0 && !Feels.Contains((string)parsed))
+                        return "feel must be auto, " + string.Join(", ", Feels) + ".";
+                }
+                if (field == "pauseButton" && ((string)parsed).Length > 0 && !Regex.IsMatch((string)parsed, @"^JOY_BTN(\d{1,3}|_POV[1-4]_(U|UR|R|DR|D|DL|L|UL))$", RegexOptions.IgnoreCase) && !PauseKey.IsMatch((string)parsed))
+                    return "pause-button must be a button or hat direction (JOY_BTN5, JOY_BTN_POV1_U), a key with pause-device=Keyboard (F9, NumPad0) or empty.";
                 if (field == "graph" && ((string)parsed).Length > 0 && !((string)parsed).EndsWith(".jpffb.json", StringComparison.OrdinalIgnoreCase))
                     warnings.Add("Graph files are named *.jpffb.json; '" + parsed + "' is used as given.");
                 scope[field] = parsed;
                 changes.Add(scopeName + ": " + field + " = " + Format(parsed));
             }
-            if (scopeKind == "effect" && !Effects.Any(e => string.Equals(e[0], effect, StringComparison.OrdinalIgnoreCase)))
-                warnings.Add("'" + effect + "' is not an effect of the built-in graph (" + string.Join(", ", Effects.Select(e => e[0])) + "); it only acts on graphs that name an effect so.");
+            if (scopeKind == "effect" && !Effects.Any(e => string.Equals(e.Name, effect, StringComparison.OrdinalIgnoreCase)))
+                warnings.Add("'" + effect + "' is not an effect of the built-in graph (" + string.Join(", ", Effects.Select(e => e.Name)) + "); it only acts on graphs that name an effect so.");
             return null;
         }
 
@@ -358,7 +482,7 @@ namespace JoyPro.Engine
             }
             Dictionary<string, object> effects = (Dictionary<string, object>)holder["effects"];
             if (effects.Remove(effect.Trim()))
-                changes.Add(name + ": effect " + effect.Trim() + " back to on, strength 1.");
+                changes.Add(name + ": effect " + effect.Trim() + " back to its default.");
             return null;
         }
 
@@ -391,6 +515,7 @@ namespace JoyPro.Engine
                     Dictionary<string, object> fresh = new Dictionary<string, object>(StringComparer.Ordinal);
                     fresh["graph"] = string.Empty;
                     fresh["strength"] = 1.0;
+                    fresh["feel"] = string.Empty;
                     fresh["effects"] = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
                     aircraft[key] = fresh;
                 }
@@ -405,7 +530,16 @@ namespace JoyPro.Engine
                     return "Effect names are letters, digits, '-' and '_': " + effect;
                 Dictionary<string, object> effects = (Dictionary<string, object>)scope["effects"];
                 if (!effects.ContainsKey(name))
-                    effects[name] = new Dictionary<string, object>(StringComparer.Ordinal) { { "enabled", true }, { "strength", 1.0 } };
+                {
+                    // A new entry starts as the effect plays now: as the game says (for an aircraft), else its default.
+                    Dictionary<string, object> forGame = (Dictionary<string, object>)((Dictionary<string, object>)games[spec.Id])["effects"];
+                    Dictionary<string, object> now = hasPlane && forGame.ContainsKey(name) ? (Dictionary<string, object>)forGame[name] : null;
+                    effects[name] = new Dictionary<string, object>(StringComparer.Ordinal)
+                    {
+                        { "enabled", now == null ? IsOnByDefault(name, spec.Id) : now["enabled"] },
+                        { "strength", now == null ? 1.0 : now["strength"] }
+                    };
+                }
                 scope = (Dictionary<string, object>)effects[name];
                 scopeName += " effect " + name;
                 scopeKind = "effect";
@@ -436,6 +570,17 @@ namespace JoyPro.Engine
                 case "global:centring-stiffness": field = "centringStiffness"; type = "number"; break;
                 case "device:invert-x": field = "invertX"; type = "bool"; break;
                 case "device:invert-y": field = "invertY"; type = "bool"; break;
+                case "device:swap-axes": field = "swapAxes"; type = "bool"; break;
+                case "device:min-force": field = "minForce"; type = "number"; max = 0.3; break;
+                case "global:max-vibration": field = "maxVibration"; type = "number"; break;
+                case "global:soft-start": field = "softStartSeconds"; type = "number"; max = 5; break;
+                case "global:safety-stop": field = "safetyStop"; type = "bool"; break;
+                case "global:pause-device": field = "pauseDevice"; type = "string"; break;
+                case "global:pause-button": field = "pauseButton"; type = "string"; break;
+                case "global:pedal-device": field = "pedalDevice"; type = "string"; break;
+                case "global:pedal-device-name": field = "pedalDeviceName"; type = "string"; break;
+                case "global:pedal-strength": field = "pedalStrength"; type = "number"; max = 2; break;
+                case "plane:feel": field = "feel"; type = "string"; break;
                 case "game:enabled": field = "enabled"; type = "bool"; break;
                 case "game:port": field = "port"; type = "int"; min = 0; max = 65535; break;
                 case "game:graph": field = "graph"; type = "string"; break;
@@ -478,10 +623,10 @@ namespace JoyPro.Engine
         {
             switch (scopeKind)
             {
-                case "global": return "enabled, device, device-name, strength, max-force, invert-x, invert-y, tick-rate, timeout, centring-spring, centring-stiffness";
-                case "device": return "invert-x, invert-y";
+                case "global": return "enabled, device, device-name, strength, max-force, invert-x, invert-y, tick-rate, timeout, centring-spring, centring-stiffness, max-vibration, soft-start, safety-stop, pause-device, pause-button, pedal-device, pedal-device-name, pedal-strength";
+                case "device": return "invert-x, invert-y, swap-axes, min-force";
                 case "game": return "enabled, port, graph, strength, url, poll-hz";
-                case "plane": return "graph, strength";
+                case "plane": return "graph, strength, feel";
                 default: return "enabled, strength";
             }
         }
@@ -505,16 +650,16 @@ namespace JoyPro.Engine
                 game.Running = GameProcessGuard.FindRunning(spec.ProcessNames).Count > 0;
                 Dictionary<string, object> settings = games.ContainsKey(spec.Id) ? (Dictionary<string, object>)games[spec.Id] : NormalizeGame(new Dictionary<string, object>());
                 int port = PortOf(settings, spec);
-                game.Endpoint = spec.Transport == "HTTP" ? Str(settings, "url", "http://127.0.0.1:8111/") : "UDP " + port.ToString(CultureInfo.InvariantCulture);
+                game.Endpoint = spec.Transport == "HTTP" ? Str(settings, "url", "http://127.0.0.1:8111/") : spec.NeedsSetup ? "UDP " + port.ToString(CultureInfo.InvariantCulture) : spec.Transport;
                 EngineFfbTelemetrySetupResult setup = Setup(spec.Id, false, true, null, warnings);
-                game.SetupNeeded = spec.Id != "WarThunder";
+                game.SetupNeeded = spec.NeedsSetup;
                 game.SetupInstalled = setup.Installed;
                 game.SetupDetail = setup.Detail;
                 game.SetupFiles = setup.Files;
                 status.Games.Add(game);
             }
-            foreach (string[] effect in Effects)
-                status.Effects.Add(new EngineFfbTelemetryEffect { Name = effect[0], Title = effect[1] });
+            foreach (EffectSpec effect in Effects)
+                status.Effects.Add(new EngineFfbTelemetryEffect { Name = effect.Name, Title = effect.Title, Group = effect.Group, Default = effect.Default });
             Process[] processes = Process.GetProcessesByName("JoyPro.Ffb");
             status.Process.Running = processes.Length > 0;
             status.Process.Pid = processes.Length > 0 ? processes[0].Id : 0;
@@ -573,6 +718,14 @@ namespace JoyPro.Engine
             {
                 result.Installed = true;
                 result.Detail = "Nothing to set up: War Thunder's web server (http://127.0.0.1:8111) is on by default; JoyPro reads /state and /indicators while the game runs.";
+                return result;
+            }
+            if (!spec.NeedsSetup)
+            {
+                result.Installed = true;
+                result.Detail = spec.Id.StartsWith("MSFS", StringComparison.Ordinal)
+                    ? "Nothing to set up in the simulator: JoyPro asks it through SimConnect. It needs a SimConnect.dll (from MSFS 2020's folder or the MSFS SDK)."
+                    : "Nothing to set up: JoyPro reads what " + spec.Title + " offers by itself (" + spec.Transport + ").";
                 return result;
             }
             if (spec.Id == "DCS")
@@ -837,7 +990,7 @@ namespace JoyPro.Engine
                 foreach (KeyValuePair<string, object> plane in (Dictionary<string, object>)g["aircraft"])
                 {
                     Dictionary<string, object> p = (Dictionary<string, object>)plane.Value;
-                    sb.AppendLine("    aircraft " + plane.Key + ": " + (Str(p, "graph", string.Empty).Length > 0 ? "graph " + Str(p, "graph", string.Empty) + ", " : string.Empty) + "strength " + Pct(Num(p, "strength", 1)));
+                    sb.AppendLine("    aircraft " + plane.Key + ": " + (Str(p, "graph", string.Empty).Length > 0 ? "graph " + Str(p, "graph", string.Empty) + ", " : string.Empty) + "strength " + Pct(Num(p, "strength", 1)) + (Str(p, "feel", string.Empty).Length > 0 ? ", control feel " + Str(p, "feel", string.Empty) : string.Empty));
                     foreach (KeyValuePair<string, object> e in (Dictionary<string, object>)p["effects"])
                         sb.AppendLine("      effect " + e.Key + ": " + EffectText((Dictionary<string, object>)e.Value));
                 }
@@ -1271,6 +1424,8 @@ namespace JoyPro.Engine
     {
         public string Name { get; set; }
         public string Title { get; set; }
+        public string Group { get; set; }
+        public bool Default { get; set; }
     }
 
     public sealed class EngineFfbTelemetryProcess

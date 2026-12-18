@@ -34,7 +34,7 @@ public sealed partial class WebsiteScreenshotTests
         // (layout: RenderWebsiteDetailScreenshots, with the layout renders' devices and a picture with markers)
         ("export", UiStage.Export),
         ("hud", UiStage.Hud),
-        ("ffb", UiStage.FfbTelemetry),
+        // (ffb: RenderWebsiteDetailScreenshots, with a fake force feedback stick and a running DCS session)
         ("vjoy", UiStage.VirtualJoystick),
         ("cockpits", UiStage.Cockpits),
         ("statistics", UiStage.Statistics),

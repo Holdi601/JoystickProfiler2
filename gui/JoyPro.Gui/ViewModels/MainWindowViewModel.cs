@@ -2139,6 +2139,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         UpdateRecordTargetContext();
         SyncModifierSelectionFromSelectedBind();
         OnAxisTuningBindSelectionChanged();
+        RebuildModifierInputChoices();
         OnDetentBindSelectionChanged();
     }
 
@@ -2706,6 +2707,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: N("Importing from DCS..."));
         if (result?.ExitCode == 0)
         {
+            NoteVirtualJoystickBack(result.StandardOutput);
             await ReportNewDuplicatesAsync(duplicatesBefore, T("The DCS import"));
             bool previousSuppress = suppressStageAutoRefresh;
             suppressStageAutoRefresh = true;
@@ -2759,6 +2761,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: N("Importing from IL-2..."));
         if (result?.ExitCode == 0)
         {
+            NoteVirtualJoystickBack(result.StandardOutput);
             await ReportNewDuplicatesAsync(duplicatesBefore, T("The IL-2 import"));
             bool previousSuppress = suppressStageAutoRefresh;
             suppressStageAutoRefresh = true;
@@ -2809,6 +2812,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         await AfterCommandListBuiltAsync(result, "StarCitizen");
         if (result?.ExitCode == 0)
         {
+            NoteVirtualJoystickBack(result.StandardOutput);
             await ReportNewDuplicatesAsync(duplicatesBefore, T("The Star Citizen import"));
             bool previousSuppress = suppressStageAutoRefresh;
             suppressStageAutoRefresh = true;
@@ -4252,7 +4256,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                     SaturationY = GetJsonNullableDouble(bindEl, "SaturationY"),
                     CurvatureCsv = string.Join(",", curvature.Select(v => v.ToString(CultureInfo.InvariantCulture))),
                     // Multi-bind: the relation's other inputs (MainWindowViewModel.MultiBind.cs).
-                    ExtraBinds = ParseExtraBinds(bindEl, relationName.Trim(), isAxis)
+                    ExtraBinds = WithMissingModifiers(ParseExtraBinds(bindEl, relationName.Trim(), isAxis), DisplayText.List(modifiersSummary))
                 });
             }
 
@@ -5461,6 +5465,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
 
         args.AddRange(modifierArgs);
+        args.AddRange(ModifierBindArgs(target));
         EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: N("Adding modifier..."));
         if (result?.ExitCode == 0)
         {
@@ -5488,6 +5493,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             args.Add("--all");
         else
             args.AddRange(toRemove);
+        args.AddRange(ModifierBindArgs(target));
         if (!await ConfirmDeleteAsync(toRemove.Count == 0 ? T("Remove every modifier from the bind of '{0}'?", target)
                     : toRemove.Count == 1 ? T("Remove the modifier '{0}' from the bind of '{1}'?", toRemove[0], target)
                     : T("Remove {0} modifiers from the bind of '{1}'?", toRemove.Count, target),
@@ -5517,7 +5523,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             return;
 
         EngineCommandResult? result = await RunEngineAsync(
-            ["binds", "modifier", "remove", target, "--all"],
+            ["binds", "modifier", "remove", target, "--all", .. ModifierBindArgs(target)],
 
             includeProfile: true,
             mutatesProfile: true,
@@ -5599,7 +5605,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         string reformer = BuildModifierReformerString(modifier, device, input, ModifierCreateInverted);
 
         EngineCommandResult? result = await RunEngineAsync(
-            ["binds", "modifier", "add", target, reformer],
+            ["binds", "modifier", "add", target, reformer, .. ModifierBindArgs(target)],
             includeProfile: true,
             mutatesProfile: true,
             busyLabel: N("Creating modifier..."));
@@ -5677,6 +5683,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         {
             List<string> args = ["binds", "modifier", "remove", relation];
             args.AddRange(modifiers.OrderBy(v => v, StringComparer.OrdinalIgnoreCase));
+            // Everywhere: off the relation's other inputs too.
+            args.AddRange(["--bind", "all"]);
             EngineCommandResult? result = await RunEngineAsync(
                 args,
                 includeProfile: true,

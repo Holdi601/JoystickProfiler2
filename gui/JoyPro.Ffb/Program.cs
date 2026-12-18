@@ -16,7 +16,7 @@ namespace JoyPro.Ffb;
 /// <remarks>
 /// JoyPro.Ffb devices [--json]
 ///     force feedback devices, their effects and force axes (read-only: nothing is acquired or sent)
-/// JoyPro.Ffb run --game DCS|IL2Game|IL2Korea|WarThunder [--sink directinput|dry] [--record file.jsonl]
+/// JoyPro.Ffb run --game G [--sink directinput|dry] [--record file.jsonl]
 ///                [--game-pid N] [--parent-pid N] [--protocol] [--config file] [--no-game-check]
 ///                [--port N] [--wt-url URL] [--duration seconds] [--no-status-file]
 ///     runs until the game exits, the parent (GUI) exits, stdin ends (--protocol), "stop", Ctrl+C, or --duration
@@ -80,11 +80,11 @@ internal static class Program
     private static int Help()
     {
         Console.WriteLine("JoyPro.Ffb devices [--json]");
-        Console.WriteLine("JoyPro.Ffb run --game DCS|IL2Game|IL2Korea|WarThunder [--sink directinput|dry] [--record file.jsonl] [--game-pid N] [--parent-pid N] [--protocol] [--config file] [--no-game-check] [--port N] [--wt-url URL] [--duration seconds] [--no-status-file] [--conditions combined|separate|restart]");
+        Console.WriteLine("JoyPro.Ffb run --game " + string.Join("|", TelemetryGame.All.Select(g => g.Id)) + " [--sink directinput|dry] [--record file.jsonl] [--record-pedals file.jsonl] [--game-pid N] [--parent-pid N] [--protocol] [--config file] [--no-game-check] [--port N] [--wt-url URL] [--xplane IP:PORT] [--elite-folder F] [--simconnect-dll F] [--bms-memory-prefix P] [--duration seconds] [--no-status-file] [--conditions combined|separate|restart]");
         Console.WriteLine("JoyPro.Ffb record --game " + string.Join("|", JoyPro.TelemetrySessions.TelemetryRecordingGames.All.Select(g => g.Id)) + " [--force] [--folder F] [--sample-hz N] [--no-raw] [--game-pid N] [--parent-pid N] [--protocol] [--no-game-check] [--duration seconds] [--port N] [--wt-url URL] [--xplane IP:PORT] [--elite-folder F] [--simconnect-dll F] [--recording-config file]");
         Console.WriteLine("JoyPro.Ffb preset [--out file]");
         Console.WriteLine("JoyPro.Ffb simulate --game DCS|IL2Game|IL2Korea|WarThunder --port N [--seconds S] [--rate Hz] [--gap-from S --gap-to S]");
-        Console.WriteLine("JoyPro.Ffb test [--device GUID] [--config file] [--sink directinput|dry] [--parent-pid N]   (stdin: invert X Y | push X|Y m | spring k cx cy | conditions combined|separate|restart | pos | stop | quit)");
+        Console.WriteLine("JoyPro.Ffb test [--device GUID] [--config file] [--sink directinput|dry] [--parent-pid N]   (stdin: invert X Y [swap] | push X|Y m | spring k cx cy | effect NAME [strength] | tour [NAMES] | conditions combined|separate|restart | pos | stop | quit)");
         return 1;
     }
 
@@ -96,6 +96,7 @@ internal static class Program
         if (Environment.GetEnvironmentVariable("JOYPRO_FFB_DRY") == "1")
             sink = "dry";
         void Say(string line) => Emit(true, line);
+        TestCommand.Config = config;
         if (sink == "dry")
         {
             using var dry = new DryFfbBackend(options.Value("--record"));
@@ -115,6 +116,7 @@ internal static class Program
 
         using var backend = new DirectInputFfbBackend(device, false, false) { Log = message => JoyProLog.Info("FfbTest", message) };
         using var inputs = new DirectInputInputs(device.InstanceGuid);
+        TestCommand.DeviceKey = device.InstanceToken;
         Say(HostProtocol.LogLine("test: " + device.Name));
         return TestCommand.Run(backend, inputs, ParseInt(options.Value("--parent-pid")), Say);
     }
@@ -196,6 +198,7 @@ internal static class Program
         JoyProLog.Info("Ffb", "Run: game " + game.Id + ", sink " + sink + ", config " + configPath + " (enabled " + config.Enabled + ", device '" + config.Device + "')" +
                               (protocol ? ", GUI protocol" : string.Empty));
         string deviceName;
+        var deviceKey = "";
         if (sink == "dry")
         {
             _backend = new DryFfbBackend(options.Value("--record"), clock);
@@ -206,7 +209,7 @@ internal static class Program
             if (!Environment.Is64BitProcess)
                 throw new ArgumentException("The DirectInput sink needs a 64-bit process.");
             var warnings = new List<string>();
-            var device = DirectInputFfb.Find(config.Device, warnings);
+            var device = DirectInputFfb.Find(config.Device, warnings, config.PedalDevice);
             if (device is null)
             {
                 JoyProLog.Warn("Ffb", "No force feedback device found" + (config.Device.Length > 0 ? " for " + config.Device : "") +
@@ -217,6 +220,7 @@ internal static class Program
                 return 2;
             }
 
+            deviceKey = device.InstanceToken;
             var (invertX, invertY) = config.InvertFor(device.InstanceToken);
             JoyProLog.Info("Ffb", "Device: " + device.Name + " " + device.InstanceToken + " (VID " + device.VendorId.ToString("X4", CultureInfo.InvariantCulture) +
                                   ", PID " + device.ProductId.ToString("X4", CultureInfo.InvariantCulture) + "), force axes " + string.Join(",", device.ForceAxes) +
@@ -224,6 +228,7 @@ internal static class Program
                                   (warnings.Count > 0 ? ", warnings: " + string.Join("; ", warnings) : string.Empty));
             _backend = new DirectInputFfbBackend(device, invertX, invertY)
             {
+                SwapAxes = config.DeviceFor(device.InstanceToken).SwapAxes,
                 // Device calls: the first ones (acquire, effects created) in full, then at most one line a second per kind.
                 Log = message => { if (JoyProLog.ShouldLog("ffb-device:" + message.Split(' ')[0], TimeSpan.FromSeconds(1))) JoyProLog.Debug("Ffb", message); }
             };
@@ -246,14 +251,30 @@ internal static class Program
             throw new ArgumentException("--sink directinput|dry");
         }
 
+        var (pedals, pedalKey) = sink == "directinput" ? OpenPedals(config, deviceKey, protocol)
+            : config.PedalDevice.Length > 0 ? (_pedalBackend = new DryFfbBackend(options.Value("--record-pedals"), clock), config.PedalDevice) : (null, "");
         var portText = options.Value("--port");
         var hostOptions = new TelemetryFfbHostOptions
         {
+            PedalBackend = pedals,
+            PedalDeviceKey = pedalKey,
+            PedalInputs = _pedalInputs,
+            ShareCentre = true,
             GamePid = ParseInt(options.Value("--game-pid")),
             IgnoreGameProcess = options.Has("--no-game-check"),
             PortOverride = portText is null ? null : ParseInt(portText),
             WarThunderUri = options.Value("--wt-url") is { } url ? new Uri(url) : null,
-            Inputs = _inputs
+            Inputs = _inputs,
+            DeviceKey = sink == "dry" ? config.Device : deviceKey,
+            Feed = new TelemetryFeedOptions
+            {
+                PollHz = TelemetryFfbHostOptions.FeedPollHz,
+                Port = portText is null ? null : ParseInt(portText),
+                XPlaneEndpoint = options.Value("--xplane") is { } xp ? System.Net.IPEndPoint.Parse(xp) : null,
+                EliteFolder = options.Value("--elite-folder"),
+                SimConnectDll = options.Value("--simconnect-dll"),
+                BmsMemoryPrefix = options.Value("--bms-memory-prefix")
+            }
         };
         var statusFile = options.Has("--no-status-file") ? null : TelemetryFfbPaths.StatusFile();
         _host = new TelemetryFfbHost(config, game, _backend, clock, hostOptions);
@@ -311,6 +332,39 @@ internal static class Program
         if (_backend is DryFfbBackend dry && !protocol)
             Console.WriteLine($"dry sink: {dry.ApplyCount} updates, {dry.StopAllCount} stop-all");
         return faulted ? 3 : 0;
+    }
+
+    private static IFfbBackend? _pedalBackend;
+    private static DirectInputInputs? _pedalInputs;
+
+    // The second device. Missing pedals do not stop the stick: a line in the log, and the stick runs alone.
+    private static (IFfbBackend? Backend, string Key) OpenPedals(TelemetryFfbConfig config, string stickKey, bool protocol)
+    {
+        if (config.PedalDevice.Length == 0)
+            return (null, "");
+        var device = DirectInputFfb.Find(config.PedalDevice);
+        if (device is null || device.InstanceToken.Equals(stickKey, StringComparison.OrdinalIgnoreCase))
+        {
+            var why = device is null
+                ? "The force feedback pedals are not connected: " + (config.PedalDeviceName.Length > 0 ? config.PedalDeviceName : config.PedalDevice)
+                : "The pedals and the stick are the same device; the stick uses it.";
+            JoyProLog.Warn("Ffb", why);
+            Emit(protocol, HostProtocol.LogLine(why));
+            return (null, "");
+        }
+
+        // Pedals that call their axis Y: driven as the pedals' one axis all the same.
+        if (!device.ForceAxes.Contains("X") && device.ForceAxes.Contains("Y"))
+            device = device with { ForceAxes = ["Pedals"] };
+        var settings = config.DeviceFor(device.InstanceToken);
+        _pedalBackend = new DirectInputFfbBackend(device, settings.InvertX, settings.InvertY)
+        {
+            SwapAxes = settings.SwapAxes,
+            Log = message => { if (JoyProLog.ShouldLog("ffb-pedals:" + message.Split(' ')[0], TimeSpan.FromSeconds(1))) JoyProLog.Debug("Ffb", "Pedals: " + message); }
+        };
+        _pedalInputs = new DirectInputInputs(device.InstanceGuid, device.OwnAxis ? device.FirstAxis : null);
+        JoyProLog.Info("Ffb", "Pedals: " + device.Name + " " + device.InstanceToken + ", force axes " + string.Join(",", device.ForceAxes));
+        return (_pedalBackend, device.InstanceToken);
     }
 
     private static Timer? WatchTimer;
@@ -415,9 +469,27 @@ internal static class Program
                             WatchTimer?.Change(Timeout.Infinite, Timeout.Infinite);
                             break;
                         case HostProtocol.Reload:
-                            _host?.Reload(TelemetryFfbConfig.Load(configPath));
+                            var reloaded = TelemetryFfbConfig.Load(configPath);
+                            foreach (var output in new[] { _backend, _pedalBackend })
+                            {
+                                if (output is not DirectInputFfbBackend { Info: var info } device)
+                                    continue;
+                                var directions = reloaded.DeviceFor(info.InstanceToken);
+                                device.SetDirections(directions.InvertX, directions.InvertY, directions.SwapAxes);
+                            }
+
+                            _host?.Reload(reloaded);
                             _host?.ReloadRecording(TelemetryRecordingConfig.Load(_recordingConfigPath));
                             _recordHost?.Reload(TelemetryRecordingConfig.Load(_recordingConfigPath));
+                            break;
+                        case HostProtocol.PauseOn:
+                            _host?.Pause(true);
+                            break;
+                        case HostProtocol.PauseOff:
+                            _host?.Pause(false);
+                            break;
+                        case HostProtocol.Rearm:
+                            _host?.Rearm();
                             break;
                         case HostProtocol.Stop:
                             RequestExit("stop requested");
@@ -520,6 +592,17 @@ internal static class Program
         catch (Exception ex)
         {
             JoyProLog.Warn("Ffb", "Stopping the recorder failed", ex);
+        }
+
+        try
+        {
+            _pedalBackend?.StopAll();
+            _pedalBackend?.Dispose();
+            _pedalInputs?.Dispose();
+        }
+        catch (Exception ex)
+        {
+            JoyProLog.Warn("Ffb", "Releasing the pedals failed", ex);
         }
 
         try

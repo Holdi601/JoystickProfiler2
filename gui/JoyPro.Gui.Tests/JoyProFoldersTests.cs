@@ -348,4 +348,56 @@ public sealed class JoyProFoldersTests : IDisposable
         MainWindowViewModel second = new(new NoviceGuiTests.NoviceFakeEngine(), new AxisTuningFakeCapture(), loadPersistedUiSettings: true);
         Assert.True(second.ExportKneeboardWithGames);
     }
+
+    // (2.7.16) A tester's PC let the app write in Documents and the engine not (Controlled folder access decides per
+    // program). The suggestion is the first folder both can write: the data folder, the user folder, %PUBLIC%.
+    [Fact]
+    public async Task SuggestedFolder_IsOneTheEngineCanWriteToo_ElseTheNextCandidate()
+    {
+        string old = BlockedOldFolder();
+        List<string> candidates = JoyProFolders.SafeFolderCandidates(JoyProFolderKind.Documents);
+        Assert.Equal(3, candidates.Count);
+        Assert.Equal(Path.GetFullPath(data).TrimEnd('\\'), Path.GetFullPath(candidates[0]).TrimEnd('\\'));
+        Assert.EndsWith(Path.Combine("Public", "JoyPro2"), candidates[2]);
+        Assert.Single(JoyProFolders.SafeFolderCandidates(JoyProFolderKind.Data));
+
+        // The engine may not write the data folder: the user folder.
+        ProbeEngine engine = new(candidates[0]);
+        MainWindowViewModel vm = Vm(engine);
+        Assert.Equal(candidates[1], await vm.SafeFolderAsync(JoyProFolderKind.Documents));
+        Assert.Equal(new[] { candidates[0], candidates[1] }, engine.Probed);
+
+        // The app may not write the user folder either: %PUBLIC%.
+        Func<string, FolderProbe>? before = JoyProFolders.ProbeOverride;
+        JoyProFolders.ProbeOverride = folder => string.Equals(folder, candidates[1], StringComparison.OrdinalIgnoreCase)
+            ? new FolderProbe { Folder = folder, Problem = "blocked", ErrorCode = 2 }
+            : before!(folder);
+        Assert.Equal(candidates[2], await vm.SafeFolderAsync(JoyProFolderKind.Documents));
+
+        // The engine refuses every one: no suggestion (the question then offers "Pick another folder...").
+        engine.Refused.AddRange(candidates);
+        Assert.Null(await vm.SafeFolderAsync(JoyProFolderKind.Documents));
+        Assert.True(Directory.Exists(old));
+    }
+
+    // Answers "engine folders probe" (blocked for the refused folders), everything else like the novice fake.
+    private sealed class ProbeEngine(params string[] refused) : IEngineCliClient
+    {
+        private readonly NoviceGuiTests.NoviceFakeEngine inner = new();
+        public List<string> Refused { get; } = [.. refused];
+        public List<string> Probed { get; } = [];
+
+        public Task<JoyPro.Gui.Models.EngineCommandResult> RunAsync(string engineExePath, IReadOnlyList<string> arguments, CancellationToken cancellationToken = default)
+        {
+            if (arguments.Count < 2 || arguments[0] != "folders")
+                return inner.RunAsync(engineExePath, arguments, cancellationToken);
+            List<string> lines = [];
+            foreach (string folder in arguments.Skip(2).Where(a => !a.StartsWith("--", StringComparison.Ordinal)))
+            {
+                Probed.Add(folder);
+                lines.Add((Refused.Contains(folder, StringComparer.OrdinalIgnoreCase) ? "blocked " : "ok ") + folder);
+            }
+            return Task.FromResult(new JoyPro.Gui.Models.EngineCommandResult { ExitCode = lines.Any(l => l.StartsWith("blocked", StringComparison.Ordinal)) ? 1 : 0, StandardOutput = string.Join("\n", lines), Arguments = arguments });
+        }
+    }
 }

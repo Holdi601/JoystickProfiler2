@@ -136,6 +136,10 @@ public sealed partial class MainWindowViewModel
                 : T("In {0}, both buttons do {1}. Usually only one of them is wanted.", PlanesWords(game, actions[0].Planes), CommandWords(actions[0].Title, actions[0].Unknown)))
             : T("These buttons send the same {0} commands to the game (aircraft below). Usually only one of them is wanted.", actions.Count);
         List<CheckTableRow> rows = actions.Select(a => new CheckTableRow { Left = PlanesWords(game, a.Planes), Right = CommandWords(a.Title, a.Unknown), IsUnknown = a.Unknown }).ToList();
+        // They do exactly the same on different inputs (one function on two sticks): that is one relation with two inputs.
+        string joinInto = ReadJsonString(g, "JoinInto");
+        if (joinInto.Length > 0)
+            sentence = T("These relations do exactly the same. Want it on all of these buttons? Make them one relation.");
         List<string> relationNames = sides.Select(s => s.Relation).ToList();
         if (ReadJsonBool(g, "Kept"))
             return IgnoredCard("duplicates", "warning", title, buttons, sentence, rows, T("Aircraft"), T("Command"), keys, game, relationNames, allPlanes);
@@ -185,6 +189,17 @@ public sealed partial class MainWindowViewModel
         CheckFix? recommended = recommendedChoice != null
             ? new CheckFix { Text = recommendedChoice.KeepText, Tip = recommendedChoice.Tip, Command = recommendedChoice.KeepCommand, IsRecommended = true }
             : suggestOff ? switchOff : null;
+        if (joinInto.Length > 0)
+        {
+            recommended = new CheckFix
+            {
+                Text = T("Make them one relation"),
+                Tip = T("'{0}' gets every input of these relations, each with its modifiers; the other relations go. The buttons do the same in the game as before. Ctrl+Z undoes it.", joinInto),
+                Command = new AsyncRelayCommand(() => JoinInputsAsync(joinInto)),
+                IsRecommended = true
+            };
+            recommendedChoice = null;
+        }
         List<CheckFix> fixes = choices.Where(c => !ReferenceEquals(c, recommendedChoice)).Select(c => new CheckFix { Text = c.KeepText, Tip = c.Tip, Command = c.KeepCommand }).ToList();
         fixes.Add(ignore);
         List<CheckFix> more = [];
@@ -288,11 +303,72 @@ public sealed partial class MainWindowViewModel
             busyLabel: N("Looking at buttons that do two things..."), forceText: false, background: true);
         string output = result == null || result.ExitCode != 0 ? string.Empty : result.StandardOutput;
         string sort = CheckSortRule;
+        // The cards name an input that lost its modifier: that needs the binds (not read yet when the Check runs first).
+        if (allBinds.Count == 0 && output.Contains("\"Sides\"", StringComparison.Ordinal))
+            await RefreshBindsAsync();
+        bareInputs = FindBareInputs();
         ConflictData data = await Task.Run(() => ParseConflicts(output));
         ApplyConflictData(data, sort);
     }
 
-    public void ApplyConflicts(string output) => ApplyConflictData(ParseConflicts(output), CheckSortRule);
+    public void ApplyConflicts(string output)
+    {
+        bareInputs = FindBareInputs();
+        ApplyConflictData(ParseConflicts(output), CheckSortRule);
+    }
+
+    // An input that works without a modifier another input of its relation has (the usual reason why a button that "has a
+    // modifier" still does two things). Number as the engine counts: 1 = the main input.
+    private sealed record BareInput(string Relation, int Number, string Device, string Input, IReadOnlyList<string> Modifiers, IReadOnlyList<string> Missing);
+
+    // Taken on the UI thread; the cards are built on another one.
+    private List<BareInput> bareInputs = [];
+
+    private List<BareInput> FindBareInputs()
+    {
+        List<BareInput> found = [];
+        foreach (BindListItem bind in allBinds.Where(b => b.HasExtraBinds))
+        {
+            List<BindListItem> inputs = bind.AllInputs().Where(i => i.HasBind).ToList();
+            foreach (BindListItem input in inputs)
+            {
+                // The first other input (the main one first) with a modifier this one has not.
+                List<string>? missing = inputs.Select(o => o.ModifierList.Except(input.ModifierList, StringComparer.OrdinalIgnoreCase).ToList()).FirstOrDefault(m => m.Count > 0);
+                if (missing != null)
+                    found.Add(new BareInput(bind.RelationName, input.InputNumber, input.Device.Trim(), input.Input.Trim(), input.ModifierList, missing));
+            }
+        }
+        return found;
+    }
+
+    private BareInput? BareInputOn(string relation, string device, string input, IReadOnlyList<string> modifiers) =>
+        bareInputs.FirstOrDefault(e => string.Equals(e.Relation, relation, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(e.Device, device.Trim(), StringComparison.OrdinalIgnoreCase) && string.Equals(e.Input, input.Trim(), StringComparison.OrdinalIgnoreCase) &&
+            new HashSet<string>(e.Modifiers, StringComparer.OrdinalIgnoreCase).SetEquals(modifiers));
+
+    private async Task GiveMissingModifiersAsync(BareInput input)
+    {
+        List<string> args = ["binds", "modifier", "add", input.Relation, .. BuildModifierAddArguments(input.Missing),
+            "--bind", input.Number.ToString(System.Globalization.CultureInfo.InvariantCulture)];
+        EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: N("Adding modifier..."));
+        if (result?.ExitCode != 0)
+            return;
+        await RefreshBindsAndModifiersAfterChangeAsync();
+        await AfterDuplicatesChangedAsync();
+        StatusText = T("This button runs '{0}' only with {1} held now. Ctrl+Z undoes it.", input.Relation, string.Join(" + ", input.Missing));
+    }
+
+    // Relations that do exactly the same on different inputs become one relation with all the inputs.
+    internal async Task JoinInputsAsync(string relation)
+    {
+        EngineCommandResult? result = await RunEngineAsync(["relations", "join-inputs", "--relation", relation, "--apply"],
+            includeProfile: true, mutatesProfile: true, busyLabel: N("Making one relation..."), forceText: false);
+        if (result == null || result.ExitCode != 0)
+            return;
+        await RefreshBindsAndModifiersAfterChangeAsync();
+        await AfterDuplicatesChangedAsync();
+        StatusText = T("'{0}' has all the inputs now, each with its modifiers. Ctrl+Z undoes it.", relation);
+    }
 
     private sealed class ConflictData
     {
@@ -451,6 +527,18 @@ public sealed partial class MainWindowViewModel
         string shownAgain = group.Any(g => g.ShownAgain)
             ? ShownAgainWords(true, first.Sides.Where(s => joined.Contains(s.Relation)).Select(s => CommandsWords(s.Actions)).ToList())
             : string.Empty;
+        // An input without the modifier of the relation's other input: give it that modifier, and the button does one thing again.
+        BareInput? bare = relations.Select(r => BareInputOn(r, first.Device, first.Input, first.Modifiers)).FirstOrDefault(e => e != null);
+        string missing = bare == null ? string.Empty : string.Join(" + ", bare.Missing);
+        CheckFix? recommended = bare == null ? null : new CheckFix
+        {
+            Text = T("Run '{0}' only with {1} held", bare.Relation, missing),
+            Tip = T("The other input of '{0}' needs {1} held, this one does not. It gets {1} too. Ctrl+Z undoes it.", bare.Relation, missing),
+            Command = new AsyncRelayCommand(() => GiveMissingModifiersAsync(bare)),
+            IsRecommended = true
+        };
+        if (bare != null)
+            sentence += " " + T("The other input of '{0}' needs {1} held, this one does not.", bare.Relation, missing);
         List<CheckFix> fixes = relations.Select(r => new CheckFix
         {
             Text = T("Keep only '{0}' on this button", r),
@@ -489,6 +577,7 @@ public sealed partial class MainWindowViewModel
             Rows = rows,
             RowsHeaderLeft = T("Aircraft"),
             RowsHeaderRight = T("Commands on this button"),
+            Recommended = recommended,
             Fixes = fixes,
             MoreFixes = more,
             OpenButtons = first.Sides.Select(s => OpenFix(s.Relation, button, game, s.Actions.Select(a => a.Id).ToList(), planes)).ToList(),

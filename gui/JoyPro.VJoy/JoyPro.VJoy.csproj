@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>JoyPro.VJoy</RootNamespace>
     <AssemblyName>JoyPro.VJoy</AssemblyName>
-    <Version>2.7.15</Version>
+    <Version>2.7.16</Version>
     <IsPackable>false</IsPackable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
@@ -34,5 +34,7 @@
     <Compile Include="..\..\engine\VJoy\VirtualFunctions.cs" Link="Functions\VirtualFunctions.cs" />
     <Compile Include="..\..\engine\VJoy\VirtualFunctionRuntime.cs" Link="Functions\VirtualFunctionRuntime.cs" />
     <Compile Include="..\..\engine\AxisTuning.cs" Link="Functions\AxisTuning.cs" />
+    <!-- How far force feedback moves the stick by itself (the game's trim, the autopilot). -->
+    <Compile Include="..\JoyPro.Ffb.Core\Output\StickCentreShare.cs" Link="StickCentreShare.cs" />
   </ItemGroup>
 </Project>

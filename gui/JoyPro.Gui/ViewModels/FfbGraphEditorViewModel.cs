@@ -73,6 +73,8 @@ public sealed partial class FfbGraphEditorViewModel : ObservableObject
         new(NodeKind.Spring, "Effect", "Spring"),
         new(NodeKind.Damper, "Effect", "Damper"),
         new(NodeKind.Friction, "Effect", "Friction"),
+        new(NodeKind.Inertia, "Effect", "Inertia (stick weight)"),
+        new(NodeKind.GameCentre, "Effect", "Virtual joystick: movement of the game"),
         new(NodeKind.Periodic, "Effect", "Periodic (vibration, pulses)")
     ];
 
@@ -731,6 +733,8 @@ public sealed partial class FfbGraphEditorViewModel : ObservableObject
     {
         (ConstantForceNode, nameof(ConstantForceNode.Negative)) => "Invert direction (push the other way)",
         (SpringNode, nameof(SpringNode.InvertCentre)) => "Invert centre (trim moves the other way)",
+        (GameCentreNode, nameof(GameCentreNode.Tolerance)) => "Lag that does not count as a push (fraction of the travel)",
+        (SpringNode, nameof(SpringNode.DeadBand)) => "Loose centre (fraction of the travel)",
         (InvertNode, nameof(InvertNode.Enabled)) => "Invert (flip the direction)",
         (TrimNode, nameof(TrimNode.InvertX)) => "Invert left/right trim buttons",
         (TrimNode, nameof(TrimNode.InvertY)) => "Invert up/down trim buttons",

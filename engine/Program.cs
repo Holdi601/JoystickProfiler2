@@ -167,6 +167,33 @@ namespace JoyPro.Engine
             }
         }
 
+        // engine folders probe <folder> ...: makes a missing folder, writes and deletes a small file in each (the same check
+        // as the GUI's). JSON list of {Folder, Ok, Problem, Detail}, or one line per folder with --text. Exit code 0 when
+        // every folder can be written, else 1.
+        private static int RunFoldersProbe(List<string> args, bool textOutput)
+        {
+            List<string> rest = (args ?? new List<string>()).ToList();
+            if (rest.Count < 2 || !string.Equals(rest[0], "probe", StringComparison.OrdinalIgnoreCase))
+            {
+                Console.Error.WriteLine("engine error: use engine folders probe <folder> [<folder> ...].");
+                return 1;
+            }
+            List<JoyPro.Logging.FolderProbe> probes = rest.Skip(1).Select(JoyPro.Logging.JoyProLocations.Probe).ToList();
+            if (textOutput)
+            {
+                foreach (JoyPro.Logging.FolderProbe probe in probes)
+                    Console.WriteLine((probe.Ok ? "ok" : probe.Problem) + " " + probe.Folder);
+            }
+            else
+            {
+                Console.WriteLine(new JavaScriptSerializer().Serialize(probes.Select(p => new Dictionary<string, object>
+                {
+                    ["Folder"] = p.Folder, ["Ok"] = p.Ok, ["Problem"] = p.Problem, ["Detail"] = p.Detail
+                }).ToList()));
+            }
+            return probes.All(p => p.Ok) ? 0 : 1;
+        }
+
         // Unexpected engine errors land next to the GUI's crash reports (%LOCALAPPDATA%\JoyPro2\CrashReports, or
         // JOYPRO_DATA_DIR), where the GUI offers to report them.
         private static string WriteCrashReport(Exception exception, string[] args)
@@ -478,6 +505,11 @@ namespace JoyPro.Engine
                 case "sync":
                     exitCode = Measure("command.execute", () => RunSync(command, outPath, textOutput));
                     break;
+                // engine folders probe <folder> [<folder> ...]: can the engine write there? (The GUI asks before it suggests
+                // a folder: Controlled folder access decides per program, the GUI may write where the engine may not.)
+                case "folders":
+                    exitCode = Measure("command.execute", () => RunFoldersProbe(command, textOutput));
+                    break;
                 // engine support bundle [--game <id>] [--days N] [--include-profile true|false] [--list] --out <zip> | unpack <zip> --to <folder>: the support file (EngineSupportBundle).
                 case "support":
                     exitCode = Measure("command.execute", () =>
@@ -536,6 +568,10 @@ namespace JoyPro.Engine
                 vjoyScope.Dispose();
                 Games.GameDeviceDirectory.EndRunReading();
             }
+            // What this export wrote with the virtual joystick: an import into a new profile brings it back.
+            if (exitCode == 0 && command.Count > 0 && string.Equals(command[0], "export", StringComparison.OrdinalIgnoreCase) &&
+                !command.Any(c => string.Equals(c, "--dry-run", StringComparison.OrdinalIgnoreCase)))
+                VJoy.VJoyExportRecord.Remember(BackupGame(area));
             // The files the run changed (stamps after writing); a failed run prints its environment and files.
             GameBackups.Flush();
             EngineDiagnostics.EndRun(exitCode);
@@ -7456,6 +7492,16 @@ namespace JoyPro.Engine
             string bindQuery = args[1];
             List<string> modifierInputs = args.Skip(2).ToList();
             bool clearAll = PopFlag(modifierInputs, "--all");
+            // --bind <n>|all: which input of the relation (multi-bind; 1 = the main bind, the default).
+            string bindNumberRaw;
+            try
+            {
+                bindNumberRaw = PopOptionValue(modifierInputs, "--bind");
+            }
+            catch (ArgumentException ex) when (!IsMissingOptionValue(ex))
+            {
+                return Fail(WriteProblems.Text(ex));
+            }
 
             if (modifierInputs.Any(v => v.StartsWith("--", StringComparison.Ordinal)))
                 return Fail("Unknown binds modifier option(s): " + string.Join(" ", modifierInputs.Where(v => v.StartsWith("--", StringComparison.Ordinal))));
@@ -7470,8 +7516,12 @@ namespace JoyPro.Engine
             Bind bind = InternalDataManagement.AllBinds[relationName];
             if (bind == null)
                 return Fail("Bind payload is null for relation: " + relationName);
-            if (bind.AllReformers == null)
-                bind.AllReformers = new List<string>();
+            List<Bind> targets;
+            string targetsError;
+            if (!TryModifierTargets(relationName, bind, bindNumberRaw, out targets, out targetsError))
+                return Fail(targetsError);
+            foreach (Bind target in targets.Where(t => t.AllReformers == null))
+                target.AllReformers = new List<string>();
 
             switch (operation)
             {
@@ -7481,11 +7531,13 @@ namespace JoyPro.Engine
                         if (modifiersToAdd.Count == 0)
                             return Fail("binds modifier add requires at least one modifier.");
 
-                        for (int i = 0; i < modifiersToAdd.Count; i++)
+                        foreach (Bind target in targets)
                         {
-                            string reformer = modifiersToAdd[i];
-                            if (!bind.AllReformers.Any(existing => string.Equals(existing, reformer, StringComparison.OrdinalIgnoreCase)))
-                                bind.AllReformers.Add(reformer);
+                            foreach (string reformer in modifiersToAdd)
+                            {
+                                if (!target.AllReformers.Any(existing => string.Equals(existing, reformer, StringComparison.OrdinalIgnoreCase)))
+                                    target.AllReformers.Add(reformer);
+                            }
                         }
                         break;
                     }
@@ -7493,7 +7545,8 @@ namespace JoyPro.Engine
                     {
                         if (clearAll)
                         {
-                            bind.AllReformers.Clear();
+                            foreach (Bind target in targets)
+                                target.AllReformers.Clear();
                         }
                         else
                         {
@@ -7505,13 +7558,9 @@ namespace JoyPro.Engine
                                 modifiersToRemove.Select(ModifierNameFromReformer),
                                 StringComparer.OrdinalIgnoreCase);
 
-                            for (int i = bind.AllReformers.Count - 1; i >= 0; i--)
-                            {
-                                string existing = bind.AllReformers[i];
-                                string existingName = ModifierNameFromReformer(existing);
-                                if (removalNames.Contains(existingName) || modifiersToRemove.Any(r => string.Equals(r, existing, StringComparison.OrdinalIgnoreCase)))
-                                    bind.AllReformers.RemoveAt(i);
-                            }
+                            foreach (Bind target in targets)
+                                target.AllReformers.RemoveAll(existing => removalNames.Contains(ModifierNameFromReformer(existing)) ||
+                                    modifiersToRemove.Any(r => string.Equals(r, existing, StringComparison.OrdinalIgnoreCase)));
                         }
                         break;
                     }
@@ -7527,6 +7576,33 @@ namespace JoyPro.Engine
             InternalDataManagement.ResyncRelations();
             InternalDataManagement.RecalcFigures();
             return ShowBind(new List<string> { "show", relationName }, outPath, textOutput);
+        }
+
+        // The binds a modifier change works on: the main bind (no --bind, or 1), input n, or every input of the relation.
+        private static bool TryModifierTargets(string relationName, Bind main, string bindNumberRaw, out List<Bind> targets, out string error)
+        {
+            targets = new List<Bind> { main };
+            error = null;
+            string raw = (bindNumberRaw ?? string.Empty).Trim();
+            if (raw.Length == 0 || raw == "1")
+                return true;
+            Relation relation;
+            InternalDataManagement.AllRelations.TryGetValue(relationName, out relation);
+            if (string.Equals(raw, "all", StringComparison.OrdinalIgnoreCase))
+            {
+                targets.AddRange(MultiBind.Extras(relation));
+                return true;
+            }
+            if (relation == null)
+            {
+                error = "Relation not found: " + relationName;
+                return false;
+            }
+            int index;
+            if (!TryExtraIndex(relation, raw, out index, out error))
+                return false;
+            targets = new List<Bind> { MultiBind.Extras(relation)[index] };
+            return true;
         }
 
         private static int ListBindModifiers(List<string> args, string outPath, bool textOutput)
@@ -15512,6 +15588,7 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine sync diff --game <id> [--path <config>]   (what the game changed that JoyPro manages, compared with the profile: added, removed, changed-tuning, changed-modifiers, with candidate relations)");
             Console.WriteLine("  engine sync apply --game <id> --choices <file.json> [--path <config>]   (per change id: Target = relation name, \"new\" (+ Name) or \"ignore\"; then the config counts as known)");
             Console.WriteLine("  engine sync pending --game <id> [--path <config>]   (what you changed in JoyPro since the last export of the game and the game does not have yet: an import before the next export brings the old binds back)");
+            Console.WriteLine("  engine folders probe <folder> [<folder> ...]   (can the engine write there: makes a missing folder, writes and deletes a small file; JSON Folder/Ok/Problem/Detail per folder, or one line each with --text; exit code 1 when one cannot be written)");
             Console.WriteLine("  engine support bundle [--game <id>] [--days <n>] [--include-profile true|false] [--history-cap-mb <n>] [--list] --out <file.zip>   (the support file: logs (at least 14 days, back to the profile's oldest history version, at most 100 MB), errors, JoyPro's settings and state, devices with vJoy/HidHide, the games' environment, backups and JoyPro's copies of their config files; with --profile and --include-profile true (the default then) also the open profile, its history, the games' current bind files and JoyPro 1's profiles (Documents\\JoyPro); user folder replaced, nothing uploaded; --list only shows the contents)");
             Console.WriteLine("  engine support unpack <file.zip> --to <folder>   (unpacks a support file someone sent: the profile to <folder>\\profile, its history where profile history restore finds it with JOYPRO_DATA_DIR=<folder>\\data)");
             Console.WriteLine("  engine vjoy status   (virtual joystick mode: vJoy and HidHide installed, vJoy devices, HidHide state and JoyPro's session, games native/virtual, the mapping table, what vJoy must offer; read-only)");
@@ -15790,13 +15867,13 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine binds set <bind-or-relation> [--device <name>] [--input <value>] [--format dcs|il2] [--modifier <name>] [--clear-modifiers] [--clear-input] [--inverted true|false] [--slider true|false] [--curvature <csv>] [--deadzone <value>] [--saturation-x <value>] [--saturation-y <value>] [--double-tap true|false]");
             Console.WriteLine("  engine binds clear <bind-or-relation> [--input-only]");
             Console.WriteLine("  engine binds extra list <relation>   (changes not with --multi-bind off: the relation's inputs numbered as the pages show them, 1 = the main bind, 2.. = the other inputs, each with its own device, input, modifiers and axis tuning)");
-            Console.WriteLine("  engine binds extra add <relation> --device <name> --input <value> [--format dcs|il2] [--modifier <name>]... [--copy-tuning true|false] [--inverted true|false] [--slider true|false] [--deadzone <v>] [--saturation-x <v>] [--saturation-y <v>] [--curvature <v>]   (another input that does the same; an axis starts with the main bind's tuning unless --copy-tuning false; a relation without a bind gets it as its bind)");
-            Console.WriteLine("  engine binds extra set <relation> <n> [--device <name>] [--input <value>] [--format dcs|il2] [--modifier <name>]... [--clear-modifiers] [--inverted true|false] [--slider true|false] [--deadzone <v>] [--saturation-x <v>] [--saturation-y <v>] [--curvature <v>]   (changes input n (2 or more); scoped axis tuning of it: binds tuning set <relation> --bind <n>)");
+            Console.WriteLine("  engine binds extra add <relation> --device <name> --input <value> [--format dcs|il2] [--modifier <name>]... [--copy-modifiers true|false] [--clear-modifiers] [--copy-tuning true|false] [--inverted true|false] [--slider true|false] [--deadzone <v>] [--saturation-x <v>] [--saturation-y <v>] [--curvature <v>]   (another input that does the same; it takes the main bind's modifiers unless --copy-modifiers false or --modifier; an axis starts with the main bind's tuning unless --copy-tuning false; a relation without a bind gets it as its bind)");
+            Console.WriteLine("  engine binds extra set <relation> <n> [--device <name>] [--input <value>] [--format dcs|il2] [--modifier <name>]... [--clear-modifiers] [--copy-modifiers true] [--inverted true|false] [--slider true|false] [--deadzone <v>] [--saturation-x <v>] [--saturation-y <v>] [--curvature <v>]   (--copy-modifiers true: the main bind's modifiers; changes input n (2 or more); scoped axis tuning of it: binds tuning set <relation> --bind <n>)");
             Console.WriteLine("  engine binds extra remove <relation> <n>|--all   (works also with --multi-bind off)");
             Console.WriteLine("  engine binds extra move <relation> <n> --to <m> | --to-relation <name>   (--to 1 makes it the main bind and the main bind takes its place; --to-relation moves the input to another relation of the same kind)");
             Console.WriteLine("  engine binds modifier list [bind-or-relation]");
-            Console.WriteLine("  engine binds modifier add <bind-or-relation> <mod1> [mod2] [...]");
-            Console.WriteLine("  engine binds modifier remove <bind-or-relation> <mod1> [mod2] [...] [--all]");
+            Console.WriteLine("  engine binds modifier add <bind-or-relation> <mod1> [mod2] [...] [--bind <n>|all]   (--bind: input n of the relation, or every input; without it the main input)");
+            Console.WriteLine("  engine binds modifier remove <bind-or-relation> <mod1> [mod2] [...] [--all] [--bind <n>|all]");
             Console.WriteLine("  engine binds modifier rename <old-modifier> <new-modifier> [bind-or-relation]");
             Console.WriteLine("  engine ffb models");
             Console.WriteLine("  engine ffb show [--device <device>] [--game <game>] [--plane <plane>]");
@@ -15805,9 +15882,9 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine ffb telemetry status   (JoyPro's telemetry force feedback: settings, game setup, process, last status)");
             Console.WriteLine("  engine ffb telemetry effects");
             Console.WriteLine("  engine ffb telemetry config show");
-            Console.WriteLine("  engine ffb telemetry config set [--game DCS|IL2Game|IL2Korea|WarThunder] [--plane <aircraft>] [--effect <name>] | [--device {guid}] --param <key>=<value>...   (keys: global enabled, device, device-name, strength, max-force, invert-x, invert-y, tick-rate, timeout, centring-spring, centring-stiffness; --device invert-x, invert-y; --game enabled, port, graph, strength, url, poll-hz; --plane graph, strength; --effect enabled, strength)");
+            Console.WriteLine("  engine ffb telemetry config set [--game DCS|IL2Game|IL2Korea|WarThunder|MSFS2024|MSFS2020|XPlane12|XPlane11|FalconBMS|EliteDangerous] [--plane <aircraft>] [--effect <name>] | [--device {guid}] --param <key>=<value>...   (keys: global enabled, device, device-name, strength, max-force, invert-x, invert-y, tick-rate, timeout, centring-spring, centring-stiffness, max-vibration, soft-start, safety-stop, pause-device, pause-button, pedal-device, pedal-device-name, pedal-strength; --device invert-x, invert-y, swap-axes, min-force; --game enabled, port, graph, strength, url, poll-hz; --plane graph, strength, feel (auto|cable|hydraulic|flybywire|helicopter); --effect enabled, strength)");
             Console.WriteLine("  engine ffb telemetry config clear [--game <game>] [--plane <aircraft>] [--effect <name>] | [--device {guid}]");
-            Console.WriteLine("  engine ffb telemetry setup dcs|il2|il2korea|warthunder [--remove] [--dry-run] [--path <Saved Games\\DCS | IL-2 folder | startup.cfg>]   (DCS Hooks script / IL-2 startup.cfg telemetry target; backed up)");
+            Console.WriteLine("  engine ffb telemetry setup dcs|il2|il2korea [--remove] [--dry-run] [--path <Saved Games\\DCS | IL-2 folder | startup.cfg>]   (DCS Hooks script / IL-2 startup.cfg telemetry target; backed up)");
             Console.WriteLine("  engine telemetry games   (telemetry recording, docs/telemetry-recording.md: the games, what JoyPro listens to, ACMI possible)");
             Console.WriteLine("  engine telemetry config show");
             Console.WriteLine("  engine telemetry config set [--game <game>] --param enabled|folder|max-total-mb|keep-days|sample-hz|keep-raw|session-timeout=<value>...");

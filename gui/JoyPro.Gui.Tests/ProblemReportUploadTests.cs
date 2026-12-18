@@ -133,6 +133,77 @@ public sealed class ProblemReportUploadTests : IDisposable
         Assert.Equal("offline", (await ProblemReportUpload.SendAsync(Zip(), "x")).Stopped);
     }
 
+    // A report without words: JoyPro asks for a description first ("Send anyway" still sends), not after a crash.
+    [Fact]
+    public async Task SendReport_WithoutADescription_AsksForOne_UnlessJoyProCrashed()
+    {
+        AutoReportSender.RelayUrlOverride = "http://localhost:" + FakeReleaseFeed.FreePort() + "/report";
+        SupportFileTests.BundleFakeEngine engine = new();
+        MainWindowViewModel vm = new(engine, new AxisTuningFakeCapture(), loadPersistedUiSettings: false) { EnginePath = typeof(MainWindowViewModel).Assembly.Location };
+        List<ConfirmRequest> asked = [];
+        vm.ConfirmHandler = request =>
+        {
+            asked.Add(request);
+            request.SecondaryChosen = request.SecondaryLabel.Length > 0;      // "Write a description"
+            return Task.FromResult(true);
+        };
+        List<string> uploaded = [];
+        vm.ProblemUploadOverride = (zip, text, progress) =>
+        {
+            uploaded.Add(zip);
+            return Task.FromResult(new ProblemUploadResult { Issue = 78, FileId = "r-20261218-0123456789ab" });
+        };
+        bool focused = false;
+        vm.ProblemDescriptionFocusRequested += () => focused = true;
+        try
+        {
+            foreach (string thin in new[] { "", "   ", "bug", "Watcher: help", "doesnt work!!" })
+            {
+                vm.ProblemDescription = thin;
+                Assert.True(vm.ProblemDescriptionTooThin(), thin);
+            }
+
+            vm.ProblemDescription = "";
+            await vm.SendProblemReportCommand.ExecuteAsync(null);
+            Assert.Single(asked);
+            Assert.Contains("helps us hardly", asked[0].Message, StringComparison.Ordinal);
+            Assert.Equal("Write a description", asked[0].SecondaryLabel);
+            Assert.True(asked[0].SecondaryIsPrimary);
+            Assert.Empty(uploaded);
+            Assert.True(focused);
+            Assert.Contains("box above", vm.ProblemReportStatus, StringComparison.Ordinal);
+
+            // "Send anyway": it goes out (the next question is the usual one about what goes in)
+            asked.Clear();
+            vm.ConfirmHandler = request =>
+            {
+                asked.Add(request);
+                return Task.FromResult(true);
+            };
+            await vm.SendProblemReportCommand.ExecuteAsync(null);
+            Assert.Equal(2, asked.Count);
+            Assert.Single(uploaded);
+
+            // a real description: no extra question
+            asked.Clear();
+            vm.ProblemDescription = "Export to DCS lost my binds";
+            Assert.False(vm.ProblemDescriptionTooThin());
+            await vm.SendProblemReportCommand.ExecuteAsync(null);
+            Assert.Single(asked);
+
+            // after a crash the crash report says it: no question either
+            vm.ProblemDescription = "";
+            vm.ReportLastCrashCommand.Execute(null);
+            vm.ProblemDescription = "";
+            Assert.False(vm.ProblemDescriptionTooThin());
+        }
+        finally
+        {
+            foreach (string zip in uploaded.Where(File.Exists))
+                File.Delete(zip);
+        }
+    }
+
     // The button: the confirm dialog says what goes in and that it goes privately to the developer (with the
     // automatic reports off: that this one report is sent once), then the status line names the issue. A failed
     // upload shows the issue page as the fallback.

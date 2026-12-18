@@ -65,6 +65,30 @@ always holds your real devices. If the table needs a new slot during an export, 
 device is missing (not configured, or DirectInput does not list it), the export stops with a message instead of writing
 binds nobody can use.
 
+#### Import into a new profile (2.7.16)
+
+A game's files only say "vJoy Device, button 7". Which stick that is, the game's mode, the virtual functions and the
+modes live in the profile. So every export of a game that uses the virtual joystick also writes a record:
+`<data>\VirtualJoystick\exports\<game>.json` (`engine/VJoy/VJoyExportRecord.cs`: mode, whole table, the game's Xbox
+table, functions, modes, the vJoy devices' names and the names the user gave the devices). A native export of the game
+deletes it.
+
+An import or scan of a game whose mode nobody chose in the profile (or which is set to native) reads the record:
+
+- The vJoy device is read even when `--vjoy-tunnel` would leave it out, and binds on mapped slots go back to the
+  physical inputs. vJoy does not have to be there; the record knows its device names at the export.
+- A profile that has nothing of the game and no mode chosen for it also gets the mode, table, functions, modes and
+  device names. The result says so in its warnings.
+- A profile that has relations of the game, or whose user set it to native, keeps its choice; only the binds come back
+  (on the real devices). `vjoy mode <game> native` is stored as a word for this (before 2.7.16 it was "no entry").
+- Nothing is brought back when no imported bind is on a virtual device (another folder than the one of that export).
+- A record of Native + functions is used only for a profile that takes the mode: without the functions their vJoy
+  outputs mean nothing.
+
+Limits: the record is per PC and data folder; on another PC only the profile file brings everything. Exports of older
+versions have no record. Tests: `vjoy.ps1` 3b (DCS: binds, second input, modifiers, curves, groups, names, function,
+modes, the same files on the next export; vJoy missing; friend's folder; native chosen) and 3c (IL-2, War Thunder).
+
 The vJoy device's identity in the games is its DirectInput name (`vJoy Device {GUID}`); vJoy numbers its devices by
 HID collection (`&col01` = the first configured device). Games that tell devices apart only by name (for example
 WARDOGS, Arma Reforger) cannot tell several vJoy devices apart: keep such games within one vJoy device.
@@ -683,6 +707,11 @@ JoyPro.VJoy bench [--functions 50] [--rate Hz] [--seconds 10] [--sources 4]   (t
   live view is on), `fn <id> <first input 0..1000> <state> <outputs on, bit mask>` per virtual function (15/s while the
   live view is on), `error ...`, `exit <reason>`. The ready line says `functions=<n>` (and `keys=on` when a function may
   type).
+
+**Force feedback.** When telemetry force feedback moves the stick by itself (its spring centre follows the game's trim or
+autopilot), the forwarder takes that movement out of the stick's X / Y before anything else (vJoy, Xbox pad, virtual
+functions) sees it: hands off = centred for the game, a push by hand = that push. Details: docs/ffb-telemetry.md, "Trim and
+autopilot without double input". While nothing is shared, the cost is one look for the block every two seconds.
 
 ## GUI: Virtual Joystick page
 

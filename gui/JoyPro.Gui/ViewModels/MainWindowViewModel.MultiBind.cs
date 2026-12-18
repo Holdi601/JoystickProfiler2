@@ -108,16 +108,66 @@ public sealed partial class MainWindowViewModel
         return rows;
     }
 
+    // The rows know which of the main input's modifiers they work without.
+    private static IReadOnlyList<ExtraBindRow> WithMissingModifiers(IReadOnlyList<ExtraBindRow> rows, IReadOnlyList<string> mainModifiers)
+    {
+        foreach (ExtraBindRow row in rows)
+            row.MissingModifiers = mainModifiers.Where(m => !row.Modifiers.Contains(m, StringComparer.OrdinalIgnoreCase)).ToList();
+        return rows;
+    }
+
+    // "Modifiers on this bind" of a relation with several inputs: which input the buttons work on (engine binds modifier
+    // --bind): 0 = every input, 1 = the main one, 2.. = the others.
+    public ObservableCollection<AxisTuningInputChoice> ModifierInputChoices { get; } = [];
+
+    [ObservableProperty]
+    private AxisTuningInputChoice? selectedModifierInput;
+
+    public bool HasModifierInputChoices => ModifierInputChoices.Count > 1;
+
+    private void RebuildModifierInputChoices(bool keep = false)
+    {
+        int? kept = keep ? SelectedModifierInput?.Number : null;
+        ModifierInputChoices.Clear();
+        if (SelectedBind is { HasExtraBinds: true } bind)
+        {
+            ModifierInputChoices.Add(new AxisTuningInputChoice(0, T("Every input")));
+            ModifierInputChoices.Add(new AxisTuningInputChoice(1, T("Input 1 (main): {0}", bind.BindLabel)));
+            foreach (ExtraBindRow extra in bind.ExtraBinds)
+                ModifierInputChoices.Add(new AxisTuningInputChoice(extra.Number, extra.NumberText + ": " + extra.Label));
+            kept ??= SameModifiersOnEveryInput(bind) ? 0 : 1;
+        }
+        SelectedModifierInput = ModifierInputChoices.FirstOrDefault(c => c.Number == kept) ?? ModifierInputChoices.FirstOrDefault();
+        OnPropertyChanged(nameof(HasModifierInputChoices));
+    }
+
+    private static bool SameModifiersOnEveryInput(BindListItem bind) => bind.ExtraBinds.All(e =>
+        new HashSet<string>(e.Modifiers, StringComparer.OrdinalIgnoreCase).SetEquals(bind.ModifierList));
+
+    // The input the modifier buttons work on: the picked one for the selected relation; for another relation every input
+    // while they all have the same modifiers, else the main one.
+    private IEnumerable<string> ModifierBindArgs(string relation)
+    {
+        int number;
+        if (string.Equals(SelectedBind?.RelationName, relation, StringComparison.OrdinalIgnoreCase) && HasModifierInputChoices)
+            number = SelectedModifierInput?.Number ?? 1;
+        else
+            number = allBinds.FirstOrDefault(b => string.Equals(b.RelationName, relation, StringComparison.OrdinalIgnoreCase)) is { HasExtraBinds: true } other && SameModifiersOnEveryInput(other) ? 0 : 1;
+        return number == 1 ? [] : ["--bind", number == 0 ? "all" : number.ToString(System.Globalization.CultureInfo.InvariantCulture)];
+    }
+
     private void RefreshExtraBindRows()
     {
         IReadOnlyList<ExtraBindRow> rows = SelectedBind != null ? SelectedBind.ExtraBinds : [];
-        if (!rows.Select(r => r.Number + "\n" + r.Label).SequenceEqual(SelectedExtraBinds.Select(r => r.Number + "\n" + r.Label)))
+        static string Shown(ExtraBindRow r) => r.Number + "\n" + r.Label + "\n" + r.MissingModifiersText;
+        if (!rows.Select(Shown).SequenceEqual(SelectedExtraBinds.Select(Shown)))
         {
             SelectedExtraBinds.Clear();
             foreach (ExtraBindRow row in rows)
                 SelectedExtraBinds.Add(row);
             // The axis-response section's input picker follows (an input added or removed on this relation).
             RebuildAxisTuningInputChoices(keep: true);
+            RebuildModifierInputChoices(keep: true);
         }
         OnPropertyChanged(nameof(HasSelectedExtraBinds));
         OnPropertyChanged(nameof(ShowMultiBindPanel));
@@ -160,7 +210,12 @@ public sealed partial class MainWindowViewModel
         if (result?.ExitCode != 0)
             return false;
         await RefreshBindsAndModifiersAfterChangeAsync();
-        StatusText = T("Added another input to '{0}'.", relation);
+        // The engine gives it the main input's modifiers: said here, changed under Modifiers on this bind.
+        string modifiers = string.Join(" + ", allBinds.FirstOrDefault(b => string.Equals(b.RelationName, relation, StringComparison.OrdinalIgnoreCase))
+            ?.ExtraBinds.LastOrDefault(e => string.Equals(e.Device, device.Trim(), StringComparison.OrdinalIgnoreCase) && string.Equals(e.Input, input.Trim(), StringComparison.OrdinalIgnoreCase))?.Modifiers ?? []);
+        StatusText = modifiers.Length > 0
+            ? T("Added another input to '{0}', with {1} as on the main input.", relation, modifiers)
+            : T("Added another input to '{0}'.", relation);
         return true;
     }
 
@@ -198,7 +253,7 @@ public sealed partial class MainWindowViewModel
                 return;
             }
             if (await AddExtraBindAsync(relation, capture.Device, capture.Input))
-                RecordStatusText = T("Added another input to '{0}'.", relation);
+                RecordStatusText = StatusText;
         }
         catch (OperationCanceledException)
         {
@@ -237,6 +292,24 @@ public sealed partial class MainWindowViewModel
             return;
         await RefreshBindsAndModifiersAfterChangeAsync();
         StatusText = T("Removed input {0} of '{1}'.", row.Number, row.Relation);
+    }
+
+    // The input gets the main input's modifiers (an input added before 2.7.16 had none).
+    [RelayCommand]
+    private async Task TakeMainModifiersAsync(ExtraBindRow? row)
+    {
+        if (row == null || !await GiveMainModifiersAsync(row))
+            return;
+        await RefreshBindsAndModifiersAfterChangeAsync();
+        StatusText = T("Input {0} of '{1}' has the main input's modifiers now. Ctrl+Z undoes it.", row.Number, row.Relation);
+    }
+
+    private async Task<bool> GiveMainModifiersAsync(ExtraBindRow row)
+    {
+        EngineCommandResult? result = await RunEngineAsync(
+            ["binds", "extra", "set", row.Relation, row.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), "--copy-modifiers", "true"],
+            includeProfile: true, mutatesProfile: true, busyLabel: N("Adding modifier..."));
+        return result?.ExitCode == 0;
     }
 
     [RelayCommand]

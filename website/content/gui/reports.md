@@ -32,7 +32,8 @@ flowchart TD
    per game its folders and JoyPro's backups; with **Include my open profile and its history** also your profile, its
    history and the games' current bind files), uploads it privately to the developer and opens a GitHub issue that
    shows only your text and the versions. The status line shows the issue number. Your user name, e-mail addresses and
-   passwords are removed.
+   passwords are removed. Without a description, JoyPro asks first: **Write a description** or **Send anyway**.
+   After a crash it does not ask.
 3. **Save only** keeps the zip on your PC instead. **Open GitHub Issue Page** appears when sending did not work (or
    after **Save only**): drag the zip into the issue there, or send it to the developer.
 
@@ -42,9 +43,9 @@ Every report sent from this PC (also the automatic ones) is listed with its stat
 
 | State | What it means |
 |---|---|
-| Open | Waiting for the developer. |
+| Still open | Waiting for the developer. |
 | Answered | The developer answered. |
-| New reply | The developer answered since you last looked (the number on the button). |
+| New reply | The developer or someone else answered since you last looked (the number on the button). |
 | Closed | Done: fixed, or nothing to change ("not planned"). You can still read and reply. |
 | Deleted | The issue is gone from GitHub. JoyPro keeps its last copy. |
 
@@ -52,6 +53,10 @@ Click a report to read it: first your report, then the answers. The developer's 
 own replies are moved to the right. **Your reply** and **Send reply** post your answer on the issue (only on your own
 reports; your user name, e-mail addresses and passwords are removed). **Open on GitHub** shows the issue in your
 browser, **Close** goes back to the list.
+
+JoyPro looks for answers when it starts and every 15 minutes while one of your reports is open (or was closed in the
+last two weeks). A new answer puts a number on the **Reports** button, also when you hid that page in the bar; it goes
+away when you open the report.
 
 ## Waiting automatic reports
 
@@ -64,9 +69,9 @@ JoyPro was offline). **Send now** sends them, **Open Folder** shows them (one JS
 ## Details
 
 - The list lives in `Reports\mine.json` in JoyPro's data folder, so it also works offline. JoyPro asks the report
-  service for the newest state when you open the page (at most once a minute), when you press **Refresh**, and once a
-  few seconds after the start, but only when this PC sent reports and **Send problem reports automatically** is on.
-  Nothing runs in the background besides that.
+  service for the newest state when you open the page (at most once a minute), when you press **Refresh**, a few seconds
+  after the start, and then every 15 minutes while one of your reports is open or was closed in the last two weeks.
+  This does not depend on **Send problem reports automatically**. Without such a report, nothing is checked.
 - Only you see your reports: JoyPro sends a key of this PC with every report (made from Windows' machine id with a
   one-way function; the machine id itself never leaves the PC). The report service keeps only a salted hash of that
   key. Reports sent before a reinstall of JoyPro on the same Windows come back by themselves.
@@ -78,6 +83,9 @@ Shows what goes into the report first, then makes one zip with your text from **
 find the problem, uploads it privately to the developer (only the developer can open it) and opens a GitHub issue
 that shows only your text and the versions; the status line shows the issue number and the report shows in **Your
 reports**. Your user folder and name are replaced, e-mail addresses and passwords removed. Engine: [[cli:support bundle]].
+With no description (fewer than 15 letters), JoyPro asks first: a report without words helps hardly at all, unless
+JoyPro crashed. **Write a description** puts the cursor into the box; **Send anyway** sends it as it is. After a crash
+(**Report it**) it does not ask.
 
 <!-- entry: CreateProblemReportCommand -->
 "Save only": shows what goes into the report first, then saves one zip on this PC with your text from **What happened?** and what

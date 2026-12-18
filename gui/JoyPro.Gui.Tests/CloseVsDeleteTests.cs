@@ -116,7 +116,9 @@ public sealed class CloseVsDeleteTests
         "ClearBuilderFunctionCommand",
         // "ask again", sizes, undo, cancel, close (the file stays), detect the game folder again
         "ResetToursCommand", "ClearSkippedUpdateCommand", "ForgetPhotoAnswersCommand", "ResetTextScaleCommand", "ResetUiScaleCommand",
-        "UndoLayoutResetCommand", "RemoveViewChangeCommand", "CancelRemoveOldDevicesCommand", "ClearWorkspaceCommand", "ClearGameInstallFolderCommand"
+        "UndoLayoutResetCommand", "RemoveViewChangeCommand", "CancelRemoveOldDevicesCommand", "ClearWorkspaceCommand", "ClearGameInstallFolderCommand",
+        // force feedback: no pause button (pick one again), effects back to the recommendation (all of them asks first)
+        "ClearFfbPauseButtonCommand", "ResetFfbEffectCommand", "ResetFfbEffectsCommand"
     };
 
     [Fact]

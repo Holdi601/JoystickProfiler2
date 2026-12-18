@@ -15,6 +15,12 @@ public sealed record FfbDeviceInfo(
     IReadOnlyList<string> ForceAxes,
     IReadOnlyList<string> Effects)
 {
+    /// <summary>The type of the first force axis (pedals may have neither X nor Y).</summary>
+    public Guid FirstAxis { get; init; } = DirectInputFfb.GuidXAxis;
+
+    /// <summary>Force axes, but neither X nor Y: the first one is driven as X.</summary>
+    public bool OwnAxis => ForceAxes.Count > 0 && !ForceAxes.Contains("X") && !ForceAxes.Contains("Y");
+
     public string InstanceToken => "{" + InstanceGuid.ToString().ToUpperInvariant() + "}";
 }
 
@@ -47,6 +53,7 @@ public static class DirectInputFfb
     internal static readonly Guid GuidSawtoothDown = new("13541C26-8E33-11D0-9AD0-00A0C9A06E35");
     internal static readonly Guid GuidSpring = new("13541C27-8E33-11D0-9AD0-00A0C9A06E35");
     internal static readonly Guid GuidDamper = new("13541C28-8E33-11D0-9AD0-00A0C9A06E35");
+    internal static readonly Guid GuidInertia = new("13541C29-8E33-11D0-9AD0-00A0C9A06E35");
     internal static readonly Guid GuidFriction = new("13541C2A-8E33-11D0-9AD0-00A0C9A06E35");
 
     private static readonly Dictionary<Guid, string> EffectNames = new()
@@ -60,7 +67,7 @@ public static class DirectInputFfb
         [GuidSawtoothDown] = "SawtoothDown",
         [GuidSpring] = "Spring",
         [GuidDamper] = "Damper",
-        [new Guid("13541C29-8E33-11D0-9AD0-00A0C9A06E35")] = "Inertia",
+        [GuidInertia] = "Inertia",
         [GuidFriction] = "Friction",
         [new Guid("13541C2B-8E33-11D0-9AD0-00A0C9A06E35")] = "CustomForce"
     };
@@ -93,7 +100,7 @@ public static class DirectInputFfb
             foreach (var instance in instances)
             {
                 var effects = new List<string>();
-                var axes = new List<string>();
+                var axes = new List<(string Name, Guid Type)>();
                 var guid = instance.guidInstance;
                 if (directInput.CreateDevice(ref guid, out var device, IntPtr.Zero) >= 0 && device is not null)
                 {
@@ -121,7 +128,10 @@ public static class DirectInputFfb
                 var product = instance.guidProduct.ToByteArray();
                 var vid = product[0] | (product[1] << 8);
                 var pid = product[2] | (product[3] << 8);
-                result.Add(new FfbDeviceInfo(instance.guidInstance, instance.guidProduct, instance.tszInstanceName, instance.tszProductName, vid, pid, axes, effects));
+                result.Add(new FfbDeviceInfo(instance.guidInstance, instance.guidProduct, instance.tszInstanceName, instance.tszProductName, vid, pid, [.. axes.Select(a => a.Name)], effects)
+                {
+                    FirstAxis = axes.Count > 0 ? axes[0].Type : GuidXAxis
+                });
             }
         }
         catch (Exception ex) when (ex is COMException or DllNotFoundException or EntryPointNotFoundException or InvalidCastException)
@@ -139,9 +149,12 @@ public static class DirectInputFfb
 
     /// <summary>The configured device: by instance GUID, else (empty setting) the first device with force axes.</summary>
     /// <remarks>Virtual devices such as vJoy list every effect but no force axis, so a real stick wins.</remarks>
-    public static FfbDeviceInfo? Find(string setting, List<string>? warnings = null)
+    /// <param name="except">The pedals: never picked as "the first device".</param>
+    public static FfbDeviceInfo? Find(string setting, List<string>? warnings = null, string except = "")
     {
         var devices = Enumerate(warnings);
+        if (string.IsNullOrWhiteSpace(setting) && Guid.TryParse(except.Trim().Trim('{', '}'), out var pedals))
+            devices = [.. devices.Where(d => d.InstanceGuid != pedals)];
         var wanted = (setting ?? "").Trim();
         if (wanted.Length == 0)
             return devices.FirstOrDefault(d => d.ForceAxes.Count > 0) ?? devices.FirstOrDefault();
@@ -162,6 +175,8 @@ public static class DirectInputFfb
             set.Add(FfbEffectType.Damper);
         if (effects.Contains("Friction"))
             set.Add(FfbEffectType.Friction);
+        if (effects.Contains("Inertia"))
+            set.Add(FfbEffectType.Inertia);
         if (effects.Contains("Sine") || effects.Contains("Square") || effects.Contains("Triangle"))
             set.Add(FfbEffectType.Periodic);
         return set;
@@ -228,11 +243,11 @@ public static class DirectInputFfb
     {
         try
         {
-            if (GCHandle.FromIntPtr(state).Target is List<string> list)
+            if (GCHandle.FromIntPtr(state).Target is List<(string Name, Guid Type)> list)
             {
                 var guidType = Marshal.PtrToStructure<Guid>(info + 4);
                 var name = Marshal.PtrToStringUni(info + 32) ?? "";
-                list.Add(guidType == GuidXAxis ? "X" : guidType == GuidYAxis ? "Y" : name);
+                list.Add((guidType == GuidXAxis ? "X" : guidType == GuidYAxis ? "Y" : name, guidType));
             }
         }
         catch (ArgumentException)
@@ -400,7 +415,7 @@ public sealed class DirectInputFfbBackend : IFfbBackend
         InvertX = invertX;
         InvertY = invertY;
         var axes = new List<FfbAxis>();
-        if (info.ForceAxes.Contains("X") || info.ForceAxes.Count == 0)
+        if (info.ForceAxes.Contains("X") || info.ForceAxes.Count == 0 || info.OwnAxis)
             axes.Add(FfbAxis.X);
         if (info.ForceAxes.Contains("Y") || info.ForceAxes.Count == 0)
             axes.Add(FfbAxis.Y);
@@ -414,6 +429,27 @@ public sealed class DirectInputFfbBackend : IFfbBackend
     /// (the direction test sets it between pushes, with every effect stopped).</summary>
     public bool InvertX { get; set; }
     public bool InvertY { get; set; }
+
+    /// <summary>The device's X and Y motors are the other way round: every command goes to the other axis.</summary>
+    public bool SwapAxes { get; set; }
+    /// <summary>New directions for a running output (the settings were changed): taken over at the start of the next
+    /// <see cref="Apply"/>, with every effect stopped and built anew.</summary>
+    public void SetDirections(bool invertX, bool invertY, bool swapAxes) => _directions = new Directions(invertX, invertY, swapAxes);
+
+    private sealed record Directions(bool X, bool Y, bool Swap);
+    private volatile Directions? _directions;
+
+    private void TakeDirections()
+    {
+        if (_directions is not { } wanted)
+            return;
+        _directions = null;
+        if (wanted == new Directions(InvertX, InvertY, SwapAxes))
+            return;
+        StopAll();
+        (InvertX, InvertY, SwapAxes) = (wanted.X, wanted.Y, wanted.Swap);
+    }
+
     public IReadOnlyList<FfbDeviceCapabilities> Devices { get; }
     public bool Acquired => _acquired;
     public long Updates { get; private set; }
@@ -437,7 +473,10 @@ public sealed class DirectInputFfbBackend : IFfbBackend
 
     public void Apply(double time, IReadOnlyList<FfbEffectCommand> commands)
     {
+        TakeDirections();
         EnsureAcquired();
+        if (SwapAxes && Devices[0].Axes.Count == 2)
+            commands = commands.Select(c => c with { Axis = c.Axis == FfbAxis.X ? FfbAxis.Y : FfbAxis.X }).ToList();
         _seen.Clear();
         _conditions.Clear();
         var combine = CombineConditions;
@@ -574,7 +613,7 @@ public sealed class DirectInputFfbBackend : IFfbBackend
             var guid = _info.InstanceGuid;
             Check(_directInput.CreateDevice(ref guid, out var device, IntPtr.Zero), "CreateDevice");
             _device = device;
-            _dataFormat = BuildDataFormat();
+            _dataFormat = BuildDataFormat(_info.OwnAxis ? _info.FirstAxis : DirectInputFfb.GuidXAxis);
             Check(_device.SetDataFormat(_dataFormat), "SetDataFormat");
             _window ??= HiddenWindow.Create();
             Check(_device.SetCooperativeLevel(_window.Handle, DisclExclusive | DisclBackground), "SetCooperativeLevel");
@@ -598,7 +637,9 @@ public sealed class DirectInputFfbBackend : IFfbBackend
         {
             var phase = PhaseAt(command, time);
             WriteEffect(buffer, command, phase, out var guid);
-            effect = Create(guid, buffer, Describe(key) + " " + Values(command));
+            effect = Create(key, guid, buffer, Describe(key) + " " + Values(command), time);
+            if (effect is null)
+                return;
             _effects[key] = effect;
             Call(effect.Com.Start(1, 0), "Start " + Describe(key));
             effect.Restarted(command, time, phase);
@@ -653,7 +694,9 @@ public sealed class DirectInputFfbBackend : IFfbBackend
         var detail = Describe(key) + " X: " + conditions[0] + "; Y: " + conditions[1];
         if (!_effects.TryGetValue(key, out var effect))
         {
-            effect = Create(GuidFor(type), buffer, detail);
+            effect = Create(key, GuidFor(type), buffer, detail, time);
+            if (effect is null)
+                return;
             _effects[key] = effect;
             Call(effect.Com.Start(1, 0), "Start " + Describe(key));
             effect.Restarted(x ?? y!.Value, time, 0);
@@ -689,9 +732,38 @@ public sealed class DirectInputFfbBackend : IFfbBackend
         return conditions;
     }
 
-    private Effect Create(Guid guid, IntPtr buffer, string detail)
+    private const int DierrDeviceFull = unchecked((int)0x80040201);
+
+    /// <summary>Effects the full device refused, with the time they are tried again.</summary>
+    private readonly Dictionary<(FfbAxis, FfbEffectType, int, FfbWaveform), double> _refused = new();
+
+    // A device holds a limited number of effects. When it is full, the ones not playing are unloaded; if that does not
+    // help, this one is left out for a while and the others go on.
+    private Effect? Create((FfbAxis, FfbEffectType, int, FfbWaveform) key, Guid guid, IntPtr buffer, string detail, double time)
     {
-        Call(_device!.CreateEffect(ref guid, buffer, out var raw, IntPtr.Zero), "CreateEffect " + detail);
+        if (_refused.TryGetValue(key, out var again) && time < again)
+            return null;
+        var hr = _device!.CreateEffect(ref guid, buffer, out var raw, IntPtr.Zero);
+        if (hr == DierrDeviceFull)
+        {
+            Trace("CreateEffect (device full) " + detail, hr);
+            foreach (var idle in _effects.Where(e => !e.Value.Playing || !_seen.Contains(e.Key)).ToList())
+            {
+                idle.Value.Release();
+                _effects.Remove(idle.Key);
+            }
+
+            hr = _device.CreateEffect(ref guid, buffer, out raw, IntPtr.Zero);
+            if (hr == DierrDeviceFull)
+            {
+                Trace("CreateEffect (left out: the device is full) " + detail, hr);
+                _refused[key] = time + 10;
+                return null;
+            }
+        }
+
+        _refused.Remove(key);
+        Call(hr, "CreateEffect " + detail);
         try
         {
             return new Effect((DirectInputFfb.IDirectInputEffect)Marshal.GetObjectForIUnknown(raw));
@@ -707,6 +779,7 @@ public sealed class DirectInputFfbBackend : IFfbBackend
         FfbEffectType.Spring => DirectInputFfb.GuidSpring,
         FfbEffectType.Damper => DirectInputFfb.GuidDamper,
         FfbEffectType.Friction => DirectInputFfb.GuidFriction,
+        FfbEffectType.Inertia => DirectInputFfb.GuidInertia,
         _ => DirectInputFfb.GuidConstantForce
     };
 
@@ -724,7 +797,7 @@ public sealed class DirectInputFfbBackend : IFfbBackend
     private static bool Changed(FfbEffectCommand a, FfbEffectCommand b) =>
         Math.Abs(a.Magnitude - b.Magnitude) > 0.005 || Math.Abs(a.Coefficient - b.Coefficient) > 0.005 ||
         Math.Abs(a.Centre - b.Centre) > 0.005 || Math.Abs(a.Saturation - b.Saturation) > 0.005 ||
-        Math.Abs(a.FrequencyHz - b.FrequencyHz) > 0.05;
+        Math.Abs(a.DeadBand - b.DeadBand) > 0.005 || Math.Abs(a.FrequencyHz - b.FrequencyHz) > 0.05;
 
     private static bool Changed(FfbEffectCommand? a, FfbEffectCommand? b) =>
         a is { } first ? b is not { } second || Changed(first, second) : b is not null;
@@ -808,7 +881,7 @@ public sealed class DirectInputFfbBackend : IFfbBackend
     }
 
     // A data format with just X and Y (offsets 0 and 4): enough to acquire, and the offsets the effects name.
-    private static IntPtr BuildDataFormat()
+    private static IntPtr BuildDataFormat(Guid first)
     {
         const int objectSize = 24;     // DIOBJECTDATAFORMAT on x64
         const int formatSize = 32;     // DIDATAFORMAT on x64
@@ -820,7 +893,7 @@ public sealed class DirectInputFfbBackend : IFfbBackend
         var memory = Marshal.AllocHGlobal(formatSize + 2 * objectSize + 2 * 16);
         var objects = memory + formatSize;
         var guids = objects + 2 * objectSize;
-        Marshal.StructureToPtr(DirectInputFfb.GuidXAxis, guids, false);
+        Marshal.StructureToPtr(first, guids, false);
         Marshal.StructureToPtr(DirectInputFfb.GuidYAxis, guids + 16, false);
         for (var i = 0; i < 2; i++)
         {

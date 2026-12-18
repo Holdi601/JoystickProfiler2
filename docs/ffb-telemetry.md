@@ -7,8 +7,8 @@ JoyPro reads live telemetry from the game you fly and turns it into force feedba
 stick (for example the VPforce Rhino): stall buffet, G-force stick weight, gear and flap rumble, gun bursts, runway
 rumble, a centring spring that stiffens with airspeed and follows the trim (the game's, and JoyPro's own stick trim
 on buttons or a hat of any device). What the stick does is a node graph you can
-edit; the built-in graph covers the effects above. Phase 1 supports DCS World, IL-2 Great Battles / IL-2 Korea and War
-Thunder; MSFS and X-Plane are researched below.
+edit; the built-in graph has more than 50 effects. Games: DCS World, IL-2 Great Battles, IL-2 Korea, War Thunder, MSFS
+2020 / 2024, X-Plane 11 / 12, Falcon BMS and Elite Dangerous. Force feedback rudder pedals run beside the stick.
 
 This is JoyPro's own implementation. No code of VPforce TelemFFB or any other project was used; the protocol facts
 below come from the games' own documentation and the public sources listed at the end. The graph design (telemetry
@@ -85,7 +85,7 @@ game ──UDP/HTTP──> source (DCS lines | IL-2 packets | War Thunder JSON)
 {"type":"telemetry","time":12.3,"values":{"ac.ias":154.2,...}}     5 Hz, only after "watch on"
 {"type":"nodes","values":{"n1a2b3c4d5e6":0.42,...}}                 5 Hz, only after "watch on"
 {"type":"exit","reason":"game exited"}
-stdin: "watch on" | "watch off" | "reload" | "stop"     (end of stdin = stop)
+stdin: "watch on" | "watch off" | "reload" | "pause on" | "pause off" | "rearm" | "stop"     (end of stdin = stop)
 ```
 
 Other commands: `JoyPro.Ffb devices [--json]` (read-only list of force feedback devices, their force axes and
@@ -94,8 +94,10 @@ effects: nothing is acquired or sent), `JoyPro.Ffb preset` (the built-in graph a
 process, below). `JOYPRO_FFB_DRY=1` forces the dry sink.
 
 `JoyPro.Ffb test` reads one command per stdin line and answers one JSON line each (`{"type":"ok"}`,
-`{"type":"position","valid":true,"x":..,"y":..}`, `{"type":"error","message":..}`): `invert X Y` (0/1),
-`push X|Y magnitude`, `spring k cx cy`, `conditions combined|separate|restart` (spring layout, see "Condition
+`{"type":"position","valid":true,"x":..,"y":..}`, `{"type":"error","message":..}`): `invert X Y [swap]` (0/1),
+`push X|Y magnitude`, `spring k cx cy`, `effect <name> <strength>`, `replay <file>` (a recorded flight, *.jptel, with the settings of its game and aircraft; it tells its second
+once a second and an empty effect name at its end; pauses of the recording are cut to one second; `FfbSessionPlayback`) and `tour` (the Try buttons: the built-in graph on a
+made-up flight that shows the effect), `conditions combined|separate|restart` (spring layout, see "Condition
 effects"), `pos`, `stop`, `quit`. Forces are clamped to 25 %, a push ends by itself after 4 s and a spring after 30 s
 without a new command; end of stdin, `quit`, the GUI exiting (`--parent-pid`), Ctrl+C and process exit all release the
 device.
@@ -135,9 +137,9 @@ e.g. trim). Node kinds (`NodeKind`):
   derivative, counter delta to events, envelope, threshold with hysteresis), vectors.
 - **Outputs** (effects): constant force (axis, direction, bipolar), periodic (sine/square/triangle/saw; strength and/or
   frequency mapped from the input with values at 0 % and 100 %, optional frequency input, pulsed bursts with pulse
-  rate and duty cycle), spring (stiffness from the input, centre offset input e.g. trim, saturation), damper, friction.
+  rate and duty cycle), spring (stiffness from the input, centre offset input e.g. trim, saturation, loose centre), damper, friction, inertia.
   Every output takes any number of wires ("in", merged by its input mode), has an effect name (for the switches), a
-  slot 0..3 and "silent at zero". Outputs of the same type on the same axis and slot compete: the strongest wins (as
+  slot (0..4 in the built-in graph) and "silent at zero". Outputs of the same type on the same axis and slot compete: the strongest wins (as
   several outputs on one actuator in the Forza app); different slots add up (and are capped together).
 - **Direction:** **Invert** (flips the sign of a value; a switch turns it off), the constant force's "Invert direction"
   (saved as `negative`) and the spring's "Invert centre" (trim moves the other way). These change what one effect
@@ -157,18 +159,95 @@ Loading a graph never switches output on.
 
 ### Built-in graph (`FfbPresets.Flight()`)
 
-| Effect name | Input (normalised model) | Output |
-|---|---|---|
-| `buffet` | AoA 10..20 deg through an ease-in curve, max with the stall warning, × airborne (IAS 20..35 m/s) | periodic sine, both axes, slot 0, 5..45 %, 9..14 Hz |
-| `gforce` | G 1.5..9, low pass 0.15 s | constant force pushing forward (Y), 0..35 % |
-| `gear` | gear moving | periodic triangle 16 Hz, 15 %, slot 1 |
-| `flaps` | flaps moving | periodic sine 22 Hz, 10 %, slot 1 (gear wins while both move) |
-| `speedbrake` | speed brake out × airspeed 50..250 m/s | periodic sine 12 Hz, 3..20 %, slot 1 |
-| `runway` | ground roll 1..60 m/s | periodic triangle 8..24 Hz, 4..22 %, slot 2 |
-| `shake` | IL-2 cockpit shake amplitude (its own frequency) | periodic sine, 0..30 %, slot 2 |
-| `guns` | guns firing | square 25 Hz pulsed 12 times a second (45 % duty), 35 %, Y, slot 3 |
-| `hits` | hit taken (IL-2) | sideways jolt, 30 % |
-| `spring` | base stiffness 0.2 + airspeed 30..250 m/s × 0.5; centre = game trim × 0.5 (War Thunder) + JoyPro's stick trim | spring per axis, up to 50 %, saturation 50 % |
+The list is `FfbEffectNames.Catalogue` (55 effects; `engine ffb telemetry effects` prints the names). Numbers (strengths,
+frequencies, curves) are in `FfbPresets.Flight()`, `JoyPro.Ffb preset` prints the whole graph.
+
+| Effect name | Heading | On by default | What it does |
+|---|---|---|---|
+| `spring` | Stick feel | yes | The stick returns to its centre; how hard follows the aircraft type and the airspeed. |
+| `springpitch` | Stick feel | yes | Makes the centring spring lighter or heavier for pulling and pushing only. |
+| `springroll` | Stick feel | yes | Makes the centring spring lighter or heavier for left and right only. |
+| `springfloor` | Stick feel | no | Keeps a minimum of the centring spring even when the aircraft stands still. |
+| `deadband` | Stick feel | no | A small area around the centre without any force, like worn control cables. |
+| `centrecam` | Stick feel | no | A small notch you feel when the stick passes the centre, like in fly-by-wire jets. |
+| `endstop` | Stick feel | no | The last part of the travel gets harder before the stick hits its mechanical end. |
+| `damper` | Stick feel | yes | Fast stick movements meet more resistance; takes away wobbling. |
+| `friction` | Stick feel | yes | The same resistance at any speed, more of it with cable controls. |
+| `inertia` | Stick feel | no | The stick feels heavier to start and to stop. |
+| `ratedamping` | Stick feel | no | The faster the aircraft rolls or pitches, the more the stick pushes against it. |
+| `gforce` | Stick feel | yes | Pulling G makes the stick heavy and pushes it forward. |
+| `gspring` | Stick feel | no | Pulling G makes the centring spring harder instead of pushing the stick. |
+| `stickdrop` | Stick feel | no | With cable controls the stick falls forward while the aircraft stands still. |
+| `hydraulics` | Stick feel | yes | Without hydraulic pressure the stick gets stiff and slow. |
+| `trim` | Trim and autopilot | no (War Thunder: yes) | Trimming in the game moves the point the stick returns to. The game should get its input through JoyPro's virtual joystick then, which takes this movement out again; otherwise it trims twice. |
+| `apfollow` | Trim and autopilot | no | The stick moves with the autopilot's commands. Use it together with JoyPro's virtual joystick, which keeps this movement away from the game; your own push still gets through. |
+| `buffet` | Air | yes | Shaking near the stall, beginning at the angle of attack that fits the aircraft. |
+| `shaker` | Air | yes | The motor that warns of a stall in airliners and large jets. |
+| `overspeed` | Air | yes | Shaking above the aircraft's speed limit. |
+| `mach` | Air | yes | Shaking when the air over the wing reaches the speed of sound. |
+| `turbulence` | Air | yes | Gusts move the stick a little. |
+| `skid` | Air | yes | Shaking when the air comes from the side. |
+| `propwash` | Air | yes | Light shaking at high power and low speed. |
+| `gear` | Gear, flaps and brakes | yes | A rumble while the landing gear moves. |
+| `gearlock` | Gear, flaps and brakes | yes | A short knock when the landing gear reaches its end position. |
+| `gearbuffet` | Gear, flaps and brakes | yes | Shaking while the landing gear is out, stronger with speed. |
+| `flaps` | Gear, flaps and brakes | yes | A fine vibration while the flaps move. |
+| `flapstep` | Gear, flaps and brakes | yes | A short knock with each flap step. |
+| `flapbuffet` | Gear, flaps and brakes | yes | Light shaking while the flaps are out, stronger with speed. |
+| `speedbrake` | Gear, flaps and brakes | yes | Shaking while the speed brake is out, stronger with speed. |
+| `drag` | Gear, flaps and brakes | no | Gear, flaps and speed brake pull the stick forward a little. |
+| `runway` | Ground | yes | Rolling on the ground, stronger with speed and on grass. |
+| `bumps` | Ground | yes | Single bumps at low speed, their rhythm follows the speed. |
+| `touchdown` | Ground | yes | A thump at the landing, as hard as the landing was. |
+| `brake` | Ground | yes | Vibration while braking hard on the ground. |
+| `shimmy` | Ground | yes | The nose wheel of light aircraft flutters in a certain speed range. |
+| `accel` | Ground | yes | Strong acceleration pushes the stick back, strong braking pushes it forward. |
+| `engine` | Engine | yes | The engine's vibration; its frequency follows the RPM. |
+| `afterburner` | Engine | yes | A rumble while the afterburner is lit. |
+| `reverse` | Engine | yes | A rumble while the thrust reversers are open. |
+| `guns` | Weapons and damage | yes | Hard pulses while the guns fire. |
+| `stores` | Weapons and damage | yes | A jolt when something leaves the aircraft. |
+| `hits` | Weapons and damage | yes | A jolt when the aircraft is hit. |
+| `shake` | Weapons and damage | yes | The cockpit shake the game itself reports. |
+| `rotor` | Helicopter | yes | The beat of the rotor blades. |
+| `rotorshake` | Helicopter | yes | The cockpit shakes twice per turn of the rotor, more the faster the helicopter flies. |
+| `skidscrape` | Helicopter | yes | A helicopter on skids slides over the ground at the landing or takeoff. |
+| `hoverguide` | Helicopter | no | In a hover the spring centre moves up to a fifth of the travel against the drift (`ac.guide_pitch/roll` from the ground speed in the aircraft's axes, fading out between 6 and 10 m/s and below 2 m above ground). Not taken out by the virtual joystick. |
+| `etl` | Helicopter | yes | Shaking between hover and forward flight. |
+| `vrs` | Helicopter | yes | Shaking when a slow helicopter sinks into its own downwash. |
+| `bladestall` | Helicopter | yes | Shaking near the helicopter's speed limit and at high G. |
+| `collective` | Helicopter | yes | The blades bite when the collective is pulled fast. |
+| `bladeslap` | Helicopter | yes | The rotor beats into its own wake in a descent. |
+| `flapback` | Helicopter | no | The rotor tilts back with speed; you have to hold the stick forward. |
+
+Vibration slots (the strongest of a slot plays, slots add up): 0 air and rotor, 1 airframe and bumps, 2 ground and
+cockpit shake, 3 guns, 4 engine, rotor and shimmy. The effects marked "Adjustment" in the catalogue (pitch/roll share,
+floor, loose centre, G stiffness, trim, autopilot) have no force of their own: they change the centring spring.
+
+**Control feel** (`ControlFeel`, per aircraft `feel`): cable, hydraulic, fly-by-wire, helicopter; picked from the
+aircraft's name, otherwise by the kind the game reports. It decides `ac.feel` (how stiff the spring is at this airspeed)
+and `ac.cable` (friction, stick drop).
+
+### Rudder pedals (`FfbPresets.Pedals()`)
+
+A second DirectInput device (`pedalDevice`, strength `pedalStrength`, direction = `invertX` of that device) gets a graph
+of its own on one axis (X): spring (base 0.25, stiffer with `ac.feel`, centre = half the yaw trim when `trim` is on),
+damper, friction, end stops and the vibrations of runway, bumps, brakes, shimmy, touchdown, stall, skid, propeller wash,
+overspeed, vortex ring state, gear, guns, engine and rotor. `TelemetryFfbHost` runs a second `FfbRuntime` on the same
+telemetry source; the effect switches, pause, soft start, safety stop and the force cap count for both. A fault of the
+pedals does not stop the stick. Pedals whose force axis is neither X nor Y (often Rz) are driven through their first
+force axis. Not yet tried on real pedals.
+
+### Trim and autopilot without double input (`StickCentreShare`)
+
+When the spring's centre follows the game's trim or autopilot, the stick moves and the game would read that as the
+player's hand. The `GameCentre` node reports the game's part of the centre (not JoyPro's own stick trim: that one is meant
+for the game). The runtime writes it to the shared memory block `Local\JoyPro2.StickCentre.Stick` / `.Pedals` (device
+GUID, x, y, tolerance, valid until), and `JoyPro.VJoy` subtracts it from the axes of that device
+(`StickCentreCorrection`: at most 4 travels a second, so beginning and end are no jump; while the autopilot flies, 5 % lag
+of the stick counts as none). It is written only while a centring spring holds the axis, lives 0.3 s without a new value and is cleared with every
+STOP ALL. Without the virtual joystick nothing is subtracted. Not for War Thunder, which reads the stick position as the
+position of the controls.
 
 The built-in graph also has the stick trim: a Trim node with six button nodes (`Trim: to stick position`,
 `Trim: nose down (hat up)`, `Trim: nose up (hat down)`, `Trim: left`, `Trim: right`, `Trim: reset`), unassigned until
@@ -382,13 +461,13 @@ absent (the node reads 0). Raw game keys (`dcs.*`, `il2.*`, `wt.*`) are availabl
   `wt.map.heading_deg`, `wt.att.roll_deg` / `wt.att.pitch_deg` (artificial horizon gauge, sign decided from the
   turn direction and flight path + AoA, default inverted). `/gamechat` and `/map.img` are never requested.
 
-### MSFS 2020 / 2024 (telemetry recording source; no force feedback effects yet)
+### MSFS 2020 / 2024 (implemented; not yet flown with a real stick)
 
 Implemented for the telemetry recording (`gui/JoyPro.Ffb.Core/Telemetry/Msfs`, docs/telemetry-recording.md): a
 read-only native SimConnect client that loads the user's own `SimConnect.dll` with NativeLibrary (never shipped),
 213 FLOAT64 simvars as `msfs.<name>` keys (98 tagged/changed-only at sim-frame rate, interval adapted to about 20 Hz;
-115 once per second), 8 strings (TITLE, ATC ID, ...), system events and a 1 Hz traffic snapshot. Not verified
-against a running sim yet. The research notes below still apply.
+115 once per second), 8 strings (TITLE, ATC ID, ...), system events and a 1 Hz traffic snapshot. The same feed fills the
+`ac.*` keys for force feedback. Not verified against a running sim yet. The research notes below still apply.
 
 SimConnect (`Microsoft.FlightSimulator.SimConnect.dll` from the SDK + native `SimConnect.dll`, x64):
 `SimConnect_RequestDataOnSimObject` with `SIMCONNECT_PERIOD_SIM_FRAME` (every sim frame) or VISUAL_FRAME/SECOND,
@@ -400,11 +479,10 @@ ELEVATOR TRIM POSITION (rad) / ELEVATOR TRIM PCT, AILERON/RUDDER TRIM PCT, DESIG
 per aircraft). Simvar names are the same in 2020 and 2024; facility structures differ (load the SimConnect DLL that
 matches the running exe if facilities are ever needed). Enabling: nothing in the sim (SimConnect is always on locally).
 
-### X-Plane 11 / 12 (telemetry source done, no force feedback graph yet)
+### X-Plane 11 / 12 (implemented; not yet flown with a real stick)
 
 The source and its UDP feed exist for telemetry recording (`gui/JoyPro.Ffb.Core/Telemetry/XPlane`, keys `xp.*`,
-see docs/telemetry-recording.md); the force feedback process does not use it yet (no `ac.*` deriver for X-Plane).
-
+see docs/telemetry-recording.md); the force feedback process uses the same feed and fills `ac.*` from it.
 
 UDP on port 49000 ("Exchanging Data with X-Plane.rtfd" in the install's Instructions folder): request
 `"RREF\0"` + `int freq` + `int index` + `char path[400]` (413 bytes; freq 0 unsubscribes; array elements as
@@ -417,6 +495,11 @@ sim/cockpit2/controls/elevator_trim / aileron_trim / rudder_trim (-1..1), sim/fl
 sim/flightmodel/position/groundspeed, sim/weapons/firing[25], sim/weapons/bul_rounds[25], sim/time/paused. The
 X-Plane 12 Web API (REST/WebSocket on 8086) updates at ~10 Hz: too slow for force feedback. In X-Plane 12, Settings >
 Network can block incoming UDP.
+
+### Falcon BMS and Elite Dangerous (implemented; not yet flown with a real stick)
+
+Both need no setup and use the readers of the telemetry recording: BMS's shared memory (read only) and Elite's
+`Status.json` plus the journal. Elite reports states and events (gear, docking, hull damage, hardpoints), no airspeed or G.
 
 ## Ports
 
@@ -444,10 +527,14 @@ engine ffb telemetry setup dcs|il2|il2korea|warthunder [--remove] [--dry-run] [-
 Global keys: enabled, device (DirectInput instance GUID; empty = the first device with force axes, so vJoy is not
 picked), device-name, strength (0..1), max-force (0..1, default 0.6), invert-x, invert-y (devices without their own
 entry), tick-rate (10..200), timeout (0.1..5 s), centring-spring (true = JoyPro provides the centring spring, default),
-centring-stiffness (0..1, default 0.3). Per device (`--device {guid}`): invert-x, invert-y. Per game: enabled, port,
+centring-stiffness (0..1, default 0.3), max-vibration (0..1), soft-start (0..5 s), safety-stop, pause-device, pause-button,
+pedal-device (GUID, empty = none), pedal-device-name, pedal-strength (0..2). Per device (`--device {guid}`): invert-x,
+invert-y, swap-axes, min-force (0..0.3). Per game: enabled, port,
 graph, strength (0..2), url, poll-hz. Per aircraft (DCS unit type, IL-2 focus object, War Thunder vehicle): graph,
-strength. Per effect: enabled, strength (0..2). The GUI saves the direction for the picked device and globally.
-A running JoyPro.Ffb takes a new invert on its next start (the effects' directions are set when they are created).
+strength, feel (auto, cable, hydraulic, flybywire, helicopter). Per effect (a game's or, with `--plane`, one aircraft's): enabled,
+strength (0..2). The GUI saves the direction for the picked device and globally.
+A running JoyPro.Ffb takes new directions with "reload" (it stops and rebuilds its effects); for another stick or other
+pedals the GUI ends the process and starts it again.
 
 ## Tests (no hardware movement)
 
@@ -541,7 +628,16 @@ Rhino on a killed process are unverified. Proposed procedure:
   held springs. DIPROP_AUTOCENTER is switched off while JoyPro owns the device and on again on release (it does not
   control the VPforce Configurator's spring).
 - DCS trim and stall warnings for modules that do not use LoGetMCPState; per-module draw arguments could add them.
-- MSFS (SimConnect) and X-Plane (RREF) sources; per-aircraft AoA thresholds (e.g. from MSFS STALL ALPHA).
+- MSFS, X-Plane, Falcon BMS and Elite with a live game and a real stick; force feedback pedals on real hardware; the
+  correction of trim and autopilot with a real vJoy.
+- DCS reports no afterburner: JoyPro derives it from the fuel flow (`ac.fuel_flow`): military power = the lowest flow
+  at 95 % RPM and more, following slow changes; 1.45 to 2 times that = afterburner. Only for jets that are listed as
+  supersonic or not listed at all. The first afterburner of a flight before military power was ever reached can be
+  missed. DCS reports only whether the autopilot flies, not its commands.
+- No telemetry of FSX / Prepar3D and Star Citizen.
+- The aircraft list covers every aircraft of JoyPro's cockpit database in the games with telemetry, every DCS module
+  and every MSFS aircraft found in the sims (`AircraftCoverageTests`); three MSFS 2024 packages with unclear names rely
+  on what the sim reports.
 
 ## Sources
 

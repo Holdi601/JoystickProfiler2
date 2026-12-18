@@ -61,6 +61,7 @@ public sealed class DryFfbBackend : IFfbBackend
                 .Append(",\"coefficient\":").Append(Num(c.Coefficient))
                 .Append(",\"centre\":").Append(Num(c.Centre))
                 .Append(",\"saturation\":").Append(Num(c.Saturation))
+                .Append(",\"deadBand\":").Append(Num(c.DeadBand))
                 .Append(",\"peak\":").Append(Num(c.PeakForce))
                 .Append(",\"duration\":").Append(Num(c.DurationSeconds)).Append('}');
         }

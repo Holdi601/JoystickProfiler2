@@ -257,6 +257,7 @@ public sealed partial class MainWindowViewModel
         UiStage stageBefore = CurrentStage;
         LastExitCode = "n/a";
         string? crash = null;
+        VirtualJoystickImportNote = string.Empty;
         importGuardAsked = true;
         try
         {
@@ -294,6 +295,8 @@ public sealed partial class MainWindowViewModel
         ImportWizardResult = ok
             ? Plural("Done: your profile {1} now has {0} relation ({2} bound).", "Done: your profile {1} now has {0} relations ({2} bound).", Relations.Count, Relations.Count, ProfileDisplayName, Binds.Count(b => !string.IsNullOrWhiteSpace(b.Input)))
             : T("The import did not work: {0}", crash ?? (lastEngineFailureReason.Length > 0 && LastExitCode != "n/a" ? Translate(lastEngineFailureReason) : StatusText));
+        if (ok && VirtualJoystickImportNote.Length > 0)
+            ImportWizardResult += Environment.NewLine + VirtualJoystickImportNote;
         game.ResultFailed = !ok;
         game.Result = ok ? T("Imported {0}", DateTime.Now.ToString("HH:mm", CultureInfo.CurrentCulture)) : T("Import failed");
         ImportWizardStep = 3;

@@ -9,7 +9,7 @@ public readonly record struct DiCondition(int Offset, int PositiveCoefficient, i
     public static readonly DiCondition None = default;
 
     public override string ToString() => string.Create(CultureInfo.InvariantCulture,
-        $"offset {Offset}, coefficient {PositiveCoefficient}/{NegativeCoefficient}, saturation {PositiveSaturation}/{NegativeSaturation}");
+        $"offset {Offset}, coefficient {PositiveCoefficient}/{NegativeCoefficient}, saturation {PositiveSaturation}/{NegativeSaturation}{(DeadBand != 0 ? ", dead band " + DeadBand.ToString(CultureInfo.InvariantCulture) : "")}");
 }
 
 /// <summary>How condition effects (spring, damper, friction) are laid out on the device.</summary>
@@ -72,7 +72,7 @@ public static class DirectInputLayout
     /// <summary>The sign a command's direction (force and spring centre) gets on the device.</summary>
     public static int Sign(FfbAxis axis, bool invertX, bool invertY) => axis == FfbAxis.X ? (invertX ? -1 : 1) : (invertY ? -1 : 1);
 
-    public static bool IsCondition(FfbEffectType type) => type is FfbEffectType.Spring or FfbEffectType.Damper or FfbEffectType.Friction;
+    public static bool IsCondition(FfbEffectType type) => type is FfbEffectType.Spring or FfbEffectType.Damper or FfbEffectType.Friction or FfbEffectType.Inertia;
 
     /// <summary>The DICONDITION for a command (null: this axis has no such effect -> no force).</summary>
     public static DiCondition Condition(FfbEffectCommand? command, int sign)
@@ -82,7 +82,8 @@ public static class DirectInputLayout
         var coefficient = Math.Abs(Nominal(c.Coefficient));
         var saturation = c.Type == FfbEffectType.Spring ? Math.Abs(Nominal(c.Saturation)) : NominalMax;
         var offset = c.Type == FfbEffectType.Spring ? Nominal(c.Centre * sign) : 0;
-        return new DiCondition(offset, coefficient, coefficient, saturation, saturation, 0);
+        var deadBand = c.Type == FfbEffectType.Spring ? Math.Abs(Nominal(c.DeadBand)) : 0;
+        return new DiCondition(offset, coefficient, coefficient, saturation, saturation, deadBand);
     }
 
     /// <summary>The condition commands of one update, paired per (type, slot) into one 2-axis effect: X's command and

@@ -97,7 +97,7 @@ public sealed class FfbTrimDirectionTests
         Assert.Contains("RIGHT", vm.FfbWizardText);
         Assert.Equal("→", vm.FfbWizardGlyph);
         await vm.FfbWizardReadyCommand.ExecuteAsync(null);           // push right, then ask
-        Assert.Equal(3, vm.FfbWizardChoices.Count);
+        Assert.Equal(4, vm.FfbWizardChoices.Count);                  // right, left, the other axis, nothing
         await vm.FfbWizardAnswerCommand.ExecuteAsync(vm.FfbWizardChoices.Single(c => c.Answer == FfbWizardAnswer.Right));
         await vm.FfbWizardReadyCommand.ExecuteAsync(null);           // push forward
         await vm.FfbWizardAnswerCommand.ExecuteAsync(vm.FfbWizardChoices.Single(c => c.Answer == FfbWizardAnswer.Back));
@@ -199,7 +199,7 @@ public sealed class FfbTrimDirectionTests
     {
         ReplyingLauncher launcher = new();
         using FfbTestProcessOutput output = new(launcher, "JoyPro.Ffb.exe", RhinoGuid, 777);
-        await output.SetInvertAsync(false, true, CancellationToken.None);
+        await output.SetInvertAsync(false, true, false, CancellationToken.None);
         await output.PushAsync(FfbAxis.Y, -0.2, CancellationToken.None);
         await output.SpringAsync(0.5, 0, -0.35, CancellationToken.None);
         (double X, double Y)? position = await output.ReadPositionAsync(CancellationToken.None);
@@ -325,7 +325,7 @@ public sealed class FfbTrimDirectionTests
 
         public bool Disposed { get; private set; }
 
-        public Task SetInvertAsync(bool invertX, bool invertY, CancellationToken token)
+        public Task SetInvertAsync(bool invertX, bool invertY, bool swapAxes, CancellationToken token)
         {
             Calls.Add("invert " + (invertX ? 1 : 0) + " " + (invertY ? 1 : 0));
             return Task.CompletedTask;

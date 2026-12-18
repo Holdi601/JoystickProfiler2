@@ -209,6 +209,41 @@ try {
     Assert-Match $mbRenameList "input=JOY_BTN3 \| modifiers\(1\)=Pinky" "the extra input's modifier should be renamed."
     Assert-NotMatch $mbRenameList "modifiers\(1\)=RShift" "the old modifier name must be gone."
 
+    # A new input works with the main input's modifiers (a tester's second stick lost them without a word in 2.7.15: its
+    # button then ran two relations at once); --copy-modifiers false and --modifier say otherwise.
+    $mbMods = Join-Path $mbDir "modifiers.pr0file"
+    Copy-Item $mbBase $mbMods -Force
+    $mbM = @("--profile", $mbMods, "--remap-missing-devices", "false")
+    $mbKey = "RShift$([char]0xA7)Keyboard$([char]0xA7)RightShift$([char]0xA7)False"
+    Assert-True ((Run-Engine ($mbM + @("binds", "modifier", "add", "Weapon Release", $mbKey))).ExitCode -eq 0) "modifier add for the copy check failed."
+    $mbTake = Run-Engine ($mbM + @("binds", "extra", "add", "Weapon Release", "--device", $mbB, "--input", "JOY_BTN2", "--text"))
+    Assert-Match $mbTake.Output "with RShift, as the main input" "binds extra add should say that the modifier came along."
+    Assert-Match $mbTake.Output "2: .*JOY_BTN2 \| modifiers=RShift" "a new input should have the main input's modifier."
+    $mbBare = Run-Engine ($mbM + @("binds", "extra", "add", "Weapon Release", "--device", $mbB, "--input", "JOY_BTN3", "--copy-modifiers", "false", "--text"))
+    Assert-Match $mbBare.Output "3: .*JOY_BTN3 \| modifiers=<none>" "--copy-modifiers false should add the input without modifiers."
+    $mbOwn = Run-Engine ($mbM + @("binds", "extra", "add", "Weapon Release", "--device", $mbB, "--input", "JOY_BTN4", "--modifier", "Other", "--text"))
+    Assert-Match $mbOwn.Output "4: .*JOY_BTN4 \| modifiers=Other" "--modifier should win over the main input's modifiers."
+    Assert-Match (Run-Engine ($mbM + @("binds", "extra", "set", "Weapon Release", "3", "--copy-modifiers", "true", "--text"))).Output "3: .*JOY_BTN3 \| modifiers=RShift" "extra set --copy-modifiers true should give the input the main input's modifiers."
+    # binds modifier --bind: one input, every input, none that exists.
+    Assert-True ((Run-Engine ($mbM + @("binds", "modifier", "remove", "Weapon Release", "RShift", "--bind", "3"))).ExitCode -eq 0) "modifier remove --bind 3 failed."
+    $mbOne = (Run-Engine ($mbM + @("binds", "extra", "list", "Weapon Release", "--text"))).Output
+    Assert-Match $mbOne "(?s)1 \(main\): [^\r\n]*modifiers=RShift.*3: [^\r\n]*modifiers=<none>" "modifier remove --bind 3 should change input 3 only."
+    Assert-True ((Run-Engine ($mbM + @("binds", "modifier", "remove", "Weapon Release", "--all", "--bind", "all"))).ExitCode -eq 0) "modifier remove --all --bind all failed."
+    Assert-NotMatch (Run-Engine ($mbM + @("binds", "extra", "list", "Weapon Release", "--text"))).Output "RShift|Other" "modifier remove --bind all should change every input."
+    Assert-True ((Run-Engine ($mbM + @("binds", "modifier", "add", "Weapon Release", "RShift", "--bind", "9"))).ExitCode -ne 0) "an input that does not exist must be refused."
+
+    # Two relations that do exactly the same on two devices: the check names the relation they can become; joined, each
+    # input keeps its modifier.
+    $mbPair = Join-Path $mbDir "pair.pr0file"
+    Copy-Item $mbBase $mbPair -Force
+    $mbP = @("--profile", $mbPair, "--remap-missing-devices", "false")
+    Assert-True ((Run-Engine ($mbP + @("relations", "item", "remove", "Weapon Release", "--game", "StarCitizen", "--id", "v_attack1_group1"))).ExitCode -eq 0) "item remove for the pair check failed."
+    Assert-True ((Run-Engine ($mbP + @("relations", "add", "Weapon Release (stick B)", "--button", "--node", "DCS:d3001pnilu3001cd2vd1vpnilvunil:F-16C_50", "--device", $mbB, "--input", "JOY_BTN2"))).ExitCode -eq 0) "relations add for the pair check failed."
+    foreach ($mbName in @("Weapon Release", "Weapon Release (stick B)")) { Assert-True ((Run-Engine ($mbP + @("binds", "modifier", "add", $mbName, $mbKey))).ExitCode -eq 0) "modifier add for the pair check failed." }
+    Assert-Match (Run-Engine ($mbP + @("relations", "duplicates"))).Output '"JoinInto":\s*"Weapon Release"' "the check should name the relation that can take both inputs."
+    Assert-True ((Run-Engine ($mbP + @("relations", "join-inputs", "--relation", "Weapon Release", "--apply"))).ExitCode -eq 0) "join-inputs of the pair failed."
+    Assert-Match (Run-Engine ($mbP + @("binds", "extra", "list", "Weapon Release", "--text"))).Output "(?s)1 \(main\): [^\r\n]*modifiers=RShift.*2: [^\r\n]*JOY_BTN2 \| modifiers=RShift" "each joined input should keep its modifier."
+
     # devices remove: an extra input on the removed device goes; a main bind on it gives way to the next input.
     $mbRemoveDev = Join-Path $mbDir "remove-device.pr0file"
     Copy-Item $mbBase $mbRemoveDev -Force

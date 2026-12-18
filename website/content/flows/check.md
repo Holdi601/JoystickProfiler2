@@ -56,7 +56,7 @@ kind filter shows one kind; the order (By relation, By aircraft, By game, By con
 | One button does two things | error | An input is bound in two relations that both have a command of the same aircraft on: one press runs both. | Keep only 'X' on this button (the aircraft is switched off in the other relations), Ignore; More: Move 'X' to another button, Switch off all of them |
 | One button runs two commands | error | One relation has two commands of the same aircraft (or game) on. | Keep only 'A', Ignore; More: Move one to another button, Switch all off |
 | Other errors | error | For example a modifier button that is also a normal button. | as the card says |
-| Same command on two buttons | warning | One command of an aircraft is on in two relations: the game gets it on two buttons. | Keep only on X (JoyPro's suggestion), Ignore; More: Switch it off on both |
+| Same command on two buttons | warning | One command of an aircraft is on in two relations: the game gets it on two buttons. | Keep only on X (JoyPro's suggestion), Make them one relation, Ignore; More: Switch it off on both |
 | Copied relations | warning | An import made copies of a relation on the same button, or (DCS) an import or a take-over made one relation per aircraft for one button. | Merge into one; Merge all copied relations |
 | Not written to the game | warning | "Only add" left a bind out because the game uses the button for something else, or the game has no free place (Elite: Primary and Secondary in use). | Export with 'Update' to replace it, Move to another button, Keep as is |
 | Notes | note | Harmless, worth a look. | |

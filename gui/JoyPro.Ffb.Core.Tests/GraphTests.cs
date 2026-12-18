@@ -274,9 +274,9 @@ public class GraphTests
         var evaluator = new FfbGraphEvaluator(graph);
         Assert.Empty(evaluator.BrokenConnections);
         Assert.Equal(graph.Connections.Count, graph.ValidConnections().Count());
-        var sinks = graph.Nodes.OfType<EffectSinkNode>().ToList();
+        var sinks = graph.Nodes.OfType<EffectSinkNode>().Where(s => s is not GameCentreNode).ToList();    // (no force)
         Assert.All(sinks, s => Assert.Contains(s.Effect, FfbEffectNames.All.Select(e => e.Name)));
-        Assert.All(FfbEffectNames.All, e => Assert.Contains(sinks, s => s.Effect == e.Name));
+        Assert.All(FfbEffectNames.Catalogue.Where(e => !e.Adjustment), e => Assert.Contains(sinks, s => s.Effect == e.Name));
 
         // Round trip through JSON keeps it identical.
         var json = FfbGraphPersistence.ToJson(graph);

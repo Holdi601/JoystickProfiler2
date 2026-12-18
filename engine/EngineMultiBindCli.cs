@@ -321,6 +321,8 @@ namespace JoyPro.Engine
             public double? SaturationY;
             public List<double> Curvature;
             public bool CopyTuning = true;
+            // Null: not said (add takes the main bind's modifiers, set leaves them).
+            public bool? CopyModifiers;
         }
 
         private static bool ParseExtraBindOptions(List<string> args, Relation relation, out ExtraBindOptions options, out string error)
@@ -329,7 +331,7 @@ namespace JoyPro.Engine
             error = null;
             string formatRaw, inputRaw, deadzoneRaw, satXRaw, satYRaw;
             List<string> curvature;
-            bool inverted, invertedProvided, slider, sliderProvided, doubleTap, doubleTapProvided, copyTuning, copyTuningProvided;
+            bool inverted, invertedProvided, slider, sliderProvided, doubleTap, doubleTapProvided, copyTuning, copyTuningProvided, copyModifiers, copyModifiersProvided;
             try
             {
                 options.Device = PopOptionValue(args, "--device");
@@ -342,6 +344,7 @@ namespace JoyPro.Engine
                 slider = PopOptionBoolean(args, "--slider", false, out sliderProvided);
                 doubleTap = PopOptionBoolean(args, "--double-tap", false, out doubleTapProvided);
                 copyTuning = PopOptionBoolean(args, "--copy-tuning", true, out copyTuningProvided);
+                copyModifiers = PopOptionBoolean(args, "--copy-modifiers", true, out copyModifiersProvided);
                 deadzoneRaw = PopOptionValue(args, "--deadzone");
                 satXRaw = PopOptionValue(args, "--saturation-x");
                 satYRaw = PopOptionValue(args, "--saturation-y");
@@ -374,6 +377,13 @@ namespace JoyPro.Engine
                 return false;
             }
             options.CopyTuning = copyTuning;
+            if (copyModifiersProvided)
+                options.CopyModifiers = copyModifiers;
+            if (options.CopyModifiers == true && (options.ClearModifiers || options.Modifiers.Count > 0))
+            {
+                error = "--copy-modifiers true takes the main input's modifiers: leave out --modifier and --clear-modifiers.";
+                return false;
+            }
             bool tuning = invertedProvided || sliderProvided || deadzoneRaw != null || satXRaw != null || satYRaw != null || curvature.Count > 0;
             if (tuning && !relation.ISAXIS)
             {
@@ -422,6 +432,29 @@ namespace JoyPro.Engine
                 options.Curvature = values.Count == 0 ? new List<double> { 0.0 } : values;
             }
             return true;
+        }
+
+        // The main bind's modifiers for another input of the relation: the same function on a second device is held with the
+        // same shift button. A modifier that is this very input is left out (a button cannot be its own shift).
+        private static List<string> ModifiersOfMain(Bind main, string device, string input)
+        {
+            if (main == null || main.AllReformers == null)
+                return new List<string>();
+            return main.AllReformers.Where(r => !string.IsNullOrWhiteSpace(r) && !IsModifierOn(r, device, input)).ToList();
+        }
+
+        // "name§device§input[§inverted]" names this device and input.
+        private static bool IsModifierOn(string reformer, string device, string input)
+        {
+            string[] parts = reformer.Split('§');
+            return parts.Length >= 3 && string.Equals(parts[1].Trim(), (device ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase) &&
+                   string.Equals(parts[2].Trim(), (input ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string ModifierNames(Bind bind)
+        {
+            return bind == null || bind.AllReformers == null ? string.Empty
+                : string.Join(", ", bind.AllReformers.Select(ModifierNameFromReformer).Where(n => !string.IsNullOrWhiteSpace(n)).Distinct(StringComparer.OrdinalIgnoreCase));
         }
 
         private static void ApplyExtraBindOptions(Relation relation, Bind bind, ExtraBindOptions options)
@@ -533,6 +566,14 @@ namespace JoyPro.Engine
                 bind.TuningOverrides = copy.TuningOverrides;
             }
             ApplyExtraBindOptions(relation, bind, options);
+            // The main input's modifiers come along (--copy-modifiers false, --clear-modifiers: none). Before 2.7.16 a new
+            // input had none without a word: the same button then ran its own relation and this one at once.
+            bool modifiersCopied = false;
+            if (main != null && MultiBind.IsBound(relation, main) && options.CopyModifiers != false && !options.ClearModifiers && options.Modifiers.Count == 0)
+            {
+                bind.AllReformers = ModifiersOfMain(main, bind.Joystick, MultiBind.InputOf(relation, bind));
+                modifiersCopied = bind.AllReformers.Count > 0;
+            }
             if (main == null || !MultiBind.IsBound(relation, main))
             {
                 // No main bind yet: this input becomes the main bind (a relation has extra binds only next to one).
@@ -552,7 +593,8 @@ namespace JoyPro.Engine
             }
             MultiBind.Add(relation, bind);
             AfterExtraBindChange();
-            result = ExtraBindsResult(relationName, relation, "Added input " + (MultiBind.Extras(relation).Count + 1) + " to '" + relationName + "': " + bind.Joystick + "::" + MultiBind.InputOf(relation, bind) + ".");
+            result = ExtraBindsResult(relationName, relation, "Added input " + (MultiBind.Extras(relation).Count + 1) + " to '" + relationName + "': " + bind.Joystick + "::" + MultiBind.InputOf(relation, bind) +
+                (modifiersCopied ? " with " + ModifierNames(bind) + ", as the main input (--copy-modifiers false: without)." : "."));
             result.Warnings.AddRange(ExtraBindCollisions(relation, bind));
             return true;
         }
@@ -574,6 +616,12 @@ namespace JoyPro.Engine
                 return false;
             Bind bind = MultiBind.Extras(relation)[index];
             ApplyExtraBindOptions(relation, bind, options);
+            if (options.CopyModifiers == true)
+            {
+                Bind main;
+                InternalDataManagement.AllBinds.TryGetValue(relationName, out main);
+                bind.AllReformers = ModifiersOfMain(main, bind.Joystick, MultiBind.InputOf(relation, bind));
+            }
             AfterExtraBindChange();
             result = ExtraBindsResult(relationName, relation, "Changed input " + (index + 2) + " of '" + relationName + "'.");
             result.Warnings.AddRange(ExtraBindCollisions(relation, bind));

@@ -107,6 +107,7 @@ public sealed class ConstantForceNode : EffectSinkNode
 /// <remarks>
 /// "in" (0..1) sets the stiffness between MinStiffness and MaxStiffness (airspeed stiffening); "centre" (-1..1, times
 /// <see cref="CentreScale"/>) moves the rest position (trim; a <see cref="TrimNode"/> output or the game's trim).
+/// <see cref="DeadBand"/> (0..1) is the distance from the centre without any force (end stops, worn cables).
 /// <see cref="InvertCentre"/> moves the centre the other way (a trim that goes the wrong direction on this stick).
 /// </remarks>
 public sealed class SpringNode : AxisEffectSinkNode
@@ -118,6 +119,7 @@ public sealed class SpringNode : AxisEffectSinkNode
     public double Saturation { get; set; } = 1;
     public double CentreScale { get; set; } = 1;
     public bool InvertCentre { get; set; }
+    public double DeadBand { get; set; }
 
     public override NodeKind Kind => NodeKind.Spring;
     public override IReadOnlyList<PortSpec> Inputs => Ins;
@@ -129,7 +131,8 @@ public sealed class SpringNode : AxisEffectSinkNode
         {
             Coefficient = Unit(Lerp(MinStiffness, MaxStiffness, amount)),
             Centre = Math.Clamp(inputs[1].X * CentreScale * (InvertCentre ? -1 : 1), -1, 1),
-            Saturation = Unit(Saturation)
+            Saturation = Unit(Saturation),
+            DeadBand = Unit(DeadBand)
         };
         return !IsSilent(amount);
     }
@@ -141,6 +144,8 @@ public sealed class SpringNode : AxisEffectSinkNode
         json["saturation"] = Saturation;
         json["centreScale"] = CentreScale;
         json["invertCentre"] = InvertCentre;
+        if (DeadBand > 0)
+            json["deadBand"] = DeadBand;
     }
 
     internal override void LoadEffectParams(JsonObject json)
@@ -150,10 +155,11 @@ public sealed class SpringNode : AxisEffectSinkNode
         Saturation = json.Num("saturation", 1);
         CentreScale = json.Num("centreScale", 1);
         InvertCentre = json.Bool("invertCentre", false);
+        DeadBand = json.Num("deadBand", 0);
     }
 }
 
-/// <summary>Base of damper and friction: the input sets the coefficient between the 0 % and 100 % values.</summary>
+/// <summary>Base of damper, friction and inertia: the input sets the coefficient between the 0 % and 100 % values.</summary>
 public abstract class CoefficientSinkNode : AxisEffectSinkNode
 {
     private static readonly PortSpec[] Ins = [PortSpec.MultiScalar("in")];
@@ -197,6 +203,39 @@ public sealed class FrictionNode : CoefficientSinkNode
 {
     public override NodeKind Kind => NodeKind.Friction;
     protected override FfbEffectType EffectType => FfbEffectType.Friction;
+}
+
+/// <summary>Resistance against speeding the stick up or slowing it down (a heavier stick).</summary>
+public sealed class InertiaNode : CoefficientSinkNode
+{
+    public override NodeKind Kind => NodeKind.Inertia;
+    protected override FfbEffectType EffectType => FfbEffectType.Inertia;
+}
+
+/// <summary>Tells JoyPro's virtual joystick how far the game's trim and autopilot move the stick, so the game does not get
+/// that movement as the player's input.</summary>
+/// <remarks>"pitch" and "roll" = the part of the spring's centre that comes from the game (not the stick trim of JoyPro:
+/// that one is meant for the game). "hold" 0..1 = the stick may lag behind by <see cref="Tolerance"/> times that.
+/// On pedals only "roll" counts. Nothing happens when the game does not get its input through the virtual joystick.</remarks>
+public sealed class GameCentreNode : EffectSinkNode
+{
+    private static readonly PortSpec[] Ins = [PortSpec.Scalar("pitch"), PortSpec.Scalar("roll"), PortSpec.Scalar("hold")];
+
+    public double Tolerance { get; set; } = 0.05;
+
+    public override NodeKind Kind => NodeKind.GameCentre;
+    public override IReadOnlyList<PortSpec> Inputs => Ins;
+
+    public override void Emit(in FfbEvalContext context, ReadOnlySpan<Signal> inputs, List<FfbEffectCommand> commands)
+    {
+        var hold = Math.Clamp(inputs[2].X, 0, 1) * Math.Clamp(Tolerance, 0, 0.5);
+        commands.Add(Command(FfbAxis.Y, FfbEffectType.GameCentre) with { Magnitude = Math.Clamp(inputs[0].X, -1, 1), Coefficient = hold });
+        commands.Add(Command(FfbAxis.X, FfbEffectType.GameCentre) with { Magnitude = Math.Clamp(inputs[1].X, -1, 1), Coefficient = hold });
+    }
+
+    internal override void SaveSinkParams(JsonObject json) => json["tolerance"] = Tolerance;
+
+    internal override void LoadSinkParams(JsonObject json) => Tolerance = json.Num("tolerance", 0.05);
 }
 
 /// <summary>Vibration (stall buffet, gear rumble, runway) or pulsed bursts (guns): Forza's rumble / pulsed beep.</summary>

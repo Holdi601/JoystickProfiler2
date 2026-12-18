@@ -111,7 +111,8 @@ and "Also take a button that rests pressed when it is released" (for the middle 
 
 **Modifiers on this bind**: tick modifiers and **Attach Selected To Bind** / **Detach Selected From Bind**, or create
 one (**Create a modifier**: name, device and input or **Record Modifier Input**, **Invert** for a switch that is
-"on" when released). Its **x** closes it down to the title line (remembered); **Show** opens it again.
+"on" when released). With more than one input on the bind, pick one in the **Input** list first, or **Every input** for
+all of them. Its **x** closes it down to the title line (remembered); **Show** opens it again.
 
 **Axis response: curve, dead zone, saturation** (axis relations only; it opens by itself when you pick an axis, and
 stays closed for the next axis once you close it), see below. **Detent mode** (throttles with an
@@ -475,7 +476,8 @@ and **Set Bind** applies it. In the game: after the export that button does the 
 Stops a running Record; nothing is bound.
 
 <!-- entry: ClearModifiersFromSelectedBindCommand -->
-Removes every modifier from the selected bind (`engine binds modifier remove --all`); the input stays. In the game:
+Removes every modifier from the selected bind (`engine binds modifier remove --all`); the input stays. With several
+inputs, the **Input** list says which one. In the game:
 the button then works without holding a shift button.
 
 <!-- entry: SetSelectedBindCommand -->
@@ -494,12 +496,19 @@ and its actions stay. In the game: after the export the relation is on no button
 Opens the [[gui:modifiers|Modifiers]] page: every modifier of the profile, where it is used, rename and delete.
 
 <!-- entry: ApplySelectedModifiersToBindCommand -->
-Attaches the ticked modifiers to the selected bind (`engine binds modifier add`). In the game: the button only does
+Attaches the ticked modifiers to the selected bind (`engine binds modifier add`). With several inputs, the **Input**
+list says which one, or every input (`--bind <n>|all`). In the game: the button only does
 the relation while those modifiers are held (or switched on).
 
 <!-- entry: DetachSelectedModifiersFromBindCommand -->
-Takes the ticked modifiers off the selected bind (`engine binds modifier remove`); the modifiers themselves stay in
+Takes the ticked modifiers off the selected bind, or off the input picked in the **Input** list (`engine binds modifier
+remove`); the modifiers themselves stay in
 the profile.
+
+<!-- entry: TakeMainModifiersCommand -->
+More inputs: shows when an input works without a modifier the main input needs. Gives this input the main input's
+modifiers (`engine binds extra set <relation> <n> --copy-modifiers true`). In the game: that button then needs the same
+shift button held, as the main one does.
 
 <!-- entry: RefreshModifiersCommand -->
 Reads the profile's modifiers and binds again (`engine binds modifier list`) and refreshes the modifier lists.

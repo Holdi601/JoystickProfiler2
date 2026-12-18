@@ -134,7 +134,8 @@ folder. Another folder is set in **Settings > Games**.
 - **Game settings** (Settings > **Force feedback settings of the games**): control response of pitch, roll and yaw;
   X-Plane 12 also the copilot axes and "control-loaded axes" for force feedback sticks; X-Plane 11 the stability
   augmentation; both the flap detents. Only lines the file already has are changed.
-- **Force feedback**: X-Plane has none of its own; only the control-loaded switch.
+- **Force feedback**: X-Plane has none of its own, only the control-loaded switch; JoyPro makes it from the sim's live
+  data: the [[gui:ffb|Force Feedback]] page.
 - **Telemetry recording**: from X-Plane's UDP data output (port 49000), with position, so a Tacview track is possible.
 - **Watcher**: changes in the preferences are noticed after X-Plane closes ([[doc:sync-watcher|the watcher]]).
 :::

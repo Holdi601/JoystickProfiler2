@@ -359,7 +359,12 @@ public static class MsfsSimVars
             Add("RECIP ENG MANIFOLD PRESSURE" + e, "inHg", "Engine " + n + " manifold pressure", "inHg", 0, 60, "Engines", true);
             Flag("GENERAL ENG COMBUSTION" + e, "Engine " + n + " running", "Engines", true);
             Flag("TURB ENG AFTERBURNER" + e, "Engine " + n + " afterburner", "Engines", true);
+            Add("TURB ENG REVERSE NOZZLE PERCENT" + e, "percent", "Engine " + n + " thrust reverser", "%", 0, 100, "Engines", true);
         }
+
+        // Helicopters
+        Add("ROTOR RPM:1", "rpm", "Main rotor RPM", "rpm", 0, 600, "Helicopter", true);
+        Add("COLLECTIVE POSITION", "percent over 100", "Collective", "0..1", 0, 1, "Helicopter");
 
         // Fuel and weight
         Add("FUEL TOTAL QUANTITY WEIGHT", "pounds", "Fuel", "lb", 0, 400000, "Fuel", true);

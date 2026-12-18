@@ -137,6 +137,7 @@ namespace JoyPro.DeviceReference
             foreach (RefDevice b in bases)
                 grips.AddRange(catalog.GripsOf(b.Id).Where(k => !grips.Contains(k)));
 
+            List<RefDevice> allGrips = grips.ToList();
             // "A + B" names the parts' set (both F-15EX handles).
             HashSet<string> baseNames = new HashSet<string>(bases.SelectMany(x => x.Names.Concat(new[] { x.Name })).Select(DeviceCatalog.Normalize), StringComparer.Ordinal);
             List<RefDevice> named = grips.Where(g => g.Names.Any(n => DeviceCatalog.Normalize(n) == name && name.Length > 0)).ToList();
@@ -156,6 +157,23 @@ namespace JoyPro.DeviceReference
                 list.All(g => !g.IsGrip || bases.Count == 0 || bases.Any(x => string.Equals(g.Vendor, x.Vendor, StringComparison.OrdinalIgnoreCase)));
             Func<RefDevice, RefDevice> baseFor = m => m == null || !m.IsGrip ? null
                 : bases.FirstOrDefault(x => string.Equals(m.Base, x.Id, StringComparison.OrdinalIgnoreCase) || m.FitsBases.Any(f => string.Equals(f, x.Id, StringComparison.OrdinalIgnoreCase))) ?? catalog.BaseOf(m);
+
+            // (2.7.16) A part of the name that several grips report ("+ JGRIP-F16": the ViperAce and the ViperAce EX): only
+            // those, the one whose axes fit what the device reports first and the others offered. WinWing's bases split
+            // their buttons over four HID parts of 32 each, so the button count cannot tell them apart (it made the F-16
+            // grip a CarrierAce F/A-18 grip).
+            List<RefDevice> family = GripFamily(probe.Name, allGrips, baseNames);
+            if (family.Count > 1)
+            {
+                List<RefDevice> ordered = family.OrderByDescending(g => AxesExplained(g, probe, catalog))
+                    .ThenBy(g => AxisCount(g, catalog)).ThenBy(g => g.Id, StringComparer.Ordinal).ToList();
+                match.Model = ordered[0];
+                match.BaseModel = baseFor(ordered[0]);
+                match.Choices = ordered;
+                match.Method = "name";
+                match.Reason = "the name names " + family.Count + " grips; the one whose axes fit what it reports (" + Describe(probe) + ") first, pick yours if it is another";
+                return match;
+            }
 
             // The stock product of a base that also takes other grips (Thrustmaster's Warthog stick on its base, which
             // also takes the F/A-18C and F-16C grips with the same USB id and name): shown first, the grips offered.
@@ -218,6 +236,43 @@ namespace JoyPro.DeviceReference
             match.Method = method;
             match.Reason = Reason(method, vidPid) + (ranked.Count > 1 ? " (" + ranked.Count + " models share it; best fit)" : string.Empty);
             return match;
+        }
+
+        // The grips one part of a "+"-joined name names (not a base's name), when more than one grip reports that part.
+        public static List<RefDevice> GripFamily(string deviceName, List<RefDevice> grips, HashSet<string> baseNames)
+        {
+            List<string> parts = DeviceMatchRules.NameParts(deviceName).Where(p => baseNames == null || !baseNames.Contains(p)).ToList();
+            if (parts.Count < 2)
+                return new List<RefDevice>();
+            foreach (string part in parts)
+            {
+                List<RefDevice> hits = grips.Where(g => g.Combines.Count == 0 && g.Names.Any(n => DeviceCatalog.Normalize(n) == part)).Distinct().ToList();
+                if (hits.Count > 1)
+                    return hits;
+            }
+            return new List<RefDevice>();
+        }
+
+        // The grip's (and its base's) axes the device reports, less those it does not report. Not "all or nothing": a
+        // grip lists an axis slot of another base too (the ViperAce's pinky paddle is the second slider on a MOZA AB9).
+        private static int AxesExplained(RefDevice grip, DeviceProbe probe, DeviceCatalog catalog)
+        {
+            if (probe == null || probe.Axes == null)
+                return 0;
+            List<string> axes = GripSignature(grip, catalog).Axes ?? new List<string>();
+            HashSet<string> reported = new HashSet<string>(probe.Axes.Select(a => (a ?? string.Empty).ToUpperInvariant()));
+            return axes.Count(reported.Contains) - axes.Count(a => !reported.Contains(a));
+        }
+
+        private static int AxisCount(RefDevice grip, DeviceCatalog catalog)
+        {
+            return (GripSignature(grip, catalog).Axes ?? new List<string>()).Count;
+        }
+
+        private static DeviceSignature GripSignature(RefDevice grip, DeviceCatalog catalog)
+        {
+            RefDevice baseModel = catalog == null ? null : catalog.BaseOf(grip);
+            return DeviceSignature.Of(grip.AllControls.Concat(baseModel == null ? Enumerable.Empty<RefControl>() : baseModel.AllControls).Select(c => c.Input));
         }
 
         private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DeviceCatalog, Dictionary<string, string>> claimedCache =
