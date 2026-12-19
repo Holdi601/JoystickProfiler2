@@ -39,7 +39,7 @@
 <h2 id="new-report"><span id="нов-извештај" class="alias"></span><a class="anchor" href="#new-report">#</a>Нов извештај</h2>
 <ol>
 <li>Напишете во <strong>Што се случи?</strong> што направивте, што очекувавте и што наместо тоа се случи.</li>
-<li lang="en" data-en><strong>Send report</strong>: JoyPro shows what goes in, then makes one zip with your text and what is needed to find the problem (JoyPro's logs of at least the last 14 days, errors and crash reports, settings and versions, your devices, per game its folders and JoyPro's backups; with <strong>Include my open profile and its history</strong> also your profile, its history and the games' current bind files), uploads it privately to the developer and opens a GitHub issue that shows only your text and the versions. The status line shows the issue number. Your user name, e-mail addresses and passwords are removed. Without a description, JoyPro asks first: <strong>Write a description</strong> or <strong>Send anyway</strong>. After a crash it does not ask.</li>
+<li><strong>Испрати извештај</strong>: JoyPro прикажува што влегува, потоа прави еден zip со вашиот текст и она што е потребно за да се најде проблемот (дневници на JoyPro од најмалку последните 14 дена, грешки и извештаи за падови, поставки и верзии, вашите уреди, по игра нејзините папки и резервни копии на JoyPro; со <strong>Вклучи го мојот отворен профил и неговата историја</strong> исто така вашиот профил, неговата историја и тековните датотеки за доделби на игрите), приватно го прикачува кај програмерот и отвора GitHub issue што го прикажува само вашиот текст и верзиите. Редот за статус го покажува бројот на issue-то. Вашето корисничко име, е-пошта и лозинки се отстранети. Без опис, JoyPro прво прашува: <strong>Напишете опис</strong> или <strong>Испрати сепак</strong>. По пад не прашува.</li>
 <li><strong>Само зачувај</strong> го чува zip-от на вашиот PC наместо тоа. <strong>Отвори ја страницата со GitHub прашање</strong> се појавува кога испраќањето не успеало (или после <strong>Само зачувај</strong>): повлечете го zip-от во прашањето таму, или испратете го до програмерот.</li>
 </ol>
 <h2 id="your-reports"><span id="ваши-извештаи" class="alias"></span><a class="anchor" href="#your-reports">#</a>Ваши извештаи</h2>
@@ -62,7 +62,7 @@
 </tr>
 <tr>
 <td>Нов одговор</td>
-<td lang="en" data-en>The developer or someone else answered since you last looked (the number on the button).</td>
+<td>Развивачот или некој друг одговорил откако последен пат го погледнавте (бројот на копчето).</td>
 </tr>
 <tr>
 <td>Затворено</td>
@@ -75,14 +75,14 @@
 </tbody>
 </table></div></div>
 <p>Кликнете на пријава за да ја прочитате: прво вашата пријава, потоа одговорите. Одговорите на програмерот имаат обоена рамка, а вашите сопствени одговори се поместени кон десно. <strong>Вашиот одговор</strong> и <strong>Испрати одговор</strong> го објавуваат вашиот одговор на проблемот (само на вашите пријави; вашето корисничко име, е-поштенските адреси и лозинките се отстрануваат). <strong>Отвори на GitHub</strong> го прикажува проблемот во вашиот прелистувач, а <strong>Затвори</strong> се враќа на листата.</p>
-<p lang="en" data-en>JoyPro looks for answers when it starts and every 15 minutes while one of your reports is open (or was closed in the last two weeks). A new answer puts a number on the <strong>Reports</strong> button, also when you hid that page in the bar; it goes away when you open the report.</p>
+<p>JoyPro бара одговори при стартување и на секои 15 минути додека е отворен еден од вашите извештаи (или бил затворен во последните две недели). Нов одговор става број на копчето <strong>Извештаи</strong>, дури и ако ја скриете таа страница на лентата; тој исчезнува кога ќе го отворите извештајот.</p>
 <h2 id="waiting-automatic-reports"><span id="чекаат-автоматски-извештаи" class="alias"></span><a class="anchor" href="#waiting-automatic-reports">#</a>Чекаат автоматски извештаи</h2>
 <p>Падови, фајлови кои JoyPro не можеше да ги запише и изборите за <strong>Погрешен уред?</strong> чекаат тука кога автоматското испраќање е исклучено (или кога JoyPro беше офлајн). <strong>Испрати сега</strong> ги испраќа, <strong>Отвори папка</strong> ги прикажува (по еден JSON фајл за секој). <strong>Поставки за автоматски извештаи</strong> го отвора Поставки &gt; Пријави проблем со прекинувачите.</p>
 </section>
 <section class="layer layer-advanced" data-layer="advanced"><div class="layer-badge">Напредно</div>
 <h2 id="details"><span id="детали" class="alias"></span><a class="anchor" href="#details">#</a>Детали</h2>
 <ul>
-<li lang="en" data-en>The list lives in <code>Reports\mine.json</code> in JoyPro's data folder, so it also works offline. JoyPro asks the report service for the newest state when you open the page (at most once a minute), when you press <strong>Refresh</strong>, a few seconds after the start, and then every 15 minutes while one of your reports is open or was closed in the last two weeks. This does not depend on <strong>Send problem reports automatically</strong>. Without such a report, nothing is checked.</li>
+<li>Списокот се наоѓа во <code>Reports\mine.json</code> во папката со податоци на JoyPro, па затоа работи и офлајн. JoyPro го прашува сервисот за извештаи за најновата состојба кога ја отвора страницата (најмногу еднаш во минута), кога ќе притиснете <strong>Освежи</strong>, неколку секунди по стартувањето, а потоа на секои 15 минути додека е отворен еден од вашите извештаи или бил затворен во последните две недели. Ова не зависи од опцијата <strong>Автоматски испраќај извештаи за проблеми</strong>. Без таков извештај, ништо не се проверува.</li>
 <li>Само вие ги гледате вашите пријави: JoyPro испраќа клуч на овој ПК со секоја пријава (создаден од ID-то на машината во Windows со функција за еднострано шифрирање; самото ID на машината никогаш не го напушта ПК). Сервисот за извештаи чува само хеширана вредност со сол од тој клуч. Пријавите испратени пред реинсталација на JoyPro на истиот Windows се враќаат сами.</li>
 <li>Пријава испратена од друг ПК, или од JoyPro без страницата Извештаи, не е во листата.</li>
 </ul>

@@ -39,7 +39,7 @@
 <h2 id="new-report"><span id="jauns-ziņojums" class="alias"></span><a class="anchor" href="#new-report">#</a>Jauns ziņojums</h2>
 <ol>
 <li>Ierakstiet laukā <strong>Kas notika?</strong>, ko darījāt, ko sagaidījāt un kas notika tā vietā.</li>
-<li lang="en" data-en><strong>Send report</strong>: JoyPro shows what goes in, then makes one zip with your text and what is needed to find the problem (JoyPro's logs of at least the last 14 days, errors and crash reports, settings and versions, your devices, per game its folders and JoyPro's backups; with <strong>Include my open profile and its history</strong> also your profile, its history and the games' current bind files), uploads it privately to the developer and opens a GitHub issue that shows only your text and the versions. The status line shows the issue number. Your user name, e-mail addresses and passwords are removed. Without a description, JoyPro asks first: <strong>Write a description</strong> or <strong>Send anyway</strong>. After a crash it does not ask.</li>
+<li><strong>Sūtīt atskaiti</strong>: JoyPro parāda, kas tiek iekļauts, tad izveido vienu zip ar jūsu tekstu un to, kas nepieciešams problēmas atrašanai (JoyPro žurnāli vismaz pēdējām 14 dienām, kļūdas un avārijas ziņojumi, iestatījumi un versijas, jūsu ierīces, katrai spēlei tās mapes un JoyPro rezerves kopijas; ar <strong>Iekļaut manu atvērto profilu un tā vēsturi</strong> arī jūsu profilu, tā vēsturi un spēļu pašreizējos piesaišu failus), privāti augšupielādē to izstrādātājam un atver GitHub problēmu, kurā redzams tikai jūsu teksts un versijas. Statusa rindiņa parāda problēmas numuru. Jūsu lietotājvārds, e-pasta adreses un paroles tiek noņemtas. Bez apraksta JoyPro vispirms jautā: <strong>Rakstīt aprakstu</strong> vai <strong>Sūtīt tik un tā</strong>. Pēc avārijas tas nejautā.</li>
 <li>Tā vietā <strong>Saglabāt tikai</strong> saglabā zip jūsu datorā. <strong>Atvērt GitHub problēmas lapu</strong> parādās, ja sūtīšana neizdevās (vai pēc <strong>Saglabāt tikai</strong>): velciet zip uz problēmu tur vai nosūtiet to izstrādātājam.</li>
 </ol>
 <h2 id="your-reports"><span id="jūsu-ziņojumi" class="alias"></span><a class="anchor" href="#your-reports">#</a>Jūsu ziņojumi</h2>
@@ -62,7 +62,7 @@
 </tr>
 <tr>
 <td>Jauna atbilde</td>
-<td lang="en" data-en>The developer or someone else answered since you last looked (the number on the button).</td>
+<td>Izstrādātājs vai kāds cits ir atbildējis kopš jūsu pēdējās skatīšanās reizes (skaitlis uz pogas).</td>
 </tr>
 <tr>
 <td>Aizvērts</td>
@@ -75,14 +75,14 @@
 </tbody>
 </table></div></div>
 <p>Klikšķiniet uz ziņojuma, lai to izlasītu: vispirms jūsu ziņojumu, tad atbildes. Izstrādātāja atbildēm ir krāsaina mala, jūsu pašu atbildes ir nobīdītas pa labi. <strong>Jūsu atbilde</strong> un <strong>Sūtīt atbildi</strong> publicē jūsu atbildi problēmā (tikai jūsu pašu ziņojumos; jūsu lietotājvārds, e-pasta adreses un paroles tiek noņemtas). <strong>Atvērt GitHub</strong> parāda problēmu jūsu pārlūkprogrammā, <strong>Aizvērt</strong> atgriežas sarakstā.</p>
-<p lang="en" data-en>JoyPro looks for answers when it starts and every 15 minutes while one of your reports is open (or was closed in the last two weeks). A new answer puts a number on the <strong>Reports</strong> button, also when you hid that page in the bar; it goes away when you open the report.</p>
+<p>JoyPro meklē atbildes, kad tas startējas, un ik pēc 15 minūtēm, kamēr kāds no jūsu pārskatiem ir atvērts (vai tika aizvērts pēdējo divu nedēļu laikā). Jauna atbilde parāda skaitli uz pogas <strong>Ziņojumi</strong>, pat ja esat paslēpis šo lapu joslā; tas pazūd, kad atverat pārskatu.</p>
 <h2 id="waiting-automatic-reports"><span id="gaida-automātiskie-ziņojumi" class="alias"></span><a class="anchor" href="#waiting-automatic-reports">#</a>Gaida automātiskie ziņojumi</h2>
 <p>Avārijas, faili, kurus JoyPro nevarēja rakstīt, un izvēles <strong>Nepareiza ierīce?</strong> šeit gaida, kad automātiskā sūtīšana ir izslēgta (vai kad JoyPro bija bezsaistē). <strong>Sūtīt tagad</strong> tos nosūta, <strong>Atvērt mapi</strong> tos parāda (katrs kā viens JSON fails). <strong>Automātisko ziņojumu iestatījumi</strong> atver Iestatījumi &gt; Ziņot par problēmu ar slēdžiem.</p>
 </section>
 <section class="layer layer-advanced" data-layer="advanced"><div class="layer-badge">Papildu</div>
 <h2 id="details"><span id="detaļas" class="alias"></span><a class="anchor" href="#details">#</a>Detaļas</h2>
 <ul>
-<li lang="en" data-en>The list lives in <code>Reports\mine.json</code> in JoyPro's data folder, so it also works offline. JoyPro asks the report service for the newest state when you open the page (at most once a minute), when you press <strong>Refresh</strong>, a few seconds after the start, and then every 15 minutes while one of your reports is open or was closed in the last two weeks. This does not depend on <strong>Send problem reports automatically</strong>. Without such a report, nothing is checked.</li>
+<li>Sarakns atrodas <code>Reports\mine.json</code> JoyPro datu mapē, tāpēc tas darbojas arī bezsaistē. JoyPro jautā pārskatu servisam par jaunāko stāvokli, kad atverat lapu (ne biežāk kā reizi minūtē), kad nospiežat <strong>Atsvaidzināt</strong>, dažas sekundes pēc starta un tad ik pēc 15 minūtēm, kamēr kāds no jūsu pārskatiem ir atvērts vai tika aizvērts pēdējo divu nedēļu laikā. Tas nav atkarīgs no <strong>Automātiski sūtīt problēmu pārskatus</strong>. Bez šāda pārskata nekas netiek pārbaudīts.</li>
 <li>Tikai jūs redzat savus ziņojumus: JoyPro ar katru ziņojumu nosūta šī datora atslēgu (izveidota no Windows mašīnas ID, izmantojot vienvirziena funkciju; pats mašīnas ID nekad neatstāj datoru). Ziņojumu serviss saglabā tikai šīs atslēgas sāļotu hash vērtību. Ziņojumi, kas nosūtīti pirms JoyPro pārinstalēšanas tajā pašā Windows, atgriežas automātiski.</li>
 <li>Ziņojums, kas nosūtīts no cita datora vai no JoyPro bez Ziņojumu lapas, nav sarakstā.</li>
 </ul>

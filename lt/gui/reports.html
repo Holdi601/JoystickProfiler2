@@ -39,7 +39,7 @@
 <h2 id="new-report"><span id="naujas-pranešimas" class="alias"></span><a class="anchor" href="#new-report">#</a>Naujas pranešimas</h2>
 <ol>
 <li>Lange <strong>Kas įvyko?</strong> parašykite, ką darėte, ko tikėjotės ir kas įvyko vietoj to.</li>
-<li lang="en" data-en><strong>Send report</strong>: JoyPro shows what goes in, then makes one zip with your text and what is needed to find the problem (JoyPro's logs of at least the last 14 days, errors and crash reports, settings and versions, your devices, per game its folders and JoyPro's backups; with <strong>Include my open profile and its history</strong> also your profile, its history and the games' current bind files), uploads it privately to the developer and opens a GitHub issue that shows only your text and the versions. The status line shows the issue number. Your user name, e-mail addresses and passwords are removed. Without a description, JoyPro asks first: <strong>Write a description</strong> or <strong>Send anyway</strong>. After a crash it does not ask.</li>
+<li><strong>Siųsti ataskaitą</strong>: JoyPro parodo, kas įtraukiama, tada sukuria vieną zip failą su jūsų tekstu ir tuo, ko reikia problemai rasti (JoyPro žurnalai bent per pastarąsias 14 dienų, klaidos ir avarijos pranešimai, nustatymai bei versijos, jūsų įrenginiai, kiekvieno žaidimo aplankai ir JoyPro atsarginės kopijos; pažymėjus <strong>Įtraukti mano atidarytą profilį ir jo istoriją</strong> taip pat jūsų profilis, jo istorija ir dabartiniai žaidimų priskyrimų failai), privatumu įkelia jį kūrėjui ir atidaro GitHub problemą, kurioje rodomas tik jūsų tekstas bei versijos. Būsenos eilutėje rodomas problemos numeris. Jūsų vartotojo vardas, el. pašto adresai ir slaptažodžiai pašalinami. Be aprašymo JoyPro pirmiausia klausia: <strong>Parašykite aprašymą</strong> arba <strong>Siųsti vis tiek</strong>. Po avarijos neklausia.</li>
 <li><strong>Tik išsaugoti</strong> vietoj to palieka zip failą jūsų kompiuteryje. <strong>Atidaryti GitHub problemos puslapį</strong> pasirodo, kai siuntimas nepavyko (arba po <strong>Tik išsaugoti</strong>): vilkite zip failą į ten esančią problemą arba siųskite jį kūrėjui.</li>
 </ol>
 <h2 id="your-reports"><span id="jūsų-pranešimai" class="alias"></span><a class="anchor" href="#your-reports">#</a>Jūsų pranešimai</h2>
@@ -62,7 +62,7 @@
 </tr>
 <tr>
 <td>Naujas atsakymas</td>
-<td lang="en" data-en>The developer or someone else answered since you last looked (the number on the button).</td>
+<td>Kūrėjas arba kas nors kitas atsakė nuo paskutinio peržiūrėjimo momento (skaičius ant mygtuko).</td>
 </tr>
 <tr>
 <td>Uždaryta</td>
@@ -75,14 +75,14 @@
 </tbody>
 </table></div></div>
 <p>Spustelėkite pranešimą, kad perskaitytumėte: pirmiausia jūsų pranešimas, tada atsakymai. Kūrėjo atsakymai turi spalvotą kraštą, jūsų atsakymai pastumti į dešinę. <strong>Jūsų atsakymas</strong> ir <strong>Siųsti atsakymą</strong> paskelbia jūsų atsakymą temoje (tik jūsų pranešimuose; jūsų vartotojo vardas, el. pašto adresai ir slaptažodžiai pašalinami). <strong>Atidaryti GitHub</strong> parodo temą naršyklėje, <strong>Uždaryti</strong> grąžina į sąrašą.</p>
-<p lang="en" data-en>JoyPro looks for answers when it starts and every 15 minutes while one of your reports is open (or was closed in the last two weeks). A new answer puts a number on the <strong>Reports</strong> button, also when you hid that page in the bar; it goes away when you open the report.</p>
+<p>JoyPro ieško atsakymų paleidimo metu ir kas 15 minučių, kol vienas iš jūsų ataskaitų yra atviras (arba buvo uždarytas per pastarąsias dvi savaites). Naujas atsakymas parodo skaičių ant mygtuko <strong>Ataskaitos</strong>, net jei paslėpėte tą puslapį juostoje; jis dingsta, kai atidarote ataskaitą.</p>
 <h2 id="waiting-automatic-reports"><span id="laukiantys-automatiniai-pranešimai" class="alias"></span><a class="anchor" href="#waiting-automatic-reports">#</a>Laukiantys automatiniai pranešimai</h2>
 <p>Kritimai, failai, kurių JoyPro negalėjo įrašyti, ir pasirinkimai <strong>Neteisingas įrenginys?</strong> laukia čia, kai automatinis siuntimas išjungtas (arba kai JoyPro buvo neprisijungęs). <strong>Siųsti dabar</strong> juos nusiunčia, <strong>Atidaryti aplanką</strong> parodo (po vieną JSON failą kiekvienam). <strong>Automatinių pranešimų nustatymai</strong> atidaro Nustatymai &gt; Pranešti apie problemą su jungikliais.</p>
 </section>
 <section class="layer layer-advanced" data-layer="advanced"><div class="layer-badge">Papildomai</div>
 <h2 id="details"><span id="išsami-informacija" class="alias"></span><a class="anchor" href="#details">#</a>Išsami informacija</h2>
 <ul>
-<li lang="en" data-en>The list lives in <code>Reports\mine.json</code> in JoyPro's data folder, so it also works offline. JoyPro asks the report service for the newest state when you open the page (at most once a minute), when you press <strong>Refresh</strong>, a few seconds after the start, and then every 15 minutes while one of your reports is open or was closed in the last two weeks. This does not depend on <strong>Send problem reports automatically</strong>. Without such a report, nothing is checked.</li>
+<li>Sąrašas saugomas faile <code>Reports\mine.json</code> JoyPro duomenų aplankale, todėl jis veikia ir neprisijungus. JoyPro klausia ataskaitų tarnybos naujausios būsenos, kai atidarote puslapį (ne dažniau kaip kartą per minutę), kai paspaudžiate <strong>Atnaujinti</strong>, po kelių sekundžių nuo paleidimo ir tada kas 15 minučių, kol viena iš jūsų ataskaitų yra atvira arba buvo uždaryta per pastarąsias dvi savaites. Tai nepriklauso nuo nustatymo <strong>Automatiškai siųsti problemų ataskaitas</strong>. Be tokios ataskaitos niekas ne tikrinama.</li>
 <li>Tik jūs matote savo pranešimus: JoyPro su kiekvienu pranešimu siunčia šio kompiuterio raktą (sukurtą iš Windows mašinos ID naudojant vienkryptę funkciją; pats mašinos ID niekada nepalieka kompiuterio). Pranešimų tarnyba laiko tik druskintą to rakto maišos reikšmę. Prieš JoyPro perkrovimą tame pačiame Windows siųsti pranešimai grįžta automatiškai.</li>
 <li>Pranešimas, siųstas iš kito kompiuterio arba iš JoyPro be Pranešimų puslapio, sąraše nėra.</li>
 </ul>
