@@ -1,7 +1,7 @@
 {
  "gui": {
-  "controls": 1267,
-  "full": 1267,
+  "controls": 1278,
+  "full": 1278,
   "basic": 0,
   "missing": 0,
   "missing_list": [],
@@ -14,12 +14,12 @@
   "missing": 0,
   "missing_list": []
  },
- "vm_commands": 894,
+ "vm_commands": 900,
  "vm_commands_not_in_axaml": 97,
  "pages": {
   "full": 76,
   "skeleton": 0,
-  "generated": 189
+  "generated": 191
  },
  "pages_full": [
   "cli/index.html",
