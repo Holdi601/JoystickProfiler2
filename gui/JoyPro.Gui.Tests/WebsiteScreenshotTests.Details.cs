@@ -17,6 +17,7 @@ using JoyPro.Gui.Services;
 using JoyPro.Gui.ViewModels;
 using JoyPro.Gui.Views;
 using JoyPro.Gui.Views.Controls;
+using JoyPro.History;
 using Xunit;
 
 namespace JoyPro.Gui.Tests;
@@ -306,6 +307,35 @@ public sealed partial class WebsiteScreenshotTests
                 ? x.IsExpanded = true
                 : false,
             crop: main => main.GetVisualDescendants().OfType<Expander>().FirstOrDefault(e => e.Header is string h && h.StartsWith("Options and paths", StringComparison.Ordinal)));
+        ExportVersionsShot(vm, theme, outDir, leaks);
+    }
+
+    // Export > Versions with three exports of the demo profile (the demo has no history of its own).
+    private static void ExportVersionsShot(MainWindowViewModel vm, string theme, string outDir, List<string> leaks)
+    {
+        DateTime now = DateTime.Now;
+        HistoryVersionItem V(int id, int minutesAgo, string game, bool current = false) =>
+            new(new ProfileVersion { Id = id, Kind = ProfileVersionKind.Checkpoint, Label = "Before export to " + game, Utc = DateTime.UtcNow.AddMinutes(-minutesAgo) }, current, now);
+        try
+        {
+            Shot(vm, "export-versions", theme, 1280, 2600, outDir, leaks,
+                prepare: main =>
+                {
+                    vm.ExportVersions.Clear();
+                    vm.ExportVersions.Add(new ExportVersionItem(V(9, 5, "DCS", true), "DCS", new GameBackupItem("a", "DCS", "2026-12-22 14:00:01", 12, "engine dcs export"), true));
+                    vm.ExportVersions.Add(new ExportVersionItem(V(7, 90, "War Thunder"), "War Thunder", new GameBackupItem("b", "WarThunder", "2026-12-22 12:30:00", 1, "engine warthunder export"), false));
+                    vm.ExportVersions.Add(new ExportVersionItem(V(4, 60 * 26, "IL-2"), "IL-2", null, false));
+                    AvaloniaRenderThread.Pump();
+                    return Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(main).OfType<Expander>().FirstOrDefault(e => e.Name == "ExportVersionsExpander") is { } x
+                        ? x.IsExpanded = true
+                        : false;
+                },
+                crop: main => main.GetVisualDescendants().OfType<Expander>().FirstOrDefault(e => e.Name == "ExportVersionsExpander"));
+        }
+        finally
+        {
+            vm.ExportVersions.Clear();
+        }
     }
 
     private static void ConfirmShot(MainWindowViewModel vm, string theme, string outDir, List<string> leaks)
@@ -926,6 +956,10 @@ public sealed partial class WebsiteScreenshotTests
             // The test sandbox's user folders (Saved Games, Documents) are the demo user's.
             fixedText = System.Text.RegularExpressions.Regex.Replace(fixedText,
                 System.Text.RegularExpressions.Regex.Escape(temp) + @"\\JoyPro2\.Gui\.Tests\\sandbox-[0-9a-f]+\\UserFolders\\UserProfile", @"C:\Users\Pilot",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            fixedText = System.Text.RegularExpressions.Regex.Replace(fixedText,
+                System.Text.RegularExpressions.Regex.Escape(temp) + @"\\JoyPro2\.Gui\.Tests\\sandbox-[0-9a-f]+\\UserFolders\\(MyDocuments|SavedGames)",
+                m => m.Groups[1].Value.Equals("SavedGames", StringComparison.OrdinalIgnoreCase) ? @"C:\Users\Pilot\Saved Games" : @"C:\Users\Pilot\Documents",
                 System.Text.RegularExpressions.RegexOptions.IgnoreCase);
             // ... and its program folders (a game found there, Star Citizen's profile folder) the demo PC's.
             fixedText = System.Text.RegularExpressions.Regex.Replace(fixedText,

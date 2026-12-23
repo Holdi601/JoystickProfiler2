@@ -65,6 +65,16 @@ every export).
 - Every export keeps JoyPro's own data of the binds next to the game file, so a later import restores relation
   names, groups, modifiers and tuning ([re-import](reimport.md)).
 
+## Versions
+
+Before every export the engine keeps the profile as a named version ("Before export to DCS",
+`EngineProfileHistory.CheckpointLabel`) and copies the game files it changes (`engine backups`). The Export page's
+**Versions** list (`MainWindowViewModel.ExportVersions.cs`, 2.7.17) shows these exports of the open profile, newest
+first, each with the backup set the export took: the same game, taken at the checkpoint or up to 10 minutes after it
+(`MatchExportBackup`; a restore's own backup never counts). Per row: roll the profile back to that version (the
+History's roll back), restore that backup set (`engine backups restore <id>`), compare that version with now. The full
+History (top bar) and the game config backups (Options and paths) stay as they are.
+
 ## Export modes
 
 The same rules hold for every game except DCS ([DCS](games/dcs.md#export-modes)). "Same input" means the same device,

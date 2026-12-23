@@ -173,6 +173,21 @@ After **Apply** the wizard shows one last screen:
   PDF** with the same pictures, saved next to your profile. **Open the folder** shows them.
 - **Done** closes the wizard. **Show the list again** goes back to the review; **Open the Export page** opens the
   Export page instead.
+
+## Game controllers and small sticks
+
+Few buttons? The plan still fits the important functions on them:
+
+- **A game controller** (Xbox, PlayStation and similar) that you fly with gets the controller style: the bumpers are
+  two extra layers (RB the aircraft's systems, LB the sensors), the triggers the rudder, A and B the throttle, X and Y
+  flares and chaff, the D-pad the trim. The style follows the DCS gamepad layouts of **Tuuvas**; the plan names him,
+  and **Tuuvas's layouts** opens his list. [[page:gui/settings.html#game-controllers|Settings > Game controllers]]
+  switches back to the classic layout. Auto Assign on the Binds page uses the same style.
+- **A small stick or HOTAS** (a stick alone such as a T.16000M or an Extreme 3D Pro, a T.Flight HOTAS, a Saitek X45):
+  gear, flaps, airbrake, targeting and radio go behind a shift button you hold, grouped by system. The gun, the weapon
+  release, the countermeasures, the wheel brake and the throttle buttons stay without a shift. Bigger setups are laid
+  out as before.
+- **A stick without a throttle lever**: the throttle (or the collective) goes on two buttons, up and down.
 :::
 
 :::layer advanced
@@ -461,3 +476,8 @@ Every tree of games and aircraft: **Close all** shows only the games (or only th
 <!-- entry: bind:IsChecked -->
 A tick in a tree of games and aircraft: a game or an aircraft ticks all of its aircraft and seats at once; half ticked
 means only some of them are. In the wizard's **What do you fly?** each tick becomes the next priority row.
+
+<!-- entry: OpenTuuvasLayoutsCommand -->
+In the plan, when it lays out a game controller in the controller style (Settings > Game controllers): the line under the
+headline names Tuuvas, whose DCS gamepad layouts the style follows; **Tuuvas's layouts** opens his list of layouts in the
+DCS forum in your browser.

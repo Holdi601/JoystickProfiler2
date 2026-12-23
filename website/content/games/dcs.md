@@ -56,6 +56,16 @@ The setup asks one question first: **Do you use head tracking or VR?** **Yes** (
 or VR, or you plan to get one): no view buttons on your devices, only "recenter the view". **No**: looking around gets
 a good place on a hat of your stick.
 
+## A small stick or a game controller
+
+- **A stick alone or a small HOTAS**: gear, flaps, airbrake, targeting and radio go behind a shift button you hold. A
+  stick without a throttle lever gets the throttle (or the collective) on two buttons, up and down; there are such
+  buttons for 82 modules in JoyPro's command lists.
+- **An Xbox or PlayStation controller**: the setup follows the DCS gamepad layouts of **Tuuvas**. The bumpers are two
+  extra layers, so every important function is in reach without letting go of the sticks.
+
+See [[page:gui/setup-wizard.html#game-controllers-and-small-sticks|Game controllers and small sticks]].
+
 ## Your binds on the kneeboard
 
 DCS can show a page per aircraft on its kneeboard. JoyPro puts a list of your buttons there: open **Layout**, press

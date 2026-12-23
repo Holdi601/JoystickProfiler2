@@ -918,6 +918,9 @@ namespace JoyPro.Engine
         internal static string Relative(string root, string path)
         {
             string full = Path.GetFullPath(path);
+            // Files on several drives have no common folder (root ""): then only the file name (issue 42).
+            if (string.IsNullOrWhiteSpace(root))
+                return Path.GetFileName(full).Replace('\\', '/');
             string prefix = Path.GetFullPath(root).TrimEnd('\\', '/') + "\\";
             string relative = full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? full.Substring(prefix.Length) : Path.GetFileName(full);
             return relative.Replace('\\', '/');

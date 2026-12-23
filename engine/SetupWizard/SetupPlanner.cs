@@ -23,7 +23,7 @@ namespace JoyPro.Setup
     //    controls, an input serves several relations only without aircraft in common, the modifier budget.
     // 5. Greedy start (kept binds, the user's own controls, on/off pairs on toggles, hats as groups, then single
     //    functions by importance), then local search (move, swap, displace) with a fixed seed.
-    public static class SetupPlanner
+    public static partial class SetupPlanner
     {
         internal const double Forbidden = -1e9;
         private const double Eps = 1e-6;
@@ -227,10 +227,14 @@ namespace JoyPro.Setup
             public bool PedalRudder;     // rudder pedals with a rudder axis
             public bool OneHat;          // the hands' devices have one grip hat at most (a gamepad, a TCA sidestick alone)
             public bool Pad;             // a gamepad flies (no joystick)
+            public bool PadStyle;        // ... laid out as a game controller (SetupPlannerPad.cs, docs/gamepad-layout.md)
+            public bool SmallHands;      // no game controller, a dozen push buttons on the hands' devices: held shift layers take the quick systems
+            public bool PadSplitTriggers;   // ... whose triggers are two axes, no rudder axis in the setup: the right stick's X is the rudder
             public Dictionary<int, string> ReservedFor = new Dictionary<int, string>();   // slot -> the game whose own look-around keeps it free
             public bool PadStickThrottle;    // some aircraft of a gamepad plan has no throttle buttons: its throttle is the right stick
             public HashSet<string> PadLookAircraft = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // a gamepad's right stick looks around for them
             public HashSet<string> ThrottleButtonAircraft = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // aircraft with throttle increase / decrease buttons
+            public HashSet<string> NoThrottleAircraft = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // seats with no throttle at all (axis or buttons)
             public HashSet<string> GunAircraft = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // aircraft with a gun / trigger command
             public HashSet<string> Armed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // aircraft with a gun, release or countermeasures
             public Dictionary<string, List<Demand>> Parts;   // readable name -> the demands of that function (PartsOf)
@@ -970,7 +974,8 @@ namespace JoyPro.Setup
                 ActionStyle = options.ActionStyle,
                 ActionStyleFor = new Dictionary<string, string>(options.ActionStyleFor ?? new Dictionary<string, string>(), StringComparer.OrdinalIgnoreCase),
                 SingleInputFor = (options.SingleInputFor ?? new Dictionary<string, HashSet<string>>()).ToDictionary(p => p.Key, p => new HashSet<string>(p.Value, StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase),
-                KeyboardModifier = options.KeyboardModifier
+                KeyboardModifier = options.KeyboardModifier,
+                PadLayout = options.PadLayout
             };
         }
 
@@ -981,9 +986,17 @@ namespace JoyPro.Setup
             int preferred = Math.Max(0, options.Modifiers);
             int forcedLimit = Math.Max(preferred, Math.Max(0, options.ForcedModifierLimit));
             int start = options.PreferFewer ? 0 : preferred;
+            // (a game controller: both bumpers are its shift buttons - docs/gamepad-layout.md)
+            bool padStyle = PadShiftsAllowed(request, options);
+            if (padStyle)
+            {
+                preferred = Math.Max(preferred, 2);
+                forcedLimit = Math.Max(forcedLimit, preferred);
+                start = preferred;
+            }
             // (and "use them all" measures the fewer counts too: the asked count only where it covers no less)
             bool monotonic = options.Priorities != null && options.Priorities.Count > 0;
-            if (monotonic)
+            if (monotonic && !padStyle)
                 start = 0;
 
             Run best = null;
@@ -1769,19 +1782,19 @@ namespace JoyPro.Setup
         // goes there for them.
         private static bool PadLookStick(Run run, Demand demand, Slot slot)
         {
-            if (!run.Pad || !demand.IsAxis || !string.Equals(slot.Device.Kind, "gamepad", StringComparison.OrdinalIgnoreCase) || !slot.Control.StartsWith("throttle.axis.ministick.", StringComparison.Ordinal))
+            if (!run.Pad || !demand.IsAxis || slot.Layer > 0 || !string.Equals(slot.Device.Kind, "gamepad", StringComparison.OrdinalIgnoreCase) || !slot.Control.StartsWith("throttle.axis.ministick.", StringComparison.Ordinal))
                 return false;
             List<string> own = demand.Aircraft.Where(p => !SharedLayer(run, demand, p)).ToList();
             bool look = demand.FunctionId == "view_look_horizontal" || demand.FunctionId == "view_look_vertical";
             // (an aircraft without throttle buttons keeps the right stick's up / down as its throttle)
             if (slot.Control == "throttle.axis.ministick.y" && !ThrottleFunction.IsMatch(demand.FunctionId) && demand.FunctionId != "space_strafe_fwdaft" &&
-                (own.Count > 0 ? own.Any(p => !run.ThrottleButtonAircraft.Contains(p)) : run.PadStickThrottle))
+                (own.Count > 0 ? own.Any(p => !run.ThrottleButtonAircraft.Contains(p) && !run.NoThrottleAircraft.Contains(p)) : run.PadStickThrottle))
                 return true;
             if (look || run.Options.HeadTracking)
                 return false;
             // (review 6 M2: a throttle demand that holds an aircraft without throttle buttons - the F-15C among FC3 modules
             // that have them - keeps the right stick's up / down: a throttle beats looking up and down)
-            if (slot.Control == "throttle.axis.ministick.y" && (ThrottleFunction.IsMatch(demand.FunctionId) || demand.FunctionId == "space_strafe_fwdaft") && own.Any(p => !run.ThrottleButtonAircraft.Contains(p)))
+            if (slot.Control == "throttle.axis.ministick.y" && (ThrottleFunction.IsMatch(demand.FunctionId) || demand.FunctionId == "space_strafe_fwdaft") && own.Any(p => !run.ThrottleButtonAircraft.Contains(p) && !run.NoThrottleAircraft.Contains(p)))
                 return false;
             return own.Count > 0 ? own.Any(run.PadLookAircraft.Contains) : run.PadLookAircraft.Count > 0;
         }
@@ -1855,7 +1868,10 @@ namespace JoyPro.Setup
                 if (hats.Any(h => occupants(h).Count == 0))
                     continue;
                 // (a set's lone member - ACE COMBAT's flares, target, weapon switch - takes any free button instead)
-                IGrouping<string, Slot> best = hats.Where(h => occupants(h).All(d => !d.Kept && !HasWish(d) && (EssentialRank(d.FunctionId) > EssentialRank("target_management_system_up") || (pad && d.Lone))))
+                // (a civil sim has no target essential: its TMS-set commands - X-Plane's target / autopilot heading on an X52's
+                // POV - give the hat to the game's look-around, setup audit 2026-12-22)
+                int lastKept = CivilSims.Contains(game) ? EssentialRank("target_management_system_up") - 1 : EssentialRank("target_management_system_up");
+                IGrouping<string, Slot> best = hats.Where(h => occupants(h).All(d => !d.Kept && !HasWish(d) && (EssentialRank(d.FunctionId) > lastKept || (pad && d.Lone))))
                     .OrderBy(h => h.First().Role == SetupRoles.MainStick ? 0 : 1).ThenBy(h => occupants(h).Sum(d => d.Importance)).ThenBy(h => h.Key, StringComparer.Ordinal).FirstOrDefault();
                 if (best == null)
                     continue;
@@ -2540,6 +2556,46 @@ namespace JoyPro.Setup
             }
         }
 
+        // A second trigger stage that drops bombs or fires rockets (FW 190, MiG-21, F4U-1D's HVAR button): a weapons button
+        // beside a gun trigger. A trigger that fires the gun and the rockets (F-86F, Su-25, SA342, A-4E-C) or an aircraft's only
+        // fire command (the Mi-24P pilot's weapons release) is the gun's and takes a single-stage trigger (setup audit 2026-12-22).
+        private static bool ReleaseStageCommand(SetupRequest request, SetupCommand c)
+        {
+            string text = c.Control ?? string.Empty;
+            return Regex.IsMatch(text, @"bomb|rocket|release|missile|launch|ffar|hvar", RegexOptions.IgnoreCase) &&
+                   !Regex.IsMatch(text, @"\btrigger\b|\bguns?\b", RegexOptions.IgnoreCase) &&
+                   request.Commands.Any(o => o.Game == c.Game && string.Equals(o.Aircraft, c.Aircraft, StringComparison.OrdinalIgnoreCase) && o.Function == "trigger1ststage");
+        }
+
+        // A small stick or HOTAS (no game controller, at most SmallButtons push buttons on the hands' devices: Extreme 3D,
+        // T.16000M alone, T.Flight HOTAS, a stick with a small throttle): its held shift layers are worked like a pad's bumper
+        // layers (setup audit 2026-12-22, the owner: "a lot on few devices" for sticks too).
+        internal const double SmallLayersRealismMax = 0.5;
+
+        internal static bool SmallHands(SetupRequest request, SetupOptions options)
+        {
+            // (placement sweep 2026-12-23: past the middle of "Where should functions go?" the real aircraft's positions win - the
+            // held-shift layers moved functions off their real HOTAS places and flattened the slider's fidelity curve)
+            if (!options.SmallLayers || options.Realism > SmallLayersRealismMax || request.Devices.Any(d => SetupRoles.Binds(d.Role) && string.Equals(d.Kind, "gamepad", StringComparison.OrdinalIgnoreCase)))
+                return false;
+            HashSet<string> hands = new HashSet<string>(request.Devices.Where(d => d.Role == SetupRoles.MainStick || d.Role == SetupRoles.HeliStick || d.Role == SetupRoles.Throttle ||
+                                                                               d.Role == SetupRoles.Collective || d.Role == SetupRoles.LeftStick).Select(d => d.Device), StringComparer.Ordinal);
+            return hands.Count > 0 && request.Inputs.Where(i => hands.Contains(i.Device) && !i.IsAxis && !HatControl.IsMatch(i.Control ?? string.Empty))
+                                                    .Select(i => i.Device + "|" + i.Input).Distinct(StringComparer.OrdinalIgnoreCase).Count() <= SmallButtons;
+        }
+
+        private static bool SmallHandsLayer(Run run, Slot slot)
+        {
+            return run.SmallHands && slot.Layer > 0 && slot.Phase.Length == 0 && slot.Modifier != null && !slot.Modifier.Switch;
+        }
+
+        // The never-shifted functions a small stick's held shift may take: the radios (two fingers for a call is fine), not the
+        // wheel brake - the hand is on the stick for the landing roll.
+        private static readonly HashSet<string> SmallLayerOk = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "comm1_up", "comm2_down", "comm3_aft_ics", "comm4_fwd_iff", "easycomms"
+        };
+
         private static bool GunDemand(Run run, Demand d)
         {
             return (d.FunctionId == "trigger2ndstage" || d.FunctionId == "trigger1ststage") && !d.CameraDetent && !d.ReleaseStage && d.Aircraft.Any(run.GunAircraft.Contains);
@@ -2670,6 +2726,8 @@ namespace JoyPro.Setup
         private static Run Execute(SetupRequest request, SetupOptions options, int layers, int phaseLayers, PhasePlan phasePlan)
         {
             Run run = new Run { Request = request, Options = options, Realism = Math.Max(0, Math.Min(1, options.Realism)) };
+            run.PadStyle = PadStyle(request, options);
+            run.SmallHands = SmallHands(request, options);
             BuildDemands(run);
             BuildSlots(run, layers, phaseLayers > 0 ? phasePlan : null);
             run.Occupants = new List<Demand>[run.Slots.Count];
@@ -2751,6 +2809,8 @@ namespace JoyPro.Setup
 
             List<Demand> open = run.Demands.Where(d => !d.Kept).ToList();
             AssignStyle(run, open);
+            // (a game controller: the gamepad layout's table first - docs/gamepad-layout.md)
+            AssignPadLayout(run, open);
             // (the sets whose hat holds a kept member of the user's own go there first: no other function takes its directions)
             if (run.KeptSetHats.Count > 0)
                 AssignGroups(run, open.Where(d => d.DirKey.Length > 0 && run.KeptSetHats.ContainsKey(d.DirKey)).ToList(), 1);
@@ -3201,6 +3261,7 @@ namespace JoyPro.Setup
             run.Pad = request.Devices.Any(d => d.Role == SetupRoles.MainStick && string.Equals(d.Kind, "gamepad", StringComparison.OrdinalIgnoreCase));
             // (review 7 M10: a left stick's spring-return Y is no throttle axis - only its slider / wheel is)
             bool throttleAxis =                                 request.Inputs.Any(i => i.IsAxis && binding.Contains(i.Device) && (LeverAxis.IsMatch(i.Control) || SliderAxis.IsMatch(i.Control) || i.Control.StartsWith("collective.axis.", StringComparison.Ordinal)));
+            run.PadSplitTriggers = run.Pad && run.PadStyle && !PadYawAxis(request, binding);
             if (!throttleAxis)
             {
                 foreach (IGrouping<string, SetupCommand> plane in request.Commands.Where(c => games.Contains(c.Game) && (c.Function == "throttle_up_button" || c.Function == "throttle_down_button"))
@@ -3211,12 +3272,23 @@ namespace JoyPro.Setup
                 }
                 run.PadStickThrottle = run.Pad && request.Commands.Any(c => games.Contains(c.Game) && ThrottleFunction.IsMatch(c.Function) && !run.ThrottleButtonAircraft.Contains(c.Aircraft) &&
                                                                        !(request.Aircraft.ContainsKey(c.Aircraft) && request.Aircraft[c.Aircraft].SharedLayer));
-                if (run.Pad && !options.HeadTracking)
+                // (a seat without any throttle - the F-14's RIO, a door gunner: nothing to keep the right stick's up / down for)
+                foreach (IGrouping<string, SetupCommand> plane in request.Commands.Where(c => games.Contains(c.Game)).GroupBy(c => c.Aircraft, StringComparer.OrdinalIgnoreCase))
+                {
+                    // (a spaceship's throttle is its forward / aft thrust axis: Star Citizen on an Xbox pad lost it to looking around)
+                    if (!run.ThrottleButtonAircraft.Contains(plane.Key) && !plane.Any(c => ThrottleFunction.IsMatch(c.Function ?? string.Empty) || c.Function == "space_strafe_fwdaft") &&
+                        !(request.Aircraft.ContainsKey(plane.Key) && request.Aircraft[plane.Key].SharedLayer))
+                        run.NoThrottleAircraft.Add(plane.Key);
+                }
+                // (controller style, docs/gamepad-layout.md: a pad whose triggers are two separate axes - DualSense, DualShock 4
+                // without Steam / DS4Windows - and no pedals or twist: the rudder takes the right stick's left / right, looking
+                // around goes to snap views on the shifted D-pad)
+                if (run.Pad && !options.HeadTracking && !run.PadSplitTriggers)
                 {
                     foreach (IGrouping<string, SetupCommand> plane in request.Commands.Where(c => games.Contains(c.Game) && (c.Function == "view_look_horizontal" || c.Function == "view_look_vertical"))
                                  .GroupBy(c => c.Aircraft, StringComparer.OrdinalIgnoreCase))
                     {
-                        if (plane.Select(c => c.Function).Distinct(StringComparer.Ordinal).Count() == 2 && run.ThrottleButtonAircraft.Contains(plane.Key))
+                        if (plane.Select(c => c.Function).Distinct(StringComparer.Ordinal).Count() == 2 && (run.ThrottleButtonAircraft.Contains(plane.Key) || run.NoThrottleAircraft.Contains(plane.Key)))
                             run.PadLookAircraft.Add(plane.Key);
                     }
                 }
@@ -3353,7 +3425,7 @@ namespace JoyPro.Setup
                 // second trigger stage that drops bombs never with one that fires the gun - one aircraft of the other kind
                 // would push the whole group off the lever / trigger)
                 string kindKey = (function.IsAxis && ThrottleFunction.IsMatch(function.Id) ? cls + (plane.SharedLayer ? "layer" : string.Empty) : string.Empty) +
-                                 (function.Id == "trigger2ndstage" && Regex.IsMatch(command.Control ?? string.Empty, @"bomb|rocket|release|missile|launch|ffar|hvar", RegexOptions.IgnoreCase) ? "rel" : string.Empty) +
+                                 (function.Id == "trigger2ndstage" && ReleaseStageCommand(request, command) ? "rel" : string.Empty) +
                                  // (owner 2026-11-16: a civil aircraft without weapons keeps its wheel brake on a grip button; in a plan
                                  // with combat aircraft their gun, release and flares take the head buttons and their brake moves to
                                  // the throttle hand - the two never share a demand)
@@ -3433,7 +3505,7 @@ namespace JoyPro.Setup
                         ThrottleRole = info[5]
                     };
                     if (function.Id == "trigger2ndstage")
-                        demand.ReleaseStage = part.Value.Any(c => Regex.IsMatch(c.Control ?? string.Empty, @"bomb|rocket|release|missile|launch|ffar|hvar", RegexOptions.IgnoreCase));
+                        demand.ReleaseStage = part.Value.Any(c => ReleaseStageCommand(request, c));
                     demand.KeptAnchor = part.Key.Contains("keptset:");
                     if (demand.ThrottleRole.Length > 0)
                     {
@@ -3610,6 +3682,13 @@ namespace JoyPro.Setup
                 // A head tracker needs its recenter button (reachable, low priority).
                 if (options.HeadTracking && demand.FunctionId == "view_center")
                     demand.Importance *= SnapViewBoost / 2;
+                // (setup audit 2026-12-22: a stick grip alone - VKB Gladiator, Virpil Alpha - has no lever or slider: its throttle
+                // step buttons are the throttle and rank above the weapons, unshifted on the grip; a pad keeps its A / B table)
+                if (!run.Pad && (demand.FunctionId == "throttle_up_button" || demand.FunctionId == "throttle_down_button"))
+                {
+                    demand.Importance *= 1.45;
+                    demand.Crit = "instant";
+                }
 
                 // Modifier layers only for games that handle modifier binds (a mode switch: held modifiers).
                 foreach (string game in demand.Nodes.Concat(demand.Source != null ? demand.Source.Nodes : new List<SetupNode>()).Select(node => string.IsNullOrWhiteSpace(node.Game) ? "DCS" : node.Game).Distinct(StringComparer.OrdinalIgnoreCase))
@@ -3662,6 +3741,11 @@ namespace JoyPro.Setup
             // lost its PTT to the single anti-skid / canopy / lights forms)
             bool switches = request.Inputs.Any(i => binding.Contains(i.Device) && string.Equals(i.Type, "latched", StringComparison.OrdinalIgnoreCase)) ||
                             request.Inputs.Where(i => binding.Contains(i.Device) && !i.IsAxis && !HatControl.IsMatch(i.Control ?? string.Empty)).Select(i => i.Device + "|" + i.Input).Distinct().Count() > SmallButtons;
+            // (setup audit 2026-12-22: the MiG-15bis / MiG-19P game-mode lists - and the A-10A, L-39, C-101 - list "Wheel Brake
+            // On" under the wheel brake button and the owner's nose-wheel / second-detent style function; without toe brakes or a
+            // brake lever - or an aircraft without a brake axis command, the MiG-19P's game mode - the wheel brake keeps it, so it
+            // stays a grip essential instead of a base button)
+            bool brakeAxis = request.Inputs.Any(i => binding.Contains(i.Device) && i.IsAxis && BrakeAxis.IsMatch(i.Control ?? string.Empty));
             Func<string, int> rank = status =>
             {
                 switch ((status ?? string.Empty).ToLowerInvariant())
@@ -3693,6 +3777,9 @@ namespace JoyPro.Setup
                     .ThenBy(c => { List<string> at; return Regex.IsMatch(c.Function ?? string.Empty, "^(left|right)_engine_") && TryReal(request, plane, c.Function, out at) && at != null && at.Count > 0 ? 0 : 1; })
                     .ThenBy(c => space && c.Function.StartsWith("space_", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
                     .ThenBy(c => string.Equals(c.Function, "trigger1ststage", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                    .ThenBy(c => string.Equals(c.Function, "wheelbrakes_button", StringComparison.OrdinalIgnoreCase) &&
+                                 (!brakeAxis || !request.Commands.Any(o => o.Game == c.Game && string.Equals(o.Aircraft, c.Aircraft, StringComparison.OrdinalIgnoreCase) &&
+                                                                          (o.Function ?? string.Empty).Contains("wheelbrake") && request.Functions.ContainsKey(o.Function) && request.Functions[o.Function].IsAxis)) ? 0 : 1)
                     .ThenBy(c => latchedPair && Regex.IsMatch(c.Function, "(off|stow|retract|close|disarm|safe)$", RegexOptions.IgnoreCase) ? 1 : 0)
                     .ThenBy(c => c.Function, StringComparer.Ordinal).First();
                 chosen[group.Key] = best.Function;
@@ -3965,6 +4052,9 @@ namespace JoyPro.Setup
             // Phase layers first (the positions of the mode switch); the whole switch stays unbound (its centre is the
             // normal layer).
             List<SetupPlanModifier> modifiers = new List<SetupPlanModifier>();
+            // (only where the bumpers become shifts: a game without modifier binds keeps the pad's base buttons as base)
+            if (run.PadStyle && PadShiftsAllowed(request, run.Options))
+                PadGrips(run, slots);
             if (phasePlan != null && phasePlan.Switch != null)
             {
                 for (int i = 0; i < phasePlan.Phases.Count && i < phasePlan.Switch.Positions.Count; i++)
@@ -3991,6 +4081,9 @@ namespace JoyPro.Setup
             // (a shift button is held by hand: only a momentary push button - never a lever detent, an axis zone button, a
             // latched switch, a selector position or a control whose printed label names a function)
             Func<Slot, bool> candidate = s => s.Layer == 0 && !s.Input.IsAxis && ModifierInput(s.Input) && !modifiers.Any(m => m.Device == s.Device.Device && m.Input == s.Input.Input);
+            // (a game controller: its bumpers, held, are the shift buttons - docs/gamepad-layout.md)
+            if (run.PadStyle && PadShiftsAllowed(request, run.Options))
+                PadModifiers(run, slots, modifiers, layers);
             foreach (SetupModifierChoice existing in request.ExistingModifiers.OrderByDescending(m => m.Uses).ThenBy(m => m.Name, StringComparer.Ordinal))
             {
                 if (modifiers.Count(m => !m.Switch) >= layers)
@@ -4053,6 +4146,8 @@ namespace JoyPro.Setup
                     slots.Add(copy);
                 }
             }
+            if (run.PadStyle)
+                PadShiftedAxisSlots(run, slots, baseSlots, modifiers);
             for (int i = 0; i < slots.Count; i++)
             {
                 slots[i].Index = i;
@@ -4363,6 +4458,12 @@ namespace JoyPro.Setup
                 // slider position: "group by function" put Elite's yaw on the twist next to connected pedals)
                 if (value > 0 && demand.IsAxis && demand.Function != null && demand.Function.MapFunction == "yaw" && slot.Role == SetupRoles.Pedals && slot.Control == "pedals.axis.rudder")
                     value *= 2;
+                // (a single-stage trigger of a stick or yoke is the gun's at every slider position: a helicopter's fire button
+                // on the real cyclic's thumb - Mi-8, Mi-24P - or a gun's catalog position elsewhere scored a thumb button above
+                // it, and the gun left the only trigger to the general trigger command)
+                if (value > 0 && Regex.IsMatch(slot.Control, @"^(stick|yoke)\.trigger\.stage1$") && !run.TwoStage.Contains(slot.Device.Device) &&
+                    !string.Equals(slot.Device.Kind, "gamepad", StringComparison.OrdinalIgnoreCase) && GunDemand(run, demand))
+                    value *= 1.5;
                 if (slot.Input.Guarded && value > 0)
                     value *= GuardedFunction.IsMatch(demand.FunctionId) ? 1.5 : 0.4;
                 // (a knob turned clockwise raises: increase / next / brighter / + / up on cw, the other way on ccw)
@@ -4709,7 +4810,16 @@ namespace JoyPro.Setup
             bool style = demand.StyleDevice.Length > 0 && demand.StyleDevice == slot.Device.Device && string.Equals(demand.StyleInput, slot.Input.Input, StringComparison.OrdinalIgnoreCase);
             // (looking around behind a shift button is slow but far better than none: a small device's snap views go there
             // when no hat is free)
-            if (slot.Layer > 0 && (NoLayer.Contains(id) || (slot.Phase.Length == 0 && SetupPhases.NormalizeCrit(demand.Crit) == "instant" && demand.DirKey != "snapview")))
+            // (a game controller's bumper layers are quick: what Tuuvas holds a bumper for may go there - docs/gamepad-layout.md)
+            bool padLayer = PadBumperLayer(run, slot);
+            // (Tuuvas's lesson on a small stick / HOTAS - docs/gamepad-layout.md#small-sticks: a held shift is as quick as a pad
+            // bumper - the systems, the radios and the sensors go behind it; the gun, the release, the countermeasures, the
+            // wheel brake and the trim stay unshifted)
+            bool smallLayer = SmallHandsLayer(run, slot);
+            if (slot.Layer > 0 && ((NoLayer.Contains(id) && !(padLayer && PadLayerOk.Contains(id)) && !(smallLayer && SmallLayerOk.Contains(id))) ||
+                                   (slot.Phase.Length == 0 && SetupPhases.NormalizeCrit(demand.Crit) == "instant" && demand.DirKey != "snapview" && !padLayer && !(smallLayer && id != "throttle_up_button" && id != "throttle_down_button"))))
+                return true;
+            if (ShiftedAxisVeto(run, demand, slot))
                 return true;
             // (2.7.7, Viper TQS: the digital cursor set took the COMM switch, the helmet brightness the MAN RNG knob, the F/A-18's
             // intercom the CHAFF/FLARE slap switch) A replica control (catalog "hotas" position) that is where the real
@@ -4750,7 +4860,10 @@ namespace JoyPro.Setup
                            string.Equals(slot.Input.Type, CentringType, StringComparison.OrdinalIgnoreCase) || (!style && FlapsLabel.IsMatch(slot.Input.Label ?? string.Empty));
                 if (demand.ThrottleRole == "L" || demand.ThrottleRole == "R")
                 {
-                    if (!lever || (demand.HasCombined && (!run.TwinLevers || !demand.SplitAllowed)))
+                    // (setup audit 2026-12-22: a stick alone - Extreme 3D, T.16000M - has one slider and no lever: a twin's two
+                    // throttles, the P-47's throttle and boost lever, share it rather than leave the aircraft without a throttle)
+                    bool twinSlider = !run.AnyLever && !demand.HasCombined && SliderAxis.IsMatch(control);
+                    if ((!lever && !twinSlider) || (demand.HasCombined && (!run.TwinLevers || !demand.SplitAllowed)))
                         return true;
                 }
                 else if (demand.ThrottleRole == "C" && run.TwinLevers && demand.SplitAllowed)
@@ -5088,6 +5201,17 @@ namespace JoyPro.Setup
             // (a pair member - gear up / down - only gives way to an earlier essential set: the snap views take the coolie
             // from a gear-down button at "fully real", the pair is placed again together)
             bool laterPair = other.Function.PairGroup.Length > 0 && EssentialRank(other.FunctionId) < 99 && EssentialRank(member.FunctionId) < EssentialRank(other.FunctionId) && !other.Fixed;
+            // (setup audit 2026-12-22, placement sweep: on a small stick's held shift a time-critical set - TMS, CMS - is there only
+            // by the small-hands exemption; it never takes that hat from the snap views - the T.Flight HOTAS 4's one hat lost the
+            // look-around of the A-10C II and F-16C in the typical hangar, a hard gate)
+            if (other.DirKey == "snapview" && member.DirKey != "snapview" && at != null && SmallHandsLayer(run, at) &&
+                SetupPhases.NormalizeCrit(member.Crit) == "instant")
+                return false;
+            // (and the snap views take such a hat back: placed first by its rank, the TMS / CMS set must not leave two aircraft
+            // without any look-around)
+            if (member.DirKey == "snapview" && other.DirKey.Length > 0 && other.DirKey != "snapview" && at != null && SmallHandsLayer(run, at) &&
+                SetupPhases.NormalizeCrit(other.Crit) == "instant" && !other.Kept && !HasWish(other) && !RealHeld(run, other, at))
+                return true;
             // (owner 2026-11-16: looking around on a grip hat survives at every slider position - a single later essential
             // placed there (a comm switch, the airbrake) gives way to the snap views; a real HOTAS position still keeps it)
             if (member.DirKey == "snapview" && !run.Options.HeadTracking && !other.Kept && !HasWish(other) && other.Function.PairGroup.Length == 0 && other.DirKey.Length == 0 &&
@@ -5546,6 +5670,9 @@ namespace JoyPro.Setup
             if (label.Length < 3 || !SetupPhases.IsFunctionLabel(label) || demand.Function == null || slot.Control.IndexOf(".trigger.", StringComparison.Ordinal) >= 0 ||
                 label.IndexOf('=') >= 0 || label.Length > 48)
                 return false;
+            // (a game controller's "Menu / Start" names no engine start)
+            if (IsGamepad(slot.Device) && GamepadOwnLabel(label))
+                return false;
             // (a button's label is owned by button functions, an axis's by axis functions: the nose wheel steering axis
             // (tiller, 2.7.7) took the A-10C and F/A-18 grips' "nosewheel steering button" from the NWS button)
             bool axis = slot.Input.IsAxis;
@@ -5603,7 +5730,7 @@ namespace JoyPro.Setup
             return !slot.Grip && (control.IndexOf(".base.", StringComparison.Ordinal) >= 0 || !(DetentControl.IsMatch(control) || DetentLabel.IsMatch(slot.Input.Label ?? string.Empty) ||
                                                                                                   string.Equals(slot.Input.Type, "detent", StringComparison.OrdinalIgnoreCase))) &&
                    !mfdFunction && !exactPref &&
-                   SetupPhases.IsCockpitLabel(slot.Input.Label) && !GamepadButtonLabel(slot.Input.Label) && !LabelMatches(function, slot);
+                   SetupPhases.IsCockpitLabel(slot.Input.Label) && !(IsGamepad(slot.Device) ? GamepadOwnLabel(slot.Input.Label) : GamepadButtonLabel(slot.Input.Label)) && !LabelMatches(function, slot);
         }
 
         // A console-style button name printed on a HOTAS base (the T.Flight's "SHARE / SE", "OPTIONS / ST"): the button's
@@ -5611,6 +5738,15 @@ namespace JoyPro.Setup
         internal static bool GamepadButtonLabel(string label)
         {
             return Regex.IsMatch((label ?? string.Empty).Trim(), @"^(SHARE|OPTIONS|SELECT|MENU|HOME|PS|VIEW|BACK)( */ *(SE|ST|SL))?$", RegexOptions.IgnoreCase);
+        }
+
+        // Only for a game controller's own controls: its button names - "Menu / Start", "View / Back", "create button",
+        // "PS button" - name no cockpit function (the Start of Menu / Start is no engine start). Not for other devices:
+        // 13 throttles and 2 panels of the catalog have a real START (engine start) button that keeps its label's rule.
+        internal static bool GamepadOwnLabel(string label)
+        {
+            return GamepadButtonLabel(label) ||
+                   Regex.IsMatch((label ?? string.Empty).Trim(), @"^(menu|view|back|start|select|share|options|create|guide|home|ps|mute|touch ?pad( press)?)( button)?( */ *(menu|view|back|start|select|share|options|create|guide|home)( button)?)?$", RegexOptions.IgnoreCase);
         }
 
         private static bool LabelMatches(SetupFunction function, Slot slot)
@@ -5710,7 +5846,7 @@ namespace JoyPro.Setup
             }
             foreach (Demand other in run.Occupants[slot.Index])
             {
-                if (other != except && other != demand && Conflict(other, demand) && !SharedBrakeLever(other, demand, slot) && !SharedGunTrigger(run, other, demand, slot))
+                if (other != except && other != demand && Conflict(other, demand) && !SharedBrakeLever(other, demand, slot) && !SharedGunTrigger(run, other, demand, slot) && !SharedTwinSlider(run, other, demand, slot))
                     return false;
             }
             List<KeyValuePair<string, ulong[]>> reserved;
@@ -5763,6 +5899,14 @@ namespace JoyPro.Setup
                 return false;
             Func<Demand, bool> gun = d => !d.CameraDetent && !d.ReleaseStage && (d.FunctionId == "trigger1ststage" || d.FunctionId == "trigger2ndstage");
             return gun(a) && gun(b) && a.FunctionId != b.FunctionId;
+        }
+
+        // Without any lever, one slider moves both throttles of a twin (left and right of one aircraft) together.
+        private static bool SharedTwinSlider(Run run, Demand a, Demand b, Slot slot)
+        {
+            if (run.AnyLever || !slot.Input.IsAxis || !SliderAxis.IsMatch(slot.Control) || !a.IsAxis || !b.IsAxis)
+                return false;
+            return (a.ThrottleRole == "L" && b.ThrottleRole == "R") || (a.ThrottleRole == "R" && b.ThrottleRole == "L");
         }
 
         // One brake lever (a stick's brake lever, a single brake axis) brakes both wheels: the left and the right toe

@@ -68,6 +68,7 @@ public sealed partial class MainWindowViewModel
                 ScheduleAutosave();
         };
         HistoryVersions.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasHistoryVersions));
+        ExportVersions.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasExportVersions));
         HistoryCompareLines.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasHistoryCompareLines));
     }
 
@@ -278,6 +279,7 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(RedoLabel));
         if (IsHistoryPanelOpen)
             RebuildHistoryVersions();
+        RebuildExportVersions();
     }
 
     [RelayCommand]

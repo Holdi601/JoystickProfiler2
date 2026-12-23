@@ -164,10 +164,13 @@
     <Compile Include="EngineLlm.cs" />
     <Compile Include="EngineLlmServer.cs" />
     <Compile Include="EngineAutoAssign.cs" />
+    <Compile Include="EngineAutoAssignPad.cs" />
     <Compile Include="EngineSetupWizard.cs" />
     <Compile Include="EngineSetupEval.cs" />
     <Compile Include="EngineSetupEvalGates.cs" />
     <Compile Include="EngineSetupEvalPad.cs" />
+    <Compile Include="EngineSetupEvalGamepad.cs" />
+    <Compile Include="EngineSetupEvalAudit.cs" />
     <Compile Include="SetupWizard\AircraftGrouping.cs" />
     <Compile Include="SetupWizard\SetupModel.cs" />
     <Compile Include="SetupWizard\SetupVariants.cs" />
@@ -182,6 +185,7 @@
     <Compile Include="SetupWizard\LayoutPhrases.cs" />
     <Compile Include="EngineLayout.cs" />
     <Compile Include="SetupWizard\SetupPlanner.cs" />
+    <Compile Include="SetupWizard\SetupPlannerPad.cs" />
     <Compile Include="SetupWizard\SetupPlanJson.cs" />
     <Compile Include="SetupWizard\SetupPlanText.cs" />
     <Compile Include="EngineRelationChat.cs" />

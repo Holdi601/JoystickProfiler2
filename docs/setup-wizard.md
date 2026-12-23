@@ -500,11 +500,14 @@ grip hat free for the game's own look-around when the answer is no and the hands
   button 1 = the trigger, hat 1 = the first hat, stick X / Y = roll / pitch, twist RZ, pedals X / Y = toe brakes and RZ =
   rudder, a throttle's main lever Z, then the catalog's order (a connected device only numbers it reports). The device
   list says "Button numbers not published for ...: JoyPro assumed the usual order"; the review shows every input.
-- An Xbox controller (`microsoft-xbox-controller`) is the main stick when no joystick, HOTAS or yoke is connected: left
-  stick pitch and roll, triggers rudder, the bumpers trigger and weapon release. Without head tracking the right stick
-  looks around and the throttle goes on the game's increase / decrease buttons on the D-pad up / down (DCS "Throttle
-  Smoothly" where the module has it); a game without such buttons keeps the throttle on the right stick. Gear and the
-  trim may sit behind the shift button (Menu) on a pad.
+- A game controller (Xbox, DualSense, DualShock 4) is the main stick when no joystick, HOTAS or yoke is connected, laid
+  out in the controller style ([gamepad-layout.md](gamepad-layout.md), from 2.7.17): the bumpers are the two shifts (RB
+  systems, LB sensors), A / B throttle down / up, X / Y flares / chaff, D-pad trim, Menu gun, View weapon change, right
+  stick press weapon release; RB + left stick press gear, RB + A / B airbrake, RB + X / Y flaps; LB + right stick the
+  TDC. Left stick pitch and roll, triggers rudder (two trigger axes and no pedals: the right stick's left / right).
+  Without head tracking the right stick looks around where the aircraft has throttle buttons; a game without them keeps
+  the throttle on the right stick. A game without modifier binds keeps the bumpers as gun and weapon release.
+  `--pad-layout classic` gives the plan before 2.7.17 (the throttle on the D-pad, Menu / View as shifts).
 - Two sticks that fit either hand and no throttle (two T.16000M): the second one is the left stick.
 
 ## How good the plans are

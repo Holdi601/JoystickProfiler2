@@ -35,6 +35,20 @@ public sealed partial class GameCardItem : ObservableObject
 
     public bool CanImport => Installed;
 
+    // The binds of the user's own in the game (engine setup games, the Start page's look at the games): null while
+    // unknown. Import is offered only when there is something to take over (the owner, 2026-12-22: ACE COMBAT 8 offered
+    // an import that read nothing and still said "Done"); a game with nothing found keeps a small "Import anyway" in
+    // case the detection is wrong.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowImport), nameof(ShowImportAnyway))]
+    private int? gameBinds;
+
+    public bool ShowImport => Installed && GameBinds is not 0;
+
+    public bool ShowImportAnyway => Installed && GameBinds is 0;
+
+    public string ImportAnywayTip => T("JoyPro found no binds of yours in {0}, so there is nothing to import. If that is wrong (you bound buttons in the game), import anyway.", Name);
+
     public bool CanRefreshNow => Installed && CanRefresh;
 
     // VTOL VR's full HOTAS support needs the BYOJoystick mod: the card offers to install it (from the Steam Workshop).

@@ -180,24 +180,86 @@ try {
         Assert-True ($backText.Contains('"' + $step[0] + '"')) ("the game's file should hold " + $step[0] + ".")
         [System.IO.File]::WriteAllText($backFile, $backText.Replace('"' + $step[0] + '"', '"' + $step[1] + '"'), $syncUtf8)
         $backDiff = SyncJson (Run-Engine @("--profile", $backProfile, "sync", "diff", "--game", "DCS", "--path", $backRoot)).Output
-        $backAdded = @($backDiff.Changes | Where-Object { $_.Kind -eq "added" -and $_.Input -eq $step[1] })
-        $backRemoved = @($backDiff.Changes | Where-Object { $_.Kind -eq "removed" -and $_.Input -eq $step[0] })
-        Assert-True ($backAdded.Count -eq 1 -and $backRemoved.Count -eq 1 -and @($backDiff.Changes).Count -eq 2) ("moved in the game from " + $step[0] + " to " + $step[1] + ": both sides should be offered: " + ($backDiff | ConvertTo-Json -Depth 3))
+        # One "moved" line (2.7.17; removed + added before). Back Fire is the F-16's alone: the one choice moves the relation.
+        $backMoved = @($backDiff.Changes | Where-Object { $_.Kind -eq "moved" -and $_.Input -eq $step[1] -and $_.OldInput -eq $step[0] })
+        Assert-True ($backMoved.Count -eq 1 -and @($backDiff.Changes).Count -eq 1) ("moved in the game from " + $step[0] + " to " + $step[1] + ": one moved line should be offered: " + ($backDiff | ConvertTo-Json -Depth 3))
+        Assert-True ((@($backMoved[0].MoveScopes) -join ",") -eq "relation" -and $backMoved[0].Suggested -eq "Back Fire") ("a relation only this aircraft uses has the one choice, the relation: " + ($backMoved[0] | ConvertTo-Json -Depth 3))
         # A move made in the game is no change the user made in JoyPro.
         $backPend = SyncJson (Run-Engine @("--profile", $backProfile, "sync", "pending", "--game", "DCS", "--path", $backRoot)).Output
         Assert-True (@($backPend.Actions | Where-Object { $_.Kind -eq "removed" }).Count -eq 0) ("a button moved in the game is not 'removed in JoyPro': " + ($backPend | ConvertTo-Json -Depth 3))
         $backChoices = Join-Path $syncRoot "back-choices.json"
-        $backTarget = if ([string]$backAdded[0].Suggested -eq "new") { @{ Id = $backAdded[0].Id; Target = "new"; Name = $backAdded[0].NewRelationName } } else { @{ Id = $backAdded[0].Id; Target = $backAdded[0].Suggested } }
-        SyncChoices $backChoices @($backTarget, @{ Id = $backRemoved[0].Id; Target = $backRemoved[0].Suggested })
+        SyncChoices $backChoices @(@{ Id = $backMoved[0].Id; Target = $backMoved[0].Suggested })
         $backApply = Run-Engine @("--profile", $backProfile, "sync", "apply", "--game", "DCS", "--path", $backRoot, "--choices", $backChoices)
         Assert-True ($backApply.ExitCode -eq 0) ("sync apply (moved back) failed: " + $backApply.Output)
         Assert-True ((SyncJson (Run-Engine @("--profile", $backProfile, "sync", "pending", "--game", "DCS", "--path", $backRoot)).Output).Count -eq 0) "after the take-over nothing is pending."
+        Assert-Match (Run-Engine @("--profile", $backProfile, "relations", "show", "Back Fire", "--text")).Output ("input=" + $step[1]) ("Back Fire should be on " + $step[1] + " now.")
     }
     # Ignored instead of taken over: the profile's button stays what the user wants in the game, and it is not asked again.
     [System.IO.File]::WriteAllText($backFile, [System.IO.File]::ReadAllText($backFile).Replace('"JOY_BTN4"', '"JOY_BTN5"'), $syncUtf8)
     Assert-True ((Run-Engine @("--profile", $backProfile, "sync", "accept", "--game", "DCS", "--path", $backRoot)).ExitCode -eq 0) "sync accept (moved back) failed."
     Assert-True (@((SyncJson (Run-Engine @("--profile", $backProfile, "sync", "diff", "--game", "DCS", "--path", $backRoot)).Output).Changes).Count -eq 0) "an ignored move is not offered again."
     Assert-True ((SyncJson (Run-Engine @("--profile", $backProfile, "sync", "pending", "--game", "DCS", "--path", $backRoot)).Output).Count -eq 0) "an ignored move is no change made in JoyPro."
+
+    # ---- DCS: a button moved in the game for one aircraft of a relation (2.7.17) ------------------------------------
+    # One "moved" line asks whether the whole relation moves (all its aircraft) or only this aircraft leaves it. Up to
+    # 2.7.16 it was removed + added: the F-16 left "Move Gear" and the other aircraft stayed on the old button.
+    $mvProfile = Join-Path $syncRoot "move.pr0file"
+    $mvRoot = Join-Path $syncRoot "move-saved-games"
+    Run-Engine @("--profile", $mvProfile, "relations", "add", "Move Gear", "--button", "--node", "DCS:d3001pnilunilcd2vd1vpnilvunil:F-16C_50|FA-18C_hornet", "--device", $syncStick, "--input", "JOY_BTN5", "--text") | Out-Null
+    Run-Engine @("--profile", $mvProfile, "relations", "add", "Move Other", "--button", "--node", "DCS:d3002pnilunilcd2vd1vpnilvunil:FA-18C_hornet", "--device", $syncStick, "--input", "JOY_BTN7", "--text") | Out-Null
+    Assert-True ((Run-Engine @("--profile", $mvProfile, "dcs", "export", $mvRoot, "--planes", "F-16C_50,FA-18C_hornet", "--text")).ExitCode -eq 0) "dcs export (move) failed."
+    $mvViper = @(Get-ChildItem -Path (Join-Path $mvRoot "Config\Input\F-16C_50\joystick") -Filter "*.diff.lua")[0].FullName
+    $mvHornet = @(Get-ChildItem -Path (Join-Path $mvRoot "Config\Input\FA-18C_hornet\joystick") -Filter "*.diff.lua")[0].FullName
+    $mvHornetText = [System.IO.File]::ReadAllText($mvHornet)
+
+    # The F-16's gear to JOY_BTN8 (free); the Hornet's file is rewritten too, with its gear still on JOY_BTN5: it did not
+    # move along, so only the F-16 is suggested (into a new relation, nothing uses JOY_BTN8).
+    [System.IO.File]::WriteAllText($mvViper, [System.IO.File]::ReadAllText($mvViper).Replace('"JOY_BTN5"', '"JOY_BTN8"'), $syncUtf8)
+    [System.IO.File]::WriteAllText($mvHornet, $mvHornetText + "`r`n-- written by the game`r`n", $syncUtf8)
+    $mvDiff = SyncJson (Run-Engine @("--profile", $mvProfile, "sync", "diff", "--game", "DCS", "--path", $mvRoot)).Output
+    $mvLine = @($mvDiff.Changes)
+    Assert-True ($mvLine.Count -eq 1 -and $mvLine[0].Kind -eq "moved" -and $mvLine[0].Plane -eq "F-16C_50" -and $mvLine[0].OldInput -eq "JOY_BTN5" -and $mvLine[0].Input -eq "JOY_BTN8") ("one moved line for the F-16: " + ($mvDiff | ConvertTo-Json -Depth 4))
+    Assert-True ((@($mvLine[0].MoveScopes) -join ",") -eq "relation,only" -and @($mvLine[0].Relations)[0] -eq "Move Gear" -and (@($mvLine[0].MoveAlong) -join ",") -eq "FA-18C_hornet") ("both choices, the Hornet moves along with the relation: " + ($mvLine[0] | ConvertTo-Json -Depth 4))
+    Assert-True ((@($mvLine[0].MoveKept) -join ",") -eq "FA-18C_hornet" -and $mvLine[0].MoveScope -eq "only" -and $mvLine[0].Suggested -eq "new" -and $mvLine[0].OnlyTarget -eq "new") ("the Hornet stayed on JOY_BTN5 in the game: only the F-16 is suggested: " + ($mvLine[0] | ConvertTo-Json -Depth 4))
+    Assert-Match $mvLine[0].Description "moved from .*JOY_BTN5 to .*JOY_BTN8" "the moved line says from where to where."
+    Assert-Match (Run-Engine @("--profile", $mvProfile, "sync", "diff", "--game", "DCS", "--path", $mvRoot, "--text")).Output "choices: relation = 'Move Gear' moves with FA-18C_hornet \| only = F-16C_50 leaves it" "the text output lists both choices."
+
+    # The Hornet's gear goes to JOY_BTN8 as well: two moved lines, each suggests the whole relation; taken over with
+    # Target "relation" the relation is on JOY_BTN8 for both aircraft.
+    [System.IO.File]::WriteAllText($mvHornet, $mvHornetText.Replace('"JOY_BTN5"', '"JOY_BTN8"'), $syncUtf8)
+    $mvDiff = SyncJson (Run-Engine @("--profile", $mvProfile, "sync", "diff", "--game", "DCS", "--path", $mvRoot)).Output
+    $mvLines = @($mvDiff.Changes | Where-Object { $_.Kind -eq "moved" })
+    Assert-True ($mvLines.Count -eq 2 -and @($mvDiff.Changes).Count -eq 2) ("two moved lines: " + ($mvDiff | ConvertTo-Json -Depth 4))
+    foreach ($mvOne in $mvLines) {
+        Assert-True ($mvOne.MoveScope -eq "relation" -and $mvOne.Suggested -eq "Move Gear" -and @($mvOne.MoveKept).Count -eq 0 -and @($mvOne.MoveConflicts).Count -eq 0) ("all moved along, JOY_BTN8 is free: the whole relation: " + ($mvOne | ConvertTo-Json -Depth 4))
+    }
+    $mvChoices = Join-Path $syncRoot "move-choices.json"
+    SyncChoices $mvChoices @($mvLines | ForEach-Object { @{ Id = $_.Id; Target = "relation" } })
+    $mvApply = Run-Engine @("--profile", $mvProfile, "sync", "apply", "--game", "DCS", "--path", $mvRoot, "--choices", $mvChoices)
+    Assert-True ($mvApply.ExitCode -eq 0 -and (SyncJson $mvApply.Output).Applied -eq 2) ("sync apply (move, relation) failed: " + $mvApply.Output)
+    $mvShow = (Run-Engine @("--profile", $mvProfile, "relations", "show", "Move Gear", "--text")).Output
+    Assert-Match $mvShow "input=JOY_BTN8" "Move Gear should be on JOY_BTN8 now."
+    Assert-Match $mvShow "F-16C_50" "the F-16 stays in Move Gear."
+    Assert-Match $mvShow "FA-18C_hornet" "the Hornet stays in Move Gear."
+    Assert-True (@((SyncJson (Run-Engine @("--profile", $mvProfile, "sync", "diff", "--game", "DCS", "--path", $mvRoot)).Output).Changes).Count -eq 0) "after the take-over nothing is offered again."
+
+    # The F-16's gear to JOY_BTN7, which Move Other binds for the Hornet: moving the whole relation would put two
+    # relations on JOY_BTN7 in the Hornet, so the line names the conflict and suggests only the F-16 (it joins Move Other,
+    # where the F-16 has no other action). Target "only": the Hornet stays in Move Gear on JOY_BTN8.
+    [System.IO.File]::WriteAllText($mvViper, [System.IO.File]::ReadAllText($mvViper).Replace('"JOY_BTN8"', '"JOY_BTN7"'), $syncUtf8)
+    $mvDiff = SyncJson (Run-Engine @("--profile", $mvProfile, "sync", "diff", "--game", "DCS", "--path", $mvRoot)).Output
+    $mvLine = @($mvDiff.Changes)
+    Assert-True ($mvLine.Count -eq 1 -and $mvLine[0].Kind -eq "moved" -and $mvLine[0].Input -eq "JOY_BTN7") ("one moved line to JOY_BTN7: " + ($mvDiff | ConvertTo-Json -Depth 4))
+    $mvConflict = @($mvLine[0].MoveConflicts)
+    Assert-True ($mvConflict.Count -eq 1 -and $mvConflict[0].Relation -eq "Move Other" -and (@($mvConflict[0].Places) -join ",") -eq "FA-18C_hornet") ("the conflict in the Hornet is named: " + ($mvLine[0] | ConvertTo-Json -Depth 4))
+    Assert-True ($mvLine[0].MoveScope -eq "only" -and $mvLine[0].OnlyTarget -eq "Move Other" -and $mvLine[0].Suggested -eq "Move Other") ("a conflict suggests only the F-16, into Move Other: " + ($mvLine[0] | ConvertTo-Json -Depth 4))
+    SyncChoices $mvChoices @(@{ Id = $mvLine[0].Id; Target = "only" })
+    $mvApply = Run-Engine @("--profile", $mvProfile, "sync", "apply", "--game", "DCS", "--path", $mvRoot, "--choices", $mvChoices)
+    Assert-True ($mvApply.ExitCode -eq 0 -and @((SyncJson $mvApply.Output).ChangedRelations) -contains "Move Other") ("sync apply (move, only) failed: " + $mvApply.Output)
+    $mvShow = (Run-Engine @("--profile", $mvProfile, "relations", "show", "Move Gear", "--text")).Output
+    Assert-Match $mvShow "input=JOY_BTN8" "Move Gear stays on JOY_BTN8."
+    Assert-NotMatch $mvShow "F-16C_50" "the F-16 left Move Gear."
+    Assert-Match (Run-Engine @("--profile", $mvProfile, "relations", "show", "Move Other", "--text")).Output "id=d3001pnilunilcd2vd1vpnilvunil, aircraft=F-16C_50" "the F-16's gear joined Move Other."
 
     # ---- DCS: a new bind on a button other aircraft use joins that button's relation (tester report on 2.4.1) -------
     # Only the Hornet's file changes; "Shared Btn" binds JOY_BTN5 for the F-16 only. Up to 2.4.1 the take-over only
@@ -456,14 +518,16 @@ try {
     $syncNoDiffRun = Run-Engine @("--profile", $syncNoProfile, "sync", "diff", "--game", "NuclearOption", "--path", $syncNoFile)
     Assert-True ($syncNoDiffRun.ExitCode -eq 0) ("sync diff (Nuclear Option) failed: " + $syncNoDiffRun.Output)
     $syncNoDiff = SyncJson $syncNoDiffRun.Output
-    Assert-True (@($syncNoDiff.Changes).Count -eq 2) ("sync diff (Nuclear Option) should report the moved Fire bind as one added and one removed bind: " + $syncNoDiffRun.Output)
-    $syncNoAdded = @($syncNoDiff.Changes | Where-Object { $_.Kind -eq "added" -and $_.ActionId -eq "Fire" -and $_.Input -eq "JOY_BTN2" })[0]
-    $syncNoRemoved = @($syncNoDiff.Changes | Where-Object { $_.Kind -eq "removed" -and $_.ActionId -eq "Fire" -and $_.Input -eq "JOY_BTN1" })[0]
-    Assert-True ($null -ne $syncNoAdded -and $null -ne $syncNoRemoved) ("sync diff (Nuclear Option) should report Fire on Button 2 and no longer on Button 1: " + $syncNoDiffRun.Output)
-    $syncNoFireRelation = @($syncNoRemoved.Relations)[0]
-    Assert-True (@($syncNoAdded.Candidates) -contains $syncNoFireRelation) "the relation that holds Fire should be offered for the new button."
+    # One "moved" line (2.7.17; one added and one removed bind before). The Fire relation is only Nuclear Option's, so
+    # the two choices are one: the relation moves to Button 2 (Target "relation").
+    Assert-True (@($syncNoDiff.Changes).Count -eq 1) ("sync diff (Nuclear Option) should report the moved Fire bind as one moved line: " + $syncNoDiffRun.Output)
+    $syncNoMoved = @($syncNoDiff.Changes | Where-Object { $_.Kind -eq "moved" -and $_.ActionId -eq "Fire" -and $_.Input -eq "JOY_BTN2" -and $_.OldInput -eq "JOY_BTN1" })[0]
+    Assert-True ($null -ne $syncNoMoved) ("sync diff (Nuclear Option) should report Fire moved from Button 1 to Button 2: " + $syncNoDiffRun.Output)
+    $syncNoFireRelation = @($syncNoMoved.Relations)[0]
+    Assert-True ($syncNoMoved.Suggested -eq $syncNoFireRelation -and (@($syncNoMoved.MoveScopes) -join ",") -eq "relation" -and $syncNoMoved.MoveScope -eq "relation") ("a relation only this game uses moves as a whole, the one choice: " + ($syncNoMoved | ConvertTo-Json -Depth 3))
+    Assert-True ($syncNoMoved.PlaneLabel -eq "Nuclear Option") ("the line names the game where it has no aircraft: " + $syncNoMoved.PlaneLabel)
     $syncNoChoices = Join-Path $syncRoot "no-choices.json"
-    SyncChoices $syncNoChoices @(@{ Id = $syncNoAdded.Id; Target = $syncNoFireRelation }, @{ Id = $syncNoRemoved.Id; Target = "ignore" })
+    SyncChoices $syncNoChoices @(@{ Id = $syncNoMoved.Id; Target = "relation" })
     $syncNoApply = Run-Engine @("--profile", $syncNoProfile, "sync", "apply", "--game", "NuclearOption", "--path", $syncNoFile, "--choices", $syncNoChoices)
     Assert-True ($syncNoApply.ExitCode -eq 0) ("sync apply (Nuclear Option) failed: " + $syncNoApply.Output)
     Assert-Match (Run-Engine @("--profile", $syncNoProfile, "relations", "show", $syncNoFireRelation, "--text")).Output "input=JOY_BTN2" "the Fire relation should be bound to Button 2 now."

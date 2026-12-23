@@ -4942,19 +4942,21 @@
    "identify": {
     "vidPids": [
      "044F:B68D",
-     "044F:B68B"
+     "044F:B68B",
+     "044F:B68C"
     ],
     "names": [
      "T.Flight Hotas One",
      "Thrustmaster T.Flight Hotas One"
     ],
-    "note": "B68D = normal device, B68B = bulk/firmware device. 8 axes incl. 3 pedal axes; 4/6-axis vs 5/8-axis mode toggled with the Xbox Guide button; throttle rocker = separate axis in 5/8 mode. Button numbers not published (Xbox-style labels A/B/X/Y/View/Menu). Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
+    "note": "B68D = normal device (USB HID class 03), B68B = bulk/firmware device. B68C = the same 'T.Flight Hotas One' reporting the Xbox One controller protocol (USB class ff/47/d0, Linux xpad driver), seen in a linux-hardware.org probe; which switch position or driver state gives it is not stated, and in that mode the axis/button inputs below may not apply. 8 axes incl. 3 pedal axes; 4/6-axis vs 5/8-axis mode toggled with the Xbox Guide button; throttle rocker = separate axis in 5/8 mode. Button numbers not published (Xbox-style labels A/B/X/Y/View/Menu). Catalog lists only part of the controls (incomplete: the full button numbering is not verified from a readable source)."
    },
    "image": "https://www.thrustmaster.com/wp-content/uploads/2021/09/SF_List-T-FLIGHT-HOTAS-ONE-XBOX-X-S-PC-1-1.png",
    "productUrl": "https://www.thrustmaster.com/products/t-flight-hotas-one/",
    "sources": [
     "https://ts.thrustmaster.com/download/accessories/Manuals/TFHOne/T-Flight_HO_Manual.pdf",
-    "https://linux-hardware.org/?id=usb:044f-b68d"
+    "https://linux-hardware.org/?id=usb:044f-b68d",
+    "https://linux-hardware.org/?id=usb:044f-b68c"
    ],
    "confidence": "low",
    "incomplete": true,

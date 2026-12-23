@@ -443,6 +443,51 @@ roll, gun, missile, target, the throttle split on both triggers, yaw on LB / RB,
 wingman D-pad). Every gate must pass (no threshold); the bindings list where each pad action landed. Run by the
 autosetup smoke part; the GUI side: `QuickSetupPersonaTests.AceCombat8TFlightHotas4_QuickPath_PutsTheFlightControlsOnThePad`.
 
+## Gamepad
+
+The gamepad stage (`EngineSetupEvalGamepad.cs`, [gamepad-layout.md](gamepad-layout.md#quality-bar-the-gamepad-stage-of-engine-setup-eval)):
+a physical game controller as the flying device - Xbox, DualSense and DualShock 4 alone, Xbox + pedals, Xbox + button
+box, `--gamepad-random N` (default 4) random gamepad setups from the run's seed and the regression set
+`engine/tests/fixtures/setup-eval-gamepad-regression.tsv` (`--gamepad-regression-file` saves new failing random
+setups) - planned for every target of the run, setup alone. The rows stay apart from the main rows (`GamepadRows` in
+`results.json`, `gamepad.md` / `gamepad.json` with the per-game table pad alone / pad + other devices). Runs when no
+`--setups` filter is given or with `--setups gamepad`; `--no-gamepad` skips it, `--min-gamepad-hard-pass <pct>` is its
+threshold (the autosetup smoke: 95), `--pad-layout classic` scores the plan before 2.7.17 for comparison.
+
+## Per-target audit
+
+`--dcs-modules all|<modules>` scores every DCS module on its own instead of the families (`EngineSetupEvalAudit.cs`): the
+flyable aircraft of `DB/Functions/DCS.tsv` (no AI menus, TrackIR / gunner-only seats, UI layers), crew seats folded into
+their pilot's hangar (`F-14B` with `F-14B_RIO`), each with only its own hangar as owned modules. `--audit` writes
+`audit.md` / `audit.json`: per target and setup class the hard-gate passes, the in-flight essentials and the rows where
+every time-critical essential is reached, plus every failing row. A target passes when every row of the fixed classes
+passes its hard gates.
+
+| Class | Setups |
+|---|---|
+| pad alone | Xbox, DualSense, DualShock 4 |
+| pad + pedals / pad + others | Xbox + TFRP, Xbox + BBI-32 |
+| stick alone | Extreme 3D Pro, T.16000M (`--setups small` adds it) |
+| cheap HOTAS | T.Flight HOTAS 4, T.Flight HOTAS X, X52, X45 |
+| small + pedals | T.Flight HOTAS 4 + TFRP |
+| stick + throttle | Warthog + TFRP, T.16000M FCS, VKB EVO + STECS |
+| grip alone (reported only) | VKB Gladiator NXT, Virpil Alpha alone: no throttle axis, most games have no throttle step command |
+| random / regression (reported only) | `--random N` from the logged seed, the regression set |
+
+Small sticks (at most 16 push buttons on the hands' devices, no game controller) use held shift layers like a pad
+([gamepad-layout.md](gamepad-layout.md#small-sticks-and-hotas-tuuvass-lesson-on-sticks)). There the eval counts gear,
+flaps, airbrake, target and PTT behind a held JoyPro shift as reached, and a stick without a throttle device has its base
+under the free left hand. The gun, the release, the countermeasures, the wheel brake and the throttle up / down buttons
+still count only unshifted; the planner never puts the throttle buttons on a small-stick shift layer. The pitch / roll /
+throttle operation (`--min-flight`) counts the game's throttle up + down buttons as the throttle when no throttle axis is
+bound (a pad or a stick grip alone), as the throttle gate does.
+`--no-small-layers` plans the small sticks the old way, for before / after numbers, in every stage (popular rows, typical
+hangar, placement sweep, pad, ACE COMBAT 8). The planner uses the layers only up to placement 0.5, so `--placement-sweep`
+plans 0.75 and 1.00 without them.
+
+`setup eval --audit` writes `audit.md` and `audit.json` into its output folder; the per-game summary of the 2026-12-22 run is in
+[gamepad-layout.md](gamepad-layout.md#per-target-audit-2026-12-22).
+
 ## The report
 
 `report.md` (method, summary per kind, target and setup, the operations missing most often with their most common

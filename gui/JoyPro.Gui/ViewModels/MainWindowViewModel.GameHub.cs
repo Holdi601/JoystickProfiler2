@@ -255,6 +255,11 @@ public sealed partial class MainWindowViewModel
 
         ApplyImportWizardChoices(game);
         UiStage stageBefore = CurrentStage;
+        // What the profile had before: an import that read nothing says so instead of "Done" (ACE COMBAT 8 has no binds
+        // JoyPro can read; the owner, 2026-12-22).
+        int relationsBefore = Relations.Count;
+        int boundBefore = Binds.Count(b => !string.IsNullOrWhiteSpace(b.Input));
+        bool addsToProfile = ImportWizardAddToProfile;
         LastExitCode = "n/a";
         string? crash = null;
         VirtualJoystickImportNote = string.Empty;
@@ -291,14 +296,19 @@ public sealed partial class MainWindowViewModel
         }
 
         bool ok = LastExitCode == "0" && crash == null;
+        int boundNow = Binds.Count(b => !string.IsNullOrWhiteSpace(b.Input));
+        // Only for a game where JoyPro found nothing of the user's before ("Import anyway"): a normal import keeps its result.
+        bool readNothing = ok && addsToProfile && game.GameBinds == 0 && Relations.Count == relationsBefore && boundNow == boundBefore;
         ImportWizardFailed = !ok;
-        ImportWizardResult = ok
+        ImportWizardResult = readNothing
+            ? T("JoyPro found no binds of yours in {0} that it can read. Your profile did not change.", game.Name)
+            : ok
             ? Plural("Done: your profile {1} now has {0} relation ({2} bound).", "Done: your profile {1} now has {0} relations ({2} bound).", Relations.Count, Relations.Count, ProfileDisplayName, Binds.Count(b => !string.IsNullOrWhiteSpace(b.Input)))
             : T("The import did not work: {0}", crash ?? (lastEngineFailureReason.Length > 0 && LastExitCode != "n/a" ? Translate(lastEngineFailureReason) : StatusText));
         if (ok && VirtualJoystickImportNote.Length > 0)
             ImportWizardResult += Environment.NewLine + VirtualJoystickImportNote;
         game.ResultFailed = !ok;
-        game.Result = ok ? T("Imported {0}", DateTime.Now.ToString("HH:mm", CultureInfo.CurrentCulture)) : T("Import failed");
+        game.Result = readNothing ? T("Nothing new to import") : ok ? T("Imported {0}", DateTime.Now.ToString("HH:mm", CultureInfo.CurrentCulture)) : T("Import failed");
         ImportWizardStep = 3;
         OnPropertyChanged(nameof(OffersFillGapsAfterImport));
         RequestAutoSetupStatus(true);

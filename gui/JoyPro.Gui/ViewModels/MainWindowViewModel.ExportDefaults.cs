@@ -233,6 +233,15 @@ public sealed partial class MainWindowViewModel
 
     // ---- "Only add": binds not written because the game uses the button for another function --------------------------
 
+    // A path the engine can take: rooted with a drive or share (C:\x, \\server\x) and without characters Windows refuses.
+    internal static bool IsWholeFilePath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !System.IO.Path.IsPathFullyQualified(path) || path.IndexOfAny(System.IO.Path.GetInvalidPathChars()) >= 0)
+            return false;
+        // A colon only right after the drive letter.
+        return path.IndexOf(':', 2) < 0;
+    }
+
     // The marks the profile keeps (engine export-marks list); dismissed ones show no card.
     public List<ExportMarkItem> ExportMarks { get; private set; } = [];
 
@@ -240,7 +249,8 @@ public sealed partial class MainWindowViewModel
 
     internal async Task LoadExportMarksAsync()
     {
-        if (!HasProfile)
+        // Not while someone types a path into the profile box: only a whole, rooted path goes to the engine (issue 42).
+        if (!HasProfile || !IsWholeFilePath(ProfilePath))
         {
             ApplyExportMarks([]);
             return;

@@ -32,6 +32,19 @@ lists every change ("Landing Gear Up/Down: now on Throttle BTN 22") with a tick 
 it names the profile the changes go into ("Into your profile 'My sticks'") and says when the game changed the file and
 when JoyPro last exported or read it.
 
+A button you moved in the game ("F-16C_50: Landing Gear moved from Stick JOY_BTN5 to Stick JOY_BTN7") is one line that
+asks what you meant:
+
+- **The whole relation 'Gear'**: the relation goes to the new button, so every aircraft and game in it moves along (the
+  line names them).
+- **Only F-16C_50**: just this aircraft leaves the relation and goes into the relation picked below (the one already on
+  the new button, or a new one); the others stay on the old button.
+
+JoyPro picks the whole relation unless other aircraft of it stayed on the old button in the game, or the new button is
+used by another relation in some of its aircraft (the line says so in red: taking the whole relation there would put
+two relations on that button). A relation that only this aircraft (or game) uses simply moves; then the line says so
+instead of asking.
+
 - **Take over**: the ticked changes go into your profile.
 - **Not now**: JoyPro keeps them, but does not ask at every start. It asks again when the game changes its files
   again. Until then the game's card on the Start page shows "2 changes waiting" with **Review**, which opens them at
@@ -172,6 +185,20 @@ Closes the question; nothing happens (also Esc).
 
 <!-- entry: bind:IsSelected -->
 Ticks this game change for **Take over**. Unticked changes are treated as ignored when you take over the others.
+
+<!-- entry: bind:MoveWholeRelation -->
+<!-- easy: Moves the whole relation to the new button. -->
+**The whole relation '...'** (a button moved in the game): the relation that had the old button goes to the new one,
+for all its aircraft and games; the text under it names what moves along. Picked for you unless other aircraft stayed
+on the old button in the game or the new button is taken there. If the new button is used by another relation in some
+of these aircraft (the red line), both relations are on it there afterwards and the check lists it. Engine:
+[[cli:sync apply]] (Target `relation`). In the game: the other aircraft get the new button with the next export.
+
+<!-- entry: bind:MoveOnlyThis -->
+<!-- easy: Moves only this aircraft. -->
+**Only ...** (for example **Only F-16C_50**, a button moved in the game): only this aircraft (or game) leaves the relation; pick below where its
+action goes: the relation already on the new button, or a new relation with the name you type. The other aircraft stay
+on the old button. Engine: [[cli:sync apply]] (Target `only` or the relation's name).
 
 <!-- entry: bind:MoveActionKeepModifiers -->
 The moved action keeps the modifiers (shift buttons) of its old bind on the new button. Unticked, it is bound to the new

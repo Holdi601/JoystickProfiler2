@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using JoyPro.Setup;
@@ -161,11 +162,20 @@ namespace JoyPro.Engine
             Func<string, List<SetupPlanRelation>> of = id => mine.Where(r => does(r, id)).ToList();
             Func<SetupPlanRelation, bool> clean = r => r.Modifier.Length == 0;
             Func<SetupPlanRelation, bool> onAxis = r => { SetupInput i = inputOf(r); return i != null ? i.IsAxis : r.IsAxis; };
+            // (the gamepad layout, docs/gamepad-layout.md: a game controller that flies is held in both hands - View, Menu and
+            // the stick presses are under a thumb like its face buttons, so they count as grip buttons; a shift held on one of
+            // its bumpers is under an index finger while the thumbs stay on the sticks, so the wheel brake, the comms and the
+            // essentials of the systems / sensors layers behind it are reachable in flight. The gun, the weapon release and the
+            // countermeasures still count only without a shift.)
+            Func<SetupDevice, bool> flyingPad = d => d != null && d.Role == SetupRoles.MainStick && string.Equals(d.Kind, "gamepad", StringComparison.OrdinalIgnoreCase);
+            HashSet<string> padShifts = new HashSet<string>(plan.Modifiers.Where(m => !m.Switch && flyingPad(plan.Devices.FirstOrDefault(d => d.Device == m.Device)) &&
+                                                                                       (m.Control == SetupPlanner.PadSystemsShift || m.Control == SetupPlanner.PadSensorShift)).Select(m => m.Name), StringComparer.Ordinal);
+            Func<SetupPlanRelation, bool> cleanOrPad = r => clean(r) || (padShifts.Contains(r.Modifier) && flyingPad(deviceOf(r)));
             Func<SetupPlanRelation, bool> gripOf = r =>
             {
                 SetupDevice d = deviceOf(r);
                 return d != null && (d.Role == SetupRoles.MainStick || d.Role == SetupRoles.HeliStick || d.Role == SetupRoles.Throttle || d.Role == SetupRoles.Collective || d.Role == SetupRoles.LeftStick) &&
-                       r.Control.IndexOf(".base.", StringComparison.Ordinal) < 0 && !r.Control.StartsWith("panel.", StringComparison.Ordinal);
+                       (r.Control.IndexOf(".base.", StringComparison.Ordinal) < 0 || flyingPad(d)) && !r.Control.StartsWith("panel.", StringComparison.Ordinal);
             };
             List<SetupInput> axes = plan.Inputs.Where(i => i.IsAxis && plan.Devices.Any(d => d.Device == i.Device && SetupRoles.Binds(d.Role))).ToList();
             bool space = cls == SetupClasses.Space;
@@ -211,7 +221,7 @@ namespace JoyPro.Engine
                                                                (space && r.Function == "space_strafe_fwdaft")).ToList();
                 // (review 7 M10 / L39: a left stick's spring-return Y only for a spaceship's forward / aft thrust, never a throttle)
                 Func<SetupPlanRelation, bool> leftStickY = r => { SetupDevice d = deviceOf(r); return d != null && d.Role == SetupRoles.LeftStick && r.Control == "stick.axis.pitch" && r.Function == "space_strafe_fwdaft"; };
-                Func<SetupPlanRelation, bool> gamepadY = r => { SetupDevice d = deviceOf(r); return d != null && string.Equals(d.Kind, "controller", StringComparison.OrdinalIgnoreCase) || (d != null && d.ModelId.IndexOf("xbox", StringComparison.OrdinalIgnoreCase) >= 0); };
+                Func<SetupPlanRelation, bool> gamepadY = r => { SetupDevice d = deviceOf(r); return d != null && string.Equals(d.Kind, "controller", StringComparison.OrdinalIgnoreCase) || (d != null && (d.ModelId.IndexOf("xbox", StringComparison.OrdinalIgnoreCase) >= 0 || string.Equals(d.Kind, "gamepad", StringComparison.OrdinalIgnoreCase))); };
                 bool anyLever = axes.Any(i => Lever.IsMatch(i.Control));
                 bool anySlider = axes.Any(i => SliderAxis.IsMatch(i.Control));
                 // (A helicopter's engine levers on the collective's knobs are fine: set once for the flight.)
@@ -242,7 +252,9 @@ namespace JoyPro.Engine
             {
                 bool has1 = available.Contains("trigger1ststage"), has2 = available.Contains("trigger2ndstage");
                 string gun = has2 && (!has1 || CameraDetent(request, plane)) ? "trigger2ndstage" : has1 ? "trigger1ststage" : has2 ? "trigger2ndstage" : string.Empty;
-                List<SetupInput> triggers = plan.Inputs.Where(i => !i.IsAxis && GunTriggerControl.IsMatch(i.Control) && plan.Devices.Any(d => d.Device == i.Device && (d.Role == SetupRoles.MainStick || d.Role == SetupRoles.HeliStick))).ToList();
+                // (a trigger the plan holds as a shift - a game controller's bumper - is no gun trigger)
+                List<SetupInput> triggers = plan.Inputs.Where(i => !i.IsAxis && GunTriggerControl.IsMatch(i.Control) && plan.Devices.Any(d => d.Device == i.Device && (d.Role == SetupRoles.MainStick || d.Role == SetupRoles.HeliStick)) &&
+                                                                   !plan.Modifiers.Any(m => !m.Switch && m.Device == i.Device && string.Equals(m.Input, i.Input, StringComparison.OrdinalIgnoreCase))).ToList();
                 if (gun.Length == 0)
                 {
                     if (game == "DCS")
@@ -256,7 +268,7 @@ namespace JoyPro.Engine
                     List<SetupPlanRelation> list = gun == "trigger2ndstage" && has2 && has1 && CameraDetent(request, plane) ? of(gun) : of("trigger1ststage").Concat(of("trigger2ndstage")).Distinct().ToList();
                     Func<SetupPlanRelation, bool> good = r => clean(r) && !onAxis(r) && (triggers.Count > 0 ? GunTriggerControl.IsMatch(r.Control) : gripOf(r)) &&
                                                          // (a trigger's catalog name - "1 (trigger)" - is no label of another function)
-                                                         (GunTriggerControl.IsMatch(r.Control) || !LabelVeto(request, gun, r.Label));
+                                                         (GunTriggerControl.IsMatch(r.Control) || !LabelVeto(request, gun, r.Label, r.Device));
                     // Nothing else on the gun's trigger (an eject, an engine stop, another function of this aircraft).
                     Func<SetupPlanRelation, List<SetupPlanRelation>> alsoOn = g => mine.Where(o => o.Device == g.Device && string.Equals(o.Input, g.Input, StringComparison.OrdinalIgnoreCase) && o.Modifier == g.Modifier &&
                                                                                                 !string.IsNullOrEmpty(o.Function) && o.Function != "trigger1ststage" && o.Function != "trigger2ndstage" && o.Function != "launchweapon" &&
@@ -276,7 +288,7 @@ namespace JoyPro.Engine
                 if (available.Contains("launchweapon"))
                 {
                     List<SetupPlanRelation> list = of("launchweapon");
-                    Func<SetupPlanRelation, bool> good = r => clean(r) && !onAxis(r) && gripOf(r) && !LabelVeto(request, "launchweapon", r.Label);
+                    Func<SetupPlanRelation, bool> good = r => clean(r) && !onAxis(r) && gripOf(r) && !LabelVeto(request, "launchweapon", r.Label, r.Device);
                     Gate(row, "release", list.Any(good) ? "ok" : "fail", list.Any(good) ? where(list.First(good)) : list.Count == 0 ? "not bound" : "on " + string.Join(", ", list.Select(where)));
                 }
                 else if (game != "DCS" && !space)
@@ -324,7 +336,7 @@ namespace JoyPro.Engine
                 List<SetupPlanRelation> button = of("wheelbrakes_button");
                 Func<SetupPlanRelation, bool> toeOk = r => onAxis(r) && FitsBrake.IsMatch(r.Control);
                 bool gripButtons = plan.Inputs.Any(i => !i.IsAxis && SetupPlanner.IsGrip(i.Control) && plan.Devices.Any(d => d.Device == i.Device && (d.Role == SetupRoles.MainStick || d.Role == SetupRoles.Throttle || d.Role == SetupRoles.HeliStick || d.Role == SetupRoles.Collective || d.Role == SetupRoles.LeftStick)));
-                Func<SetupPlanRelation, bool> buttonOk = r => clean(r) && !onAxis(r) && (!gripButtons || gripOf(r));
+                Func<SetupPlanRelation, bool> buttonOk = r => cleanOrPad(r) && !onAxis(r) && (!gripButtons || gripOf(r));
                 bool anyBrakeCommand = available.Any(a => a.StartsWith("wheelbrake", StringComparison.OrdinalIgnoreCase));
                 bool brakeAxes = axes.Any(i => FitsBrake.IsMatch(i.Control));
                 // Aircraft with one brake lever for both wheels (Spitfire, Ka-50, Mi-8: the catalog has one side only).
@@ -339,6 +351,9 @@ namespace JoyPro.Engine
                 // brake button then sits on a momentary button of the throttle hand - the TCA quadrant's lever-end buttons)
                 else if (button.Any(r => clean(r) && !onAxis(r) && ThrottleHandButton(plan, inputOf(r))) && GripButtonsHeldByWeapons(plan, mine))
                     Gate(row, "wheel_brakes", "ok", "degraded: on the throttle hand (the grip buttons hold the gun, the release and the flares) " + where(button.First(r => clean(r) && !onAxis(r) && ThrottleHandButton(plan, inputOf(r)))));
+                else if (!anyBrakeCommand && !nativeVtol && game == "DCS" && DcsInputListLacks(plane, "brake"))
+                    // (DCS's game flight mode F-16C / F/A-18C: their input list has the flight axes and no wheel brake at all)
+                    Gate(row, "wheel_brakes", "n/a", "game limit: the input list of " + plane + " has no wheel brake command");
                 else if (!anyBrakeCommand)
                     Gate(row, "wheel_brakes", nativeVtol ? "n/a" : "fail", nativeVtol ? "no brake axes" : "catalog: no wheel brake command for " + plane);
                 else if (!available.Contains("wheelbrakes_button") && !brakeAxes)
@@ -395,7 +410,7 @@ namespace JoyPro.Engine
                     return request.Aircraft.TryGetValue(a, out layer) && layer.SharedLayer && string.Equals(layer.Game, game, StringComparison.OrdinalIgnoreCase);
                 }))).ToList();
                 Func<string, bool> heldHat = h => plan.Inputs.Any(i => !i.IsAxis && i.Control.LastIndexOf('.') > 0 && h == i.Device + "|" + i.Control.Substring(0, i.Control.LastIndexOf('.')) &&
-                                                                       SetupPlanner.FunctionCockpitLabel(i.Label) && LabelVeto(request, "view_snap_forward", i.Label)) || heldBy.Any(r => r.Modifier.Length == 0 && !onAxis(r) &&
+                                                                       SetupPlanner.FunctionCockpitLabel(i.Label) && LabelVeto(request, "view_snap_forward", i.Label, i.Device)) || heldBy.Any(r => r.Modifier.Length == 0 && !onAxis(r) &&
                                                                h == r.Device + "|" + r.Control.Substring(0, Math.Max(0, r.Control.LastIndexOf('.'))) &&
                                                                ((RealismValue >= 0.5 && r.RealKnown && r.RealMatch >= 0.99) ||
                                                                 SetupPlanner.EssentialRank(r.Function) < SetupPlanner.EssentialRank("view_snap_forward")));
@@ -531,7 +546,7 @@ namespace JoyPro.Engine
                         wrongKind.Add((r.FunctionName.Length > 0 ? r.FunctionName : r.Function) + " (centred) on an axis that does not centre " + where(r));
                     else if (function.IsAxis && input.IsAxis && Throttles.Contains(r.Function) && (Regex.IsMatch(input.Control, @"\.axis\.(ministick2?\.[xy]|twist|rudder)$") || string.Equals(input.Type, SetupPlanner.CentringType, StringComparison.OrdinalIgnoreCase) ||
                                                                                                  (deviceOf(r) != null && deviceOf(r).Role == SetupRoles.LeftStick && Regex.IsMatch(input.Control, @"^stick\.axis\.(pitch|roll)$"))) &&
-                             !(deviceOf(r) != null && (string.Equals(deviceOf(r).Kind, "controller", StringComparison.OrdinalIgnoreCase) || deviceOf(r).ModelId.IndexOf("xbox", StringComparison.OrdinalIgnoreCase) >= 0)))
+                             !(deviceOf(r) != null && (string.Equals(deviceOf(r).Kind, "controller", StringComparison.OrdinalIgnoreCase) || deviceOf(r).ModelId.IndexOf("xbox", StringComparison.OrdinalIgnoreCase) >= 0 || string.Equals(deviceOf(r).Kind, "gamepad", StringComparison.OrdinalIgnoreCase))))
                         wrongKind.Add((r.FunctionName.Length > 0 ? r.FunctionName : r.Function) + " on a spring-centred axis " + where(r));
                 }
                 Gate(row, "kinds", wrongKind.Count == 0 ? "ok" : "fail", string.Join("; ", wrongKind.Distinct().Take(6)));
@@ -553,11 +568,11 @@ namespace JoyPro.Engine
                     if (string.Equals(input.Type, "latched", StringComparison.OrdinalIgnoreCase) && !SetupPlanner.LatchedFits(function, input) && !DetentControl.IsMatch(input.Control) &&
                         !mine.Any(o => o.Name == r.Name && o.Device == r.Device && o.Input == r.Input && request.Functions.ContainsKey(o.Function ?? string.Empty) && request.Functions[o.Function].PairGroup.Length > 0))
                         misuse.Add(name + " (no on / off pair) on the latched switch " + where(r));
-                    else if (!SetupPlanner.IsGrip(input.Control) && !DetentControl.IsMatch(input.Control) && !DetentLabel.IsMatch(input.Label ?? string.Empty) && SetupPhases.IsCockpitLabel(input.Label) && !SetupPlanner.GamepadButtonLabel(input.Label) && !SetupPhases.LabelNames(function, input.Label) &&
+                    else if (!SetupPlanner.IsGrip(input.Control) && !DetentControl.IsMatch(input.Control) && !DetentLabel.IsMatch(input.Label ?? string.Empty) && SetupPhases.IsCockpitLabel(input.Label) && !PadLabel(request, r.Device, input.Label) && !SetupPhases.LabelNames(function, input.Label) &&
                              !mine.Any(o => o.Name == r.Name && o.Device == r.Device && o.Input == r.Input && request.Functions.ContainsKey(o.Function ?? string.Empty) && SetupPhases.LabelNames(request.Functions[o.Function], input.Label)))
                         misuse.Add(name + " on the switch labelled for another function " + where(r));
                     // A printed function label on a grip (the Warthog throttle's SPEED BRAKE) holds only what it names.
-                    else if (SetupPlanner.IsGrip(input.Control) && SetupPlanner.FunctionCockpitLabel(input.Label) && LabelVeto(request, r.Function, input.Label) &&
+                    else if (SetupPlanner.IsGrip(input.Control) && SetupPlanner.FunctionCockpitLabel(input.Label) && LabelVeto(request, r.Function, input.Label, r.Device) &&
                              !mine.Any(o => o.Name == r.Name && o.Device == r.Device && o.Input == r.Input && !string.IsNullOrEmpty(o.Function) && !LabelVeto(request, o.Function, input.Label)))
                         misuse.Add(name + " on the grip control labelled for another function " + where(r));
                     // A position of a mode / profile selector is always held by one of them: nothing goes there.
@@ -626,7 +641,7 @@ namespace JoyPro.Engine
 
             Destructive(row, request, plan, mine, where, available);
             // (the headline: judged before a small device's waiver, which only explains why a gate could not be met)
-            Essentials(row, target, request, plan, cls, available, of, clean, onAxis, deviceOf, inputOf, where);
+            Essentials(row, target, request, plan, cls, available, of, cleanOrPad, onAxis, deviceOf, inputOf, where);
             WaiveTooSmall(row, plan, mine, does);
         }
 
@@ -637,6 +652,33 @@ namespace JoyPro.Engine
         // mode) and the gate fails: the planner gave a less important function the place.
         // (the order of the in-flight essentials, docs/auto-setup-eval.md#in-flight-essentials: airbrake and target are no
         // gates of their own, they only count as earlier functions for the look-around gate)
+        private static readonly Dictionary<string, bool> inputListLacks = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
+        // A DCS module whose command list (DB\DCS\<plane>.html) names no command with this word: a game limit, not a catalog
+        // gap. False when the list is not there (a public checkout).
+        internal static bool DcsInputListLacks(string plane, string word)
+        {
+            string key = plane + "|" + word;
+            lock (inputListLacks)
+            {
+                bool value;
+                if (inputListLacks.TryGetValue(key, out value))
+                    return value;
+                value = false;
+                try
+                {
+                    string file = Path.Combine(GameDataPaths.DbFolder("DCS"), plane + ".html");
+                    if (File.Exists(file))
+                        value = !Regex.Matches(File.ReadAllText(file), "<td>([^<]*)</td>").Cast<Match>().Any(m => m.Groups[1].Value.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0);
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                }
+                inputListLacks[key] = value;
+                return value;
+            }
+        }
+
         internal static readonly string[] GripPriority = { "fire", "release", "countermeasures", "wheel_brakes", "trim", "target", "look", "gear", "flaps", "airbrake" };
         private static readonly Dictionary<string, string[]> PriorityFunctions = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
@@ -720,7 +762,7 @@ namespace JoyPro.Engine
             List<SetupInput> buttons = plan.Inputs.Where(i => !i.IsAxis && !HatControl.IsMatch(i.Control) && !modifierInputs.Contains(i.Device + "|" + i.Input) &&
                                                               ((SetupPlanner.IsGrip(i.Control) && HandDevice(plan, i.Device)) || ThrottleHandButton(plan, i))).ToList();
             int rank = SetupPlanner.EssentialRank("cms_");
-            return buttons.All(i => LabelVeto(request, "cms_fwd_start_program_or_just_flare", i.Label) ||
+            return buttons.All(i => LabelVeto(request, "cms_fwd_start_program_or_just_flare", i.Label, i.Device) ||
                                     mine.Any(r => r.Modifier.Length == 0 && r.Device == i.Device && r.Input == i.Input && SetupPlanner.EssentialRank(r.Function) <= rank));
         }
 
@@ -760,10 +802,22 @@ namespace JoyPro.Engine
         }
 
         // A printed label naming another function (PTT, TRIM, ENG OPER ...): the control is that function's.
-        internal static bool LabelVeto(SetupRequest request, string function, string label)
+        // A game controller's own button name ("Menu / Start") on a game controller; on other devices only the short pad-like
+        // names (a throttle's START is an engine start button).
+        private static bool PadLabel(SetupRequest request, string device, string label)
+        {
+            bool pad = device != null && request.Devices.Any(d => string.Equals(d.Device, device, StringComparison.OrdinalIgnoreCase) &&
+                                                                  string.Equals(d.Kind, "gamepad", StringComparison.OrdinalIgnoreCase));
+            return pad ? SetupPlanner.GamepadOwnLabel(label) : SetupPlanner.GamepadButtonLabel(label);
+        }
+
+        internal static bool LabelVeto(SetupRequest request, string function, string label, string device = null)
         {
             // (a catalog's description - "Trigger (Mode 1 Dogfight = 14 ...)" - is prose, not a printed label)
             if (string.IsNullOrWhiteSpace(label) || label.Trim().Length < 3 || !SetupPhases.IsFunctionLabel(label) || label.IndexOf('=') >= 0 || label.Length > 48)
+                return false;
+            // (a game controller's "Menu / Start" names no engine start)
+            if (PadLabel(request, device, label))
                 return false;
             SetupFunction own;
             if (request.Functions.TryGetValue(function ?? string.Empty, out own) && SetupPhases.LabelNames(own, label))
@@ -937,8 +991,8 @@ namespace JoyPro.Engine
                     if (!cutoffOk)
                         found.Add(name + " on a lever detent: " + where(r));
                 }
-                else if (destructive && !r.IsAxis && LabelVeto(request, id, r.Label) &&
-                         !(singleEngine && id.StartsWith("left_engine_", StringComparison.OrdinalIgnoreCase) && LabelVeto(request, "right" + id.Substring(4), r.Label) == false) &&
+                else if (destructive && !r.IsAxis && LabelVeto(request, id, r.Label, r.Device) &&
+                         !(singleEngine && id.StartsWith("left_engine_", StringComparison.OrdinalIgnoreCase) && LabelVeto(request, "right" + id.Substring(4), r.Label, r.Device) == false) &&
                          // (one relation whose command the catalog files under both engines - a single-engine aircraft's
                          // start - and that is the labelled function too: the switch does what its label says)
                          !mine.Any(o => o.Name == r.Name && o.Device == r.Device && string.Equals(o.Input, r.Input, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(o.Function) && !LabelVeto(request, o.Function, r.Label)))

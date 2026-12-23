@@ -137,6 +137,8 @@ aircraft you ticked yourself are kept per profile. Replace and Also clear ask be
 
 - **Undo last export** on the card restores the newest backup of that game. The full list is under **Game config
   backups** at the bottom of the Export page.
+- **Versions** on the Export page lists every export, newest first: put the profile back to what you exported then,
+  put the game's control files back to before that export, or see what changed since.
 - The export records the game's files for the **game watcher**: JoyPro's own export never asks "take the changes?"
   later; a change you make in the game afterwards does ([[doc:sync-watcher|the watcher]]).
 - JoyPro keeps its own data next to the game file, so a later import brings back relation names, groups, modifiers

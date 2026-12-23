@@ -509,6 +509,13 @@
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
                         <TextBlock Text="{Binding PlanHeadline}" FontSize="{DynamicResource JP.FontSize.16}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <!-- A game controller in the controller style (docs/gamepad-layout.md): credit to Tuuvas, whose DCS gamepad layouts it follows. -->
+                        <WrapPanel x:Name="TuuvasCredit" ItemSpacing="6" IsVisible="{Binding ShowsTuuvasCredit}">
+                            <TextBlock Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"
+                                       Text="{l:T 'Your game controller follows the DCS gamepad layouts of Tuuvas: bumpers for two extra layers, triggers for the rudder.'}" />
+                            <Button Classes="icon small" Tag="{StaticResource Icon.Link}" Content="{l:T 'Tuuvas\'s layouts'}" Command="{Binding OpenTuuvasLayoutsCommand}"
+                                    ToolTip.Tip="{l:T 'Opens the DCS forum list of his gamepad layouts in your browser'}" />
+                        </WrapPanel>
                         <!-- The original pictures in reach at once (1280 x 800: the pictures card is further down on the right). -->
                         <WrapPanel ItemSpacing="8" LineSpacing="6">
                             <Button Content="{l:T 'Make the plan again'}" Command="{Binding MakePlanCommand}" IsEnabled="{Binding !IsWorking}" />

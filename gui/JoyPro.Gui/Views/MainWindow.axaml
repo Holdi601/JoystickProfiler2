@@ -914,7 +914,11 @@
                                                                         <WrapPanel Margin="0,2,0,0" ItemSpacing="4" LineSpacing="4">
                                                                             <Button Classes="icon small accent" Tag="{StaticResource Icon.Import}" Content="{l:T 'Import'}"
                                                                                     Command="{Binding #RootWindow.DataContext.StartImportWizardCommand}" CommandParameter="{Binding}" IsEnabled="{Binding CanImport}"
-                                                                                    ToolTip.Tip="{Binding ImportTip}" ToolTip.ShowOnDisabled="True" />
+                                                                                    IsVisible="{Binding ShowImport}" ToolTip.Tip="{Binding ImportTip}" ToolTip.ShowOnDisabled="True" />
+                                                                            <!-- Nothing of the user's found in the game: no Import, only this quiet way in (detection wrong) -->
+                                                                            <Button Classes="small" Content="{l:T 'Import anyway'}" Opacity="0.75"
+                                                                                    Command="{Binding #RootWindow.DataContext.StartImportWizardCommand}" CommandParameter="{Binding}"
+                                                                                    IsVisible="{Binding ShowImportAnyway}" ToolTip.Tip="{Binding ImportAnywayTip}" />
                                                                             <Button Classes="icon small" Tag="{StaticResource Icon.Export}" Content="{l:T 'Export'}"
                                                                                     Command="{Binding #RootWindow.DataContext.ExportGameCardCommand}" CommandParameter="{Binding}" IsEnabled="{Binding Installed}"
                                                                                     ToolTip.Tip="{Binding ExportTip}" ToolTip.ShowOnDisabled="True" />
@@ -6664,6 +6668,51 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- Versions (MainWindowViewModel.ExportVersions.cs, docs/export.md "Versions"): every export of the open
+                             profile with its way back - the profile as exported, the game's files from before. The whole
+                             history stays in the top bar, the game config backups under Options and paths. -->
+                        <Expander x:Name="ExportVersionsExpander" HorizontalAlignment="Stretch">
+                            <Expander.Header>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Data="{StaticResource Icon.History}" Width="16" Height="16" />
+                                    <TextBlock Text="{l:T 'Versions: your exports and the way back'}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Expander.Header>
+                            <StackPanel Spacing="6">
+                                <TextBlock TextWrapping="Wrap" Opacity="0.8"
+                                           Text="{l:T 'Every export keeps the profile as it was exported and a copy of the game files it changed. Something broke? Put the profile or the game back to an earlier export.'}" />
+                                <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                    <Button Classes="icon small" Tag="{StaticResource Icon.History}" Content="{l:T 'All versions of this profile'}" Command="{Binding OpenAllProfileVersionsCommand}"
+                                            IsEnabled="{Binding HasProfile}" ToolTip.Tip="{l:T 'Opens the History: every change of the profile, not only the exports'}" />
+                                    <Button Classes="icon small" Tag="{StaticResource Icon.Refresh}" Content="{l:T 'Refresh'}" Command="{Binding RefreshGameBackupsCommand}" />
+                                </WrapPanel>
+                                <TextBlock Classes="caption" Text="{Binding ExportVersionsEmptyText}" IsVisible="{Binding !HasExportVersions}" TextWrapping="Wrap" />
+                                <ItemsControl x:Name="ExportVersionsList" ItemsSource="{Binding ExportVersions}" IsVisible="{Binding HasExportVersions}" MaxHeight="360">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="models:ExportVersionItem">
+                                            <Border Classes="surface" Padding="8,4" Margin="0,0,0,4">
+                                                <Grid ColumnDefinitions="140,*,Auto">
+                                                    <TextBlock Text="{Binding WhenText}" ToolTip.Tip="{Binding WhenTip}" VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="1" Spacing="0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                                        <TextBlock Classes="caption" Text="{Binding BackupText}" />
+                                                    </StackPanel>
+                                                    <WrapPanel Grid.Column="2" ItemSpacing="6" VerticalAlignment="Center">
+                                                        <Button Classes="small ghost" Content="{l:T 'What changed since'}" Command="{Binding #RootWindow.DataContext.CompareExportWithNowCommand}" CommandParameter="{Binding}"
+                                                                ToolTip.Tip="{l:T 'This export against the profile now, in the History'}" />
+                                                        <Button Classes="small" Content="{l:T 'Profile back to this export'}" IsEnabled="{Binding CanRollBack}" Command="{Binding #RootWindow.DataContext.RollBackToExportCommand}" CommandParameter="{Binding}"
+                                                                ToolTip.Tip="{l:T 'The profile becomes exactly what was exported then. Undo (Ctrl+Z) brings the later changes back.'}" />
+                                                        <Button Classes="small" Content="{l:T 'Game files back to before'}" IsEnabled="{Binding CanRestoreGameFiles}" Command="{Binding #RootWindow.DataContext.RestoreGameFilesBeforeExportCommand}" CommandParameter="{Binding}"
+                                                                ToolTip.Tip="{l:T 'Puts the game\'s control files back the way they were before this export (asks first; your current files are kept too)'}" />
+                                                    </WrapPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Expander>
+
                         <Expander Header="{l:T 'Options and paths (for experts)'}" HorizontalAlignment="Stretch">
                             <StackPanel Spacing="8" Margin="0,6,0,0">
                                 <TextBlock Classes="hint" Text="{l:T 'Your own paths for single games, the keyboard and DCS details. Empty paths: JoyPro finds the game\'s files itself.'}" />
@@ -7881,6 +7930,29 @@
                                 </StackPanel>
                             </controls:SettingsSection>
 
+                            <!-- Settings > Game controllers (MainWindowViewModel.PadLayout.cs, docs/gamepad-layout.md): how the Setup wizard
+                                 and Auto Assign lay out a gamepad that flies; kept in ui-settings.json "padLayout". -->
+                            <controls:SettingsSection SectionId="pads" Title="{l:T 'Game controllers'}" Icon="{StaticResource Icon.Gamepad}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock TextWrapping="Wrap" Opacity="0.8"
+                                               Text="{l:T 'How the Setup wizard and Auto Assign lay out a game controller (Xbox, PlayStation and similar) that you fly with.'}" />
+                                    <RadioButton x:Name="PadLayoutControllerRadio" GroupName="PadLayout" IsChecked="{Binding PadLayoutControllerStyle}"
+                                                 Content="{l:T 'Controller style (new): bumpers are two extra layers, triggers the rudder, A and B the throttle'}"
+                                                 ToolTip.Tip="{l:T 'Every important function is in reach without letting go of the sticks. Inspired by the DCS gamepad layouts of Tuuvas.'}" />
+                                    <RadioButton x:Name="PadLayoutClassicRadio" GroupName="PadLayout" IsChecked="{Binding PadLayoutClassic}"
+                                                 Content="{l:T 'Classic: the layout of JoyPro 2.7.16 and before'}"
+                                                 ToolTip.Tip="{l:T 'Bumpers and triggers are ordinary buttons and the plan chooses what goes where.'}" />
+                                    <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                        <TextBlock Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap"
+                                                   Text="{l:T 'The controller style follows the DCS gamepad layouts of Tuuvas. Thank you!'}" />
+                                        <Button Classes="icon small" Tag="{StaticResource Icon.Link}" Content="{l:T 'Tuuvas\'s layouts'}" Command="{Binding OpenTuuvasLayoutsCommand}"
+                                                ToolTip.Tip="{l:T 'Opens the DCS forum list of his gamepad layouts in your browser'}" />
+                                        <Button Classes="icon small" Tag="{StaticResource Icon.Link}" Content="{l:T 'His YouTube channel'}" Command="{Binding OpenTuuvasChannelCommand}"
+                                                ToolTip.Tip="{l:T 'Opens Tuuvas\'s YouTube channel in your browser'}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </controls:SettingsSection>
+
                             <!-- Settings > Relations: the Add actions search's "Same meaning" switch (the same binding as the chip
                                  next to All / Axes / Buttons, docs/relation-builder.md "Same function and Related") -->
                             <controls:SettingsSection SectionId="relations" Title="{l:T 'Relations'}" Icon="{StaticResource Icon.Link}">
@@ -9092,9 +9164,26 @@
                                                 <StackPanel Grid.Column="1" Spacing="2">
                                                     <TextBlock Text="{Binding KindLabel}" FontSize="{DynamicResource JP.FontSize.11}" FontWeight="SemiBold" Foreground="{DynamicResource JP.AccentTextBrush}" />
                                                     <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                                                    <!-- A moved bind (2.7.17): why only this aircraft is suggested (others stayed, the new input is taken). -->
+                                                    <TextBlock Text="{Binding MoveKeptText}" TextWrapping="Wrap" Opacity="0.85" FontSize="{DynamicResource JP.FontSize.12}"
+                                                               IsVisible="{Binding MoveKeptText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                    <TextBlock Text="{Binding MoveConflictText}" TextWrapping="Wrap" FontSize="{DynamicResource JP.FontSize.12}" Foreground="{DynamicResource JP.DangerTextBrush}"
+                                                               IsVisible="{Binding MoveConflictText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="2" Spacing="4" IsEnabled="{Binding IsSelected}">
-                                                    <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" HorizontalAlignment="Stretch"
+                                                    <!-- A moved bind: the whole relation moves along, or only this aircraft (game) leaves it. -->
+                                                    <StackPanel Spacing="2" IsVisible="{Binding HasMoveChoice}">
+                                                        <RadioButton IsChecked="{Binding MoveWholeRelation}" ToolTip.Tip="{l:T 'The relation is rebound to the new input: every aircraft and game of it moves along'}">
+                                                            <TextBlock Text="{Binding MoveWholeLabel}" TextWrapping="Wrap" />
+                                                        </RadioButton>
+                                                        <TextBlock Text="{Binding MoveWholeHint}" TextWrapping="Wrap" Opacity="0.8" FontSize="{DynamicResource JP.FontSize.11}" Margin="28,0,0,4" />
+                                                        <RadioButton IsChecked="{Binding MoveOnlyThis}" ToolTip.Tip="{l:T 'Only this aircraft leaves the relation; the others stay on the old input'}">
+                                                            <TextBlock Text="{Binding MoveOnlyLabel}" TextWrapping="Wrap" />
+                                                        </RadioButton>
+                                                        <TextBlock Text="{Binding MoveOnlyHint}" TextWrapping="Wrap" Opacity="0.8" FontSize="{DynamicResource JP.FontSize.11}" Margin="28,0,0,4" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding MoveWholeHint}" TextWrapping="Wrap" IsVisible="{Binding IsSingleMove}" />
+                                                    <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" HorizontalAlignment="Stretch" IsVisible="{Binding ShowTargets}"
                                                               ToolTip.Tip="{l:T 'The relation this change belongs to'}" />
                                                     <TextBox Text="{Binding NewRelationName}" IsVisible="{Binding IsNewRelation}" Watermark="{l:T 'Name of the new relation'}" />
                                                 </StackPanel>

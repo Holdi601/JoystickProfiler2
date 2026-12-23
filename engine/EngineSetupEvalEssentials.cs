@@ -36,12 +36,14 @@ namespace JoyPro.Engine
             { "pad", new[] { "pitch", "roll", "throttle", "fire", "yaw", "release", "countermeasures", "target" } }
         };
 
+        private static readonly HashSet<string> SmallLayerEssentials = new HashSet<string>(StringComparer.Ordinal) { "gear", "flaps", "airbrake", "target", "ptt" };
         private static readonly HashSet<string> AxisEssentials = new HashSet<string>(StringComparer.Ordinal) { "pitch", "roll", "throttle", "yaw" };
         private static readonly HashSet<string> GateEssentials = new HashSet<string>(StringComparer.Ordinal) { "pitch", "roll", "throttle", "yaw", "fire", "release", "countermeasures", "wheel_brakes", "look" };
         private static readonly HashSet<string> CivilGames = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "MSFS2024", "MSFS2020", "XPlane12", "XPlane11", "FSX", "FSXSE", "P3D4", "P3D5", "P3D6" };
         private static readonly HashSet<string> PropGames = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "IL2Game", "IL21946", "IL2CoD", "IL2CoDBlitz" };
         private static readonly HashSet<string> PropPlanes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            { "P-51D", "P-51D-30-NA", "TF-51D", "SpitfireLFMkIX", "SpitfireLFMkIXCW", "Bf-109K-4", "FW-190A8", "FW-190D9", "P-47D-30", "P-47D-30bl1", "P-47D-40", "MosquitoFBMkVI", "I-16", "Yak-52", "Christen Eagle II" };
+            { "P-51D", "P-51D-30-NA", "TF-51D", "SpitfireLFMkIX", "SpitfireLFMkIXCW", "Bf-109K-4", "FW-190A8", "FW-190D9", "P-47D-30", "P-47D-30bl1", "P-47D-40", "MosquitoFBMkVI", "I-16", "Yak-52", "Christen Eagle II",
+              "F4U-1D", "La-7" };
 
         internal static string EssentialClass(EvalTarget target, string cls)
         {
@@ -53,7 +55,8 @@ namespace JoyPro.Engine
                 return "civil";
             if (cls == SetupClasses.Rotary)
                 return "heli";
-            if (PropGames.Contains(target.Game) || PropPlanes.Contains(target.Aircraft))
+            // (a game flight mode variant flies like its module: P-51D-30-NA_easy is a prop)
+            if (PropGames.Contains(target.Game) || PropPlanes.Contains(target.Aircraft) || PropPlanes.Contains(Regex.Replace(target.Aircraft ?? string.Empty, "_easy$", string.Empty)))
                 return "prop";
             return "jet";
         }
@@ -69,14 +72,27 @@ namespace JoyPro.Engine
             row.Essentials.Clear();
             // (the gear may sit behind a modifier: a deliberate two-finger action is safer than a grip button one slip away)
             bool modifierOk = false;
+            // (small sticks - docs/gamepad-layout.md#small-sticks: on a stick or HOTAS with a dozen push buttons a held JoyPro shift
+            // is worked like a pad's bumper - the gear, flaps, airbrake, target and radio essentials behind it count as reached;
+            // the gun, release, countermeasures and wheel brake gates still want them unshifted. A stick without a throttle
+            // device: its base, where the throttle slider is, is under the free left hand.)
+            // (the reach rule is a measure, not the plan: a held shift on a small stick counts the same with --no-small-layers
+            // and at any placement position, so before / after numbers compare plans under one rule)
+            bool small = SetupPlanner.SmallHands(request, new SetupOptions());
+            HashSet<string> heldShifts = new HashSet<string>(plan.Modifiers.Where(m => !m.Switch).Select(m => m.Name), StringComparer.Ordinal);
+            bool stickAlone = !plan.Devices.Any(d => d.Role == SetupRoles.Throttle || d.Role == SetupRoles.Collective || d.Role == SetupRoles.LeftStick);
+            string current = string.Empty;
             Func<SetupPlanRelation, bool> reach = r =>
             {
-                if (!clean(r) && !modifierOk)
+                if (!clean(r) && !modifierOk && !(small && SmallLayerEssentials.Contains(current) && heldShifts.Contains(r.Modifier ?? string.Empty)))
                     return false;
                 SetupDevice d = deviceOf(r);
                 string role = d == null ? string.Empty : d.Role;
                 bool hand = role == SetupRoles.MainStick || role == SetupRoles.HeliStick || role == SetupRoles.Throttle || role == SetupRoles.Collective || role == SetupRoles.LeftStick;
-                bool grip = hand && r.Control.IndexOf(".base.", StringComparison.Ordinal) < 0 && !r.Control.StartsWith("panel.", StringComparison.Ordinal);
+                // (a game controller that flies: every button is under a thumb - docs/gamepad-layout.md)
+                bool pad = role == SetupRoles.MainStick && string.Equals(d.Kind, "gamepad", StringComparison.OrdinalIgnoreCase);
+                bool freeHandBase = small && stickAlone && (role == SetupRoles.MainStick || role == SetupRoles.HeliStick);
+                bool grip = hand && (r.Control.IndexOf(".base.", StringComparison.Ordinal) < 0 || pad || freeHandBase) && !r.Control.StartsWith("panel.", StringComparison.Ordinal);
                 bool leftHand = role == SetupRoles.Throttle || role == SetupRoles.Collective;   // the throttle side incl. its base and levers
                 SetupFunction f;
                 bool labelled = request.Functions.TryGetValue(r.Function ?? string.Empty, out f) && SetupPhases.LabelNames(f, r.Label ?? string.Empty);
@@ -109,6 +125,7 @@ namespace JoyPro.Engine
             foreach (string id in EssentialsOfClass[klass])
             {
                 EvalEssential e = new EvalEssential { Id = id, Critical = !AxisEssentials.Contains(id) };
+                current = id;
                 if (target.Pad || GateEssentials.Contains(id))
                 {
                     string gateId = target.Pad && id == "target" ? "pad target" : id;
@@ -149,7 +166,10 @@ namespace JoyPro.Engine
                         break;
                     case "airbrake":
                         applies = any(new[] { "airbrake_toggle", "airbakeextend", "airbrakeretract", "airbrake_axis" });
-                        ok = good("airbrake_toggle") || (good("airbakeextend") && good("airbrakeretract")) || good("airbrake_axis");
+                        // (an aircraft whose only airbrake command is a held switch - the MiG-29 Fulcrum's "Speedbrake Switch -
+                        // Depress", Arma 3's airbrake - has no retract to ask for)
+                        ok = good("airbrake_toggle") || (good("airbakeextend") && good("airbrakeretract")) || good("airbrake_axis") ||
+                             (good("airbakeextend") && !available.Contains("airbrakeretract") && !available.Contains("airbrake_toggle") && !available.Contains("airbrake_axis"));
                         break;
                     case "target":
                         applies = any(new[] { "target_management_system_up", "radar_lock", "space_target_closest_hostile", "space_target_hostile_next" });

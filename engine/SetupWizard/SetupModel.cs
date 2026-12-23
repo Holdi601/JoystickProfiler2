@@ -226,6 +226,12 @@ namespace JoyPro.Setup
         public Dictionary<string, HashSet<string>> SingleInputFor = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
         // The modifier the letters of a cockpit keyboard (the keyboard's role "cockpit-keyboard") use: none, RCtrl, RAlt ...
         public string KeyboardModifier = SetupKeyboard.DefaultModifier;
+        // A game controller that flies (no joystick): "controller" = the gamepad layout (bumpers as shift buttons, the
+        // controller style of docs/gamepad-layout.md), "classic" = the plan JoyPro made before 2.7.17 (Menu / View as shifts).
+        public string PadLayout = "controller";
+        // A small stick or HOTAS (a dozen push buttons on the hands' devices): its held shift layers take the quick systems,
+        // radios and sensors like a pad's bumper layers (SetupPlanner.SmallHands). Off = the plan before 2.7.17.
+        public bool SmallLayers = true;
     }
 
     // A preference rule: functions (by id pattern, category or phase, of aircraft classes) get a bonus on controls that

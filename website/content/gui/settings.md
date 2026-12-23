@@ -101,6 +101,21 @@ export card and is not watched.
 - **Record: also take a button that rests pressed when it is released**: a 3-way switch's middle position or a mode
   switch is pressed all the time; ticked, letting it go during recording counts as that button.
 
+### Game controllers
+
+How the Setup wizard and Auto Assign lay out a game controller (Xbox, PlayStation and similar) that you fly with:
+
+- **Controller style (new)**, the default: the bumpers are two extra layers (RB systems, LB sensors), the triggers the
+  rudder, A and B the throttle, X and Y flares and chaff, the D-pad the trim. Every important function is in reach
+  without letting go of the sticks.
+- **Classic**: the layout of JoyPro 2.7.16 and before; bumpers and triggers are ordinary buttons.
+
+![Settings > Game controllers](shot:settings-pads)
+
+The controller style follows the DCS gamepad layouts of **Tuuvas**
+([his list of layouts](https://forum.dcs.world/topic/283264-list-of-xbox-and-playstation-gamepad-layouts-for-dcs-world-aircraft/),
+[YouTube](https://www.youtube.com/@Tuuvas)). Thank you! JoyPro uses the same idea for every game, not only DCS.
+
 ### Looking around: head tracking or VR
 
 Your answer to the Setup wizard's question **Do you use head tracking or VR?** With head tracking (TrackIR, a face
@@ -1365,6 +1380,22 @@ page.
 <!-- entry: bind:EasyWords -->
 <!-- easy: Big text and short sentences in tours and help. -->
 **Easy words**: big cards and the shortest texts in the tours (German says "du"), and F1's help leads with one plain sentence with the details behind **More details**. Saved at once; it stays after a restart.
+
+<!-- entry: bind:PadLayoutControllerStyle -->
+The default: a game controller that flies gets the controller style (docs: gamepad layout). The bumpers are two extra
+layers (RB systems, LB sensors), the triggers the rudder, A and B the throttle, X and Y flares and chaff, Menu the gun,
+R3 the weapon release, the D-pad the trim. Used by the Setup wizard, the Start page's auto setup and Auto Assign, in
+every game. Kept for the next start.
+
+<!-- entry: bind:PadLayoutClassic -->
+The layout of JoyPro 2.7.16 and before: bumpers and triggers are ordinary buttons and the plan chooses what goes where
+(the engine gets `--pad-layout classic`). Kept for the next start.
+
+<!-- entry: OpenTuuvasLayoutsCommand -->
+Opens the DCS forum list of Tuuvas's gamepad layouts in your browser. The controller style follows his layouts.
+
+<!-- entry: OpenTuuvasChannelCommand -->
+Opens Tuuvas's YouTube channel in your browser.
 
 <!-- entry: bind:HeadTrackingYes -->
 <!-- easy: Pick this if you look around by moving your head. -->

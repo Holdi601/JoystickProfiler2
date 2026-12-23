@@ -36,7 +36,9 @@ public sealed partial class ModifierListItem : ObservableObject
 
     public bool IsPending { get; }
 
-    public string DisplayName => IsPending ? Name + " (temp)" : Name;
+    // A modifier on no bind yet (kept with the profile until a bind uses it). Was "(temp)", which read like a mistake
+    // in the name (issue 44).
+    public string DisplayName => IsPending ? T("{0} (on no bind yet)", Name) : Name;
 
     public string DeviceInputPreview
     {

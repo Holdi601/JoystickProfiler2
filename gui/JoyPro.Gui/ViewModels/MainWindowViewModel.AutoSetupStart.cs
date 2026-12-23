@@ -248,6 +248,9 @@ public sealed partial class MainWindowViewModel
                     string status = game.TryGetProperty("Status", out JsonElement s) ? s.GetString() ?? "empty" : "empty";
                     int gameBinds = game.TryGetProperty("GameBinds", out JsonElement gb) && gb.TryGetInt32(out int gbv) ? gbv : 0;
                     int profileBinds = game.TryGetProperty("ProfileBinds", out JsonElement pb) && pb.TryGetInt32(out int pbv) ? pbv : 0;
+                    // The card offers Import only when the game has binds of the user's (GameCardItem.ShowImport).
+                    if (game.TryGetProperty("GameBinds", out JsonElement known) && known.ValueKind == JsonValueKind.Number)
+                        card.GameBinds = gameBinds;
                     items.Add(new AutoSetupGameItem(card.GameId, card.Name, status, gameBinds, profileBinds));
                 }
             }

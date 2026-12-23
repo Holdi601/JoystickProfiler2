@@ -25,6 +25,12 @@
   "type": "fixed_wing",
   "variant_of": "A-10C"
  },
+ "A-4E-C": {
+  "era": "cold_war_early",
+  "module": "A-4E-C",
+  "role": "attack",
+  "type": "fixed_wing"
+ },
  "AH-64D_BLK_II_AI_Menu": {
   "era": "modern",
   "module": "AH-64D",
@@ -150,6 +156,12 @@
   "role": "fighter",
   "type": "spaceship"
  },
+ "F-100D": {
+  "era": "cold_war_early",
+  "module": "F-100D",
+  "role": "fighter",
+  "type": "fixed_wing"
+ },
  "F-104G": {
   "era": "cold_war_early",
   "module": "F-104",
@@ -159,6 +171,18 @@
  "F-14": {
   "era": "cold_war_late",
   "module": "F14",
+  "role": "fighter",
+  "type": "fixed_wing"
+ },
+ "F-14BU": {
+  "era": "cold_war_late",
+  "module": "F14BU",
+  "role": "fighter",
+  "type": "fixed_wing"
+ },
+ "F-14BU_RIO": {
+  "era": "cold_war_late",
+  "module": "F14BU",
   "role": "fighter",
   "type": "fixed_wing"
  },

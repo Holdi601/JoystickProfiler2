@@ -5175,6 +5175,10 @@ namespace JoyPro.Engine
             if (phaseLayers != null && !System.Text.RegularExpressions.Regex.IsMatch(phaseLayers.Trim(), "^(on|off|auto)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
                 return Fail("--phase-layers takes on, off or auto.");
             options.PhaseLayers = (phaseLayers ?? "auto").Trim().ToLowerInvariant();
+            string padLayout = PopOptionValue(args, "--pad-layout");
+            if (padLayout != null && !System.Text.RegularExpressions.Regex.IsMatch(padLayout.Trim(), "^(controller|classic)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                return Fail("--pad-layout takes controller or classic.");
+            options.PadLayout = (padLayout ?? "controller").Trim().ToLowerInvariant();
             options.Overwrite = PopFlag(args, "--overwrite");
             options.IgnoreStyle = PopFlag(args, "--no-style");
             options.IncludeMissing = PopFlag(args, "--include-missing");
@@ -10230,9 +10234,25 @@ namespace JoyPro.Engine
         {
             if (string.IsNullOrWhiteSpace(path))
                 return path;
-            if (Path.IsPathRooted(path))
-                return path;
-            return Path.GetFullPath(Path.Combine(InvocationDirectory, path));
+            // A path that is no path (":\folder\x" while someone types it, a stray colon or <>|): a message the user
+            // can act on, no crash report (issue 42: a half-typed profile path in the GUI's path box).
+            try
+            {
+                if (Path.IsPathRooted(path))
+                {
+                    Path.GetFullPath(path); // only checks it; the path stays as given
+                    return path;
+                }
+                return Path.GetFullPath(Path.Combine(InvocationDirectory, path));
+            }
+            catch (PathTooLongException) when (Path.IsPathRooted(path))
+            {
+                return path; // long paths stay as before: the file operation itself decides
+            }
+            catch (Exception ex) when (ex is NotSupportedException || ex is ArgumentException || ex is PathTooLongException)
+            {
+                throw new EngineUsageException("Not a valid path: \"" + path + "\" (" + ex.Message + ")");
+            }
         }
 
         private static bool TryParseProfileMergeMode(string raw, out ProfileMergeMode mode, out string error)
@@ -15586,7 +15606,7 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine sync status [--game <id>] [--path <config>]   (per game the config files / registry values JoyPro manages, their fingerprint and whether the game changed them since JoyPro's last export, accept or apply)");
             Console.WriteLine("  engine sync accept --game <id> [--path <config>]   (the current config counts as known; nothing is imported)");
             Console.WriteLine("  engine sync diff --game <id> [--path <config>]   (what the game changed that JoyPro manages, compared with the profile: added, removed, changed-tuning, changed-modifiers, with candidate relations)");
-            Console.WriteLine("  engine sync apply --game <id> --choices <file.json> [--path <config>]   (per change id: Target = relation name, \"new\" (+ Name) or \"ignore\"; then the config counts as known)");
+            Console.WriteLine("  engine sync apply --game <id> --choices <file.json> [--path <config>]   (per change id: Target = relation name, \"new\" (+ Name), \"ignore\", or for a moved bind \"relation\" (the whole relation moves) / \"only\" (only this aircraft); then the config counts as known)");
             Console.WriteLine("  engine sync pending --game <id> [--path <config>]   (what you changed in JoyPro since the last export of the game and the game does not have yet: an import before the next export brings the old binds back)");
             Console.WriteLine("  engine folders probe <folder> [<folder> ...]   (can the engine write there: makes a missing folder, writes and deletes a small file; JSON Folder/Ok/Problem/Detail per folder, or one line each with --text; exit code 1 when one cannot be written)");
             Console.WriteLine("  engine support bundle [--game <id>] [--days <n>] [--include-profile true|false] [--history-cap-mb <n>] [--list] --out <file.zip>   (the support file: logs (at least 14 days, back to the profile's oldest history version, at most 100 MB), errors, JoyPro's settings and state, devices with vJoy/HidHide, the games' environment, backups and JoyPro's copies of their config files; with --profile and --include-profile true (the default then) also the open profile, its history, the games' current bind files and JoyPro 1's profiles (Documents\\JoyPro); user folder replaced, nothing uploaded; --list only shows the contents)");
@@ -15821,7 +15841,7 @@ namespace JoyPro.Engine
             Console.WriteLine("      Setup wizard (docs/setup-wizard.md): the connected devices with the proposed role (main-stick, heli-stick, left-stick,");
             Console.WriteLine("      throttle, collective, pedals, panel, keyboard-joystick, virtual, unused) and the rules the plan follows");
             Console.WriteLine("  engine setup aircraft --games <g1,g2>   (the aircraft / games for the priority list; Parent, SeatName, PseudoSeat and Groups fold seats and variants)");
-            Console.WriteLine("  engine setup plan --games <g1,g2> [--priorities \"A>B|C>D\"] [--priority \"B|C\"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--grip <device>@<aircraft>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]");
+            Console.WriteLine("  engine setup plan --games <g1,g2> [--priorities \"A>B|C>D\"] [--priority \"B|C\"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--pad-layout controller|classic] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--grip <device>@<aircraft>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]");
             Console.WriteLine("      (--out-plan, also --plan-file: where the plan is saved for setup check / apply / render; --seed: the seed of the plan's local search (default 1);");
             Console.WriteLine("      --replace-existing: your bound relations are laid out again (else they keep their binds); --phase-layers: two combat phases on a latched mode");
             Console.WriteLine("      switch: on, off or auto (default: when the inputs are too few); --cockpit-file: cockpit entries (JSON) besides DB/Cockpits; --role / --grip / --add-device as for setup devices)");
@@ -15843,10 +15863,10 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--spots] [--photo <device or catalog id>=<picture file>]... [--photo-key <device or catalog id>=<SHA-256>]... [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a callout sheet per device; --aircraft: only the binds of that aircraft, labelled with its function names; --width: picture width, default 1800; --spots: also the picture alone with a numbered spot per control group that has a function; --photo: show that device on its photo (the maker's or your own): the tables on the photo where JoyPro knows the spots on exactly that photo, else beside it with a small numbered drawing; --photo-key: the SHA-256 JoyPro's photo list gives that picture (the maker's server may send it re-encoded); the --drawing-* options paint JoyPro's drawings of the devices, default: the GUI's settings)");
             Console.WriteLine("  engine setup games [--games <ids>] [--path <game>=<config folder>]... [--status-only]   (per game: empty = nothing assigned, game = binds of your own in the game (import first, then fill the gaps), profile = already in the profile; the Start page's auto setup; only reads the game's control files)");
             Console.WriteLine("  engine setup preview (--plan <plan.json> | --from-profile) [--game <id>] [--aircraft <key>] [--out-dir <folder>] [--live-data] [--light] [--width <px>]   (the layout window: the games and aircraft with binds; with --aircraft and --out-dir one sheet per device, or with --live-data each device's drawing, callout sheet and row texts)");
-            Console.WriteLine("  engine setup eval [--random N] [--seed N] [--setups popular|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--no-stress] [--out-dir <folder>] [--baseline <results.json>] [--min-coverage <pct>] [--min-ergonomics <pct>] [--min-popular-coverage <pct>] [--min-row-coverage <pct>] [--min-flight <pct>] [--no-pipeline] [--min-pipeline-coverage <pct>] [--max-wrong N] [--no-persona] [--no-typical] [--no-pad-alone] [--head-tracking yes|no] [--placement same-button|real-aircraft|0..1] [--placement-sweep <positions>] [--min-hard-pass <pct>] [--min-popular-hard-pass <pct>] [--max-destructive N] [--popular-zero-gates <gates>] [--min-typical-hard-pass <pct>] [--min-pad-hard-pass <pct>] [--min-regression-hard-pass <pct>] [--min-pipeline-hard-pass <pct>] [--max-pipeline-destructive N] [--max-pipeline-lost N] [--max-all-games-lost N] [--pipeline-zero-gates <gates>] [--min-all-games-hard-pass <pct>] [--gate-baseline <json>] [--write-gate-baseline <json>]   (setup eval --help prints this)");
+            Console.WriteLine("  engine setup eval [--random N] [--seed N] [--setups popular|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--no-stress] [--out-dir <folder>] [--baseline <results.json>] [--min-coverage <pct>] [--min-ergonomics <pct>] [--min-popular-coverage <pct>] [--min-row-coverage <pct>] [--min-flight <pct>] [--no-pipeline] [--min-pipeline-coverage <pct>] [--max-wrong N] [--no-persona] [--no-typical] [--no-pad-alone] [--no-gamepad] [--gamepad-random N] [--gamepad-regression-file <file>] [--pad-layout controller|classic] [--head-tracking yes|no] [--placement same-button|real-aircraft|0..1] [--placement-sweep <positions>] [--min-hard-pass <pct>] [--min-popular-hard-pass <pct>] [--max-destructive N] [--popular-zero-gates <gates>] [--min-typical-hard-pass <pct>] [--min-pad-hard-pass <pct>] [--min-gamepad-hard-pass <pct>] [--min-regression-hard-pass <pct>] [--min-pipeline-hard-pass <pct>] [--max-pipeline-destructive N] [--max-pipeline-lost N] [--max-all-games-lost N] [--pipeline-zero-gates <gates>] [--min-all-games-hard-pass <pct>] [--gate-baseline <json>] [--write-gate-baseline <json>]   (setup eval --help prints this)");
             Console.WriteLine("  engine setup eval-pad [--out-dir <folder>]   (ACE COMBAT 8 player: the Setup wizard alone must put every flight control on the virtual Xbox pad; exit 1 when a pad gate fails)");
             Console.WriteLine("      scores the planner on 20 popular and N random device setups against every wizard game and the main DCS families: can every major operation be done, are the hand rules kept (docs/auto-setup-eval.md); writes report.md, results.json, rows.csv and setups/*.md; exit code 1 when a threshold fails");
-            Console.WriteLine("  engine relations auto-assign [--grip <device|VID:PID>=<grip id>]... [--add-device <catalog id>]... [--ignore-device <device>]... [--relation <name>]... [--max-modifiers 0|1|2] [--phase-layers on|off|auto] [--overwrite [--include-missing]] [--no-style] [--explain <relation>]... [--dry-run]");
+            Console.WriteLine("  engine relations auto-assign [--grip <device|VID:PID>=<grip id>]... [--add-device <catalog id>]... [--ignore-device <device>]... [--relation <name>]... [--max-modifiers 0|1|2] [--phase-layers on|off|auto] [--pad-layout controller|classic] [--overwrite [--include-missing]] [--no-style] [--explain <relation>]... [--dry-run]");
             Console.WriteLine("      binds the relations to the best physical controls of your devices (device catalog DB/Devices, function positions");
             Console.WriteLine("      DB/Functions/slot_controls.tsv); existing binds stay unless --overwrite (binds on the keyboard, vJoy and devices");
             Console.WriteLine("      not connected stay even then; --include-missing moves the latter); at most 2 modifier layers. One device");

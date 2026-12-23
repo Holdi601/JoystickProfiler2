@@ -35,7 +35,7 @@ shift button (often the pinky lever), and every other button gets a second job w
 
 1. Type a name, for example *Pinky*.
 2. Press **Record Modifier Input** and press the button you want as the shift button.
-3. Press **Create Modifier**.
+3. Press **Create Modifier**. Until a bind uses it, its name says "(on no bind yet)".
 4. Go to the **Binds** page, pick a relation and attach the modifier to its bind. Only then does the modifier do
    something in a game.
 
@@ -49,7 +49,7 @@ and the export and the Check name it with the reason.
 :::layer advanced
 ## Details
 
-- **Temporary modifiers.** A modifier that is not on any bind yet cannot be stored in the profile file itself (the
+- **Modifiers on no bind yet.** A modifier that is not on any bind yet ("Pinky (on no bind yet)") cannot be stored in the profile file itself (the
   profile keeps modifiers with their binds). JoyPro keeps it with the profile's history (`drafts.json`) until you attach
   it on the Binds page; it comes back when you open the profile again.
 - **Invert.** Ticked, the modifier is active while the button is **not** held (a "shift up" layer).

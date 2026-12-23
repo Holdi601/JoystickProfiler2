@@ -18,7 +18,7 @@ namespace JoyPro.Engine
     // input serves several relations as long as they have no aircraft / game in common (like ThrottleLeft and
     // ThrottleLeft29 on one axis); the most constrained function is placed first. Existing binds are kept and their inputs are not reused; the controls the profile
     // used before (matched by product name, so a re-plugged device or a new grip keeps the user's style) win ties.
-    internal static class EngineAutoAssign
+    internal static partial class EngineAutoAssign
     {
         private const double Forbidden = -1e9;
 
@@ -380,6 +380,11 @@ namespace JoyPro.Engine
             List<Modifier> phaseModifiers = ChoosePhaseModifiers(resources.Where(r => r.OtherGrip == null).ToList(), demands, options, result, out modeSwitch);
             List<Resource> unswitched = resources.Where(r => !modeSwitch.Contains(r)).ToList();
             List<Modifier> modifiers = ChooseModifiers(unswitched.Where(r => r.OtherGrip == null).ToList(), demands, options.MaxModifiers, usable);
+            // (a game controller as the flying device: its bumpers are the shifts - docs/gamepad-layout.md)
+            RosterDevice pad = PadDevice(usable, options);
+            List<Modifier> padModifiers = pad == null ? null : PadModifiers(pad, unswitched, demands, options.MaxModifiers);
+            if (padModifiers != null)
+                modifiers = padModifiers;
             List<Resource> layered = new List<Resource>(unswitched.Where(r => !modifiers.Any(m => m.device == r.Device.JoyProName && m.key == r.Input)));
             int layer = 0;
             int phaseLayer = 50;
@@ -414,6 +419,8 @@ namespace JoyPro.Engine
             // The user's own layout first: every relation back on the control (and shift state) it had before.
             if (!options.IgnoreStyle)
                 AssignStyle(demands, layered, occupancy, assigned);
+            if (pad != null)
+                AssignPad(pad, demands, layered, modifiers, occupancy, assigned);
 
             // Round 1 places only strong matches (the user's previous control, a matching panel label, the exact position),
             // so a labelled switch goes to its own function before any other pair or group can take it; round 2 the rest.
@@ -1616,6 +1623,9 @@ namespace JoyPro.Engine
         public bool IncludeMissing;
         public bool DryRun;
         public string PhaseLayers = "auto";
+        // A game controller as the flying device: "controller" = the gamepad layout (docs/gamepad-layout.md), "classic" =
+        // as before 2.7.17.
+        public string PadLayout = "controller";
         public HashSet<string> Explain = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     }
 

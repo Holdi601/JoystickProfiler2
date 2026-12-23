@@ -486,7 +486,7 @@ public sealed partial class MainWindowViewModel
                 foreach (JsonElement change in changes.EnumerateArray())
                 {
                     items.Add(new GameSyncChangeItem(ReadJsonString(change, "Id"), ReadJsonString(change, "Kind"), ReadJsonString(change, "Description"),
-                        ReadStringArray(change, "Candidates"), ReadJsonString(change, "Suggested"), ReadJsonString(change, "NewRelationName")));
+                        ReadStringArray(change, "Candidates"), ReadJsonString(change, "Suggested"), ReadJsonString(change, "NewRelationName"), ReadGameSyncMove(change)));
                 }
             }
         }
@@ -515,7 +515,9 @@ public sealed partial class MainWindowViewModel
         GameSyncTarget = T("Into your profile '{0}'", Path.GetFileNameWithoutExtension(ProfilePath));
         GameSyncWhen = GameChangeWhenText(detail);
         GameSyncStatus = string.Empty;
-        int removed = items.Count(i => i.Kind == "removed");
+        // A moved bind leaves its old input too (counted as before 2.7.17, when it was removed + added): a game that reset
+        // its controls itself still warns.
+        int removed = items.Count(i => i.Kind == "removed" || i.Kind == "moved");
         GameSyncMassRemoval = IsMassRemoval(removed, profileBinds);
         GameSyncMassRemovalWarning = GameSyncMassRemoval
             ? T("Taking over would remove binds from JoyPro: {0} of {1} for {2}. The game may have rewritten its files itself (for example its launcher or an update). Keep your JoyPro binds unless you removed them in the game on purpose.",
@@ -532,6 +534,31 @@ public sealed partial class MainWindowViewModel
     }
 
     private static bool StatusSaysChanged(string output) => SyncOutput.StatusSaysChanged(output);
+
+    // A moved bind of engine sync diff (2.7.17): the relation that had the old input, both inputs as the pages show them,
+    // the choices (MoveScopes, MoveScope), where "only" goes, what moves along, what stayed and the conflicts.
+    internal static GameSyncMove? ReadGameSyncMove(JsonElement change)
+    {
+        if (ReadJsonString(change, "Kind") != "moved")
+            return null;
+        List<string> relations = ReadStringArray(change, "Relations");
+        if (relations.Count == 0)
+            return null;
+        static string Input(string device, string input, List<string> modifiers) =>
+            (DisplayText.ShortDevice(device) + " " + input).Trim() + (modifiers.Count > 0 ? " + " + string.Join(" + ", modifiers) : string.Empty);
+        List<GameSyncMoveConflict> conflicts = [];
+        if (change.TryGetProperty("MoveConflicts", out JsonElement list) && list.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement conflict in list.EnumerateArray())
+                conflicts.Add(new GameSyncMoveConflict(ReadJsonString(conflict, "Relation"), ReadStringArray(conflict, "Places")));
+        }
+        string place = ReadJsonString(change, "PlaneLabel");
+        return new GameSyncMove(relations[0], place.Length > 0 ? place : ReadJsonString(change, "Plane"),
+            Input(ReadJsonString(change, "OldDevice"), ReadJsonString(change, "OldInput"), ReadStringArray(change, "OldModifiers")),
+            Input(ReadJsonString(change, "Device"), ReadJsonString(change, "Input"), ReadStringArray(change, "Modifiers")),
+            ReadStringArray(change, "MoveScopes"), ReadJsonString(change, "MoveScope"), ReadJsonString(change, "OnlyTarget"),
+            ReadStringArray(change, "MoveAlong"), ReadStringArray(change, "MoveKept"), conflicts);
+    }
 
     // (2.7.11) All / None above the list: tick or untick every change (Take over then takes only the ticked ones).
     [RelayCommand]

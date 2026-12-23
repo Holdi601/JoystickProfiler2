@@ -905,10 +905,27 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     // ---- 4 plan ----
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasPlan), nameof(PlanHeadline))]
+    [NotifyPropertyChangedFor(nameof(HasPlan), nameof(PlanHeadline), nameof(ShowsTuuvasCredit))]
     private SetupPlan? plan;
 
     public bool HasPlan => Plan != null;
+
+    // Settings > Game controllers: the controller style (docs/gamepad-layout.md) or classic; set by the main window.
+    public bool ControllerStylePads { get; private set; } = true;
+
+    internal void SetControllerStylePads(bool value)
+    {
+        ControllerStylePads = value;
+        OnPropertyChanged(nameof(ShowsTuuvasCredit));
+    }
+
+    // The plan lays out a game controller in the controller style, inspired by Tuuvas's DCS gamepad layouts: his name
+    // and a link under the headline.
+    public bool ShowsTuuvasCredit => HasPlan && ControllerStylePads &&
+        Devices.Any(d => IsGamepad(d.Device) && !string.Equals(d.SelectedRole?.Id, "unused", StringComparison.OrdinalIgnoreCase)); // nonloc
+
+    [RelayCommand]
+    private void OpenTuuvasLayouts() => CockpitsViewModel.OpenUrl(MainWindowViewModel.TuuvasLayoutsUrl);
 
     public ObservableCollection<string> PlanNotes { get; } = [];
 

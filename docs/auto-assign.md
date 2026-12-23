@@ -5,11 +5,16 @@ full pit, mixed vendors, panels, pedals, a second stick. It runs without AI. A d
 a known device physically is (trigger, TMS hat, gear lever ...), and the function catalog says where each function
 belongs in a real cockpit.
 
-- CLI: `engine relations auto-assign [--grip <device>=<grip id>]... [--add-device <catalog id>]... [--ignore-device <device>]... [--relation <name>]... [--max-modifiers 0|1|2] [--phase-layers on|off|auto] [--overwrite [--include-missing]] [--no-style] [--explain <relation>]... [--dry-run]`
+- CLI: `engine relations auto-assign [--grip <device>=<grip id>]... [--add-device <catalog id>]... [--ignore-device <device>]... [--relation <name>]... [--max-modifiers 0|1|2] [--phase-layers on|off|auto] [--pad-layout controller|classic] [--overwrite [--include-missing]] [--no-style] [--explain <relation>]... [--dry-run]`
 - Devices: `engine devices kb identify` shows how your devices were recognised; `engine devices kb list [words]` (every word must
   be in the id, name or maker) and `engine devices kb show <id>` browse the catalog.
 
 Run it with `--dry-run` first: it prints every assignment and changes nothing.
+
+A game controller as the only flying device (no stick, HOTAS or yoke) is laid out in the controller style: the bumpers
+are the shifts and a fixed table puts throttle, countermeasures, gun, release, trim, airbrake, flaps, gear, TDC and
+sensors on the same controls as the Setup wizard ([gamepad-layout.md](gamepad-layout.md)); `--pad-layout classic` keeps
+the earlier result.
 
 ## Your devices
 

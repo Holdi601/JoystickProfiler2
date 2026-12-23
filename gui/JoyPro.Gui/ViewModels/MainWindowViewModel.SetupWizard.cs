@@ -65,6 +65,7 @@ public sealed partial class MainWindowViewModel
             StatusText = T("Your controller works as it is. Start the game and have fun!");
         };
         wizard.UseSettings(wizardSettings, WizardSettingsChanged);
+        wizard.SetControllerStylePads(!UseClassicPadLayout);
         wizard.OpenPreview = OpenLayoutPreviewFor;
         // "Use this layout" on the Cockpits page before the wizard was made.
         if (TakePendingCockpitLayout() is { } cockpit)

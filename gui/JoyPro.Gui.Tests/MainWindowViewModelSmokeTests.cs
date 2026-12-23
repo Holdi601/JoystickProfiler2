@@ -1926,7 +1926,7 @@ public sealed class MainWindowViewModelSmokeTests
         Assert.True(temp!.IsPending);
         Assert.Equal("Keyboard", temp.PrimaryDevice);
         Assert.Equal("LShift", temp.PrimaryInput);
-        Assert.Contains("Temporary modifier", vm.StatusText, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("on no bind yet", vm.StatusText, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(fake.Calls, c => ContainsSequence(c, "binds", "modifier", "add"));
     }
 

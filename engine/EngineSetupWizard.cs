@@ -1973,6 +1973,15 @@ namespace JoyPro.Engine
                     }
                     options.HeadTracking = headTrackingAnswer == "yes";
                     options.OnlyAircraft = SplitList(PopOptionValue(args, "--only-aircraft"));
+                    // A game controller that flies: controller (the gamepad layout, docs/gamepad-layout.md) or classic.
+                    string padLayout = PopOptionValue(args, "--pad-layout");
+                    if (padLayout != null)
+                    {
+                        string normalized = padLayout.Trim().ToLowerInvariant();
+                        if (normalized != "controller" && normalized != "classic")
+                            return Fail("--pad-layout takes controller or classic.");
+                        options.PadLayout = normalized;
+                    }
                     // The cockpit keyboard's letters (keyboard role cockpit-keyboard): --keyboard-modifier none|RCtrl|RAlt|LCtrl|LAlt|RShift|LShift
                     string keyboardModifier = PopOptionValue(args, "--keyboard-modifier");
                     if (keyboardModifier != null)

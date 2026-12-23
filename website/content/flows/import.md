@@ -23,7 +23,8 @@ flowchart LR
 ## Import in three clicks
 
 1. Open **Start** (the first button in the bottom bar). Under **Your games** every game JoyPro found on your PC has a
-   card with its picture. Press **Import** on the game you play most.
+   card with its picture. Press **Import** on the game you play most. No **Import** on a card? JoyPro found no binds of
+   yours in that game; a small **Import anyway** tries it all the same.
 2. JoyPro asks **how**:
    - **Add to my profile (recommended)** keeps what you have and adds the game's binds.
    - **Start over from this game** replaces your relations with what the game has (JoyPro keeps a copy of your

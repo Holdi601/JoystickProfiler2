@@ -20,6 +20,13 @@ game config backups. The full story of the modes and what they do in each game i
    profile wins, Only add) and the tick **Also clear my other devices**.
 3. **Export to games**: one card per game with binds in your profile. Tick cards and press **Export ticked games**,
    or **Export now** on one card. **Undo last export** on a card restores that game's files.
+4. **Versions: your exports and the way back** (folded): every export of the open profile, newest first. Each row
+   says when and to which game, and whether JoyPro kept the game files from before. **Profile back to this export**
+   makes the profile exactly what was exported then (Undo brings the later changes back), **Game files back to
+   before** puts that game's control files back the way they were before the export, **What changed since** compares
+   that export with the profile now. **All versions of this profile** opens the full History.
+
+![Export > Versions: every export of the profile, with the way back](shot:export-versions)
 
 Below: **Options and paths (for experts)**, then **Problems found by the check**, **Same button used twice** and
 **Game config backups**.
@@ -99,6 +106,24 @@ written and no backup is made.
 <!-- easy: Looks for mistakes, like two jobs on one button. -->
 Looks for mistakes and shows each one as a card. It runs the Check: `engine profile validate`, the duplicate and conflict reports and the export marks; the cards appear
 under **Problems found by the check**. Changes nothing.
+
+<!-- entry: OpenAllProfileVersionsCommand -->
+In **Versions**: opens the History of the top bar with every version of the profile (every change, not only the
+exports): details, compare, roll back, keep.
+
+<!-- entry: CompareExportWithNowCommand -->
+In **Versions**: what changed from this export's profile to the profile now, shown in the History panel. Changes
+nothing.
+
+<!-- entry: RollBackToExportCommand -->
+In **Versions**: the profile becomes exactly what was exported then (asks first). Every later change is taken back in
+one step and stays in the History; Undo (Ctrl+Z) brings it back. The game files are not touched: export again, or use
+**Game files back to before**.
+
+<!-- entry: RestoreGameFilesBeforeExportCommand -->
+In **Versions**: puts the game's control files back the way they were before this export, from the copy the export
+took (asks first; close the game). The current files are backed up too, so it can be undone. Greyed out when there is
+no copy from then or the game is not installed. Engine: [[cli:backups restore]].
 
 <!-- entry: RestoreGameBackupCommand -->
 Puts the selected backup set back (any set, not only the newest). Use **Preview Restore** first to see which files

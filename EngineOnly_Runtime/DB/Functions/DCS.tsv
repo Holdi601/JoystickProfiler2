@@ -4837,9 +4837,6 @@ L-39C	radar_gunsight_rng_2	dnilp3010unilcd1vdnilvp0.7vunil	confirmed	stick	frequ
 L-39C	right_engine_start	d311pnilunilcdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: STOP latch released -> IDLE
 L-39C	right_engine_stop	d313pnilunilcdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: to STOP
 L-39C	roll	a2002cdnil	confirmed	stick	constant	stick: roll axis
-L-39C	rpm_control	a2004cdnil	new	throttle	constant	throttle: thrust axis
-L-39C	rpm_decrease	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	occasional	throttle: thrust down (button)
-L-39C	rpm_increase	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	occasional	throttle: thrust up (button)
 L-39C	rudder	a2003cdnil	confirmed	pedals	constant	pedals: rudder axis
 L-39C	select_heater	d3034pnilunilcd3vd-1vpnilvunil	substitute	panel	occasional	armament panel: PORT - STARB.BOTH release mode toggle
 L-39C	setpilotseat	d1602pnilunilcdnilvd1vpnilvunil	confirmed	none	occasional	DCS common command
@@ -4856,8 +4853,7 @@ L-39C	trimright	d94pnilu215cdnilvd1vpnilvu0	confirmed	stick	frequent	stick: trim
 L-39C	uncage	d3007pnilu3007cd44vd1vpnilvu0	new	panel	rare	instrument panel: ADI cage button
 L-39C	weaponselector1	d3034pnilunilcd3vd1vpnilvunil	substitute	panel	occasional	armament panel: release selector PORT (consequent release)
 L-39C	weaponselector2	d3034pnilunilcd3vd0vpnilvunil	substitute	panel	occasional	armament panel: release selector STARB.BOTH
-L-39C	wheelbrakeleftanaloginv	a2101cdnil	new	stick	frequent	stick: wheel brake lever (both wheels)
-L-39C	wheelbrakerightanaloginv	a2101cdnil	confirmed	stick	frequent	stick: wheel brake lever (both wheels)
+L-39C	wheelbrakesanalog	a2101cdnil	corrected	stick	frequent	both wheel brakes on one axis ("Wheel Brake": one command, before mapped to the left and the right toe brake)
 L-39C	wingspan_decr_target_size_decrease	dnilp3009unilcd1vdnilvp-0.5vunil	new	panel	occasional	gunsight target base knob decrease
 L-39C	wingspan_incr_target_size_increase	dnilp3009unilcd1vdnilvp0.5vunil	new	panel	occasional	gunsight target base knob increase
 L-39C	zoom	a2012cdnil	confirmed	none	occasional	DCS common axis
@@ -4914,9 +4910,6 @@ L-39ZA	radar_gunsight_rng_2	dnilp3010unilcd1vdnilvp0.7vunil	confirmed	stick	freq
 L-39ZA	right_engine_start	d311pnilunilcdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: STOP latch released -> IDLE
 L-39ZA	right_engine_stop	d313pnilunilcdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: to STOP
 L-39ZA	roll	a2002cdnil	confirmed	stick	constant	stick: roll axis
-L-39ZA	rpm_control	a2004cdnil	confirmed	throttle	constant	throttle: thrust axis
-L-39ZA	rpm_decrease	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	occasional	throttle: thrust down (button)
-L-39ZA	rpm_increase	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	occasional	throttle: thrust up (button)
 L-39ZA	rudder	a2003cdnil	confirmed	pedals	constant	pedals: rudder axis
 L-39ZA	select_gun	d3069pnilunilcd3vd1vpnilvunil	corrected	panel	occasional	armament panel: PK3+GS switch ON (gun pods)
 L-39ZA	select_heater	d3050pnilunilcd3vd1vpnilvunil	new	panel	occasional	armament panel: WEAPON CARRIER inboard select
@@ -4939,8 +4932,7 @@ L-39ZA	weaponselector2	d3034pnilunilcd3vd-1vpnilvunil	substitute	panel	occasiona
 L-39ZA	weaponselector3	d3050pnilunilcd3vd1vpnilvunil	new	panel	occasional	armament panel: WEAPON CARRIER inboard select
 L-39ZA	weaponselector4	d3048pnilunilcd3vd1vpnilvunil	new	panel	occasional	armament panel: WEAPON CARRIER outboard select
 L-39ZA	weaponselector5_ground_gun	d3069pnilunilcd3vd1vpnilvunil	new	panel	occasional	armament panel: PK3+GS switch ON (gun pods)
-L-39ZA	wheelbrakeleftanaloginv	a2101cdnil	new	stick	frequent	stick: wheel brake lever (both wheels)
-L-39ZA	wheelbrakerightanaloginv	a2101cdnil	confirmed	stick	frequent	stick: wheel brake lever (both wheels)
+L-39ZA	wheelbrakesanalog	a2101cdnil	corrected	stick	frequent	both wheel brakes on one axis ("Wheel Brake": one command, before mapped to the left and the right toe brake)
 L-39ZA	wingspan_decr_target_size_decrease	dnilp3009unilcd1vdnilvp-0.5vunil	new	panel	occasional	gunsight target base knob decrease
 L-39ZA	wingspan_incr_target_size_increase	dnilp3009unilcd1vdnilvp0.5vunil	new	panel	occasional	gunsight target base knob increase
 L-39ZA	zoom	a2012cdnil	confirmed	none	occasional	DCS common axis
@@ -4988,8 +4980,7 @@ La-7	trimleft	d2021pnilu2021cdnilvd-1vpnilvu0	substitute	panel	frequent	left sid
 La-7	trimnoseup	d2019pnilu2019cdnilvd-1vpnilvu0	new	panel	frequent	left side: elevator trim wheel (nose up)
 La-7	trimreset	d97pnilunilcdnilvdnilvpnilvunil	new	panel	occasional	trim: reset all trim tabs
 La-7	trimright	d2021pnilu2021cdnilvd1vpnilvu0	substitute	panel	frequent	left side: rudder trim wheel (right)
-La-7	wheelbrakeleftanalog	a2101cdnil	new	stick	frequent	stick: brake lever (both wheels; pedals set the differential)
-La-7	wheelbrakerightanalog	a2101cdnil	new	stick	frequent	stick: brake lever (both wheels; pedals set the differential)
+La-7	wheelbrakesanalog	a2101cdnil	corrected	stick	frequent	both wheel brakes on one axis ("Wheel Brake": one command, before mapped to the left and the right toe brake)
 La-7	zoom	a2012cdnil	new	none	occasional	view zoom axis
 M-2000C	airbakeextend	d147pnilunilcdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: airbrake switch aft/forward
 M-2000C	airbrake_toggle	d73pnilunilcdnilvdnilvpnilvunil	confirmed	throttle	frequent	throttle: airbrake switch
@@ -5196,13 +5187,11 @@ MB-339A	pitch	a2001cdnil	confirmed	stick	constant	stick: pitch axis
 MB-339A	radar_gunsight_rng	d20430pnilunilcdnilvd0.5vpnilvunil	corrected	panel	occasional	gunsight: depression mils thumb switch -
 MB-339A	radar_gunsight_rng_2	d20431pnilunilcdnilvd0.5vpnilvunil	corrected	panel	occasional	gunsight: depression mils thumb switch +
 MB-339A	roll	a2002cdnil	confirmed	stick	constant	stick: roll axis
-MB-339A	rpm_control	a2004cdnil	confirmed	throttle	constant	throttle: thrust axis
 MB-339A	rudder	a2003cdnil	confirmed	pedals	constant	pedals: rudder axis
 MB-339A	sensor_select_depress_fov_zoom_out	dnilp38u292cdnilvdnilvpnilvunil	confirmed	none	occasional	view zoom out (aircraft has no FoV function)
 MB-339A	setpilotseat	d1602pnilunilcdnilvd1vpnilvunil	confirmed	none	occasional	occupy seat 1 (front)
 MB-339A	setwsorioseat	d1602pnilunilcdnilvd2vpnilvunil	confirmed	none	occasional	occupy seat 2 (rear)
 MB-339A	throttleleftnonab	a2004cdnil	confirmed	throttle	constant	throttle: thrust axis (single engine)
-MB-339A	throttleright	a2004cdnil	confirmed	throttle	constant	throttle: thrust axis (single engine)
 MB-339A	toggle_units	d245pnilunilcdnilvdnilvpnilvunil	confirmed	none	rare	info bar units
 MB-339A	trigger1ststage	d555pnilu639cdnilvdnilvpnilvunil	new	stick	frequent	stick: trigger first detent
 MB-339A	trigger2ndstage	d554pnilu638cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: trigger second detent (guns)
@@ -5280,13 +5269,11 @@ MB-339APAN	pitch	a2001cdnil	confirmed	stick	constant	stick: pitch axis
 MB-339APAN	radar_gunsight_rng	d20430pnilunilcdnilvd0.5vpnilvunil	corrected	panel	occasional	gunsight: depression mils thumb switch -
 MB-339APAN	radar_gunsight_rng_2	d20431pnilunilcdnilvd0.5vpnilvunil	corrected	panel	occasional	gunsight: depression mils thumb switch +
 MB-339APAN	roll	a2002cdnil	confirmed	stick	constant	stick: roll axis
-MB-339APAN	rpm_control	a2004cdnil	confirmed	throttle	constant	throttle: thrust axis
 MB-339APAN	rudder	a2003cdnil	confirmed	pedals	constant	pedals: rudder axis
 MB-339APAN	sensor_select_depress_fov_zoom_out	dnilp38u292cdnilvdnilvpnilvunil	confirmed	none	occasional	view zoom out (aircraft has no FoV function)
 MB-339APAN	setpilotseat	d1602pnilunilcdnilvd1vpnilvunil	confirmed	none	occasional	occupy seat 1 (front)
 MB-339APAN	setwsorioseat	d1602pnilunilcdnilvd2vpnilvunil	confirmed	none	occasional	occupy seat 2 (rear)
 MB-339APAN	throttleleftnonab	a2004cdnil	confirmed	throttle	constant	throttle: thrust axis (single engine)
-MB-339APAN	throttleright	a2004cdnil	confirmed	throttle	constant	throttle: thrust axis (single engine)
 MB-339APAN	toggle_units	d245pnilunilcdnilvdnilvpnilvunil	confirmed	none	rare	info bar units
 MB-339APAN	trigger1ststage	d555pnilu639cdnilvdnilvpnilvunil	new	stick	frequent	stick: trigger first detent
 MB-339APAN	trigger2ndstage	d554pnilu638cdnilvdnilvpnilvunil	confirmed	stick	frequent	stick: trigger second detent (guns)
@@ -6686,7 +6673,6 @@ OH-58D Copilot	mfd_left_r3	d3015pnilu3015cd23vd1vpnilvu0	new	panel	frequent	copi
 OH-58D Copilot	mfd_left_r4	d3016pnilu3016cd23vd1vpnilvu0	new	panel	frequent	copilot (left) MFD bezel R4
 OH-58D Copilot	mfd_left_r5	d3017pnilu3017cd23vd1vpnilvu0	new	panel	frequent	copilot (left) MFD bezel R5
 OH-58D Copilot	mode_hmd	d3148pnilu3148cd42vd1vpnilvu0	new	cyclic	frequent	cyclic grip: ODA switch (behind grip)
-OH-58D Copilot	nozzle_angle_mixture_control	a2087cdnil	confirmed	collective	constant	collective: collective axis
 OH-58D Copilot	nvg	d3004pnilu3004cd15vd1vpnilvu0	new	none	frequent	NVG on/off
 OH-58D Copilot	nvg_bright	dnilp3013u3013cd15vdnilvp-1vu0	corrected	none	occasional	NVG gain -
 OH-58D Copilot	nvg_bright_2	dnilp3013u3013cd15vdnilvp1vu0	corrected	none	occasional	NVG gain +
@@ -6710,7 +6696,7 @@ OH-58D Copilot	tdc_slew_right	dnilp3028u3028cd22vdnilvp0.5vu0	new	stick	frequent
 OH-58D Copilot	tdc_slew_up	dnilp3027u3027cd22vdnilvp-0.5vu0	new	stick	frequent	cyclic grip: LOS slew up
 OH-58D Copilot	tdc_vertical	a3027cd22	new	cyclic	constant	cyclic grip: MMS LOS slew vertical
 OH-58D Copilot	throttleleftnonab	a2087cdnil	confirmed	collective	constant	collective: collective axis
-OH-58D Copilot	throttleright	a2087cdnil	confirmed	collective	constant	collective: collective axis
+OH-58D Copilot	throttlerightnonab	a2087cdnil	corrected	collective	constant	collective: collective axis
 OH-58D Copilot	toggle_crew_ai	d3007pnilu3007cd18vd1vpnilvu0	new	none	occasional	AI pilot on/off
 OH-58D Copilot	toggle_units	d245pnilunilcdnilvdnilvpnilvunil	confirmed	none	rare	info bar units
 OH-58D Copilot	trimmerset	d3101pnilu3101cd42vd1vpnilvu0	new	cyclic	constant	cyclic grip: Trim Release (force trim interrupt)
@@ -6840,7 +6826,6 @@ OH-58D Pilot	mfd_right_r3	d3015pnilu3015cd11vd1vpnilvu0	new	panel	frequent	pilot
 OH-58D Pilot	mfd_right_r4	d3016pnilu3016cd11vd1vpnilvu0	new	panel	frequent	pilot (right) MFD bezel R4
 OH-58D Pilot	mfd_right_r5	d3017pnilu3017cd11vd1vpnilvu0	new	panel	frequent	pilot (right) MFD bezel R5
 OH-58D Pilot	mode_hmd	d3110pnilu3110cd42vd1vpnilvu0	new	cyclic	frequent	cyclic grip: ODA switch (behind grip)
-OH-58D Pilot	nozzle_angle_mixture_control	a2087cdnil	confirmed	collective	constant	collective: collective axis
 OH-58D Pilot	nvg	d3004pnilu3004cd15vd1vpnilvu0	new	none	frequent	NVG on/off
 OH-58D Pilot	nvg_bright	dnilp3013u3013cd15vdnilvp-1vu0	corrected	none	occasional	NVG gain -
 OH-58D Pilot	nvg_bright_2	dnilp3013u3013cd15vdnilvp1vu0	corrected	none	occasional	NVG gain +
@@ -6859,7 +6844,7 @@ OH-58D Pilot	sensor_select_fwd_ins_mis_uncage	d3035pnilu3035cd11vd1vpnilvu0	new	
 OH-58D Pilot	sensor_select_left	d3036pnilu3036cd11vd-1vpnilvu0	new	cyclic	frequent	cyclic grip: Display Select hat LEFT (VSD page)
 OH-58D Pilot	sensor_select_right	d3037pnilu3037cd11vd1vpnilvu0	new	cyclic	frequent	cyclic grip: Display Select hat RIGHT (COMM page)
 OH-58D Pilot	throttleleftnonab	a2087cdnil	confirmed	collective	constant	collective: collective axis
-OH-58D Pilot	throttleright	a2087cdnil	confirmed	collective	constant	collective: collective axis
+OH-58D Pilot	throttlerightnonab	a2087cdnil	corrected	collective	constant	collective: collective axis
 OH-58D Pilot	toggle_crew_ai	d3007pnilu3007cd18vd1vpnilvu0	new	none	occasional	AI pilot on/off
 OH-58D Pilot	toggle_units	d245pnilunilcdnilvdnilvpnilvunil	confirmed	none	rare	info bar units
 OH-58D Pilot	trigger1ststage	d3026pnilu3026cd21vd1vpnilvu0	new	cyclic	constant	cyclic grip: Weapon Fire switch 1st detent
@@ -10942,9 +10927,307 @@ CH-47F_GUN	view_padlock	d19pnilunilcdnilvdnilvpnilvunil	new	none	occasional	prof
 Christen Eagle II	view_padlock	d19pnilunilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
 Default	view_padlock	d19pnilunilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
 F-100D	view_padlock	d19pnilunilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
+F-100D	pitch	a2001cdnil	new	stick	constant	stick: pitch axis
+F-100D	roll	a2002cdnil	new	stick	constant	stick: roll axis
+F-100D	rudder	a2003cdnil	new	pedals	constant	rudder pedals axis
+F-100D	throttlerightnonab	a2004cdnil	new	throttle	constant	engine throttle axis ("Thrust")
+F-100D	wheelbrakeleftanalog	a3006cd9	new	pedals	constant	left wheel brake axis (rudder pedal toe)
+F-100D	wheelbrakerightanalog	a3007cd9	new	pedals	constant	right wheel brake axis (rudder pedal toe)
+F-100D	wheelbrakesanalog	a3005cd9	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brakes")
+F-100D	zoom	a2012cdnil	new	none	occasional	zoom view
+F-100D	view_look_horizontal	a2010cdnil	new	throttle	occasional	view: absolute camera horizontal view axis (mini stick, head tracking fallback)
+F-100D	view_look_vertical	a2011cdnil	new	throttle	occasional	view: absolute camera vertical view axis
+F-100D	trigger1ststage	d3015pnilu3015cd15vd1vpnilvu0	new	stick	frequent	stick: gun trigger first detent
+F-100D	trigger2ndstage	d3016pnilu3016cd15vd1vpnilvu0	new	stick	constant	stick: gun trigger second detent (fire)
+F-100D	launchweapon	d3014pnilu3014cd15vd1vpnilvu0	new	stick	frequent	stick: weapon release button
+F-100D	trim_nosedown	d3004pnilu3004cd20vd1vpnilvu0	new	stick	constant	stick: trim nose DOWN
+F-100D	trimnoseup	d3003pnilu3003cd20vd-1vpnilvu0	new	stick	constant	stick: trim nose UP
+F-100D	trimleft	d3006pnilu3006cd20vd-1vpnilvu0	new	stick	constant	stick: trim roll LEFT
+F-100D	trimright	d3007pnilu3007cd20vd1vpnilvu0	new	stick	constant	stick: trim roll RIGHT
+F-100D	trimrudderleft	d3009pnilu3009cd20vd-1vpnilvu0	new	stick	frequent	trim yaw LEFT
+F-100D	trimrudderright	d3009pnilu3009cd20vd1vpnilvu0	new	stick	frequent	trim yaw RIGHT
+F-100D	nosewheel_steering_lasing_2nd_detent	d3010pnilu3010cd9vd1vpnilvu0	new	stick	frequent	stick: nose wheel steering button
+F-100D	wheelbrakes_button	d74pnilu75cd9vd1vpnilvu0	new	stick	frequent	wheel brakes while held ("Wheel Brakes - BOTH"), when there are no toe brakes
+F-100D	wheelbrakeleft_button	d961pnilu962cd9vd1vpnilvu0	new	stick	frequent	left wheel brake while held ("Wheel Brakes - LEFT"): differential braking without toe brakes
+F-100D	wheelbrakeright_button	d963pnilu964cd9vd1vpnilvu0	new	stick	frequent	right wheel brake while held ("Wheel Brakes - RIGHT"): differential braking without toe brakes
+F-100D	airbakeextend	d3008pnilu3008cd9vd-1vpnilvu0	new	throttle	frequent	throttle grip: speed brake switch EXTEND (else center)
+F-100D	airbrakeretract	d3008pnilu3008cd9vd1vpnilvu0	new	throttle	frequent	throttle grip: speed brake switch RETRACT (else center)
+F-100D	airbrake_toggle	d3009pnilunilcd9vd1vpnilvunil	new	throttle	frequent	throttle grip: speed brake switch toggle
+F-100D	flapsdown	d3002pnilunilcd9vd0vpnilvunil	new	panel	frequent	wing flap lever cycle DOWN
+F-100D	flapsup	d3002pnilunilcd9vd1vpnilvunil	new	panel	frequent	wing flap lever cycle UP
+F-100D	gearout	d3003pnilunilcd9vd0vpnilvunil	new	panel	frequent	landing gear lever DOWN
+F-100D	gearin	d3003pnilunilcd9vd1vpnilvunil	new	panel	frequent	landing gear lever UP
+F-100D	gear_toggle	d3004pnilunilcd9vd1vpnilvunil	new	panel	frequent	landing gear lever toggle
+F-100D	canopy_open	d3001pnilu3001cd12vd1vpnilvu0	new	panel	frequent	left wall: canopy control switch OPEN
+F-100D	canopy_close	d3001pnilu3001cd12vd-1vpnilvu0	new	panel	frequent	left wall: canopy control switch CLOSE
+F-100D	dragchute	d3002pnilunilcd37vd1vpnilvunil	new	panel	occasional	drag chute handle cycle
+F-100D	uncage	d3013pnilu3013cd25vd1vpnilvu0	new	throttle	occasional	throttle grip: sight electrical caging button
+F-100D	radar_unlock	d3025pnilu3025cd25vd1vpnilvu0	new	stick	occasional	stick: radar reject button
+F-100D	comm1_up	d3003pnilu3003cd6vd1vpnilvu0	new	throttle	constant	throttle grip: UHF radio microphone button (radio menu)
+F-100D	comm2_down	d3002pnilu3002cd6vd1vpnilvu0	new	throttle	frequent	throttle grip: UHF radio microphone button (VOIP)
+F-100D	easycomms	d179pnilunilcdnilvdnilvpnilvunil	new	none	frequent	communication menu
+F-100D	kneeboard_toggle	d1587pnilunilcdnilvdnilvpnilvunil	new	none	frequent	kneeboard on/off
+F-100D	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+F-100D	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
 F-14	view_padlock	d19pnilunilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
 F-14BU	view_padlock	d19pnilunilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
+F-14BU	afterburner	d3757pnilu3757cd20vd1vpnilvu0	new	throttle	occasional	throttle: afterburner gate (finger lift)
+F-14BU	ai_menu_down	d3560pnilu3560cd62vd-1vpnilvu0	new	none	constant	Jester menu down
+F-14BU	ai_menu_left	d3559pnilu3559cd62vd-1vpnilvu0	new	none	constant	Jester menu left
+F-14BU	ai_menu_right	d3559pnilu3559cd62vd1vpnilvu0	new	none	constant	Jester menu right
+F-14BU	ai_menu_up	d3560pnilu3560cd62vd1vpnilvu0	new	none	constant	Jester menu up
+F-14BU	airbakeextend	dnilp3020u3020cd18vdnilvp1vu0	new	throttle	frequent	throttle: speed brake switch EXT (aft)
+F-14BU	airbrake_toggle	d3715pnilunilcd18vd1vpnilvunil	new	throttle	frequent	throttle: speed brake (toggle command)
+F-14BU	airbrakeretract	dnilp3020u3020cd18vdnilvp-1vu0	new	throttle	frequent	throttle: speed brake switch RET (fwd)
+F-14BU	antiskidoff	d3014pnilunilcd18vd0vpnilvunil	new	panel	frequent	fuel mgmt panel: ANTI SKID SPOILER BK OFF
+F-14BU	antiskidon	d3014pnilunilcd18vd1vpnilvunil	new	panel	frequent	fuel mgmt panel: ANTI SKID SPOILER BK BOTH
+F-14BU	atc_engage	d3046pnilunilcd20vd1vpnilvunil	new	panel	occasional	throttle control panel: THROTTLE MODE AUTO (APC) toggle
+F-14BU	autopilot_altitude_hold	d3740pnilunilcd22vd1vpnilvunil	new	panel	occasional	AFCS panel: ALT switch (toggle)
+F-14BU	autopilot_attitude_hold	d3041pnilunilcd22vd0vpnilvunil	new	panel	occasional	AFCS panel: autopilot ENGAGE (toggle)
+F-14BU	autopilot_auto_hover	d3744pnilunilcd22vd1vpnilvunil	substitute	panel	occasional	AFCS panel: HDG switch HDG/OFF (toggle)
+F-14BU	autopilot_off	d3040pnilunilcd22vd-1vpnilvunil	new	panel	occasional	AFCS panel: autopilot ENGAGE OFF
+F-14BU	autopilot_on	d3040pnilunilcd22vd1vpnilvunil	new	panel	occasional	AFCS panel: autopilot ENGAGE
+F-14BU	autopilot_route	d3039pnilunilcd22vd-1vpnilvunil	substitute	panel	occasional	AFCS panel: HDG switch GT (ground track)
+F-14BU	canopy_close	d3182pnilunilcd12vd-1vpnilvunil	new	panel	frequent	canopy control handle CLOSE
+F-14BU	canopy_open	d3182pnilunilcd12vd1vpnilvunil	new	panel	frequent	canopy control handle OPEN
+F-14BU	cms_fwd_start_program_or_just_flare	d3084pnilu3084cd57vd1vpnilvu0	new	stick	frequent	stick: DLC engage / countermeasure dispense button
+F-14BU	comm1_up	d3385pnilu3385cd2vd1vpnilvu0	new	throttle	frequent	throttle: ICS PTT switch UHF1
+F-14BU	comm2_down	d3386pnilu3386cd2vd1vpnilvu0	new	throttle	frequent	throttle: ICS PTT switch UHF2
+F-14BU	comm3_aft_ics	d3384pnilu3384cd2vd1vpnilvu0	new	throttle	frequent	throttle: ICS PTT switch ICS
+F-14BU	easycomms	d179pnilunilcdnilvdnilvpnilvunil	new	none	frequent	communication menu
+F-14BU	f14_dlc_aft	dnilp3083u3083cd57vdnilvp-1vu0	new	stick	frequent	stick: DLC / maneuver flap thumbwheel aft
+F-14BU	f14_dlc_fwd	dnilp3083u3083cd57vdnilvp1vu0	new	stick	frequent	stick: DLC / maneuver flap thumbwheel forward
+F-14BU	f14_wing_sweep_aft	d3026pnilu3026cd17vd1vpnilvu0	new	throttle	frequent	throttle: wing-sweep switch AFT
+F-14BU	f14_wing_sweep_auto	d3024pnilu3024cd17vd1vpnilvu0	new	throttle	frequent	throttle: wing-sweep switch AUTO
+F-14BU	f14_wing_sweep_bomb	d3027pnilu3027cd17vd1vpnilvu0	new	throttle	occasional	throttle: wing-sweep switch BOMB
+F-14BU	f14_wing_sweep_fwd	d3025pnilu3025cd17vd1vpnilvu0	new	throttle	frequent	throttle: wing-sweep switch FWD
+F-14BU	fbw_disconnect	d3086pnilu3086cd22vd1vpnilvu0	new	stick	occasional	stick: autopilot emergency disengage paddle
+F-14BU	flapsdown	d3998pnilunilcd19vd0.5vpnilvunil	new	throttle_quadrant	frequent	throttle quadrant: flap lever DOWN
+F-14BU	flapsneutral	d3044pnilunilcd19vd0.65vpnilvunil	new	throttle_quadrant	occasional	throttle quadrant: flap lever 50 %
+F-14BU	flapsup	d3998pnilunilcd19vd0.8vpnilvunil	new	throttle_quadrant	frequent	throttle quadrant: flap lever UP
+F-14BU	formlightsaxis	a3181cd12	new	panel	occasional	master light panel: FORMATION light thumbwheel (axis)
+F-14BU	fov_toggle_china_hat_fwd	dnilp37u291cdnilvdnilvpnilvunil	new	none	frequent	view zoom in
+F-14BU	gear_toggle	d3018pnilunilcd18vd0vpnilvunil	new	panel	frequent	landing gear handle (toggle)
+F-14BU	gearin	d3016pnilunilcd18vd0vpnilvunil	new	panel	frequent	landing gear handle UP
+F-14BU	gearout	d3016pnilunilcd18vd1vpnilvunil	new	panel	frequent	landing gear handle DOWN
+F-14BU	instrumentlightsaxis1	a3178cd12	new	panel	occasional	master light panel: ACM lighting thumbwheel (axis)
+F-14BU	instrumentlightsaxis2	a3180cd12	new	panel	occasional	master light panel: CONSOLE lighting thumbwheel (axis)
+F-14BU	instrumentlightsaxis3	a3179cd12	new	panel	occasional	master light panel: INSTRUMENT lighting thumbwheel (axis)
+F-14BU	jettison_cover_weapons	d3133pnilunilcd55vd1vpnilvunil	new	panel	rare	ACM panel: ACM cover OPEN
+F-14BU	jettison_fuel	d3010pnilunilcd62vd1vpnilvunil	new	none	rare	Jester menu: jettison drop tanks
+F-14BU	jettison_weapons	d3142pnilu3142cd55vd1vpnilvu0	new	panel	rare	landing gear panel: EMERG STORES JETT button
+F-14BU	jettiston_selective	d3138pnilu3138cd55vd1vpnilvu0	new	panel	rare	ACM panel: ACM JETT button
+F-14BU	kneeboard_next_pg	d3001pnilunilcd61vd1vpnilvunil	new	none	frequent	kneeboard next page
+F-14BU	kneeboard_previous_pg	d3002pnilunilcd61vd1vpnilvunil	new	none	frequent	kneeboard previous page
+F-14BU	kneeboard_toggle	d1587pnilunilcdnilvdnilvpnilvunil	new	none	frequent	kneeboard on/off
+F-14BU	launchbarextend	d3019pnilunilcd18vd-1vpnilvunil	new	panel	frequent	landing gear panel: NOSE STRUT KNEEL
+F-14BU	launchbarretract	d3019pnilunilcd18vd1vpnilvunil	new	panel	frequent	landing gear panel: NOSE STRUT EXTD
+F-14BU	launchweapon	d3078pnilu3078cd57vd1vpnilvu0	new	stick	frequent	stick: bomb release button
+F-14BU	left_engine_start	d3128pnilu3128cd20vd0vpnilvunil	new	throttle	frequent	left throttle: OFF -> IDLE (fuel cutoff released)
+F-14BU	left_engine_stop	d3128pnilu3128cd20vd1vpnilvunil	new	throttle	frequent	left throttle: IDLE -> OFF (fuel cutoff)
+F-14BU	lights_ext_collision_off	d3177pnilunilcd12vd0vpnilvunil	new	panel	frequent	master light panel: ANTI-COLLISION OFF
+F-14BU	lights_ext_collision_on	d3177pnilunilcd12vd1vpnilvunil	new	panel	frequent	master light panel: ANTI-COLLISION ON
+F-14BU	lights_ext_formation	d3665pnilunilcd12vd-1vpnilvu0	new	panel	occasional	master light panel: FORMATION thumbwheel -
+F-14BU	lights_ext_formation_2	d3665pnilunilcd12vd1vpnilvu0	new	panel	occasional	master light panel: FORMATION thumbwheel +
+F-14BU	lights_ext_landing_taxi_off	d3171pnilunilcd12vd0vpnilvunil	new	panel	frequent	master light panel: TAXI light OFF
+F-14BU	lights_ext_landing_taxi_on	d3171pnilunilcd12vd1vpnilvunil	new	panel	frequent	master light panel: TAXI light ON
+F-14BU	lights_ext_navigation_off	d3174pnilunilcd12vd0vpnilvunil	new	panel	frequent	master light panel: WING position lights OFF
+F-14BU	lights_ext_navigation_off1	d3175pnilunilcd12vd0vpnilvunil	new	panel	frequent	master light panel: TAIL position lights OFF
+F-14BU	lights_ext_navigation_on	d3174pnilunilcd12vd1vpnilvunil	new	panel	frequent	master light panel: WING position lights BRT
+F-14BU	lights_ext_navigation_on1	d3175pnilunilcd12vd1vpnilvunil	new	panel	frequent	master light panel: TAIL position lights BRT
+F-14BU	lights_ext_off	d3653pnilunilcd12vd0vpnilvunil	new	throttle	frequent	throttle: exterior light switch OFF
+F-14BU	lights_ext_on	d3653pnilunilcd12vd1vpnilvunil	new	throttle	frequent	throttle: exterior light switch ON
+F-14BU	lights_in_flashlight	d3256pnilunilcd0vd1vpnilvunil	new	none	occasional	flashlight
+F-14BU	lights_in_flood1	d3173pnilunilcd12vd0vpnilvunil	new	panel	occasional	master light panel: WHITE FLOOD OFF
+F-14BU	lights_in_flood1_2	d3173pnilunilcd12vd1vpnilvunil	new	panel	occasional	master light panel: WHITE FLOOD BRT
+F-14BU	lights_in_instrument	d3662pnilunilcd12vd-1vpnilvu0	new	panel	occasional	master light panel: ACM thumbwheel -
+F-14BU	lights_in_instrument1	d3664pnilunilcd12vd-1vpnilvu0	new	panel	occasional	master light panel: CONSOLE thumbwheel -
+F-14BU	lights_in_instrument1_2	d3664pnilunilcd12vd1vpnilvu0	new	panel	occasional	master light panel: CONSOLE thumbwheel +
+F-14BU	lights_in_instrument2	d3663pnilunilcd12vd-1vpnilvu0	new	panel	occasional	master light panel: INSTRUMENT thumbwheel -
+F-14BU	lights_in_instrument2_2	d3663pnilunilcd12vd1vpnilvu0	new	panel	occasional	master light panel: INSTRUMENT thumbwheel +
+F-14BU	lights_in_instrument3	d3667pnilunilcd26vd-1vpnilvu0	substitute	panel	occasional	master light panel: AoA INDEXER thumbwheel -
+F-14BU	lights_in_instrument3_2	d3667pnilunilcd26vd1vpnilvu0	substitute	panel	occasional	master light panel: AoA INDEXER thumbwheel +
+F-14BU	lights_in_instrument_2	d3662pnilunilcd12vd1vpnilvu0	new	panel	occasional	master light panel: ACM thumbwheel +
+F-14BU	master_arm_off	d3136pnilunilcd55vd0vpnilvunil	new	panel	frequent	ACM panel: MASTER ARM OFF
+F-14BU	master_arm_on	d3136pnilunilcd55vd-1vpnilvunil	new	panel	frequent	ACM panel: MASTER ARM ON
+F-14BU	mode_a2a_bvr	d3218pnilunilcd40vd1vpnilvunil	new	panel	frequent	PDCP: display mode A/A
+F-14BU	mode_a2a_cas	d3134pnilunilcd55vd1vpnilvunil	new	panel	frequent	ACM panel: ACM switch/cover (toggle)
+F-14BU	mode_a2g	d3219pnilunilcd40vd1vpnilvunil	new	panel	frequent	PDCP: display mode A/G
+F-14BU	mode_ldg	d3220pnilunilcd40vd1vpnilvunil	new	panel	frequent	PDCP: display mode LDG
+F-14BU	mode_nav	d3217pnilunilcd40vd1vpnilvunil	new	panel	frequent	PDCP: display mode CRUISE
+F-14BU	mode_to	d3216pnilunilcd40vd1vpnilvunil	new	panel	frequent	PDCP: display mode T.O.
+F-14BU	nosewheel_steering_lasing_2nd_detent	d3085pnilu3085cd57vd1vpnilvu0	new	stick	frequent	stick: autopilot reference / nosewheel steering button
+F-14BU	nvg	d3973pnilunilcd12vd1vpnilvunil	new	none	occasional	NVG on/off
+F-14BU	nvg_bright	dnilp841unilcdnilvdnilvpnilvunil	new	none	occasional	NVG gain down
+F-14BU	nvg_bright_2	dnilp840unilcdnilvdnilvpnilvunil	new	none	occasional	NVG gain up
+F-14BU	parkbreakcw	d3013pnilunilcd18vd0vpnilvunil	new	panel	frequent	BRAKE-PULL handle: pull (set)
+F-14BU	parkbreakpull	d3013pnilunilcd18vd0vpnilvunil	new	panel	frequent	BRAKE-PULL handle: pull (set)
+F-14BU	parkbreakstow	d3013pnilunilcd18vd1vpnilvunil	new	panel	frequent	BRAKE-PULL handle: stow (release)
+F-14BU	pitch	a2001cdnil	new	stick	constant	stick: pitch axis
+F-14BU	radar_lock	d3127pnilu3127cd57vd1vpnilvu0	new	throttle	frequent	throttle: PLM button
+F-14BU	radar_tws_rws_toggle	d3589pnilunilcd62vd1vpnilvunil	new	none	frequent	Jester command: radar TWS mode
+F-14BU	radar_unlock	d3577pnilunilcd62vd1vpnilvunil	new	none	frequent	Jester command: radar break lock
+F-14BU	refuel_probe_in	d3068pnilunilcd21vd-1vpnilvunil	new	panel	occasional	fuel mgmt panel: REFUEL PROBE RET
+F-14BU	refuel_probe_out	d3068pnilunilcd21vd1vpnilvunil	new	panel	occasional	fuel mgmt panel: REFUEL PROBE ALL EXTD
+F-14BU	reset_curser_fov_out_lss_china_aft	dnilp38u292cdnilvdnilvpnilvunil	new	none	frequent	view zoom out
+F-14BU	right_engine_start	d3129pnilu3129cd20vd0vpnilvunil	new	throttle	frequent	right throttle: OFF -> IDLE (fuel cutoff released)
+F-14BU	right_engine_stop	d3129pnilu3129cd20vd1vpnilvunil	new	throttle	frequent	right throttle: IDLE -> OFF (fuel cutoff)
+F-14BU	roll	a2002cdnil	new	stick	constant	stick: roll axis
+F-14BU	rudder	a2003cdnil	new	pedals	constant	pedals: rudder axis
+F-14BU	salute	d3023pnilunilcd18vd1vpnilvunil	new	none	frequent	catapult salute
+F-14BU	select_gun	d3079pnilunilcd55vd1vpnilvunil	new	stick	frequent	stick: weapon select hat GUN
+F-14BU	select_heater	d3079pnilunilcd55vd-0.5vpnilvunil	new	stick	frequent	stick: weapon select hat SW
+F-14BU	select_mrm	d3079pnilunilcd55vd0.5vpnilvunil	new	stick	frequent	stick: weapon select hat SP/PH
+F-14BU	select_mrm_2	d3082pnilu3082cd57vd1vpnilvu0	new	stick	frequent	stick: weapon select hat depress
+F-14BU	select_off	d3079pnilunilcd55vd-1vpnilvunil	new	stick	frequent	stick: weapon select hat OFF
+F-14BU	sensor_select_fwd_ins_mis_uncage	d3126pnilu3126cd57vd1vpnilvu0	new	throttle	frequent	throttle: CAGE/SEAM button
+F-14BU	setpilotseat	d3884pnilunilcd12vd1vpnilvunil	new	none	occasional	occupy pilot seat
+F-14BU	setwsorioseat	d3884pnilunilcd12vd2vpnilvunil	new	none	occasional	occupy RIO seat
+F-14BU	tailhook_down	d3021pnilunilcd18vd1vpnilvunil	new	panel	frequent	hook handle DOWN
+F-14BU	tailhook_toggle	d3714pnilunilcd18vd1vpnilvunil	new	panel	frequent	hook handle (toggle)
+F-14BU	tailhook_up	d3021pnilunilcd18vd0vpnilvunil	new	panel	frequent	hook handle UP
+F-14BU	target_management_system_down	d3145pnilu3145cd55vd1vpnilvu0	new	panel	occasional	left console: target designate switch DOWN
+F-14BU	target_management_system_press	d3144pnilu3144cd55vd1vpnilvu0	new	panel	occasional	left console: target designate switch FWD (DES)
+F-14BU	target_management_system_up	d3143pnilu3143cd55vd1vpnilvu0	new	panel	occasional	left console: target designate switch UP
+F-14BU	throttleleft	a2005cdnil	new	throttle	constant	throttle: left throttle axis
+F-14BU	throttleright	a2006cdnil	new	throttle	constant	throttle: right throttle axis
+F-14BU	toggle_crew_ai	d3550pnilu3550cd62vd1vpnilvu-1	new	none	constant	Jester menu toggle
+F-14BU	toggle_units	d245pnilunilcdnilvdnilvpnilvunil	new	none	rare	info bar units toggle
+F-14BU	trigger1ststage	d3088pnilu3088cd57vd1vpnilvu0	new	stick	frequent	stick: weapon firing trigger first detent
+F-14BU	trigger2ndstage	d3087pnilu3087cd57vd1vpnilvu0	new	stick	frequent	stick: weapon firing trigger second detent
+F-14BU	trim_nosedown	dnilp2019u2019cdnilvdnilvp-1vu0	new	stick	constant	stick: trim hat fwd (pitch down)
+F-14BU	trimleft	dnilp2020u2020cdnilvdnilvp-1vu0	new	stick	frequent	stick: trim hat left
+F-14BU	trimnoseup	dnilp2019u2019cdnilvdnilvp1vu0	new	stick	constant	stick: trim hat aft (pitch up)
+F-14BU	trimright	dnilp2020u2020cdnilvdnilvp1vu0	new	stick	frequent	stick: trim hat right
+F-14BU	ufc_aa	d3218pnilunilcd40vd1vpnilvunil	new	panel	frequent	PDCP: display mode A/A
+F-14BU	ufc_ag	d3219pnilunilcd40vd1vpnilvunil	new	panel	frequent	PDCP: display mode A/G
+F-14BU	ufc_ils	d3318pnilu3318cd46vd1vpnilvu0	new	panel	frequent	PDCP: STEERING CMD AWL/PCD
+F-14BU	ufc_mastercaution	d3056pnilu3056cd35vd1vpnilvu0	new	panel	frequent	left instrument panel: MASTER CAUTION light/reset
+F-14BU	ufc_tcn	d3314pnilu3314cd46vd1vpnilvu0	new	panel	frequent	PDCP: STEERING CMD TACAN
+F-14BU	uncage	d3126pnilu3126cd57vd1vpnilvu0	new	throttle	frequent	throttle: CAGE/SEAM button
+F-14BU	wheelbrakeleftanaloginv	a2112cdnil	new	pedals	frequent	pedals: left toe brake
+F-14BU	wheelbrakerightanaloginv	a2113cdnil	new	pedals	frequent	pedals: right toe brake
+F-14BU	wingfoldfold	d3026pnilu3026cd17vd1vpnilvu0	new	throttle	occasional	throttle: wing-sweep switch AFT
+F-14BU	wingfoldspread	d3025pnilu3025cd17vd1vpnilvu0	new	throttle	occasional	throttle: wing-sweep switch FWD
+F-14BU	wingfoldstow	d3024pnilu3024cd17vd1vpnilvu0	new	throttle	occasional	throttle: wing-sweep switch AUTO
+F-14BU	wp_decrease	d3592pnilunilcd46vd1vpnilvu0	new	none	frequent	Heatblur command: previous waypoint (destination)
+F-14BU	wp_increment	d3591pnilunilcd46vd1vpnilvu0	new	none	frequent	Heatblur command: next waypoint (destination)
+F-14BU	zoom	a2012cdnil	new	none	frequent	view zoom axis
+F-14BU	wheelbrakes_button	dnilp2101u2101cdnilvdnilvp1vu-1	new	stick	frequent	stick: wheel brakes while held ("Wheel Brake both"), when there are no toe brakes
+F-14BU	view_look_horizontal	a2010cdnil	new	throttle	occasional	view: absolute camera horizontal view axis (mini stick, head tracking fallback)
+F-14BU	view_look_vertical	a2011cdnil	new	throttle	occasional	view: absolute camera vertical view axis
+F-14BU	throttlef1	a2004cdnil	new	throttle	constant	throttle: both engines (combined thrust axis), for one throttle lever
+F-14BU	trimrudderleft	dnilp3113u3113cd70vdnilvp-1vu0	new	panel	occasional	profile style 2026-11-04
+F-14BU	trimrudderright	dnilp3113u3113cd70vdnilvp1vu0	new	panel	occasional	profile style 2026-11-04
+F-14BU	throttle_up_button	dnilp1032u1034cdnilvdnilvp1vunil	new	throttle	frequent	throttle: Throttle Lever - UP (key command, held: a throttle without a lever, e.g. a gamepad)
+F-14BU	throttle_down_button	dnilp1033u1034cdnilvdnilvp1vunil	new	throttle	frequent	throttle: Throttle Lever - DOWN (key command, held)
+F-14BU	wheelbrakeleft_button	dnilp2112u2112cdnilvdnilvp1vu-1	new	stick	frequent	left wheel brake while held ("Wheel Brake Left"): differential braking without toe brakes
+F-14BU	wheelbrakeright_button	dnilp2113u2113cdnilvdnilvp1vu-1	new	stick	frequent	right wheel brake while held ("Wheel Brake Right"): differential braking without toe brakes
+F-14BU	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake both")
+F-14BU	view_snap_forward	dnilp30u209cdnilvdnilvpnilvunil	new	throttle	frequent	view: look up (hat, held; looking around without head tracking)
+F-14BU	view_snap_back	dnilp31u209cdnilvdnilvpnilvunil	new	throttle	frequent	view: look down (hat, held)
+F-14BU	view_snap_left	dnilp28u209cdnilvdnilvpnilvunil	new	throttle	frequent	view: look left (hat, held)
+F-14BU	view_snap_right	dnilp29u209cdnilvdnilvpnilvunil	new	throttle	frequent	view: look right (hat, held)
 F-14BU_RIO	view_padlock	d19pnilunilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
+F-14BU_RIO	canopy_close	d3182pnilunilcd12vd-1vpnilvunil	new	panel	frequent	canopy control handle CLOSE (RIO)
+F-14BU_RIO	canopy_open	d3182pnilunilcd12vd1vpnilvunil	new	panel	frequent	canopy control handle OPEN (RIO)
+F-14BU_RIO	comm1_up	d3392pnilu3392cd2vd1vpnilvu0	new	pedals	frequent	right footrest: MIC foot button (radio)
+F-14BU_RIO	comm3_aft_ics	d3391pnilu3391cd2vd1vpnilvu0	new	pedals	frequent	left footrest: ICS foot button
+F-14BU_RIO	comm4_fwd_iff	d3464pnilu3464cd39vd1vpnilvu0	new	panel	frequent	DDD panel: IFF button
+F-14BU_RIO	easycomms	d179pnilunilcdnilvdnilvpnilvunil	new	none	frequent	communication menu
+F-14BU_RIO	f14_lantirn_agc_mgc	d3514pnilu3514cd7vd1vpnilvu0	new	stick	occasional	LANTIRN stick: left slider forward (AGC/MGC)
+F-14BU_RIO	f14_lantirn_mode_toggle	d3697pnilunilcd7vd1vpnilvunil	new	stick	frequent	LANTIRN stick: side 2-way hat A/G <-> A/A
+F-14BU_RIO	f14_lantirn_pitch	a3500cd7	new	stick	frequent	LANTIRN stick: slew hat Y (axis)
+F-14BU_RIO	f14_lantirn_yaw	a3499cd7	new	stick	frequent	LANTIRN stick: slew hat X (axis)
+F-14BU_RIO	flir_bhot_boat_fwd	d3513pnilu3513cd7vd1vpnilvu0	new	stick	occasional	LANTIRN stick: slew hat depress (WHOT/BHOT)
+F-14BU_RIO	flir_ccd_boat_center_eo_on_off	d3498pnilu3498cd43vd1vpnilvu0	new	panel	frequent	LANTIRN panel: VIDEO switch FLIR/TCS (toggle)
+F-14BU_RIO	flir_whot_boat_aft	d3513pnilu3513cd7vd1vpnilvu0	new	stick	occasional	LANTIRN stick: slew hat depress (WHOT/BHOT)
+F-14BU_RIO	fov_toggle_china_hat_fwd	d3512pnilu3512cd7vd1vpnilvu0	new	stick	frequent	LANTIRN stick: red FOV button
+F-14BU_RIO	hcu_x	a3089cd58	new	stick	constant	HCU stick left/right axis
+F-14BU_RIO	hcu_y	a3090cd58	new	stick	constant	HCU stick up/down axis
+F-14BU_RIO	instrumentlightsaxis1	a3616cd12	new	panel	occasional	RIO light panel: CONSOLE thumbwheel (axis)
+F-14BU_RIO	instrumentlightsaxis2	a3615cd12	new	panel	occasional	RIO light panel: INSTRUMENT thumbwheel (axis)
+F-14BU_RIO	jettison_fuel	d3164pnilunilcd55vd1vpnilvunil	new	panel	rare	armament panel: TANK JETT station 2 switch SEL
+F-14BU_RIO	jettiston_selective	d3154pnilu3154cd55vd1vpnilvu0	new	panel	rare	armament panel: SEL JETT switch JETT
+F-14BU_RIO	kneeboard_next_pg	d3001pnilunilcd61vd1vpnilvunil	new	none	frequent	kneeboard next page
+F-14BU_RIO	kneeboard_previous_pg	d3002pnilunilcd61vd1vpnilvunil	new	none	frequent	kneeboard previous page
+F-14BU_RIO	kneeboard_toggle	d1587pnilunilcdnilvdnilvpnilvunil	new	none	frequent	kneeboard on/off
+F-14BU_RIO	laser_1nd_detent	d3501pnilu3501cd7vd1vpnilvu0	new	stick	frequent	LANTIRN stick: trigger first detent
+F-14BU_RIO	launchweapon	d3161pnilu3161cd55vd1vpnilvu0	new	panel	occasional	armament panel: A/A LAUNCH button
+F-14BU_RIO	lights_in_flashlight	d3256pnilunilcd0vd1vpnilvunil	new	none	occasional	flashlight
+F-14BU_RIO	lights_in_flood1	d3614pnilunilcd12vd0vpnilvunil	new	panel	occasional	RIO light panel: WHITE FLOOD OFF
+F-14BU_RIO	lights_in_flood1_2	d3614pnilunilcd12vd1vpnilvunil	new	panel	occasional	RIO light panel: WHITE FLOOD BRT
+F-14BU_RIO	lights_in_instrument	d3746pnilunilcd12vd-1vpnilvu0	new	panel	occasional	RIO light panel: CONSOLE thumbwheel -
+F-14BU_RIO	lights_in_instrument1	d3745pnilunilcd12vd-1vpnilvu0	new	panel	occasional	RIO light panel: INSTRUMENT thumbwheel -
+F-14BU_RIO	lights_in_instrument1_2	d3745pnilunilcd12vd1vpnilvu0	new	panel	occasional	RIO light panel: INSTRUMENT thumbwheel +
+F-14BU_RIO	lights_in_instrument_2	d3746pnilunilcd12vd1vpnilvu0	new	panel	occasional	RIO light panel: CONSOLE thumbwheel +
+F-14BU_RIO	mode_a2a_cas	d3095pnilu3095cd58vd1vpnilvu0	new	stick	frequent	HCU stick: MRL button
+F-14BU_RIO	nosewheel_steering_lasing_2nd_detent	d3502pnilu3502cd7vd1vpnilvu0	new	stick	frequent	LANTIRN stick: trigger second detent
+F-14BU_RIO	nvg	d3973pnilunilcd12vd1vpnilvunil	new	none	occasional	NVG on/off
+F-14BU_RIO	nvg_bright	dnilp841unilcdnilvdnilvpnilvunil	new	none	occasional	NVG gain down
+F-14BU_RIO	nvg_bright_2	dnilp840unilcdnilvdnilvpnilvunil	new	none	occasional	NVG gain up
+F-14BU_RIO	radar_azimuth_left	d3445pnilu3445cd39vd-1vpnilvu0	new	panel	frequent	sensor control panel: AZ CTR knob left
+F-14BU_RIO	radar_azimuth_right	d3445pnilu3445cd39vd1vpnilvu0	new	panel	frequent	sensor control panel: AZ CTR knob right
+F-14BU_RIO	radar_bars_decrease	d3440pnilunilcd39vd-1vpnilvunil	new	panel	frequent	sensor control panel: EL BARS knob -
+F-14BU_RIO	radar_bars_increase	d3440pnilunilcd39vd1vpnilvunil	new	panel	frequent	sensor control panel: EL BARS knob +
+F-14BU_RIO	radar_cone_change	d3441pnilunilcd39vd-1vpnilvunil	new	panel	frequent	sensor control panel: AZ SCAN knob narrower
+F-14BU_RIO	radar_cone_change_2	d3441pnilunilcd39vd1vpnilvunil	new	panel	frequent	sensor control panel: AZ SCAN knob wider
+F-14BU_RIO	radar_elevation_auto	d3675pnilu3675cd39vd1vpnilvu0	substitute	panel	occasional	sensor control panel: EL CTR re-center
+F-14BU_RIO	radar_elevation_down	d3444pnilu3444cd39vd-1vpnilvu0	new	panel	frequent	sensor control panel: EL CTR knob down
+F-14BU_RIO	radar_elevation_up	d3444pnilu3444cd39vd1vpnilvu0	new	panel	frequent	sensor control panel: EL CTR knob up
+F-14BU_RIO	radar_eo_on	d3100pnilunilcd38vd1vpnilvunil	new	panel	occasional	HCU: IR/TV switch ON
+F-14BU_RIO	radar_lock	d3463pnilu3463cd39vd1vpnilvu0	new	panel	frequent	DDD panel: PD STT button
+F-14BU_RIO	radar_on	d3101pnilunilcd39vd1vpnilvunil	new	panel	frequent	HCU: WCS switch XMT
+F-14BU_RIO	radar_silent	d3101pnilunilcd39vd0vpnilvunil	new	panel	frequent	HCU: WCS switch STBY
+F-14BU_RIO	radar_tws_rws_toggle	d3459pnilu3459cd39vd1vpnilvu0	new	panel	frequent	DDD panel: TWS AUTO button
+F-14BU_RIO	radar_unlock	d3091pnilu3091cd58vd1vpnilvu0	new	stick	frequent	HCU trigger half action (press and release)
+F-14BU_RIO	reset_curser_fov_out_lss_china_aft	d3504pnilunilcd7vd1vpnilvu0	new	stick	frequent	LANTIRN stick: mode selector depress (undesignate)
+F-14BU_RIO	sensor_select_aft	d3097pnilu3097cd58vd1vpnilvu0	new	stick	frequent	HCU function button RDR
+F-14BU_RIO	sensor_select_depress_fov_zoom_out	d3493pnilunilcd38vd1vpnilvunil	new	panel	occasional	TCS panel: FOV switch WIDE/NAR (toggle)
+F-14BU_RIO	sensor_select_fwd_ins_mis_uncage	d3096pnilu3096cd58vd1vpnilvu0	new	stick	frequent	HCU function button IR/TV (TCS)
+F-14BU_RIO	sensor_select_left	d3098pnilu3098cd58vd1vpnilvu0	new	stick	occasional	HCU function button DDD CURSOR
+F-14BU_RIO	sensor_select_right	d3099pnilu3099cd58vd1vpnilvu0	new	stick	constant	HCU function button TID CURSOR
+F-14BU_RIO	setpilotseat	d3884pnilunilcd12vd1vpnilvunil	new	none	occasional	occupy pilot seat
+F-14BU_RIO	setwsorioseat	d3884pnilunilcd12vd2vpnilvunil	new	none	occasional	occupy RIO seat
+F-14BU_RIO	target_management_system_down	d3506pnilu3506cd7vd1vpnilvu0	new	stick	frequent	LANTIRN stick: S3 hat down (area track)
+F-14BU_RIO	target_management_system_left	d3464pnilu3464cd39vd1vpnilvu0	new	panel	frequent	DDD panel: IFF button
+F-14BU_RIO	target_management_system_right	d3511pnilunilcd7vd1vpnilvunil	new	stick	occasional	LANTIRN stick: S3 hat right (QWP+)
+F-14BU_RIO	target_management_system_up	d3505pnilu3505cd7vd1vpnilvu0	new	stick	frequent	LANTIRN stick: S3 hat up (point track)
+F-14BU_RIO	tdc_slew_down	d3696pnilu3696cd7vd-1vpnilvu0	new	stick	frequent	LANTIRN stick: slew hat as digital hat
+F-14BU_RIO	tdc_slew_left	d3695pnilu3695cd7vd-1vpnilvu0	new	stick	frequent	LANTIRN stick: slew hat as digital hat
+F-14BU_RIO	tdc_slew_right	d3695pnilu3695cd7vd1vpnilvu0	new	stick	frequent	LANTIRN stick: slew hat as digital hat
+F-14BU_RIO	tdc_slew_up	d3696pnilu3696cd7vd1vpnilvu0	new	stick	frequent	LANTIRN stick: slew hat as digital hat
+F-14BU_RIO	tgpcameraon	d3704pnilunilcd7vd1vpnilvu0	new	panel	occasional	LANTIRN panel: MODE STBY/OPER
+F-14BU_RIO	toggle_crew_ai	d3550pnilu3550cd62vd1vpnilvu-1	new	none	frequent	Iceman menu toggle
+F-14BU_RIO	toggle_units	d245pnilunilcdnilvdnilvpnilvunil	new	none	rare	info bar units toggle
+F-14BU_RIO	trigger1ststage	d3091pnilu3091cd58vd1vpnilvu0	new	stick	constant	HCU trigger half action
+F-14BU_RIO	trigger2ndstage	d3092pnilu3092cd58vd1vpnilvu0	new	stick	constant	HCU trigger full action
+F-14BU_RIO	tws_man	d3458pnilu3458cd39vd1vpnilvu0	new	panel	frequent	DDD panel: TWS MAN button
+F-14BU_RIO	ufc	d3532pnilu3532cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: S/-/W
+F-14BU_RIO	ufc_0	d3535pnilu3535cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: 0/BRG
+F-14BU_RIO	ufc_1	d3536pnilu3536cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: 1/LAT
+F-14BU_RIO	ufc_2	d3533pnilu3533cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: N/+/E
+F-14BU_RIO	ufc_2_2	d3537pnilu3537cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: 2/NBR
+F-14BU_RIO	ufc_3	d3538pnilu3538cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: 3/SPD
+F-14BU_RIO	ufc_4	d3539pnilu3539cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: 4/ALT
+F-14BU_RIO	ufc_5	d3540pnilu3540cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: 5/RNG
+F-14BU_RIO	ufc_6	d3541pnilu3541cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: 6/LONG
+F-14BU_RIO	ufc_7	d3542pnilu3542cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: 7
+F-14BU_RIO	ufc_8	d3543pnilu3543cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: 8/HDG
+F-14BU_RIO	ufc_9	d3544pnilu3544cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: 9
+F-14BU_RIO	ufc_clear	d3531pnilu3531cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: CLEAR
+F-14BU_RIO	ufc_datalink	d3530pnilunilcd24vd0.8vpnilvunil	new	panel	occasional	CAP: CATEGORY knob D/L
+F-14BU_RIO	ufc_dp1	d3518pnilu3518cd24vd1vpnilvu0	new	panel	frequent	CAP: MESSAGE button 1
+F-14BU_RIO	ufc_dp2	d3519pnilu3519cd24vd1vpnilvu0	new	panel	frequent	CAP: MESSAGE button 2
+F-14BU_RIO	ufc_dp3	d3520pnilu3520cd24vd1vpnilvu0	new	panel	frequent	CAP: MESSAGE button 3
+F-14BU_RIO	ufc_dp4	d3521pnilu3521cd24vd1vpnilvu0	new	panel	frequent	CAP: MESSAGE button 4
+F-14BU_RIO	ufc_dp5	d3522pnilu3522cd24vd1vpnilvu0	new	panel	frequent	CAP: MESSAGE button 5
+F-14BU_RIO	ufc_dp6	d3523pnilu3523cd24vd1vpnilvu0	new	panel	frequent	CAP: MESSAGE button 6
+F-14BU_RIO	ufc_enter	d3534pnilu3534cd24vd1vpnilvu0	new	panel	frequent	CAP keypad: ENTER
+F-14BU_RIO	ufc_mastercaution	d3057pnilunilcd35vd1vpnilvunil	new	panel	frequent	RIO instrument panel: MASTER CAUTION reset
+F-14BU_RIO	ufc_modeleft	d3748pnilunilcd24vd1vpnilvunil	new	panel	frequent	CAP: CATEGORY knob CCW
+F-14BU_RIO	ufc_moderight	d3747pnilunilcd24vd1vpnilvunil	new	panel	frequent	CAP: CATEGORY knob CW
+F-14BU_RIO	zoom	a2012cdnil	new	none	frequent	view zoom axis
 F-14_RIO	view_padlock	d19pnilunilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
 F-15C	view_padlock	d19pnilunilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
 F-15E	view_padlock	d19pnilunilcdnilvdnilvpnilvunil	new	none	occasional	profile style 2026-11-04
@@ -11041,6 +11324,221 @@ La-7	throttle_up_button	d1032pnilu1034cdnilvdnilvpnilvunil	new	throttle	frequent
 La-7	throttle_down_button	d1033pnilu1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Down (key command, held)
 MiG-29-Fulcrum	throttle_up_button	d1032pnilu1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Smoothly (Both) - Increase (key command, held: a throttle without a lever, e.g. a gamepad)
 MiG-29-Fulcrum	throttle_down_button	d1033pnilu1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Smoothly (Both) - Decrease (key command, held)
+A-10C II_easy	throttle_up_button	d1032pnilu1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Common Up (key command, held: a throttle without a lever, e.g. a gamepad)
+A-10C II_easy	throttle_down_button	d1033pnilu1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Common Down (key command, held)
+A-10C_easy	throttle_up_button	d1032pnilu1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Common Up (key command, held: a throttle without a lever, e.g. a gamepad)
+A-10C_easy	throttle_down_button	d1033pnilu1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Common Down (key command, held)
+A-4E-C	throttle_up_button	d10312pnilu10312cdnilvd1vpnilvu0	new	throttle	frequent	throttle: Throttle Position Continuous - Increase (Custom Throttle Rate) (key command, held: a throttle without a lever, e.g. a gamepad)
+A-4E-C	throttle_down_button	d10312pnilu10312cdnilvd-1vpnilvu0	new	throttle	frequent	throttle: Throttle Position Continuous - Decrease (Custom Throttle Rate) (key command, held)
+A-4E-C	pitch	a2001cdnil	new	stick	constant	stick: pitch axis
+A-4E-C	roll	a2002cdnil	new	stick	constant	stick: roll axis
+A-4E-C	rudder	a2003cdnil	new	pedals	constant	rudder pedals axis
+A-4E-C	throttlerightnonab	a2004cdnil	new	throttle	constant	engine throttle axis
+A-4E-C	wheelbrakeleftanalog	a3163cdnil	new	pedals	constant	left wheel brake axis (rudder pedal toe)
+A-4E-C	wheelbrakerightanalog	a3164cdnil	new	pedals	constant	right wheel brake axis (rudder pedal toe)
+A-4E-C	wheelbrakesanalog	a3124cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")
+A-4E-C	zoom	a2012cdnil	new	none	occasional	zoom view
+A-4E-C	view_look_horizontal	a2010cdnil	new	throttle	occasional	view: absolute camera horizontal view axis (mini stick, head tracking fallback)
+A-4E-C	view_look_vertical	a2011cdnil	new	throttle	occasional	view: absolute camera vertical view axis
+A-4E-C	trigger2ndstage	d10016pnilu10017cdnilvdnilvpnilvunil	new	stick	constant	stick: gun-rocket trigger
+A-4E-C	launchweapon	d10018pnilu10019cdnilvdnilvpnilvunil	new	stick	frequent	stick: bomb release button
+A-4E-C	trim_nosedown	dnilp10114u10119cdnilvdnilvpnilvunil	new	stick	constant	stick: trim switch NOSE DOWN
+A-4E-C	trimnoseup	dnilp10113u10119cdnilvdnilvpnilvunil	new	stick	constant	stick: trim switch NOSE UP
+A-4E-C	trimleft	dnilp10115u10119cdnilvdnilvpnilvunil	new	stick	constant	stick: trim switch LEFT WING DOWN
+A-4E-C	trimright	dnilp10116u10119cdnilvdnilvpnilvunil	new	stick	constant	stick: trim switch RIGHT WING DOWN
+A-4E-C	trimrudderleft	dnilp10117u10119cdnilvdnilvpnilvunil	new	throttle	frequent	throttle panel: rudder trim switch LEFT
+A-4E-C	trimrudderright	dnilp10118u10119cdnilvdnilvpnilvunil	new	throttle	frequent	throttle panel: rudder trim switch RIGHT
+A-4E-C	wheelbrakes_button	d10007pnilu10008cdnilvdnilvpnilvunil	new	stick	frequent	wheel brakes while held ("Wheel Brake - ON else OFF"), when there are no toe brakes
+A-4E-C	wheelbrakeleft_button	d10003pnilu10004cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left - ON else OFF"): differential braking without toe brakes
+A-4E-C	wheelbrakeright_button	d10005pnilu10006cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right - ON else OFF"): differential braking without toe brakes
+A-4E-C	airbakeextend	d147pnilunilcdnilvdnilvpnilvunil	new	throttle	frequent	throttle grip: speedbrake switch OPEN
+A-4E-C	airbrakeretract	d148pnilunilcdnilvdnilvpnilvunil	new	throttle	frequent	throttle grip: speedbrake switch CLOSE
+A-4E-C	airbrake_toggle	d73pnilunilcdnilvdnilvpnilvunil	new	throttle	frequent	throttle grip: speedbrake switch OPEN/CLOSE
+A-4E-C	flapsdown	d145pnilunilcdnilvdnilvpnilvunil	new	panel	frequent	throttle panel: flap handle DOWN
+A-4E-C	flapsup	d146pnilunilcdnilvdnilvpnilvunil	new	panel	frequent	throttle panel: flap handle UP
+A-4E-C	flaps_toggle	d72pnilunilcdnilvdnilvpnilvunil	new	panel	frequent	throttle panel: flap handle UP/DOWN
+A-4E-C	gearout	d431pnilunilcdnilvdnilvpnilvunil	new	panel	frequent	landing gear handle DOWN
+A-4E-C	gearin	d430pnilunilcdnilvdnilvpnilvunil	new	panel	frequent	landing gear handle UP
+A-4E-C	gear_toggle	d68pnilunilcdnilvdnilvpnilvunil	new	panel	frequent	landing gear handle UP/DOWN
+A-4E-C	tailhook_down	d10044pnilunilcdnilvdnilvpnilvunil	new	panel	occasional	arresting hook handle DOWN
+A-4E-C	tailhook_up	d10043pnilunilcdnilvdnilvpnilvunil	new	panel	occasional	arresting hook handle UP
+A-4E-C	tailhook_toggle	d10042pnilunilcdnilvdnilvpnilvunil	new	panel	occasional	arresting hook handle UP/DOWN
+A-4E-C	canopy_open	d10292pnilunilcdnilvdnilvpnilvunil	new	panel	frequent	left console: canopy lever OPEN
+A-4E-C	canopy_close	d10293pnilunilcdnilvdnilvpnilvunil	new	panel	frequent	left console: canopy lever CLOSE
+A-4E-C	master_arm_on	d3002pnilunilcd3vd1vpnilvunil	new	panel	frequent	armament panel: master armament switch ON
+A-4E-C	master_arm_off	d3002pnilunilcd3vd0vpnilvunil	new	panel	frequent	armament panel: master armament switch OFF
+A-4E-C	master_arm_toggle	d10020pnilunilcdnilvdnilvpnilvunil	new	panel	frequent	armament panel: master armament switch ON/OFF
+A-4E-C	cms_aft_panic_or_just_chaff	d10139pnilunilcdnilvdnilvpnilvunil	new	throttle	frequent	JATO firing button (ALE-29A chaff burst)
+A-4E-C	cms_fwd_start_program_or_just_flare	d3107pnilu3107cd32vd1vpnilvu0	new	panel	frequent	ALE-29A chaff AUTO pushbutton (salvo program)
+A-4E-C	comm1_up	d10002pnilunilcdnilvdnilvpnilvunil	new	throttle	constant	throttle grip: radio microphone push to talk
+A-4E-C	comm2_down	d10281pnilu10281cdnilvd1vpnilvu0	new	throttle	frequent	throttle grip: radio microphone push to talk (VOIP variant)
+A-4E-C	easycomms	d179pnilunilcdnilvdnilvpnilvunil	new	none	frequent	communication menu
+A-4E-C	eject	d83pnilunilcdnilvdnilvpnilvunil	new	panel	occasional	alternate ejection handle (3 times)
+A-4E-C	kneeboard_toggle	d1587pnilunilcdnilvdnilvpnilvunil	new	none	frequent	kneeboard on/off
+A-4E-C	view_snap_forward	dnilp30u209cdnilvdnilvpnilvunil	new	throttle	frequent	view: look up (hat, held; looking around without head tracking)
+A-4E-C	view_snap_back	dnilp31u209cdnilvdnilvpnilvunil	new	throttle	frequent	view: look down (hat, held)
+A-4E-C	view_snap_left	dnilp28u209cdnilvdnilvpnilvunil	new	throttle	frequent	view: look left (hat, held)
+A-4E-C	view_snap_right	dnilp29u209cdnilvdnilvpnilvunil	new	throttle	frequent	view: look right (hat, held)
+A-4E-C	nvg_bright	d841pnilunilcdnilvdnilvpnilvunil	new	none	occasional	NVG gain decrease
+A-4E-C	nvg_bright_2	d840pnilunilcdnilvdnilvpnilvunil	new	none	occasional	NVG gain increase
+AH-64D_BLK_II_CPG	throttle_up_button	d631pnilu839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective - Up (key command, held: a collective without a lever, e.g. a gamepad)
+AH-64D_BLK_II_CPG	throttle_down_button	d632pnilu839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective - Down (key command, held)
+AH-64D_BLK_II_PLT	throttle_up_button	d631pnilu839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective - Up (key command, held: a collective without a lever, e.g. a gamepad)
+AH-64D_BLK_II_PLT	throttle_down_button	d632pnilu839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective - Down (key command, held)
+AJS37	throttle_up_button	d3302pnilu3302cd18vd1vpnilvu0	new	throttle	frequent	throttle: Throttle up (key command, held: a throttle without a lever, e.g. a gamepad)
+AJS37	throttle_down_button	d3301pnilu3301cd18vd1vpnilvu0	new	throttle	frequent	throttle: Throttle down (key command, held)
+AV8BNA	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle UP (key command, held: a throttle without a lever, e.g. a gamepad)
+AV8BNA	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle DOWN (key command, held)
+Bf-109K-4	throttle_up_button	dnilp3004unilcd5vdnilvp1vunil	new	throttle	frequent	throttle: Throttle INCREASE (key command, held: a throttle without a lever, e.g. a gamepad)
+Bf-109K-4	throttle_down_button	dnilp3004unilcd5vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle DECREASE (key command, held)
+Bf-109K-4_easy	throttle_up_button	dnilp3004unilcd5vdnilvp1vunil	new	throttle	frequent	throttle: Throttle INCREASE (key command, held: a throttle without a lever, e.g. a gamepad)
+Bf-109K-4_easy	throttle_down_button	dnilp3004unilcd5vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle DECREASE (key command, held)
+C-101CC	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+C-101CC	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+C-101EB	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+C-101EB	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+CH-47F	throttle_up_button	d631pnilu839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Flight COLLECTIVE UP (key command, held: a collective without a lever, e.g. a gamepad)
+CH-47F	throttle_down_button	d632pnilu839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Flight COLLECTIVE DOWN (key command, held)
+Christen Eagle II	throttle_up_button	dnilp1032unilcdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+Christen Eagle II	throttle_down_button	dnilp1033unilcdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+F-104G	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+F-104G	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+F-14	throttle_up_button	dnilp1032u1034cdnilvdnilvp1vunil	new	throttle	frequent	throttle: Throttle Lever - UP (key command, held: a throttle without a lever, e.g. a gamepad)
+F-14	throttle_down_button	dnilp1033u1034cdnilvdnilvp1vunil	new	throttle	frequent	throttle: Throttle Lever - DOWN (key command, held)
+F-15C	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+F-15C	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+F-15E	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Smoothly (Both) - Increase (key command, held: a throttle without a lever, e.g. a gamepad)
+F-15E	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Smoothly (Both) - Decrease (key command, held)
+F-15E_WSO	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Smoothly (Both) - Increase (key command, held: a throttle without a lever, e.g. a gamepad)
+F-15E_WSO	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Smoothly (Both) - Decrease (key command, held)
+F-4E-45MC	throttle_up_button	dnilp1032u1037cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+F-4E-45MC	throttle_down_button	dnilp1033u1037cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+F-4E-45MC_WSO	throttle_up_button	dnilp1032u1037cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+F-4E-45MC_WSO	throttle_down_button	dnilp1033u1037cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+F-5E-3_easy	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Up (key command, held: a throttle without a lever, e.g. a gamepad)
+F-5E-3_easy	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Down (key command, held)
+F-86F Sabre	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Up (key command, held: a throttle without a lever, e.g. a gamepad)
+F-86F Sabre	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Down (key command, held)
+F-86F	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Up (key command, held: a throttle without a lever, e.g. a gamepad)
+F-86F	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Down (key command, held)
+F-86F_easy	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Up (key command, held: a throttle without a lever, e.g. a gamepad)
+F-86F_easy	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Down (key command, held)
+F4U-1D	throttle_up_button	dnilp3237unilcd3vdnilvp0.002vunil	new	throttle	frequent	throttle: Throttle + (key command, held: a throttle without a lever, e.g. a gamepad)
+F4U-1D	throttle_down_button	dnilp3238unilcd3vdnilvp-0.002vunil	new	throttle	frequent	throttle: Throttle - (key command, held)
+FW-190A8	throttle_up_button	dnilp3002unilcd2vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Increase (key command, held: a throttle without a lever, e.g. a gamepad)
+FW-190A8	throttle_down_button	dnilp3002unilcd2vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Decrease (key command, held)
+FW-190A8_easy	throttle_up_button	dnilp3002unilcd2vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Increase (key command, held: a throttle without a lever, e.g. a gamepad)
+FW-190A8_easy	throttle_down_button	dnilp3002unilcd2vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Decrease (key command, held)
+FW-190D9	throttle_up_button	dnilp3002unilcd2vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Increase (key command, held: a throttle without a lever, e.g. a gamepad)
+FW-190D9	throttle_down_button	dnilp3002unilcd2vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Decrease (key command, held)
+FW-190D9_easy	throttle_up_button	dnilp3002unilcd2vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Increase (key command, held: a throttle without a lever, e.g. a gamepad)
+FW-190D9_easy	throttle_down_button	dnilp3002unilcd2vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Decrease (key command, held)
+J-11A	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+J-11A	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+JF-17	throttle_up_button	dnilp10015unilcdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+JF-17	throttle_down_button	dnilp10016unilcdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+Ka-50 III	throttle_up_button	d631p631u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective up (key command, held: a collective without a lever, e.g. a gamepad)
+Ka-50 III	throttle_down_button	d632p632u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective down (key command, held)
+L-39C	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Up (key command, held: a throttle without a lever, e.g. a gamepad)
+L-39C	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Down (key command, held)
+L-39ZA	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Up (key command, held: a throttle without a lever, e.g. a gamepad)
+L-39ZA	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Down (key command, held)
+M-2000C	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle UP (key command, held: a throttle without a lever, e.g. a gamepad)
+M-2000C	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle DOWN (key command, held)
+MB-339A	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+MB-339A	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+MB-339APAN	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+MB-339APAN	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+Mi-24P_operator	throttle_up_button	d631p631u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective - Up (key command, held: a collective without a lever, e.g. a gamepad)
+Mi-24P_operator	throttle_down_button	d632p632u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective - Down (key command, held)
+Mi-24P_pilot	throttle_up_button	d631p631u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective - Up (key command, held: a collective without a lever, e.g. a gamepad)
+Mi-24P_pilot	throttle_down_button	d632p632u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective - Down (key command, held)
+MiG-15bis	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Up (key command, held: a throttle without a lever, e.g. a gamepad)
+MiG-15bis	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Down (key command, held)
+MiG-15bis_easy	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Up (key command, held: a throttle without a lever, e.g. a gamepad)
+MiG-15bis_easy	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Thrust Smoothly Down (key command, held)
+MiG-19P	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Smoothly (Both) - Increase (key command, held: a throttle without a lever, e.g. a gamepad)
+MiG-19P	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Smoothly (Both) - Decrease (key command, held)
+MiG-19P_easy	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Levers - UP (key command, held: a throttle without a lever, e.g. a gamepad)
+MiG-19P_easy	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Levers - DOWN (key command, held)
+MiG-21Bis	throttle_up_button	d1035pnilu1037cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+MiG-21Bis	throttle_down_button	d1036pnilu1037cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+Mirage-F1BE	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+Mirage-F1BE	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+Mirage-F1CE	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+Mirage-F1CE	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+Mirage-F1EE	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+Mirage-F1EE	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+Mirage-F1M-EE	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+Mirage-F1M-EE	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+MosquitoFBMkVI	throttle_up_button	dnilp3027unilcd3vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+MosquitoFBMkVI	throttle_down_button	dnilp3027unilcd3vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+MosquitoFBMkVI_easy	throttle_up_button	dnilp3027unilcd3vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Levers - UP (key command, held: a throttle without a lever, e.g. a gamepad)
+MosquitoFBMkVI_easy	throttle_down_button	dnilp3027unilcd3vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Levers - DOWN (key command, held)
+OH-58D Copilot	throttle_up_button	dnilp3021unilcd1vdnilvp1vunil	new	collective	frequent	collective: Collective - INCREASE (key command, held: a collective without a lever, e.g. a gamepad)
+OH-58D Copilot	throttle_down_button	dnilp3021unilcd1vdnilvp-1vunil	new	collective	frequent	collective: Collective - DECREASE (key command, held)
+OH-58D Pilot	throttle_up_button	dnilp3021unilcd1vdnilvp1vunil	new	collective	frequent	collective: Collective - INCREASE (key command, held: a collective without a lever, e.g. a gamepad)
+OH-58D Pilot	throttle_down_button	dnilp3021unilcd1vdnilvp-1vunil	new	collective	frequent	collective: Collective - DECREASE (key command, held)
+P-47D-30	throttle_up_button	dnilp3004unilcd3vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+P-47D-30	throttle_down_button	dnilp3004unilcd3vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+P-47D-30_easy	throttle_up_button	dnilp3004unilcd3vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Levers - UP (key command, held: a throttle without a lever, e.g. a gamepad)
+P-47D-30_easy	throttle_down_button	dnilp3004unilcd3vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Levers - DOWN (key command, held)
+P-51D-30-NA	throttle_up_button	dnilp3023unilcd5vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Levers - UP (key command, held: a throttle without a lever, e.g. a gamepad)
+P-51D-30-NA	throttle_down_button	dnilp3023unilcd5vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Levers - DOWN (key command, held)
+P-51D-30-NA_easy	throttle_up_button	dnilp3023unilcd5vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Levers - UP (key command, held: a throttle without a lever, e.g. a gamepad)
+P-51D-30-NA_easy	throttle_down_button	dnilp3023unilcd5vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Levers - DOWN (key command, held)
+P-51D	throttle_up_button	dnilp3023unilcd5vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+P-51D	throttle_down_button	dnilp3023unilcd5vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+SA342 Copilot	throttle_up_button	dnilp631u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective up (key command, held: a collective without a lever, e.g. a gamepad)
+SA342 Copilot	throttle_down_button	dnilp632u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective down (key command, held)
+SA342 Pilot	throttle_up_button	dnilp631u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective up (key command, held: a collective without a lever, e.g. a gamepad)
+SA342 Pilot	throttle_down_button	dnilp632u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective down (key command, held)
+SA342	throttle_up_button	dnilp631u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective up (key command, held: a collective without a lever, e.g. a gamepad)
+SA342	throttle_down_button	dnilp632u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective down (key command, held)
+SpitfireLFMkIX	throttle_up_button	dnilp3004unilcd2vdnilvp1vunil	new	throttle	frequent	throttle: Throttle INCREASE (key command, held: a throttle without a lever, e.g. a gamepad)
+SpitfireLFMkIX	throttle_down_button	dnilp3004unilcd2vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle DECREASE (key command, held)
+SpitfireLFMkIXCW	throttle_up_button	dnilp3004unilcd2vdnilvp1vunil	new	throttle	frequent	throttle: Throttle INCREASE (key command, held: a throttle without a lever, e.g. a gamepad)
+SpitfireLFMkIXCW	throttle_down_button	dnilp3004unilcd2vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle DECREASE (key command, held)
+SpitfireLFMkIXCW_easy	throttle_up_button	dnilp3004unilcd2vdnilvp1vunil	new	throttle	frequent	throttle: Throttle INCREASE (key command, held: a throttle without a lever, e.g. a gamepad)
+SpitfireLFMkIXCW_easy	throttle_down_button	dnilp3004unilcd2vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle DECREASE (key command, held)
+SpitfireLFMkIX_easy	throttle_up_button	dnilp3004unilcd2vdnilvp1vunil	new	throttle	frequent	throttle: Throttle INCREASE (key command, held: a throttle without a lever, e.g. a gamepad)
+SpitfireLFMkIX_easy	throttle_down_button	dnilp3004unilcd2vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle DECREASE (key command, held)
+TF-51D	throttle_up_button	dnilp3023unilcd5vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+TF-51D	throttle_down_button	dnilp3023unilcd5vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+TF-51D_easy	throttle_up_button	dnilp3023unilcd5vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Levers - UP (key command, held: a throttle without a lever, e.g. a gamepad)
+TF-51D_easy	throttle_down_button	dnilp3023unilcd5vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Levers - DOWN (key command, held)
+UH-1H	throttle_up_button	d631p631u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective up (key command, held: a collective without a lever, e.g. a gamepad)
+UH-1H	throttle_down_button	d632p632u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective down (key command, held)
+UH-1H_easy	throttle_up_button	d631p631u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective up (key command, held: a collective without a lever, e.g. a gamepad)
+UH-1H_easy	throttle_down_button	d632p632u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective down (key command, held)
+Yak-52	throttle_up_button	dnilp3017unilcd3vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Lever, INCREASE (key command, held: a throttle without a lever, e.g. a gamepad)
+Yak-52	throttle_down_button	dnilp3017unilcd3vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Lever, DECREASE (key command, held)
+Yak-52_easy	throttle_up_button	dnilp3017unilcd3vdnilvp1vunil	new	throttle	frequent	throttle: Throttle Lever, INCREASE (key command, held: a throttle without a lever, e.g. a gamepad)
+Yak-52_easy	throttle_down_button	dnilp3017unilcd3vdnilvp-1vunil	new	throttle	frequent	throttle: Throttle Lever, DECREASE (key command, held)
+a-10a	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+a-10a	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+ka-50	throttle_up_button	d631p631u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective up (key command, held: a collective without a lever, e.g. a gamepad)
+ka-50	throttle_down_button	d632p632u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective down (key command, held)
+ka-50_easy	throttle_up_button	d631p631u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective up (key command, held: a collective without a lever, e.g. a gamepad)
+ka-50_easy	throttle_down_button	d632p632u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective down (key command, held)
+mi-8mt	throttle_up_button	d631p631u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective - Up (key command, held: a collective without a lever, e.g. a gamepad)
+mi-8mt	throttle_down_button	d632p632u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective - Down (key command, held)
+mi-8mt_easy	throttle_up_button	d631p631u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective up (key command, held: a collective without a lever, e.g. a gamepad)
+mi-8mt_easy	throttle_down_button	d632p632u839cdnilvdnilvpnilvunil	new	collective	frequent	collective: Collective down (key command, held)
+mig-29	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+mig-29	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+mig-29c	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+mig-29c	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+mig-29g	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+mig-29g	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+su-25	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+su-25	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+su-25T	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+su-25T	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+su-27	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+su-27	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
+su-33	throttle_up_button	dnilp1032u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Up (key command, held: a throttle without a lever, e.g. a gamepad)
+su-33	throttle_down_button	dnilp1033u1034cdnilvdnilvpnilvunil	new	throttle	frequent	throttle: Throttle Down (key command, held)
 A-10C II	wheelbrakeleft_button	d961pnilu962cdnilvdnilvpnilvunil	new	stick	frequent	left wheel brake while held ("Wheel Brake Left On/Off"): differential braking without toe brakes
 A-10C II	wheelbrakeright_button	d963pnilu964cdnilvdnilvpnilvunil	new	stick	frequent	right wheel brake while held ("Wheel Brake Right On/Off"): differential braking without toe brakes
 A-10C II	wheelbrakesanalog	a2101cdnil	new	pedals	frequent	both wheel brakes on one axis ("Wheel Brake")

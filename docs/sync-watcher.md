@@ -38,7 +38,9 @@ over (Settings > Run in the background): **Start with Windows (in the tray)** an
    profile (the loaded profile is never touched) and compares it with the profile. No changes (only formatting, or only
    things JoyPro does not manage): the new state is accepted silently. Otherwise a dialog lists the changes.
 5. **The dialog**: one line per change with a tick box and a choice: one of the candidate relations, *(new relation)*
-   with an editable name, or *(ignore)*. **All** / **None** above the list (2.7.11, `SelectAllGameChangesCommand`,
+   with an editable name, or *(ignore)*. A bind moved to another input (2.7.17) asks first: **The whole relation '...'**
+   or **Only ...** with the aircraft's name (then the relation list), each with a line saying what it does (see "Moved binds" under
+   [What counts as a change](#what-counts-as-a-change)). **All** / **None** above the list (2.7.11, `SelectAllGameChangesCommand`,
    `SelectNoGameChangesCommand`) tick or untick every change; **Take over** sends the unticked ones as `ignore`. It comes with a notice in the window ("A game changed its controls", an
    information, not a warning); when JoyPro's window is not the active one (the user is on the desktop or already in
    another program), its taskbar button flashes until the user switches to it. The focus is never taken. Under the title
@@ -247,11 +249,35 @@ Only binds and axis tuning JoyPro manages:
 |---|---|---|
 | `added` | the game binds an action to a device/input/modifiers the profile does not have for it | a relation that binds that input in this game (or holds the action), a new relation, ignore |
 | `removed` | a bind the profile has (and the file had) is gone | the relation that holds it (the action leaves it; DCS: only that aircraft), ignore |
+| `moved` (2.7.17) | the same action of the same aircraft (DCS) or game left one input for another: one bind gone, one new | **the whole relation** that had the old input (`relation`: it is rebound to the new input, so every aircraft and game of it moves along), **only this aircraft** (`only`: it leaves the relation and joins the relation on the new input, or a new one, as `removed` + `added` did before), ignore |
 | `changed-tuning` | an axis' dead zone, saturation, curve, invert or game parameter changed | the relation (gets the value as its game tuning; DCS: the aircraft's, or the base when the relation only flies that aircraft), a new relation (the axis moves there), ignore |
 | `changed-modifiers` | same action and input, other modifiers | the relation (its modifiers change for all its games), another relation with these modifiers or a new one (the action moves), ignore |
 | `changed-setting` | a game-wide setting the profile holds for the game (`ffb set --device *`) has another value in the game | take over (the value becomes the profile's setting for the game), ignore |
 
 A relation that is rebound by a choice ("now bound to ...") changes for every game it has, as everywhere in JoyPro.
+
+**Moved binds** (2.7.17). Up to 2.7.16 a bind moved in the game (F-16 gear from JOY_BTN5 to JOY_BTN7 in the DCS
+menu) came as `removed` + `added`: the F-16 left the relation "Gear", the other aircraft stayed on JOY_BTN5. Now a
+pair of one removed and one added bind of the same action in the same aircraft (or game, for games without aircraft)
+is one `moved` line (an action with several binds gone or new there stays `removed` + `added`; same input with other
+modifiers stays `changed-modifiers`). The line asks:
+
+- **The whole relation 'Gear'** (`relation`): the relation is rebound to the new input; every aircraft and game of it
+  moves along (the line lists them). An axis keeps its tuning unless the game changed it too.
+- **Only F-16C_50** (`only`): the aircraft leaves the relation; the action joins the relation on the new input (the
+  rule of an `added` bind) or a new relation with the name in the row; the others stay on the old input.
+
+Preselected: the whole relation, unless the game shows another aircraft of the relation that did not move along (DCS:
+an aircraft whose file changed too and that is still on the old input or on yet another one: "In the game, FA-18C_hornet
+did not move along.") or the new input is used by another relation (its main input or an extra input of multi-bind)
+in some other aircraft or game of the relation ("Stick JOY_BTN7 is already used by 'Hook' in FA-18C_hornet. Moving the
+whole relation would bind two relations to it there."); then only this aircraft. Nothing is double-bound without the
+user's choice: taking the whole relation over onto such an input works as any relation rebind (both relations fire
+there, Check lists it under conflicts) and `sync apply` says so in its warnings. A relation that only this aircraft
+(game) uses has the one choice, the relation moves (the dialog shows a sentence instead of the question): for a game
+without aircraft that is every relation of that game alone, as for Nuclear Option's Fire. Several aircraft moved to
+the same new input with `only` into a new relation share it, as new binds do. Tests: `smoke\sync.ps1` ("a button
+moved in the game for one aircraft", "moved back", Nuclear Option), GUI `GameSyncMoveTests`.
 Game-wide settings count only for the keys the profile holds for the game (those JoyPro writes), compared rounded to 4
 decimals and against the baseline (IL-2 writes 0.333 as 0.33: no change). They are read from: War Thunder `settings{}`
 and the other blocks of machine.blk, Falcon BMS (`Falcon BMS User.cfg`, `Feedback.ini`, the pilot file), Star Citizen
@@ -304,18 +330,26 @@ engine --profile <p> sync pending --game <id> [--path <config>]
   record (about 150 ms for every game on a PC with 18 games installed).
 - `diff` JSON: `{ Game, DisplayName, ConfigPath, Tracked, Baseline, Planes, ProfileBinds, FileBinds, Changes: [{ Id,
   Kind, Game, Plane, ActionId, ActionTitle, IsAxis, Device, Input, Modifiers, ModifierStrings, OldModifiers, OldTuning,
-  NewTuning, Relations, Candidates, Suggested, NewRelationName, SettingKey, SettingLabel, OldValue, NewValue,
-  Description }], Warnings, Errors }` (OldValue / NewValue only for `changed-setting`). Without `--path` and `--game`
+  NewTuning, Relations, Candidates, Suggested, NewRelationName, SettingKey, SettingLabel, OldValue, NewValue, OldDevice,
+  OldInput, PlaneLabel, MoveScopes, MoveScope, OnlyTarget, MoveAlong, MoveKept, MoveConflicts: [{ Relation, Places }],
+  Description }], Warnings, Errors }` (OldValue / NewValue only for `changed-setting`; the Move* fields, OldDevice and
+  OldInput only for `moved`: `Relations[0]` is the relation that had the old input, `MoveScopes` `["relation", "only"]`
+  or `["relation"]` (nothing else uses it), `MoveScope` the preselection, `OnlyTarget` where `only` goes (a relation
+  or `new`), `MoveAlong` the relation's other aircraft / games, `MoveKept` the changed aircraft that did not move
+  along, `MoveConflicts` the relations already on the new input in some of them; `PlaneLabel` the aircraft or the
+  game's name). Without `--path` and `--game`
   status may list a game more than once, one entry per config. `Candidates`: the
   relations that hold the bind (removed / changed), the relation an added bind joins, then those that bind the device +
   input + modifiers in this game, then those that hold the action. `Suggested`: the relation to preselect, `new` or
-  `ignore`. An added bind joins the relation of any game or aircraft that uses exactly that input with those modifiers,
+  `ignore` (`moved`: the relation itself for the whole relation, else `OnlyTarget`). An added bind joins the relation of any game or aircraft that uses exactly that input with those modifiers,
   unless the aircraft is bound there to another action (`EngineDcsImport.RelationToJoin`, the same rule as the DCS
   import's "add to my profile" and `relations item move-to-input`); `new` only when no relation can take it (2.4.2;
   up to 2.4.1 only this game's relations of the aircraft whose files changed counted). The ids are stable as
   long as the file and the profile do not change.
-- `apply --choices`: `{ "Choices": [ { "Id": "c...", "Target": "<relation>" | "new" | "apply" (settings) | "ignore", "Name": "<new
-  relation name>" } ] }` (or the bare list). Changes not listed are ignored. Afterwards the config counts as known, so
+- `apply --choices`: `{ "Choices": [ { "Id": "c...", "Target": "<relation>" | "new" | "relation" | "only" | "apply" (settings) | "ignore", "Name": "<new
+  relation name>" } ] }` (or the bare list). `moved`: `relation` (or the relation's own name) rebinds the whole relation,
+  `only` (also `only-aircraft`) takes this aircraft to `OnlyTarget` (`new`: with `Name`), another relation's name or
+  `new` take it there; `relation` also works for `changed-modifiers` (the relation's modifiers change). Changes not listed are ignored. Afterwards the config counts as known, so
   ignored changes are not offered again. Output: `{ Game, ConfigPath, Applied, Ignored, NewRelations,
   ChangedRelations, Fingerprint, Steps, Warnings }`.
 - `accept`: the current state counts as known; nothing is imported.

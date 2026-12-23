@@ -89,7 +89,8 @@ the response curve; Star Citizen: the axis's options), so you see the same curve
   (TMS on the TMS hat, gear on the gear lever, trim on the trim hat). Preview first, **Apply** changes, Ctrl+Z
   undoes it. Options: **Keep my layout**, **Re-assign bound relations**, **Only the selected relations**, how many
   modifiers at most, a mode switch for combat phases, devices that are not connected (**Search Catalog**, **Add**).
-  Reference: [[doc:auto-assign]].
+  A game controller you fly with gets the controller style of [[page:gui/settings.html#game-controllers|Settings > Game
+  controllers]]. Reference: [[doc:auto-assign]].
 - **Lay out with AI...**: say in words how you like your controls ("throttle and left-hand stick, trim on the hat,
   curves softer for helis"); JoyPro shows every change it would make, ticked, before **Apply**. Works without the
   optional AI model for English phrases like the examples. Reference: [[doc:layout-with-ai]].

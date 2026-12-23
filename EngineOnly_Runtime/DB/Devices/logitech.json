@@ -2490,10 +2490,12 @@
     ],
     "names": [
      "Pro Flight Rudder Pedals",
-     "Saitek Pro Flight Rudder Pedals"
+     "Saitek Pro Flight Rudder Pedals",
+     "Flight Rudder Pedals"
     ],
-    "note": "Rudder + two toe brakes. X = left toe brake, Y = right toe brake, RZ = rudder (EDRefCard map; FlightGear map: axes 0/1 = left/right brake, rudder = Windows axis 3)."
+    "note": "Rudder + two toe brakes; sold today by Logitech G as \"Flight Rudder Pedals\" (same hardware; Windows may then call it \"Flight Rudder Pedals\"). X = left toe brake, Y = right toe brake, RZ = rudder (EDRefCard map; FlightGear map: axes 0/1 = left/right brake, rudder = Windows axis 3)."
    },
+   "image": "https://resource.logitechg.com/w_544,h_466,ar_7:6,c_pad,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/gaming/en/products/flight-rudder-pedals/flight-rudder-pedals-gallery-1.png",
    "productUrl": "https://www.logitechg.com/en-ae/products/flight/flight-simulator-rudder-pedals.html",
    "sources": [
     "https://devicehunt.com/view/type/usb/vendor/06A3",

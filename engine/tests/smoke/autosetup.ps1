@@ -39,7 +39,11 @@ try {
     $asRegression = Join-Path $asDir "setup-eval-regression.tsv"
     Copy-Item -Path (Join-Path $engineDir "tests\fixtures\setup-eval-regression.tsv") -Destination $asRegression
     $asRegressionCount = @(Get-Content -Path $asRegression | Where-Object { $_.Trim().Length -gt 0 -and -not $_.StartsWith("#") }).Count
-    $asEval = Run-Engine @("setup", "eval", "--random", "6", "--regression-file", $asRegression,
+    # (the gamepad stage, docs/gamepad-layout.md: 5 fixed + 4 random gamepad setups of the same seed + its regression set, a copy too)
+    $asPadRegression = Join-Path $asDir "setup-eval-gamepad-regression.tsv"
+    Copy-Item -Path (Join-Path $engineDir "tests\fixtures\setup-eval-gamepad-regression.tsv") -Destination $asPadRegression
+    $asPadRegressionCount = @(Get-Content -Path $asPadRegression | Where-Object { $_.Trim().Length -gt 0 -and -not $_.StartsWith("#") }).Count
+    $asEval = Run-Engine @("setup", "eval", "--random", "6", "--regression-file", $asRegression, "--gamepad-regression-file", $asPadRegression, "--min-gamepad-hard-pass", "95",
         "--games", "StarCitizen,EliteDangerous,WarThunder,MSFS2024,IL2Game,XPlane12,FalconBMS",
         "--families", "F-16C_50,FA-18C_hornet,A-10C II,AH-64D_BLK_II_PLT,UH-1H,P-51D", "--no-stress", "--no-pipeline", "--no-persona",
         "--out-dir", $asEvalDir,
@@ -54,6 +58,13 @@ try {
     $asResults = Get-Content -Path (Join-Path $asEvalDir "results.json") -Raw | ConvertFrom-Json
     Assert-True (@($asResults.Rows).Count -eq (26 + $asRegressionCount) * 13) ("setup eval should score " + (26 + $asRegressionCount) + " setups (20 popular, 6 random, the regression set) x 13 targets, got " + @($asResults.Rows).Count + " rows.")
     Assert-True ($asResults.Seed -gt 0) "results.json carries no seed."
+    Assert-True (@($asResults.GamepadRows).Count -eq (9 + $asPadRegressionCount) * 13) ("the gamepad stage should score " + (9 + $asPadRegressionCount) + " gamepad setups x 13 targets, got " + @($asResults.GamepadRows).Count + " rows.")
+    Assert-True (Test-Path (Join-Path $asEvalDir "gamepad.md")) "setup eval wrote no gamepad.md (the per-game gamepad table)."
+    Assert-Match $asEval.Output "(?m)^Gamepad \(seed \d+, " ("setup eval did not report the gamepad stage: " + $asEval.Output)
+    foreach ($asPadSetup in @("pad-xbox", "pad-dualsense")) {
+        $asPadF16 = @($asResults.GamepadRows | Where-Object { $_.Setup -eq $asPadSetup -and $_.Target -eq "DCS:F-16C_50" })[0]
+        Assert-True ($null -ne $asPadF16 -and $asPadF16.HardPass) ($asPadSetup + " alone in the F-16 must pass every hard gate: " + (@($asPadF16.Gates | Where-Object { $_.Status -eq "fail" } | ForEach-Object { $_.Gate + " (" + $_.Detail + ")" }) -join "; "))
+    }
     # Hard gates (measured 2026-11-14 after fix round 3: 82.9 % of these rows, popular 87.1 %, typical DCS hangar 63.1 %, no destructive binding; no popular setup may lose the gun, the brakes or the throttle): the
     # gun on the trigger, both brakes or the brake button, rudder on the pedals, throttle on a lever, nothing on a detent.
     $asWarthogF16 = @($asResults.Rows | Where-Object { $_.Setup -eq "warthog-tfrp" -and $_.Target -eq "DCS:F-16C_50" })[0]
@@ -90,6 +101,17 @@ try {
     $asAxesLine = [regex]::Match($asAxes.Output, "(?m)^Wizard flight axes \(pitch, roll, throttle on stick \+ throttle setups\): (\d+) of (\d+) reached in (\d+) rows")
     Assert-True ($asAxesLine.Success -and $asAxesLine.Groups[1].Value -eq $asAxesLine.Groups[2].Value -and [int]$asAxesLine.Groups[3].Value -ge 3 * 33) ("setup eval did not check the wizard games' flight axes: " + $asAxes.Output)
 
+    # --- Per-module audit (setup audit 2026-12-22, docs/auto-setup-eval.md#per-target-audit): the modules whose single-stage
+    # trigger, wheel brake, twin slider or pad throttle failed before pass every hard gate on the small sticks, the Xbox pad and
+    # a stick + throttle; the small-stick held-shift layers keep their time-critical share above the old plan's. ----------
+    $asAuditDir = Join-Path $asDir "module-audit"
+    $asAudit = Run-Engine @("setup", "eval", "--setups", "gamepad,stick-only,tflight-hotas4,t16000m-fcs,t16000m-only,x45", "--random", "0", "--no-regression", "--gamepad-random", "0",
+        "--games", "StarCitizen", "--dcs-modules", "F-86F Sabre,su-25,SA342,Mi-24P_pilot,mi-8mt_easy,I-16,A-4E-C,MiG-15bis_easy,MiG-19P_easy,MosquitoFBMkVI,P-47D-30,F-14,F-16C_50_easy",
+        "--no-pipeline", "--no-persona", "--no-typical", "--no-pad-alone", "--no-fill", "--audit", "--out-dir", $asAuditDir, "--text")
+    Assert-True ($asAudit.ExitCode -eq 0) ("the per-module audit eval failed: " + $asAudit.Output)
+    Assert-Match $asAudit.Output "(?m)^Audit: 14 of 14 targets pass every fixed setup class" ("a module of the 2026-12-22 audit fails a hard gate again (see audit.md): " + $asAudit.Output)
+    Assert-True (Test-Path (Join-Path $asAuditDir "audit.json")) "setup eval --audit wrote no audit.json."
+
     # --- Catalog descriptions are no printed labels (review 6 B10): the CH Fighterstick's "4-way hat Left (buttons 5-8)"
     # hats are used (the "4" took the UFC key 4), the CH Flightstick Pro's "Left / Right / Down position button" carry
     # no position (navigation) lights and the weapon release is bound. Catalog devices only (no real device is read). --
@@ -107,6 +129,27 @@ try {
         Assert-True ($asChPro.ExitCode -eq 0) ("setup plan with the CH Flightstick Pro failed: " + $asChPro.Output)
         Assert-True (-not ($asChPro.Output -match "position button`"\) => [^|]*[Ll]ights")) ("the CH Flightstick Pro's position buttons got lights (description taken for a label): " + $asChPro.Output)
         Assert-Match $asChPro.Output "stick\.button\.thumb\.\d `"[A-Za-z]+ position button`"\) => Weapon release" "the CH Flightstick Pro's weapon release is not on a thumb button."
+        # The gamepad layout (docs/gamepad-layout.md, controller style, the default): the bumpers are the two shifts (RB
+        # systems, LB sensors), throttle on A / B, trim on the D-pad, the gun on Menu, the release on the right stick press,
+        # the gear behind RB on the left stick press and the TDC on LB + right stick; --pad-layout classic keeps the plan
+        # before 2.7.17 (Menu / View as shifts). A pad with two trigger axes (DualSense) gets the rudder on the right stick.
+        $asXbox = Run-Engine @("--load-corrections", "false", "--text", "setup", "plan", "--games", "DCS", "--only-aircraft", "F-16C_50", "--add-device", "microsoft-xbox-controller")
+        Assert-True ($asXbox.ExitCode -eq 0) ("setup plan with an Xbox controller failed: " + $asXbox.Output)
+        Assert-Match $asXbox.Output "JoyPro Shift 1 = [^\r\n]*\(stick\.trigger\.stage1\)" "the controller layout: the right bumper must be JoyPro Shift 1."
+        Assert-Match $asXbox.Output "JoyPro Shift 2 = [^\r\n]*\(stick\.weapon_release\)" "the controller layout: the left bumper must be JoyPro Shift 2."
+        Assert-Match $asXbox.Output "JOY_BTN1 \(stick\.button\.thumb\.1 `"A`"\) => Throttle down" "the controller layout: throttle down on A."
+        Assert-Match $asXbox.Output "JOY_BTN2 \(stick\.button\.thumb\.2 `"B`"\) => Throttle up" "the controller layout: throttle up on B."
+        Assert-Match $asXbox.Output "JOY_BTN_POV1_U \(stick\.hat\.1\.up `"D-pad up`"\) => Trim nose down" "the controller layout: trim on the D-pad."
+        Assert-Match $asXbox.Output "\(stick\.base\.button\.2 `"Menu / Start`"\) => Fire gun" "the controller layout: the gun on Menu."
+        Assert-Match $asXbox.Output "\(throttle\.ministick\.press `"Right stick press`"\) => Weapon release" "the controller layout: weapon release on the right stick press."
+        Assert-Match $asXbox.Output "JOY_BTN9 \+ JoyPro Shift 1 \(stick\.button\.thumb\.5 `"Left stick press`"\) => Landing gear" "the controller layout: the gear behind the right bumper."
+        Assert-Match $asXbox.Output "JOY_RX \+ JoyPro Shift 2 \(throttle\.axis\.ministick\.x [^\r\n]*=> TDC slew" "the controller layout: the TDC on the left bumper + right stick."
+        $asXboxClassic = Run-Engine @("--load-corrections", "false", "--text", "setup", "plan", "--games", "DCS", "--only-aircraft", "F-16C_50", "--add-device", "microsoft-xbox-controller", "--pad-layout", "classic")
+        Assert-True ($asXboxClassic.ExitCode -eq 0) ("setup plan --pad-layout classic failed: " + $asXboxClassic.Output)
+        Assert-NotMatch $asXboxClassic.Output "game controller layout" "--pad-layout classic must keep the plan without the controller layout."
+        $asDualSense = Run-Engine @("--load-corrections", "false", "--text", "setup", "plan", "--games", "DCS", "--only-aircraft", "F-16C_50", "--add-device", "sony-dualsense")
+        Assert-True ($asDualSense.ExitCode -eq 0) ("setup plan with a DualSense failed: " + $asDualSense.Output)
+        Assert-Match $asDualSense.Output "\(throttle\.axis\.ministick\.x [^\r\n]*=> Rudder" "a DualSense (two trigger axes, no pedals) must get the rudder on the right stick."
         # The sensor select press goes on the same 5-way hat as its four directions (WinWing F-16EX grip, user report
         # 2026-12-12: "no place to assign Sensor Select Press"); DCS's general view zoom out no longer takes that slot.
         foreach ($asSensorPlane in @("FA-18C_hornet", "F-15E")) {

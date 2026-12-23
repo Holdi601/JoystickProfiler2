@@ -274,7 +274,7 @@ namespace JoyPro.Engine
         internal static string Who(EvalResult result, string setupId)
         {
             EvalSetup setup = result.Setups.FirstOrDefault(s => s.Id == setupId);
-            if (setup == null || (setup.Kind != "random" && setup.Kind != "regression"))
+            if (setup == null || (setup.Kind != "random" && setup.Kind != "regression" && setup.Kind != "gamepad-random" && setup.Kind != "gamepad-regression"))
                 return setupId;
             return setupId + " (seed " + setup.Seed.ToString(CultureInfo.InvariantCulture) + ", " + setup.Shape + ": " + string.Join(" + ", setup.Devices.Select(d => d.Catalog)) + ")";
         }
@@ -282,7 +282,7 @@ namespace JoyPro.Engine
         // After a run: a regression setup that passes what it failed marks it fixed; one that fails what was fixed is a
         // failure ("fixed and broken again"). A random setup with a failure no regression setup covers yet is added.
         // Returns the failures; added / fixed are written back when the file is writable.
-        internal static List<string> UpdateRegression(string file, EvalResult result, List<EvalSetup> regression, List<string> notes, bool write)
+        internal static List<string> UpdateRegression(string file, EvalResult result, List<EvalSetup> regression, List<string> notes, bool write, string randomKind = "random")
         {
             List<string> failures = new List<string>();
             if (string.IsNullOrEmpty(file))
@@ -305,7 +305,7 @@ namespace JoyPro.Engine
             }
             HashSet<string> covered = new HashSet<string>(regression.SelectMany(s => s.Signatures.Select(Generic)), StringComparer.OrdinalIgnoreCase);
             List<EvalSetup> added = new List<EvalSetup>();
-            foreach (EvalSetup setup in result.Setups.Where(s => s.Kind == "random"))
+            foreach (EvalSetup setup in result.Setups.Where(s => s.Kind == randomKind))
             {
                 HashSet<string> now = Signatures(result, setup.Id);
                 // (one setup per kind of failure - gate and target - so the set stays small and varied)
@@ -315,7 +315,7 @@ namespace JoyPro.Engine
                     continue;
                 foreach (string s in now)
                     covered.Add(Generic(s));
-                EvalSetup copy = new EvalSetup { Id = "reg-" + setup.Seed.ToString(CultureInfo.InvariantCulture) + "-" + setup.Id.Replace("random-", string.Empty), Kind = "regression", Seed = setup.Seed, Shape = setup.Shape,
+                EvalSetup copy = new EvalSetup { Id = (randomKind == "random" ? "reg-" : "padreg-") + setup.Seed.ToString(CultureInfo.InvariantCulture) + "-" + setup.Id.Replace("pad-random-", string.Empty).Replace("random-", string.Empty), Kind = randomKind == "random" ? "regression" : "gamepad-regression", Seed = setup.Seed, Shape = setup.Shape,
                                                  Added = DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Devices = setup.Devices };
                 copy.Signatures.AddRange(now.OrderBy(s => s, StringComparer.Ordinal));
                 added.Add(copy);
@@ -329,7 +329,8 @@ namespace JoyPro.Engine
             {
                 List<string> lines = new List<string>
                 {
-                    "# engine setup eval regression set (docs/auto-setup-eval.md#random-setups-and-the-regression-set): random setups that failed a core gate",
+                    randomKind == "random" ? "# engine setup eval regression set (docs/auto-setup-eval.md#random-setups-and-the-regression-set): random setups that failed a core gate"
+                                           : "# engine setup eval gamepad regression set (docs/gamepad-layout.md, docs/auto-setup-eval.md#gamepad): random gamepad setups that failed a core gate",
                     "# (pitch, roll, yaw, throttle, fire, wheel_brakes) or produced a destructive binding, re-run in every eval. Written by the eval itself.",
                     "# id\tseed\tshape\tdevices\tfailing when added (gate:target)\tfixed since\tadded"
                 };

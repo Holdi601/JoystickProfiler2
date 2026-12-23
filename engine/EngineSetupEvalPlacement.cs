@@ -72,7 +72,7 @@ namespace JoyPro.Engine
             EvalRow row = new EvalRow { Setup = setup.Id, SetupKind = setup.Kind, Target = "game>" + target.Id, Stage = "sweep-game", Weight = target.Share };
             try
             {
-                SetupOptions options = new SetupOptions { Games = new List<string> { target.Game }, Modifiers = 0, PreferFewer = true, Realism = RealismValue, HeadTracking = HeadTrackingValue, PhaseLayers = "auto", Seed = 1 };
+                SetupOptions options = new SetupOptions { Games = new List<string> { target.Game }, Modifiers = 0, PreferFewer = true, Realism = RealismValue, HeadTracking = HeadTrackingValue, PhaseLayers = "auto", Seed = 1, SmallLayers = SmallLayersValue };
                 options.Priorities.Add(new List<string> { target.Aircraft });
                 SetupRequest request = EngineSetupWizard.Request(copies, inputs, options, null, new List<string>());
                 SetupPlan plan = TruthPlan(SetupPlanner.Plan(request), setup.Truth);

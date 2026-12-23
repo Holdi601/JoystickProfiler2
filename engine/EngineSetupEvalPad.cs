@@ -63,7 +63,7 @@ namespace JoyPro.Engine
                             InternalDataManagement.NewFile(true);
                             List<SetupDevice> copies = devices.Select(Copy).ToList();
                             // The wizard's defaults (the pad tour's "Set my devices automatically").
-                            SetupOptions options = new SetupOptions { Games = new List<string> { target.Game }, Modifiers = 0, PreferFewer = true, Realism = RealismValue, HeadTracking = HeadTrackingValue, PhaseLayers = "auto", Seed = 1 };
+                            SetupOptions options = new SetupOptions { Games = new List<string> { target.Game }, Modifiers = 0, PreferFewer = true, Realism = RealismValue, HeadTracking = HeadTrackingValue, PhaseLayers = "auto", Seed = 1, SmallLayers = SmallLayersValue };
                             SetupRequest request = EngineSetupWizard.Request(copies, inputs, options, null, new List<string>());
                             SetupPlan plan = SetupPlanner.Plan(request);
                             EngineSetupWizard.FlightAxesGuard(plan, request);

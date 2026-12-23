@@ -189,7 +189,7 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine sync status [--game <id>] [--path <config>]   (per game the config files / registry values JoyPro manages, their fingerprint and whether the game changed them since JoyPro's last export, accept or apply)
   engine sync accept --game <id> [--path <config>]   (the current config counts as known; nothing is imported)
   engine sync diff --game <id> [--path <config>]   (what the game changed that JoyPro manages, compared with the profile: added, removed, changed-tuning, changed-modifiers, with candidate relations)
-  engine sync apply --game <id> --choices <file.json> [--path <config>]   (per change id: Target = relation name, "new" (+ Name) or "ignore"; then the config counts as known)
+  engine sync apply --game <id> --choices <file.json> [--path <config>]   (per change id: Target = relation name, "new" (+ Name), "ignore", or for a moved bind "relation" (the whole relation moves) / "only" (only this aircraft); then the config counts as known)
   engine sync pending --game <id> [--path <config>]   (what you changed in JoyPro since the last export of the game and the game does not have yet: an import before the next export brings the old binds back)
   engine folders probe <folder> [<folder> ...]   (can the engine write there: makes a missing folder, writes and deletes a small file; JSON Folder/Ok/Problem/Detail per folder, or one line each with --text; exit code 1 when one cannot be written)
   engine support bundle [--game <id>] [--days <n>] [--include-profile true|false] [--history-cap-mb <n>] [--list] --out <file.zip>   (the support file: logs (at least 14 days, back to the profile's oldest history version, at most 100 MB), errors, JoyPro's settings and state, devices with vJoy/HidHide, the games' environment, backups and JoyPro's copies of their config files; with --profile and --include-profile true (the default then) also the open profile, its history, the games' current bind files and JoyPro 1's profiles (Documents\JoyPro); user folder replaced, nothing uploaded; --list only shows the contents)
@@ -516,7 +516,7 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine llm fake-server [--port N] [--port-file <path>] [--response <file>] [--serve <folder>] [--log <file>] [--lifetime <s>]
   engine setup devices [--grip <device>=<grip id>]... [--role <device|VID:PID>=<role>]... [--add-device <catalog id>]...
   engine setup aircraft --games <g1,g2>   (the aircraft / games for the priority list; Parent, SeatName, PseudoSeat and Groups fold seats and variants)
-  engine setup plan --games <g1,g2> [--priorities "A>B|C>D"] [--priority "B|C"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--grip <device>@<aircraft>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]
+  engine setup plan --games <g1,g2> [--priorities "A>B|C>D"] [--priority "B|C"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--pad-layout controller|classic] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--grip <device>@<aircraft>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]
   engine arrange ask "<your preferences in words>" [--llm auto|on|off] [--games <g1,g2>] [--add-missing] [--forget-saved] [--proposal <file>] [--role ...] [--grip ...] [--add-device ...]
   engine arrange apply --proposal <file> [--skip <change id>]... [--dry-run]   (applies the preview in one history version; keeps the preferences in the profile)
   engine arrange prefs [show | clear | remove <key>]   (the layout preferences kept in the profile)
@@ -526,9 +526,9 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine setup render --plan <plan.json> --out-dir <folder> [--aircraft <name>] [--light] [--width <px>] [--spots] [--photo <device or catalog id>=<picture file>]... [--photo-key <device or catalog id>=<SHA-256>]... [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a callout sheet per device; --aircraft: only the binds of that aircraft, labelled with its function names; --width: picture width, default 1800; --spots: also the picture alone with a numbered spot per control group that has a function; --photo: show that device on its photo (the maker's or your own): the tables on the photo where JoyPro knows the spots on exactly that photo, else beside it with a small numbered drawing; --photo-key: the SHA-256 JoyPro's photo list gives that picture (the maker's server may send it re-encoded); the --drawing-* options paint JoyPro's drawings of the devices, default: the GUI's settings)
   engine setup games [--games <ids>] [--path <game>=<config folder>]... [--status-only]   (per game: empty = nothing assigned, game = binds of your own in the game (import first, then fill the gaps), profile = already in the profile; the Start page's auto setup; only reads the game's control files)
   engine setup preview (--plan <plan.json> | --from-profile) [--game <id>] [--aircraft <key>] [--out-dir <folder>] [--live-data] [--light] [--width <px>]   (the layout window: the games and aircraft with binds; with --aircraft and --out-dir one sheet per device, or with --live-data each device's drawing, callout sheet and row texts)
-  engine setup eval [--random N] [--seed N] [--setups popular|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--no-stress] [--out-dir <folder>] [--baseline <results.json>] [--min-coverage <pct>] [--min-ergonomics <pct>] [--min-popular-coverage <pct>] [--min-row-coverage <pct>] [--min-flight <pct>] [--no-pipeline] [--min-pipeline-coverage <pct>] [--max-wrong N] [--no-persona] [--no-typical] [--no-pad-alone] [--head-tracking yes|no] [--placement same-button|real-aircraft|0..1] [--placement-sweep <positions>] [--min-hard-pass <pct>] [--min-popular-hard-pass <pct>] [--max-destructive N] [--popular-zero-gates <gates>] [--min-typical-hard-pass <pct>] [--min-pad-hard-pass <pct>] [--min-regression-hard-pass <pct>] [--min-pipeline-hard-pass <pct>] [--max-pipeline-destructive N] [--max-pipeline-lost N] [--max-all-games-lost N] [--pipeline-zero-gates <gates>] [--min-all-games-hard-pass <pct>] [--gate-baseline <json>] [--write-gate-baseline <json>]   (setup eval --help prints this)
+  engine setup eval [--random N] [--seed N] [--setups popular|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--no-stress] [--out-dir <folder>] [--baseline <results.json>] [--min-coverage <pct>] [--min-ergonomics <pct>] [--min-popular-coverage <pct>] [--min-row-coverage <pct>] [--min-flight <pct>] [--no-pipeline] [--min-pipeline-coverage <pct>] [--max-wrong N] [--no-persona] [--no-typical] [--no-pad-alone] [--no-gamepad] [--gamepad-random N] [--gamepad-regression-file <file>] [--pad-layout controller|classic] [--head-tracking yes|no] [--placement same-button|real-aircraft|0..1] [--placement-sweep <positions>] [--min-hard-pass <pct>] [--min-popular-hard-pass <pct>] [--max-destructive N] [--popular-zero-gates <gates>] [--min-typical-hard-pass <pct>] [--min-pad-hard-pass <pct>] [--min-gamepad-hard-pass <pct>] [--min-regression-hard-pass <pct>] [--min-pipeline-hard-pass <pct>] [--max-pipeline-destructive N] [--max-pipeline-lost N] [--max-all-games-lost N] [--pipeline-zero-gates <gates>] [--min-all-games-hard-pass <pct>] [--gate-baseline <json>] [--write-gate-baseline <json>]   (setup eval --help prints this)
   engine setup eval-pad [--out-dir <folder>]   (ACE COMBAT 8 player: the Setup wizard alone must put every flight control on the virtual Xbox pad; exit 1 when a pad gate fails)
-  engine relations auto-assign [--grip <device|VID:PID>=<grip id>]... [--add-device <catalog id>]... [--ignore-device <device>]... [--relation <name>]... [--max-modifiers 0|1|2] [--phase-layers on|off|auto] [--overwrite [--include-missing]] [--no-style] [--explain <relation>]... [--dry-run]
+  engine relations auto-assign [--grip <device|VID:PID>=<grip id>]... [--add-device <catalog id>]... [--ignore-device <device>]... [--relation <name>]... [--max-modifiers 0|1|2] [--phase-layers on|off|auto] [--pad-layout controller|classic] [--overwrite [--include-missing]] [--no-style] [--explain <relation>]... [--dry-run]
   engine devices kb [list [words] | show <id> | identify [--grip <device>=<grip id>]... [--add-device <id>]...]   (device catalog for Auto Assign; list: the devices whose id, name or maker contains every word)
   engine devices reference [list [query] | identify --vidpid <VID:PID> --name <HID name> [--instance <name>] [--buttons <n>] [--hats <n>] [--axes X,Y,RZ] | show <id> [--base <id>] [--svg <file>] [--light] [--no-badges] | check [query] | photos [query] [--coverage] | photo-add --model <id> --url <https photo on the maker's host or an allowed review site> --view <front|side|back|top|base|three-quarter|sheet> [--page <url>] [--confidence <c>] [--shows a,b] [--sha256 <hex>] [--source maker|review|commons] [--site <name>] [--licence <note>] [--archive <web.archive.org url>] [--width <px>] [--height <px>] | layout-check | drawings [query] [--check] [--model <id> [--view <v>] --svg <file> | --png <file>] [--light] [--drawing-style lines|cel] [--drawing-preset <p>] | completeness [query] [--missing] [--list <file>] | mesh-render --aircraft <plane> --grip stick|throttle [--view <yaw>,<pitch>] [--size <px>] [--skip <regex>] --folder <dir> | detect <model> [--photo <file|view|sha>] [--photos <folder>] [--max <n>] [--eval]]   (device reference pictures: catalog, identification and the question to ask, JoyPro's schematic with markers, photo references, curated marker positions (layout-check: exit code 1 on a problem), JoyPro's own drawings of the devices, whether every input has a position, a game's grip rendered for a drawing, detect: where the controls of a device photo probably are (experimental))
   engine cockpits [list [query] [--game G] [--era E] [--role R] [--nation N] [--category fixed-wing|helicopter|space|fiction|real] | search <text> [--limit n] | get <aircraft> [<variant>] [--json] | check [--structure] | render <aircraft> [<variant>] --png <file> [--device <d>] [--style dark|light] [--print-width <px>] [--drawing-only] | render <aircraft> [<variant>] --page all|overview|stick|throttle|<device>|panels|panel:<id>|photos|photo [--png <file>] [--pdf <file>] [--style dark|light] [--scale <s>] [--highlight <words>] [--pictures picture|drawing|none] [--photos <folder>|none] | compare <aircraft> [<variant>] [--game G] | photos [query] [--coverage] [--verified] | photos --needed [--game G] | coverage | drawings | guide <aircraft> [<variant>] [--lang <code>] [--search <words>] [--no-pictures] | guide --coverage [--game G] [--no-pictures] | pictures build [--game DCS|XPlane12|MSFS2020|IL2Game|NuclearOption|WarThunder|StarCitizen|all] [--aircraft <name>,...] [--force] [--out <folder>] | pictures status | pictures check [--game G] [--aircraft <name>,...] [--write] [--drop]]
@@ -537,13 +537,13 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine binds set <bind-or-relation> [--device <name>] [--input <value>] [--format dcs|il2] [--modifier <name>] [--clear-modifiers] [--clear-input] [--inverted true|false] [--slider true|false] [--curvature <csv>] [--deadzone <value>] [--saturation-x <value>] [--saturation-y <value>] [--double-tap true|false]
   engine binds clear <bind-or-relation> [--input-only]
   engine binds extra list <relation>   (changes not with --multi-bind off: the relation's inputs numbered as the pages show them, 1 = the main bind, 2.. = the other inputs, each with its own device, input, modifiers and axis tuning)
-  engine binds extra add <relation> --device <name> --input <value> [--format dcs|il2] [--modifier <name>]... [--copy-tuning true|false] [--inverted true|false] [--slider true|false] [--deadzone <v>] [--saturation-x <v>] [--saturation-y <v>] [--curvature <v>]   (another input that does the same; an axis starts with the main bind's tuning unless --copy-tuning false; a relation without a bind gets it as its bind)
-  engine binds extra set <relation> <n> [--device <name>] [--input <value>] [--format dcs|il2] [--modifier <name>]... [--clear-modifiers] [--inverted true|false] [--slider true|false] [--deadzone <v>] [--saturation-x <v>] [--saturation-y <v>] [--curvature <v>]   (changes input n (2 or more); scoped axis tuning of it: binds tuning set <relation> --bind <n>)
+  engine binds extra add <relation> --device <name> --input <value> [--format dcs|il2] [--modifier <name>]... [--copy-modifiers true|false] [--clear-modifiers] [--copy-tuning true|false] [--inverted true|false] [--slider true|false] [--deadzone <v>] [--saturation-x <v>] [--saturation-y <v>] [--curvature <v>]   (another input that does the same; it takes the main bind's modifiers unless --copy-modifiers false or --modifier; an axis starts with the main bind's tuning unless --copy-tuning false; a relation without a bind gets it as its bind)
+  engine binds extra set <relation> <n> [--device <name>] [--input <value>] [--format dcs|il2] [--modifier <name>]... [--clear-modifiers] [--copy-modifiers true] [--inverted true|false] [--slider true|false] [--deadzone <v>] [--saturation-x <v>] [--saturation-y <v>] [--curvature <v>]   (--copy-modifiers true: the main bind's modifiers; changes input n (2 or more); scoped axis tuning of it: binds tuning set <relation> --bind <n>)
   engine binds extra remove <relation> <n>|--all   (works also with --multi-bind off)
   engine binds extra move <relation> <n> --to <m> | --to-relation <name>   (--to 1 makes it the main bind and the main bind takes its place; --to-relation moves the input to another relation of the same kind)
   engine binds modifier list [bind-or-relation]
-  engine binds modifier add <bind-or-relation> <mod1> [mod2] [...]
-  engine binds modifier remove <bind-or-relation> <mod1> [mod2] [...] [--all]
+  engine binds modifier add <bind-or-relation> <mod1> [mod2] [...] [--bind <n>|all]   (--bind: input n of the relation, or every input; without it the main input)
+  engine binds modifier remove <bind-or-relation> <mod1> [mod2] [...] [--all] [--bind <n>|all]
   engine binds modifier rename <old-modifier> <new-modifier> [bind-or-relation]
   engine ffb models
   engine ffb show [--device <device>] [--game <game>] [--plane <plane>]
@@ -552,9 +552,9 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine ffb telemetry status   (JoyPro's telemetry force feedback: settings, game setup, process, last status)
   engine ffb telemetry effects
   engine ffb telemetry config show
-  engine ffb telemetry config set [--game DCS|IL2Game|IL2Korea|WarThunder] [--plane <aircraft>] [--effect <name>] | [--device {guid}] --param <key>=<value>...   (keys: global enabled, device, device-name, strength, max-force, invert-x, invert-y, tick-rate, timeout, centring-spring, centring-stiffness; --device invert-x, invert-y; --game enabled, port, graph, strength, url, poll-hz; --plane graph, strength; --effect enabled, strength)
+  engine ffb telemetry config set [--game DCS|IL2Game|IL2Korea|WarThunder|MSFS2024|MSFS2020|XPlane12|XPlane11|FalconBMS|EliteDangerous] [--plane <aircraft>] [--effect <name>] | [--device {guid}] --param <key>=<value>...   (keys: global enabled, device, device-name, strength, max-force, invert-x, invert-y, tick-rate, timeout, centring-spring, centring-stiffness, max-vibration, soft-start, safety-stop, pause-device, pause-button, pedal-device, pedal-device-name, pedal-strength; --device invert-x, invert-y, swap-axes, min-force; --game enabled, port, graph, strength, url, poll-hz; --plane graph, strength, feel (auto|cable|hydraulic|flybywire|helicopter); --effect enabled, strength)
   engine ffb telemetry config clear [--game <game>] [--plane <aircraft>] [--effect <name>] | [--device {guid}]
-  engine ffb telemetry setup dcs|il2|il2korea|warthunder [--remove] [--dry-run] [--path <Saved Games\DCS | IL-2 folder | startup.cfg>]   (DCS Hooks script / IL-2 startup.cfg telemetry target; backed up)
+  engine ffb telemetry setup dcs|il2|il2korea [--remove] [--dry-run] [--path <Saved Games\DCS | IL-2 folder | startup.cfg>]   (DCS Hooks script / IL-2 startup.cfg telemetry target; backed up)
   engine telemetry games   (telemetry recording, docs/telemetry-recording.md: the games, what JoyPro listens to, ACMI possible)
   engine telemetry config show
   engine telemetry config set [--game <game>] --param enabled|folder|max-total-mb|keep-days|sample-hz|keep-raw|session-timeout=<value>...
@@ -2078,7 +2078,7 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' sync diff --game DCS --text
 ```
 
-### `engine sync apply --game <id> --choices <file.json> [--path <config>]   (per change id: Target = relation name, "new" (+ Name) or "ignore"; then the config counts as known)`
+### `engine sync apply --game <id> --choices <file.json> [--path <config>]   (per change id: Target = relation name, "new" (+ Name), "ignore", or for a moved bind "relation" (the whole relation moves) / "only" (only this aircraft); then the config counts as known)`
 What it does: Applies the user's choice per change (a relation, a new relation or ignore) to the profile; then the config counts as known.
 
 Arguments and example values:
@@ -2106,6 +2106,18 @@ Arguments and example values:
 Examples:
 ```powershell
 engine sync pending --game <id> --text
+```
+
+### `engine folders probe <folder> [<folder> ...]   (can the engine write there: makes a missing folder, writes and deletes a small file; JSON Folder/Ok/Problem/Detail per folder, or one line each with --text; exit code 1 when one cannot be written)`
+What it does: Can the engine write there: makes a missing folder, writes and deletes a small file; JSON Folder/Ok/Problem/Detail per folder, or one line each with --text; exit code 1 when one cannot be written.
+
+Arguments and example values:
+- `<folder>`: Folder path. Example: C:\Cases\case1.
+- `--text`: Global option: render human-readable text instead of JSON output.
+
+Examples:
+```powershell
+engine folders probe <folder> --text
 ```
 
 ### `engine support bundle [--game <id>] [--days <n>] [--include-profile true|false] [--history-cap-mb <n>] [--list] --out <file.zip>   (the support file: logs (at least 14 days, back to the profile's oldest history version, at most 100 MB), errors, JoyPro's settings and state, devices with vJoy/HidHide, the games' environment, backups and JoyPro's copies of their config files; with --profile and --include-profile true (the default then) also the open profile, its history, the games' current bind files and JoyPro 1's profiles (Documents\JoyPro); user folder replaced, nothing uploaded; --list only shows the contents)`
@@ -7625,7 +7637,7 @@ Examples:
 engine setup aircraft --games <g1,g2> --text
 ```
 
-### `engine setup plan --games <g1,g2> [--priorities "A>B|C>D"] [--priority "B|C"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--grip <device>@<aircraft>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]`
+### `engine setup plan --games <g1,g2> [--priorities "A>B|C>D"] [--priority "B|C"]... [--modifiers 0..8] [--prefer-fewer|--use-all-modifiers] [--placement same-button|real-aircraft|0..1] (old name --realism) [--head-tracking yes|no] [--pad-layout controller|classic] [--seed N] [--only-aircraft <a1,a2>] [--replace-existing] [--phase-layers on|off|auto] [--role <device|VID:PID>=<role>]... [--grip <device>=<grip id>]... [--grip <device>@<aircraft>=<grip id>]... [--add-device <catalog id>]... [--cockpit-file <json>]... [--out-plan <plan.json> | --plan-file <plan.json>]`
 What it does: Setup wizard: plans relations and binds for the important functions of the chosen games' aircraft on your devices (priorities, modifier budget, realism, phase layers); deterministic for a --seed. Writes nothing to the profile; --out-plan saves the plan for setup check, apply and render.
 
 Arguments and example values:
@@ -7639,6 +7651,7 @@ Arguments and example values:
 - `--placement`: Command argument. See examples for typical values.
 - `--realism`: 0 = group by function, 1 = like the real aircraft's HOTAS (cockpit database or knowledge map); 0..1 or 0..100 %.
 - `--head-tracking`: Command argument. See examples for typical values.
+- `--pad-layout`: Command argument. See examples for typical values.
 - `--seed`: The seed of the plan's local search (default 1): the same seed gives the same plan.
 - `--only-aircraft`: Only these DCS aircraft (the modules you own), comma-separated; the DCS input layers and the other games stay. Example: --only-aircraft F-16C_50,FA-18C_hornet.
 - `<a1,a2>`: Command argument. See examples for typical values.
@@ -7823,7 +7836,7 @@ Examples:
 engine setup preview --plan 'C:\JoyPro\setup-plan.json' --game DCS --aircraft F-16C_50 --out-dir 'C:\JoyPro\preview' --text
 ```
 
-### `engine setup eval [--random N] [--seed N] [--setups popular|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--no-stress] [--out-dir <folder>] [--baseline <results.json>] [--min-coverage <pct>] [--min-ergonomics <pct>] [--min-popular-coverage <pct>] [--min-row-coverage <pct>] [--min-flight <pct>] [--no-pipeline] [--min-pipeline-coverage <pct>] [--max-wrong N] [--no-persona] [--no-typical] [--no-pad-alone] [--head-tracking yes|no] [--placement same-button|real-aircraft|0..1] [--placement-sweep <positions>] [--min-hard-pass <pct>] [--min-popular-hard-pass <pct>] [--max-destructive N] [--popular-zero-gates <gates>] [--min-typical-hard-pass <pct>] [--min-pad-hard-pass <pct>] [--min-regression-hard-pass <pct>] [--min-pipeline-hard-pass <pct>] [--max-pipeline-destructive N] [--max-pipeline-lost N] [--max-all-games-lost N] [--pipeline-zero-gates <gates>] [--min-all-games-hard-pass <pct>] [--gate-baseline <json>] [--write-gate-baseline <json>]   (setup eval --help prints this)`
+### `engine setup eval [--random N] [--seed N] [--setups popular|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--no-stress] [--out-dir <folder>] [--baseline <results.json>] [--min-coverage <pct>] [--min-ergonomics <pct>] [--min-popular-coverage <pct>] [--min-row-coverage <pct>] [--min-flight <pct>] [--no-pipeline] [--min-pipeline-coverage <pct>] [--max-wrong N] [--no-persona] [--no-typical] [--no-pad-alone] [--no-gamepad] [--gamepad-random N] [--gamepad-regression-file <file>] [--pad-layout controller|classic] [--head-tracking yes|no] [--placement same-button|real-aircraft|0..1] [--placement-sweep <positions>] [--min-hard-pass <pct>] [--min-popular-hard-pass <pct>] [--max-destructive N] [--popular-zero-gates <gates>] [--min-typical-hard-pass <pct>] [--min-pad-hard-pass <pct>] [--min-gamepad-hard-pass <pct>] [--min-regression-hard-pass <pct>] [--min-pipeline-hard-pass <pct>] [--max-pipeline-destructive N] [--max-pipeline-lost N] [--max-all-games-lost N] [--pipeline-zero-gates <gates>] [--min-all-games-hard-pass <pct>] [--gate-baseline <json>] [--write-gate-baseline <json>]   (setup eval --help prints this)`
 What it does: Scores the Setup wizard's planner on 20 popular and --random N random device setups against every wizard game and the main DCS families (docs/auto-setup-eval.md): can every major operation be done, are the hand rules kept. Then per setup one profile through Auto Group and Fill all (Suggest missing, every suggestion taken), scored again with the rule 'no wrong-kind matches' (--no-pipeline skips it), and the novice case IL-2 + WinWing URSA MINOR on its own (persona.md, --no-persona skips it). Writes report.md, results.json, rows.csv and setups/*.md to --out-dir; exit 1 when a --min-* / --max-wrong threshold fails. Read-only (the profiles live in memory).
 
 Arguments and example values:
@@ -7854,6 +7867,10 @@ Arguments and example values:
 - `--no-persona`: Command argument. See examples for typical values.
 - `--no-typical`: Command argument. See examples for typical values.
 - `--no-pad-alone`: Command argument. See examples for typical values.
+- `--no-gamepad`: Command argument. See examples for typical values.
+- `--gamepad-random`: Command argument. See examples for typical values.
+- `--gamepad-regression-file`: Command argument. See examples for typical values.
+- `--pad-layout`: Command argument. See examples for typical values.
 - `--head-tracking`: Command argument. See examples for typical values.
 - `--placement`: Command argument. See examples for typical values.
 - `--placement-sweep`: Command argument. See examples for typical values.
@@ -7865,6 +7882,7 @@ Arguments and example values:
 - `<gates>`: Command argument. See examples for typical values.
 - `--min-typical-hard-pass`: Command argument. See examples for typical values.
 - `--min-pad-hard-pass`: Command argument. See examples for typical values.
+- `--min-gamepad-hard-pass`: Command argument. See examples for typical values.
 - `--min-regression-hard-pass`: Command argument. See examples for typical values.
 - `--min-pipeline-hard-pass`: Command argument. See examples for typical values.
 - `--max-pipeline-destructive`: Command argument. See examples for typical values.
@@ -7894,7 +7912,7 @@ Examples:
 engine setup eval-pad --text
 ```
 
-### `engine relations auto-assign [--grip <device|VID:PID>=<grip id>]... [--add-device <catalog id>]... [--ignore-device <device>]... [--relation <name>]... [--max-modifiers 0|1|2] [--phase-layers on|off|auto] [--overwrite [--include-missing]] [--no-style] [--explain <relation>]... [--dry-run]`
+### `engine relations auto-assign [--grip <device|VID:PID>=<grip id>]... [--add-device <catalog id>]... [--ignore-device <device>]... [--relation <name>]... [--max-modifiers 0|1|2] [--phase-layers on|off|auto] [--pad-layout controller|classic] [--overwrite [--include-missing]] [--no-style] [--explain <relation>]... [--dry-run]`
 What it does: Binds the relations to the best physical controls of your devices (device catalog, function positions); existing binds stay unless --overwrite; at most 2 modifier layers; one device per hand; --explain lists the best candidates of a relation; --dry-run previews.
 
 Arguments and example values:
@@ -7909,6 +7927,7 @@ Arguments and example values:
 - `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
 - `--max-modifiers`: Command argument. See examples for typical values.
 - `--phase-layers`: Command argument. See examples for typical values.
+- `--pad-layout`: Command argument. See examples for typical values.
 - `--overwrite`: Command argument. See examples for typical values.
 - `--include-missing`: Command argument. See examples for typical values.
 - `--no-style`: Command argument. See examples for typical values.
@@ -8147,8 +8166,8 @@ Examples:
 engine binds extra list <relation> --text
 ```
 
-### `engine binds extra add <relation> --device <name> --input <value> [--format dcs|il2] [--modifier <name>]... [--copy-tuning true|false] [--inverted true|false] [--slider true|false] [--deadzone <v>] [--saturation-x <v>] [--saturation-y <v>] [--curvature <v>]   (another input that does the same; an axis starts with the main bind's tuning unless --copy-tuning false; a relation without a bind gets it as its bind)`
-What it does: Another input that does the same; an axis starts with the main bind's tuning unless --copy-tuning false; a relation without a bind gets it as its bind.
+### `engine binds extra add <relation> --device <name> --input <value> [--format dcs|il2] [--modifier <name>]... [--copy-modifiers true|false] [--clear-modifiers] [--copy-tuning true|false] [--inverted true|false] [--slider true|false] [--deadzone <v>] [--saturation-x <v>] [--saturation-y <v>] [--curvature <v>]   (another input that does the same; it takes the main bind's modifiers unless --copy-modifiers false or --modifier; an axis starts with the main bind's tuning unless --copy-tuning false; a relation without a bind gets it as its bind)`
+What it does: Another input that does the same; it takes the main bind's modifiers unless --copy-modifiers false or --modifier; an axis starts with the main bind's tuning unless --copy-tuning false; a relation without a bind gets it as its bind.
 
 Arguments and example values:
 - `<relation>`: Command argument. See examples for typical values.
@@ -8158,6 +8177,8 @@ Arguments and example values:
 - `<value>`: Generic value placeholder. Example for --input: JOY_BTN1 or joy0_b0.
 - `--format`: Format selector. Example values: dcs/il2 for binds unbind, rl/json for relations mass export.
 - `--modifier`: Modifier key token. Example: --modifier LShift.
+- `--copy-modifiers`: Command argument. See examples for typical values.
+- `--clear-modifiers`: Clears all modifiers from the selected bind.
 - `--copy-tuning`: Command argument. See examples for typical values.
 - `--inverted`: Set axis inversion flag on selected bind (true/false).
 - `--slider`: Set axis slider flag on selected bind (true/false).
@@ -8172,8 +8193,8 @@ Examples:
 engine binds extra add <relation> --device <name> --input <value> --text
 ```
 
-### `engine binds extra set <relation> <n> [--device <name>] [--input <value>] [--format dcs|il2] [--modifier <name>]... [--clear-modifiers] [--inverted true|false] [--slider true|false] [--deadzone <v>] [--saturation-x <v>] [--saturation-y <v>] [--curvature <v>]   (changes input n (2 or more); scoped axis tuning of it: binds tuning set <relation> --bind <n>)`
-What it does: Changes input n (2 or more); scoped axis tuning of it: binds tuning set <relation> --bind <n>.
+### `engine binds extra set <relation> <n> [--device <name>] [--input <value>] [--format dcs|il2] [--modifier <name>]... [--clear-modifiers] [--copy-modifiers true] [--inverted true|false] [--slider true|false] [--deadzone <v>] [--saturation-x <v>] [--saturation-y <v>] [--curvature <v>]   (--copy-modifiers true: the main bind's modifiers; changes input n (2 or more); scoped axis tuning of it: binds tuning set <relation> --bind <n>)`
+What it does: --copy-modifiers true: the main bind's modifiers; changes input n (2 or more); scoped axis tuning of it: binds tuning set <relation> --bind <n>.
 
 Arguments and example values:
 - `<relation>`: Command argument. See examples for typical values.
@@ -8185,6 +8206,7 @@ Arguments and example values:
 - `--format`: Format selector. Example values: dcs/il2 for binds unbind, rl/json for relations mass export.
 - `--modifier`: Modifier key token. Example: --modifier LShift.
 - `--clear-modifiers`: Clears all modifiers from the selected bind.
+- `--copy-modifiers`: Command argument. See examples for typical values.
 - `--inverted`: Set axis inversion flag on selected bind (true/false).
 - `--slider`: Set axis slider flag on selected bind (true/false).
 - `--deadzone`: Set deadzone numeric value. Example: --deadzone 0.15.
@@ -8244,25 +8266,29 @@ engine binds modifier list --text
 engine binds modifier list 'Gear Toggle' --text
 ```
 
-### `engine binds modifier add <bind-or-relation> <mod1> [mod2] [...]`
+### `engine binds modifier add <bind-or-relation> <mod1> [mod2] [...] [--bind <n>|all]   (--bind: input n of the relation, or every input; without it the main input)`
 What it does: Adds one or more modifiers to a bind.
 
 Arguments and example values:
 - `<bind-or-relation>`: Relation name or bind selector. Example: Trim Pitch.
 - `<mod1>`: First modifier key. Example: LShift.
+- `--bind`: Command argument. See examples for typical values.
+- `<n>`: Integer numeric value. Example: 45.
 
 Examples:
 ```powershell
 engine binds modifier add 'Gear Toggle' LShift RCtrl --text
 ```
 
-### `engine binds modifier remove <bind-or-relation> <mod1> [mod2] [...] [--all]`
+### `engine binds modifier remove <bind-or-relation> <mod1> [mod2] [...] [--all] [--bind <n>|all]`
 What it does: Removes one or more modifiers (or all) from a bind.
 
 Arguments and example values:
 - `<bind-or-relation>`: Relation name or bind selector. Example: Trim Pitch.
 - `<mod1>`: First modifier key. Example: LShift.
 - `--all`: Apply operation to all matches (or select all relations/devices where supported).
+- `--bind`: Command argument. See examples for typical values.
+- `<n>`: Integer numeric value. Example: 45.
 
 How arguments interact:
 - Use --all to clear all values instead of specifying individual names.
@@ -8387,7 +8413,7 @@ Examples:
 engine ffb telemetry config show --text
 ```
 
-### `engine ffb telemetry config set [--game DCS|IL2Game|IL2Korea|WarThunder] [--plane <aircraft>] [--effect <name>] | [--device {guid}] --param <key>=<value>...   (keys: global enabled, device, device-name, strength, max-force, invert-x, invert-y, tick-rate, timeout, centring-spring, centring-stiffness; --device invert-x, invert-y; --game enabled, port, graph, strength, url, poll-hz; --plane graph, strength; --effect enabled, strength)`
+### `engine ffb telemetry config set [--game DCS|IL2Game|IL2Korea|WarThunder|MSFS2024|MSFS2020|XPlane12|XPlane11|FalconBMS|EliteDangerous] [--plane <aircraft>] [--effect <name>] | [--device {guid}] --param <key>=<value>...   (keys: global enabled, device, device-name, strength, max-force, invert-x, invert-y, tick-rate, timeout, centring-spring, centring-stiffness, max-vibration, soft-start, safety-stop, pause-device, pause-button, pedal-device, pedal-device-name, pedal-strength; --device invert-x, invert-y, swap-axes, min-force; --game enabled, port, graph, strength, url, poll-hz; --plane graph, strength, feel (auto|cable|hydraulic|flybywire|helicopter); --effect enabled, strength)`
 What it does: Sets telemetry force feedback settings: global (enabled, device, device-name, strength, max-force = the hard force cap, invert-x/y, tick-rate, timeout, centring-spring, centring-stiffness), per device (--device: invert-x, invert-y), per game (enabled, port, graph, strength, url, poll-hz), per aircraft (graph, strength) or per effect (enabled, strength).
 
 Arguments and example values:
@@ -8425,8 +8451,8 @@ Examples:
 engine ffb telemetry config clear --game DCS --plane F-16C_50 --text
 ```
 
-### `engine ffb telemetry setup dcs|il2|il2korea|warthunder [--remove] [--dry-run] [--path <Saved Games\DCS | IL-2 folder | startup.cfg>]   (DCS Hooks script / IL-2 startup.cfg telemetry target; backed up)`
-What it does: Sets a game up to send telemetry to JoyPro: DCS gets Saved Games\DCS*\Scripts\Hooks\JoyProFfb.lua (Export.lua is not touched), IL-2 one addrN line in [KEY = telemetrydevice] of data\startup.cfg; War Thunder needs nothing. Backed up; --remove undoes it; --dry-run lists the changes.
+### `engine ffb telemetry setup dcs|il2|il2korea [--remove] [--dry-run] [--path <Saved Games\DCS | IL-2 folder | startup.cfg>]   (DCS Hooks script / IL-2 startup.cfg telemetry target; backed up)`
+What it does: DCS Hooks script / IL-2 startup.cfg telemetry target; backed up.
 
 Arguments and example values:
 - `--remove`: Command argument. See examples for typical values.
@@ -8436,9 +8462,7 @@ Arguments and example values:
 
 Examples:
 ```powershell
-engine ffb telemetry setup dcs --dry-run --text
-engine ffb telemetry setup il2 --text
-engine ffb telemetry setup il2 --remove --text
+engine ffb telemetry setup dcs|il2|il2korea [--path <Saved Games\DCS --text
 ```
 
 ### `engine telemetry games   (telemetry recording, docs/telemetry-recording.md: the games, what JoyPro listens to, ACMI possible)`

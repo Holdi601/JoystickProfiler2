@@ -1,0 +1,4 @@
+# engine setup eval gamepad regression set (docs/gamepad-layout.md, docs/auto-setup-eval.md#gamepad): random gamepad setups that failed a core gate
+# (pitch, roll, yaw, throttle, fire, wheel_brakes) or produced a destructive binding, re-run in every eval. Written by the eval itself (--gamepad-regression-file).
+# id	seed	shape	devices	failing when added (gate:target)	fixed since	added
+padreg-279383120-04	279383120	pad + others	microsoft-xbox-controller,logitech-pro-flight-cessna-rudder-pedals,arduino-leonardo-joystick	economy-pedals:NuclearOption		2026-12-22

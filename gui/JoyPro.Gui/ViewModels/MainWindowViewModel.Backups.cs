@@ -42,6 +42,7 @@ public sealed partial class MainWindowViewModel
         string? selectedId = SelectedGameBackup?.Id;
         // Backups of games the user does not have (Settings > Games) are left out, like the games themselves.
         List<GameBackupItem> sets = ParseGameBackups(result.StandardOutput).Where(s => !IsGameHidden(s.Game)).ToList();
+        allGameBackupSets = sets;
         foreach (string game in GameBackupGames.Where(g => g != AllGameBackups && IsGameHidden(g)).ToList())
             GameBackupGames.Remove(game);
         foreach (string game in sets.Select(s => s.Game).Distinct().OrderBy(g => g).Where(g => !GameBackupGames.Contains(g)))
@@ -56,6 +57,8 @@ public sealed partial class MainWindowViewModel
         foreach (ExportGameItem game in ExportGames)
             game.HasBackup = gamesWithBackups.Contains(game.GameId);
         SelectedGameBackup = GameBackups.FirstOrDefault(s => s.Id == selectedId) ?? GameBackups.FirstOrDefault();
+        // The Export page's Versions list pairs each export with its backup.
+        RebuildExportVersions();
     }
 
     partial void OnSelectedGameBackupGameChanged(string value) => _ = RefreshGameBackupsAsync();
@@ -83,16 +86,21 @@ public sealed partial class MainWindowViewModel
     [RelayCommand]
     private async Task RestoreGameBackupAsync()
     {
-        if (SelectedGameBackup == null)
+        if (SelectedGameBackup != null)
+            await RestoreGameBackupSetAsync(SelectedGameBackup);
+    }
+
+    // Asks, restores one backup set and reloads the list (the backup panel and the Export page's Versions list).
+    private async Task RestoreGameBackupSetAsync(GameBackupItem set)
+    {
+        if (!await ConfirmAsync(T("Restore the {0} backup?", set.Game),
+                T("JoyPro puts the {0} control files back the way they were on {1}. Close the game first. Your current files are backed up too, so this can be undone.", set.Game, set.Created), T("Restore"), isDanger: true))
             return;
-        if (!await ConfirmAsync(T("Restore the {0} backup?", SelectedGameBackup.Game),
-                T("JoyPro puts the {0} control files back the way they were on {1}. Close the game first. Your current files are backed up too, so this can be undone.", SelectedGameBackup.Game, SelectedGameBackup.Created), T("Restore"), isDanger: true))
-            return;
-        EngineCommandResult? result = await RunEngineAsync(["backups", "restore", SelectedGameBackup.Id], includeProfile: false, mutatesProfile: false, busyLabel: N("Restoring game files..."));
+        EngineCommandResult? result = await RunEngineAsync(["backups", "restore", set.Id], includeProfile: false, mutatesProfile: false, busyLabel: N("Restoring game files..."));
         if (result == null)
             return;
         GameBackupOutput = result.ExitCode == 0 ? result.StandardOutput : result.StandardError + result.StandardOutput;
-        StatusText = result.ExitCode == 0 ? T("Restored {0} backup {1}.", SelectedGameBackup.Game, SelectedGameBackup.Id) : T("Restore failed, see the backup panel.");
+        StatusText = result.ExitCode == 0 ? T("Restored {0} backup {1}.", set.Game, set.Id) : T("Restore failed, see the backup panel.");
         await RefreshGameBackupsAsync();
     }
 

@@ -20,7 +20,8 @@
   "3dconnexion.com",
   "flitesim.com",
   "images.squarespace-cdn.com/content/v1/6696c04f5213c069cd6eb976/",
-  "iidb.pro"
+  "iidb.pro",
+  "cdn.shopify.com/s/files/1/0557/3332/1935/"
  ],
  "devices": [
   {
@@ -5695,6 +5696,181 @@
     }
    ],
    "controls": []
+  },
+  {
+   "id": "pxn-navos-fx20-joystick",
+   "name": "PXN NAVOS FX20 Joystick (FX20 S, PC)",
+   "kind": "stick",
+   "hand": "right",
+   "identify": {
+    "vidPids": [],
+    "names": [
+     "PXN NAVOS FX20 Joystick",
+     "FX20 S"
+    ],
+    "note": "PXN's first flight-sim stick, on sale from 2026-12-21 (US first; $89 alone, $169 with the FX20 T throttle as the NAVOS FX20 HOTAS). Wired, Windows 10/11 only, configured with PXN NEXUS. Maker text: Hall-effect X, Y and Z (twist) axes, 37 programmable inputs incl. an auxiliary mini joystick, triggers and three POV hats, a dual-stage Hall mini throttle on the base, a 3-mode expansion button (three button layers), vibration motor, RGB, 3.5 mm headset jack, 0-40 mm palm rest. Incomplete: USB VID:PID, HID product string and the button/axis numbering are not published yet (no manual, no linux-hardware.org probe, not in SDL or MobiFlight as of 2026-12-23), so no inputs are given and the hats' positions are not assigned."
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0557/3332/1935/files/1_cce67caf-6f4a-4d63-86d4-17358ac110c2.webp?v=1794300345",
+   "productUrl": "https://us.e-pxn.com/products/pxn-fx20-joystick",
+   "sources": [
+    "https://us.e-pxn.com/products/pxn-fx20-joystick",
+    "https://www.simflight.com/2026/12/18/pxn-debuts-the-navos-fx20-hotas-a-new-level-of-desktop-immersion/",
+    "https://msfsaddons.com/2026/12/21/pxn-navos-fx20-hotas-msfs/"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "stick.axis.roll",
+     "label": "X (Hall)"
+    },
+    {
+     "control": "stick.axis.pitch",
+     "label": "Y (Hall)"
+    },
+    {
+     "control": "stick.axis.twist",
+     "label": "Z twist rudder (Hall)"
+    },
+    {
+     "control": "stick.axis.slider",
+     "label": "mini throttle on the base (dual-stage Hall)"
+    },
+    {
+     "control": "stick.axis.ministick.x",
+     "label": "auxiliary mini joystick"
+    },
+    {
+     "control": "stick.axis.ministick.y",
+     "label": "auxiliary mini joystick"
+    }
+   ],
+   "controls": [
+    {
+     "control": "stick.trigger.stage1",
+     "finger": "index",
+     "type": "momentary"
+    },
+    {
+     "control": "stick.hat.1.up",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "POV hat 1 of 3"
+    },
+    {
+     "control": "stick.hat.1.right",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "POV hat 1 of 3"
+    },
+    {
+     "control": "stick.hat.1.down",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "POV hat 1 of 3"
+    },
+    {
+     "control": "stick.hat.1.left",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "POV hat 1 of 3"
+    },
+    {
+     "control": "stick.hat.2.up",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "POV hat 2 of 3"
+    },
+    {
+     "control": "stick.hat.2.right",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "POV hat 2 of 3"
+    },
+    {
+     "control": "stick.hat.2.down",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "POV hat 2 of 3"
+    },
+    {
+     "control": "stick.hat.2.left",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "POV hat 2 of 3"
+    },
+    {
+     "control": "stick.hat.3.up",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "POV hat 3 of 3"
+    },
+    {
+     "control": "stick.hat.3.right",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "POV hat 3 of 3"
+    },
+    {
+     "control": "stick.hat.3.down",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "POV hat 3 of 3"
+    },
+    {
+     "control": "stick.hat.3.left",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "POV hat 3 of 3"
+    }
+   ]
+  },
+  {
+   "id": "pxn-navos-fx20-throttle",
+   "name": "PXN NAVOS FX20 Throttle (FX20 T, throttle of the NAVOS FX20 HOTAS)",
+   "kind": "throttle",
+   "hand": "left",
+   "identify": {
+    "vidPids": [],
+    "names": [
+     "FX20 T"
+    ],
+    "note": "Throttle unit of the PXN NAVOS FX20 HOTAS (on sale from 2026-12-21, US first, $169 with the FX20 S joystick; not sold alone, so the photo is the maker's HOTAS photo). Maker text: single combat-style lever with Hall sensor and 35 degrees travel, Hall rudder rocker, 21 programmable inputs incl. rotary knobs, a speed-brake slider and toggle switches, lever tension/damping knob, vibration motor. The HOTAS has 11 axes in total; which of the remaining axes sit on the throttle (rotaries?) is not stated. Incomplete: USB VID:PID, HID product string, whether the throttle shows up as its own USB device or through the joystick, and the numbering are not published yet (2026-12-23), so no inputs are given."
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0557/3332/1935/files/1_07c7b035-0d83-414e-a612-81ebaf6a65d8.webp?v=1794301417",
+   "productUrl": "https://us.e-pxn.com/products/pxn-fx20-navos-hotas",
+   "sources": [
+    "https://us.e-pxn.com/products/pxn-fx20-navos-hotas",
+    "https://www.simflight.com/2026/12/18/pxn-debuts-the-navos-fx20-hotas-a-new-level-of-desktop-immersion/",
+    "https://msfsaddons.com/2026/12/21/pxn-navos-fx20-hotas-msfs/"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "throttle.axis.main",
+     "label": "throttle lever (Hall)"
+    },
+    {
+     "control": "throttle.axis.wheel.1",
+     "type": "centring",
+     "label": "rudder rocker (Hall)"
+    }
+   ],
+   "controls": [
+    {
+     "control": "throttle.speedbrake.fwd",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "speed-brake slider"
+    },
+    {
+     "control": "throttle.speedbrake.aft",
+     "finger": "thumb",
+     "type": "momentary",
+     "label": "speed-brake slider"
+    }
+   ]
   }
  ]
 }

@@ -5588,7 +5588,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
             ModifierCreateName = string.Empty;
             // Kept with the profile by the autosave (its drafts, docs/profile-history.md) until it is on a bind.
-            StatusText = T("Temporary modifier '{0}' created. JoyPro keeps it with the profile; put it on a bind to use it in the games.", modifier);
+            StatusText = T("Modifier '{0}' created. It shows \"on no bind yet\" until a bind uses it; JoyPro keeps it with the profile.", modifier);
             ScheduleAutosave();
             return;
         }
@@ -8403,6 +8403,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             args.Add("--text");
 
         args.AddRange(commandArgs);
+        // A game controller that flies: the classic layout instead of the controller style (Settings > Game controllers).
+        AddPadLayoutArguments(args, commandList, UseClassicPadLayout);
 
         // Queue engine calls instead of dropping them: background refreshes started by selection or stage
         // changes would otherwise swallow the user's next click without any feedback.
@@ -12529,6 +12531,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             relationWindowFilter = new RelationWindowFilterState(state.RelationWindowGame ?? string.Empty, state.RelationWindowPlane ?? string.Empty,
                 state.RelationWindowCategory ?? string.Empty, state.RelationWindowOnlyUnused);
             UseUsageStyle = state.UsageStyle ?? true;
+            UseClassicPadLayout = string.Equals(state.PadLayout, "classic", StringComparison.OrdinalIgnoreCase);
             SupportIncludeProfile = state.SupportIncludeProfile ?? true;
             BuilderShowSameMeaning = state.AddActionsSameMeaning ?? true;
             builderChosenGames.Clear();
@@ -12630,6 +12633,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 RelationWindowCategory = relationWindowFilter.Category,
                 RelationWindowOnlyUnused = relationWindowFilter.OnlyUnused,
                 UsageStyle = UseUsageStyle,
+                PadLayout = PadLayoutSetting,
                 SupportIncludeProfile = SupportIncludeProfile,
                 AddActionsSameMeaning = BuilderShowSameMeaning,
                 AddActionsGames = builderChosenGames.ToList(),
@@ -12948,6 +12952,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         public bool RelationWindowOnlyUnused { get; set; }
 
         public bool? UsageStyle { get; set; }
+
+        // Settings > Game controllers: "controller" (default) or "classic" (MainWindowViewModel.PadLayout.cs).
+        public string? PadLayout { get; set; }
 
         // Settings > Report a problem: the support file holds the open profile, its history and the games' bind files
         // (null: on).

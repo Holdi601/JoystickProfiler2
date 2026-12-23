@@ -109,6 +109,13 @@ try {
     $cfCrashesAfter = @(Get-ChildItem -Path $cfCrashFolder -Recurse -File -ErrorAction SilentlyContinue).Count
     Assert-True ($cfCrashesAfter -eq $cfCrashesBefore) ("an option without its value must not write a crash report (" + $cfCrashesBefore + " before, " + $cfCrashesAfter + " after).")
 
+    # ---- 4c. a path that is no path (issue 42: the GUI sent a half-typed profile path ":\folder\x"): a clean error, no crash report
+    $cfBadPath = Run-Engine @("--profile", ":\JoyPro2\profiles\My profile.pr0file", "export-marks", "list")
+    Assert-CfClean $cfBadPath "--profile with a path that is no path"
+    Assert-Match $cfBadPath.Output "Not a valid path: " ("--profile :\x must say the path is not valid: " + $cfBadPath.Output)
+    $cfCrashesAfterPath = @(Get-ChildItem -Path $cfCrashFolder -Recurse -File -ErrorAction SilentlyContinue).Count
+    Assert-True ($cfCrashesAfterPath -eq $cfCrashesAfter) ("a path that is no path must not write a crash report (" + $cfCrashesAfter + " before, " + $cfCrashesAfterPath + " after).")
+
     # ---- 5. exit codes of the checks: telemetry recover / prune with a broken session, a layout sheet with problems
     $cfTelemetry = Join-Path $cfDir "telemetry"
     New-Item -Path $cfTelemetry -ItemType Directory -Force | Out-Null

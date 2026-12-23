@@ -111,6 +111,28 @@ try {
     $amBadPhase = Run-Engine @("--profile", $amProfile, "relations", "auto-assign", "--phase-layers", "sometimes", "--dry-run")
     Assert-True ($amBadPhase.ExitCode -ne 0) "relations auto-assign accepted --phase-layers sometimes."
 
+    # Auto Assign with a game controller as the only flying device (docs/gamepad-layout.md): the bumpers are the shifts
+    # and the controller table holds (gun on Menu, throttle on A / B, the TDC on LB + right stick); --pad-layout classic
+    # keeps the earlier result, a wrong value is refused.
+    $amNoDevices = Join-Path $amDir "no-devices.tsv"
+    [System.IO.File]::WriteAllText($amNoDevices, "# JoyPro device`tVID`tPID`tHID product string`taxes`tbuttons`thats`r`n", (New-Object System.Text.UTF8Encoding($false)))
+    $env:JOYPRO_FAKE_DEVICES = $amNoDevices
+    $amPadPlanFile = Join-Path $amDir "pad-plan.json"
+    $amPadPlan = Run-Engine @("setup", "plan", "--games", "DCS", "--only-aircraft", "F-16C_50,FA-18C_hornet", "--add-device", "microsoft-xbox-controller", "--out-plan", $amPadPlanFile, "--text")
+    Assert-True ($amPadPlan.ExitCode -eq 0) ("setup plan with an Xbox controller failed: " + $amPadPlan.Output)
+    $amPadProfile = Join-Path $amDir "pad.pr0file"
+    $amPadApply = Run-Engine @("--profile", $amPadProfile, "setup", "apply", "--plan", $amPadPlanFile, "--text")
+    Assert-True ($amPadApply.ExitCode -eq 0) ("setup apply of the Xbox plan failed: " + $amPadApply.Output)
+    $amPadAuto = Run-Engine @("--profile", $amPadProfile, "--confirm-corrections", "false", "--confirm-device-remap", "false", "relations", "auto-assign", "--overwrite", "--no-style",
+        "--add-device", "microsoft-xbox-controller", "--dry-run", "--text")
+    Assert-True ($amPadAuto.ExitCode -eq 0) ("relations auto-assign with an Xbox controller failed: " + $amPadAuto.Output)
+    Assert-Match $amPadAuto.Output "Modifiers: JoyPro Shift 1 = [^;\r\n]*Button 6; JoyPro Shift 2 = [^;\r\n]*Button 5" "Auto Assign: the Xbox bumpers (RB, LB) must be the shifts."
+    Assert-Match $amPadAuto.Output "Fire gun => [^\r\n]*JOY_BTN8 \(stick\.base\.button\.2" "Auto Assign: the gun on Menu (controller layout)."
+    Assert-Match $amPadAuto.Output "Throttle up \(button\) => [^\r\n]*JOY_BTN2 \(stick\.button\.thumb\.2" "Auto Assign: throttle up on B (controller layout)."
+    Assert-Match $amPadAuto.Output "TDC slew left/right => [^\r\n]*JOY_RX \+ JoyPro Shift 2" "Auto Assign: the TDC on the left bumper + right stick (controller layout)."
+    $amPadBad = Run-Engine @("--profile", $amPadProfile, "relations", "auto-assign", "--pad-layout", "fancy", "--dry-run")
+    Assert-True ($amPadBad.ExitCode -ne 0) "relations auto-assign accepted --pad-layout fancy."
+
     # Lay out with AI: understood phrases, a preview, apply in one history version, the preferences kept and used again.
     $env:JOYPRO_FAKE_DEVICES = Join-Path $amFixtures "stick-throttle.tsv"
     $amLayoutProfile = Join-Path $amDir "layout.pr0file"

@@ -21,6 +21,7 @@ public sealed partial class MainWindowViewModel
     [
         ("games", N("Games"), "hidden games hide show installed folder portable watch config detect setup war thunder archives hell let loose vietnam oodle vjoy tunnel voiceattack", N("Games")),
         ("binds", N("Binds"), "follow input record button held pressed switch binds page", N("Binds")),
+        ("pads", N("Game controllers"), "gamepad game controller xbox playstation dualsense dualshock pad layout controller style classic bumpers triggers shift layers tuuvas", N("Game controllers")),
         ("relations", N("Relations"), "relations add actions search same meaning same function related synonyms name matches every word", N("Relations")),
         ("looking", N("Looking around: head tracking or VR"), "head tracking trackir vr tobii face tracking look around view snap views hat", N("Looking around")),
         ("tours", N("Tours"), "tour tours welcome help first start guide show around f1 help mode essentials every feature joypro 1 new beginner", N("Tours")),

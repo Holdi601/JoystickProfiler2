@@ -35,6 +35,9 @@ the binds you made in a game into JoyPro; **Export** writes them back. The impor
 - **Your games**: one card per game with **Import**, **Export**, **Update** (its command list), **Undo export**,
   **Watch for changes** and a hide button. **Set up my devices automatically...** runs the setup wizard. Changes made in
   the game that you put off with **Not now** show as "2 changes waiting" with **Review** on its card.
+  **Import** shows only when JoyPro found binds of yours in the game. Found none (for example ACE COMBAT 8, which keeps
+  no joystick binds)? Then the card shows a small **Import anyway** instead, in case JoyPro missed them; an import
+  that reads nothing says so.
 - **Your devices**: the connected devices with their pictures (your own photo from the Layout page when you chose one,
   also for a device set up as its kind, such as "Joystick / grip"; a new photo shows at once); a click opens the Layout
   page. Two devices with the same name show the part of their id that differs. An orange **Which grip?**

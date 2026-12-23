@@ -154,6 +154,27 @@ namespace JoyPro.Engine
             return setup;
         }
 
+        // Small sticks and HOTAS (setup audit 2026-12-22, docs/gamepad-layout.md#small-sticks): a stick alone, a stick and
+        // throttle in one or with few buttons, and a cheap HOTAS with pedals. Only with --setups small or their ids (the smoke's
+        // popular set stays as it is). The T.Flight Stick X / HOTAS One / HOTAS 5 are not in it: their catalog entries are
+        // incomplete (Thrustmaster publishes no button numbers), a plan there measures the catalog, not the planner.
+        internal static List<EvalSetup> SmallStickSetups()
+        {
+            List<EvalSetup> list = new List<EvalSetup>
+            {
+                S("t16000m-only", "Thrustmaster T.16000M alone", "thrustmaster-t16000m"),
+                S("vkb-nxt-only", "VKB Gladiator NXT alone", "vkb-gladiator-nxt"),
+                S("virpil-alpha-only", "Virpil Alpha grip alone", "virpil-alpha-r"),
+                S("tflight-hotas-x", "Thrustmaster T.Flight HOTAS X", "thrustmaster-tflight-hotas-x"),
+                S("x52", "Saitek / Logitech X52", "logitech-x52"),
+                S("x45", "Saitek X45", "logitech-x45"),
+                S("tflight-hotas4-tfrp", "Thrustmaster T.Flight HOTAS 4 + T.Flight Rudder Pedals", "thrustmaster-tflight-hotas-4", "thrustmaster-tfrp")
+            };
+            foreach (EvalSetup setup in list)
+                setup.Kind = "small";
+            return list;
+        }
+
         // The named novice case: someone new to sims with IL-2 Great Battles only and a WinWing URSA MINOR HOTAS (stick
         // and the matching throttle), who takes the quick path at the first start. Fighter, Airline and Space sticks, and
         // the same Fighter set reported with a USB id and name JoyPro does not know (the generic path).
@@ -437,7 +458,9 @@ namespace JoyPro.Engine
             Op("roll", "Roll axis", All, "roll"),
             Op("yaw", "Yaw / rudder axis", All, "rudder", "space_yaw"),
             Op("throttle", "Throttle / collective axis", All, "throttleleft", "throttleright", "throttleleftnonab", "throttlerightnonab", "throttlef1", "throttlejeffmirage21",
-               "throttleleft29", "throttleright29", "throttleleftj11", "throttlerightj11", "space_strafe_fwdaft", "space_speed_limiter"),
+               "throttleleft29", "throttleright29", "throttleleftj11", "throttlerightj11", "space_strafe_fwdaft", "space_speed_limiter",
+               // (a pad or a stick grip without any throttle axis: the game's throttle up / down buttons - the throttle gate's own rule)
+               "throttle_up_button+throttle_down_button"),
             Op("prop_pitch", "Propeller pitch / RPM", "fixed", "rpm_control", "rpm_increase+rpm_decrease"),
             Op("mixture", "Mixture (nozzle lever in the Harrier)", "fixed", "nozzle_angle_mixture_control"),
             Op("strafe_lateral", "Strafe left / right", "space", "space_strafe_hor"),
@@ -494,6 +517,8 @@ namespace JoyPro.Engine
             public Dictionary<string, List<string>> Messages = new Dictionary<string, List<string>>(StringComparer.Ordinal);
             // The named novice case (PersonaSetups), run on its own.
             public EvalResult Persona;
+            // A physical gamepad as the flying device (EngineSetupEvalGamepad, docs/gamepad-layout.md), run on its own.
+            public EvalResult Gamepad;
             public List<EvalTarget> Targets = new List<EvalTarget>();
             public List<EvalRow> Rows = new List<EvalRow>();
             public List<EvalRow> PipelineRows = new List<EvalRow>();
@@ -574,7 +599,9 @@ namespace JoyPro.Engine
                                 Realism = RealismValue,
                                 HeadTracking = HeadTrackingValue,
                                 PhaseLayers = "auto",
-                                Seed = 1
+                                Seed = 1,
+                                PadLayout = PadLayoutValue,
+                                SmallLayers = SmallLayersValue
                             };
                             options.Priorities.Add(new List<string> { target.Aircraft });
                             if (target.Only.Count > 0)
@@ -949,7 +976,7 @@ namespace JoyPro.Engine
             List<SetupDevice> copies = devices.Select(Copy).ToList();
             if (!copies.Any(d => SetupRoles.Binds(d.Role)))
                 return;
-            SetupOptions options = new SetupOptions { Games = games, Modifiers = 0, PreferFewer = true, Realism = RealismValue, HeadTracking = HeadTrackingValue, PhaseLayers = "auto", Seed = 1 };
+            SetupOptions options = new SetupOptions { Games = games, Modifiers = 0, PreferFewer = true, Realism = RealismValue, HeadTracking = HeadTrackingValue, PhaseLayers = "auto", Seed = 1, SmallLayers = SmallLayersValue };
             options.OnlyAircraft.AddRange(owned);
             SetupRequest request = EngineSetupWizard.Request(copies, inputs, options, null, new List<string>());
             SetupPlan plan = SetupPlanner.Plan(request);
@@ -1074,6 +1101,11 @@ namespace JoyPro.Engine
 
         internal static bool Typical = true;
         internal static bool PadAlone = true;
+        // The gamepad layout of the setup-alone rows (--pad-layout controller|classic, SetupOptions.PadLayout).
+        internal static string PadLayoutValue = "controller";
+        // --no-small-layers: the small sticks' plan without Tuuvas's held-shift layers (SetupOptions.SmallLayers), for before /
+        // after numbers.
+        internal static bool SmallLayersValue = true;
 
         // The 20 DCS modules a typical DCS player owns some of (jets, helicopters, warbirds): one plan for all of them.
         internal static readonly string[] TypicalHangar =
@@ -1089,7 +1121,7 @@ namespace JoyPro.Engine
                 return null;
             try
             {
-                SetupOptions options = new SetupOptions { Games = new List<string> { "DCS" }, Modifiers = 0, PreferFewer = true, Realism = RealismValue, HeadTracking = HeadTrackingValue, PhaseLayers = "auto", Seed = 1 };
+                SetupOptions options = new SetupOptions { Games = new List<string> { "DCS" }, Modifiers = 0, PreferFewer = true, Realism = RealismValue, HeadTracking = HeadTrackingValue, PhaseLayers = "auto", Seed = 1, SmallLayers = SmallLayersValue };
                 options.OnlyAircraft.AddRange(TypicalHangar);
                 SetupRequest request = EngineSetupWizard.Request(copies, inputs, options, null, new List<string>());
                 SetupPlan plan = TruthPlan(SetupPlanner.Plan(request), setup.Truth);
@@ -1128,7 +1160,7 @@ namespace JoyPro.Engine
             EvalRow row = new EvalRow { Setup = setup.Id, SetupKind = setup.Kind, Target = "DCS:alone>" + module, Stage = "typical" };
             try
             {
-                SetupOptions options = new SetupOptions { Games = new List<string> { "DCS" }, Modifiers = 0, PreferFewer = true, Realism = RealismValue, HeadTracking = HeadTrackingValue, PhaseLayers = "auto", Seed = 1 };
+                SetupOptions options = new SetupOptions { Games = new List<string> { "DCS" }, Modifiers = 0, PreferFewer = true, Realism = RealismValue, HeadTracking = HeadTrackingValue, PhaseLayers = "auto", Seed = 1, SmallLayers = SmallLayersValue };
                 options.OnlyAircraft.Add(module);
                 SetupRequest request = EngineSetupWizard.Request(copies, inputs, options, null, new List<string>());
                 SetupPlan plan = TruthPlan(SetupPlanner.Plan(request), setup.Truth);
@@ -1151,7 +1183,7 @@ namespace JoyPro.Engine
             try
             {
                 InternalDataManagement.NewFile(true);
-                SetupOptions options = new SetupOptions { Games = new List<string> { "AceCombat8" }, Modifiers = 0, PreferFewer = true, Realism = RealismValue, HeadTracking = HeadTrackingValue, PhaseLayers = "auto", Seed = 1 };
+                SetupOptions options = new SetupOptions { Games = new List<string> { "AceCombat8" }, Modifiers = 0, PreferFewer = true, Realism = RealismValue, HeadTracking = HeadTrackingValue, PhaseLayers = "auto", Seed = 1, SmallLayers = SmallLayersValue };
                 SetupRequest request = EngineSetupWizard.Request(copies, inputs, options, null, new List<string>());
                 SetupPlan plan = SetupPlanner.Plan(request);
                 EngineSetupWizard.Apply(plan, false, true);
@@ -1633,6 +1665,7 @@ namespace JoyPro.Engine
                 { "TypicalRows", result.TypicalRows.Select(RowJson).ToList() },
                 { "FillRows", result.FillRows.Select(RowJson).ToList() },
                 { "PadRows", result.PadRows.Select(RowJson).ToList() },
+                { "GamepadRows", (result.Gamepad == null ? new List<EvalRow>() : result.Gamepad.Rows).Select(RowJson).ToList() },
                 { "PipelineNotes", result.PipelineNotes.ToDictionary(p => p.Key, p => (object)p.Value) },
                 { "WrongSuggestions", result.WrongSuggestions.Cast<object>().ToList() },
                 { "StageLosses", result.StageLosses.Cast<object>().ToList() },
@@ -2240,10 +2273,10 @@ namespace JoyPro.Engine
     internal static partial class Program
     {
         internal const string SetupEvalUsage =
-            "engine setup eval [--random N] [--random-pool <ids>|@<file>] [--pool-must-bind] [--seed N] [--setups popular|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--no-stress]\n" +
-            "    [--out-dir <folder>] [--baseline <results.json>] [--no-pipeline] [--no-persona] [--no-typical] [--no-pad-alone] [--head-tracking yes|no] [--placement same-button|real-aircraft|0..1] [--placement-sweep 0,0.25,0.5,0.75,1]\n" +
+            "engine setup eval [--random N] [--random-pool <ids>|@<file>] [--pool-must-bind] [--seed N] [--setups popular|small|random|regression|<ids>] [--regression-file <file>] [--no-regression] [--games <ids>|none] [--families <aircraft>|none] [--dcs-modules all|<modules>] [--audit] [--no-stress]\n" +
+            "    [--out-dir <folder>] [--baseline <results.json>] [--no-pipeline] [--no-persona] [--no-typical] [--no-pad-alone] [--no-gamepad] [--gamepad-random N] [--gamepad-regression-file <file>] [--pad-layout controller|classic] [--no-small-layers] [--head-tracking yes|no] [--placement same-button|real-aircraft|0..1] [--placement-sweep 0,0.25,0.5,0.75,1]\n" +
             "  thresholds (exit code 1 when one fails): [--min-coverage <pct>] [--min-ergonomics <pct>] [--min-popular-coverage <pct>] [--min-row-coverage <pct>] [--min-flight <pct>] [--min-hard-pass <pct>]\n" +
-            "    [--min-popular-hard-pass <pct>] [--max-destructive N] [--popular-zero-gates <gates>] [--zero-gates <gates> (every row)] [--min-typical-hard-pass <pct>] [--min-pad-hard-pass <pct>] [--min-regression-hard-pass <pct>]\n" +
+            "    [--min-popular-hard-pass <pct>] [--max-destructive N] [--popular-zero-gates <gates>] [--zero-gates <gates> (every row)] [--min-typical-hard-pass <pct>] [--min-pad-hard-pass <pct>] [--min-gamepad-hard-pass <pct>] [--min-regression-hard-pass <pct>]\n" +
             "    [--min-pipeline-coverage <pct>] [--max-wrong N] [--min-pipeline-hard-pass <pct>] [--max-pipeline-destructive N] [--max-pipeline-lost N (default 0)] [--max-all-games-lost N (default 0)]\n" +
             "    [--pipeline-zero-gates <gates>] [--min-all-games-hard-pass <pct>] [--gate-baseline <json>] [--write-gate-baseline <json>]\n" +
             "  docs/auto-setup-eval.md";
@@ -2285,6 +2318,9 @@ namespace JoyPro.Engine
             double minRegressionHard = PopOptionDouble(args, "--min-regression-hard-pass");
             string gamesText = PopOptionValue(args, "--games");
             string familiesText = PopOptionValue(args, "--families");
+            // (the per-target audit: every DCS module of the catalog on its own instead of the families; audit.md / audit.json)
+            string modulesText = PopOptionValue(args, "--dcs-modules");
+            bool auditWanted = PopFlag(args, "--audit") || modulesText != null;
             bool noStress = PopFlag(args, "--no-stress");
             string setupsText = PopOptionValue(args, "--setups");
             string outDir = PopOptionValue(args, "--out-dir");
@@ -2296,6 +2332,12 @@ namespace JoyPro.Engine
             double minFlight = PopOptionDouble(args, "--min-flight");
             bool noPipeline = PopFlag(args, "--no-pipeline");
             bool noPersona = PopFlag(args, "--no-persona");
+            // The gamepad stage (docs/gamepad-layout.md): fixed + random gamepad setups (from the run's seed) + its
+            // regression set, every target, setup alone; per-game table in gamepad.md.
+            bool noGamepad = PopFlag(args, "--no-gamepad");
+            int gamepadRandom = PopOptionInt(args, "--gamepad-random", 4);
+            string gamepadRegressionText = PopOptionValue(args, "--gamepad-regression-file");
+            double minGamepadHard = PopOptionDouble(args, "--min-gamepad-hard-pass");
             double minPipeline = PopOptionDouble(args, "--min-pipeline-coverage");
             string maxWrongText = PopOptionValue(args, "--max-wrong");
             double minHard = PopOptionDouble(args, "--min-hard-pass");
@@ -2355,6 +2397,11 @@ namespace JoyPro.Engine
             EngineSetupEval.Typical = !PopFlag(args, "--no-typical");
             EngineSetupEval.FillGaps = !noFill;
             EngineSetupEval.PadAlone = !PopFlag(args, "--no-pad-alone");
+            string padLayoutText = PopOptionValue(args, "--pad-layout");
+            if (padLayoutText != null && !string.Equals(padLayoutText, "controller", StringComparison.OrdinalIgnoreCase) && !string.Equals(padLayoutText, "classic", StringComparison.OrdinalIgnoreCase))
+                return Fail("--pad-layout takes controller or classic, not " + padLayoutText + ".");
+            EngineSetupEval.PadLayoutValue = padLayoutText == null ? "controller" : padLayoutText.ToLowerInvariant();
+            EngineSetupEval.SmallLayersValue = !PopFlag(args, "--no-small-layers");
             if (args.Count > 0)
                 return Fail("Unknown setup eval argument(s): " + string.Join(" ", args));
 
@@ -2363,6 +2410,9 @@ namespace JoyPro.Engine
             List<string> wantedSetups = SplitList(setupsText);
             if (wantedSetups.Count == 0 || wantedSetups.Contains("popular", StringComparer.OrdinalIgnoreCase) || wantedSetups.Any(w => !w.StartsWith("random", StringComparison.OrdinalIgnoreCase)))
                 setups.AddRange(EngineSetupEval.PopularSetups());
+            List<EngineSetupEval.EvalSetup> smallSetups = EngineSetupEval.SmallStickSetups();
+            if (wantedSetups.Any(w => w.Equals("small", StringComparison.OrdinalIgnoreCase) || smallSetups.Any(s => s.Id.Equals(w, StringComparison.OrdinalIgnoreCase))))
+                setups.AddRange(smallSetups);
             if (random > 0)
                 setups.AddRange(EngineSetupEval.RandomSetups(random, seed, warnings));
             // The regression set: random setups of earlier runs that failed a core gate or bound something destructive.
@@ -2373,14 +2423,19 @@ namespace JoyPro.Engine
             {
                 setups = setups.Where(s => wantedSetups.Contains(s.Id, StringComparer.OrdinalIgnoreCase) ||
                                            (wantedSetups.Contains("popular", StringComparer.OrdinalIgnoreCase) && s.Kind == "popular") ||
+                                           (wantedSetups.Contains("small", StringComparer.OrdinalIgnoreCase) && s.Kind == "small") ||
                                            (wantedSetups.Contains("random", StringComparer.OrdinalIgnoreCase) && s.Kind == "random") ||
                                            (wantedSetups.Contains("regression", StringComparer.OrdinalIgnoreCase) && s.Kind == "regression")).ToList();
             }
-            if (setups.Count == 0)
+            bool gamepadWanted = !noGamepad && (wantedSetups.Count == 0 || wantedSetups.Any(w => w.Equals("all", StringComparison.OrdinalIgnoreCase) || w.Equals("popular", StringComparison.OrdinalIgnoreCase) ||
+                                                                                                     w.Equals("gamepad", StringComparison.OrdinalIgnoreCase)));
+            if (setups.Count == 0 && !gamepadWanted)
                 return Fail("setup eval: no setup matches --setups " + setupsText + ".");
             List<string> games = gamesText == null ? null : gamesText.Equals("none", StringComparison.OrdinalIgnoreCase) ? new List<string>() : SplitList(gamesText);
             List<string> families = familiesText == null ? null : familiesText.Equals("none", StringComparison.OrdinalIgnoreCase) ? new List<string>() : SplitList(familiesText);
-            List<EngineSetupEval.EvalTarget> targets = EngineSetupEval.Targets(games, families, !noStress && (families == null || families.Count > 0));
+            List<EngineSetupEval.EvalTarget> targets = EngineSetupEval.Targets(games, modulesText != null ? new List<string>() : families, !noStress && modulesText == null && (families == null || families.Count > 0));
+            if (modulesText != null)
+                targets.InsertRange(0, EngineSetupEval.ModuleTargets(SplitList(modulesText), warnings));
             if (targets.Count == 0)
                 return Fail("setup eval: no target (--games / --families).");
 
@@ -2392,6 +2447,20 @@ namespace JoyPro.Engine
             {
                 List<EngineSetupEval.EvalTarget> personaTargets = EngineSetupEval.Targets(EngineSetupEval.PersonaGames.ToList(), new List<string>(), false);
                 result.Persona = EngineSetupEval.Run(EngineSetupEval.PersonaSetups(), personaTargets, folder, seed, line => { if (textOutput) Console.Error.WriteLine(line); }, !noPipeline);
+            }
+            string gamepadRegressionFile = null;
+            List<EngineSetupEval.EvalSetup> gamepadRegression = new List<EngineSetupEval.EvalSetup>();
+            if (gamepadWanted)
+            {
+                List<string> gamepadWarnings = new List<string>();
+                List<EngineSetupEval.EvalSetup> gamepadSetups = EngineSetupEval.GamepadSetups();
+                gamepadSetups.AddRange(EngineSetupEval.RandomGamepadSetups(Math.Max(0, gamepadRandom), seed, gamepadWarnings));
+                gamepadRegressionFile = noRegression ? null : !string.IsNullOrWhiteSpace(gamepadRegressionText) ? NormalizePath(gamepadRegressionText) : EngineSetupEval.FindGamepadRegressionFile();
+                gamepadRegression = EngineSetupEval.LoadGamepadRegression(gamepadRegressionFile, gamepadWarnings);
+                gamepadSetups.AddRange(gamepadRegression);
+                result.Gamepad = EngineSetupEval.RunGamepad(gamepadSetups, targets, folder, seed, line => { if (textOutput) Console.Error.WriteLine(line); });
+                result.Gamepad.Warnings.InsertRange(0, gamepadWarnings);
+                result.Gamepad.RegressionFile = gamepadRegressionFile ?? string.Empty;
             }
 
             Dictionary<string, EngineSetupEval.BaselineRow> baseline = null;
@@ -2555,6 +2624,10 @@ namespace JoyPro.Engine
                 failures.Add("after Auto Group: " + row.Setup + " x " + row.Target + ": " + row.Error);
 
             failures.AddRange(EngineSetupEval.PersonaFailures(result.Persona));
+            List<string> gamepadFailures = EngineSetupEval.GamepadFailures(result.Gamepad, minGamepadHard);
+            if (result.Gamepad != null)
+                gamepadFailures.AddRange(EngineSetupEval.UpdateRegression(gamepadRegressionFile, result.Gamepad, gamepadRegression, result.Gamepad.RegressionNotes, !string.IsNullOrWhiteSpace(gamepadRegressionText), "gamepad-random"));
+            failures.AddRange(gamepadFailures);
 
             Dictionary<string, int> gateCounts = EngineSetupEval.GateCounts(rows.Where(r => r.SetupKind == "popular"));
             if (!string.IsNullOrWhiteSpace(writeGateBaselineText))
@@ -2597,6 +2670,19 @@ namespace JoyPro.Engine
             {
                 File.WriteAllText(Path.Combine(folder, "persona.md"), EngineSetupEval.PersonaMarkdown(result.Persona), new UTF8Encoding(false));
                 File.WriteAllText(Path.Combine(folder, "persona.json"), MiniJson.Write(EngineSetupEval.ToJson(result.Persona), true), new UTF8Encoding(false));
+            }
+            if (auditWanted)
+            {
+                List<EngineSetupEval.AuditTarget> audit = EngineSetupEval.Audit(result);
+                File.WriteAllText(Path.Combine(folder, "audit.md"), EngineSetupEval.AuditMarkdown(result, audit, commandLine + (modulesText != null ? " --dcs-modules \"" + modulesText + "\"" : string.Empty)), new UTF8Encoding(false));
+                File.WriteAllText(Path.Combine(folder, "audit.json"), MiniJson.Write(EngineSetupEval.AuditJson(result, audit), true), new UTF8Encoding(false));
+                if (textOutput)
+                    Console.Error.WriteLine("Audit: " + audit.Count(a => a.Pass).ToString(CultureInfo.InvariantCulture) + " of " + audit.Count.ToString(CultureInfo.InvariantCulture) + " targets pass every fixed setup class - " + Path.Combine(folder, "audit.md"));
+            }
+            if (result.Gamepad != null)
+            {
+                File.WriteAllText(Path.Combine(folder, "gamepad.md"), EngineSetupEval.GamepadMarkdown(result.Gamepad, gamepadFailures), new UTF8Encoding(false));
+                File.WriteAllText(Path.Combine(folder, "gamepad.json"), MiniJson.Write(EngineSetupEval.ToJson(result.Gamepad), true), new UTF8Encoding(false));
             }
             string setupFolder = Path.Combine(folder, "setups");
             Directory.CreateDirectory(setupFolder);
@@ -2642,6 +2728,13 @@ namespace JoyPro.Engine
                     sb.AppendLine("Typical DCS hangar (20 modules, one plan): " + summary(result.TypicalRows));
                 if (result.PadRows.Count > 0)
                     sb.AppendLine("ACE COMBAT 8 alone: " + summary(result.PadRows));
+                if (result.Gamepad != null)
+                {
+                    sb.AppendLine("Gamepad (seed " + seed.ToString(CultureInfo.InvariantCulture) + ", " + result.Gamepad.Setups.Count.ToString(CultureInfo.InvariantCulture) + " setups, " + result.Gamepad.Rows.Count.ToString(CultureInfo.InvariantCulture) + " rows): " +
+                                  EngineSetupEval.GamepadSummary(result.Gamepad) + " - " + Path.Combine(folder, "gamepad.md"));
+                    foreach (string note in result.Gamepad.RegressionNotes)
+                        sb.AppendLine("Gamepad " + note);
+                }
                 if (piped.Count > 0)
                 {
                     sb.AppendLine("After Auto Group + Fill all: " + summary(piped));

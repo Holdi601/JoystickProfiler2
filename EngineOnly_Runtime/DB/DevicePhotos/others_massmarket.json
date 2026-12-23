@@ -2042,6 +2042,28 @@
       "archive": "https://web.archive.org/web/20160327094522id_/http://www.3dconnexion.com/fileadmin/templates/images/assets_snfn/SNFN_front.jpg",
       "width": 296,
       "height": 227
+    },
+    {
+      "model": "pxn-navos-fx20-joystick",
+      "url": "https://cdn.shopify.com/s/files/1/0557/3332/1935/files/1_cce67caf-6f4a-4d63-86d4-17358ac110c2.webp?v=1794300345",
+      "view": "three-quarter",
+      "page": "https://us.e-pxn.com/products/pxn-fx20-joystick",
+      "sha256": "aa17cc31094465e8b51d3ba511fe1d04f711e324d712de277b8ca04cb9297c45",
+      "confidence": "high",
+      "archive": "https://web.archive.org/web/20261223033013id_/https://cdn.shopify.com/s/files/1/0557/3332/1935/files/1_cce67caf-6f4a-4d63-86d4-17358ac110c2.webp?v=1794300345",
+      "width": 3000,
+      "height": 3000
+    },
+    {
+      "model": "pxn-navos-fx20-throttle",
+      "url": "https://cdn.shopify.com/s/files/1/0557/3332/1935/files/1_07c7b035-0d83-414e-a612-81ebaf6a65d8.webp?v=1794301417",
+      "view": "three-quarter",
+      "page": "https://us.e-pxn.com/products/pxn-fx20-navos-hotas",
+      "sha256": "33db1b2b43212677763656734ee2866579d92425025df8fde01e17d8f20a0b6b",
+      "confidence": "medium",
+      "archive": "https://web.archive.org/web/20261223033019id_/https://cdn.shopify.com/s/files/1/0557/3332/1935/files/1_07c7b035-0d83-414e-a612-81ebaf6a65d8.webp?v=1794301417",
+      "width": 3000,
+      "height": 3000
     }
   ]
 }

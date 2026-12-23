@@ -153,6 +153,30 @@ namespace JoyPro.Engine
             public string Suggested = string.Empty;
             public string NewRelationName = string.Empty;
             public List<string> NewGroups = new List<string>();
+            // moved (2.7.17): the action left OldDevice/OldInput (+ OldModifiers) for Device/Input in the same aircraft.
+            public string OldDevice = string.Empty;
+            public string OldInput = string.Empty;
+            public string OldSignature = string.Empty;
+            public string NewSignature = string.Empty;
+            // "relation" (the whole relation Relations[0] is rebound), "only" (this aircraft / game leaves it); a relation
+            // that only this aircraft uses offers "relation" alone.
+            public List<string> MoveScopes = new List<string>();
+            public string MoveScope = string.Empty;
+            // Where "only" takes the action: the relation on the new input it joins, or "new" (NewRelationName).
+            public string OnlyTarget = string.Empty;
+            // The other aircraft / games of the relation (they move along with "relation"), those that did not move along
+            // in the game (changed aircraft that are still on the old input or on another one), and the relations that
+            // already use the new input in some of the relation's aircraft / games.
+            public string PlaneLabel = string.Empty;
+            public List<string> MoveAlong = new List<string>();
+            public List<string> MoveKept = new List<string>();
+            public List<MoveConflict> MoveConflicts = new List<MoveConflict>();
+        }
+
+        private sealed class MoveConflict
+        {
+            public string Relation { get; set; }
+            public List<string> Places { get; set; }
         }
 
         private sealed class SyncDiff
@@ -447,6 +471,16 @@ namespace JoyPro.Engine
                     c.SettingLabel,
                     OldValue = c.Kind == "changed-setting" ? (double?)c.OldValue : null,
                     NewValue = c.Kind == "changed-setting" ? (double?)c.NewValue : null,
+                    // moved only (2.7.17): the input it left, the choices and what each does.
+                    c.OldDevice,
+                    c.OldInput,
+                    c.PlaneLabel,
+                    c.MoveScopes,
+                    c.MoveScope,
+                    c.OnlyTarget,
+                    c.MoveAlong,
+                    c.MoveKept,
+                    MoveConflicts = c.MoveConflicts,
                     Description = Describe(c)
                 }).ToList(),
                 Warnings = diff.Warnings,
@@ -466,7 +500,17 @@ namespace JoyPro.Engine
             foreach (SyncChange c in diff.Changes)
             {
                 sb.AppendLine("  - " + c.Id + " " + c.Kind + ": " + Describe(c));
-                if (c.Candidates.Count > 0)
+                if (c.Kind == "moved")
+                {
+                    sb.AppendLine("      choices: relation = '" + c.Relations[0] + "' moves" + (c.MoveAlong.Count > 0 ? " with " + string.Join(", ", c.MoveAlong) : string.Empty) +
+                                  (c.MoveScopes.Contains("only") ? " | only = " + c.PlaneLabel + " leaves it for " + (c.OnlyTarget == "new" ? "a new relation '" + c.NewRelationName + "'" : "'" + c.OnlyTarget + "'") : string.Empty) +
+                                  "; suggested: " + c.MoveScope);
+                    if (c.MoveKept.Count > 0)
+                        sb.AppendLine("      did not move along in the game: " + string.Join(", ", c.MoveKept));
+                    foreach (MoveConflict conflict in c.MoveConflicts)
+                        sb.AppendLine("      " + c.Device + " " + c.Input + " is used by '" + conflict.Relation + "' in " + string.Join(", ", conflict.Places));
+                }
+                else if (c.Candidates.Count > 0)
                     sb.AppendLine("      candidates: " + string.Join(" | ", c.Candidates) + "; suggested: " + c.Suggested);
                 else
                     sb.AppendLine("      suggested: " + c.Suggested);
@@ -492,6 +536,9 @@ namespace JoyPro.Engine
                     return where + title + " now on " + input;
                 case "removed":
                     return where + title + " no longer on " + input;
+                case "moved":
+                    return where + title + " moved from " + c.OldDevice + " " + c.OldInput +
+                           (c.OldModifiers.Count > 0 ? " + " + string.Join(" + ", c.OldModifiers.Select(ModifierLabel)) : string.Empty) + " to " + input;
                 case "changed-modifiers":
                     return where + title + " on " + c.Device + " " + c.Input + ": modifiers " +
                            (c.OldModifiers.Count == 0 ? "none" : string.Join(" + ", c.OldModifiers.Select(ModifierLabel))) + " -> " +
@@ -554,8 +601,18 @@ namespace JoyPro.Engine
                     applied++;
                     continue;
                 }
+                // A move (2.7.17): "relation" rebinds the relation that had the old input (all its aircraft and games),
+                // "only" takes just this aircraft out of it, to the relation on the new input or a new one. The relation's
+                // own name means "relation" too, another relation or "new" means "only" (into that one).
+                if (change.Kind == "moved" || change.Kind == "changed-modifiers")
+                {
+                    if (target.Equals("relation", StringComparison.OrdinalIgnoreCase) && change.Relations.Count > 0)
+                        target = change.Relations[0];
+                    else if (change.Kind == "moved" && (target.Equals("only", StringComparison.OrdinalIgnoreCase) || target.Equals("only-aircraft", StringComparison.OrdinalIgnoreCase)))
+                        target = change.OnlyTarget.Length > 0 ? change.OnlyTarget : "new";
+                }
                 // The name of a relation this take-over just made, on the same input: the bind goes into it.
-                if (change.Kind == "added" && target.Equals("new", StringComparison.OrdinalIgnoreCase))
+                if ((change.Kind == "added" || change.Kind == "moved") && target.Equals("new", StringComparison.OrdinalIgnoreCase))
                 {
                     string wanted = (string.IsNullOrWhiteSpace(choice.Name) ? change.NewRelationName : choice.Name).Trim();
                     if (created.Contains(wanted, StringComparer.OrdinalIgnoreCase))
@@ -1974,6 +2031,30 @@ namespace JoyPro.Engine
                 modifiers.Relations = old.Relations;
                 diff.Changes.Add(modifiers);
             }
+            // The same action of the same aircraft left one input for another (2.7.17): one "moved" change that asks whether
+            // the whole relation moves along or only this aircraft leaves it, instead of removed + added (which split the
+            // aircraft off the relation). Only an unambiguous pair: one bind gone and one new for the action there.
+            foreach (IGrouping<string, SyncChange> pair in added.Concat(removed)
+                         .GroupBy(c => c.Plane.ToLowerInvariant() + Sep + c.ActionKey + Sep + (c.IsAxis ? "1" : "0"), StringComparer.Ordinal).ToList())
+            {
+                List<SyncChange> adds = pair.Where(c => c.Kind == "added").ToList();
+                List<SyncChange> gone = pair.Where(c => c.Kind == "removed").ToList();
+                if (adds.Count != 1 || gone.Count != 1 || gone[0].Relations.Count == 0)
+                    continue;
+                SyncChange move = adds[0];
+                SyncChange old = gone[0];
+                added.Remove(move);
+                removed.Remove(old);
+                move.Kind = "moved";
+                move.OldDevice = old.Device;
+                move.OldInput = old.Input;
+                move.OldModifiers = old.Modifiers;
+                move.OldTuning = old.OldTuning;
+                move.Relations = old.Relations;
+                move.OldSignature = GameProfileBridge.BuildSignature(old.Device, old.IsAxis, old.Input, old.Modifiers);
+                move.NewSignature = GameProfileBridge.BuildSignature(move.Device, move.IsAxis, move.Input, move.Modifiers);
+                diff.Changes.Add(move);
+            }
             diff.Changes.AddRange(added);
             diff.Changes.AddRange(removed);
 
@@ -1989,6 +2070,8 @@ namespace JoyPro.Engine
                 else if (game.Kind == "dcs")
                     change.ActionTitle = InternalDataManagement.DcsDisplayTitle(change.ActionId, change.Plane, change.ActionTitle);
                 Complete(game, change, profile);
+                if (change.Kind == "moved")
+                    CompleteMove(game, change, profile, file);
             }
             ShareNewRelations(diff.Changes);
             diff.Changes = diff.Changes
@@ -2124,6 +2207,8 @@ namespace JoyPro.Engine
                 change.Device, change.IsAxis, change.Input, ProfileModifiers(change.Modifiers), game.Id, new[] { change.Plane }, id => ActionKey(game, id) == change.ActionKey,
                 change.ActionTitle);
             List<string> join1 = join == null ? new List<string>() : new List<string> { join };
+            if (change.Kind == "moved")
+                change.OnlyTarget = join ?? "new";
             change.Candidates = change.Relations.Concat(join1).Concat(sameInput).Concat(holders).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
             if (change.Kind == "added")
@@ -2148,8 +2233,115 @@ namespace JoyPro.Engine
             if (change.NewGroups.Count == 0)
                 change.NewGroups = new List<string> { "GENERATED", game.DisplayName };
 
+            // A move names the input it left (the others keep their ids as before).
             change.Id = "c" + ShortHash(change.Kind + Sep + change.Plane.ToLowerInvariant() + Sep + change.ActionKey + Sep + signature + Sep +
-                                        GameProfileBridge.BuildSignature(change.Device, change.IsAxis, change.Input, change.OldModifiers)).Substring(0, 10);
+                                        (change.Kind == "moved"
+                                            ? GameProfileBridge.BuildSignature(change.OldDevice, change.IsAxis, change.OldInput, change.OldModifiers)
+                                            : GameProfileBridge.BuildSignature(change.Device, change.IsAxis, change.Input, change.OldModifiers))).Substring(0, 10);
+        }
+
+        // A moved bind (2.7.17): does the whole relation that had the old input move along ("relation": it is rebound for
+        // every aircraft and game, as a relation rebind does everywhere in JoyPro), or does only this aircraft (this game)
+        // leave it ("only": the action joins the relation on the new input or a new one, as removed + added did before)?
+        // Preselected: the whole relation, unless the game shows another aircraft of it that did not move along (still on
+        // the old input or on another one) or the new input is used by another relation in some aircraft / game of it
+        // (moving the relation there would bind two relations to the input). A relation nothing else uses has one choice.
+        private static void CompleteMove(SyncGame game, SyncChange change, List<SyncEntry> profile, List<SyncEntry> file)
+        {
+            string relationName = change.Relations[0];
+            change.PlaneLabel = PlaceLabel(game.Id, change.Plane);
+            Relation relation;
+            InternalDataManagement.AllRelations.TryGetValue(relationName, out relation);
+            List<string[]> users = RelationUsers(relation);
+            Func<string[], bool> here = u => string.Equals(u[0], game.Id, StringComparison.OrdinalIgnoreCase) && string.Equals(u[1], change.Plane, StringComparison.OrdinalIgnoreCase);
+            bool alone = users.All(u => here(u) && ActionKey(game, u[2]) == change.ActionKey);
+            change.MoveAlong = users.Where(u => !here(u)).Select(u => PlaceLabel(u[0], u[1]))
+                .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
+
+            // What the game shows of the relation's other binds in the aircraft it read: still on the old input, or on
+            // another input than the new one -> they did not move along.
+            Dictionary<string, List<string>> fileSignatures = file
+                .GroupBy(e => e.Plane.ToLowerInvariant() + Sep + e.ActionKey, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.Select(e => e.Signature).ToList(), StringComparer.Ordinal);
+            List<string> kept = new List<string>();
+            foreach (SyncEntry other in profile.Where(e => string.Equals(e.Relation, relationName, StringComparison.OrdinalIgnoreCase) &&
+                                                          !(string.Equals(e.Plane, change.Plane, StringComparison.OrdinalIgnoreCase) && e.ActionKey == change.ActionKey)))
+            {
+                List<string> now;
+                if (!fileSignatures.TryGetValue(other.Plane.ToLowerInvariant() + Sep + other.ActionKey, out now) || now.Count == 0)
+                    continue;
+                if (now.Any(s => string.Equals(s, change.NewSignature, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+                kept.Add(PlaceLabel(game.Id, other.Plane));
+            }
+            change.MoveKept = kept.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
+
+            // Other relations on the new input (main bind or an active extra input) in an aircraft / game of the relation
+            // other than this one (there the game has both already, whatever is chosen).
+            HashSet<string> places = new HashSet<string>(users.Where(u => !here(u)).Select(u => u[0].ToLowerInvariant() + Sep + u[1].ToLowerInvariant()), StringComparer.Ordinal);
+            string newSignature = GameProfileBridge.BuildSignature(change.Device, change.IsAxis, change.Input, ProfileModifiers(change.Modifiers));
+            Dictionary<string, HashSet<string>> conflicts = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            if (places.Count > 0)
+            {
+                foreach (KeyValuePair<string, Bind> entry in MultiBind.WithActiveExtras(InternalDataManagement.AllBinds))
+                {
+                    Relation other;
+                    if (entry.Value == null || string.Equals(entry.Key, relationName, StringComparison.OrdinalIgnoreCase) ||
+                        !InternalDataManagement.AllRelations.TryGetValue(entry.Key ?? string.Empty, out other) || other == null || other.ISAXIS != change.IsAxis)
+                        continue;
+                    string input = other.ISAXIS ? entry.Value.JAxis : entry.Value.JButton;
+                    if (string.IsNullOrWhiteSpace(entry.Value.Joystick) || string.IsNullOrWhiteSpace(input) ||
+                        (!string.Equals(GameProfileBridge.BuildSignature(entry.Value.Joystick, other.ISAXIS, input, entry.Value.AllReformers), newSignature, StringComparison.OrdinalIgnoreCase) &&
+                         !string.Equals(GameProfileBridge.BuildSignature(entry.Value.Joystick, other.ISAXIS, input, entry.Value.AllReformers), change.NewSignature, StringComparison.OrdinalIgnoreCase)))
+                        continue;
+                    foreach (string[] user in RelationUsers(other))
+                    {
+                        if (!places.Contains(user[0].ToLowerInvariant() + Sep + user[1].ToLowerInvariant()))
+                            continue;
+                        HashSet<string> at;
+                        if (!conflicts.TryGetValue(entry.Key, out at))
+                            conflicts[entry.Key] = at = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        at.Add(PlaceLabel(user[0], user[1]));
+                    }
+                }
+            }
+            change.MoveConflicts = conflicts.OrderBy(c => c.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(c => new MoveConflict { Relation = c.Key, Places = c.Value.OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList() }).ToList();
+
+            change.MoveScopes = alone || relation == null ? new List<string> { "relation" } : new List<string> { "relation", "only" };
+            change.MoveScope = alone || relation == null || (change.MoveKept.Count == 0 && change.MoveConflicts.Count == 0) ? "relation" : "only";
+            change.Suggested = change.MoveScope == "relation" ? relationName : change.OnlyTarget;
+        }
+
+        // Every aircraft / game a relation is on: { game id, plane (DCS) or the game id, action id }.
+        private static List<string[]> RelationUsers(Relation relation)
+        {
+            List<string[]> users = new List<string[]>();
+            if (relation == null || relation.NODES == null)
+                return users;
+            foreach (RelationItem node in relation.NODES)
+            {
+                if (node == null || string.IsNullOrWhiteSpace(node.ID))
+                    continue;
+                string gameId = NodeGameId(node.Game);
+                if (string.Equals(gameId, "DCS", StringComparison.OrdinalIgnoreCase))
+                {
+                    foreach (string plane in node.GetActiveAircraftList())
+                        users.Add(new[] { gameId, plane, node.ID.Trim() });
+                }
+                else if (node.AIRCRAFT == null || node.AIRCRAFT.Count == 0 || node.AIRCRAFT.Values.Any(v => v))
+                    users.Add(new[] { gameId, gameId, node.ID.Trim() });
+            }
+            return users;
+        }
+
+        // A DCS aircraft by its name, another game by its display name.
+        private static string PlaceLabel(string gameId, string plane)
+        {
+            if (!string.IsNullOrWhiteSpace(plane) && !string.Equals(plane, gameId, StringComparison.OrdinalIgnoreCase))
+                return plane;
+            SyncGame game;
+            return TryResolveGame(gameId, out game) && !string.IsNullOrWhiteSpace(game.DisplayName) ? game.DisplayName : gameId;
         }
 
         // New binds of several aircraft on the same input go into one new relation: they get the same name, and the
@@ -2159,7 +2351,7 @@ namespace JoyPro.Engine
         private static void ShareNewRelations(List<SyncChange> changes)
         {
             foreach (IGrouping<string, SyncChange> input in changes
-                         .Where(c => c.Kind == "added" && c.Suggested == "new")
+                         .Where(c => (c.Kind == "added" && c.Suggested == "new") || (c.Kind == "moved" && c.OnlyTarget == "new"))
                          .GroupBy(c => GameProfileBridge.BuildSignature(c.Device, c.IsAxis, c.Input, c.Modifiers), StringComparer.OrdinalIgnoreCase)
                          .Where(g => g.Count() > 1))
             {
@@ -2288,9 +2480,20 @@ namespace JoyPro.Engine
                     RemoveIfEmpty(old, steps);
                 }
             }
-            if (change.IsAxis && change.NewTuning != null && change.Kind != "changed-modifiers")
+            // A relation moved as a whole keeps its tuning unless the game changed it too.
+            bool wholeMove = change.Kind == "moved" && change.Relations.Contains(name, StringComparer.OrdinalIgnoreCase);
+            if (change.IsAxis && change.NewTuning != null && change.Kind != "changed-modifiers" &&
+                !(wholeMove && change.OldTuning != null && Semantic(change.OldTuning) == Semantic(change.NewTuning)))
                 SetTuning(game, existing, targetBind, change.Plane, change.NewTuning, false);
             steps.Add("Relation '" + name + "': " + Describe(change));
+            // Moved as a whole onto an input another relation uses in some of its aircraft / games: both fire there now
+            // (as after any relation rebind; Check lists it under conflicts).
+            if (wholeMove)
+            {
+                foreach (MoveConflict conflict in change.MoveConflicts)
+                    warnings.Add("Relation '" + name + "' is on " + change.Device + " " + change.Input + " now, which '" + conflict.Relation + "' already uses in " +
+                                 string.Join(", ", conflict.Places) + ": both relations are bound to it there (see Check, conflicts).");
+            }
             return true;
         }
 

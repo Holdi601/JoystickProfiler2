@@ -31,6 +31,10 @@ These are the answers of JoyPro's welcome. JoyPro asks them once, after the firs
 ## New in 2.7
 
 :::cards
+- [[page:gui/settings.html#game-controllers|Fly with a game controller]]: An Xbox or PlayStation controller in every game: the bumpers are two extra layers, so every important function is in reach. After the DCS gamepad layouts of Tuuvas.
+- [[page:gui/setup-wizard.html#game-controllers-and-small-sticks|A lot on a small stick]]: A stick alone or a small HOTAS: gear, flaps, airbrake, targeting and radio go behind a shift button you hold. The gun and the countermeasures stay without one.
+- [[page:gui/export.html|Your exports and the way back]]: **Versions** on the Export page lists every export. Put your profile or the game's files back to how they were then.
+- [[page:gui/overlays.html#the-game-watcher-dcs-changed-its-controls|A button you moved in the game]]: JoyPro asks whether the whole relation moves along or only this aircraft.
 - [[page:gui/ffb.html|Force feedback from the game]]: 55 effects from what the game sends, to try without a game. DCS, IL-2, War Thunder, MSFS, X-Plane, Falcon BMS, Elite Dangerous; also FFB pedals.
 - [[page:gui/vjoy.html#native-functions|Native + functions]]: Keep your sticks in the game as they are and add only one or two virtual functions, for example one button that cycles through three settings.
 - [[page:gui/binds.html#axis-curves-per-game-and-aircraft|Device axis curve]]: One curve for a physical axis of your device. Set a dead zone for a worn axis once, and every relation on it gets it.

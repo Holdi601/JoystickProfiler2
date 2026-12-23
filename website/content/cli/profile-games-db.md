@@ -1587,8 +1587,12 @@ engine --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" sync diff -
 
 :::layer advanced
 - `--game <id>` is required; `--path <config>` names another config. Pass `--profile`.
-- Kinds: `added`, `removed`, `changed-tuning`, `changed-modifiers`, `changed-setting` (a game-wide setting the profile
-  holds). Each change has an id, candidate relations and a suggested target (a relation, `new` or `ignore`).
+- Kinds: `added`, `removed`, `moved` (the same action of the same aircraft on another input), `changed-tuning`,
+  `changed-modifiers`, `changed-setting` (a game-wide setting the profile holds). Each change has an id, candidate
+  relations and a suggested target (a relation, `new` or `ignore`). A `moved` change also says whether the whole relation
+  that had the old input should move along or only this aircraft (`MoveScopes`, `MoveScope`, `OnlyTarget`), what moves
+  along (`MoveAlong`), which changed aircraft stayed (`MoveKept`) and which relations already use the new input there
+  (`MoveConflicts`).
 - Only what JoyPro manages counts: devices the profile uses, actions JoyPro writes, values compared rounded as the game
   uses them, against the baseline of the last record.
 - The config is read into a scratch copy; the loaded profile and the game do not change.
@@ -1615,7 +1619,9 @@ engine --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" sync apply 
 - `--choices <file.json>`: `{"Choices":[{"Id":"c1a2b3c4d5","Target":"Gear Toggle"},{"Id":"...","Target":"new",
   "Name":"My Relation"},{"Id":"...","Target":"ignore"}]}` (or the bare list). Ids come from [[cli:sync diff]].
 - `Target`: a relation name, `new` (a new relation, `Name` optional) or `ignore`; for a `changed-setting` any target
-  but `ignore` takes the game's value. Changes not listed count as ignored.
+  but `ignore` takes the game's value. For a `moved` change, `relation` (or the relation's own name) moves the whole
+  relation to the new input, `only` takes only this aircraft out of it, to its `OnlyTarget`. Changes not listed count as
+  ignored.
 - Removals are applied first, so a moved bind is not undone by its old relation's removal.
 - Afterwards the config counts as known: ignored changes are not offered again.
 - With `--profile` the profile is saved afterwards (one undo step). The game does not change.
