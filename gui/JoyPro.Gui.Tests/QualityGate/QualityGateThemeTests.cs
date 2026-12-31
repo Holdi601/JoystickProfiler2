@@ -31,7 +31,7 @@ public sealed class QualityGateThemeTests
     private const int Width = 1600;
     private const int Height = 1000;
 
-    private static readonly UiStage[] Pages = [UiStage.Start, UiStage.Relations, UiStage.Binds, UiStage.Modifiers, UiStage.Layout, UiStage.Export, UiStage.Settings, UiStage.Cockpits, UiStage.Statistics];
+    private static readonly UiStage[] Pages = [UiStage.Start, UiStage.Relations, UiStage.Binds, UiStage.Modifiers, UiStage.Layout, UiStage.Export, UiStage.Settings, UiStage.Cockpits, UiStage.Statistics, UiStage.VoiceCommands];
 
     [Fact]
     public void I8_TextContrastInLightAndDark()

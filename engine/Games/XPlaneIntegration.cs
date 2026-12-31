@@ -16,7 +16,7 @@ namespace JoyPro.Engine.Games
     // entries (_joy_AXIS_use/_joy_rev_axis) and 160 button entries (_joy_BUTN_use). JoyPro only changes entries that
     // hold or get a cataloged flight axis or command; calibration, other commands and all other lines stay as they
     // are. See docs/games/xplane.md.
-    internal sealed class XPlaneIntegration : IGameIntegration, IGameOwnershipTracking, IGameSettingsReader
+    internal sealed partial class XPlaneIntegration : IGameIntegration, IGameOwnershipTracking, IGameSettingsReader
     {
         private readonly int version;
 
@@ -38,14 +38,15 @@ namespace JoyPro.Engine.Games
         {
             get
             {
-                return "Experimental. Close X-Plane before exporting. Start this X-Plane version once with your devices connected: it creates Output\\preferences\\X-Plane Joystick Settings.prf, the file JoyPro exports to. With control profiles, export into the profile's '<Name> - Joysticks.prf'. Keyboard shortcuts and modifiers are not written." +
+                return "Experimental. Close X-Plane before exporting. Start this X-Plane version once with your devices connected: it creates Output\\preferences\\X-Plane Joystick Settings.prf, the file JoyPro exports to. With control profiles, export into the profile's '<Name> - Joysticks.prf'. Joystick buttons take no modifiers. Keyboard keys go into the key list beside that file (X-Plane Keys.prf, '<Name> - Keys.prf') when you switch the keyboard on; X-Plane has no mouse buttons there." +
                        (version == 11 ? " X-Plane 11 has no copilot axes, wheel brakes or throttle 9 (X-Plane 12 only)." : string.Empty);
             }
         }
         public IReadOnlyList<string> ProcessNames { get { return new[] { "X-Plane" }; } }
         public bool SupportsCatalogRefresh { get { return true; } }
-        public GameFeature KeyboardBinds { get { return GameFeature.No; } }
-        public GameFeature ModifierBinds { get { return GameFeature.No; } }
+        public GameFeature KeyboardBinds { get { return GameFeature.Yes; } }
+        // Shift, Ctrl and Alt on keyboard keys only.
+        public GameFeature ModifierBinds { get { return GameFeature.Partial; } }
 
         // Highest axis use code of the version: X-Plane 11's use-code table ends with joy_use_thro_hrz (66), X-Plane 12
         // adds 67-80 (string tables of both X-Plane.exe).
@@ -446,6 +447,8 @@ namespace JoyPro.Engine.Games
                     result.Bindings.Add(new GameInputBinding { ActionId = action.Id, Device = device.JoyProName, Input = token, IsAxis = false });
                 }
             }
+            if (!LeaveKeysOut)
+                ReadKeys(configPath, catalog, result);
             return result;
         }
 
@@ -536,8 +539,8 @@ namespace JoyPro.Engine.Games
         private static string Encode(XpContext context, GameInputBinding binding, GameAction action, out XpTarget target)
         {
             target = null;
-            if (binding.IsKeyboard)
-                return "X-Plane keyboard shortcuts (Keys.prf) are not written by JoyPro.";
+            if (binding.IsKeyOrMouse)
+                return "a key, not a joystick input.";
             if (binding.Reformers != null && binding.Reformers.Count > 0)
                 return "X-Plane joystick inputs cannot have modifiers.";
 
@@ -594,7 +597,26 @@ namespace JoyPro.Engine.Games
             return (target.IsAxis ? "A" : "B") + target.Index.ToString(CultureInfo.InvariantCulture);
         }
 
+        // The joystick file, then the key list (keys reach the export only when the user switched them on).
         public GameIoResult Write(GameExportRequest request)
+        {
+            List<GameInputBinding> keys = request.Bindings.Where(b => b.IsKeyOrMouse).ToList();
+            if (keys.Count == 0)
+                return WriteJoysticks(request);
+            bool onlyKeys = keys.Count == request.Bindings.Count;
+            GameIoResult result = WriteJoysticks(new GameExportRequest
+            {
+                ConfigPath = request.ConfigPath, DryRun = request.DryRun, IncludeKeyboard = request.IncludeKeyboard, ReplaceGameKeys = request.ReplaceGameKeys,
+                SettingsOnly = request.SettingsOnly, Catalog = request.Catalog, Devices = request.Devices, Bindings = request.Bindings.Where(b => !b.IsKeyOrMouse).ToList(),
+                // A profile with keys only never clears a joystick.
+                Mode = onlyKeys ? GameExportMode.Add : request.Mode, NukeUnusedDevices = !onlyKeys && request.NukeUnusedDevices
+            });
+            if (result.Errors.Count == 0)
+                WriteKeys(request, keys, result);
+            return result;
+        }
+
+        private GameIoResult WriteJoysticks(GameExportRequest request)
         {
             GameIoResult result = new GameIoResult();
             XpContext context;
@@ -1046,6 +1068,7 @@ namespace JoyPro.Engine.Games
             }
             GameOwnershipStore.Save(configPath, GameId, owned);
             result.FilesWritten.Add(configPath + GameOwnershipStore.Suffix);
+            RecordKeyImport(configPath, GameId, applied, result);
         }
 
         // True when the profile's relation for this bind (after the import) exports exactly this curve: only then does

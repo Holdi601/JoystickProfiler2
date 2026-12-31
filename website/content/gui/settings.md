@@ -1488,3 +1488,7 @@ brakes, trim and target.
 <!-- easy: Sets up your sims again with your new answer. -->
 Shown after you changed your answer: opens the Setup wizard for the installed sims the answer concerns, so looking
 around is set up again there. Your profile changes only when you apply the new plan.
+
+<!-- entry: GoVoiceCommandsCommand -->
+**Voice commands...**: opens the page that makes commands for the program VoiceAttack from your profile. Nothing changes
+by opening it.

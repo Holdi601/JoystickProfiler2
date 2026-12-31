@@ -61,7 +61,10 @@ public sealed partial class MainWindowViewModel
                         installed && !notOwned, notOwned, started: GameWasStarted(gameId))
                     {
                         HasBackup = gamesWithBackups.Contains(gameId),
-                        CompanionNote = GameInstalls.FirstOrDefault(g => string.Equals(g.GameId, gameId, StringComparison.OrdinalIgnoreCase))?.CompanionNote ?? string.Empty
+                        CompanionNote = GameInstalls.FirstOrDefault(g => string.Equals(g.GameId, gameId, StringComparison.OrdinalIgnoreCase))?.CompanionNote ?? string.Empty,
+                        KeyBinds = ReadJsonInt(item, "KeyBinds"),
+                        TakesKeys = !item.TryGetProperty("TakesKeys", out JsonElement takesKeys) || takesKeys.ValueKind != JsonValueKind.False,
+                        WritesKeys = WritesKeys(gameId)
                     };
                     if (gameTicks.TryGetValue(gameId, out bool tick))
                         game.IsSelected = tick;
@@ -105,6 +108,7 @@ public sealed partial class MainWindowViewModel
         games = games.Where(g => g.Installed).ToList();
         ExportGamesStatus = ExportTilesStatus(games);
         _ = LoadExportGamePicturesAsync(games);
+        await RefreshGameKeysAsync();
     }
 
     // The games JoyPro made a backup for (engine backups list): their tiles can undo the last export.

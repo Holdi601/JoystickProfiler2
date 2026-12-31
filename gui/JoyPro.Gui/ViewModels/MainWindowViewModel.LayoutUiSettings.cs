@@ -87,6 +87,10 @@ public sealed partial class MainWindowViewModel
         KneeboardPicture = KneeboardPicture,
         KneeboardWithExport = ExportKneeboardWithGames,
         GripThisAircraftOnly = LayoutGripThisAircraftOnly,
+        KeyboardSize = keyboardSettings.Size,
+        KeyboardLabels = keyboardSettings.Layout,
+        KeyboardShape = keyboardSettings.Shape,
+        KeyboardEveryCombination = keyboardSettings.EveryCombination,
         FfbClosedEffectGroups = ffbClosedEffectGroups.Count == 0 ? null : [.. ffbClosedEffectGroups.Order(StringComparer.Ordinal)]
     };
 
@@ -136,6 +140,7 @@ public sealed partial class MainWindowViewModel
         KneeboardPicture = s.KneeboardPicture ?? KneeboardPicture;
         ExportKneeboardWithGames = s.KneeboardWithExport ?? ExportKneeboardWithGames;
         LayoutGripThisAircraftOnly = s.GripThisAircraftOnly ?? LayoutGripThisAircraftOnly;
+        keyboardSettings = new(s.KeyboardSize, s.KeyboardLabels, s.KeyboardShape, s.KeyboardEveryCombination);
         ffbClosedEffectGroups.Clear();
         ffbClosedEffectGroups.UnionWith(s.FfbClosedEffectGroups ?? []);
         RebuildFfbEffectGroups();
@@ -156,6 +161,16 @@ public sealed partial class MainWindowViewModel
 
         // Force Feedback page: the effect headings the user closed.
         public List<string>? FfbClosedEffectGroups { get; set; }
+
+        // The keyboard view: size ("full"), key labels ("auto" = Windows, "de"), shape ("auto", "iso", "ansi"), every
+        // combination at once.
+        public string? KeyboardSize { get; set; }
+
+        public string? KeyboardLabels { get; set; }
+
+        public string? KeyboardShape { get; set; }
+
+        public bool? KeyboardEveryCombination { get; set; }
 
         // The picture's switches (Layout page).
         public bool? Snap { get; set; }

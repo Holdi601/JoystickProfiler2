@@ -130,6 +130,10 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine profile head-tracking [yes|no|clear]   (the Setup wizard's head-tracking / VR answer kept in the profile: with yes Auto Group and the suggestions make no look-around relations in the sims that support head tracking; the recenter stays)
   engine profile game-state --game <id> [--path <config>]   (has this profile imported from or exported to the game, and does the game have binds of its own: the GUI asks 'Import first?' before the first export)
   engine export-marks list [--game <id>]   (binds an 'Only add' export did not write because the game uses their button for another function, with the game's function and the date; they clear at the next export that writes the bind or finds the button free)
+  engine keys check [--game <id>] [--path <game file or folder>] [--include-ignored]   (the keys and mouse buttons of the profile the game itself uses for something else, with what an export does about each; reads only)
+  engine keys choose --game <id> (--key <key> ... | --all) --choice keep|replace|move|ask [--to <new key>]   (keep: the game keeps its function and your bind is not written; replace: the game's function loses the key; move: it gets the key given with --to, like LeftAlt+G; ask: forget the choice; <key> as 'keys check' shows it)
+  engine keys uses --game <id> [--aircraft <name> ...] [--path <game file or folder>] [--with-defaults]   (every key and mouse button the game uses now, which of them are binds of the profile and which the profile wants for something else; --with-defaults: the list as the game holds it, also the defaults you changed there and the keys nobody can change, without the profile; not for DCS, IL-2 and Star Citizen; reads only)
+  engine keys ignore --game <id> --key <key> | show --key <key>   (hide a line of the check, show it again)
   engine export-marks dismiss --game <id> --relation <name> [--aircraft <a>]   ('Keep as is': the Check shows no card for these marks; --game takes the game id or an alias (il2, wt); --aircraft: only the marks of that aircraft; a warning when no open mark matches)
   engine profile auto-added [--apply [--skip "key;key"] | --keep]   (aircraft an earlier load correction switched on that you never bound, found in the profile history; --apply takes them out, --keep stops asking; one undo step)
   engine profile games   (games and DCS aircraft the profile has relations for, with how many are bound: what each export writes)
@@ -225,19 +229,19 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine arma3 catalog
   engine arma3 scan [<config-path>] [--path <config-path>] [--ignore-device <name>] [--ignore-devices <csv>]
   engine arma3 import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>]   (--ignore-device(s): the binds of these devices are left out)
-  engine arma3 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
+  engine arma3 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
   engine arma3 refresh-db [<source-path>] [--path <source-path>] [--dry-run]   (reads the installed game or <source-path> and adds its new actions to the catalog, the known ones stay; writes it only when it changes)
   engine arma2oa paths
   engine arma2oa catalog
   engine arma2oa scan [<config-path>] [--path <config-path>] [--ignore-device <name>] [--ignore-devices <csv>]
   engine arma2oa import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>]   (--ignore-device(s): the binds of these devices are left out)
-  engine arma2oa export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
+  engine arma2oa export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
   engine arma2oa refresh-db [<source-path>] [--path <source-path>] [--dry-run]   (reads the installed game or <source-path> and adds its new actions to the catalog, the known ones stay; writes it only when it changes)
   engine arma2 paths
   engine arma2 catalog
   engine arma2 scan [<config-path>] [--path <config-path>] [--ignore-device <name>] [--ignore-devices <csv>]
   engine arma2 import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>]   (--ignore-device(s): the binds of these devices are left out)
-  engine arma2 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
+  engine arma2 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
   engine arma2 refresh-db [<source-path>] [--path <source-path>] [--dry-run]   (reads the installed game or <source-path> and adds its new actions to the catalog, the known ones stay; writes it only when it changes)
   engine reforger paths
   engine reforger catalog
@@ -255,31 +259,31 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine xplane12 catalog
   engine xplane12 scan [<config-path>] [--path <config-path>] [--ignore-device <name>] [--ignore-devices <csv>]
   engine xplane12 import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>]   (--ignore-device(s): the binds of these devices are left out)
-  engine xplane12 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
+  engine xplane12 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
   engine xplane12 refresh-db [<source-path>] [--path <source-path>] [--dry-run]   (rebuilds the catalog from the installed game or <source-path>: actions the game no longer has are dropped; writes it only when it changes)
   engine xplane11 paths
   engine xplane11 catalog
   engine xplane11 scan [<config-path>] [--path <config-path>] [--ignore-device <name>] [--ignore-devices <csv>]
   engine xplane11 import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>]   (--ignore-device(s): the binds of these devices are left out)
-  engine xplane11 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
+  engine xplane11 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
   engine xplane11 refresh-db [<source-path>] [--path <source-path>] [--dry-run]   (rebuilds the catalog from the installed game or <source-path>: actions the game no longer has are dropped; writes it only when it changes)
   engine msfs2024 paths
   engine msfs2024 catalog
   engine msfs2024 scan [<config-path>] [--path <config-path>] [--ignore-device <name>] [--ignore-devices <csv>] [--game-profile <name>] [--include-disconnected] [--include-sim-defaults]
   engine msfs2024 import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>] [--game-profile <name>] [--include-disconnected] [--include-sim-defaults] [--limit-to-profile-aircraft]   (--ignore-device(s): the binds of these devices are left out; devices that are not connected only with --include-disconnected)
-  engine msfs2024 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>] [--game-profile <name>] [--aircraft <aircraft-key>] [--user-profiles true|false] [--import-files]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
+  engine msfs2024 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>] [--game-profile <name>] [--aircraft <aircraft-key>] [--user-profiles true|false] [--import-files]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
   engine msfs2024 refresh-db [<source-path>] [--path <source-path>] [--dry-run]   (reads the installed game or <source-path> and adds its new actions to the catalog, the known ones stay; writes it only when it changes)
   engine msfs2020 paths
   engine msfs2020 catalog
   engine msfs2020 scan [<config-path>] [--path <config-path>] [--ignore-device <name>] [--ignore-devices <csv>] [--game-profile <name>] [--include-disconnected] [--include-sim-defaults]
   engine msfs2020 import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>] [--game-profile <name>] [--include-disconnected] [--include-sim-defaults]   (--ignore-device(s): the binds of these devices are left out; devices that are not connected only with --include-disconnected)
-  engine msfs2020 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>] [--game-profile <name>] [--aircraft <aircraft-key>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
+  engine msfs2020 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>] [--game-profile <name>] [--aircraft <aircraft-key>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
   engine msfs2020 refresh-db [<source-path>] [--path <source-path>] [--dry-run]   (reads the installed game or <source-path> and adds its new actions to the catalog, the known ones stay; writes it only when it changes)
   engine bms paths
   engine bms catalog
   engine bms scan [<config-path>] [--path <config-path>] [--ignore-device <name>] [--ignore-devices <csv>]
   engine bms import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>]   (--ignore-device(s): the binds of these devices are left out)
-  engine bms export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
+  engine bms export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
   engine bms refresh-db [<source-path>] [--path <source-path>] [--dry-run]   (rebuilds the catalog from the installed game or <source-path>: actions the game no longer has are dropped; writes it only when it changes)
   engine il2korea paths
   engine il2korea catalog
@@ -426,9 +430,9 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine openkneeboard scan [<config-path>] [--path <config-path>] [--ignore-device <name>] [--ignore-devices <csv>]
   engine openkneeboard import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>]   (--ignore-device(s): the binds of these devices are left out)
   engine openkneeboard export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
-  engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--layout-map <joystick>@<aircraft>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; <joystick>@<aircraft> = the layout of the grip that aircraft is flown with on a grip-taking base; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)
+  engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--layout-map <joystick>@<aircraft>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>] [--keyboard-size full|tkl|75|65|60] [--keyboard-labels auto|us|de|fr|...] [--keyboard-shape auto|iso|ansi]   (--device Keyboard or --device Mouse: a drawing of the keyboard or the mouse with its binds, without a layout file, only when asked for; a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; <joystick>@<aircraft> = the layout of the grip that aircraft is flown with on a grip-taking base; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)
   engine layout callouts (--model <catalog id> | --layout <device-layout.json>) [--picture <file>] [--schematic] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>] [--arrange] [--device <name>] [--game <name> --plane <name>] [--sample] [--png <file>] [--light] [--print-width <px>] [--save <file.json>] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>]   (tables around the device picture with orthogonal lines; exit code 1 when the sheet check finds problems, the picture and file are written all the same; --check-all [query] checks every model)
-  engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--layout-map <joystick>@<aircraft>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>]   (kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\DCS*\Kneeboard\<aircraft>\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\<game>\<aircraft>\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)
+  engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--layout-map <joystick>@<aircraft>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>] [--keyboard-size full|tkl|75|65|60] [--keyboard-labels auto|us|de|fr|...] [--keyboard-shape auto|iso|ansi]   (--device Keyboard|Mouse adds a page of the keyboard or the mouse; kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\DCS*\Kneeboard\<aircraft>\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\<game>\<aircraft>\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)
   engine layout titles --device <name>   (the game's own menu titles of the device's binds, per game and aircraft)
   engine layout image <device> [--set <layout file>|--clear]   (the layout file the profile uses for a device; --clear: JoyPro's picture again, --set puts one back)
   engine layout multiview <file.json> [--views <folder>] [--png <file>] [--device <name>] [--game <g> --plane <p>] [--light] [--print-width <px>] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>]   (a page with several views of a device: each view as view-<n>.png, the page as one picture; layout render draws it when --layout-map points to it)
@@ -444,6 +448,14 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine devices reserve [list] [--device <device>]   (alias: reserved; the inputs reserved for other programs, e.g. OpenKneeboard or VoiceAttack: this PC's list for every profile, with what the loaded profile uses there)
   engine devices reserve set <device> <input> [--program <name>] [--action <text>] [--forward on|off]   (<input>: JOY_BTN17 or 17, JOY_BTN_POV1_U, JOY_X; --program: the other program, default "Other program"; again with another name renames it; --action: what the program does with it; --forward on: the virtual joystick passes the input on all the same. Auto Assign, the Setup wizard and everything else that picks inputs leaves it free, also as a modifier; binding it by hand works and profile validate warns)
   engine devices reserve import openkneeboard|voiceattack [--file <path>] [--joystick <n>=<device>]... [--take <device>§<input>]... [--take-all]   (reads the buttons the program listens to from its own file, without changing it, and lists them; only --take and --take-all reserve something. Without --file the program's own file on this PC; --joystick: which device is VoiceAttack's joystick n, when its settings do not say)
+  engine voice list [--game <game>] [--plane <aircraft>|*]   (the voice commands of the profile for VoiceAttack: phrase, key, button; --plane *: the ones for all aircraft)
+  engine voice suggest --game <game> [--plane <aircraft>] [--relation <relation>]...   (every relation with an action there: its voice command, or a phrase and a key JoyPro proposes; nothing is changed)
+  engine voice add --game <game> [--plane <aircraft>] (--relation <relation>... | --all | --from <rows.json>) [--add-keys]   (adds voice commands; the key is the relation's own keyboard bind, else the key the game has, else a free one, which becomes a keyboard bind of the relation only with --add-keys; --from: [{"Relation","Phrase","Keys"}])
+  engine voice set <relation> --game <game> [--plane <aircraft>] [--phrase <text>] [--key <keys>|auto] [--add-key] [--hold <seconds>] [--button <device>§<input> | --no-button] [--from-joypro]   (one voice command; several phrases with ";"; --key RightControl+G; --button: this button starts it in VoiceAttack too and is reserved for it; --from-joypro: JoyPro writes a command again that you had built further in VoiceAttack)
+  engine voice remove (<relation>... | --all) [--game <game>] [--plane <aircraft>|*] [--remove-key]   (--remove-key: a key that was added for the voice command goes too)
+  engine voice export [--game <game>] [--plane <aircraft>|*] [--file <file.vap>] [--changed] [--joystick <n>=<device>]...   (writes a .vap to import in VoiceAttack, one per game and aircraft, by default into JoyPro's data folder "voice"; --changed: only commands changed since the last file; never writes into VoiceAttack's own data)
+  engine voice read [--file <file.vap or VoiceAttack.dat>] [--game <game>] [--plane <aircraft>|*] [--va-profile <name>] [--joystick <n>=<device>]... [--take <change>[=<relation>]]... [--take-all]   (compares VoiceAttack's commands with the profile, without changing VoiceAttack; --take takes a change over, --take-all every one that leaves no question)
+  engine voice move-button --from <device>§<input> --to <device>§<input> [--file <file.vap or VoiceAttack.dat>] [--folder <folder>] [--joystick <n>=<device>]...   (another button for whatever VoiceAttack starts with it, also for your own commands: writes a .vap with these commands to import)
   engine devices reserve remove <device> (<input> | --all)   (the input is free again; the profile is not changed)
   engine devices auto-remap [--dry-run]   (alias: remap; a profile device that is not connected gets the connected device of the same product with a new GUID)
   engine devices remove <device-name> [--device <name>]... [--devices <a,b>] [--confirm true|false]   (aliases: purge, clear; several devices: one history step)
@@ -936,6 +948,70 @@ Arguments and example values:
 Examples:
 ```powershell
 engine export-marks list --text
+```
+
+### `engine keys check [--game <id>] [--path <game file or folder>] [--include-ignored]   (the keys and mouse buttons of the profile the game itself uses for something else, with what an export does about each; reads only)`
+What it does: The keys and mouse buttons of the profile the game itself uses for something else, with what an export does about each; reads only.
+
+Arguments and example values:
+- `--game`: Game filter value. Example: DCS or IL2Game.
+- `<id>`: Command argument. See examples for typical values.
+- `--path`: Optional explicit path override. Use when you prefer option form over positional path.
+- `<game file or folder>`: Command argument. See examples for typical values.
+- `--include-ignored`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine keys check --text
+```
+
+### `engine keys choose --game <id> (--key <key> ... | --all) --choice keep|replace|move|ask [--to <new key>]   (keep: the game keeps its function and your bind is not written; replace: the game's function loses the key; move: it gets the key given with --to, like LeftAlt+G; ask: forget the choice; <key> as 'keys check' shows it)`
+What it does: Keep: the game keeps its function and your bind is not written; replace: the game's function loses the key; move: it gets the key given with --to, like LeftAlt+G; ask: forget the choice; <key> as 'keys check' shows it.
+
+Arguments and example values:
+- `--game`: Game filter value. Example: DCS or IL2Game.
+- `<id>`: Command argument. See examples for typical values.
+- `--key`: Command argument. See examples for typical values.
+- `<key>`: Command argument. See examples for typical values.
+- `--all`: Apply operation to all matches (or select all relations/devices where supported).
+- `--choice`: Command argument. See examples for typical values.
+- `--to`: The target: the new position (relations item move), the file or folder to write (telemetry export), the folder to unpack into (support unpack). Example: C:\Cases\case1.
+- `<new key>`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine keys choose --game <id> (--key <key> --text
+```
+
+### `engine keys uses --game <id> [--aircraft <name> ...] [--path <game file or folder>] [--with-defaults]   (every key and mouse button the game uses now, which of them are binds of the profile and which the profile wants for something else; --with-defaults: the list as the game holds it, also the defaults you changed there and the keys nobody can change, without the profile; not for DCS, IL-2 and Star Citizen; reads only)`
+What it does: Every key and mouse button the game uses now, which of them are binds of the profile and which the profile wants for something else; --with-defaults: the list as the game holds it, also the defaults you changed there and the keys nobody can change, without the profile; not for DCS, IL-2 and Star Citizen; reads only.
+
+Arguments and example values:
+- `--game`: Game filter value. Example: DCS or IL2Game.
+- `<id>`: Command argument. See examples for typical values.
+- `--aircraft`: MSFS export only: also write the relations limited to this aircraft (key from DB\\MSFS\\aircraft.tsv); the sim's presets apply to every aircraft.
+- `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
+- `--path`: Optional explicit path override. Use when you prefer option form over positional path.
+- `<game file or folder>`: Command argument. See examples for typical values.
+- `--with-defaults`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine keys uses --game <id> --text
+```
+
+### `engine keys ignore --game <id> --key <key> | show --key <key>   (hide a line of the check, show it again)`
+What it does: Hide a line of the check, show it again.
+
+Arguments and example values:
+- `--game`: Game filter value. Example: DCS or IL2Game.
+- `<id>`: Command argument. See examples for typical values.
+- `--key`: Command argument. See examples for typical values.
+- `<key>`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine keys ignore --game <id> --key <key> --text
 ```
 
 ### `engine export-marks dismiss --game <id> --relation <name> [--aircraft <a>]   ('Keep as is': the Check shows no card for these marks; --game takes the game id or an alias (il2, wt); --aircraft: only the marks of that aircraft; a warning when no open mark matches)`
@@ -2718,7 +2794,7 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' arma3 import --text
 ```
 
-### `engine arma3 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
+### `engine arma3 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
 What it does: Writes the profile's binds for this game. Only the flight actions JoyPro manages are changed, the game must be closed, and the game's files are backed up first (engine backups). Without a command list yet it first builds the list from the game.
 
 Arguments and example values:
@@ -2727,6 +2803,7 @@ Arguments and example values:
 - `--mode`: Export mode for DCS/IL2 export commands: clean, add, merge, merge-overwrite.
 - `--dry-run`: Report what the export would write; the game's files are not changed.
 - `--include-keyboard`: Command argument. See examples for typical values.
+- `--replace-game-keys`: Command argument. See examples for typical values.
 - `--nuke-untouched-devices`: DCS export only: delete untouched device .diff.lua/.jp files under Config\\Input (true/false).
 - `--ignore-device`: Exclude one device per flag. Example: --ignore-device Keyboard.
 - `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
@@ -2814,7 +2891,7 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' arma2oa import --text
 ```
 
-### `engine arma2oa export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
+### `engine arma2oa export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
 What it does: Writes the profile's binds for this game. Only the flight actions JoyPro manages are changed, the game must be closed, and the game's files are backed up first (engine backups). Without a command list yet it first builds the list from the game.
 
 Arguments and example values:
@@ -2823,6 +2900,7 @@ Arguments and example values:
 - `--mode`: Export mode for DCS/IL2 export commands: clean, add, merge, merge-overwrite.
 - `--dry-run`: Report what the export would write; the game's files are not changed.
 - `--include-keyboard`: Command argument. See examples for typical values.
+- `--replace-game-keys`: Command argument. See examples for typical values.
 - `--nuke-untouched-devices`: DCS export only: delete untouched device .diff.lua/.jp files under Config\\Input (true/false).
 - `--ignore-device`: Exclude one device per flag. Example: --ignore-device Keyboard.
 - `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
@@ -2910,7 +2988,7 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' arma2 import --text
 ```
 
-### `engine arma2 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
+### `engine arma2 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
 What it does: Writes the profile's binds for this game. Only the flight actions JoyPro manages are changed, the game must be closed, and the game's files are backed up first (engine backups). Without a command list yet it first builds the list from the game.
 
 Arguments and example values:
@@ -2919,6 +2997,7 @@ Arguments and example values:
 - `--mode`: Export mode for DCS/IL2 export commands: clean, add, merge, merge-overwrite.
 - `--dry-run`: Report what the export would write; the game's files are not changed.
 - `--include-keyboard`: Command argument. See examples for typical values.
+- `--replace-game-keys`: Command argument. See examples for typical values.
 - `--nuke-untouched-devices`: DCS export only: delete untouched device .diff.lua/.jp files under Config\\Input (true/false).
 - `--ignore-device`: Exclude one device per flag. Example: --ignore-device Keyboard.
 - `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
@@ -3203,7 +3282,7 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' xplane12 import --text
 ```
 
-### `engine xplane12 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
+### `engine xplane12 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
 What it does: Writes the profile's binds for this game. Only the flight actions JoyPro manages are changed, the game must be closed, and the game's files are backed up first (engine backups). Without a command list yet it first builds the list from the game.
 
 Arguments and example values:
@@ -3212,6 +3291,7 @@ Arguments and example values:
 - `--mode`: Export mode for DCS/IL2 export commands: clean, add, merge, merge-overwrite.
 - `--dry-run`: Report what the export would write; the game's files are not changed.
 - `--include-keyboard`: Command argument. See examples for typical values.
+- `--replace-game-keys`: Command argument. See examples for typical values.
 - `--nuke-untouched-devices`: DCS export only: delete untouched device .diff.lua/.jp files under Config\\Input (true/false).
 - `--ignore-device`: Exclude one device per flag. Example: --ignore-device Keyboard.
 - `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
@@ -3299,7 +3379,7 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' xplane11 import --text
 ```
 
-### `engine xplane11 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
+### `engine xplane11 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
 What it does: Writes the profile's binds for this game. Only the flight actions JoyPro manages are changed, the game must be closed, and the game's files are backed up first (engine backups). Without a command list yet it first builds the list from the game.
 
 Arguments and example values:
@@ -3308,6 +3388,7 @@ Arguments and example values:
 - `--mode`: Export mode for DCS/IL2 export commands: clean, add, merge, merge-overwrite.
 - `--dry-run`: Report what the export would write; the game's files are not changed.
 - `--include-keyboard`: Command argument. See examples for typical values.
+- `--replace-game-keys`: Command argument. See examples for typical values.
 - `--nuke-untouched-devices`: DCS export only: delete untouched device .diff.lua/.jp files under Config\\Input (true/false).
 - `--ignore-device`: Exclude one device per flag. Example: --ignore-device Keyboard.
 - `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
@@ -3402,7 +3483,7 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' msfs2024 import --text
 ```
 
-### `engine msfs2024 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>] [--game-profile <name>] [--aircraft <aircraft-key>] [--user-profiles true|false] [--import-files]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
+### `engine msfs2024 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>] [--game-profile <name>] [--aircraft <aircraft-key>] [--user-profiles true|false] [--import-files]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
 What it does: Writes the profile's binds for this game. Only the flight actions JoyPro manages are changed, the game must be closed, and the game's files are backed up first (engine backups). Without a command list yet it first builds the list from the game.
 
 Arguments and example values:
@@ -3411,6 +3492,7 @@ Arguments and example values:
 - `--mode`: Export mode for DCS/IL2 export commands: clean, add, merge, merge-overwrite.
 - `--dry-run`: Report what the export would write; the game's files are not changed.
 - `--include-keyboard`: Command argument. See examples for typical values.
+- `--replace-game-keys`: Command argument. See examples for typical values.
 - `--nuke-untouched-devices`: DCS export only: delete untouched device .diff.lua/.jp files under Config\\Input (true/false).
 - `--ignore-device`: Exclude one device per flag. Example: --ignore-device Keyboard.
 - `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
@@ -3511,7 +3593,7 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' msfs2020 import --text
 ```
 
-### `engine msfs2020 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>] [--game-profile <name>] [--aircraft <aircraft-key>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
+### `engine msfs2020 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>] [--game-profile <name>] [--aircraft <aircraft-key>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
 What it does: Writes the profile's binds for this game. Only the flight actions JoyPro manages are changed, the game must be closed, and the game's files are backed up first (engine backups). Without a command list yet it first builds the list from the game.
 
 Arguments and example values:
@@ -3520,6 +3602,7 @@ Arguments and example values:
 - `--mode`: Export mode for DCS/IL2 export commands: clean, add, merge, merge-overwrite.
 - `--dry-run`: Report what the export would write; the game's files are not changed.
 - `--include-keyboard`: Command argument. See examples for typical values.
+- `--replace-game-keys`: Command argument. See examples for typical values.
 - `--nuke-untouched-devices`: DCS export only: delete untouched device .diff.lua/.jp files under Config\\Input (true/false).
 - `--ignore-device`: Exclude one device per flag. Example: --ignore-device Keyboard.
 - `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
@@ -3613,7 +3696,7 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' bms import --text
 ```
 
-### `engine bms export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
+### `engine bms export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--replace-game-keys] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
 What it does: Writes the profile's binds for this game. Only the flight actions JoyPro manages are changed, the game must be closed, and the game's files are backed up first (engine backups). Without a command list yet it first builds the list from the game.
 
 Arguments and example values:
@@ -3622,6 +3705,7 @@ Arguments and example values:
 - `--mode`: Export mode for DCS/IL2 export commands: clean, add, merge, merge-overwrite.
 - `--dry-run`: Report what the export would write; the game's files are not changed.
 - `--include-keyboard`: Command argument. See examples for typical values.
+- `--replace-game-keys`: Command argument. See examples for typical values.
 - `--nuke-untouched-devices`: DCS export only: delete untouched device .diff.lua/.jp files under Config\\Input (true/false).
 - `--ignore-device`: Exclude one device per flag. Example: --ignore-device Keyboard.
 - `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
@@ -5964,7 +6048,7 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' openkneeboard export --dry-run --text engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' openkneeboard export --mode merge-overwrite --text
 ```
 
-### `engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--layout-map <joystick>@<aircraft>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; <joystick>@<aircraft> = the layout of the grip that aircraft is flown with on a grip-taking base; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)`
+### `engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--layout-map <joystick>@<aircraft>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>] [--keyboard-size full|tkl|75|65|60] [--keyboard-labels auto|us|de|fr|...] [--keyboard-shape auto|iso|ansi]   (--device Keyboard or --device Mouse: a drawing of the keyboard or the mouse with its binds, without a layout file, only when asked for; a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; <joystick>@<aircraft> = the layout of the grip that aircraft is flown with on a grip-taking base; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)`
 What it does: Renders joystick layout images per game/plane (command descriptions) and overview images (relation names) from JoyPro .layout mappings.
 
 Arguments and example values:
@@ -6031,6 +6115,9 @@ Arguments and example values:
 - `<#RRGGBB>`: Command argument. See examples for typical values.
 - `--drawing-paper`: Paper colour of JoyPro's drawings (#RRGGBB, preset custom).
 - `--drawing-accent`: Accent colour of JoyPro's drawings (#RRGGBB, preset custom).
+- `--keyboard-size`: With --device Keyboard: the drawn keyboard: full (default), tkl (no number block), 75, 65 or 60 (percent).
+- `--keyboard-labels`: With --device Keyboard: the labels on the keys: auto (default, the active Windows layout) or us, uk, de, fr, ...
+- `--keyboard-shape`: With --device Keyboard: iso (tall Enter, a key beside the left Shift), ansi, or auto (default, as the labels' layout).
 - `--drawing-`: Command argument. See examples for typical values.
 
 Examples:
@@ -6101,7 +6188,7 @@ Examples:
 engine layout callouts (--model <catalog id> --text
 ```
 
-### `engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--layout-map <joystick>@<aircraft>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>]   (kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\DCS*\Kneeboard\<aircraft>\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\<game>\<aircraft>\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)`
+### `engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--layout-map <joystick>@<aircraft>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>] [--keyboard-size full|tkl|75|65|60] [--keyboard-labels auto|us|de|fr|...] [--keyboard-shape auto|iso|ansi]   (--device Keyboard|Mouse adds a page of the keyboard or the mouse; kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\DCS*\Kneeboard\<aircraft>\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\<game>\<aircraft>\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)`
 What it does: Puts the binds of each aircraft on its kneeboard (a large-text list of the bound controls, or the cheat sheet picture): DCS (Saved Games\\DCS and DCS.openbeta, Kneeboard\\<aircraft folder DCS uses>, also read by OpenKneeboard) or a folder of choice. Writes or replaces only JoyPro's own pages (JoyPro_*, with JoyPro's mark in the PNG); other kneeboard files are never changed.
 
 Arguments and example values:
@@ -6164,6 +6251,9 @@ Arguments and example values:
 - `--drawing-paper`: Paper colour of JoyPro's drawings (#RRGGBB, preset custom).
 - `--drawing-accent`: Accent colour of JoyPro's drawings (#RRGGBB, preset custom).
 - `<#RRGGBB>`: Command argument. See examples for typical values.
+- `--keyboard-size`: With --device Keyboard: the drawn keyboard: full (default), tkl (no number block), 75, 65 or 60 (percent).
+- `--keyboard-labels`: With --device Keyboard: the labels on the keys: auto (default, the active Windows layout) or us, uk, de, fr, ...
+- `--keyboard-shape`: With --device Keyboard: iso (tall Enter, a key beside the left Shift), ansi, or auto (default, as the labels' layout).
 - `<Saved Games>`: Command argument. See examples for typical values.
 - `<device>`: Command argument. See examples for typical values.
 - `<game>`: Command argument. See examples for typical values.
@@ -6474,6 +6564,165 @@ Arguments and example values:
 Examples:
 ```powershell
 engine devices reserve import openkneeboard|voiceattack --text
+```
+
+### `engine voice list [--game <game>] [--plane <aircraft>|*]   (the voice commands of the profile for VoiceAttack: phrase, key, button; --plane *: the ones for all aircraft)`
+What it does: The voice commands of the profile for VoiceAttack: phrase, key, button; --plane *: the ones for all aircraft.
+
+Arguments and example values:
+- `--game`: Game filter value. Example: DCS or IL2Game.
+- `<game>`: Command argument. See examples for typical values.
+- `--plane`: Include one plane/module per flag. Example: --plane A-10C_2.
+- `<aircraft>`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine voice list --text
+```
+
+### `engine voice suggest --game <game> [--plane <aircraft>] [--relation <relation>]...   (every relation with an action there: its voice command, or a phrase and a key JoyPro proposes; nothing is changed)`
+What it does: Every relation with an action there: its voice command, or a phrase and a key JoyPro proposes; nothing is changed.
+
+Arguments and example values:
+- `--game`: Game filter value. Example: DCS or IL2Game.
+- `<game>`: Command argument. See examples for typical values.
+- `--plane`: Include one plane/module per flag. Example: --plane A-10C_2.
+- `<aircraft>`: Command argument. See examples for typical values.
+- `--relation`: Select one relation per flag for mass operations. Example: --relation 'Trim Pitch'.
+- `<relation>`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine voice suggest --game <game> --text
+```
+
+### `engine voice add --game <game> [--plane <aircraft>] (--relation <relation>... | --all | --from <rows.json>) [--add-keys]   (adds voice commands; the key is the relation's own keyboard bind, else the key the game has, else a free one, which becomes a keyboard bind of the relation only with --add-keys; --from: [{"Relation","Phrase","Keys"}])`
+What it does: Adds voice commands; the key is the relation's own keyboard bind, else the key the game has, else a free one, which becomes a keyboard bind of the relation only with --add-keys; --from: [{"Relation","Phrase","Keys"}].
+
+Arguments and example values:
+- `--game`: Game filter value. Example: DCS or IL2Game.
+- `<game>`: Command argument. See examples for typical values.
+- `--plane`: Include one plane/module per flag. Example: --plane A-10C_2.
+- `<aircraft>`: Command argument. See examples for typical values.
+- `--relation`: Select one relation per flag for mass operations. Example: --relation 'Trim Pitch'.
+- `<relation>`: Command argument. See examples for typical values.
+- `--all`: Apply operation to all matches (or select all relations/devices where supported).
+- `--from`: Copy structure from existing relation(s).
+- `<rows.json>`: Command argument. See examples for typical values.
+- `--add-keys`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine voice add --game <game> (--relation <relation> --text
+```
+
+### `engine voice set <relation> --game <game> [--plane <aircraft>] [--phrase <text>] [--key <keys>|auto] [--add-key] [--hold <seconds>] [--button <device>§<input> | --no-button] [--from-joypro]   (one voice command; several phrases with ";"; --key RightControl+G; --button: this button starts it in VoiceAttack too and is reserved for it; --from-joypro: JoyPro writes a command again that you had built further in VoiceAttack)`
+What it does: One voice command; several phrases with ";"; --key RightControl+G; --button: this button starts it in VoiceAttack too and is reserved for it; --from-joypro: JoyPro writes a command again that you had built further in VoiceAttack.
+
+Arguments and example values:
+- `<relation>`: Command argument. See examples for typical values.
+- `--game`: Game filter value. Example: DCS or IL2Game.
+- `<game>`: Command argument. See examples for typical values.
+- `--plane`: Include one plane/module per flag. Example: --plane A-10C_2.
+- `<aircraft>`: Command argument. See examples for typical values.
+- `--phrase`: Command argument. See examples for typical values.
+- `<text>`: Free text. Example: 'Throttle curves for helicopters'.
+- `--key`: Command argument. See examples for typical values.
+- `<keys>`: Command argument. See examples for typical values.
+- `--add-key`: Command argument. See examples for typical values.
+- `--hold`: Command argument. See examples for typical values.
+- `<seconds>`: Command argument. See examples for typical values.
+- `--button`: Set relation type to button (explicit override).
+- `<device>`: Command argument. See examples for typical values.
+- `<input>`: Command argument. See examples for typical values.
+- `--no-button`: Command argument. See examples for typical values.
+- `--from-joypro`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine voice set <relation> --game <game> [--button <device>§<input> --text
+```
+
+### `engine voice remove (<relation>... | --all) [--game <game>] [--plane <aircraft>|*] [--remove-key]   (--remove-key: a key that was added for the voice command goes too)`
+What it does: --remove-key: a key that was added for the voice command goes too.
+
+Arguments and example values:
+- `<relation>`: Command argument. See examples for typical values.
+- `--all`: Apply operation to all matches (or select all relations/devices where supported).
+- `--game`: Game filter value. Example: DCS or IL2Game.
+- `<game>`: Command argument. See examples for typical values.
+- `--plane`: Include one plane/module per flag. Example: --plane A-10C_2.
+- `<aircraft>`: Command argument. See examples for typical values.
+- `--remove-key`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine voice remove (<relation> --text
+```
+
+### `engine voice export [--game <game>] [--plane <aircraft>|*] [--file <file.vap>] [--changed] [--joystick <n>=<device>]...   (writes a .vap to import in VoiceAttack, one per game and aircraft, by default into JoyPro's data folder "voice"; --changed: only commands changed since the last file; never writes into VoiceAttack's own data)`
+What it does: Writes the profile's binds for this game. Only the flight actions JoyPro manages are changed, the game must be closed, and the game's files are backed up first (engine backups). Without a command list yet it first builds the list from the game.
+
+Arguments and example values:
+- `--game`: Game filter value. Example: DCS or IL2Game.
+- `<game>`: Command argument. See examples for typical values.
+- `--plane`: Include one plane/module per flag. Example: --plane A-10C_2.
+- `<aircraft>`: Command argument. See examples for typical values.
+- `--file`: Command argument. See examples for typical values.
+- `<file.vap>`: Command argument. See examples for typical values.
+- `--changed`: Command argument. See examples for typical values.
+- `--joystick`: Command argument. See examples for typical values.
+- `<n>`: Integer numeric value. Example: 45.
+- `<device>`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' voice export --dry-run --text engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' voice export --mode merge-overwrite --text
+```
+
+### `engine voice read [--file <file.vap or VoiceAttack.dat>] [--game <game>] [--plane <aircraft>|*] [--va-profile <name>] [--joystick <n>=<device>]... [--take <change>[=<relation>]]... [--take-all]   (compares VoiceAttack's commands with the profile, without changing VoiceAttack; --take takes a change over, --take-all every one that leaves no question)`
+What it does: Compares VoiceAttack's commands with the profile, without changing VoiceAttack; --take takes a change over, --take-all every one that leaves no question.
+
+Arguments and example values:
+- `--file`: Command argument. See examples for typical values.
+- `<file.vap or VoiceAttack.dat>`: Command argument. See examples for typical values.
+- `--game`: Game filter value. Example: DCS or IL2Game.
+- `<game>`: Command argument. See examples for typical values.
+- `--plane`: Include one plane/module per flag. Example: --plane A-10C_2.
+- `<aircraft>`: Command argument. See examples for typical values.
+- `--va-profile`: Command argument. See examples for typical values.
+- `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
+- `--joystick`: Command argument. See examples for typical values.
+- `<n>`: Integer numeric value. Example: 45.
+- `<device>`: Command argument. See examples for typical values.
+- `--take`: Command argument. See examples for typical values.
+- `<change>`: Command argument. See examples for typical values.
+- `<relation>`: Command argument. See examples for typical values.
+- `--take-all`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine voice read --text
+```
+
+### `engine voice move-button --from <device>§<input> --to <device>§<input> [--file <file.vap or VoiceAttack.dat>] [--folder <folder>] [--joystick <n>=<device>]...   (another button for whatever VoiceAttack starts with it, also for your own commands: writes a .vap with these commands to import)`
+What it does: Another button for whatever VoiceAttack starts with it, also for your own commands: writes a .vap with these commands to import.
+
+Arguments and example values:
+- `--from`: Copy structure from existing relation(s).
+- `<device>`: Command argument. See examples for typical values.
+- `<input>`: Command argument. See examples for typical values.
+- `--to`: The target: the new position (relations item move), the file or folder to write (telemetry export), the folder to unpack into (support unpack). Example: C:\Cases\case1.
+- `--file`: Command argument. See examples for typical values.
+- `<file.vap or VoiceAttack.dat>`: Command argument. See examples for typical values.
+- `--folder`: Command argument. See examples for typical values.
+- `<folder>`: Folder path. Example: C:\Cases\case1.
+- `--joystick`: Command argument. See examples for typical values.
+- `<n>`: Integer numeric value. Example: 45.
+
+Examples:
+```powershell
+engine voice move-button --from <device>§<input> --to <device>§<input> --text
 ```
 
 ### `engine devices reserve remove <device> (<input> | --all)   (the input is free again; the profile is not changed)`

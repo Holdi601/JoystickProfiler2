@@ -54,9 +54,12 @@ stay, and only free buttons get new jobs. See
 
 1. Open **Start**. The Falcon BMS card shows the game's picture. If it asks for a command list, press **Build List**:
    JoyPro reads the callbacks of the installed `BMS - Full.key`.
-2. Press **Import** on the card and choose **Add to my profile** (keyboard keys stay in BMS's key file, so the keyboard
-   box does not apply here).
+2. Press **Import** on the card and choose **Add to my profile**.
 3. Press **Import now**. **See my relations** opens what came in.
+
+**Keyboard**: JoyPro reads and writes keys too. Tick **Also take the keyboard keys** at the import and
+**Write keyboard and mouse binds** on the Export page. Your other keys in the game stay.
+BMS's key files hold no mouse buttons.
 
 ## Build and check relations
 
@@ -87,7 +90,7 @@ dead zone and saturation steps JoyPro set, and your buttons and hats do what you
 - **Press Launch in the launcher** after every export. Only then does the launcher write the key file,
   `axismapping.dat`, `joystick.cal` and `DeviceSorting.txt` that BMS reads.
 - **Leave "Launch without any Setup override" unticked**, or the launcher does not write your setup.
-- **Keyboard keys** stay in the key file BMS manages; set them in the launcher. JoyPro writes only joystick inputs.
+- **Keyboard keys** are written only when you tick **Write keyboard and mouse binds**, and only those of your profile.
 - **Enable Force Feedback** is written into your pilot file (`<callsign>.pop`, the 468-byte file of BMS 4.36 and
   later). For a pilot file of another size JoyPro skips this one setting with a warning.
 
@@ -133,7 +136,7 @@ file of that model, else an empty file in the launcher's layout.
 
 - Device files of devices that are not connected (an older axis claim there stays; the launcher takes the newest).
 - The import's ignored devices and the vJoy device JoyPro tunnels into.
-- Keyboard keys and the key file, the files the launcher generates, and the launcher's block in User.cfg.
+- Every key your profile does not use, the files the launcher generates, and the launcher's block in User.cfg.
 
 ## Curves, settings, force feedback
 

@@ -18,7 +18,7 @@ namespace JoyPro.Engine
     //   - profile: [1] name, [2] commands; command: [1] name, [24] "when I press button" is on, [25] joystick from 1 and
     //     [26] button from 0, [27] and [28] the same for a second button pressed together with it, [29] on release.
     // Every number is checked against the bytes that are there; anything else is a FormatException.
-    internal sealed class VoiceAttackFile
+    internal sealed partial class VoiceAttackFile
     {
         private const int PageSize = 8192;
         private const long MaxFile = 512L * 1024 * 1024;
@@ -56,14 +56,18 @@ namespace JoyPro.Engine
         // The file as it is now, also while VoiceAttack has it open.
         public static VoiceAttackFile Read(string path)
         {
-            byte[] bytes;
+            return Parse(Bytes(path));
+        }
+
+        private static byte[] Bytes(string path, int least = PageSize)
+        {
             using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {
                 if (stream.Length > MaxFile)
                     throw new FormatException("the file is too big");
-                if (stream.Length < PageSize)
+                if (stream.Length < least)
                     throw new FormatException("the file is too short");
-                bytes = new byte[stream.Length];
+                byte[] bytes = new byte[stream.Length];
                 int read = 0;
                 while (read < bytes.Length)
                 {
@@ -74,17 +78,30 @@ namespace JoyPro.Engine
                 }
                 if (read < bytes.Length)
                     throw new FormatException("the file ended early");
+                return bytes;
             }
-            return Parse(bytes);
         }
 
         public static VoiceAttackFile Parse(byte[] bytes)
         {
+            VoiceAttackFile result = new VoiceAttackFile();
+            int unread;
+            string problem;
+            EachProfile(bytes, raw => result.AddProfile(raw), out unread, out problem);
+            result.UnreadProfiles = unread;
+            if (result.Profiles.Count == 0)
+                throw new FormatException(result.UnreadProfiles > 0 ? "its profiles have another layout (" + problem + ")" : "it has no profile");
+            return result;
+        }
+
+        // Every profile of a database, unpacked. A profile take cannot read is counted.
+        private static void EachProfile(byte[] bytes, Action<byte[]> take, out int unread, out string problem)
+        {
             if (bytes == null || bytes.Length < PageSize || !HasAt(bytes, 32, Magic))
                 throw new FormatException("it is no VoiceAttack database");
-            VoiceAttackFile result = new VoiceAttackFile();
+            unread = 0;
+            problem = string.Empty;
             int pages = bytes.Length / PageSize;
-            string problem = string.Empty;
             for (int page = 0; page < pages; page++)
             {
                 int start = page * PageSize;
@@ -100,18 +117,15 @@ namespace JoyPro.Engine
                         continue;
                     try
                     {
-                        result.AddProfile(Unpack(data));
+                        take(Unpack(data));
                     }
                     catch (Exception ex) when (ex is FormatException || ex is InvalidDataException || ex is IOException)
                     {
                         problem = ex.Message;
-                        result.UnreadProfiles++;
+                        unread++;
                     }
                 }
             }
-            if (result.Profiles.Count == 0)
-                throw new FormatException(result.UnreadProfiles > 0 ? "its profiles have another layout (" + problem + ")" : "it has no profile");
-            return result;
         }
 
         // ---- LiteDB ----
@@ -258,6 +272,7 @@ namespace JoyPro.Engine
             private readonly int start;
             private readonly int last;
             public readonly int End;
+            public int Start { get { return start; } }
 
             public Record(byte[] raw, int start, int limit)
             {

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using JoyPro.Engine;
 using JoyPro.Gui.Models;
 
 namespace JoyPro.Gui.ViewModels;
@@ -64,7 +65,7 @@ public sealed partial class MainWindowViewModel
             // Nothing picked, or the relation on the left does not fit (an axis relation on a button).
             if (relation.Length == 0 || RelationIsAxis(relation) != target.Axis)
                 return string.Empty;
-            string device = ResolveLayoutEditorContextDevice();
+            string device = WorkspaceBindDevice();
             return relation + " → " + (device.Length > 0 ? DeviceDisplayName(device) + " · " : string.Empty) + target.Label;
         }
     }
@@ -87,7 +88,11 @@ public sealed partial class MainWindowViewModel
 
     public bool VisualAssignTargetIsFree => WorkspaceBindTarget() != null && !VisualAssignTargetIsBound;
 
-    partial void OnVisualAssignStatusChanged(string value) => OnPropertyChanged(nameof(HasVisualAssignStatus));
+    partial void OnVisualAssignStatusChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasVisualAssignStatus));
+        OnPropertyChanged(nameof(ShowsKeyboardStatus));
+    }
 
     partial void OnVisualAssignComboChanged(string value)
     {
@@ -107,6 +112,7 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(VisualAssignBoundState));
         OnPropertyChanged(nameof(VisualAssignTargetIsBound));
         OnPropertyChanged(nameof(VisualAssignTargetIsFree));
+        NotifyKeyboardBind();
     }
 
     // A modifier combination clicked in the side panel: "Bind here" binds with it.
@@ -166,7 +172,7 @@ public sealed partial class MainWindowViewModel
     }
 
     // The relation picked on the left of Bind Studio (the bind list, else the relation list).
-    private string LeftPickedRelation() => (SelectedBind?.RelationName ?? SelectedRelation?.Name ?? string.Empty).Trim();
+    private string LeftPickedRelation() => BindsOnKeyboard ? string.Empty : (SelectedBind?.RelationName ?? SelectedRelation?.Name ?? string.Empty).Trim();
 
     private bool RelationIsAxis(string relation) =>
         IsAxisRelation(relation) || allRelations.Any(r => string.Equals(r.Name, relation, StringComparison.OrdinalIgnoreCase) && r.Type.Contains("axis", StringComparison.OrdinalIgnoreCase));
@@ -256,9 +262,9 @@ public sealed partial class MainWindowViewModel
     private void RebuildVisualAssignDeviceOptions()
     {
         IEnumerable<string> devices = AllBoundInputs()
-            .Where(b => b.HasBind && !string.IsNullOrWhiteSpace(b.Device) && !string.Equals(b.Device, "Keyboard", StringComparison.OrdinalIgnoreCase))
+            .Where(b => b.HasBind && !string.IsNullOrWhiteSpace(b.Device) && !DeviceKinds.IsKeyOrMouse(b.Device))
             .Select(b => b.Device)
-            .Concat(QuickBindDeviceOptions.Where(d => !string.Equals(d, "Keyboard", StringComparison.OrdinalIgnoreCase)))
+            .Concat(QuickBindDeviceOptions.Where(d => !DeviceKinds.IsKeyOrMouse(d)))
             .Concat(LayoutSuggestions.Select(s => s.Device));
         List<string> ordered = devices
             .Where(d => !string.IsNullOrWhiteSpace(d))
@@ -303,6 +309,13 @@ public sealed partial class MainWindowViewModel
 
     private BindListItem? BindOn(string device, string input, string modifier)
     {
+        // A key has several spellings (NumPad1, NumberPad1).
+        if (JoyPro.DeviceReference.KeyboardBoards.IsKeyboardOrMouse(device))
+        {
+            string key = JoyPro.DeviceReference.KeyboardBoards.Canonical(input);
+            return AllBoundInputs().FirstOrDefault(b => string.Equals(b.Device.Trim(), device.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                                                        string.Equals(JoyPro.DeviceReference.KeyboardBoards.Canonical(b.Input), key, StringComparison.OrdinalIgnoreCase) && SameModifiers(b.ModifiersSummary, modifier));
+        }
         // Every input of a relation (its other inputs too, multi-bind).
         BindListItem? bind = AllBoundInputs().FirstOrDefault(b =>
             b.HasBind &&

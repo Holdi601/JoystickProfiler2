@@ -36,6 +36,9 @@ Inputs reserved for other programs ([reserved inputs](reserved-inputs.md)): `Res
 `JOYPRO_RESERVED_RENDER_OUT`) and the smoke parts `engine\tests\smoke\reservedinputs.ps1` and
 `reservedimport.ps1` (reading OpenKneeboard and VoiceAttack, the virtual joystick; all files are built by the test).
 
+Voice commands ([voice commands](voice-commands.md)): `VoiceCommandsTests` (renders with `JOYPRO_VOICE_RENDER_OUT`) and the
+smoke part `engine\tests\smoke\voicecommands.ps1`. VoiceAttack is never started; the tests build every file.
+
 Check page with thousands of findings: `CheckResponsivenessTests` (5000 relations, 3000 errors, 900 duplicate cards in a
 HiddenWindow; a UI-thread probe fails any block over 400 ms; `JOYPRO_CHECK_REPLAY=<folder>` replays real engine outputs,
 `JOYPRO_CHECK_REPORT=<file>` writes the timings). The Check's cards on a copy of a real profile with the real engine, rendered
@@ -81,6 +84,13 @@ recording and the force feedback page with War Thunder hidden, the Relations pag
 the Check's cards). Switched-off buttons, check boxes and radio buttons are checked by `ThemeTests` through the
 contrast pairs (`ButtonForegroundDisabled` 3:1 on its face and the cards).
 
+Keys and mouse buttons ([docs](keyboard-and-mouse.md)): `keyspelling.ps1` (one key in three spellings gives one file in
+every game), `gamekeys.ps1` (the check against the game's own keys, the choices, the export rule) and the GUI's
+`KeyRecordingTests` (scan codes, held modifiers, the switches). None of them reads the real keyboard. `keyboardmouse_1.ps1`
+to `_5.ps1` run the same checks for every game (library `engine\tests\lib\keyboardmouse.ps1`), `keyboardmouse_profile.ps1`
+the functions around the profile; the table of what is tested where: [keyboard-and-mouse-tests.md](keyboard-and-mouse-tests.md).
+A new game needs an entry there, else the first part fails.
+
 Keyboard key and modifier names (JoyPro 1's LeftAlt / Oem102 and DCS's LAlt / OEM102 are one key,
 `engine\KeyboardKeyNames.cs`): the smoke part `engine\tests\smoke\keyboardnames.ps1` reads a profile with both
 "KeyboardLeftAlt" (Keyboard, LeftAlt) and "LAlt" (Keyboard, LAlt) and checks one modifier with the user's name, every
@@ -124,7 +134,7 @@ the user's `Config\Input`).
 
 No test lists or opens the controllers of the PC either: `JOYPRO_TEST_NO_CONTROLLERS=1` (set by the GUI tests' module
 initializer and the smoke script, inherited by every engine they start) makes the engine and the app find none, so
-joystick drivers such as vJoy stay untouched. Only the opt-in vJoy tests (`JOYPRO_RECORD_VJOY=1`) use a real one.
+joystick drivers such as vJoy stay untouched. It also keeps the recording off the raw input of the real keyboard and mouse. Only the opt-in vJoy tests (`JOYPRO_RECORD_VJOY=1`) use a real one.
 
 - **Engine.** `JOYPRO_TEST_SANDBOX=<root>` makes the engine refuse every write outside `<root>`, the temp folder,
   `JOYPRO_DATA_DIR` and the folders listed in `JOYPRO_TEST_SANDBOX_ALLOW` (`;`-separated). Without its own

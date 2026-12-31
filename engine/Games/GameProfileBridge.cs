@@ -88,9 +88,10 @@ namespace JoyPro.Engine.Games
                     {
                         ActionId = (node.ID ?? string.Empty).Trim(),
                         Device = bind.Joystick.Trim(),
-                        Input = input.Trim(),
+                        // Keys as DirectInput names them, however the profile spells them.
+                        Input = KeyboardKeyNames.CanonicalInput(bind.Joystick, input),
                         IsAxis = relation.ISAXIS,
-                        Reformers = bind.AllReformers == null ? new List<string>() : new List<string>(bind.AllReformers),
+                        Reformers = bind.AllReformers == null ? new List<string>() : bind.AllReformers.Select(KeyboardKeyNames.DirectInputReformer).ToList(),
                         Inverted = relation.ISAXIS ? tuning.Inverted : bind.Inverted ?? false,
                         Deadzone = tuning.Deadzone,
                         SaturationX = tuning.SaturationX,
@@ -132,8 +133,10 @@ namespace JoyPro.Engine.Games
             string reason;
             if (MultiBind.SupportOf(game.GameId, out reason) == MultiBind.ExportSupport.MainOnly)
             {
-                result.Warnings.Add(MultiBind.LimitedNote(game.DisplayName, name, extras.Count, reason));
-                return binds;
+                List<Bind> taken = MultiBind.TakenByMainOnly(game.GameId, relation, main);
+                if (extras.Count > taken.Count - 1)
+                    result.Warnings.Add(MultiBind.LimitedNote(game.DisplayName, name, extras.Count - (taken.Count - 1), reason, taken.Count));
+                return taken;
             }
             binds.AddRange(extras);
             return binds;
@@ -424,7 +427,7 @@ namespace JoyPro.Engine.Games
             List<string> before = LimitedAircraft(node, game.GameId);
             if (actionAircraft != null && found.Count == 0)
                 found = actionAircraft.ToList();
-            bool limit = found.Count > 0 && (actionAircraft != null || result.LimitToProfileAircraft || exportedByJoyPro || (before != null && before.Count > 0));
+            bool limit = found.Count > 0 && (actionAircraft != null || binding.KeepAircraft || result.LimitToProfileAircraft || exportedByJoyPro || (before != null && before.Count > 0));
             node.AIRCRAFT = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
             if (!limit)
             {
@@ -516,7 +519,15 @@ namespace JoyPro.Engine.Games
             return bind;
         }
 
+        // One text per physical input: keyboard keys count under one spelling (DirectInput's, what the stored metadata of
+        // the registry games holds), the modifiers in any order.
         public static string BuildSignature(string device, bool axis, string input, IEnumerable<string> reformers)
+        {
+            return BuildSignature(device, axis, input, reformers, KeyboardKeyNames.ToDirectInput);
+        }
+
+        // With another spelling of the keys: DCS's own for the state stored of a DCS sync.
+        public static string BuildSignature(string device, bool axis, string input, IEnumerable<string> reformers, Func<string, string> keyName)
         {
             List<string> normalizedReformers = (reformers ?? Enumerable.Empty<string>())
                 .Where(r => !string.IsNullOrWhiteSpace(r))
@@ -524,14 +535,14 @@ namespace JoyPro.Engine.Games
                 {
                     string[] parts = r.Split('§');
                     // Name and switch flag do not change which physical input is pressed.
-                    return parts.Length >= 3 ? (parts[1] + "§" + parts[2]).Trim().ToLowerInvariant() : r.Trim().ToLowerInvariant();
+                    return parts.Length >= 3 ? (parts[1] + "§" + (KeyboardKeyNames.IsKeyboard(parts[1]) ? keyName(parts[2]) : parts[2])).Trim().ToLowerInvariant() : r.Trim().ToLowerInvariant();
                 })
                 .Distinct()
                 .OrderBy(v => v, StringComparer.Ordinal)
                 .ToList();
             return (device ?? string.Empty).Trim().ToLowerInvariant() + SignatureSeparator +
                    (axis ? "1" : "0") + SignatureSeparator +
-                   (input ?? string.Empty).Trim().ToLowerInvariant() + SignatureSeparator +
+                   (KeyboardKeyNames.IsKeyboard(device) ? keyName(input) : (input ?? string.Empty).Trim()).ToLowerInvariant() + SignatureSeparator +
                    string.Join(SignatureSeparator, normalizedReformers);
         }
 

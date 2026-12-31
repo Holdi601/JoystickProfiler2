@@ -90,18 +90,7 @@ public sealed partial class DeviceReferenceViewModel
         Model.Axes.RemoveAll(c => c.Control.StartsWith(BoundPrefix, StringComparison.OrdinalIgnoreCase) && string.Equals(c.Input, wanted, StringComparison.OrdinalIgnoreCase));
         press.Input = wanted;
         press.Label = "Press"; // nonloc: catalog data
-        RefDevice? definition = CurrentDefinition();
-        if (definition != null)
-        {
-            try
-            {
-                DeviceReferenceService.SaveUserDefinition(definition);
-            }
-            catch (Exception ex)
-            {
-                Status = T("Could not save your definition: {0}", UiErrors.Text(ex));
-            }
-        }
+        SaveOwnDefinition();
         RedrawKeepingPlaced();
         SetBindings(new Dictionary<string, string>(bindings, StringComparer.OrdinalIgnoreCase));
         Status = T("{0} is the press of '{1}' now (saved as your definition of the device; send it as a correction to have it in JoyPro).",

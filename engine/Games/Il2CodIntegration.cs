@@ -409,7 +409,7 @@ namespace JoyPro.Engine.Games
             text = string.Empty;
             fileDevice = string.Empty;
             problem = string.Empty;
-            if (string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase))
+            if (DeviceKinds.IsKeyboard(device))
             {
                 text = (modifier ? Il2LegacyInput.ModifierFromJoyPro(inputToken, CtrlWord) : null) ?? Il2LegacyInput.KeyFromJoyPro(inputToken);
                 if (text == null)

@@ -104,7 +104,7 @@ namespace JoyPro.Engine.Games
         public override string GameId { get { return "Arma2OA"; } }
         public override string DisplayName { get { return "Arma 2: Operation Arrowhead"; } }
         public override IReadOnlyList<string> Aliases { get { return new[] { "arma2oa", "a2oa", "arrowhead", "arma2co" }; } }
-        public override string Notes { get { return "Experimental (built from the installed game files). Also Combined Operations, BAF, PMC, ACR and DayZ mod. Close the game before exporting; start it once with every device connected (Controls > Controllers); JoyPro enables devices that get binds. The sensitivity slider is per device axis for every vehicle. Thrust (Analogue) is the plane throttle and the helicopter collective; 32 buttons per device; joystick only."; } }
+        public override string Notes { get { return "Experimental (built from the installed game files). Also Combined Operations, BAF, PMC, ACR and DayZ mod. Close the game before exporting; start it once with every device connected (Controls > Controllers); JoyPro enables devices that get binds. The sensitivity slider is per device axis for every vehicle. Thrust (Analogue) is the plane throttle and the helicopter collective; 32 buttons per device."; } }
         public override IReadOnlyList<string> ProcessNames { get { return new[] { "arma2oa", "arma2oa_be" }; } }
 
         protected override IReadOnlyDictionary<string, Composite> CompositeAxes { get { return Composites; } }
@@ -130,7 +130,7 @@ namespace JoyPro.Engine.Games
         public override string GameId { get { return "Arma2"; } }
         public override string DisplayName { get { return "Arma 2"; } }
         public override IReadOnlyList<string> Aliases { get { return new[] { "arma2", "a2" }; } }
-        public override string Notes { get { return "Experimental (built from the installed game files). Arma 2 standalone (arma2.exe); Operation Arrowhead and Combined Operations are the separate game 'arma2oa'. Close the game before exporting; start it once with every device connected (Controls > Controllers); JoyPro enables devices that get binds. The sensitivity slider is per device axis for every vehicle. Throttle and airbrake use half a lever (no full-axis mapping in Arma 2); 32 buttons per device; joystick only."; } }
+        public override string Notes { get { return "Experimental (built from the installed game files). Arma 2 standalone (arma2.exe); Operation Arrowhead and Combined Operations are the separate game 'arma2oa'. Close the game before exporting; start it once with every device connected (Controls > Controllers); JoyPro enables devices that get binds. The sensitivity slider is per device axis for every vehicle. Throttle and airbrake use half a lever (no full-axis mapping in Arma 2); 32 buttons per device."; } }
         public override IReadOnlyList<string> ProcessNames { get { return new[] { "arma2" }; } }
 
         protected override IReadOnlyDictionary<string, Composite> CompositeAxes { get { return Composites; } }

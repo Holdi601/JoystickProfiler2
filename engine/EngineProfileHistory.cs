@@ -167,6 +167,7 @@ namespace JoyPro.Engine
                     break;
                 case "sync": return "Take over changes made in a game";
                 case "vjoy": return "Virtual joystick settings";
+                case "voice": return "Voice commands";
                 case "ffb": return "Force feedback settings";
                 case "devices": return action == "axis-curve" || action == "axis-curves" ? "Device axis curve" : "Devices (" + action + ")";
                 case "layout": return "Layout picks";
@@ -205,7 +206,9 @@ namespace JoyPro.Engine
                 HeadTracking = string.IsNullOrWhiteSpace(InternalDataManagement.HeadTracking) ? null : InternalDataManagement.HeadTracking,
                 KeptDuplicates = InternalDataManagement.KeptDuplicates,
                 ExportSkipMarks = InternalDataManagement.ExportSkipMarks,
+                GameKeyChoices = InternalDataManagement.GameKeyChoices,
                 DismissedSuggestions = InternalDataManagement.DismissedSuggestions,
+                VoiceCommands = InternalDataManagement.VoiceCommands,
                 SyncedGames = InternalDataManagement.SyncedGames,
                 AircraftGrips = InternalDataManagement.AircraftGrips,
                 GripSwapBases = InternalDataManagement.GripSwapBases
@@ -335,6 +338,7 @@ namespace JoyPro.Engine
                     : string.Join("\n", profile.KeptDuplicates.OrderBy(k => k, StringComparer.OrdinalIgnoreCase)));
                 AddSection(lines, hash, "Dismissed suggestions", profile.DismissedSuggestions == null ? string.Empty
                     : string.Join("\n", profile.DismissedSuggestions.OrderBy(k => k, StringComparer.OrdinalIgnoreCase)));
+                AddSection(lines, hash, "Voice commands", profile.VoiceCommands == null ? string.Empty : string.Join("\n", profile.VoiceCommands));
             }
             return lines;
         }

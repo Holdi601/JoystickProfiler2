@@ -18,7 +18,7 @@ namespace JoyPro.Engine.Games
     // (ReforgerEngineSettings.conf, older builds EngineUserSettings.conf) get a JoystickOrderRule per exported device
     // (device name -> joystickN slot) and the game settings (ReforgerGameSettings.conf / GameUserSettings.conf) the
     // values of FfbModels\ArmaReforger.cs. Both settings files are only edited where their structure is already there.
-    internal sealed class ArmaReforgerIntegration : IGameIntegration, IGameSettingsExport, IGameSettingsReader, IGameSettingsSource
+    internal sealed class ArmaReforgerIntegration : IGameIntegration, IGameSettingsExport, IGameSettingsReader, IGameSettingsSource, IGameKeyList
     {
         private const string PresetFileName = "JoyPro.conf";
         private const int SlotCount = 4;
@@ -549,7 +549,7 @@ namespace JoyPro.Engine.Games
         {
             Dictionary<string, int> slots = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             List<GameDevice> used = request.Bindings
-                .Where(b => !b.IsKeyboard)
+                .Where(b => !b.IsKeyOrMouse)
                 .Select(b => request.Devices == null ? null : request.Devices.FindByJoyProName(b.Device))
                 .Where(d => d != null && !IsVJoy(d))
                 .Distinct()
@@ -792,8 +792,8 @@ namespace JoyPro.Engine.Games
 
         private static string AddSources(GameInputBinding binding, GameDeviceDirectory devices, GameCatalog catalog, Dictionary<string, int> slots, Dictionary<string, List<string[]>> sources)
         {
-            if (binding.IsKeyboard)
-                return "keyboard binds stay in the game's own settings; JoyPro presets hold joystick binds only.";
+            if (binding.IsKeyOrMouse)
+                return "Arma Reforger keeps its keys and mouse buttons itself (Settings > Controls in the game). Whether keys of a preset replace the game's own keys or work next to them is not known, so JoyPro does not write them.";
             if (binding.Reformers != null && binding.Reformers.Count > 0)
                 return "combos with modifiers are not supported in JoyPro's Reforger preset yet.";
 
@@ -958,6 +958,28 @@ namespace JoyPro.Engine.Games
         // the actions of the flight contexts in Configs/System/chimeraInputCommon.conf, titled by the keybind menu and
         // the English string table; then the flight actions of the user's own input configs. Known actions stay as
         // they are; new ones are added (see ReforgerCatalogSource).
+        // Read only: JoyPro does not write keys here (AddSources).
+        public List<GameKeyUse> ReadGameKeys(string configPath, GameCatalog catalog, List<string> warnings)
+        {
+            GameInstall install = GameInstalls.Find(GameId, warnings);
+            if (install == null || !install.Installed || string.IsNullOrWhiteSpace(install.InstallPath))
+            {
+                warnings.Add("The keys of Arma Reforger are read from the installed game, which was not found.");
+                return new List<GameKeyUse>();
+            }
+            string user = null;
+            string file = string.IsNullOrWhiteSpace(configPath) ? null : SettingsFolders(configPath).Select(f => Path.Combine(f, "InputUserSettings.conf")).FirstOrDefault(File.Exists);
+            try
+            {
+                user = file == null ? null : File.ReadAllText(file);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                warnings.Add("Could not read " + file + ": " + WriteProblems.Text(ex));
+            }
+            return ReforgerCatalogSource.Keys(install.InstallPath, user, catalog, warnings);
+        }
+
         public GameCatalog RefreshCatalog(string sourcePath, GameCatalog current, GameIoResult result)
         {
             if (string.IsNullOrWhiteSpace(sourcePath))

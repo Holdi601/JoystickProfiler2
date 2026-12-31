@@ -11,7 +11,7 @@ namespace JoyPro.Engine.Games
     // node is an 8-byte name hash, a uint32 size (header included) and a payload; a container holds a uint32 count and
     // child nodes, a leaf a value (strings NUL-terminated). Fields JoyPro reads (MSFS 2024 Steam copy and a tester's
     // Microsoft Store save, 2026-10-19):
-    //   - a device node: instance GUID (string; keyboard and mouse: a number), type (1 = joystick, 15 = keyboard/mouse),
+    //   - a device node: instance GUID (string; keyboard and mouse: "{0}"), type (1 = joystick, 15 = keyboard/mouse),
     //     product ID, composite ID;
     //   - per device and aircraft configuration a record (device fields + aircraft name) with three preset slots
     //     (general, category with its category name, aircraft); a slot is a device node inside the record whose preset
@@ -44,6 +44,11 @@ namespace JoyPro.Engine.Games
         public readonly Dictionary<Guid, int> ProductIds = new Dictionary<Guid, int>();
         // Per device: its records (the sim has decided for these devices).
         public readonly Dictionary<Guid, List<Record>> Records = new Dictionary<Guid, List<Record>>();
+        // The records of the keyboard and the mouse, by the GUIDs that stand for them (MsfsProfileFile.KeyboardGuid,
+        // MouseGuid): the sim writes the GUID "{0}" for them, told apart by the product ID.
+        private readonly Dictionary<Guid, List<Record>> keyRecords = new Dictionary<Guid, List<Record>>();
+        private const int KeyboardProduct = 0x884B;
+        private const int MouseProduct = 0x378D;
         // Where the records came from (to say so in a step).
         public readonly List<string> Sources = new List<string>();
 
@@ -55,7 +60,7 @@ namespace JoyPro.Engine.Games
         public List<Record> RecordsOf(Guid device)
         {
             List<Record> records;
-            return Records.TryGetValue(device, out records) ? records : new List<Record>();
+            return Records.TryGetValue(device, out records) || keyRecords.TryGetValue(device, out records) ? records : new List<Record>();
         }
 
         // The sim's records of one sim: profile_00 of every Steam user (remote folder) and every blob of the Microsoft
@@ -106,7 +111,12 @@ namespace JoyPro.Engine.Games
             foreach (Node node in found)
             {
                 Guid guid;
-                if (node.GuidText == null || !Guid.TryParse(node.GuidText, out guid))
+                if (node.GuidText == null)
+                    continue;
+                bool keyDevice = node.GuidText == "{0}" && (node.ProductId == KeyboardProduct || node.ProductId == MouseProduct);
+                if (keyDevice)
+                    guid = MsfsProfileFile.KeyDeviceGuid(node.ProductId == MouseProduct);
+                else if (!Guid.TryParse(node.GuidText, out guid))
                     continue;
                 if (node.Type == 1 && node.ProductId >= 0 && node.ProductId <= 0xFFFF && !ProductIds.ContainsKey(guid))
                     ProductIds[guid] = node.ProductId;
@@ -128,8 +138,9 @@ namespace JoyPro.Engine.Games
                         record.AircraftPreset = preset;
                 }
                 List<Record> records;
-                if (!Records.TryGetValue(guid, out records))
-                    Records[guid] = records = new List<Record>();
+                Dictionary<Guid, List<Record>> byDevice = keyDevice ? keyRecords : Records;
+                if (!byDevice.TryGetValue(guid, out records))
+                    byDevice[guid] = records = new List<Record>();
                 records.Add(record);
             }
             return true;

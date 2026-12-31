@@ -76,7 +76,7 @@ the vJoy device. Jet and helicopter are different vehicles, so the same button m
 
 1. **Close the game.**
 2. Open **Export**, keep **Replace on my devices**, press **Export now** on the Battlefield card. The keyboard keys are
-   written when you ticked the keyboard at the import (the choice is kept per game). Joystick binds are listed as not
+   written when **Write keyboard and mouse binds** is ticked on that card. Joystick binds are listed as not
    written.
 3. **Start the game once** afterwards and look at the binds: Steam Cloud and EA sync the settings folder, and a cloud
    copy can win.
@@ -143,8 +143,8 @@ joystick codes JoyPro's table does not read never change.
 |---|---|
 | **Only add** | A bind whose input another action of the same vehicle uses is skipped (marked "Not written to the game"); no slot is freed. |
 | **Update, keep the game's binds** | The other action's slot on the profile's input is freed; the action's bound slots stay. A bind that finds no free slot stays out. |
-| **Update, my profile wins** | As above, and the action's other slots (keys with the keyboard option) are freed; a bound slot takes the profile's input. |
-| **Replace on my devices** | The flight slots of what the export writes are freed: the keyboard keys when keys are exported (the joystick once joystick binds are written). |
+| **Update, my profile wins** | As above, and the action's other slots (of the keyboard, only keys JoyPro wrote itself) are freed; a bound slot takes the profile's input. |
+| **Replace on my devices** | As above. Keys JoyPro did not write stay. |
 | **+ Also clear my other devices** | No other device to clear: the game reads one joystick. |
 
 ## What is never touched

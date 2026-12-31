@@ -230,11 +230,19 @@ namespace JoyPro.Engine
             return sets.OrderByDescending(s => s.Created, StringComparer.Ordinal).ThenByDescending(s => s.Id, StringComparer.Ordinal).ToList();
         }
 
+        // A set that holds nothing but JoyPro's own notes next to a game file: an import with keys writes them. No game
+        // file changed, so it is not what "undo the last export" means.
+        private static bool OnlyOwnNotes(GameBackupManifest set)
+        {
+            return set.Files != null && set.Files.Count > 0 && (set.RegistryExports == null || set.RegistryExports.Count == 0) &&
+                   set.Files.All(f => (f.Original ?? string.Empty).EndsWith(Games.GameOwnershipStore.Suffix, StringComparison.OrdinalIgnoreCase));
+        }
+
         // "latest" (optionally of one game) or a set id.
         public static GameBackupManifest Find(string id, string game)
         {
             if (string.Equals(id, "latest", StringComparison.OrdinalIgnoreCase))
-                return List(game).FirstOrDefault(s => !s.Command.StartsWith("restore ", StringComparison.Ordinal)) ?? List(game).FirstOrDefault();
+                return List(game).FirstOrDefault(s => !s.Command.StartsWith("restore ", StringComparison.Ordinal) && !OnlyOwnNotes(s)) ?? List(game).FirstOrDefault();
             string folder = Path.Combine(Root(), id ?? string.Empty);
             return Directory.Exists(folder) ? Load(folder) : null;
         }

@@ -317,7 +317,6 @@ namespace JoyPro.Engine.Games
             List<KeyValuePair<GameInputBinding, string>> axisBinds = new List<KeyValuePair<GameInputBinding, string>>();
             HashSet<int> usedSlots = new HashSet<int>();
             Dictionary<string, HashSet<string>> wantedInputs = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-            bool usesKeyboard = false;
             foreach (GameInputBinding binding in request.Bindings)
             {
                 string source;
@@ -352,8 +351,6 @@ namespace JoyPro.Engine.Games
                 bool axisSource;
                 if (TryParseJoySource(source, out slot, out axisSource))
                     usedSlots.Add(slot);
-                else
-                    usesKeyboard = true;
                 if (binding.IsAxis && axisSource)
                     axisBinds.Add(new KeyValuePair<GameInputBinding, string>(binding, source));
 
@@ -370,7 +367,7 @@ namespace JoyPro.Engine.Games
             }
 
             // Releases (X4 has on-foot play too, so only managed flight ids are released): clean on the slots the export
-            // writes, nuke on the owned slots the export does not use. Keyboard lines only with --include-keyboard.
+            // writes, nuke on the owned slots the export does not use. Keys: GameExportRequest.ReleasesKey.
             HashSet<string> releasedSources = new HashSet<string>(StringComparer.Ordinal);
             if (request.Mode == GameExportMode.Clean)
             {
@@ -379,8 +376,6 @@ namespace JoyPro.Engine.Games
                     releasedSources.Add(JoySource(slot, true));
                     releasedSources.Add(JoySource(slot, false));
                 }
-                if (usesKeyboard && request.IncludeKeyboard)
-                    releasedSources.Add("INPUT_SOURCE_KEYBOARD");
             }
             if (request.NukeUnusedDevices)
             {
@@ -392,8 +387,7 @@ namespace JoyPro.Engine.Games
             }
 
             // A conflict is another flight action on an input the profile uses: it goes in merge, merge-overwrite and
-            // clean. Merge-overwrite also takes an action the profile binds off its other inputs on owned slots (and the
-            // keyboard with --include-keyboard); plain merge keeps them. Clean only clears the slots it writes (above),
+            // clean. Merge-overwrite also takes an action the profile binds off its other inputs on owned slots; plain merge keeps them. Clean only clears the slots it writes (above),
             // as in every game: the other connected devices keep their binds.
             HashSet<string> desiredIds = new HashSet<string>(desired.Select(d => d.Id), StringComparer.Ordinal);
             bool moves = request.Mode == GameExportMode.MergeOverwrite;
@@ -404,15 +398,22 @@ namespace JoyPro.Engine.Games
                     continue;
                 bool release = releasedSources.Contains(entry.Source);
                 HashSet<string> users;
+                if (entry.Source == "INPUT_SOURCE_KEYBOARD")
+                {
+                    // (a function the menu binds together with a flight control goes by that control's name)
+                    GameInputBinding key = ReadKeyboard(entry, keyCodes);
+                    string leader = catalogIds.Contains(entry.Id) ? entry.Id : membersOf.Where(m => m.Value.Contains(entry.Id)).Select(m => m.Key).FirstOrDefault() ?? entry.Id;
+                    if (key != null && request.ReleasesKey(leader, DeviceKinds.Keyboard, key.Input, key.Reformers, wantedInputs.TryGetValue(entry.Source + "|" + entry.Code, out users) && !users.Contains(entry.Id)))
+                        releasedEntries.Add(entry);
+                    continue;
+                }
                 if (!release && request.Mode != GameExportMode.Add && catalogIds.Contains(entry.Id))
                     release = wantedInputs.TryGetValue(entry.Source + "|" + entry.Code, out users) && !users.Contains(entry.Id);
                 if (!release && moves && desiredIds.Contains(entry.Id))
                 {
                     int slot;
                     bool axisSource;
-                    release = TryParseJoySource(entry.Source, out slot, out axisSource)
-                        ? ownedSlots.Contains(slot)
-                        : entry.Source == "INPUT_SOURCE_KEYBOARD" && request.IncludeKeyboard;
+                    release = TryParseJoySource(entry.Source, out slot, out axisSource) && ownedSlots.Contains(slot);
                 }
                 if (release)
                     releasedEntries.Add(entry);
@@ -622,7 +623,7 @@ namespace JoyPro.Engine.Games
                 foreach (string reformer in binding.Reformers ?? new List<string>())
                 {
                     string[] parts = reformer.Split('§');
-                    string key = parts.Length >= 3 && string.Equals(parts[1], "Keyboard", StringComparison.OrdinalIgnoreCase) ? parts[2] : string.Empty;
+                    string key = parts.Length >= 3 && DeviceKinds.IsKeyboard(parts[1]) ? parts[2] : string.Empty;
                     if (key.EndsWith("Shift", StringComparison.OrdinalIgnoreCase))
                         shift = true;
                     else if (key.EndsWith("Control", StringComparison.OrdinalIgnoreCase) || key.EndsWith("Ctrl", StringComparison.OrdinalIgnoreCase))

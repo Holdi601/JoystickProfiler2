@@ -122,7 +122,7 @@ curve icon opens the response editor with the values JoyPro wrote. Force feedbac
 |---|---|
 | **Only add** | Nothing is removed. A bind whose input the game uses for another action is not written and is listed. |
 | **Update, keep the game's binds** | Your binds go in; the game's other inputs stay, except a game bind on an input you give another action. |
-| **Update, my profile wins** | As above, and every action you bind loses its other inputs (joysticks; keyboard only with the keyboard option). |
+| **Update, my profile wins** | As above, and every action you bind loses its other inputs (joysticks; of the keyboard, only keys JoyPro wrote itself). |
 | **Replace on my devices** | Every joystick input of the devices you write is released; then your binds go in. |
 | **+ Also clear my other devices** | Connected devices without a bind in your profile lose their joystick inputs. |
 

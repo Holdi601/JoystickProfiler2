@@ -91,10 +91,10 @@ nuke, keyboard) are unchanged: the extra binds are binds like any other for them
 | Ace Combat 7 | limited | one value per action per device model: different models fine, two devices of one model warn |
 | Nuclear Option / Tiny Combat Arena | limited | Rewired maps per device model: two devices of one model, the second is skipped |
 | Project Wingman | limited | mappings without limit (menu shows 3/4); one curve and dead zone per axis action |
-| Star Citizen | main only | one rebind per input type and action; all joysticks share the type `js` |
-| Battlefield 6 / 2042 | main only | the game reads one joystick: extra binds on another device would push the main device out |
+| Star Citizen | one per kind | one rebind per input type and action: the first joystick, key and mouse input of a relation; all joysticks share the type `js` |
+| Battlefield 6 / 2042 | one per kind | the first joystick input and the first key; the game reads one joystick: extra binds on another device would push the main device out |
 | G-Rebels | main only | one key per action and device channel; a second one would silently overwrite |
-| HLL Vietnam | main only | one keyboard key per pilot action |
+| HLL Vietnam | one per kind | one keyboard key per pilot action, also next to a stick button that is the main input |
 | VTOL VR (native) | main only | the game's UI keeps one binding per action |
 | WARDOGS | main only | the game uses one `ActionBindings` per action |
 | Ace Combat 8 | main only | the virtual Xbox pad gets one control per action |

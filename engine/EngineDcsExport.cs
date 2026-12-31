@@ -101,7 +101,7 @@ namespace JoyPro.Engine
                     string device = devicePayload.Key;
                     DiffPayload generated = devicePayload.Value;
 
-                    bool keyboard = string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase);
+                    bool keyboard = DeviceKinds.IsKeyboard(device);
                     string planeDir = Path.Combine(result.InputPath, planeName, keyboard ? "keyboard" : "joystick");
                     DeviceFiles files = ResolveDeviceFiles(planeDir, device, keyboard);
 
@@ -114,6 +114,12 @@ namespace JoyPro.Engine
                         DropFormerKeyboardClear(existing, clean, planeName, result);
                     HashSet<string> planeActions;
                     profileActions.TryGetValue(planeName, out planeActions);
+                    GameKeyPlan keyPlan = null;
+                    if (keyboard)
+                    {
+                        keyPlan = PlanKeys(planeName, existing, generated, clean, mode, effectiveOptions);
+                        ApplyKeyPlan(keyPlan, existing, generated, result);
+                    }
                     // The binds the file shall have active by mode; the .diff.lua gets only the differences from DCS's
                     // defaults (EngineDcsExport.Modes.cs).
                     FileWrite write = BuildFileWrite(mode, existing, generated, clean, keyboard, keepOtherKeyboardDefaults, planeName, device, planeActions, result);
@@ -203,6 +209,12 @@ namespace JoyPro.Engine
             foreach (ExportSkippedBind skipped in result.SkippedTakenInputs ?? new List<ExportSkippedBind>())
                 sb.AppendLine("  - " + skipped.Aircraft + ": " + skipped.Relation + " (" + skipped.Action + ") on " + skipped.Device + " " +
                               (skipped.Modifiers.Count > 0 ? string.Join("+", skipped.Modifiers) + "+" : string.Empty) + skipped.Input + " is used for " + skipped.GameAction);
+            if (result.GameKeys.Count > 0)
+            {
+                sb.AppendLine("Keys DCS Used For Another Function: " + result.GameKeys.Count);
+                foreach (string line in GroupedGameKeys(result.GameKeys))
+                    sb.AppendLine("  - " + line);
+            }
             sb.AppendLine("Device Files Cleared (Nuke): " + result.DevicesCleared);
             sb.AppendLine("Other Aircraft Files Cleaned (Clean): " + result.OtherAircraftFilesCleaned);
             if (result.RenamedDeviceFiles != null)
@@ -311,9 +323,18 @@ namespace JoyPro.Engine
                 string device = string.IsNullOrWhiteSpace(bind.Joystick)
                     ? "UnknownDevice"
                     : bind.Joystick.Trim();
-                if (options.KeepKeyboardDefaults && string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                if (options.KeepKeyboardDefaults && DeviceKinds.IsKeyboard(device))
                 {
                     result.SkippedKeyboardEntries++;
+                    continue;
+                }
+                if (DeviceKinds.IsMouse(device))
+                {
+                    if (relation.NODES.Any(n => n != null && string.Equals(NormalizeGame(n.Game), "DCS", StringComparison.OrdinalIgnoreCase) && n.GetActiveAircraftList().Count > 0))
+                    {
+                        result.SkippedRelations++;
+                        result.Warnings.Add("Relation '" + (string.IsNullOrWhiteSpace(relation.NAME) ? entry.Key : relation.NAME) + "': JoyPro does not write mouse binds for DCS World; set " + key + " in the game.");
+                    }
                     continue;
                 }
                 // A key picked by hand or recorded may have another spelling (NumberPad1, LeftArrow): DCS only knows its own.
@@ -590,7 +611,7 @@ namespace JoyPro.Engine
                 foreach (KeyValuePair<string, DiffPayload> deviceEntry in devices)
                 {
                     string device = deviceEntry.Key ?? string.Empty;
-                    if (string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (DeviceKinds.IsKeyboard(device))
                         continue;
 
                     bool legacy = InternalDataManagement.JoystickFFB != null && TryResolveForceFeedbackSetting(device, out ForceFeedbackS setting) && setting != null;
@@ -1730,7 +1751,7 @@ namespace JoyPro.Engine
             EngineDcsExportResult result)
         {
             List<string> connected = Games.GameDeviceDirectory.Discover(result.Warnings).Devices
-                .Where(d => d.Connected && !string.IsNullOrWhiteSpace(d.JoyProName) && !string.Equals(d.JoyProName.Trim(), "Keyboard", StringComparison.OrdinalIgnoreCase))
+                .Where(d => d.Connected && !string.IsNullOrWhiteSpace(d.JoyProName) && !DeviceKinds.IsKeyOrMouse(d.JoyProName))
                 .Select(d => d.JoyProName.Trim())
                 .Where(d => !IsKeptDevice(d, options))
                 .ToList();
@@ -1744,7 +1765,7 @@ namespace JoyPro.Engine
                 // Compared by JoyPro name: a file named as DCS names the device (spaces kept) is the same device.
                 HashSet<string> used = new HashSet<string>(
                     plane.Value.Keys
-                        .Where(d => !string.Equals(d, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                        .Where(d => !DeviceKinds.IsKeyOrMouse(d))
                         .Select(d => DcsDeviceNames.JoyProName(SanitizeDcsFileName(DcsDeviceNames.DcsName(d, joystickDir)))),
                     StringComparer.OrdinalIgnoreCase);
 
@@ -1791,7 +1812,7 @@ namespace JoyPro.Engine
         {
             List<string> devices = generatedPayloads.Values
                 .SelectMany(p => p.Keys)
-                .Where(d => !string.Equals(d, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                .Where(d => !DeviceKinds.IsKeyOrMouse(d))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(d => d, StringComparer.OrdinalIgnoreCase)
                 .ToList();
@@ -2273,7 +2294,7 @@ namespace JoyPro.Engine
             foreach (string plane in planes.OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
             {
                 Dictionary<string, DiffPayload> written;
-                if (generatedPayloads.TryGetValue(plane, out written) && written.Keys.Any(d => string.Equals(d, "Keyboard", StringComparison.OrdinalIgnoreCase)))
+                if (generatedPayloads.TryGetValue(plane, out written) && written.Keys.Any(d => DeviceKinds.IsKeyboard(d)))
                     continue;
                 string keyboardDir = Path.Combine(inputPath, plane, "keyboard");
                 DeviceFiles files = ResolveDeviceFiles(keyboardDir, "Keyboard", true);
@@ -2382,7 +2403,7 @@ namespace JoyPro.Engine
                 string joystickDir = Path.Combine(result.InputPath, plane.Key, "joystick");
                 foreach (string device in plane.Value.Keys)
                 {
-                    if (string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (DeviceKinds.IsKeyboard(device))
                         continue;
                     string template = DcsDeviceNames.TemplateName(SanitizeDcsFileName(DcsDeviceNames.DcsName(device, joystickDir))).Trim();
                     // Covered by the last refresh, or a type DCS gives no defaults of its own (generic stick).
@@ -3217,6 +3238,8 @@ namespace JoyPro.Engine
         public List<string> ExportedPlanes { get; set; } = new List<string>();
         // "Only add": profile binds not written because the game uses their input for another function.
         public List<ExportSkippedBind> SkippedTakenInputs { get; set; } = new List<ExportSkippedBind>();
+        // DCS functions that gave up a key the profile uses (the default on it), or were put on another key ("<plane>\t<text>").
+        public List<string> GameKeys { get; set; } = new List<string>();
         // Game binds a merge took off a button the profile puts another function on (merge, merge-overwrite), and binds
         // of the profile's actions merge-overwrite took off their other buttons.
         public int ConflictingGameBindsRemoved { get; set; }

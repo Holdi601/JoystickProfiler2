@@ -23,7 +23,8 @@ Rules:
   re-export then removed every curve from DCS; on the user's real DCS files 1121 filters were lost, now all are kept).
   IL-2 (since 2.4.3): without them the file's invert and axis row (dead zones, balance, a one-sided throttle) become
   the bind's IL-2 tuning instead of being dropped, so an export of the imported profile writes them back unchanged;
-  lines JoyPro does not import (mouse inputs, also with keyboard keys) stay through clean and nuke.
+  mouse buttons JoyPro itself wrote come back when keys are imported; the game's own mouse lines are not imported and
+  stay through clean and nuke.
 - A relation exported without groups comes back without groups (DCS); binds JoyPro did not export get `DCS` / `IL2`
   / `GENERATED` + game as before, and names built from the game's action.
 - Not in any game file, so not restorable from one: relations without a bind, DCS nodes without an active aircraft

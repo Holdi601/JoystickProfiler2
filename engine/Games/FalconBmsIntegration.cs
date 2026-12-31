@@ -30,8 +30,8 @@ namespace JoyPro.Engine.Games
         public string Notes { get { return "Experimental. BMS 4.38.2 and newer: JoyPro writes the launcher's binding files in User\\Config\\JSON (per device and aircraft; start the launcher once with the devices connected so it creates them). BMS up to 4.38.1: JoyPro writes the launcher's device files in User\\Config (a connected device without one gets one). Either way the launcher builds the key file and the axis setup from them. Close BMS and its launcher before exporting."; } }
         public IReadOnlyList<string> ProcessNames { get { return new[] { "Falcon BMS", "FalconBMS_Alternative_Launcher" }; } }
         public bool SupportsCatalogRefresh { get { return true; } }
-        // The key file stays BMS's; modifiers: only the one DX shift layer.
-        public GameFeature KeyboardBinds { get { return GameFeature.No; } }
+        // Keys: FalconBmsIntegration.Keys.cs (no mouse). Modifiers: Shift/Ctrl/Alt on keys, the one DX shift layer on buttons.
+        public GameFeature KeyboardBinds { get { return GameFeature.Yes; } }
         public GameFeature ModifierBinds { get { return GameFeature.Partial; } }
 
         public const string FullKeyFile = "BMS - Full.key";
@@ -405,8 +405,15 @@ namespace JoyPro.Engine.Games
 
         public GameScanResult Read(string configPath, GameCatalog catalog, GameDeviceDirectory devices)
         {
-            if (UsesJsonLayout(configPath))
-                return ReadJson(configPath, catalog, devices);
+            GameScanResult result = UsesJsonLayout(configPath) ? ReadJson(configPath, catalog, devices) : ReadDeviceFiles(configPath, catalog, devices);
+            if (result.Errors.Count == 0)
+                if (!LeaveKeysOut)
+                    ReadKeys(configPath, catalog, result);
+            return result;
+        }
+
+        private GameScanResult ReadDeviceFiles(string configPath, GameCatalog catalog, GameDeviceDirectory devices)
+        {
             GameScanResult result = new GameScanResult();
             List<DeviceFile> files = LoadDeviceFiles(configPath, result.Errors);
             ShiftButton shift = FindShiftButton(files);
@@ -545,7 +552,7 @@ namespace JoyPro.Engine.Games
         {
             target = null;
             if (binding.IsKeyboard)
-                return "keyboard keys belong to the BMS key file; JoyPro writes only joystick inputs.";
+                return "keyboard keys are not in the BMS device files.";
             string name;
             Guid guid;
             if (!GameDeviceDirectory.TryParseJoyProName(binding.Device, out name, out guid))
@@ -606,7 +613,26 @@ namespace JoyPro.Engine.Games
             return "'" + binding.Input + "' is an axis; bind it to an axis action.";
         }
 
+        // Joystick binds and keys go into different files: the keys after the device files were written without an error.
         public GameIoResult Write(GameExportRequest request)
+        {
+            List<GameInputBinding> keys = request.Bindings.Where(b => b.IsKeyOrMouse).ToList();
+            if (keys.Count == 0)
+                return WriteDevices(request);
+            GameExportRequest devices = new GameExportRequest
+            {
+                ConfigPath = request.ConfigPath, Mode = request.Mode, DryRun = request.DryRun, IncludeKeyboard = request.IncludeKeyboard, ReplaceGameKeys = request.ReplaceGameKeys,
+                NukeUnusedDevices = request.NukeUnusedDevices, SettingsOnly = request.SettingsOnly, Catalog = request.Catalog, Devices = request.Devices,
+                Bindings = request.Bindings.Where(b => !b.IsKeyOrMouse).ToList()
+            };
+            // Only keys in the profile: no device file is needed or touched.
+            GameIoResult result = devices.Bindings.Count > 0 ? WriteDevices(devices) : HasSettings() ? WriteSettings(devices) : new GameIoResult();
+            if (result.Errors.Count == 0)
+                WriteKeys(request, keys, result);
+            return result;
+        }
+
+        private GameIoResult WriteDevices(GameExportRequest request)
         {
             if (UsesJsonLayout(request.ConfigPath))
                 return WriteJson(request);

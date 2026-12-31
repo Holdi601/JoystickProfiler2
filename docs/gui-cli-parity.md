@@ -55,6 +55,9 @@ Force Feedback, Settings, Advanced), the profile bar at the top, and the confirm
 | `--nuke-untouched-devices` | Export step 2: "Also clear my other devices" | IMPROVED | Warning symbol; asks before the export. |
 | `--dry-run` (registry games) | Card **Preview** | IMPROVED | Shows the changes in the output panel, writes nothing. |
 | `--keep-keyboard-defaults`, `--clean-all-aircraft`, `--prefer-local-order`, `--include-keyboard`, `--aircraft`, `--path`, `--source` | Export: **Options and paths (for experts)** | EXPERT | Defaults are the safe ones. |
+| `--include-keyboard` (export) | Export: **Write keyboard and mouse binds** on the game's tile | FULL | Remembered per game. |
+| `keys uses` | Layout: **Keyboard** and **Mouse** in the device list | FULL | What the game uses each key for now, next to the binds of the profile. |
+| `keys check / choose / ignore / show`, `--replace-game-keys` | Export: **Keys the game already uses** | FULL | A choice per key; `--replace-game-keys` (all at once) is command line only. |
 | `backups list` / `show` | Export: **Game config backups** (game picker, table, Show Files) | FULL | |
 | `backups restore <id> [--dry-run]` | Export: Preview Restore / **Restore** | IMPROVED | Now asks first (close the game, can be undone). |
 | `backups restore latest --game <id>` | Card **Undo last export**; Start card **Undo export** | IMPROVED | New: one click per game, asks first. |
@@ -91,6 +94,7 @@ Force Feedback, Settings, Advanced), the profile bar at the top, and the confirm
 | `devices exchange <old> <new>` | Settings > Devices > "Device lists and names (for experts)" (Exchange Old/New) | EXPERT | Renames the device only; the inputs stay. |
 | `devices replace <old> <new> [--mode] [--map] [--merge] [--dry-run]` | **Replace device** window (device card **Replace...**, Settings > Devices, Layout device list, Binds > More, the remap notice): preview per input, changeable, merge choice | IMPROVED | Moves binds input by input (same ids or by layout); one Undo. |
 | `devices auto-remap [--dry-run]` | Runs when a profile opens (Engine options: Remap Missing Devices); notice with Undo | IMPROVED | Devices with a new ID (new PC) get their binds by themselves. |
+| `voice list/suggest/add/set/remove/export/read/move-button` | **Voice commands**: tick and edit, **Make the file for VoiceAttack**, **Compare with VoiceAttack**, **Another button for a VoiceAttack command** | FULL | `--hold`, `--from-joypro` and `--va-profile` are CLI only. |
 | `devices reserve list/set/remove` | Layout page: a button's panel, or right-click its row > **Reserve for another program...**; Settings > Devices > **Buttons used by other programs** (all of them, with **Press the button**) | FULL | Says what it means in one sentence; the program is a list you can type into. |
 | `devices remove <device>` | Device card **Remove** | IMPROVED | Was a typed name. Asks first, keeps a profile copy. |
 | `devices inputs` | Settings > Devices > "Device lists and names (for experts)" | EXPERT | |
@@ -144,7 +148,7 @@ Force Feedback, Settings, Advanced), the profile bar at the top, and the confirm
 | `telemetry record`, `telemetry recover`, `telemetry prune` | automatic: the GUI records while a game runs and recording is on; cut-off sessions are finished and the retention runs by themselves | FULL | `record` also records when the settings say off (for experts). |
 | `overlay dcs-hook status/install/remove` | HUD page: Install DCS hook / Remove / Check | FULL | |
 | `overlay map`, `hud devices` | HUD page and the running HUD (automatic) | FULL | |
-| `layout render` | Layout page > Cheat sheets (devices, games, aircraft, what to make incl. one page with all devices and white page, look, output folder, preview gallery, open folder) | FULL | Not on Export: it changes no game. Sheets with tables and lines are the Layout page's saved callout sheets (`--layout-map <device>=<callouts .json>`), the same picture as `layout callouts --png`. |
+| `layout render` | Layout page > Cheat sheets (devices, games, aircraft, what to make incl. one page with all devices and white page, look, output folder, preview gallery, open folder) | FULL | Not on Export: it changes no game. Sheets with tables and lines are the Layout page's saved callout sheets (`--layout-map <device>=<callouts .json>`), the same picture as `layout callouts --png`. The devices Keyboard and Mouse are offered when the profile has binds on them; `--keyboard-size/-labels/-shape` are the choices of the Layout page's keyboard, whose "Save picture..." saves the shown view. |
 | `layout callouts` | Layout page > Device pictures > Tables (auto arrange, edit, save, share) | FULL | `--check-all` is a maintainer check (no GUI). |
 | `layout titles` | Layout page > Device pictures > the preview box next to Tables | FULL | |
 | `layout suggest`, `template-inspect`, `template-save` | Layout page > Device pictures (devices list, own picture, View / Edit markers / Bind on the picture canvas, tables and lines, save) | FULL | Marker editing is visual (drag with snapping, undo/redo); see docs/ui/layout-redesign.md. |

@@ -278,7 +278,7 @@ namespace JoyPro.Engine
         }
 
         // JoyPro's names of the devices with these ids: connected, else in the profile or in the list.
-        private sealed class Names
+        internal sealed class Names
         {
             private GameDeviceDirectory directory;
             private List<string> others;

@@ -89,6 +89,12 @@ public partial class MainWindow : Window
         AttachMarkerAssistantPlace();
         // "Device wrongly detected" over the window it was asked from (the Setup wizard or this one).
         JoyPro.Gui.Services.WrongDetectionDialog.Presenter ??= ShowWrongDetectionAsync;
+        // (a closed window lets go of it: otherwise the whole page would stay in memory)
+        Closed += (_, _) =>
+        {
+            if (ReferenceEquals(JoyPro.Gui.Services.WrongDetectionDialog.Presenter?.Target, this))
+                JoyPro.Gui.Services.WrongDetectionDialog.Presenter = null;
+        };
         notificationManager = new WindowNotificationManager(this)
         {
             Position = NotificationPosition.TopRight,
@@ -108,8 +114,12 @@ public partial class MainWindow : Window
 
     private void SetViewModelActive(bool active)
     {
-        if (DataContext is MainWindowViewModel vm)
-            vm.IsMainWindowActive = active;
+        if (DataContext is not MainWindowViewModel vm)
+            return;
+        vm.IsMainWindowActive = active;
+        // The Windows keyboard layout may have been switched meanwhile: the labels of the drawn keys follow.
+        if (active)
+            vm.KeyboardPage?.RefreshWindowsLayout();
     }
 
     private bool TextBoxHasFocus() => FocusManager?.GetFocusedElement() is TextBox;
@@ -1534,7 +1544,8 @@ public partial class MainWindow : Window
     // text box keeps its keys.
     private async Task<bool> HandleLayoutKeyAsync(MainWindowViewModel vm, KeyEventArgs e, bool ctrl, bool shift)
     {
-        if (FocusManager?.GetFocusedElement() is TextBox)
+        // The keyboard view has keys of its own (KeyboardCanvas).
+        if (FocusManager?.GetFocusedElement() is TextBox || vm.LayoutShowsKeyboard)
             return false;
         bool plain = !ctrl && !e.KeyModifiers.HasFlag(KeyModifiers.Alt);
         switch (e.Key)

@@ -119,6 +119,12 @@
     <Compile Include="EngineReservedInputs.cs" />
     <Compile Include="EngineReservedImport.cs" />
     <Compile Include="VoiceAttackFile.cs" />
+    <Compile Include="VoiceAttack\VoiceAttackContents.cs" />
+    <Compile Include="VoiceAttack\VoiceKeys.cs" />
+    <Compile Include="VoiceAttack\VoicePhrases.cs" />
+    <Compile Include="VoiceAttack\VoiceAttackProfileWriter.cs" />
+    <Compile Include="VoiceAttack\EngineVoice.cs" />
+    <Compile Include="VoiceAttack\EngineVoiceCli.cs" />
     <Compile Include="VJoy\VJoyReserved.cs" />
     <Compile Include="EngineDismissedSuggestions.cs" />
     <Compile Include="EngineRelationDuplicateRules.cs" />
@@ -151,8 +157,16 @@
     <Compile Include="EngineActionTexts.cs" />
     <Compile Include="DcsDeviceNames.cs" />
     <Compile Include="KeyboardKeyNames.cs" />
+    <Compile Include="KeyboardModifierMerge.cs" />
+    <Compile Include="DeviceKinds.cs" />
+    <Compile Include="GameKeyCheck.cs" />
+    <Compile Include="GameKeyLists.cs" />
+    <Compile Include="EngineKeysCli.cs" />
+    <Compile Include="EngineIl2Keys.cs" />
+    <Compile Include="EngineStarCitizenKeys.cs" />
     <Compile Include="EngineDcsExport.cs" />
     <Compile Include="EngineDcsExport.Modes.cs" />
+    <Compile Include="EngineDcsExport.Keys.cs" />
     <Compile Include="EngineDcsImport.cs" />
     <Compile Include="EngineDcsRefresh.cs" />
     <Compile Include="EngineDcsRefresh.Verify.cs" />
@@ -231,6 +245,10 @@
     <Compile Include="EngineDeviceReference.cs" />
     <Compile Include="EngineDeviceMeshRender.cs" />
     <Compile Include="EngineDeviceDetect.cs" />
+    <Compile Include="DeviceReference\KeyboardBoards.cs" />
+    <Compile Include="DeviceReference\KeyboardSheet.cs" />
+    <Compile Include="DeviceReference\KeyboardPainter.cs" />
+    <Compile Include="EngineKeyboardSheet.cs" />
     <Compile Include="DeviceReference\ControlSpots.cs" />
     <Compile Include="EngineSchematicBitmap.cs" />
     <Compile Include="EngineLineArtBitmap.cs" />
@@ -338,11 +356,13 @@
     <Compile Include="Games\ClrMetadata.cs" />
     <Compile Include="Games\VtolVrMod.cs" />
     <Compile Include="Games\ArmaProfileIntegration.cs" />
+    <Compile Include="Games\ArmaProfileIntegration.Keys.cs" />
     <Compile Include="Games\Arma3Integration.cs" />
     <Compile Include="Games\Arma2Integration.cs" />
     <Compile Include="Games\ArmaReforgerIntegration.cs" />
     <Compile Include="Games\EnfusionPak.cs" />
     <Compile Include="Games\ReforgerCatalogSource.cs" />
+    <Compile Include="Games\ReforgerKeys.cs" />
     <Compile Include="Games\WarThunderIntegration.cs" />
     <Compile Include="Games\WarThunderVromfs.cs" />
     <Compile Include="Games\BlkDocument.cs" />
@@ -366,6 +386,11 @@
     <Compile Include="Games\FreeSpaceOpen\FsoFiles.cs" />
     <Compile Include="Games\FreeSpaceOpen\FsoInstall.cs" />
     <Compile Include="Games\XPlanePrf.cs" />
+    <Compile Include="Games\XPlaneIntegration.Keys.cs" />
+    <Compile Include="Games\XPlaneKeysFile.cs" />
+    <Compile Include="Games\XPlaneDefaultKeys.cs" />
+    <Compile Include="Games\GameKeyVirtualCodes.cs" />
+    <Compile Include="Games\MsfsIntegration.Keys.cs" />
     <Compile Include="Games\LegacyIniFile.cs" />
     <Compile Include="Games\FsxEvents.cs" />
     <Compile Include="Games\Il2LegacyInput.cs" />
@@ -390,6 +415,7 @@
     <Compile Include="Games\LegacyGameIds.cs" />
     <Compile Include="Games\FalconBmsIntegration.cs" />
     <Compile Include="Games\FalconBmsIntegration.Json.cs" />
+    <Compile Include="Games\FalconBmsIntegration.Keys.cs" />
     <Compile Include="Games\BmsJson.cs" />
     <Compile Include="Games\HllVietnamIntegration.cs" />
     <Compile Include="Games\GvasKeyMappings.cs" />
@@ -432,6 +458,7 @@
     <Compile Include="Usage\UsageStore.cs" />
     <Compile Include="EngineIl2DbRefresh.cs" />
     <Compile Include="Games\GameCommands.cs" />
+    <Compile Include="Games\GameKeyUse.cs" />
     <Compile Include="Games\GameKeyCodes.cs" />
     <Compile Include="Games\GameDeviceDirectory.cs" />
     <Compile Include="Games\GameInputTokens.cs" />
@@ -443,6 +470,7 @@
     <Compile Include="Games\GameRegistry.cs" />
     <Compile Include="Games\UeIniStruct.cs" />
     <Compile Include="Games\WardogsIntegration.cs" />
+    <Compile Include="Games\WardogsKeys.cs" />
     <Compile Include="GameBackups.cs" />
     <Compile Include="GameExportSafety.cs" />
     <Compile Include="SafeFileIo.cs" />
@@ -462,6 +490,9 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="DeviceReference\keyboards.json">
+      <LogicalName>JoyPro.Keyboards.json</LogicalName>
+    </EmbeddedResource>
     <Content Include="..\EngineOnly_Runtime\DB\**\*">
       <Link>DB\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

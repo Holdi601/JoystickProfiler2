@@ -79,7 +79,28 @@ F4 ALT sim/operation/quit
 Space SHIFT sim/operation/screenshot
 F1 <NONE> sim/engines/throttle_down
 ```
-Modifiers `<NONE>`, SHIFT, CTRL, ALT, joined with `+`.
+Global list `Output\preferences\X-Plane Keys.prf`; a control profile has its own beside its joystick file:
+`Output\preferences\control profiles\<Name> - Keys.prf`. Which aircraft uses which profile is in `Miscellaneous.prf`
+(`acf_profile`), so keys per aircraft are keys per control profile. [OBS X-Plane 12.4, a full install, 2026-12-30]
+
+- One line per shortcut: `<key> <modifiers> <command>[ <description>]`; the description only on commands of plugins. LF,
+  Latin-1 safe. A key can have several lines (two commands), a command several keys. A deleted shortcut is a missing
+  line; X-Plane writes the file with its defaults when it is missing. [OBS file of a full install, two public files]
+- Modifiers `<NONE>` or SHIFT, ALT, CTRL joined with `+` in that order; no left and right. The shipped lists also write
+  `<none>` and the Mac names OPT/OPTION. [OBS `Resources\keyboard presets\*.keys`]
+- Key names (the table of `X-Plane.exe` 12.4 beside the `XPLM_VK_` names; most of them seen in these files), the only ones
+  JoyPro writes: letters, digits, `` , - . / ; = [ ] \ ` ' ``, F1-F24 (JoyPro
+  F1-F15), Numpad-0..9, `Numpad-*`, `Numpad-+`, `Numpad--`, `Numpad-.`, `Numpad-/`, Numpad-Enter, PageUp, PageDown, Home, End,
+  Insert, Delete, Backspace, Tab, Escape, Return, Space, Left, Right, Up, Down. No name is known for Pause, Print Screen, the
+  lock keys, the Windows keys and the extra key of European keyboards.
+- Keyboard layout: the SDK (XPLMDefs, https://developer.x-plane.com/sdk/XPLMDefs/) says the virtual keys started from
+  Microsoft's set and that modifier keys are no virtual keys; what a name means on another layout is not documented. So
+  JoyPro does not write a key whose code differs between the US and the current Windows layout (German: Y, Z, signs),
+  leaves it out of the import with a note and lists it as "fixed" in `engine keys uses --game XPlane12 --with-defaults`.
+- Defaults: X-Plane keeps no file of them. JoyPro has the 182 lines of an X-Plane 12.4 list whose lines agree with two
+  public lists except where those users had changed something (`engine\Games\XPlaneDefaultKeys.cs`). X-Plane 11's are not
+  known: only the current keys are listed.
+- No mouse buttons in the list.
 
 ## Two versions
 | | X-Plane 11 (`XPlane11`) | X-Plane 12 (`XPlane12`) |
@@ -106,11 +127,19 @@ version. The watcher's records (`<data>\Sync\XPlane.json`) are not carried over;
 of each version again.
 
 ## JoyPro implementation (`engine xplane12 ...`, `engine xplane11 ...`)
-- Files: `X-Plane Joystick Settings.prf` and `control profiles\<Name> - Joysticks.prf` of the version's installs (the folder set in Settings > Games, else every install listed in `%LOCALAPPDATA%\x-plane_install_<version>.txt` and the version's Steam folder); `--path` for any other file. Keys.prf is never touched. A version that was never started has no preferences yet: start it once with the devices connected.
+- Files: `X-Plane Joystick Settings.prf` and `control profiles\<Name> - Joysticks.prf` of the version's installs (the folder set in Settings > Games, else every install listed in `%LOCALAPPDATA%\x-plane_install_<version>.txt` and the version's Steam folder); `--path` for any other file. The key list beside it is touched only by an export with the keyboard on (below). A version that was never started has no preferences yet: start it once with the devices connected.
 - Written: `_joy_AXIS_use<i>`/`_joy_rev_axis<i>` for the flight axis codes above (not view, camera, VR or custom-command axes), their `axis_response_curve<i>`, `_joy_BUTN_use<i>` for cataloged commands, and the control settings below. A changed button loses its stale `_joy_BUTN_use_desc<i>` line; every other line keeps its text.
 - Device slots: `_joy_unique_id` VID:PID; when identical devices exist, the DirectInput HID interface path (`DIPROP_GUIDANDPATH`) must equal `_joy_location`. Slots of devices that are not connected are skipped.
 - Local axis index = DirectInput `EnumObjects` order, which follows the HID report order like X-Plane [INF]. Buttons: device buttons, then the first hat as 8 buttons clockwise from up (diagonals included); other hats are not mapped.
-- No modifiers and no keyboard binds.
+- Joystick buttons have no modifiers.
+- Keyboard keys (since 2.8, `--include-keyboard`, off by default; `engine\Games\XPlaneIntegration.Keys.cs`,
+  `XPlaneKeysFile.cs`): only the lines of the keys the profile binds are added or changed, in every mode; every other line
+  keeps its bytes, also one JoyPro cannot read. A key X-Plane uses for another command is left out and listed;
+  `--replace-game-keys` takes it (not in only add), each with a warning, never one of the menu keys (`show_menu`, `quit`,
+  `toggle_settings_window`, `toggle_flight_config`, `contact_atc`). A key changed in JoyPro replaces the one JoyPro wrote
+  or imported for the command before (`<Keys.prf>.joypro.json`). A missing or damaged list is refused; backup, temporary
+  file and replace, refused while X-Plane runs. The watcher watches the list once JoyPro has written to it. Not verified
+  in the game: that X-Plane 11 uses the same key names (same format in the public files).
 - Export modes (slots of devices that are not connected are never touched):
   - `add` writes free inputs only; a profile bind on an input with another use or command is not written and listed under "Binds Not Written, Button Taken In The Game". An axis use the game has on another axis stays there (warning).
   - `merge` replaces the other use or command on the profile's input (the conflict) and keeps everything else, also a moved command's old button. An axis use moves (X-Plane ignores a use two axes share).

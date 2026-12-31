@@ -279,7 +279,7 @@ namespace JoyPro.Engine.Games
                 {
                     string device;
                     string modifierKey;
-                    if (!Il2LegacyInput.TrySplitReformer(reformers[0], out device, out modifierKey) || !string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (!Il2LegacyInput.TrySplitReformer(reformers[0], out device, out modifierKey) || !DeviceKinds.IsKeyboard(device))
                     {
                         problem = DisplayName + " cannot use a joystick button as the modifier of a key.";
                         return false;

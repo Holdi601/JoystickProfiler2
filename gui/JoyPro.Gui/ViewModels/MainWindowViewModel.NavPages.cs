@@ -30,6 +30,8 @@ public sealed partial class MainWindowViewModel
         ("ffb", N("Force Feedback"), "Icon.Vibrate", UiStage.FfbTelemetry),
         ("vjoy", N("Virtual Joystick"), "Icon.Joystick", UiStage.VirtualJoystick),
         ("cockpits", N("Cockpits"), "Icon.Airplane", UiStage.Cockpits),
+        // In the bar when VoiceAttack is on this PC, or once Settings > Devices opened it.
+        (VoiceNavPageId, N("Voice commands"), "Icon.Microphone", UiStage.VoiceCommands),
         // Opt-in (Settings > Usage statistics > Show the Statistics page): not in the bar or this list until then.
         ("statistics", N("Statistics"), "Icon.Chart", UiStage.Statistics),
         // Report a problem, the user's reports and the developer's answers (highlighted in the bar, a badge on a new reply).
@@ -54,7 +56,7 @@ public sealed partial class MainWindowViewModel
     {
         ObservableCollection<NavPageItem> pages = [];
         foreach ((string id, string title, string icon, UiStage? stage) in NavPageDefaults)
-            pages.Add(new NavPageItem(id, title, icon, stage, canHide: id != SettingsNavPageId) { IsAvailable = id != StatisticsNavPageId });
+            pages.Add(new NavPageItem(id, title, icon, stage, canHide: id != SettingsNavPageId) { IsAvailable = id != StatisticsNavPageId && (id != VoiceNavPageId || Services.VoiceAttackInstall.IsFound()) });
         return pages;
     }
 

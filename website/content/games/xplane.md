@@ -48,8 +48,12 @@ stay, and only free buttons get new jobs. See
 
 1. Open **Start**. The X-Plane 12 (or X-Plane 11) card shows the game's picture. If it asks for a command list, press
    **Build List**: JoyPro reads the installed X-Plane's `Resources\plugins\Commands.txt`.
-2. Press **Import** on the card and choose **Add to my profile** (X-Plane has no keyboard binds in this file).
+2. Press **Import** on the card and choose **Add to my profile**.
 3. Press **Import now**. **See my relations** opens what came in.
+
+**Keyboard**: JoyPro reads and writes keys too. Tick **Also take the keyboard keys** at the import and
+**Write keyboard and mouse binds** on the Export page. Your other keys in the game stay.
+X-Plane's key lists hold no mouse buttons.
 
 ![The Start page with your games](shot:start)
 
@@ -101,10 +105,11 @@ show their commands, and **Edit Response Curve** on an axis shows the stops and 
 |---|---|
 | `<install>\Output\preferences\X-Plane Joystick Settings.prf` | the current assignments of all devices (line based) |
 | `<install>\Output\preferences\control profiles\<Name> - Joysticks.prf` | saved control profiles, same format |
+| `X-Plane Keys.prf`, `control profiles\<Name> - Keys.prf` | the keyboard keys; changed only when you export keys, and only the keys of your profile |
 | `<file>.joypro.json`, `<file>.joypro-meta.json` | the inputs and curves JoyPro wrote; names, groups and tuning for the next import |
 | `%LOCALAPPDATA%\x-plane_install_12.txt` / `_11.txt` | where X-Plane's installer lists its installs (read only) |
 
-`X-Plane Keys.prf` (keyboard) is never touched. A version installed by Steam and never started is found in its Steam
+A version installed by Steam and never started is found in its Steam
 folder. Another folder is set in **Settings > Games**.
 
 ## The export modes in X-Plane
@@ -120,7 +125,7 @@ folder. Another folder is set in **Settings > Games**.
 ## What is never touched
 
 - Slots of devices that are not connected, the import's ignored devices and the vJoy device JoyPro tunnels into.
-- View, camera, VR and custom-command axes, plugin and aircraft commands, the keyboard.
+- View, camera, VR and custom-command axes, plugin and aircraft commands, and every key your profile does not use.
 - Calibration keys (`_joy_center`, `_joy_null`, raw calibration data), `_eq_pfc_*` and every other line.
 
 ## Curves and settings

@@ -523,7 +523,7 @@ namespace JoyPro.Engine
 
         private static bool IsKeyboardOrVirtual(string device)
         {
-            return string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase) || Regex.IsMatch(device ?? string.Empty, @"^(vjoy|vigem|virtual)", RegexOptions.IgnoreCase);
+            return DeviceKinds.IsKeyOrMouse(device) || Regex.IsMatch(device ?? string.Empty, @"^(vjoy|vigem|virtual)", RegexOptions.IgnoreCase);
         }
 
         // One device per hand role takes part: a relation has one bind, so a second right-hand stick is an alternative,

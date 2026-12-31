@@ -41,6 +41,8 @@ namespace JoyPro.Engine.Games
         protected override string DefaultProfileFolder { get { return "Arma 3"; } }
         protected override string OtherProfilesFolder { get { return "Arma 3 - Other Profiles"; } }
         protected override string ProfileExtension { get { return ".Arma3Profile"; } }
+        protected override int KeyComboType { get { return 0x13; } }
+        protected override bool WheelCombos { get { return true; } }
         protected override bool ReadsMergedAxes { get { return true; } }
         protected override string[] ConfigPbos { get { return new[] { @"Dta\bin.pbo" }; } }
         protected override string DefaultKeysClass { get { return "CfgDefaultKeysPresets/Default/Mappings"; } }

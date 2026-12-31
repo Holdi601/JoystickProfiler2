@@ -256,4 +256,39 @@ internal static class EngineTexts
         N("OpenKneeboard has {0} profiles. JoyPro uses the active one, '{1}'. The other profiles stay as they are."),
         N("These are the buttons of an older OpenKneeboard version. JoyPro reads them, but writes only for the current version: update OpenKneeboard and start it once.")
     ];
+
+    // Voice commands (engine/VoiceAttack/EngineVoice.cs, EngineVoiceCli.cs, VoicePhrases.cs, VoiceKeys.cs).
+    public static readonly string[] VoiceCommands =
+    [
+        N("This relation is no longer in the profile."), N("The relation has no key any more. Choose a key again."), N("The game no longer has this key for the action. Choose a key again."),
+        N("The same key is also used by: {0}."), N("{0} takes one input per action, and this relation has a joystick button: set the key in the game yourself."),
+        N("JoyPro found no free key. Choose one yourself."), N("JoyPro found no free key for '{0}'. Choose one yourself."), N("There is no relation '{0}'."),
+        N("'{0}' is an axis. A voice command can only press a button."), N("'{0}' already belongs to another command ({1}). Every phrase must be different."),
+        N("'{0}' is no key JoyPro knows. Examples: G, Right Ctrl + G, F5."), N("JoyPro does not know how VoiceAttack names the key {0}. Choose another one."), N("{0} is also used by: {1}."),
+        N("VoiceAttack needs a plain button here. JoyPro cannot write hat directions and axes."), N("A button is <device>§<input>, for example \"VKB Gladiator§JOY_BTN5\". Hats and axes do not work here."),
+        N("Type what you want to say."), N("The phrase is too long."), N("The square brackets do not match: a choice is written as [one;two]."), N("The phrase has no word in it."),
+        N("{0} stays reserved for VoiceAttack until you remove it from the reserved inputs: VoiceAttack listens to it until you import the new file."),
+        N("{0} stays reserved for VoiceAttack until you remove it from the reserved inputs."), N("In VoiceAttack the removed commands stay until you delete them there."),
+        N("JoyPro has no list of the default keys of {0}."), N("JoyPro cannot read the default keys of {0}. Look in the game whether a key is free."),
+        N("The settings of {0} were not found on this PC, so JoyPro does not know its keys."), N("JoyPro found no keys in the settings of {0}. Look in the game whether a key is free."),
+        N("The keys of {0} could not be read. Look in the game whether a key is free."),
+        N("{0}: you built this command further in VoiceAttack, so JoyPro leaves it alone."), N("{0}: the relation '{1}' is no longer in the profile."), N("{0}: '{1}' has no key VoiceAttack can press."),
+        N("{0}: JoyPro does not know which joystick number {1} has in VoiceAttack, so the file has no button for it. Choose the number, then make the file again."),
+        N("This file has {0} commands. The free trial of VoiceAttack keeps 20 commands in its one profile and may drop the rest."), N("The file could not be written ({0}): {1}"),
+        N("In VoiceAttack, open your profile (Edit Profile) and click Import Commands at the bottom left. Choose the file."),
+        N("Commands in red are there already: leave them ticked to update them. Click Import, then Done."), N("When a phrase has changed, VoiceAttack may keep the old command as well: delete the old one."),
+        N("Export the profile to the game too, with the keyboard switched on, so that the game knows the new keys."),
+        N("VoiceAttack's commands were not found on this PC ({0}). Choose a .vap file or VoiceAttack.dat."), N("JoyPro cannot read this file: it is damaged, or no VoiceAttack profile."), N("JoyPro cannot open this file: {0}"),
+        N("JoyPro could not read every VoiceAttack profile ({0} left out)."), N("{0} command comes from JoyPro but not from this profile. JoyPro leaves them alone."), N("{0} commands come from JoyPro but not from this profile. JoyPro leaves them alone."),
+        N("None of the voice commands for {0} is in VoiceAttack yet. Import JoyPro's file there first (and click Done)."), N("Several VoiceAttack profiles have JoyPro's commands ({0}). JoyPro compares with '{1}'."),
+        N("VoiceAttack has '{0}' {1} times (also as: {2}). Delete the old one there."), N("'{0}' is switched off in VoiceAttack."),
+        N("The command is not in VoiceAttack: deleted there, or not imported. Taking this over removes it from JoyPro too; the key stays in the profile."),
+        N("You changed what this command does. Taking this over means: JoyPro leaves the command out of its files, so your steps stay."), N("JoyPro does not know this key. Choose another one in VoiceAttack."), N("a key JoyPro does not know"),
+        N("Careful, this key is also used by: {0}."), N("JoyPro takes 0.01 to 30 seconds."), N("You changed this in JoyPro. Make a new file and import it in VoiceAttack."), N("Changed in both programs since the last file."),
+        N("Changed in both programs since the last file. {0}"), N("JoyPro can only take over a single button (no hat, no two buttons, not on release)."), N("JoyPro does not know which device Joystick {0} is in VoiceAttack. Choose it."),
+        N("no button"), N("a hat direction"), N("'{0}' has a voice command already."),
+        N("Your own command. JoyPro does not know which relation it belongs to: choose one to take it over, or leave it."), N("Your own command. Its key belongs to this relation. You can take it over, or leave it."),
+        N("JoyPro does not know which joystick number {0} has in VoiceAttack. Name it with --joystick <number>=<device>."), N("No command in VoiceAttack listens to {0}."), N("{0} already starts in VoiceAttack: {1}."),
+        N("{0} is reserved for {1} already."), N("The two buttons are the same.")
+    ];
 }

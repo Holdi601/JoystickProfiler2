@@ -106,7 +106,7 @@ namespace JoyPro.Engine.Games
 
         public static string ModifierFromJoyPro(string key, string ctrlWord)
         {
-            switch ((key ?? string.Empty).Trim())
+            switch (KeyboardKeyNames.ToDirectInput(key))
             {
                 case "LeftControl":
                 case "RightControl":
@@ -131,7 +131,7 @@ namespace JoyPro.Engine.Games
         public static string KeyFromJoyPro(string joyProKey)
         {
             string name;
-            return JoyProToGame.TryGetValue((joyProKey ?? string.Empty).Trim(), out name) ? name : null;
+            return KeyboardKeyNames.TryLookup(JoyProToGame, joyProKey, out name) ? name : null;
         }
 
         public static string KeyboardReformer(string joyProKey)

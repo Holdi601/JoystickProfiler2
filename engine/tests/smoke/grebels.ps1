@@ -251,6 +251,13 @@ try {
     $grmClean = Run-Engine @("--profile", $grmProfile, "grebels", "export", (New-GrCopy "modes-clean"), "--mode", "clean", "--nuke-untouched-devices", "--text")
     Assert-True ($grmClean.ExitCode -eq 0) ("grebels clean + nuke export failed: " + $grmClean.Output)
     Assert-True ((Get-GrmNonFlight (Join-Path $grDir "modes-clean\SaveOptions.sav")) -eq $grmNonFlight) "grebels clean + nuke must leave the mouse and gamepad rows identical."
+    # ---- keyboard and mouse (docs/keyboard-and-mouse-tests.md) ----------------------------------------------------------
+    . (Join-Path $engineDir "tests\lib\keyboardmouse.ps1")
+    Test-KmGame @{
+        Id = "GRebels"; Cmd = "grebels"; Config = "SaveOptions.sav"; Devices = $grDevices; Stick = $grStick; StickAxis = "Axis_Pitch"
+        Actions = @("PrimaryFire", "PrimaryFire"); Reason = "how the game stores a key is not known"
+        Setup = { param($dir) Copy-Item (Join-Path $grFixture "*") $dir -Recurse -Force }
+    }
 }
 finally {
     $env:JOYPRO_FAKE_DEVICES = $grmPrevious

@@ -143,6 +143,12 @@ Nothing bound disappears from the picture:
 - An input the profile binds that the model has no part for (a driver's extra button) is a stand-in part
   (`other.bound.*`) without a spot: it is listed under "Other controls" with its bind. Stand-ins and unmapped presses
   are screen-only and never part of a saved definition.
+- One number is one control. The selected legend row has **Own number** (the input gets a new part: `panel.axis.N` or
+  `<family>.button.N`), **Take the input off** and **Move there** (onto the entry that waits for an input, else beside the
+  inputs the part has). Saved like a mapped press (`DeviceReferenceViewModel.Controls.cs`); the binds do not change.
+- A set of units that reports as one device (`combines`) lists its units' controls one after the other with names of its
+  own: no part of one unit has the name of a part of another (test `ControlInputTests`). A definition saved with the old
+  shared names is separated when it is read (`DeviceCatalog.SeparateParts`).
 
 The kinds of device (`DeviceClasses`) are: stick, throttle, HOTAS, pedals, panel, button box, keyboard, gamepad, wheel,
 yoke, collective, quadrant, MFD, base and virtual.
@@ -714,6 +720,9 @@ The cheat sheets of each aircraft as kneeboard pages (Layout page, **Kneeboard**
   drawn at twice the page width and made smaller); a wide sheet fills only part of a tall page and its text is small
   at 768x1024. Their footer names the device without its GUID (also in `layout render`). `--postfix` (the GUI's "Name
   ending", JoyPro 1's "Kneeboard postfix") keeps a second set apart.
+- `--device Keyboard` / `--device Mouse` make a page of the keyboard or the mouse, only when named: a drawing per
+  modifier combination, the rest as a list (`engine\EngineKeyboardSheet.cs`; also in `layout render`). `--keyboard-size
+  full|tkl|75|65|60`, `--keyboard-labels auto|us|de|...` and `--keyboard-shape auto|iso|ansi` pick the keyboard.
 - Safety: JoyPro writes only files named `JoyPro_*` that carry its mark (a PNG text chunk `Software: JoyPro
   kneeboard; postfix=<ending>;`). An existing file with JoyPro's name but without the mark is left as it is (and
   listed as skipped); other pictures of the kneeboard folders are never read for writing, changed or removed.

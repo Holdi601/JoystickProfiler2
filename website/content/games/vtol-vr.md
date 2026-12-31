@@ -123,7 +123,7 @@ atomically (temporary file, then replace): the game replaces a broken `inputbind
 |---|---|---|
 | **Only add** | Nothing over the seat's binds: a bind on an input another target uses (with the same modifier state) is listed as not written. | Free axes only; a taken axis is listed as not written. |
 | **Update, keep the game's binds** | The other target on your input loses it; everything else stays, also a moved target's old input. | The action on your axis is replaced; everything else stays. |
-| **Update, my profile wins** | As above, and your targets leave their other inputs on connected devices (keys only with the keyboard option). | As above, and your actions leave their other axes on connected devices. |
+| **Update, my profile wins** | As above, and your targets leave their other inputs on connected devices (of the keyboard, only keys JoyPro wrote itself). | As above, and your actions leave their other axes on connected devices. |
 | **Replace on my devices** | The devices JoyPro writes keep only your binds. | The other actions of the written devices are cleared. |
 | **+ Also clear my other devices** | Connected devices without binds are cleared. | Connected devices without binds are cleared. |
 

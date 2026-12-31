@@ -160,6 +160,22 @@ try {
     Assert-True ($kbRestore.ExitCode -eq 0) ("dcskeyboard: second backups restore failed: " + $kbRestore.Output)
     Assert-True ($null -eq (Read-KbFile $kbFresh "KbTest")) "dcskeyboard: undo export must remove a keyboard file the export created."
 
+    # 5b. Import: a keyboard folder that has only JoyPro's own copy (Keyboard.jp, the diff is gone) gives its keys back,
+    # the held key too, and nothing when the keys are switched off.
+    $kbJpOnly = Join-Path $kbRoot "jp-only"
+    $kbJpDir = Join-Path $kbJpOnly "Config\Input\KbTest\keyboard"
+    New-Item -ItemType Directory -Force -Path $kbJpDir | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $kbJpDir "Keyboard.jp"), "local diff = {`n`t[`"keyDiffs`"] = {`n`t`t[`"d2`"] = {`n`t`t`t[`"name`"] = `"Flaps`",`n`t`t`t[`"added`"] = {`n`t`t`t`t[1] = {`n`t`t`t`t`t[`"key`"] = `"J`",`n`t`t`t`t`t[`"reformers`"] = {`n`t`t`t`t`t`t[1] = `"LShift`",`n`t`t`t`t`t},`n`t`t`t`t},`n`t`t`t},`n`t`t},`n`t},`n}`nreturn diff`n", $kbUtf8)
+    foreach ($kbKeys in @($false, $true)) {
+        $kbJpProfile = Join-Path $kbRoot ("jp-" + $kbKeys + ".pr0file")
+        [System.IO.File]::WriteAllText($kbJpProfile, '{"Relations":{},"Binds":{}}', $kbUtf8)
+        $kbRun = Run-Engine (@("--profile", $kbJpProfile, "dcs", "import", $kbJpOnly, "--text") + @("--include-keyboard", $kbKeys.ToString().ToLowerInvariant()))
+        Assert-True ($kbRun.ExitCode -eq 0) ("dcskeyboard: import of a .jp file failed: " + $kbRun.Output)
+        $kbList = (Run-Engine @("--profile", $kbJpProfile, "binds", "list", "--text")).Output
+        if ($kbKeys) { Assert-Match $kbList "device=Keyboard \| input=J \| modifiers\(1\)=.*LShift" ("dcskeyboard: the import must take the held key of Keyboard.jp: " + $kbRun.Output + $kbList) }
+        else { Assert-NotMatch $kbList "device=Keyboard" ("dcskeyboard: with the keys switched off no key of Keyboard.jp comes in: " + $kbList) }
+    }
+
     # 6. The DCS install: strip-defaults and device-luas never touch a keyboard folder.
     $kbInstall = Join-Path $kbRoot "DCS World"
     $kbInstallJoy = Join-Path $kbInstall "Mods\aircraft\KbTest\Input\KbTest\joystick"

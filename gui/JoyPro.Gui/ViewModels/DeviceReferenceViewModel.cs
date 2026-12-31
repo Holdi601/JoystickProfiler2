@@ -1023,6 +1023,7 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
     {
         if (value != null && SelectedMarker != value.Marker)
             SelectedMarker = value.Marker;
+        RefreshInputTargets();
     }
 
     // Keeps the positions the user placed on the shown picture: on a photo under its content hash (another photo, or

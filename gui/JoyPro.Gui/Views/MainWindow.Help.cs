@@ -18,6 +18,11 @@ public partial class MainWindow
     {
         if (DataContext is not MainWindowViewModel vm || HandleViewEditKey(vm, e))
             return;
+        if (vm.IsRecordingKeys && !TextBoxHasFocus())
+        {
+            e.Handled = true;
+            return;
+        }
         if (e.Key == Key.F1 && e.KeyModifiers == KeyModifiers.None)
         {
             e.Handled = true;

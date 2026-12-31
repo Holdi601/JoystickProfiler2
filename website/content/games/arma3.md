@@ -40,8 +40,8 @@ stay, and only free buttons get new jobs. See
   sensitivity, dead zone and steepness of each axis.
 - **Relations**: one relation is one function in every game. "Gear" can be the same switch in Arma 3, DCS and the
   other games.
-- **Export**: JoyPro rewrites only the key lines of the flight actions. Your keyboard and mouse binds stay, also on
-  those actions.
+- **Export**: JoyPro rewrites only the key lines of the flight actions. The keys and mouse buttons your
+  profile does not use stay, also on those actions.
 
 ## Import your Arma 3 binds
 
@@ -50,7 +50,9 @@ stay, and only free buttons get new jobs. See
 2. Press **Import** on the Arma 3 card and keep **Add to my profile**.
 3. Press **Import now**. **See my relations** opens what came in.
 
-Keyboard binds are not imported or exported in Arma 3: JoyPro manages your joysticks only.
+**Keyboard**: JoyPro reads and writes keys too. Tick **Also take the keyboard keys** at the import and
+**Write keyboard and mouse binds** on the Export page. Your other keys in the game stay.
+Mouse buttons and the wheel work the same way.
 
 ## Build and check relations
 
@@ -110,8 +112,8 @@ JoyPro never touches `<name>.vars.Arma3Profile` or `.3den.Arma3Profile`, and sto
 
 ## The export modes in Arma 3
 
-Only the lines of cataloged aircraft and helicopter actions change. Codes of keyboard, mouse, TrackIR and Xbox pads
-always stay.
+Only the lines of cataloged aircraft and helicopter actions change. TrackIR and Xbox pad codes always stay,
+and so does every key and mouse button your profile does not use.
 
 | Mode | What happens in the profile |
 |---|---|
@@ -124,7 +126,7 @@ always stay.
 ## What is never touched
 
 - Infantry, vehicle, view and menu actions; every line that is not a cataloged flight action.
-- Keyboard, mouse, TrackIR and Xbox pad codes.
+- TrackIR and Xbox pad codes, and every key and mouse button your profile does not use.
 - Joysticks that are not connected, codes whose number range has no device in the list, the import's ignored devices
   and the vJoy device JoyPro tunnels into.
 - The device list itself: JoyPro adds no entries, and changes only the arrays, the mode and the analog click values of
@@ -188,7 +190,7 @@ Code: `engine\Games\Arma3Integration.cs` on the Arma profile code shared with Ar
 
 ### Known limits
 
-- Joystick buttons with modifiers are not confirmed yet; JoyPro writes no modifiers and no keyboard binds for Arma 3.
+- Joystick buttons with modifiers are not confirmed yet; JoyPro writes no joystick modifiers for Arma 3.
 - Up to 256 buttons, 8 axes and one hat per device can be encoded (taken from the file format).
 - Whether the Customize slider writes the same value to both halves, and the per-action curves some actions add on top,
   are not confirmed yet (the preview shows the device curve only).

@@ -150,8 +150,8 @@ try {
     # ---- export modes -------------------------------------------------------------------------------------------------
     # BYOJoystick (FA-26B seat, Smoke Stick connected, "Other Stick" not): the game has Fire Weapon on B1 and Fire
     # Countermeasures on B2; the profile moves Fire Weapon to B3 and puts Landing Gear Toggle on B2. Add skips and
-    # reports B2 and removes nothing; merge replaces B2 and keeps B1; merge-overwrite drops B1 (keyboard G only with
-    # --include-keyboard); a device that is not connected keeps its binds.
+    # reports B2 and removes nothing; merge replaces B2 and keeps B1; merge-overwrite drops B1 (keyboard G stays,
+    # also with --include-keyboard); a device that is not connected keeps its binds.
     $vmSeatXml = @"
 <?xml version="1.0" encoding="utf-8"?>
 <Bindings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
@@ -222,7 +222,7 @@ try {
         Assert-True (& $vmBind $vmSeats[$vmMode] "Fire Weapon" $vmOtherId "B4") ("vtolvr " + $vmMode + " must keep the binds of a device that is not connected.")
     }
     Assert-Match $vmSeats["merge-overwrite"] "<Key>G</Key>" "vtolvr merge-overwrite without --include-keyboard must keep the keyboard bind."
-    Assert-NotMatch $vmSeats["kb"] "<Key>G</Key>" "vtolvr merge-overwrite with --include-keyboard should drop the gear's key."
+    Assert-Match $vmSeats["kb"] "<Key>G</Key>" "vtolvr merge-overwrite with --include-keyboard must keep a key the profile does not bind."
     # Clean is the same in every game: the written stick keeps only the profile's binds; the connected throttle (not
     # written) keeps its Fire Weapon on B5. Only merge-overwrite takes it off there.
     $vmThrottleId = "66666666-7777-8888-9999-000000000000"

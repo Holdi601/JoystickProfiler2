@@ -86,3 +86,6 @@ Checked on an installed copy (Steam 895870, Anniversary Edition 2.1.1208); every
   run of `ProjectWingmanSettings.ps1`.
 - A closing note: when the game quits, Windows' GameInputSvc may take the foreground (seen once, 2026-10-12 06:43);
   then injected input fails until someone uses the mouse or keyboard.
+
+## Keyboard and mouse: possible, not built (checked 2026-12-30)
+Possible for reading and writing. The keys are in the same `ActionMappings` / `AxisMappings` lists as the joystick mappings: Unreal key names (`Key=SpaceBar`), `bShift`, `bCtrl`, `bAlt` for held keys, the defaults in the pak's `DefaultInput.ini`, which JoyPro reads already. Mouse buttons are Unreal key names too. An axis action takes a key per direction (`Scale` 1 / -1). Open: the game was not installed at the time, so a changed key has to be checked in the menu first.

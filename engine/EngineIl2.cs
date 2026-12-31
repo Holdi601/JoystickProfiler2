@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 
 namespace JoyPro.Engine
 {
-    internal static class EngineIl2
+    internal static partial class EngineIl2
     {
         private const string Il2Game = "IL2Game";
         // Written like JoyPro1 and IL-2 itself: UTF-8 without a byte order mark.
@@ -62,7 +62,8 @@ namespace JoyPro.Engine
 
         // keepDevices: devices JoyPro never clears in any mode (the import's ignored devices, the vJoy device JoyPro tunnels
         // into); their lines stay like those of a device that is not connected.
-        public static EngineIl2ExportResult Export(string rootPath, string modeRaw, Action<string> statusSink = null, bool nukeUntouchedDevices = false, IEnumerable<string> keepDevices = null)
+        public static EngineIl2ExportResult Export(string rootPath, string modeRaw, Action<string> statusSink = null, bool nukeUntouchedDevices = false, IEnumerable<string> keepDevices = null,
+                                                   bool includeKeyboard = true, bool replaceGameKeys = false, bool planOnly = false)
         {
             EngineIl2ExportResult result = new EngineIl2ExportResult();
             result.RootPath = Normalize(rootPath);
@@ -84,7 +85,8 @@ namespace JoyPro.Engine
 
             try
             {
-                Directory.CreateDirectory(result.InputPath);
+                if (!planOnly)
+                    Directory.CreateDirectory(result.InputPath);
             }
             catch (Exception ex)
             {
@@ -110,6 +112,14 @@ namespace JoyPro.Engine
 
             ReportStatus(statusSink, "Building IL2 export templates from profile.");
             List<ExportTemplate> templates = BuildExportTemplates(result);
+            if (!includeKeyboard)
+            {
+                int left = templates.RemoveAll(IsKeyTemplate);
+                if (left > 0)
+                    result.Warnings.Add(left.ToString(CultureInfo.InvariantCulture) + " keyboard or mouse bind(s) not exported (use --include-keyboard true to include them).");
+            }
+            if (planOnly)
+                templates.RemoveAll(t => !IsKeyTemplate(t));
             if (templates.Count == 0)
             {
                 // Writing here used to replace the user's IL-2 bindings with empty files, even in merge mode.
@@ -118,6 +128,8 @@ namespace JoyPro.Engine
                 result.ActionLinesWritten = 0;
                 result.DeviceCount = 0;
                 result.AxisResponsesWritten = 0;
+                if (planOnly)
+                    return result;
                 result.Warnings.Add("The profile has no IL-2 binds. Existing IL-2 input files were left unchanged.");
                 WriteGameSettings(result);
                 ReportStatus(statusSink, "No IL2 templates found. No binds written.");
@@ -140,6 +152,7 @@ namespace JoyPro.Engine
                     continue;
                 }
 
+                KeepPrintScreen(existingGlobal, globalLine, jpLine);
                 generatedGlobal.Add(globalLine);
                 generatedJp.Add(jpLine);
                 templateOf[globalLine] = template;
@@ -159,6 +172,25 @@ namespace JoyPro.Engine
 
             result.ActionLinesGenerated = generatedGlobal.Count;
 
+            // The profile's keys and mouse buttons against the game's own.
+            GameKeyPlan keyPlan = PlanKeys(existingGlobal, generatedGlobal, templateOf, il2ToDx, mode, replaceGameKeys);
+            result.KeyPlan = keyPlan;
+            if (planOnly)
+                return result;
+            HashSet<string> leftOut = new HashSet<string>(keyPlan.LeftOut.OfType<ActionLine>().Select(BindKeyOf), StringComparer.Ordinal);
+            generatedGlobal.RemoveAll(l => leftOut.Contains(BindKeyOf(l)));
+            generatedJp.RemoveAll(l => leftOut.Contains(BindKeyOf(l)));
+            result.SkippedTakenInputs.AddRange(keyPlan.Skipped());
+            result.Warnings.AddRange(keyPlan.Describe());
+            result.Warnings.AddRange(keyPlan.Problems());
+            // Lines JoyPro wrote carry its data in jp.actions.
+            HashSet<string> ownKeys = new HashSet<string>(existingJp.Where(l => l.Sides.Any(s => s.Metadata != null)).Select(BindKeyOf), StringComparer.Ordinal);
+            HashSet<string> boundActions = new HashSet<string>(generatedGlobal.Where(IsKeyLine).Select(ActionOf), StringComparer.Ordinal);
+            // A profile without any key for IL-2 leaves the keyboard alone: an export of another profile may have marked all
+            // of the user's keys as JoyPro's.
+            Func<ActionLine, bool> releasesKey = line => TakesKey(keyPlan, line, il2ToDx) ||
+                                                         (includeKeyboard && boundActions.Count > 0 && ownKeys.Contains(BindKeyOf(line)) && (mode == EngineIl2ExportMode.Clean || mode == EngineIl2ExportMode.MergeOverwrite && boundActions.Contains(ActionOf(line))));
+
             // Devices are told apart by their joy<N> index; the keyboard is its own device. clean releases the other
             // binds of the devices the export writes, nuke the binds of the joysticks it does not write.
             HashSet<string> writtenDevices = new HashSet<string>(generatedGlobal.Select(DeviceOf), StringComparer.OrdinalIgnoreCase);
@@ -170,12 +202,14 @@ namespace JoyPro.Engine
             Func<ActionLine, bool> readable = line => line.Sides != null && line.Sides.Count > 0 && line.Sides.All(side =>
                 side != null && TryConvertIl2TokenToDcs(side.MainToken, existingDeviceMap, il2ToDx, out string _, out string _, out bool _, out string _));
             List<KeyValuePair<ActionLine, ActionLine>> skipped = new List<KeyValuePair<ActionLine, ActionLine>>();
-            List<ActionLine> finalGlobal = MergeActionLines(mode, existingGlobal, generatedGlobal, writtenDevices, nukeUntouchedDevices, ownedDevices, readable, skipped);
-            List<ActionLine> finalJp = MergeActionLines(mode, existingJp, generatedJp, writtenDevices, nukeUntouchedDevices, ownedDevices, readable, null);
+            List<ActionLine> finalGlobal = MergeActionLines(mode, existingGlobal, generatedGlobal, writtenDevices, nukeUntouchedDevices, ownedDevices, readable, skipped, releasesKey);
+            List<ActionLine> finalJp = MergeActionLines(mode, existingJp, generatedJp, writtenDevices, nukeUntouchedDevices, ownedDevices, readable, null, releasesKey);
             // A line add left out of global.actions stays out of jp.actions too.
             HashSet<string> skippedKeys = new HashSet<string>(skipped.Select(s => BindKeyOf(s.Key)), StringComparer.Ordinal);
             finalJp = finalJp.Where(l => !(skippedKeys.Contains(BindKeyOf(l)) && generatedJp.Contains(l))).ToList();
             ReportSkippedTakenInputs(skipped, templateOf, result);
+            MoveKeys(keyPlan, existingGlobal, finalGlobal, il2ToDx, dxToIl);
+            MoveKeys(keyPlan, existingJp, finalJp, il2ToDx, dxToIl);
             Dictionary<string, AxisResponseSetting> finalResponses = MergeAxisSettings(mode, existingResponses, generatedResponses);
 
             WriteActionsFile(result.GlobalActionsFile, finalGlobal.Select(l => l.RawLine).ToList(), result);
@@ -737,13 +771,25 @@ namespace JoyPro.Engine
                         continue;
                     }
 
-                    if (side.MainToken.StartsWith("mouse_", StringComparison.OrdinalIgnoreCase))
+                    // The game's own mouse binds stay in the game; a mouse button JoyPro wrote (its comment) comes back.
+                    string joystick, input, error;
+                    bool isAxis;
+                    int mouseButton;
+                    bool mouse = side.MainToken.StartsWith("mouse_", StringComparison.OrdinalIgnoreCase);
+                    if (mouse && (side.Metadata == null || string.IsNullOrWhiteSpace(side.Metadata.RelationName) || !side.MainToken.StartsWith("mouse_b", StringComparison.OrdinalIgnoreCase) ||
+                                  !int.TryParse(side.MainToken.Substring(7), NumberStyles.None, CultureInfo.InvariantCulture, out mouseButton)))
                     {
                         result.SkippedEntries++;
                         continue;
                     }
 
-                    if (!TryConvertIl2TokenToDcs(side.MainToken, devices, il2ToDx, out string joystick, out string input, out bool isAxis, out string error))
+                    if (mouse)
+                    {
+                        joystick = DeviceKinds.Mouse;
+                        input = JoyPro.Engine.Games.GameKeyInputs.MouseButton(int.Parse(side.MainToken.Substring(7), CultureInfo.InvariantCulture));
+                        isAxis = false;
+                    }
+                    else if (!TryConvertIl2TokenToDcs(side.MainToken, devices, il2ToDx, out joystick, out input, out isAxis, out error))
                     {
                         result.Warnings.Add("Skipping unsupported IL2 input '" + side.MainToken + "' for id '" + line.Id + "'" +
                             (string.IsNullOrWhiteSpace(error) ? string.Empty : " (" + error + ")"));
@@ -849,7 +895,7 @@ namespace JoyPro.Engine
 
                     candidates.Add(candidate);
                     result.CandidatesParsed++;
-                    if (string.Equals(joystick, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (DeviceKinds.IsKeyboard(joystick))
                         result.KeyboardEntriesParsed++;
                     else
                         result.JoystickEntriesParsed++;
@@ -1135,12 +1181,27 @@ namespace JoyPro.Engine
                 return false;
             }
 
-            if (string.Equals(joy, "Keyboard", StringComparison.OrdinalIgnoreCase))
+            if (DeviceKinds.IsKeyboard(joy))
             {
                 // A DCS spelling (LAlt, Num1, ...) in a relation shared with DCS: the conversion table knows DirectInput names.
-                string dx = KeyboardKeyNames.ToDirectInput(key);
-                string mapped = dxToIl.ContainsKey(key) ? dxToIl[key] : dxToIl.ContainsKey(dx) ? dxToIl[dx] : key.ToLowerInvariant();
+                string mapped;
+                if (!KeyboardKeyNames.TryLookup(dxToIl, key, out mapped))
+                    mapped = KeyboardKeyNames.ToDirectInput(key).ToLowerInvariant();
                 token = "key_" + mapped;
+                return true;
+            }
+
+            // IL-2 numbers the mouse buttons from 0 (left, right, middle); the wheel is an axis there and the mouse's
+            // movement is the game's own (views, turrets): neither can stand for a button.
+            if (DeviceKinds.IsMouse(joy))
+            {
+                int mouseButton;
+                if (axis || !JoyPro.Engine.Games.GameKeyInputs.TryMouseButton(key, out mouseButton))
+                {
+                    error = "'" + key + "' is not a mouse button (IL-2 has no single wheel steps, mouse movement is never changed)";
+                    return false;
+                }
+                token = "mouse_b" + mouseButton.ToString(CultureInfo.InvariantCulture);
                 return true;
             }
 
@@ -1610,7 +1671,7 @@ namespace JoyPro.Engine
                 {
                     if (string.IsNullOrWhiteSpace(existing.Value))
                         continue;
-                    if (string.Equals(existing.Value, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (DeviceKinds.IsKeyOrMouse(existing.Value))
                         continue;
                     if (map.ContainsKey(existing.Value))
                         continue;
@@ -1647,7 +1708,7 @@ namespace JoyPro.Engine
         {
             if (part == null || string.IsNullOrWhiteSpace(part.Joystick))
                 return;
-            if (string.Equals(part.Joystick, "Keyboard", StringComparison.OrdinalIgnoreCase))
+            if (DeviceKinds.IsKeyOrMouse(part.Joystick))
                 return;
 
             if (!usage.ContainsKey(part.Joystick))
@@ -1697,19 +1758,36 @@ namespace JoyPro.Engine
             return main ?? "other";
         }
 
+        // JoyPro up to 2.7 read IL-2's Print Screen (key_sysrq, the screenshot key) as ScrollLock. A profile of that time
+        // that still says ScrollLock keeps the Print Screen key the game has for this action.
+        private static void KeepPrintScreen(List<ActionLine> existing, ActionLine globalLine, ActionLine jpLine)
+        {
+            const string scroll = "key_scroll";
+            const string print = "key_sysrq";
+            if (globalLine.Command.IndexOf(scroll, StringComparison.Ordinal) < 0)
+                return;
+            string now = InputOf(globalLine);
+            string before = now.Replace(scroll, print);
+            List<ActionLine> lines = existing.Where(l => l != null && ActionOf(l) == ActionOf(globalLine)).ToList();
+            if (lines.Any(l => InputOf(l) == now) || !lines.Any(l => InputOf(l) == before))
+                return;
+            foreach (ActionLine line in new[] { globalLine, jpLine })
+            {
+                line.RawLine = line.RawLine.Replace(line.Command, line.Command.Replace(scroll, print));
+                line.Command = line.Command.Replace(scroll, print);
+            }
+        }
+
         // The input of a line as IL-2 tells inputs apart: device, input and modifiers in one command ("key_lshift+joy0_b3").
         private static string InputOf(ActionLine line)
         {
             return (line.Command ?? string.Empty).Replace(" ", string.Empty).ToLowerInvariant();
         }
 
-        // Devices whose lines an export may release: the joy<N> of connected joysticks (the import reads their binds)
-        // and "key" when the export writes keyboard lines.
+        // Devices whose lines an export may release: the joy<N> of connected joysticks (the import reads their binds).
         private static HashSet<string> OwnedDevices(Dictionary<string, int> deviceIndex, HashSet<string> writtenDevices, IEnumerable<string> keepDevices)
         {
             HashSet<string> owned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            if (writtenDevices.Contains("key"))
-                owned.Add("key");
             JoyPro.Engine.Games.GameDeviceDirectory directory = JoyPro.Engine.Games.GameDeviceDirectory.Discover(new List<string>());
             directory.MarkKept(keepDevices);
             HashSet<string> connected = new HashSet<string>(
@@ -1756,8 +1834,8 @@ namespace JoyPro.Engine
 
         // Export modes (docs/export.md "Export modes"). The file's order stays and new lines go to the end, so an export
         // that changes nothing writes the file as it was. Lines are released only on owned devices: joysticks that are
-        // connected (the import reads their binds) and the keyboard when the export writes keyboard lines. Mouse lines,
-        // TrackIR and devices that are not connected always stay.
+        // connected (the import reads their binds). Keys and mouse buttons go by the rule of all games: only what the user
+        // gave to the profile (GameKeyPlan) and JoyPro's own earlier line of an action (releasesKey). TrackIR and devices that are not connected always stay.
         //   clean: the written devices keep only the profile's lines. nuke: connected joysticks the export does not
         //   write lose theirs (not with add, which never removes anything).
         //   add: only lines whose input the game does not use for another action (the others go to skipped).
@@ -1771,7 +1849,8 @@ namespace JoyPro.Engine
             bool nukeUntouchedDevices,
             HashSet<string> ownedDevices,
             Func<ActionLine, bool> readable,
-            List<KeyValuePair<ActionLine, ActionLine>> skipped)
+            List<KeyValuePair<ActionLine, ActionLine>> skipped,
+            Func<ActionLine, bool> releasesKey)
         {
             existing = (existing ?? new List<ActionLine>()).Where(l => l != null).ToList();
             generated = (generated ?? new List<ActionLine>()).Where(l => l != null).ToList();
@@ -1801,7 +1880,9 @@ namespace JoyPro.Engine
                 }
                 string device = DeviceOf(line);
                 bool release = false;
-                if (mode != EngineIl2ExportMode.Add && ownedDevices.Contains(device) && (readable == null || readable(line)))
+                if (IsKeyLine(line))
+                    release = mode != EngineIl2ExportMode.Add && releasesKey(line);
+                else if (mode != EngineIl2ExportMode.Add && ownedDevices.Contains(device) && (readable == null || readable(line)))
                 {
                     if (mode == EngineIl2ExportMode.Clean && writtenDevices.Contains(device))
                         release = true;
@@ -1926,7 +2007,7 @@ namespace JoyPro.Engine
                 Directory.CreateDirectory(Path.GetDirectoryName(filePath) ?? string.Empty);
 
                 IEnumerable<KeyValuePair<string, int>> ordered = nameToIndex
-                    .Where(kvp => !string.Equals(kvp.Key, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    .Where(kvp => !DeviceKinds.IsKeyOrMouse(kvp.Key))
                     .OrderBy(kvp => kvp.Value)
                     .ThenBy(kvp => kvp.Key, StringComparer.OrdinalIgnoreCase);
 

@@ -17,7 +17,7 @@ namespace JoyPro.Engine.Games
     // The response curve is per device and physical axis (JoysticksList arrays, shared by every vehicle and on foot):
     // the relations' tunings for the game are written there, one per physical axis. Device settings (mode, analog click)
     // and game options come from the FfbSettings store (engine ffb set --game <game>).
-    internal abstract class ArmaProfileIntegration : IGameIntegration, IGameSettingsExport, IGameSettingsReader
+    internal abstract partial class ArmaProfileIntegration : IGameIntegration, IGameSettingsExport, IGameSettingsReader
     {
         private const int ButtonBase = 0x00020000;
         private const int AxisBase = 0x00030000;
@@ -54,7 +54,7 @@ namespace JoyPro.Engine.Games
         public bool Experimental { get { return true; } }
         public bool ExclusiveFlightSim { get { return false; } }
         public bool SupportsCatalogRefresh { get { return true; } }
-        public GameFeature KeyboardBinds { get { return GameFeature.No; } }
+        public GameFeature KeyboardBinds { get { return GameFeature.Yes; } }
         public GameFeature ModifierBinds { get { return GameFeature.No; } }
 
         protected abstract IReadOnlyDictionary<string, Composite> CompositeAxes { get; }
@@ -226,6 +226,8 @@ namespace JoyPro.Engine.Games
                 }
             }
 
+            if (!LeaveKeysOut)
+                ReadKeys(profile, catalog, result);
             return result;
         }
 
@@ -250,27 +252,14 @@ namespace JoyPro.Engine.Games
                 return result;
 
             HashSet<int> exportedOffsets = new HashSet<int>();
+            Dictionary<string, HashSet<string>> ownedKeys = null;
             // Physical axis (device GUID, axis) -> the tuning written there and the relation it came from.
             Dictionary<string, KeyValuePair<AxisTuning, string>> axisTunings = new Dictionary<string, KeyValuePair<AxisTuning, string>>(StringComparer.OrdinalIgnoreCase);
             if (!request.SettingsOnly)
             {
                 // Arma also has infantry and ground vehicles: only cataloged (aircraft) actions come here. Helicopter and
                 // plane actions are different vehicles, so the same input on both is not a conflict.
-                Dictionary<string, int> vehicles = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-                foreach (GameAction action in request.Catalog.Actions)
-                {
-                    Composite composite;
-                    int vehicle = VehicleOf(action.Category);
-                    if (CompositeAxes.TryGetValue(action.Id, out composite))
-                    {
-                        vehicles[composite.Negative] = vehicles.ContainsKey(composite.Negative) ? vehicles[composite.Negative] | vehicle : vehicle;
-                        vehicles[composite.Positive] = vehicles.ContainsKey(composite.Positive) ? vehicles[composite.Positive] | vehicle : vehicle;
-                    }
-                    else
-                    {
-                        vehicles[action.Id] = vehicles.ContainsKey(action.Id) ? vehicles[action.Id] | vehicle : vehicle;
-                    }
-                }
+                Dictionary<string, int> vehicles = Vehicles(request.Catalog);
                 HashSet<string> fullAxisActions = new HashSet<string>(CompositeAxes.Values.Where(c => c.FullAxis).Select(c => c.Negative), StringComparer.OrdinalIgnoreCase);
                 // The game's joystick codes of cataloged actions, for "only add" (no multi-bind).
                 Dictionary<int, List<string>> gameCodes = new Dictionary<int, List<string>>();
@@ -291,7 +280,7 @@ namespace JoyPro.Engine.Games
 
                 // Desired codes per Arma action, and the device offsets JoyPro owns in this export.
                 Dictionary<string, List<int>> desired = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
-                foreach (GameInputBinding binding in request.Bindings)
+                foreach (GameInputBinding binding in request.Bindings.Where(b => !b.IsKeyOrMouse))
                 {
                     int offset;
                     Dictionary<string, List<int>> codes = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
@@ -343,6 +332,7 @@ namespace JoyPro.Engine.Games
                     }
                 }
 
+                HashSet<string> newLines = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (string actionName in vehicles.Keys.OrderBy(a => a, StringComparer.OrdinalIgnoreCase))
                 {
                     List<int> wanted;
@@ -359,13 +349,20 @@ namespace JoyPro.Engine.Games
                     if (line == null)
                     {
                         if (updated.Count > 0)
+                        {
                             profile.AppendKey(actionName, updated);
+                            newLines.Add(actionName);
+                        }
                     }
                     else if (!updated.SequenceEqual(line.Codes))
                     {
                         profile.SetCodes(line, updated);
                     }
                 }
+
+                List<GameInputBinding> keys = request.Bindings.Where(b => b.IsKeyOrMouse).ToList();
+                if (keys.Count > 0)
+                    ownedKeys = WriteKeys(profile, keys, request, newLines, result);
             }
 
             WriteDevices(profile, exportedOffsets, result);
@@ -390,6 +387,8 @@ namespace JoyPro.Engine.Games
                 return result;
             }
 
+            if (ownedKeys != null)
+                GameOwnershipStore.Save(request.ConfigPath, GameId, ownedKeys);
             if (changes == 0)
             {
                 result.Steps.Add("The " + DisplayName + " profile already matches.");
@@ -572,8 +571,6 @@ namespace JoyPro.Engine.Games
         private string TryResolveOffset(GameInputBinding binding, ArmaProfile profile, GameDeviceDirectory devices, out int offset)
         {
             offset = 0;
-            if (binding.IsKeyboard)
-                return "keyboard binds are not exported to " + DisplayName + " (joystick only).";
             if (binding.Reformers != null && binding.Reformers.Count > 0)
                 return DisplayName + " has no joystick combos with modifiers (only keyboard + keyboard / mouse).";
 

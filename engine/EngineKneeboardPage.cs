@@ -27,6 +27,7 @@ namespace JoyPro.Engine
 
         internal sealed class Row
         {
+            public bool IsKey;
             public string Label = string.Empty;
             public string Modifier = string.Empty;
             public string Title = string.Empty;
@@ -76,6 +77,8 @@ namespace JoyPro.Engine
                     }
                 }
 
+                KeyboardBoard board = null;
+                KeyLabels labels = null;
                 Dictionary<string, Group> groups = new Dictionary<string, Group>(StringComparer.OrdinalIgnoreCase);
                 foreach (KeyValuePair<string, Bind> entry in MultiBind.WithActiveExtras(InternalDataManagement.AllBinds))
                 {
@@ -120,15 +123,18 @@ namespace JoyPro.Engine
                     }
                     else
                     {
-                        string kind = InputKind(input);
+                        bool keys = KeyboardBoards.IsKeyboardOrMouse(joystick);
+                        string kind = keys ? joystick.Trim() : InputKind(input);
                         string key = "k:" + kind;
                         if (!groups.TryGetValue(key, out group))
                         {
                             group = new Group { Title = kind, Sort = 100 + (kind == "Axes" ? 0 : kind == "Hats" ? 1 : 2) };
                             groups[key] = group;
                         }
-                        row.Label = InputName(input);
-                        row.Order = InputOrder(input);
+                        row.IsKey = keys;
+                        row.Label = keys ? KeyName(joystick, input, ref board, ref labels, out row.Order) : InputName(input);
+                        if (!keys)
+                            row.Order = InputOrder(input);
                     }
                     if (!group.Rows.Any(r => r.Label == row.Label && r.Modifier == row.Modifier && r.Title == row.Title))
                         group.Rows.Add(row);
@@ -264,6 +270,20 @@ namespace JoyPro.Engine
         {
             string label = (row.Label ?? string.Empty).Trim();
             return label.Length > 0 ? char.ToUpperInvariant(label[0]) + label.Substring(1) : InputName(row.Input);
+        }
+
+        // A key as it is printed on the keyboard ("Entf"), a mouse button by its name; in the order of the drawing.
+        private static string KeyName(string device, string input, ref KeyboardBoard board, ref KeyLabels labels, out int order)
+        {
+            string key = KeyboardBoards.Canonical(input);
+            if (board == null)
+            {
+                labels = EngineKeyboardSheet.Labels();
+                board = KeyboardBoards.IsMouse(device) ? KeyboardBoards.MouseBoard(null) : KeyboardBoards.Board("full", "iso", false);
+            }
+            int at = board.Parts.FindIndex(p => p.Id == key);
+            order = at < 0 ? 1000 : at;
+            return board.IsMouse && at < 0 ? KeyboardBoards.MouseName(key) : EngineKeyboardSheet.NameOf(key, board, labels);
         }
 
         private static string InputKind(string input)
@@ -533,6 +553,9 @@ namespace JoyPro.Engine
                 }
                 widths.Sort();
                 float widest = widths.Count == 0 ? 0 : widths[(int)Math.Floor((widths.Count - 1) * 0.85)];
+                // A key's name ("Leertaste") has no place to wrap: each of its words fits.
+                foreach (string word in sections.SelectMany(x => x.Groups).SelectMany(x => x.Rows).Where(r => r.IsKey).SelectMany(r => r.Label.Split(' ')))
+                    widest = Math.Max(widest, g.MeasureString(word, bold, PointF.Empty, StringFormat.GenericTypographic).Width);
                 float labelWidth = Math.Max(columnWidth * 0.18f, Math.Min(columnWidth * 0.36f, widest + fontSize * 0.5f));
                 float titleWidth = columnWidth - labelWidth - fontSize * 0.5f;
                 foreach (Section section in sections)

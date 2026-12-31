@@ -21,8 +21,15 @@ namespace JoyPro.Engine.Games
     //    bind per input (tools/e2e/games/BattlefieldJoystickSurvey.ps1 writes TOOLS\Conversions\<game>JoystickMap.tsv,
     //    JoyPro's own shipped data, not game data). Until then
     //    it writes keyboard keys (--include-keyboard) and reads joystick binds with a warning.
-    internal sealed class BattlefieldIntegration : IGameIntegration, IGameDeviceLimit, IGameBuiltInCatalog
+    internal sealed class BattlefieldIntegration : IGameIntegration, IGameDeviceLimit, IGameBuiltInCatalog, IGameKeyContext
     {
+        // The vehicle category (plane, helicopter, jet pod ...): each has its own keys.
+        public string KeyContext(string actionId)
+        {
+            string category, concept;
+            return SplitId(actionId, out category, out concept) ? category : string.Empty;
+        }
+
         public const int TypeMouse = 0;
         public const int TypePad = 1;
         public const int TypeKeyboard = 2;
@@ -431,10 +438,8 @@ namespace JoyPro.Engine.Games
             int written = 0;
             if (request.Mode == GameExportMode.Clean)
             {
-                // Clean: JoyPro takes over the slots of the flight actions on the devices the export writes: the
-                // joystick when it gets binds, the keyboard when keyboard keys are exported (keys of button actions that
-                // JoyPro can read).
-                bool keys = keyboard.Count > 0 && request.IncludeKeyboard;
+                // Clean: JoyPro takes over the joystick slots of the flight actions when the export writes the joystick.
+                // The game's keys stay (ReleasesKey, FreeConflicts).
                 // (never the slots of a device JoyPro never clears: the vJoy device it tunnels into, an ignored device)
                 bool joystickReleased = joystick.Count > 0 && !request.Devices.IsKept(joystick[0].Device);
                 foreach (GameAction action in request.Catalog.Actions)
@@ -448,11 +453,6 @@ namespace JoyPro.Engine.Games
                         {
                             profile.Set(slot, "axis", UnboundAxis);
                             profile.Set(slot, "button", UnboundButton);
-                        }
-                        else if (slot.Type == TypeKeyboard && keys && !action.IsAxis && !IsFree(slot, TypeKeyboard) && !string.IsNullOrEmpty(GameKeyCodes.NameFromDik(slot.Button)) &&
-                                 !keyboard.Any(b => string.Equals(b.ActionId, action.Id, StringComparison.Ordinal) && string.Equals(b.Input, GameKeyCodes.NameFromDik(slot.Button), StringComparison.OrdinalIgnoreCase)))
-                        {
-                            profile.Set(slot, "button", UnboundKey);
                         }
                     }
                 }
@@ -717,9 +717,8 @@ namespace JoyPro.Engine.Games
 
         // Merge, merge-overwrite, clean: a flight action's slot on an input the profile gives another action is freed
         // (a conflict). Merge-overwrite: an action the profile binds loses its other slots on the joystick (codes
-        // JoyPro's table reads, with a game controller connected) and, with --include-keyboard, its keyboard keys (button
-        // actions: keys on an axis are not read by the import, so they stay). Clean leaves a device it does not write
-        // alone, as in every game.
+        // JoyPro's table reads, with a game controller connected). Keys follow the rule of all games (ReleasesKey).
+        // Clean leaves a device it does not write alone, as in every game.
         private void FreeConflicts(BattlefieldProfile profile, GameExportRequest request, List<GameInputBinding> bindings, BattlefieldJoystickMap map)
         {
             Dictionary<string, string> wanted = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -756,9 +755,8 @@ namespace JoyPro.Engine.Games
                         continue;
                     string user;
                     bool conflict = keys.Any(k => wanted.TryGetValue(k, out user) && !string.Equals(user, action.Id, StringComparison.Ordinal));
-                    bool moved = own != null && moves &&
-                                 (slot.Type == TypeKeyboard ? request.IncludeKeyboard : joystickOwned);
-                    if (!conflict && !moved)
+                    bool moved = own != null && moves && joystickOwned;
+                    if (slot.Type == TypeKeyboard ? !request.ReleasesKey(action.Id, DeviceKinds.Keyboard, GameKeyCodes.NameFromDik(slot.Button), null, conflict) : !conflict && !moved)
                         continue;
                     if (slot.Type == TypeKeyboard)
                         profile.Set(slot, "button", UnboundKey);

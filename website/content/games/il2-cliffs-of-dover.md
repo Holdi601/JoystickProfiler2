@@ -120,7 +120,7 @@ path and how the page shows JoyPro's binds are not confirmed yet: the live check
 |---|---|
 | **Only add** | Nothing is removed. A bind on an input the game uses for another command is not written and is listed. |
 | **Update, keep the game's binds** | Your binds go in; a game bind on an input you give another command is removed, the rest stays. |
-| **Update, my profile wins** | As above, and every command you bind loses its other inputs (keyboard only with the keyboard option). |
+| **Update, my profile wins** | As above, and every command you bind loses its other inputs (of the keyboard, only keys JoyPro wrote itself). |
 | **Replace on my devices** | The devices you write keep only your binds in the managed sections. |
 | **+ Also clear my other devices** | The other connected devices lose their lines in the managed sections. |
 

@@ -1,0 +1,203 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:JoyPro.Gui.Localization"
+             xmlns:vm="using:JoyPro.Gui.ViewModels"
+             x:Class="JoyPro.Gui.Views.VoiceCommandsView"
+             x:DataType="vm:MainWindowViewModel">
+    <!-- The Voice commands page (MainWindowViewModel.VoiceCommands.cs, docs/voice-commands.md): pick actions, make the file
+         for VoiceAttack, read back what was changed there, move a button VoiceAttack listens to. -->
+    <Border CornerRadius="12" Padding="10">
+        <ScrollViewer x:Name="VoiceScroll" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="12" Margin="0,0,8,8">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <PathIcon Data="{StaticResource Icon.Microphone}" Width="24" Height="24" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="{l:T 'Voice commands'}" FontSize="{DynamicResource JP.FontSize.22}" FontWeight="Bold" />
+                        <TextBlock Classes="caption" TextWrapping="Wrap"
+                                   Text="{l:T 'Say it instead of pressing it. The program VoiceAttack listens to you and presses the key of the action in your game. JoyPro makes the commands for it from your profile.'}" />
+                    </StackPanel>
+                </Grid>
+
+                <Border x:Name="VoicePickPanel" Classes="surface">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h2" Text="{l:T '1. What do you want to say?'}" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.85" IsVisible="{Binding !HasVoiceGames}"
+                                   Text="{l:T 'Open a profile with actions of a game first. Then they show here.'}" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding HasVoiceGames}">
+                            <ComboBox x:Name="VoiceGameBox" MinWidth="200" ItemsSource="{Binding VoiceGames}" SelectedItem="{Binding SelectedVoiceGame}" DisplayMemberBinding="{Binding Name, x:DataType=vm:VoiceGameChoice}"
+                                      ToolTip.Tip="{l:T 'The game you want to talk to'}" AutomationProperties.Name="{l:T 'Game'}" />
+                            <ComboBox x:Name="VoicePlaneBox" MinWidth="200" ItemsSource="{Binding VoicePlanes}" SelectedItem="{Binding SelectedVoicePlane}" DisplayMemberBinding="{Binding Label, x:DataType=vm:VoicePlaneChoice}"
+                                      IsVisible="{Binding HasVoicePlanes}" ToolTip.Tip="{l:T 'Each aircraft gets its own voice commands and its own file. \'All aircraft together\' only uses keys that work in every one.'}"
+                                      AutomationProperties.Name="{l:T 'Aircraft'}" />
+                            <TextBox x:Name="VoiceSearchBox" Width="220" Text="{Binding VoiceSearch}" Watermark="{l:T 'Search an action'}" />
+                            <CheckBox Content="{l:T 'Only ticked ones'}" IsChecked="{Binding VoiceOnlyChosen}" />
+                            <Button Classes="icon small" Tag="{StaticResource Icon.Refresh}" Content="{l:T 'Read again'}" Command="{Binding ReloadVoiceCommand}"
+                                    ToolTip.Tip="{l:T 'Shows the saved voice commands again. Changes you did not save are lost.'}" />
+                        </WrapPanel>
+                        <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding HasVoiceRows}"
+                                   Text="{l:T 'Tick an action, then change the words if you like. Several ways to say it: gear down; wheels down. The key is what VoiceAttack presses for you, for example G or Right Ctrl + G.'}" />
+                        <ListBox x:Name="VoiceList" Background="Transparent" ItemsSource="{Binding VoiceRows}" IsVisible="{Binding HasVoiceRows}" MaxHeight="430" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:VoiceCommandRow">
+                                    <StackPanel Spacing="2">
+                                        <Grid ColumnDefinitions="Auto,2*,3*,205,175" ColumnSpacing="10">
+                                            <CheckBox IsChecked="{Binding IsChosen}" VerticalAlignment="Center" MinWidth="0" AutomationProperties.Name="{Binding Relation}" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Relation}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Classes="caption" Text="{Binding Category}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <TextBox Grid.Column="2" Text="{Binding Phrase}" IsEnabled="{Binding IsChosen}" VerticalAlignment="Center" TextWrapping="Wrap"
+                                                     ToolTip.Tip="{l:T 'What you say. Several ways are separated by ;'}" AutomationProperties.Name="{l:T 'What you say'}" />
+                                            <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                                    <TextBox Text="{Binding Keys}" IsEnabled="{Binding IsChosen}" ToolTip.Tip="{l:T 'The key VoiceAttack presses in the game, for example F5 or Right Ctrl + G'}"
+                                                             AutomationProperties.Name="{l:T 'The key'}" />
+                                                    <Button Grid.Column="1" Classes="icon iconOnly ghost small" Tag="{StaticResource Icon.Record}" IsEnabled="{Binding IsChosen}" VerticalAlignment="Center"
+                                                            Command="{Binding $parent[ListBox].((vm:MainWindowViewModel)DataContext).RecordVoiceKeyCommand}" CommandParameter="{Binding}"
+                                                            ToolTip.Tip="{l:T 'Press this, then the key'}" AutomationProperties.Name="{l:T 'Press this, then the key'}" />
+                                                </Grid>
+                                                <TextBlock Classes="caption" Text="{Binding KeyHint}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="4" VerticalAlignment="Center" IsVisible="{Binding IsSaved}">
+                                                <Button Classes="icon small" Tag="{StaticResource Icon.Record}" Content="{l:T 'Add a button'}" IsVisible="{Binding !HasButton}"
+                                                        Command="{Binding $parent[ListBox].((vm:MainWindowViewModel)DataContext).SetVoiceButtonCommand}" CommandParameter="{Binding}"
+                                                        ToolTip.Tip="{l:T 'Press this, then a button on your device: VoiceAttack starts the command with that button too. JoyPro keeps the button free for it.'}" />
+                                                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasButton}">
+                                                    <TextBlock Classes="caption" Text="{Binding ButtonText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="1" Classes="icon iconOnly ghost small" Tag="{StaticResource Icon.Delete}"
+                                                            Command="{Binding $parent[ListBox].((vm:MainWindowViewModel)DataContext).ClearVoiceButtonCommand}" CommandParameter="{Binding}"
+                                                            ToolTip.Tip="{l:T 'No button for this command any more'}" AutomationProperties.Name="{l:T 'No button for this command any more'}" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock Classes="warnText" Margin="38,0,0,0" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextWrapping="Wrap" FontSize="{DynamicResource JP.FontSize.11.5}" />
+                                        <TextBlock Classes="caption" Margin="38,0,0,0" Text="{Binding StateText}" IsVisible="{Binding HasState}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="VoiceSaveHintText" TextWrapping="Wrap" Text="{Binding VoiceSaveHint}" IsVisible="{Binding HasVoiceSaveHint}" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding HasVoiceRows}">
+                            <Button x:Name="VoiceSaveButton" Classes="icon accent" Tag="{StaticResource Icon.Save}" Content="{Binding VoiceSaveText}" Command="{Binding SaveVoiceCommand}" IsEnabled="{Binding CanSaveVoice}" />
+                            <Button Content="{l:T 'Tick all'}" Command="{Binding TickVoiceCommand}" CommandParameter="all" ToolTip.Tip="{l:T 'Ticks every action the list shows now'}" />
+                            <Button Content="{l:T 'Tick none'}" Command="{Binding TickVoiceCommand}" CommandParameter="none" ToolTip.Tip="{l:T 'Unticks every action the list shows now'}" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding VoiceStatus}" IsVisible="{Binding HasVoiceStatus}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                        <TextBlock Classes="caption" Text="{Binding VoiceNotes}" IsVisible="{Binding HasVoiceNotes}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="VoiceFilePanel" Classes="surface">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h2" Text="{l:T '2. Bring them into VoiceAttack'}" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.85" Text="{l:T 'JoyPro makes a file, and you import it in VoiceAttack. JoyPro itself changes nothing in VoiceAttack.'}" />
+                        <StackPanel Spacing="4" IsVisible="{Binding HasVoiceJoysticks}">
+                            <TextBlock Classes="hint" TextWrapping="Wrap" Text="{l:T 'VoiceAttack numbers your devices. Choose the number of each device (VoiceAttack shows it under Options > Joystick Options).'}" />
+                            <ItemsControl ItemsSource="{Binding VoiceJoysticks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:VoiceJoystickRow">
+                                        <WrapPanel ItemSpacing="8" Margin="0,2">
+                                            <ComboBox Width="90" ItemsSource="{Binding Numbers}" SelectedItem="{Binding Number}" AutomationProperties.Name="{Binding Name}" />
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        </WrapPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <WrapPanel ItemSpacing="10" LineSpacing="8">
+                            <Button x:Name="VoiceMakeButton" Classes="icon accent" Tag="{StaticResource Icon.Export}" Content="{l:T 'Make the file for VoiceAttack'}" Command="{Binding MakeVoiceFileCommand}" IsEnabled="{Binding CanMakeVoiceFile}" />
+                            <TextBlock Classes="caption" Text="{Binding VoiceFileHint}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </WrapPanel>
+                        <StackPanel Spacing="4" IsVisible="{Binding HasVoiceFile}">
+                            <TextBlock Text="{Binding VoiceFileText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding VoiceSteps}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,1" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding VoiceSteps.Count}">
+                                <Button Classes="icon" Tag="{StaticResource Icon.FolderOpen}" Content="{l:T 'Show the file'}" Command="{Binding ShowVoiceFileCommand}" CommandParameter="made" />
+                                <Button Classes="icon" Tag="{StaticResource Icon.Export}" Content="{l:T 'Open the Export page'}" Command="{Binding GoExportCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="VoiceReadPanel" Classes="surface">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h2" Text="{l:T '3. Changed something in VoiceAttack?'}" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.85"
+                                   Text="{l:T 'JoyPro compares its voice commands with the ones in VoiceAttack and shows every difference. You choose what to take over. Your own commands stay as they are.'}" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <Button x:Name="VoiceReadButton" Classes="icon" Tag="{StaticResource Icon.Import}" Content="{l:T 'Compare with VoiceAttack'}" Command="{Binding ReadVoiceBackCommand}" IsEnabled="{Binding HasVoiceRows}" />
+                            <Button Classes="icon" Tag="{StaticResource Icon.Folder}" Content="{l:T 'Choose a file...'}" Click="ChooseFileClicked" IsEnabled="{Binding HasVoiceRows}"
+                                    ToolTip.Tip="{l:T 'A profile you exported in VoiceAttack (.vap), or a copy of VoiceAttack.dat'}" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding VoiceReadStatus}" IsVisible="{Binding HasVoiceReadStatus}" TextWrapping="Wrap" />
+                        <ItemsControl x:Name="VoiceChangesList" ItemsSource="{Binding VoiceChanges}" IsVisible="{Binding HasVoiceChanges}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:VoiceChangeRow">
+                                    <Border Classes="sunken" Padding="10,6" Margin="0,0,0,4">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                            <CheckBox IsChecked="{Binding IsChosen}" IsEnabled="{Binding CanTick}" VerticalAlignment="Center" MinWidth="0" AutomationProperties.Name="{Binding Title}" />
+                                            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding WhatText}" TextWrapping="Wrap" />
+                                                <TextBlock Classes="caption" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <ComboBox Grid.Column="2" Width="230" ItemsSource="{Binding Relations}" SelectedItem="{Binding Relation}" IsVisible="{Binding IsNew}" VerticalAlignment="Center"
+                                                      PlaceholderText="{l:T 'Which action is it?'}" AutomationProperties.Name="{l:T 'Which action is it?'}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button x:Name="VoiceTakeButton" Classes="icon accent" Tag="{StaticResource Icon.Check}" Content="{Binding VoiceTakeText}" Command="{Binding TakeVoiceChangesCommand}" IsVisible="{Binding HasVoiceChanges}" IsEnabled="{Binding CanTakeVoiceChanges}" />
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="VoiceMovePanel" Classes="surface">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h2" Text="{l:T 'Another button for a VoiceAttack command'}" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.85"
+                                   Text="{l:T 'This works for your own commands too: pick the old button, press the new one, and JoyPro makes a file with the changed commands to import.'}" />
+                        <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding !HasVoiceMoveChoices}"
+                                   Text="{l:T 'JoyPro knows no button of VoiceAttack yet. Read them once in the settings under Devices.'}" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8">
+                            <ComboBox x:Name="VoiceMoveBox" MinWidth="300" ItemsSource="{Binding VoiceMoveChoices}" SelectedItem="{Binding VoiceMoveFrom}" IsVisible="{Binding HasVoiceMoveChoices}"
+                                      PlaceholderText="{l:T 'The old button'}" AutomationProperties.Name="{l:T 'The old button'}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ReservedInputRow">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding WhereText}" />
+                                            <TextBlock Classes="caption" Text="{Binding Item.Action}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button x:Name="VoiceMoveButton" Classes="icon" Tag="{StaticResource Icon.Record}" Content="{l:T 'Press the new button'}" Command="{Binding MoveVoiceButtonCommand}" IsVisible="{Binding HasVoiceMoveChoices}" />
+                            <Button Classes="icon" Tag="{StaticResource Icon.Cog}" Content="{l:T 'Buttons used by other programs'}" Command="{Binding OpenSettingsSectionCommand}" CommandParameter="devices" />
+                            <Button Classes="icon" Tag="{StaticResource Icon.FolderOpen}" Content="{l:T 'Show the file'}" Command="{Binding ShowVoiceFileCommand}" CommandParameter="moved" IsVisible="{Binding HasVoiceMovedFile}" />
+                        </WrapPanel>
+                        <StackPanel Spacing="4" IsVisible="{Binding VoiceMoveNeedsNumbers}">
+                            <TextBlock Classes="hint" TextWrapping="Wrap" Text="{l:T 'VoiceAttack numbers your devices. Choose the number of each device (VoiceAttack shows it under Options > Joystick Options).'}" />
+                            <ItemsControl ItemsSource="{Binding VoiceJoysticks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:VoiceJoystickRow">
+                                        <WrapPanel ItemSpacing="8" Margin="0,2">
+                                            <ComboBox Width="90" ItemsSource="{Binding Numbers}" SelectedItem="{Binding Number}" AutomationProperties.Name="{Binding Name}" />
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        </WrapPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <TextBlock Text="{Binding VoiceMoveStatus}" IsVisible="{Binding HasVoiceMoveStatus}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

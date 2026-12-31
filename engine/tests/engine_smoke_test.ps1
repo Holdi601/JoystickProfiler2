@@ -2624,7 +2624,8 @@ return diff
     try {
         $a3Scan = Run-Engine @("arma3", "scan", $a3Profile, "--text")
         Assert-True ($a3Scan.ExitCode -eq 0) "arma3 scan failed."
-        Assert-Match $a3Scan.Output "(?m)^Bindings Read:\s+5\s*$" "arma3 scan should read 5 bindings from the fixture."
+        # (scan lists the keys too; the import below takes them only with --include-keyboard)
+        Assert-Match $a3Scan.Output "(?m)^Bindings Read:\s+13\s*$" "arma3 scan should read 5 joystick bindings and 8 keys from the fixture."
         Assert-Match $a3Scan.Output "Axis\.HeliCyclicPitch <- Smoke Stick \{11111111-2222-3333-4444-555555555555\} JOY_Y" "arma3 scan should combine half axes into Axis.HeliCyclicPitch."
         Assert-Match $a3Scan.Output "AutoHover <- Smoke Stick \{11111111-2222-3333-4444-555555555555\} JOY_BTN10" "arma3 scan should decode joystick buttons (0-based codes)."
 
@@ -3386,7 +3387,7 @@ return diff
 
         $msScan = Run-Engine @("msfs2020", "scan", $msRemote, "--game-profile", "Sting", "--include-disconnected", "--text")
         Assert-True ($msScan.ExitCode -eq 0) "msfs scan failed."
-        Assert-Match $msScan.Output "(?m)^Bindings Read:\s+7\s*$" "msfs scan should read the 6 flight bindings and the camera bind of the 'Sting' profiles."
+        Assert-Match $msScan.Output "(?m)^Bindings Read:\s+8\s*$" "msfs scan should read the 6 flight bindings and the camera bind of the 'Sting' profiles, and the key of the keyboard profile (an import takes it only with --include-keyboard)."
         Assert-Match $msScan.Output "KEY_FLAPS_INCR <- Smoke Stick \{11111111-2222-3333-4444-555555555555\} JOY_BTN_POV1_U \+ Smoke Stick \{11111111-2222-3333-4444-555555555555\} JOY_BTN1" "msfs scan should decode hat codes and button combinations."
         Assert-Match $msScan.Output "KEY_THROTTLE_AXIS_SET_EX1 <- Smoke Throttle \{66666666-7777-8888-9999-000000000000\} JOY_SLIDER1" "msfs scan should decode slider codes without a connected device."
         Assert-Match $msScan.Output "KEY_CYCLE_PILOTVIEW_NEXT <- Smoke Stick" "msfs scan should read the camera bind (MODES context: the sim's General binds)."
@@ -3557,9 +3558,9 @@ return diff
     # $tempDir and $engineDir, and clean up what they change.
     # The parts that read real game catalogs (DB\<game>, CleanProfile) run only with the development game lists. A new
     # part that needs them goes into this list (check: it must pass in a checkout without EngineOnly_Runtime\DB\<game>).
-    $smokeNeedingGameData = @("aiallgames.ps1", "arma.ps1", "autoaddcorrection.ps1", "bms.ps1", "dbupdatefirststart.ps1", "elite.ps1", "grebels.ps1", "il2.ps1", "legacyids.ps1", "msfs.ps1", "multibind.ps1",
+    $smokeNeedingGameData = @("aiallgames.ps1", "arma.ps1", "armakeys.ps1", "autoaddcorrection.ps1", "bms.ps1", "dbupdatefirststart.ps1", "elite.ps1", "grebels.ps1", "il2.ps1", "keyboardmouse_1.ps1", "keyboardmouse_2.ps1", "keyboardmouse_3.ps1", "keyboardmouse_4.ps1", "keyboardmouse_5.ps1", "keyboardmouse_profile.ps1", "legacyids.ps1", "msfs.ps1", "msfsuserprofiles_keys.ps1", "multibind.ps1",
         "nlgroup.ps1", "nuclearoption.ps1", "progress.ps1", "reforger.ps1", "relationtransfer.ps1", "relationexpand.ps1", "autoexpand.ps1", "roundtrip.ps1", "relationassistant.ps1", "relationbuilder.ps1", "reservedinputs.ps1", "searchliteral.ps1", "searchranking.ps1", "suggestlearned.ps1", "autogroupown.ps1", "autogroupslots.ps1", "samebutton.ps1", "setupwizard.ps1", "autosetup.ps1", "autoassignmatrix.ps1", "sync.ps1",
-        "tinycombatarena.ps1", "vtolvr.ps1", "wardogs.ps1", "warthunder.ps1", "x4.ps1", "xplane.ps1")
+        "tinycombatarena.ps1", "vtolvr.ps1", "wardogs.ps1", "warthunder.ps1", "x4.ps1", "xplane.ps1", "xplanekeys.ps1")
     foreach ($gameSmoke in @(Get-ChildItem -Path (Join-Path $engineDir "tests\smoke") -Filter "*.ps1" -ErrorAction SilentlyContinue | Sort-Object Name)) {
         if ($smokeNeedingGameData -contains $gameSmoke.Name -and (Skip-WithoutGameData ("smoke\" + $gameSmoke.Name))) {
             continue

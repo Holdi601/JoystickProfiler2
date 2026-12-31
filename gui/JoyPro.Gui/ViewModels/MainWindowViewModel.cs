@@ -19,6 +19,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using JoyPro.Engine;
 using JoyPro.Gui.Models;
 using JoyPro.Gui.Services;
 using JoyPro.Logging;
@@ -171,6 +172,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         OnFfbProfileChanged();
         OnProfileDisplayChanged();
         OnHistoryProfileChanged();
+        OnVoiceProfileChanged();
         ApplyPathsOfProfile();
         if (persistUiFiles)
             _ = LoadExportMarksAsync();
@@ -1169,6 +1171,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         OnCockpitsStageChanged(value == UiStage.Cockpits);
         OnStatisticsStageChanged(value == UiStage.Statistics);
         OnReportsStageChanged(value == UiStage.Reports);
+        OnVoiceStageChanged(value == UiStage.VoiceCommands);
+        OnKeyboardStageChanged();
         OnComponentsStageChanged(value);
         UpdateAxisTuningMonitor();
         UpdateLiveInputMonitor();
@@ -1427,6 +1431,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     {
         if (value == null)
             return;
+        LayoutShowsKeyboard = false;
         // A weak match says where to pick the right model.
         LayoutSuggestStatus = LayoutTemplateMatchText(value);
         bool otherDevice = !string.Equals(layoutEditorContextDevice, (value.Device ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase);
@@ -5071,9 +5076,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     }
 
     // "binds set" for the relation with the device, input and behavior in the editor; true when the engine saved it.
-    private async Task<bool> SetBindFromEditorAsync(string target)
+    private async Task<bool> SetBindFromEditorAsync(string target, IReadOnlyList<string>? recordedArgs = null)
     {
-        List<string> args = ["binds", "set", target];
+        List<string> args = ["binds", "set", target, .. recordedArgs ?? []];
         if (!string.IsNullOrWhiteSpace(BindDeviceInput))
             args.AddRange(["--device", BindDeviceInput.Trim()]);
         if (!string.IsNullOrWhiteSpace(BindInputValue))
@@ -5306,6 +5311,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         RefreshSelectedModifierRelations();
         RefreshModifierValidationState();
         RebuildLayoutEditorModifierOptions();
+        OnBindsReloadedForKeyboard();
     }
 
     private (string Device, string Input) ResolveModifierPrimaryBinding(string modifierName)
@@ -5865,7 +5871,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             TimeoutMs = timeoutMs,
             WarmupMs = warmupMs,
             AxisThresholdPercent = thresholdPercent,
-            RecordReleaseOfHeldButtons = RecordReleaseOfHeldButtons
+            RecordReleaseOfHeldButtons = RecordReleaseOfHeldButtons,
+            IncludeKeyboard = RecordKeysAndMouse, KeysByPlace = true, IncludeMouse = RecordKeysAndMouse, KeyCombinations = true,
+            KeysCount = RecordedKeysCount, MouseCounts = RecordedMouseCounts
         };
 
         recordInputCts?.Dispose();
@@ -5874,10 +5882,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         try
         {
             IsRecordingInput = true;
+            BeginKeyRecording(axisMode, RecordKeysAndMouse, RecordKeysAndMouse);
             JoyProLog.Info("Record", "Record started for '" + target + "' (" + (axisMode ? "axis" : "button") + ", " +
                                      (SelectedBind?.HasBind == true ? "bound to " + SelectedBind.Device + " :: " + SelectedBind.Input : "unbound") + ")");
             RecordStatusText = axisMode
                 ? T("Recording axis... move one axis at least {0}%.", thresholdPercent.ToString(CultureInfo.InvariantCulture))
+                : RecordKeysAndMouse ? T("Recording... press a button of your device, a key (with Ctrl, Shift or Alt if you like) or a mouse button.")
                 : T("Recording button/POV... press the next control.");
             StatusText = T("Waiting for input...");
 
@@ -5887,7 +5897,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             {
                 RecordStatusText = axisMode
                     ? T("No axis moved far enough within {0} s (this relation is an axis: buttons do not count).", (timeoutMs / 1000.0).ToString("0.#", CultureInfo.InvariantCulture))
-                    : T("No button or hat pressed within {0} s.", (timeoutMs / 1000.0).ToString("0.#", CultureInfo.InvariantCulture));
+                    : T(RecordKeysAndMouse ? "Nothing pressed within {0} s." : "No button or hat pressed within {0} s.", (timeoutMs / 1000.0).ToString("0.#", CultureInfo.InvariantCulture));
                 if (!string.IsNullOrWhiteSpace(captureDiagnostics))
                     RecordStatusText += " | " + captureDiagnostics;
                 StatusText = T("Record timed out.");
@@ -5902,7 +5912,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             string captured = capture.Device + " :: " + capture.Input;
             // What the page says: the device's name as the list shows it (its alias), not the name with the instance GUID
             // (2.6.5 report); the log keeps the full name.
-            string capturedShown = DeviceLabelForStatus(capture.Device) + " " + capture.Input;
+            string capturedShown = DeviceLabelForStatus(capture.Device) + " " + RecordedInputText(capture.Device, capture.Input, capture.Modifiers);
 
             // Record binds: the input goes straight to the relation, as the page promises. When the selection moved
             // on while recording, the fields hold the input and Set Bind applies it.
@@ -5916,7 +5926,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             }
 
             RecordStatusText = T("Captured: {0}. Binding...", capturedShown);
-            bool bound = await SetBindFromEditorAsync(target);
+            bool bound = await SetBindFromEditorAsync(target, RecordedModifierArgs(capture, target));
             if (bound)
             {
                 RecordStatusText = WithReservedHint(T("Bound '{0}' to {1}.", target, capturedShown), capture.Device, capture.Input);
@@ -5944,6 +5954,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         finally
         {
             IsRecordingInput = false;
+            EndKeyRecording();
             recordInputCts?.Dispose();
             recordInputCts = null;
         }
@@ -5965,7 +5976,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         JoystickCaptureService.CaptureOptions options = new()
         {
             AxisMode = false,
-            IncludeKeyboard = true,
+            IncludeKeyboard = true, KeysByPlace = true, KeysCount = RecordedKeysCount,
             PreferredDevice = ModifierCreateDevice,
             TimeoutMs = timeoutMs,
             WarmupMs = warmupMs,
@@ -5979,6 +5990,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         try
         {
             IsRecordingInput = true;
+            BeginKeyRecording(axisMode: false, keys: true, mouse: false);
             RecordStatusText = T("Recording modifier input (keyboard or device)... press the next control.");
             StatusText = T("Waiting for modifier input...");
 
@@ -6032,6 +6044,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         finally
         {
             IsRecordingInput = false;
+            EndKeyRecording();
             recordInputCts?.Dispose();
             recordInputCts = null;
         }
@@ -7066,6 +7079,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         int devicesWithLayout = 0;
         foreach (string device in selectedDevices)
         {
+            if (AddKeyboardSheet(args, device))
+            {
+                devicesWithLayout++;
+                continue;
+            }
             string layoutPath = await ResolveCheatSheetLayoutAsync(device);
             if (layoutPath.Length == 0)
             {
@@ -7261,6 +7279,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         if (!string.IsNullOrWhiteSpace(ExportIl2Path))
             args.AddRange(["--path", ExportIl2Path.Trim()]);
         args.AddRange(["--mode", EffectiveExportMode]);
+        if (!WritesKeys("IL2Game"))
+            args.AddRange(["--include-keyboard", "false"]);
         args.AddRange(["--nuke-untouched-devices", ExportNukeUntouchedDevices ? "true" : "false"]);
         AddExportKeptDeviceArgs(args);
         return await RunEngineAsync(args, includeProfile: true, mutatesProfile: false, busyLabel: N("Exporting IL-2..."));
@@ -7326,7 +7346,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         args.AddRange(["--mode", EffectiveExportMode]);
         args.AddRange(["--keep-keyboard-defaults", ExportStarCitizenKeepKeyboardDefaults ? "true" : "false"]);
         args.AddRange(["--prefer-local-order", ExportStarCitizenPreferLocalOrder ? "true" : "false"]);
-        args.AddRange(["--include-keyboard", ImportStarCitizenIncludeKeyboard ? "true" : "false"]);
+        args.AddRange(["--include-keyboard", WritesKeys("StarCitizen") ? "true" : "false"]);
         args.AddRange(["--nuke-untouched-devices", ExportNukeUntouchedDevices ? "true" : "false"]);
         AddExportKeptDeviceArgs(args);
         return await RunEngineAsync(args, includeProfile: true, mutatesProfile: false, busyLabel: N("Exporting Star Citizen..."));
@@ -9029,6 +9049,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         foreach (string device in ParseCsv(LayoutDevicesCsv))
             candidates.Add(device);
 
+        // The keyboard and the mouse once the profile has a bind on them.
+        foreach (string device in AllBoundInputs().Select(b => b.Device.Trim()).Where(JoyPro.DeviceReference.KeyboardBoards.IsKeyboardOrMouse))
+            candidates.Add(device);
+
         return candidates
             .OrderBy(v => v, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -10431,7 +10455,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
         foreach (string raw in ParseCsv(ImportDevicesCsv))
             devices.Add(raw);
-        devices.Add("Keyboard"); // a name in the profile, not a text
+        devices.Add(DeviceKinds.Keyboard);
 
         ImportDeviceOptions.Clear();
         foreach (string device in devices.OrderBy(v => v, StringComparer.OrdinalIgnoreCase))
@@ -11371,7 +11395,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 devices.Add(device.Trim());
         }
 
-        devices.Add("Keyboard"); // a name in the profile, not a text
+        devices.Add(DeviceKinds.Keyboard);
+        devices.Add(DeviceKinds.Mouse);
 
         foreach (string input in DeviceInputsCatalog)
         {
@@ -12533,6 +12558,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 if (!string.IsNullOrWhiteSpace(device))
                     axisInputOptIns.Add(device.Trim());
             RecordReleaseOfHeldButtons = state.RecordReleaseOfHeldButtons;
+            RecordKeysAndMouse = state.RecordKeysAndMouse;
             HllvOodleAnswer = state.HllvOodleAnswer ?? string.Empty;
             HllvOodleFile = state.HllvOodleFile ?? string.Empty;
             if (!string.IsNullOrWhiteSpace(state.ThemeMode))
@@ -12632,6 +12658,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 ShowFollowJumpNote = ShowFollowInputNote,
                 AxisInputDevices = axisInputOptIns.OrderBy(d => d, StringComparer.OrdinalIgnoreCase).ToList(),
                 RecordReleaseOfHeldButtons = RecordReleaseOfHeldButtons,
+                RecordKeysAndMouse = RecordKeysAndMouse,
                 HllvOodleAnswer = HllvOodleAnswer,
                 HllvOodleFile = HllvOodleFile,
                 ThemeMode = ThemeMode,
@@ -12892,6 +12919,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
         // Record: releasing a button that rests pressed counts (off by default).
         public bool RecordReleaseOfHeldButtons { get; set; }
+
+        // Record: also takes keys and mouse buttons (off by default).
+        public bool RecordKeysAndMouse { get; set; }
 
         // Hell Let Loose: Vietnam may use another game's Oodle library: "yes", "no" or "" (not asked), and that file.
         public string HllvOodleAnswer { get; set; } = string.Empty;

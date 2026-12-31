@@ -52,10 +52,12 @@ public sealed partial class MainWindowViewModel
         PropertyChanged += OnExportSettingChanged;
         if (!persisted)
         {
+            SeedWriteKeys(exportSettings);
             InitializeImportSettings(persisted: false);
             return;
         }
         exportSettings = ExportSettingsStore.Load(ExportSettingsPath);
+        SeedWriteKeys(exportSettings);
         ApplyRememberedExportSettings();
         exportSettingsReady = true;
         // The import options are kept in the same file (MainWindowViewModel.ImportSettings.cs).
@@ -348,6 +350,10 @@ public sealed partial class MainWindowViewModel
                     RememberGameTick(game);
                     // The line above the tiles counts the ticks: keep it in step with the boxes.
                     ExportGamesStatus = ExportTilesStatus(ExportGames.Where(g => g.Installed).ToList());
+                }
+                else if (e.PropertyName == nameof(ExportGameItem.WritesKeys))
+                {
+                    SetWritesKeys(game.GameId, game.WritesKeys);
                 }
             };
             foreach (ExportPlaneItem plane in game.Planes)

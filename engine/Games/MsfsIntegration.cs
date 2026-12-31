@@ -16,7 +16,7 @@ namespace JoyPro.Engine.Games
     // (flight and general ones; menus, world map and developer tools stay the sim's, see IsManagedContext);
     // JoyPro's ownership data and backups live under %LOCALAPPDATA%\JoyPro2, never in the synced folder.
     // See docs/games/msfs.md.
-    internal sealed partial class MsfsIntegration : IGameIntegration, IGameImportReading, IGameDisconnectedDevices, IGameSimDefaults, IGameOwnershipTracking, IGameProfileSelection, IGameAircraftScope, IGameCatalogRefreshFiles, IGameCatalogTidy
+    internal sealed partial class MsfsIntegration : IGameIntegration, IGameImportReading, IGameDisconnectedDevices, IGameSimDefaults, IGameOwnershipTracking, IGameProfileSelection, IGameAircraftScope, IGameCatalogRefreshFiles, IGameCatalogTidy, IGameKeyList, IGameKeyRules, IGameKeySwitch
     {
         private readonly int sim;
 
@@ -132,8 +132,9 @@ namespace JoyPro.Engine.Games
         }
         public IReadOnlyList<string> ProcessNames { get { return sim == 2020 ? new[] { "FlightSimulator" } : new[] { "FlightSimulator2024" }; } }
         public bool SupportsCatalogRefresh { get { return true; } }
-        // Modifiers: buttons of the same device only.
-        public GameFeature KeyboardBinds { get { return GameFeature.No; } }
+        // Your own keyboard (and mouse) profile only, never a default one. Modifiers: buttons of the same device, for keys
+        // Shift, Ctrl and Alt.
+        public GameFeature KeyboardBinds { get { return GameFeature.Yes; } }
         public GameFeature ModifierBinds { get { return GameFeature.Partial; } }
 
         private const int FlagDigital = 2;
@@ -211,9 +212,9 @@ namespace JoyPro.Engine.Games
         // keep: drops profiles before the choice (import: devices that are not connected, so a skipped device gets no
         // "has N MSFS profiles" warning).
         private List<MsfsProfileFile> LoadSelectedProfiles(string configPath, List<string> errors, List<string> warnings, bool forImport = false, List<string> notes = null,
-                                                           Func<List<MsfsProfileFile>, List<MsfsProfileFile>> keep = null)
+                                                           Func<List<MsfsProfileFile>, List<MsfsProfileFile>> keep = null, List<MsfsProfileFile> keyProfiles = null)
         {
-            List<MsfsProfileFile> profiles = LoadProfiles(configPath, errors, warnings, forImport, notes);
+            List<MsfsProfileFile> profiles = LoadProfiles(configPath, errors, warnings, forImport, notes, keyProfiles);
             if (keep != null)
                 profiles = keep(profiles);
             // The user's own profile is the truth for its device and category: JoyPro's package preset of the same device
@@ -258,10 +259,16 @@ namespace JoyPro.Engine.Games
             if (!string.IsNullOrWhiteSpace(SelectedProfile))
             {
                 profiles = profiles.Where(p => string.Equals(p.FriendlyName, SelectedProfile, StringComparison.OrdinalIgnoreCase)).ToList();
-                if (profiles.Count == 0 && errors.Count == 0)
+                if (profiles.Count == 0 && errors.Count == 0 && !(keyProfiles != null && keyProfiles.Any(p => string.Equals(p.FriendlyName, SelectedProfile, StringComparison.OrdinalIgnoreCase))))
                     errors.Add("No MSFS profile named '" + SelectedProfile + "' in " + configPath + ".");
             }
 
+            return SelectPerSlot(profiles, activeRecords, forImport, warnings, notes);
+        }
+
+        // One profile per device and category (see LoadSelectedProfiles); import: every own profile the sim's records name.
+        private static List<MsfsProfileFile> SelectPerSlot(List<MsfsProfileFile> profiles, MsfsSimProfile activeRecords, bool forImport, List<string> warnings, List<string> notes)
+        {
             List<MsfsProfileFile> selected = new List<MsfsProfileFile>();
             foreach (IGrouping<string, MsfsProfileFile> group in profiles.GroupBy(p => (p.Source == MsfsProfileSourceKind.Package ? "package" : "user") + "|" + p.DeviceGuid.ToString() + "|" + p.CategoryKey))
             {
@@ -353,7 +360,8 @@ namespace JoyPro.Engine.Games
             }
         }
 
-        private List<MsfsProfileFile> LoadProfiles(string configPath, List<string> errors, List<string> warnings, bool forImport = false, List<string> notes = null)
+        // keyProfiles: gets the keyboard and mouse profiles found (null: they are only counted, as gamepads are).
+        private List<MsfsProfileFile> LoadProfiles(string configPath, List<string> errors, List<string> warnings, bool forImport = false, List<string> notes = null, List<MsfsProfileFile> keyProfiles = null)
         {
             List<KeyValuePair<string, MsfsProfileSourceKind>> files = new List<KeyValuePair<string, MsfsProfileSourceKind>>();
             // Store profiles: file -> (container, user folder of the save), for ownership and the sim's records.
@@ -450,15 +458,19 @@ namespace JoyPro.Engine.Games
                     (profile.HasDeviceGuid ? " {" + profile.DeviceGuid.ToString().ToUpperInvariant() + "}" : " (keyboard/mouse/gamepad)") + ", " +
                     (profile.CategoryKey.Length == 0 ? "no category" : profile.CategoryKey) + (profile.IsPreset ? ", preset" : string.Empty) + ", " +
                     profile.Actions.Count(a => a.Combos.Count > 0).ToString(CultureInfo.InvariantCulture) + " bound of " + profile.Actions.Count.ToString(CultureInfo.InvariantCulture) + " listed action(s)");
-                if (profile.HasDeviceGuid)
+                if (profile.KeyDevice != null && keyProfiles != null)
+                    keyProfiles.Add(profile);
+                else if (profile.HasDeviceGuid && profile.KeyDevice == null)
                     profiles.Add(profile);
                 else
                     keyboardOrPad++;
             }
             if (forImport && keyboardOrPad > 0 && notes != null)
-                notes.Add(keyboardOrPad.ToString(CultureInfo.InvariantCulture) + " MSFS keyboard, mouse or gamepad profile(s) not imported (JoyPro imports the binds of joystick devices).");
+                notes.Add(keyboardOrPad.ToString(CultureInfo.InvariantCulture) + (keyProfiles != null ? " MSFS gamepad profile(s) not imported (JoyPro imports the binds of joystick devices, the keyboard and the mouse)."
+                                                                                              : " MSFS keyboard, mouse or gamepad profile(s) not imported (JoyPro imports the binds of joystick devices)."));
+            // Only a keyboard or mouse profile: no error, the import says that there is none for a joystick.
             if (profiles.Count == 0 && errors.Count == 0)
-                errors.Add("No MSFS device profiles (with a joystick GUID) found in " + (userSources != null ? string.Join(", ", files.Select(f => Path.GetDirectoryName(f.Key)).Distinct(StringComparer.OrdinalIgnoreCase)) : configPath) + ".");
+                (keyProfiles != null && keyProfiles.Count > 0 ? warnings : errors).Add("No MSFS device profiles (with a joystick GUID) found in " + (userSources != null ? string.Join(", ", files.Select(f => Path.GetDirectoryName(f.Key)).Distinct(StringComparer.OrdinalIgnoreCase)) : configPath) + ".");
             return profiles;
         }
 
@@ -562,8 +574,9 @@ namespace JoyPro.Engine.Games
             GameScanResult result = new GameScanResult();
             bool simDefaults = UsesSimDefaults(configPath);
             List<string> loadErrors = simDefaults ? new List<string>() : result.Errors;
+            List<MsfsProfileFile> keyProfiles = LeaveKeysOut ? null : new List<MsfsProfileFile>();
             List<MsfsProfileFile> profiles = LoadSelectedProfiles(configPath, loadErrors, result.Warnings, ImportReading, result.Steps,
-                ImportReading ? (Func<List<MsfsProfileFile>, List<MsfsProfileFile>>)(all => WithoutDisconnectedDevices(all, devices, result)) : null);
+                ImportReading ? (Func<List<MsfsProfileFile>, List<MsfsProfileFile>>)(all => WithoutDisconnectedDevices(all, devices, result)) : null, keyProfiles);
             if (simDefaults)
             {
                 List<MsfsProfileFile> defaults = SimDefaultProfiles(profiles, devices, configPath, result);
@@ -649,6 +662,8 @@ namespace JoyPro.Engine.Games
                 }
             }
             result.Bindings.AddRange(MergePerAircraft(perAircraftBinds));
+            if (keyProfiles != null)
+                ReadKeys(configPath, keyProfiles, catalog, result);
             if (otherContexts > 0)
                 result.Steps.Add(otherContexts.ToString(CultureInfo.InvariantCulture) + " bind(s) in menu, world map and developer contexts left out (the sim's own navigation and debug binds).");
             if (unknown.Count > 0)
@@ -1074,8 +1089,8 @@ namespace JoyPro.Engine.Games
         {
             wanted = null;
             deviceGuid = Guid.Empty;
-            if (binding.IsKeyboard)
-                return "MSFS keyboard profiles are not written by JoyPro.";
+            if (binding.IsKeyOrMouse)
+                return EncodeKey(binding, action, out deviceGuid, out wanted);
             string name;
             Guid guid;
             if (!GameDeviceDirectory.TryParseJoyProName(binding.Device, out name, out guid))
@@ -1118,7 +1133,31 @@ namespace JoyPro.Engine.Games
             return string.Empty;
         }
 
+        // The joystick binds, then the keys (they reach the export only when the user switched the keyboard on).
         public GameIoResult Write(GameExportRequest request)
+        {
+            List<GameInputBinding> keys = request.Bindings.Where(b => b.IsKeyOrMouse).ToList();
+            if (keys.Count == 0)
+                return WriteJoysticks(request);
+            List<GameInputBinding> others = request.Bindings.Where(b => !b.IsKeyOrMouse).ToList();
+            GameIoResult result = MsfsUserProfiles.WgsFolderOf(request.ConfigPath) == null && !MsfsUserProfiles.IsStorePath(request.ConfigPath) && others.Count == 0
+                ? new GameIoResult() : WriteJoysticks(WithBindings(request, others));
+            if (result.Errors.Count == 0)
+                WriteKeys(WithBindings(request, keys), result);
+            return result;
+        }
+
+        private static GameExportRequest WithBindings(GameExportRequest request, List<GameInputBinding> bindings)
+        {
+            return new GameExportRequest
+            {
+                ConfigPath = request.ConfigPath, Mode = request.Mode, DryRun = request.DryRun, IncludeKeyboard = request.IncludeKeyboard, ReplaceGameKeys = request.ReplaceGameKeys,
+                KeyPlan = request.KeyPlan, GamePress = request.GamePress, WroteKey = request.WroteKey,
+                NukeUnusedDevices = request.NukeUnusedDevices, SettingsOnly = request.SettingsOnly, Catalog = request.Catalog, Devices = request.Devices, Bindings = bindings
+            };
+        }
+
+        private GameIoResult WriteJoysticks(GameExportRequest request)
         {
             GameIoResult result = new GameIoResult();
             // The Microsoft Store keeps the profiles in its save containers, which get new file names on every save
@@ -1809,7 +1848,11 @@ namespace JoyPro.Engine.Games
 
         public void RecordImport(string configPath, List<GameInputBinding> applied, GameDeviceDirectory devices, GameIoResult result)
         {
-            List<MsfsProfileFile> profiles = LoadSelectedProfiles(configPath, result.Errors, new List<string>(), ImportReading);
+            List<MsfsProfileFile> keyProfiles = applied.Any(b => b.IsKeyOrMouse) ? new List<MsfsProfileFile>() : null;
+            List<MsfsProfileFile> profiles = LoadSelectedProfiles(configPath, result.Errors, new List<string>(), ImportReading, null, null, keyProfiles);
+            // The keyboard's and mouse's only when keys were imported.
+            if (keyProfiles != null)
+                profiles.AddRange(SelectKeyProfiles(configPath, keyProfiles, ImportReading, new List<string>(), new List<string>()));
             GameCatalog catalog = GameCatalogStore.Load(this, result.Warnings);
             // The imported binds are JoyPro's in that profile (an export may replace them later). Store profiles get a
             // key by save and container: their blob gets a new file name on every save.
@@ -1824,7 +1867,7 @@ namespace JoyPro.Engine.Games
                     MsfsWanted wanted;
                     MsfsAction existing = profile.Find(binding.ActionId);
                     if (action != null && existing != null && Encode(binding, action, out guid, out wanted).Length == 0 && guid == profile.DeviceGuid &&
-                        existing.Combos.Any(c => c.Signature == wanted.Combo.Signature))
+                        existing.Combos.Any(c => binding.IsKeyOrMouse ? SameKeys(c, wanted.Combo) : c.Signature == wanted.Combo.Signature))
                     {
                         GameOwnershipStore.Add(owned, action.Id, wanted.Combo.Signature);
                         // The imported Sensitivity page is JoyPro's now: a later merge may change it.

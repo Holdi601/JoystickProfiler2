@@ -1804,7 +1804,7 @@ namespace JoyPro.Engine
             string device = (value ?? string.Empty).Trim();
             if (device.Length == 0)
                 return string.Empty;
-            if (string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase))
+            if (DeviceKinds.IsKeyOrMouse(device))
                 return string.Empty;
             return device;
         }

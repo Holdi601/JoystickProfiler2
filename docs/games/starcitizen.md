@@ -62,6 +62,8 @@ stay byte-identical:
   and input type) and release the game's bind on an input the profile gives another ship action: its rebind goes, or
   becomes `js1_ ` when the action has a default (so the default does not come back); an active default on that input
   gets `js1_ `. Merge-overwrite also takes a bound action's keyboard rebind away when the export includes the keyboard.
+- Mouse buttons and the wheel (`mo1_mouse4`, `mo1_mwheel_up`) go in and come back with the keyboard option. Star Citizen
+  has no input that mixes the keyboard or mouse with a stick: a key held with a stick button is named and left out.
 - Clean and nuke release only slots of connected devices; a slot whose device is not connected keeps its rebinds.
 An export of a profile without Star Citizen binds leaves actionmaps.xml as it is. [OBS 2026-10-10: a clean + nuke
 export with vJoy on js4 wrote 29 empty js1 rebinds; the game kept all 29 when it rewrote actionmaps.xml on exit]

@@ -293,6 +293,25 @@ try {
     Assert-Match $arpAgain.Output "nothing was written" ("a second reforger refresh-db must write nothing: " + $arpAgain.Output)
     Assert-True ([System.IO.File]::ReadAllText($arpCatalogPath) -eq $arpCatalog) "a second reforger refresh-db must leave the catalog byte-identical."
 
+    # The game's keys and mouse buttons (read only): the defaults, and the changed ones of InputUserSettings.conf.
+    $arpKeys = Run-Engine @("keys", "uses", "--with-defaults", "--game", "ArmaReforger", "--path", (Join-Path $arpPresets "JoyPro.conf"), "--text")
+    Assert-True ($arpKeys.ExitCode -eq 0) ("reforger keys failed: " + $arpKeys.Output)
+    Assert-Match $arpKeys.Output "HelicopterSmokeZeroing \(Smoke range up\) <- Keyboard PageUp \[current, default\] Helicopter fixed" ("reforger keys should name the function as the game does: " + $arpKeys.Output)
+    Assert-Match $arpKeys.Output "HelicopterSmokeFire \([^)]*\) <- Mouse MOUSE_BTN1 \[current, default\] Helicopter" ("reforger keys should hold mouse buttons: " + $arpKeys.Output)
+    $arpUser = Join-Path $arpDir "Documents\My Games\ArmaReforger\profile\.save\app1874880_user1\settings"
+    New-Item -Path $arpUser -ItemType Directory -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $arpUser "InputUserSettings.conf"), "ActionManager {`n Actions {`n  Action HelicopterSmokeFire {`n   InputSource InputSourceSum `"{0000000000000301}`" {`n    Sources {`n     InputSourceCombo `"{0000000000000302}`" {`n      Sources {`n       InputSourceValue `"{0000000000000303}`" {`n        Input `"keyboard:KC_LMENU`"`n       }`n       InputSourceValue `"{0000000000000304}`" {`n        Input `"keyboard:KC_NUMPAD5`"`n       }`n      }`n     }`n    }`n   }`n  }`n }`n}`n")
+    $arpChanged = Run-Engine @("keys", "uses", "--with-defaults", "--game", "ArmaReforger", "--path", (Join-Path $arpPresets "JoyPro.conf"), "--text")
+    Assert-Match $arpChanged.Output "HelicopterSmokeFire \([^)]*\) <- Keyboard LeftAlt \+ NumberPad5 \[current\]" ("reforger keys should read a changed key with its held key: " + $arpChanged.Output)
+    Assert-Match $arpChanged.Output "HelicopterSmokeFire \([^)]*\) <- Mouse MOUSE_BTN1 \[default\]" "the default of a changed key stays in the list as default."
+    Remove-Item -LiteralPath (Join-Path $arpUser "InputUserSettings.conf") -Force
+    # Keys are not written: how a preset's keys combine with the game's own is not known.
+    $arpKeyProfile = Join-Path $arpDir "keys.pr0file"
+    Run-Engine @("--profile", $arpKeyProfile, "relations", "add", "Smoke Key", "--button", "--node", "ArmaReforger:HelicopterSmokeFire", "--device", "Keyboard", "--input", "F5", "--text") | Out-Null
+    $arpKeyExport = Run-Engine @("--profile", $arpKeyProfile, "reforger", "export", (Join-Path $arpPresets "Keys.conf"), "--include-keyboard", "--text")
+    Assert-Match $arpKeyExport.Output "JoyPro does not write them" ("a reforger key must be refused with the reason: " + $arpKeyExport.Output)
+    if (Test-Path (Join-Path $arpPresets "Keys.conf")) { Assert-NotMatch ([System.IO.File]::ReadAllText((Join-Path $arpPresets "Keys.conf"))) "KC_F5" "a refused key must not reach the preset." }
+
     # The refreshed actions export with the filter of the game's own source and read back to their rows.
     $arpProfile = Join-Path $arpDir "refresh.pr0file"
     $arpStick = "Smoke Stick {11111111-2222-3333-4444-555555555555}"

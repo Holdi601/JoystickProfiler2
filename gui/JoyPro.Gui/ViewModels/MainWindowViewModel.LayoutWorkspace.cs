@@ -284,11 +284,14 @@ public sealed partial class MainWindowViewModel
         }
         RebuildLayoutBindCandidates();
         OnBindsReloadedForCallouts();
+        OnBindsReloadedForKeyboard();
     }
 
     // The input the Bind panel works on: the selected layout marker, or the selected input of the reference's part.
     private (string Input, string Modifier, string Label, bool Axis)? WorkspaceBindTarget()
     {
+        if (BindsOnKeyboard)
+            return KeyboardBindTarget();
         if (LayoutShowsLayoutFile)
         {
             LayoutEditorMarkerItem? marker = SelectedLayoutEditorMarker;
@@ -334,7 +337,7 @@ public sealed partial class MainWindowViewModel
     // The relation the profile has on an input of the workspace's device ("" = free).
     private string CurrentRelationOf(string input, string modifier)
     {
-        string device = ResolveLayoutEditorContextDevice();
+        string device = WorkspaceBindDevice();
         return device.Length == 0 || input.Length == 0 ? string.Empty : FindRelationBoundTo(device, input, modifier);
     }
 
@@ -555,7 +558,7 @@ public sealed partial class MainWindowViewModel
         string next = (relation ?? (picked.Length > 0 ? picked : left)).Trim();
         Log("[VisualAssign] Bind here: parameter='" + relation + "', list='" + picked + "', left='" + left + "' -> relation '" + next + "'; input " +
             (target is { } t0 ? "'" + t0.Input + "' modifiers '" + t0.Modifier + "' (" + (t0.Axis ? "axis" : "button") + ")" : "(none)") +
-            "; device '" + ResolveLayoutEditorContextDevice() + "'");
+            "; device '" + WorkspaceBindDevice() + "'");
         if (target is not { } t)
         {
             ReportVisualAssign(SelectedReferenceRow is { HasInput: false } row
@@ -616,7 +619,7 @@ public sealed partial class MainWindowViewModel
 
     private async Task AssignWorkspaceInputAsync((string Input, string Modifier, string Label, bool Axis) target, string next)
     {
-        string device = ResolveLayoutEditorContextDevice();
+        string device = WorkspaceBindDevice();
         if (device.Length == 0)
         {
             ReportVisualAssign(T("Pick the device first."), ok: false);
@@ -657,7 +660,7 @@ public sealed partial class MainWindowViewModel
             List<string> args = ["binds", "set", next, "--device", device, "--input", input, "--clear-modifiers"];
             // Every modifier of the combination ("Shift A+Shift B" = both held).
             foreach (string name in CalloutCombos.Split(modifier))
-                args.AddRange(["--modifier", name]);
+                args.AddRange(["--modifier", ModifierArgument(name)]);
             EngineCommandResult? set = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: "Binding " + next + "...");
             ok = set?.ExitCode == 0;
         }

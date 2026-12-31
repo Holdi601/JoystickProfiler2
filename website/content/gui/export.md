@@ -35,6 +35,24 @@ check: how many buttons are used twice and how many commands sit on two buttons;
 check's list) and **Game config backups**.
 :::
 
+:::layer beginner
+## Keys and mouse buttons
+
+Do you have binds on the keyboard or the mouse? JoyPro writes them only when you say so.
+
+1. Tick **Write keyboard and mouse binds** on the game's card.
+2. Does the game use one of your keys for something else? Then **Keys the game already uses** lists it.
+3. Choose for each one: the game keeps the key, your profile takes it, or the game's action moves to another key.
+
+You choose nothing? Then the game keeps its key and your bind is left out. DCS is the exception: there your bind takes the
+key, as always. All your other keys in the game stay.
+
+Mouse buttons go only into Star Citizen, IL-2 Great Battles, Arma 2 and 3, and Microsoft Flight Simulator. In the other
+games set them yourself; the export names them.
+
+Some games take no keys from JoyPro. Their card has no such tick; set these keys in the game.
+:::
+
 :::layer advanced
 ## Cards and remembered choices
 
@@ -232,3 +250,19 @@ remembered per profile.
 
 <!-- entry: SelectAllPlanesCommand -->
 In the **Aircraft...** list of a card: ticks every aircraft, so the export writes all of them (**None** unticks them).
+
+<!-- entry: bind:WritesKeys -->
+<!-- easy: Tick it to write your keys and mouse buttons too. -->
+**Write keyboard and mouse binds** on a game's card: an export then also writes the keys and mouse buttons of your
+profile. Your other keys in the game stay. JoyPro remembers it per game. Engine: `--include-keyboard`.
+
+<!-- entry: ChooseGameKeyCommand -->
+<!-- easy: Type a new key for the game, then press Move. -->
+**Move**: the game's action goes to the key you typed, and your bind gets the old key. A key that is in use already is
+refused with the reason. The games change with the next export. Engine: [[cli:keys choose]].
+
+<!-- entry: IgnoreGameKeyCommand -->
+Hides this line of the list, or shows it again. The export does the same as before. Engine: [[cli:keys ignore]].
+
+<!-- entry: bind:ShowIgnoredGameKeys -->
+Also lists the keys you hid. Hide or show each one with the button on its line; the export stays the same.

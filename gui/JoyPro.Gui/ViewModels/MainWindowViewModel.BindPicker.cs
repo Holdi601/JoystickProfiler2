@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using JoyPro.Engine;
 using JoyPro.DeviceReference;
 using JoyPro.Gui.Models;
 using JoyPro.Gui.Services;
@@ -117,7 +118,7 @@ public sealed partial class MainWindowViewModel
         BindDeviceChoice? match = device.Length == 0
             ? null
             : BindDeviceChoices.FirstOrDefault(c => string.Equals(c.Device, device, StringComparison.OrdinalIgnoreCase))
-              ?? BindDeviceChoices.FirstOrDefault(c => !c.IsKeyboard && SameDevice(c.Device, device));
+              ?? BindDeviceChoices.FirstOrDefault(c => !DeviceKinds.IsKeyOrMouse(c.Device) && SameDevice(c.Device, device));
         if (ReferenceEquals(match, SelectedBindDeviceChoice))
             return;
         syncingBindDeviceChoice = true;
@@ -138,7 +139,7 @@ public sealed partial class MainWindowViewModel
                                  ?? BindPickDevices().FirstOrDefault(d => SameDevice(d.Device, device));
         List<string> inputs = device.Length == 0
             ? []
-            : BuildBindInputChoices(info, string.Equals(device, KeyboardDevice, StringComparison.OrdinalIgnoreCase), SelectedBindIsAxis, keyboardKeyCatalog);
+            : BuildBindInputChoices(info, DeviceKinds.IsKeyboard(device), SelectedBindIsAxis, keyboardKeyCatalog, DeviceKinds.IsMouse(device));
         // The current bind's input stays visible (an input JoyPro does not list for the device, e.g. bound elsewhere).
         string current = (BindInputValue ?? string.Empty).Trim();
         if (current.Length > 0 && !inputs.Contains(current, StringComparer.OrdinalIgnoreCase) && BindInputMatchesKind(current, SelectedBindIsAxis))
@@ -157,7 +158,7 @@ public sealed partial class MainWindowViewModel
     private static bool BindInputMatchesKind(string input, bool axis)
     {
         bool isAxisToken = input.StartsWith("JOY_", StringComparison.OrdinalIgnoreCase) &&
-                           !input.StartsWith("JOY_BTN", StringComparison.OrdinalIgnoreCase);
+                           !input.StartsWith("JOY_BTN", StringComparison.OrdinalIgnoreCase) || MouseAxes.Contains(input, StringComparer.OrdinalIgnoreCase);
         return axis ? isAxisToken : !isAxisToken;
     }
 
@@ -220,8 +221,8 @@ public sealed partial class MainWindowViewModel
         }
 
         string current = (currentDevice ?? string.Empty).Trim();
-        bool currentIsKeyboard = string.Equals(current, KeyboardDevice, StringComparison.OrdinalIgnoreCase);
-        if (current.Length > 0 && !currentIsKeyboard && !fitting.Any(d => string.Equals(d.Device, current, StringComparison.OrdinalIgnoreCase)) &&
+        bool currentIsKeyboard = DeviceKinds.IsKeyboard(current);
+        if (current.Length > 0 && !DeviceKinds.IsKeyOrMouse(current) && !fitting.Any(d => string.Equals(d.Device, current, StringComparison.OrdinalIgnoreCase)) &&
             !fitting.Any(d => SameDevice(d.Device, current)))
             fitting.Add(new BindDeviceInputs { Device = current, Name = DeviceProbe.RemoveGuid(current) });
 
@@ -249,15 +250,23 @@ public sealed partial class MainWindowViewModel
         }
         choices = choices.OrderBy(c => c.Label, StringComparer.OrdinalIgnoreCase).ToList();
         if (!axis || currentIsKeyboard)
-            choices.Add(new BindDeviceChoice(KeyboardDevice, "Keyboard", isKeyboard: true));
+            choices.Add(new BindDeviceChoice(KeyboardDevice, T("Keyboard"), isKeyboard: true));
+        if (!axis || DeviceKinds.IsMouse(current))
+            choices.Add(new BindDeviceChoice(DeviceKinds.Mouse, T("Mouse"), isKeyboard: false));
         return choices;
     }
 
+    private static readonly string[] MouseAxes = ["MOUSE_X", "MOUSE_Y", "MOUSE_WHEEL"];
+    private static readonly string[] MouseButtons =
+        ["MOUSE_BTN1", "MOUSE_BTN2", "MOUSE_BTN3", "MOUSE_BTN4", "MOUSE_BTN5", "MOUSE_BTN6", "MOUSE_BTN7", "MOUSE_BTN8", "MOUSE_WHEEL_UP", "MOUSE_WHEEL_DOWN"];
+
     // The inputs of the picked device for the relation's kind. Unknown inputs (not connected): the usual axes, or
     // 32 buttons and one hat.
-    internal static List<string> BuildBindInputChoices(BindDeviceInputs? device, bool isKeyboard, bool axis, IReadOnlyList<string> keyboardKeys)
+    internal static List<string> BuildBindInputChoices(BindDeviceInputs? device, bool isKeyboard, bool axis, IReadOnlyList<string> keyboardKeys, bool isMouse = false)
     {
         List<string> inputs = [];
+        if (isMouse)
+            return axis ? [.. MouseAxes] : [.. MouseButtons];
         if (isKeyboard)
         {
             if (!axis)

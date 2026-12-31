@@ -213,7 +213,10 @@ namespace JoyPro.DeviceReference
                         foreach (RefDevice device in ParseFile(File.ReadAllText(file, Encoding.UTF8), file))
                         {
                             if (user)
+                            {
                                 device.Origin = "user";
+                                catalog.SeparateParts(device);
+                            }
                             catalog.Devices.RemoveAll(d => string.Equals(d.Id, device.Id, StringComparison.OrdinalIgnoreCase));
                             catalog.Devices.Add(device);
                         }
@@ -226,6 +229,39 @@ namespace JoyPro.DeviceReference
                 catalog.MergePhotos(DevicePhotoDb.PhotoFolderOf(folder));
             }
             return catalog;
+        }
+
+        // (2.8) A set of units that report as one device ("combines") once had the same control names in both units, so
+        // different knobs shared one number (UFC + HUD panel, FCU + EFIS). A definition the user saved of such a set gets
+        // the shipped set's names where it still has the old ones; its order is the one of the units.
+        private void SeparateParts(RefDevice own)
+        {
+            RefDevice shipped = Find(own.Id);
+            if (shipped == null || shipped.Combines.Count == 0)
+                return;
+            List<RefDevice> units = shipped.Combines.Select(Find).ToList();
+            if (units.Any(u => u == null))
+                return;
+            SeparateParts(own.Axes, shipped.Axes, units.SelectMany(u => u.Axes).ToList());
+            SeparateParts(own.Controls, shipped.Controls, units.SelectMany(u => u.Controls).ToList());
+        }
+
+        // The name without its numbers, and the label: the same in the unit and in the set.
+        public static string KindAndLabel(RefControl control)
+        {
+            return System.Text.RegularExpressions.Regex.Replace(control.Control, "[0-9]+", "#") + "|" + control.Label;
+        }
+
+        private static void SeparateParts(List<RefControl> own, List<RefControl> shipped, List<RefControl> units)
+        {
+            // (a set whose units come in another order, the F-15EX handles, never shared names)
+            if (units.Count != shipped.Count || !units.Select(KindAndLabel).SequenceEqual(shipped.Select(KindAndLabel)))
+                return;
+            for (int i = 0; i < Math.Min(own.Count, shipped.Count); i++)
+            {
+                if (string.Equals(own[i].Control, units[i].Control, StringComparison.OrdinalIgnoreCase))
+                    own[i].Control = shipped[i].Control;
+            }
         }
 
         // The photo folder a catalog uses instead of the shipped one (the GUI: a newer downloaded photo list,

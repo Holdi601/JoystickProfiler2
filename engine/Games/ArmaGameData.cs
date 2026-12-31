@@ -97,6 +97,24 @@ namespace JoyPro.Engine.Games
         // "CfgDefaultKeysPresets/Default/Mappings"); null when the config or the class is missing.
         public static List<string> ConfigEntryNames(byte[] config, string classPath)
         {
+            List<RapEntry> entries = ConfigClass(config, classPath);
+            return entries == null ? null : entries.Where(e => e.Type == 1 || e.Type == 2 || e.Type == 5).Select(e => e.Name).ToList();
+        }
+
+        // The arrays of one class with their values (int, float, long, string, List<object> for an array in an array).
+        public static Dictionary<string, List<object>> ConfigArrays(byte[] config, string classPath)
+        {
+            List<RapEntry> entries = ConfigClass(config, classPath);
+            if (entries == null)
+                return null;
+            Dictionary<string, List<object>> arrays = new Dictionary<string, List<object>>(StringComparer.OrdinalIgnoreCase);
+            foreach (RapEntry entry in entries.Where(e => e.Type == 2))
+                arrays[entry.Name] = entry.Values;
+            return arrays;
+        }
+
+        private static List<RapEntry> ConfigClass(byte[] config, string classPath)
+        {
             if (config == null || config.Length < 16 || config[0] != 0 || config[1] != (byte)'r' || config[2] != (byte)'a' || config[3] != (byte)'P')
                 return null;
             try
@@ -117,7 +135,7 @@ namespace JoyPro.Engine.Games
                         return null;
                     body = next;
                 }
-                return ReadClass(config, body).Where(e => e.Type == 1 || e.Type == 2 || e.Type == 5).Select(e => e.Name).ToList();
+                return ReadClass(config, body);
             }
             catch (Exception ex) when (ex is IndexOutOfRangeException || ex is ArgumentException || ex is FormatException)
             {
@@ -130,6 +148,7 @@ namespace JoyPro.Engine.Games
             public int Type;
             public string Name;
             public int Offset;
+            public List<object> Values;
         }
 
         private static List<RapEntry> ReadClass(byte[] b, int p)
@@ -164,7 +183,7 @@ namespace JoyPro.Engine.Games
                     }
                     case 2: // array
                         entry.Name = Z(b, ref p);
-                        SkipArray(b, ref p);
+                        entry.Values = ReadArray(b, ref p);
                         break;
                     case 3: // extern class
                     case 4: // delete
@@ -173,7 +192,7 @@ namespace JoyPro.Engine.Games
                     case 5: // array with a flag (+= / -=)
                         p += 4;
                         entry.Name = Z(b, ref p);
-                        SkipArray(b, ref p);
+                        entry.Values = ReadArray(b, ref p);
                         break;
                     default:
                         throw new FormatException("entry type " + type.ToString(CultureInfo.InvariantCulture));
@@ -183,23 +202,31 @@ namespace JoyPro.Engine.Games
             return entries;
         }
 
-        private static void SkipArray(byte[] b, ref int p)
+        private static List<object> ReadArray(byte[] b, ref int p)
         {
+            List<object> values = new List<object>();
             int count = CompressedInt(b, ref p);
             for (int i = 0; i < count; i++)
             {
                 int type = b[p++];
                 if (type == 0 || type == 4)
-                    Z(b, ref p);
+                    values.Add(Z(b, ref p));
                 else if (type == 1 || type == 2)
+                {
+                    values.Add(type == 1 ? (object)BitConverter.ToSingle(b, p) : BitConverter.ToInt32(b, p));
                     p += 4;
+                }
                 else if (type == 3)
-                    SkipArray(b, ref p);
+                    values.Add(ReadArray(b, ref p));
                 else if (type == 6)
+                {
+                    values.Add(BitConverter.ToInt64(b, p));
                     p += 8;
+                }
                 else
                     throw new FormatException("array element type " + type.ToString(CultureInfo.InvariantCulture));
             }
+            return values;
         }
 
         private static int CompressedInt(byte[] b, ref int p)

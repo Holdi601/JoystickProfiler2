@@ -367,6 +367,23 @@ namespace JoyPro.Engine
                         }
                     }
                 }
+                // Nor are the keys the user set in DCS: only the ones JoyPro wrote (they carry a relation) go.
+                if (keyboard)
+                {
+                    foreach (KeyValuePair<string, ActiveAction> own in ActiveOf(existingSection, new Dictionary<string, ActiveAction>()))
+                    {
+                        foreach (DiffAdded bind in own.Value.Binds.Where(b => string.IsNullOrWhiteSpace(b.RelationName)))
+                        {
+                            string signature = InputSignature(bind);
+                            HashSet<string> users;
+                            if (profileOnInput.TryGetValue(signature, out users) && !users.Contains(own.Key))
+                                continue;
+                            ActiveAction target = GetOrAdd(desired, own.Key, own.Value.Name);
+                            if (!target.Has(signature))
+                                target.Binds.Add(CloneAdded(bind));
+                        }
+                    }
+                }
                 return desired;
             }
 
@@ -483,7 +500,7 @@ namespace JoyPro.Engine
                 HashSet<string> actions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (KeyValuePair<string, DiffPayload> device in plane.Value)
                 {
-                    if (!includeKeyboard && string.Equals(device.Key, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (!includeKeyboard && DeviceKinds.IsKeyboard(device.Key))
                         continue;
                     foreach (KeyValuePair<string, DiffEntry> entry in device.Value.Axis)
                         if (entry.Value != null && entry.Value.Added.Count > 0)
@@ -501,7 +518,7 @@ namespace JoyPro.Engine
         private static List<string> ConnectedJoysticks(EngineDcsExportResult result)
         {
             return Games.GameDeviceDirectory.Discover(result.Warnings).Devices
-                .Where(d => d.Connected && !string.IsNullOrWhiteSpace(d.JoyProName) && !string.Equals(d.JoyProName.Trim(), "Keyboard", StringComparison.OrdinalIgnoreCase))
+                .Where(d => d.Connected && !string.IsNullOrWhiteSpace(d.JoyProName) && !DeviceKinds.IsKeyOrMouse(d.JoyProName))
                 .Select(d => d.JoyProName.Trim())
                 .ToList();
         }
@@ -567,7 +584,7 @@ namespace JoyPro.Engine
 
                 foreach (string device in targets)
                 {
-                    bool keyboard = string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase);
+                    bool keyboard = DeviceKinds.IsKeyboard(device);
                     string planeDir = Path.Combine(inputPath, plane.Key, keyboard ? "keyboard" : "joystick");
                     DeviceFiles files = ResolveDeviceFiles(planeDir, device, keyboard);
                     DiffPayload clean = LoadCleanProfile(plane.Key, keyboard, files.DcsDevice, cleanProfiles, result);

@@ -100,9 +100,9 @@ How JoyPro writes an axis: as **two halves**, the way the game's default profile
   `add` skips a bind whose input another action of the same vehicle uses (listed as a skipped multi-bind) and never
   frees a slot; `merge` frees the other action's slot on the profile's input (conflict) and keeps the action's bound
   slots (a bind that finds no free slot of its kind stays out, as in add); `merge-overwrite` = merge + the action's
-  other joystick slots (and keys with `--include-keyboard`) are freed and a bound slot takes the profile's input;
-  `clean` frees the flight slots of the devices the export writes (the joystick when it gets binds, the keyboard keys
-  when keys are exported).
+  other joystick slots are freed and a bound slot takes the profile's input; `clean` frees the joystick flight slots
+  when the joystick gets binds. Keys: only one the user gave to the profile is taken from another action, and only a key
+  JoyPro wrote is freed ([keyboard and mouse](../keyboard-and-mouse.md)).
 
 ## Automated survey (`BattlefieldJoystickSurvey.ps1 -Auto`, BattlefieldSurveyAuto.ps1)
 **Needs a reboot window:** vJoyConfig can answer with "You must restart your computer to apply these

@@ -52,6 +52,18 @@ public sealed class JoystickCaptureService : IJoystickCaptureService
     {
         public bool AxisMode { get; init; }
         public bool IncludeKeyboard { get; init; }
+        // Keys by their place on the keyboard (KeyRecording.cs) instead of by the letter Windows makes of them.
+        public bool KeysByPlace { get; init; }
+        // Also the mouse's buttons and wheel (needs KeysByPlace).
+        public bool IncludeMouse { get; init; }
+        // Nothing but the keyboard (and the mouse): no device is opened.
+        public bool OnlyKeys { get; init; }
+        // Ctrl, Shift and Alt held with a key or mouse button are its modifiers; alone they count when let go.
+        public bool KeyCombinations { get; init; }
+        // Asked for every key: false while the user types in a text box or another program has the focus.
+        public Func<bool>? KeysCount { get; init; }
+        // Asked for every mouse button: the click that presses a button of JoyPro is none to record.
+        public Func<string, bool>? MouseCounts { get; init; }
         public string PreferredDevice { get; init; } = string.Empty;
         public int TimeoutMs { get; init; } = 5000;
         public int WarmupMs { get; init; } = 300;
@@ -68,6 +80,8 @@ public sealed class JoystickCaptureService : IJoystickCaptureService
     {
         public string Device { get; init; } = string.Empty;
         public string Input { get; init; } = string.Empty;
+        // The Ctrl, Shift and Alt keys held with a key or mouse button (KeyCombinations).
+        public IReadOnlyList<string> Modifiers { get; init; } = [];
         public DateTimeOffset CapturedAtUtc { get; init; } = DateTimeOffset.UtcNow;
 
         public override string ToString()
@@ -105,10 +119,10 @@ public sealed class JoystickCaptureService : IJoystickCaptureService
         List<string> warnings = [];
         List<string> directInputDevices = DirectInputDeviceDiscovery.EnumerateConnectedDevices(warnings);
         // DirectInput for buttons, hats and axes (128 buttons, 8 axes incl. sliders, the names the profile uses).
-        List<DirectInputPollingDevice> directInputPollingDevices = CreateDirectInputPollingDevices(preferredDevice, warnings);
+        List<DirectInputPollingDevice> directInputPollingDevices = safeOptions.OnlyKeys ? [] : CreateDirectInputPollingDevices(preferredDevice, warnings);
 
         // WinMM only when DirectInput could not open a single device: it sees 32 buttons and 6 axes at most.
-        List<WinMmDevice> devices = directInputPollingDevices.Count == 0 ? EnumerateWinMmDevices() : [];
+        List<WinMmDevice> devices = directInputPollingDevices.Count == 0 && !safeOptions.OnlyKeys ? EnumerateWinMmDevices() : [];
         Dictionary<uint, string> resolvedDeviceNames = devices.ToDictionary(
             d => d.Id,
             d => ResolveBestDeviceName(d.ProductName, directInputDevices));
@@ -153,6 +167,10 @@ public sealed class JoystickCaptureService : IJoystickCaptureService
             ? CaptureKeyboardStates()
             : new Dictionary<int, bool>();
 
+        // Keys by place and the mouse come from raw input; where Windows refuses it the keys are read as before.
+        using IKeyMouseSource? keySource = includeKeyboard && safeOptions.KeysByPlace ? OpenKeyMouseSource(safeOptions.IncludeMouse) : null;
+        KeyPressTracker? keyTracker = keySource == null ? null : new KeyPressTracker(safeOptions.KeyCombinations, safeOptions.KeysCount, safeOptions.MouseCounts);
+
         Stopwatch clock = Stopwatch.StartNew();
         int ignoredButtons = 0;
         Dictionary<string, bool> axisIgnoreCache = new(StringComparer.OrdinalIgnoreCase);
@@ -163,7 +181,7 @@ public sealed class JoystickCaptureService : IJoystickCaptureService
             entry => entry.Key,
             entry => new RecordButtonTracker(PressedButtons(entry.Value.Buttons), [WinMmPovAngle(entry.Value.Pov)], allowRelease));
 
-        CaptureResult Found(string device, string input)
+        CaptureResult Found(string device, string input, IReadOnlyList<string>? modifiers = null)
         {
             LastDiagnostics = Diagnostics();
             JoyProLog.Info("Record", "Captured " + device + " :: " + input + " after " +
@@ -171,7 +189,8 @@ public sealed class JoystickCaptureService : IJoystickCaptureService
             return new CaptureResult
             {
                 Device = device,
-                Input = input
+                Input = input,
+                Modifiers = modifiers ?? []
             };
         }
 
@@ -182,10 +201,20 @@ public sealed class JoystickCaptureService : IJoystickCaptureService
                 cancellationToken.ThrowIfCancellationRequested();
                 bool armed = clock.ElapsedMilliseconds >= warmupMs;
 
-                if (includeKeyboard)
+                if (keySource != null)
+                {
+                    while (keySource.TryRead(out KeyMouseEvent keyEvent))
+                    {
+                        // The names of the profile (as an import writes them); the place stays the same.
+                        if (keyTracker!.Feed(keyEvent, armed) is { } press)
+                            return Found(press.Device, JoyPro.Engine.KeyboardKeyNames.IsKeyboard(press.Device) ? JoyPro.Engine.KeyboardKeyNames.ToDcs(press.Input) : press.Input,
+                                press.Modifiers.Select(JoyPro.Engine.KeyboardKeyNames.ToDcs).ToList());
+                    }
+                }
+                else if (includeKeyboard)
                 {
                     Dictionary<int, bool> currentKeyboardStates = CaptureKeyboardStates();
-                    if (armed && TryDetectKeyboardEdge(lastKeyboardStates, currentKeyboardStates, out string keyboardInput))
+                    if (armed && safeOptions.KeysCount?.Invoke() != false && TryDetectKeyboardEdge(lastKeyboardStates, currentKeyboardStates, out string keyboardInput))
                         return Found("Keyboard", keyboardInput);
 
                     lastKeyboardStates = currentKeyboardStates;
@@ -293,6 +322,9 @@ public sealed class JoystickCaptureService : IJoystickCaptureService
                 device.Dispose();
         }
     }
+
+    // Tests put their own events in.
+    internal Func<bool, IKeyMouseSource?> OpenKeyMouseSource { get; init; } = mouse => RawKeyMouseSource.TryOpen(mouse);
 
     private static bool IgnoresAxes(CaptureOptions options, Dictionary<string, bool> cache, string device)
     {

@@ -26,6 +26,26 @@ Three columns.
 - "Where JoyPro looks": catalog, JoyPro 1 folders, sources, layout file paths.
 - When the page opens, the first device (or the picked one) is shown at once.
 
+**Keyboard and mouse** (two buttons under the devices): instead of a picture the page shows a drawing of the keyboard or
+the mouse with a short name on every key.
+
+- States, each with a second cue besides its colour: your bind (filled, a bar at the lower edge), used by the game
+  (dashed edge), both (warning triangle), free. The legend counts them; "+2" on a key = two more binds with other keys held.
+- "While you hold": nothing, Ctrl, Shift, Alt and the profile's own modifiers (also on a stick), or every combination.
+- Size (full, without number block, 75 / 65 / 60 %), labels (the active Windows layout or a chosen one) and shape (ISO /
+  ANSI) are in the button at the top right and are kept in `ui-settings.json`.
+- Groups, games/aircraft and the search work as on the other pages: a game or aircraft filter shows only its binds, a
+  group filter and the search make the rest pale.
+- A click on a key opens the panel below: everything on the key, and the relation list to bind, move or unbind it, or to
+  add the key to a relation that keeps its stick (docs/multi-bind.md). The arrow keys go from key to key, Esc closes.
+- In a narrow window the arrow and number keys go below the letters; no text gets smaller than readable.
+- "Save picture..." saves what is shown as a PNG. The cheat sheets and the kneeboard offer Keyboard and Mouse as devices
+  when the profile has binds on them.
+- Code: `engine/DeviceReference/keyboards.json` (keys as rectangles, labels; made by `tools/keyboard/make_keyboards.py`),
+  `KeyboardBoards.cs`, `KeyboardSheet.cs` (states), `KeyboardPainter.cs` (the drawing, shared by the app and the engine),
+  `KeyboardViewModel.cs`, `KeyboardView.axaml`. The games' own keys come through `IGameKeySource`
+  (`Services/GameKeySource.cs`).
+
 **The picture** (middle): a toolbar, the canvas and a status bar.
 
 - Modes:

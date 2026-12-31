@@ -222,6 +222,8 @@ public sealed partial class MainWindowViewModel
         List<string> missing = [];
         foreach (string device in selectedDevices)
         {
+            if (AddKeyboardSheet(args, device))
+                continue;
             string layoutPath = await ResolveCheatSheetLayoutAsync(device);
             if (layoutPath.Length == 0)
             {

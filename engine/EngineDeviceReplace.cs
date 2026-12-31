@@ -240,7 +240,7 @@ namespace JoyPro.Engine
         private static bool IsKeyboardDevice(string device)
         {
             string d = (device ?? string.Empty).Trim();
-            return d.Length == 0 || string.Equals(d, "Keyboard", StringComparison.OrdinalIgnoreCase) || string.Equals(d, "Mouse", StringComparison.OrdinalIgnoreCase);
+            return d.Length == 0 || DeviceKinds.IsKeyOrMouse(d);
         }
 
         private static string BindInput(Bind bind)
@@ -369,6 +369,7 @@ namespace JoyPro.Engine
             ExchangeDeviceReferences(entry.OldDevice, entry.NewDevice);
             // (the PC's list of reserved inputs stays as it is: this runs by itself, also when a profile opens, and Undo only
             // brings the profile back; EngineReservedInputs.For finds a device that got a new ID by its name)
+            EngineVoice.FollowDevice(entry.OldDevice, entry.NewDevice, input => input);
             RememberProductGuid(entry.NewDevice, ConnectedDevice(directory, entry.NewDevice));
         }
 
@@ -1081,6 +1082,13 @@ namespace JoyPro.Engine
                 string target;
                 return map.TryGetValue(input, out target) ? target : string.Empty;
             }, plan.Warnings);
+            List<string> voice = EngineVoice.FollowDevice(plan.OldDevice, plan.NewDevice, input =>
+            {
+                string target;
+                return map.TryGetValue(input, out target) ? target : string.Empty;
+            });
+            if (voice.Count > 0)
+                steps.Add("Voice commands with a button on this device: " + string.Join(", ", voice) + ". Make a new file for VoiceAttack (Voice commands) and import it there.");
             foreach (ReplaceMapping m in reserved)
             {
                 bool done = moved.Any(i => i.Input == EngineReservedInputs.Normalize(m.OldInput));

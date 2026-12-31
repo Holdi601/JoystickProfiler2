@@ -120,7 +120,7 @@ namespace JoyPro.Engine
             List<SyncEntry> entries = ReadCurrent(game, location, null, readWarnings, readErrors, out scratch);
             state.GameFilesRead = true;
             state.GameBindCount = readErrors.Count == 0 ? entries.Count : 0;
-            Func<SyncEntry, bool> onStick = e => !e.IsKeyboard && !string.Equals(e.Device.Trim(), "Mouse", StringComparison.OrdinalIgnoreCase) && e.Device.Trim().Length > 0;
+            Func<SyncEntry, bool> onStick = e => !e.IsKeyboard && !DeviceKinds.IsMouse(e.Device) && e.Device.Trim().Length > 0;
             state.GameJoystickBindCount = readErrors.Count == 0 ? entries.Count(onStick) : 0;
             if (readErrors.Count == 0)
             {

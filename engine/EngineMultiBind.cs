@@ -121,12 +121,12 @@ namespace JoyPro.Engine
         public static Bind BindOf(Relation relation, Bind main, string device, string input)
         {
             if (main == null || (string.Equals((main.Joystick ?? string.Empty).Trim(), (device ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase) &&
-                                 string.Equals(InputOf(relation, main), (input ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase)))
+                                 SameInput(device, InputOf(relation, main), input)))
                 return main;
             foreach (Bind extra in ActiveExtras(relation))
             {
                 if (string.Equals((extra.Joystick ?? string.Empty).Trim(), (device ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(InputOf(relation, extra), (input ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase))
+                    SameInput(device, InputOf(relation, extra), input))
                     return extra;
             }
             return main;
@@ -183,6 +183,12 @@ namespace JoyPro.Engine
         public static string Press(Relation relation, Bind bind)
         {
             return Signature(relation, bind) + (bind != null && bind.doubleTap ? "|2" : string.Empty);
+        }
+
+        // Two inputs of one device (a keyboard key in any spelling).
+        private static bool SameInput(string device, string left, string right)
+        {
+            return string.Equals(KeyboardKeyNames.CanonicalInput(device, left), KeyboardKeyNames.CanonicalInput(device, right), StringComparison.OrdinalIgnoreCase);
         }
 
         // The signature of the physical input a bind presses (device, input, modifier keys).
@@ -260,6 +266,32 @@ namespace JoyPro.Engine
             return ExportSupport.All;
         }
 
+        // Games with one input per action whose file still has a slot of its own for each kind of device (joystick,
+        // keyboard, mouse): a stick button and a key of one relation both go in.
+        private static bool SlotPerDeviceKind(string gameId)
+        {
+            string id = (gameId ?? string.Empty).Trim();
+            return Starts(id, "StarCitizen") || Starts(id, "Battlefield") || Starts(id, "HLLVietnam");
+        }
+
+        // The binds of a relation a MainOnly game takes (main bind first): the main bind alone, or the first one of each
+        // device kind where the game has separate slots. Null entries stay (an export counts them as skipped).
+        public static List<Bind> TakenByMainOnly(string gameId, Relation relation, Bind main)
+        {
+            List<Bind> taken = new List<Bind> { main };
+            if (!SlotPerDeviceKind(gameId))
+                return taken;
+            HashSet<DeviceKind> kinds = new HashSet<DeviceKind>();
+            if (main != null && IsBound(relation, main))
+                kinds.Add(DeviceKinds.Of(main.Joystick));
+            foreach (Bind extra in Extras(relation).Where(b => IsBound(relation, b)))
+            {
+                if (kinds.Add(DeviceKinds.Of(extra.Joystick)))
+                    taken.Add(extra);
+            }
+            return taken;
+        }
+
         private static bool Starts(string id, string prefix)
         {
             return id.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
@@ -272,10 +304,10 @@ namespace JoyPro.Engine
                    ": several inputs per relation are switched off for this call (--multi-bind off or JOYPRO_MULTI_BIND=0).";
         }
 
-        // The warning per relation of a game that keeps one input per action: only the main bind is exported.
-        public static string LimitedNote(string gameName, string relationName, int dropped, string reason)
+        // The warning per relation of a game that keeps one input per action (or one per device kind): what stays out.
+        public static string LimitedNote(string gameName, string relationName, int dropped, string reason, int exported = 1)
         {
-            return gameName + " keeps " + reason + ": relation '" + relationName + "' was exported with its main input only; " + dropped +
+            return gameName + " keeps " + reason + ": relation '" + relationName + "' was exported with " + (exported > 1 ? "its first joystick, keyboard and mouse input" : "its main input only") + "; " + dropped +
                    " extra input(s) not written.";
         }
     }

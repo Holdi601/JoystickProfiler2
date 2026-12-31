@@ -22,6 +22,10 @@ namespace JoyPro.Engine
                 if (relation == null || relation.NODES == null || relation.NODES.Count == 0)
                     continue;
                 bool bound = IsBound(entry.Key, relation);
+                Bind mainBind;
+                if (!InternalDataManagement.AllBinds.TryGetValue(entry.Key, out mainBind))
+                    mainBind = relation.bind;
+                bool keys = bound && new[] { mainBind }.Concat(MultiBind.Extras(relation)).Any(b => b != null && DeviceKinds.IsKeyOrMouse(b.Joystick));
                 HashSet<string> countedGames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 HashSet<string> countedPlanes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (RelationItem node in relation.NODES)
@@ -31,7 +35,7 @@ namespace JoyPro.Engine
                     string gameId = GameIdOf(node.Game);
                     if (!games.TryGetValue(gameId, out EngineProfileGame game))
                     {
-                        game = new EngineProfileGame { GameId = gameId, Name = DisplayNameOf(gameId), Exporter = ExporterOf(gameId) };
+                        game = new EngineProfileGame { GameId = gameId, Name = DisplayNameOf(gameId), Exporter = ExporterOf(gameId), TakesKeys = TakesKeysOf(gameId) };
                         games[gameId] = game;
                         planes[gameId] = new Dictionary<string, EngineProfilePlane>(StringComparer.OrdinalIgnoreCase);
                     }
@@ -40,6 +44,8 @@ namespace JoyPro.Engine
                         game.Relations++;
                         if (bound)
                             game.Bound++;
+                        if (keys)
+                            game.KeyBinds++;
                     }
                     if (!gameId.Equals("DCS", StringComparison.OrdinalIgnoreCase))
                         continue;
@@ -122,6 +128,13 @@ namespace JoyPro.Engine
             return GameRegistry.TryResolve(gameId, out integration) ? "registry" : "none";
         }
 
+        // Games whose files hold no keys for actions (Ace Combat, Reforger ...) take none.
+        private static bool TakesKeysOf(string gameId)
+        {
+            IGameIntegration integration;
+            return !GameRegistry.TryResolve(gameId, out integration) ? ExporterOf(gameId) != "none" : integration.KeyboardBinds != GameFeature.No;
+        }
+
         public static string ToText(EngineProfileGamesResult result)
         {
             StringBuilder sb = new StringBuilder();
@@ -154,6 +167,10 @@ namespace JoyPro.Engine
         public string Exporter { get; set; }
         public int Relations { get; set; }
         public int Bound { get; set; }
+        // Relations with a key or mouse button on any of their inputs.
+        public int KeyBinds { get; set; }
+        // An export of the game can write keys or mouse buttons.
+        public bool TakesKeys { get; set; }
         // Found on this PC or set by the user (engine games installs); exports to other games are refused.
         public bool Installed { get; set; }
         public string InstallPath { get; set; }

@@ -126,7 +126,7 @@ Every mode works on flight actions only and on the slots of connected joysticks.
 |---|---|
 | **Only add** | A bind goes only into a free place. A bind whose input another flight action uses is not written and gets a mark "Not written to the game". |
 | **Update, keep the game's binds** | The place of another flight action on an input you use is released. Your bind goes into a free place first, so an action you moved keeps its old input while a place is free. |
-| **Update, my profile wins** | As above, and every action you bind loses its other places on your joysticks (the keyboard only with the keyboard option). |
+| **Update, my profile wins** | As above, and every action you bind loses its other places on your joysticks (of the keyboard, only keys JoyPro wrote itself). |
 | **Replace on my devices** | On the devices you write, every flight place that holds a bind of that device and is not in your profile is emptied (`{NoDevice}`; an axis also gets Inverted 0 and Deadzone 0). |
 | **+ Also clear my other devices** | The same for the flight places of connected joysticks the export does not use. |
 

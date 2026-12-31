@@ -40,8 +40,8 @@ stay, and only free buttons get new jobs. See
   and inverts. The game's own default joystick binds on js1 come in too, so an export later does not lose them.
 - **Relations**: one relation is one function in every game. "Landing gear" can be the same switch in Star Citizen,
   DCS and Elite Dangerous.
-- **Export**: JoyPro edits `actionmaps.xml` in place. On-foot, vehicle and menu binds, mouse and gamepad binds stay as
-  they are.
+- **Export**: JoyPro edits `actionmaps.xml` in place. On-foot, vehicle and menu binds and gamepad binds stay as they
+  are.
 
 ## Import your Star Citizen binds
 
@@ -109,7 +109,7 @@ the file holds (0.87 shows as 0.88); the game keeps the exact value.
 | `actionmaps.xml.jpbak`, `attributes.xml.jpbak` | copies from before the first write of an export, plus JoyPro's versioned backup store |
 
 The export edits `actionmaps.xml` in place: only ship rebinds and the axis settings of the axis rebinds JoyPro writes
-change. Other action maps, mouse and gamepad rebinds, activation modes, modifiers, other option groups and device
+change. Other action maps, gamepad rebinds, activation modes, modifiers, other option groups and device
 options stay byte for byte. A profile without Star Citizen binds leaves the file as it is.
 
 ## The joystick slots
@@ -134,7 +134,7 @@ Every mode changes only ship actions. On-foot, vehicle and menu maps stay byte f
 |---|---|
 | **Only add** | No game bind changes. An action whose joystick slot already holds a rebind or an active default keeps it. A bind on an input another ship action uses is not written and gets a mark "Not written to the game". |
 | **Update, keep the game's binds** | Your input goes into the action's joystick slot (Star Citizen has one per action and input type). A game bind on an input you give another ship action is released: its rebind goes, or becomes an empty `js1_ ` when the action has a default, so the default does not come back. |
-| **Update, my profile wins** | As above; with the keyboard option an action you bind also loses its keyboard rebind. |
+| **Update, my profile wins** | As above; an action you bind also loses the key JoyPro wrote for it before. |
 | **Replace on my devices** | The written devices keep only your ship binds. With a device on js1, the game's js1 defaults your profile does not have are switched off. |
 | **+ Also clear my other devices** | Connected devices without binds in your profile lose their ship binds; js1's defaults are switched off when js1 is not used. |
 
@@ -160,7 +160,7 @@ Replace + Also clear, leaves `actionmaps.xml` as it was.
 - On-foot, ground vehicle and menu binds (Star Citizen's ground vehicles count as their own vehicle class).
 - Devices that are not connected: they keep their slot and their rebinds.
 - The import's ignored devices and the vJoy device JoyPro tunnels into.
-- Mouse and gamepad binds; the keyboard unless you export keyboard binds.
+- Gamepad binds, and every key and mouse button your profile does not use.
 - Activation modes, modifiers, other option groups and device options.
 
 ## Ships, curves, game settings

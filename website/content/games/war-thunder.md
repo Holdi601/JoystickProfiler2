@@ -123,7 +123,7 @@ Only cataloged aircraft and helicopter controls count. A conflict is another of 
 |---|---|
 | **Only add** | A shortcut is written only when no other aircraft or helicopter control uses that input; it never removes a block or replaces a bound axis. Skipped binds get a mark "Not written to the game". |
 | **Update, keep the game's binds** | Your shortcuts go in beside the control's other shortcuts; only conflicts are removed (an axis of another control on your axis gets `axisId -1`). |
-| **Update, my profile wins** | As above, and a control you bind loses its other shortcuts on connected devices the game lists (keyboard only with the keyboard option). |
+| **Update, my profile wins** | As above, and a control you bind loses its other shortcuts on connected devices the game lists (of the keyboard, only keys JoyPro wrote itself). |
 | **Replace on my devices** | As above, and the other aircraft and helicopter shortcuts and axes of the written devices are released. |
 | **+ Also clear my other devices** | The same for connected devices without binds in your profile. |
 

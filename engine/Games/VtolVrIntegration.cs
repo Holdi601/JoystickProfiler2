@@ -246,10 +246,8 @@ namespace JoyPro.Engine.Games
                     file = ByojFile.Empty();
                 }
 
-                // "My profile wins" only: clean clears the devices it writes and leaves the others alone, as in every game
-                // (the keyboard counts as written when the seat gets keys of the profile).
+                // "My profile wins" only: clean clears the devices it writes and leaves the others alone, as in every game.
                 bool overwrite = request.Mode == GameExportMode.MergeOverwrite;
-                bool keyboardOverwrite = overwrite || (request.Mode == GameExportMode.Clean && wantedKeyboard[seat].Count > 0);
                 List<ByojJoystickBinding> wanted = wantedJoystick[seat];
                 // The targets the profile binds in this seat (joystick and keyboard): "my profile wins" takes their other
                 // inputs away.
@@ -326,15 +324,13 @@ namespace JoyPro.Engine.Games
                     }
                 }
 
-                // Keyboard: the same rules on key + modifier key. "My profile wins" takes keys of the profile's targets
-                // away only when the export includes the keyboard.
+                // Keyboard: the rule of all games (ReleasesKey) on key + modifier key.
                 List<ByojKeyboardBinding> keyboard = file.Keyboard.ToList();
                 List<ByojKeyboardBinding> wantedKeys = wantedKeyboard[seat];
                 if (request.Mode != GameExportMode.Add)
                 {
                     keyboard.RemoveAll(k => !wantedKeys.Any(w => w.KeyId == k.KeyId) &&
-                        (wantedKeys.Any(w => w.Target != k.Target && w.Key == k.Key && w.ModifierKey == k.ModifierKey) ||
-                         (keyboardOverwrite && request.IncludeKeyboard && profileTargets.Contains(k.Target))));
+                                            ReleasesKey(request, k, wantedKeys.Any(w => w.Target != k.Target && w.Key == k.Key && w.ModifierKey == k.ModifierKey)));
                 }
                 foreach (ByojKeyboardBinding want in wantedKeys)
                 {
@@ -757,7 +753,7 @@ namespace JoyPro.Engine.Games
         {
             reason = string.Empty;
             string[] parts = (reformer ?? string.Empty).Split('§');
-            if (parts.Length < 3 || string.Equals(parts[1], "Keyboard", StringComparison.OrdinalIgnoreCase))
+            if (parts.Length < 3 || DeviceKinds.IsKeyboard(parts[1]))
             {
                 reason = "BYOJoystick modifiers are joystick buttons; a keyboard modifier on a joystick bind is not possible.";
                 return null;
@@ -767,6 +763,15 @@ namespace JoyPro.Engine.Games
             if (result == null)
                 reason = "modifier: " + reason;
             return result;
+        }
+
+        private static bool ReleasesKey(GameExportRequest request, ByojKeyboardBinding bind, bool conflict)
+        {
+            string key;
+            string modifier = null;
+            if (!UnityKeys.TryToJoyPro(bind.Key, out key) || (bind.ModifierKey != "None" && !UnityKeys.TryToJoyPro(bind.ModifierKey, out modifier)))
+                return false;
+            return request.ReleasesKey(bind.Target, DeviceKinds.Keyboard, key, modifier == null ? null : new[] { Il2LegacyInput.KeyboardReformer(modifier) }, conflict);
         }
 
         private static ByojKeyboardBinding ToKeyboard(GameInputBinding binding, out string reason)
@@ -782,7 +787,7 @@ namespace JoyPro.Engine.Games
             if (binding.Reformers != null && binding.Reformers.Count > 0)
             {
                 string[] parts = binding.Reformers[0].Split('§');
-                if (binding.Reformers.Count > 1 || parts.Length < 3 || !string.Equals(parts[1], "Keyboard", StringComparison.OrdinalIgnoreCase) ||
+                if (binding.Reformers.Count > 1 || parts.Length < 3 || !DeviceKinds.IsKeyboard(parts[1]) ||
                     !UnityKeys.TryFromJoyPro(parts[2], out modifier))
                 {
                     reason = "BYOJoystick keyboard binds take one keyboard modifier.";
@@ -1008,7 +1013,7 @@ namespace JoyPro.Engine.Games
                 map["F" + i.ToString(CultureInfo.InvariantCulture)] = "F" + i.ToString(CultureInfo.InvariantCulture);
             string[,] pairs =
             {
-                { "Space", "Space" }, { "Return", "Return" }, { "Escape", "Escape" }, { "Tab", "Tab" }, { "Back", "Backspace" },
+                { "Space", "Space" }, { "Return", "Return" }, { "Escape", "Escape" }, { "Tab", "Tab" }, { "Backspace", "Backspace" },
                 { "LeftShift", "LeftShift" }, { "RightShift", "RightShift" }, { "LeftControl", "LeftControl" }, { "RightControl", "RightControl" },
                 { "LeftAlt", "LeftAlt" }, { "RightAlt", "RightAlt" }, { "UpArrow", "UpArrow" }, { "DownArrow", "DownArrow" },
                 { "LeftArrow", "LeftArrow" }, { "RightArrow", "RightArrow" }, { "Insert", "Insert" }, { "Delete", "Delete" },
@@ -1026,7 +1031,7 @@ namespace JoyPro.Engine.Games
 
         public static bool TryFromJoyPro(string joyProKey, out string unityKey)
         {
-            return ToUnity.TryGetValue((joyProKey ?? string.Empty).Trim(), out unityKey);
+            return KeyboardKeyNames.TryLookup(ToUnity, joyProKey, out unityKey);
         }
 
         public static bool TryToJoyPro(string unityKey, out string joyProKey)

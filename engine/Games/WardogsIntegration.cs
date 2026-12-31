@@ -12,7 +12,7 @@ namespace JoyPro.Engine.Games
     // Several field names are obfuscated hashes, so fields are located relative to readable anchors
     // (see docs/games/wardogs.md). Only lines of that section change, plus the HOTAS switches of
     // [/Script/WDGame.WDUserSettings] (Enable HOTAS, Self-Centering Collective; engine ffb set --device * --game Wardogs).
-    internal sealed class WardogsIntegration : IGameIntegration, IGameSettingsExport, IGameSettingsReader
+    internal sealed class WardogsIntegration : IGameIntegration, IGameSettingsExport, IGameSettingsReader, IGameKeyList
     {
         public string SettingsGame { get { return WardogsGameSettings.Game; } }
 
@@ -42,6 +42,12 @@ namespace JoyPro.Engine.Games
             if (File.Exists(path))
                 paths.Add(path);
             return paths;
+        }
+
+        // Read only: JoyPro does not write keys here (ValidateBinding).
+        public List<GameKeyUse> ReadGameKeys(string configPath, GameCatalog catalog, List<string> warnings)
+        {
+            return WardogsKeys.Read(configPath, warnings);
         }
 
         public GameScanResult Read(string configPath, GameCatalog catalog, GameDeviceDirectory devices)
@@ -395,8 +401,8 @@ namespace JoyPro.Engine.Games
 
         private static string ValidateBinding(GameInputBinding binding, GameCatalog catalog)
         {
-            if (binding.IsKeyboard)
-                return "WARDOGS joystick binds cannot use the keyboard.";
+            if (binding.IsKeyOrMouse)
+                return "WARDOGS keeps its keys and mouse buttons in two files, and which one it follows is not known, so JoyPro does not write them. Set the key in the game's controls.";
             if (binding.Reformers != null && binding.Reformers.Count > 0)
                 return "WARDOGS has no joystick modifiers.";
 

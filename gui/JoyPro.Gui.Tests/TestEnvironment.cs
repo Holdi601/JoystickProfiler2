@@ -28,6 +28,8 @@ internal static class TestEnvironment
     internal static void Initialize()
     {
         ExternalProcess.Start = _ => null;
+        // VoiceAttack on this PC does not add its page to the bar of the tests.
+        VoiceAttackInstall.IsFound = () => false;
         // No test and no engine a test starts lists or opens the controllers of this PC; only the opt-in vJoy tests do.
         if (Environment.GetEnvironmentVariable("JOYPRO_RECORD_VJOY") != "1")
             Environment.SetEnvironmentVariable("JOYPRO_TEST_NO_CONTROLLERS", "1");

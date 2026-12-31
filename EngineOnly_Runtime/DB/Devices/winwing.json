@@ -12513,19 +12513,19 @@
      "label": "COMM 2 channel knob"
     },
     {
-     "control": "panel.axis.1",
+     "control": "panel.axis.6",
      "label": "BRT"
     },
     {
-     "control": "panel.axis.2",
+     "control": "panel.axis.7",
      "label": "AOA"
     },
     {
-     "control": "panel.axis.3",
+     "control": "panel.axis.8",
      "label": "BLK LVL"
     },
     {
-     "control": "panel.axis.4",
+     "control": "panel.axis.9",
      "label": "BAL"
     }
    ],
@@ -12735,17 +12735,17 @@
      "type": "latched"
     },
     {
-     "control": "panel.selector.1.pos.1",
+     "control": "panel.selector.2.pos.1",
      "label": "NORM",
      "type": "latched"
     },
     {
-     "control": "panel.selector.1.pos.2",
+     "control": "panel.selector.2.pos.2",
      "label": "REJ 1",
      "type": "latched"
     },
     {
-     "control": "panel.selector.1.pos.3",
+     "control": "panel.selector.2.pos.3",
      "label": "REJ 2",
      "type": "latched"
     },
@@ -12866,19 +12866,19 @@
      "label": "COMM 2 channel knob (axis mode)"
     },
     {
-     "control": "panel.axis.1",
+     "control": "panel.axis.6",
      "label": "BRT"
     },
     {
-     "control": "panel.axis.2",
+     "control": "panel.axis.7",
      "label": "AOA"
     },
     {
-     "control": "panel.axis.3",
+     "control": "panel.axis.8",
      "label": "BLK LVL"
     },
     {
-     "control": "panel.axis.4",
+     "control": "panel.axis.9",
      "label": "BAL"
     }
    ],
@@ -13094,17 +13094,17 @@
      "type": "momentary"
     },
     {
-     "control": "panel.selector.1.pos.1",
+     "control": "panel.selector.2.pos.1",
      "label": "NORM",
      "type": "latched"
     },
     {
-     "control": "panel.selector.1.pos.2",
+     "control": "panel.selector.2.pos.2",
      "label": "REJ 1",
      "type": "latched"
     },
     {
-     "control": "panel.selector.1.pos.3",
+     "control": "panel.selector.2.pos.3",
      "label": "REJ 2",
      "type": "latched"
     },
@@ -13384,181 +13384,181 @@
     },
     {
      "input": "JOY_BTN33",
-     "control": "panel.button.1",
+     "control": "panel.button.15",
      "label": "FD",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN34",
-     "control": "panel.button.2",
+     "control": "panel.button.16",
      "label": "LS",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN35",
-     "control": "panel.button.3",
+     "control": "panel.button.17",
      "label": "CSTR",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN36",
-     "control": "panel.button.4",
+     "control": "panel.button.18",
      "label": "WPT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN37",
-     "control": "panel.button.5",
+     "control": "panel.button.19",
      "label": "VOR.D",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN38",
-     "control": "panel.button.6",
+     "control": "panel.button.20",
      "label": "NDB",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN39",
-     "control": "panel.button.7",
+     "control": "panel.button.21",
      "label": "ARPT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN40",
-     "control": "panel.encoder.1.press",
+     "control": "panel.encoder.5.press",
      "label": "BARO STD PUSH",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN41",
-     "control": "panel.button.8",
+     "control": "panel.button.22",
      "label": "BARO STD PULL",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN42",
-     "control": "panel.encoder.1.ccw",
+     "control": "panel.encoder.5.ccw",
      "label": "BARO -",
      "type": "rotary"
     },
     {
      "input": "JOY_BTN43",
-     "control": "panel.encoder.1.cw",
+     "control": "panel.encoder.5.cw",
      "label": "BARO +",
      "type": "rotary"
     },
     {
      "input": "JOY_BTN44",
-     "control": "panel.selector.1.pos.1",
+     "control": "panel.selector.2.pos.1",
      "label": "in Hg",
      "type": "latched"
     },
     {
      "input": "JOY_BTN45",
-     "control": "panel.selector.1.pos.2",
+     "control": "panel.selector.2.pos.2",
      "label": "h Pa",
      "type": "latched"
     },
     {
      "input": "JOY_BTN46",
-     "control": "panel.selector.2.pos.1",
+     "control": "panel.selector.3.pos.1",
      "label": "ND MODE LS",
      "type": "latched"
     },
     {
      "input": "JOY_BTN47",
-     "control": "panel.selector.2.pos.2",
+     "control": "panel.selector.3.pos.2",
      "label": "ND MODE VOR",
      "type": "latched"
     },
     {
      "input": "JOY_BTN48",
-     "control": "panel.selector.2.pos.3",
+     "control": "panel.selector.3.pos.3",
      "label": "ND MODE NAV",
      "type": "latched"
     },
     {
      "input": "JOY_BTN49",
-     "control": "panel.selector.2.pos.4",
+     "control": "panel.selector.3.pos.4",
      "label": "ND MODE ARC",
      "type": "latched"
     },
     {
      "input": "JOY_BTN50",
-     "control": "panel.selector.2.pos.5",
+     "control": "panel.selector.3.pos.5",
      "label": "ND MODE PLAN",
      "type": "latched"
     },
     {
      "input": "JOY_BTN51",
-     "control": "panel.selector.3.pos.1",
+     "control": "panel.selector.4.pos.1",
      "label": "ND RANGE 10",
      "type": "latched"
     },
     {
      "input": "JOY_BTN52",
-     "control": "panel.selector.3.pos.2",
+     "control": "panel.selector.4.pos.2",
      "label": "ND RANGE 20",
      "type": "latched"
     },
     {
      "input": "JOY_BTN53",
-     "control": "panel.selector.3.pos.3",
+     "control": "panel.selector.4.pos.3",
      "label": "ND RANGE 40",
      "type": "latched"
     },
     {
      "input": "JOY_BTN54",
-     "control": "panel.selector.3.pos.4",
+     "control": "panel.selector.4.pos.4",
      "label": "ND RANGE 80",
      "type": "latched"
     },
     {
      "input": "JOY_BTN55",
-     "control": "panel.selector.3.pos.5",
+     "control": "panel.selector.4.pos.5",
      "label": "ND RANGE 160",
      "type": "latched"
     },
     {
      "input": "JOY_BTN56",
-     "control": "panel.selector.3.pos.6",
+     "control": "panel.selector.4.pos.6",
      "label": "ND RANGE 320",
      "type": "latched"
     },
     {
      "input": "JOY_BTN57",
-     "control": "panel.selector.4.pos.1",
+     "control": "panel.selector.5.pos.1",
      "label": "NAV 1 ADF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN58",
-     "control": "panel.selector.4.pos.2",
+     "control": "panel.selector.5.pos.2",
      "label": "NAV 1 OFF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN59",
-     "control": "panel.selector.4.pos.3",
+     "control": "panel.selector.5.pos.3",
      "label": "NAV 1 VOR",
      "type": "latched"
     },
     {
      "input": "JOY_BTN60",
-     "control": "panel.selector.5.pos.1",
+     "control": "panel.selector.6.pos.1",
      "label": "NAV 2 ADF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN61",
-     "control": "panel.selector.5.pos.2",
+     "control": "panel.selector.6.pos.2",
      "label": "NAV 2 OFF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN62",
-     "control": "panel.selector.5.pos.3",
+     "control": "panel.selector.6.pos.3",
      "label": "NAV 2 VOR",
      "type": "latched"
     }
@@ -13778,181 +13778,181 @@
     },
     {
      "input": "JOY_BTN65",
-     "control": "panel.button.1",
+     "control": "panel.button.15",
      "label": "FD",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN66",
-     "control": "panel.button.2",
+     "control": "panel.button.16",
      "label": "LS",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN67",
-     "control": "panel.button.3",
+     "control": "panel.button.17",
      "label": "CSTR",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN68",
-     "control": "panel.button.4",
+     "control": "panel.button.18",
      "label": "WPT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN69",
-     "control": "panel.button.5",
+     "control": "panel.button.19",
      "label": "VOR.D",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN70",
-     "control": "panel.button.6",
+     "control": "panel.button.20",
      "label": "NDB",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN71",
-     "control": "panel.button.7",
+     "control": "panel.button.21",
      "label": "ARPT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN72",
-     "control": "panel.encoder.1.press",
+     "control": "panel.encoder.5.press",
      "label": "BARO STD PUSH",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN73",
-     "control": "panel.button.8",
+     "control": "panel.button.22",
      "label": "BARO STD PULL",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN74",
-     "control": "panel.encoder.1.ccw",
+     "control": "panel.encoder.5.ccw",
      "label": "BARO -",
      "type": "rotary"
     },
     {
      "input": "JOY_BTN75",
-     "control": "panel.encoder.1.cw",
+     "control": "panel.encoder.5.cw",
      "label": "BARO +",
      "type": "rotary"
     },
     {
      "input": "JOY_BTN76",
-     "control": "panel.selector.1.pos.1",
+     "control": "panel.selector.2.pos.1",
      "label": "in Hg",
      "type": "latched"
     },
     {
      "input": "JOY_BTN77",
-     "control": "panel.selector.1.pos.2",
+     "control": "panel.selector.2.pos.2",
      "label": "h Pa",
      "type": "latched"
     },
     {
      "input": "JOY_BTN78",
-     "control": "panel.selector.2.pos.1",
+     "control": "panel.selector.3.pos.1",
      "label": "ND MODE LS",
      "type": "latched"
     },
     {
      "input": "JOY_BTN79",
-     "control": "panel.selector.2.pos.2",
+     "control": "panel.selector.3.pos.2",
      "label": "ND MODE VOR",
      "type": "latched"
     },
     {
      "input": "JOY_BTN80",
-     "control": "panel.selector.2.pos.3",
+     "control": "panel.selector.3.pos.3",
      "label": "ND MODE NAV",
      "type": "latched"
     },
     {
      "input": "JOY_BTN81",
-     "control": "panel.selector.2.pos.4",
+     "control": "panel.selector.3.pos.4",
      "label": "ND MODE ARC",
      "type": "latched"
     },
     {
      "input": "JOY_BTN82",
-     "control": "panel.selector.2.pos.5",
+     "control": "panel.selector.3.pos.5",
      "label": "ND MODE PLAN",
      "type": "latched"
     },
     {
      "input": "JOY_BTN83",
-     "control": "panel.selector.3.pos.1",
+     "control": "panel.selector.4.pos.1",
      "label": "ND RANGE 10",
      "type": "latched"
     },
     {
      "input": "JOY_BTN84",
-     "control": "panel.selector.3.pos.2",
+     "control": "panel.selector.4.pos.2",
      "label": "ND RANGE 20",
      "type": "latched"
     },
     {
      "input": "JOY_BTN85",
-     "control": "panel.selector.3.pos.3",
+     "control": "panel.selector.4.pos.3",
      "label": "ND RANGE 40",
      "type": "latched"
     },
     {
      "input": "JOY_BTN86",
-     "control": "panel.selector.3.pos.4",
+     "control": "panel.selector.4.pos.4",
      "label": "ND RANGE 80",
      "type": "latched"
     },
     {
      "input": "JOY_BTN87",
-     "control": "panel.selector.3.pos.5",
+     "control": "panel.selector.4.pos.5",
      "label": "ND RANGE 160",
      "type": "latched"
     },
     {
      "input": "JOY_BTN88",
-     "control": "panel.selector.3.pos.6",
+     "control": "panel.selector.4.pos.6",
      "label": "ND RANGE 320",
      "type": "latched"
     },
     {
      "input": "JOY_BTN89",
-     "control": "panel.selector.4.pos.1",
+     "control": "panel.selector.5.pos.1",
      "label": "NAV 1 VOR",
      "type": "latched"
     },
     {
      "input": "JOY_BTN90",
-     "control": "panel.selector.4.pos.2",
+     "control": "panel.selector.5.pos.2",
      "label": "NAV 1 OFF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN91",
-     "control": "panel.selector.4.pos.3",
+     "control": "panel.selector.5.pos.3",
      "label": "NAV 1 ADF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN92",
-     "control": "panel.selector.5.pos.1",
+     "control": "panel.selector.6.pos.1",
      "label": "NAV 2 VOR",
      "type": "latched"
     },
     {
      "input": "JOY_BTN93",
-     "control": "panel.selector.5.pos.2",
+     "control": "panel.selector.6.pos.2",
      "label": "NAV 2 OFF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN94",
-     "control": "panel.selector.5.pos.3",
+     "control": "panel.selector.6.pos.3",
      "label": "NAV 2 ADF",
      "type": "latched"
     }
@@ -14173,361 +14173,361 @@
     },
     {
      "input": "JOY_BTN33",
-     "control": "panel.button.1",
+     "control": "panel.button.15",
      "label": "FD",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN34",
-     "control": "panel.button.2",
+     "control": "panel.button.16",
      "label": "LS",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN35",
-     "control": "panel.button.3",
+     "control": "panel.button.17",
      "label": "CSTR",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN36",
-     "control": "panel.button.4",
+     "control": "panel.button.18",
      "label": "WPT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN37",
-     "control": "panel.button.5",
+     "control": "panel.button.19",
      "label": "VOR.D",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN38",
-     "control": "panel.button.6",
+     "control": "panel.button.20",
      "label": "NDB",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN39",
-     "control": "panel.button.7",
+     "control": "panel.button.21",
      "label": "ARPT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN40",
-     "control": "panel.encoder.1.press",
+     "control": "panel.encoder.5.press",
      "label": "BARO STD PUSH",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN41",
-     "control": "panel.button.8",
+     "control": "panel.button.22",
      "label": "BARO STD PULL",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN42",
-     "control": "panel.encoder.1.ccw",
+     "control": "panel.encoder.5.ccw",
      "label": "BARO -",
      "type": "rotary"
     },
     {
      "input": "JOY_BTN43",
-     "control": "panel.encoder.1.cw",
+     "control": "panel.encoder.5.cw",
      "label": "BARO +",
      "type": "rotary"
     },
     {
      "input": "JOY_BTN44",
-     "control": "panel.selector.1.pos.1",
+     "control": "panel.selector.2.pos.1",
      "label": "in Hg",
      "type": "latched"
     },
     {
      "input": "JOY_BTN45",
-     "control": "panel.selector.1.pos.2",
+     "control": "panel.selector.2.pos.2",
      "label": "h Pa",
      "type": "latched"
     },
     {
      "input": "JOY_BTN46",
-     "control": "panel.selector.2.pos.1",
+     "control": "panel.selector.3.pos.1",
      "label": "ND MODE LS",
      "type": "latched"
     },
     {
      "input": "JOY_BTN47",
-     "control": "panel.selector.2.pos.2",
+     "control": "panel.selector.3.pos.2",
      "label": "ND MODE VOR",
      "type": "latched"
     },
     {
      "input": "JOY_BTN48",
-     "control": "panel.selector.2.pos.3",
+     "control": "panel.selector.3.pos.3",
      "label": "ND MODE NAV",
      "type": "latched"
     },
     {
      "input": "JOY_BTN49",
-     "control": "panel.selector.2.pos.4",
+     "control": "panel.selector.3.pos.4",
      "label": "ND MODE ARC",
      "type": "latched"
     },
     {
      "input": "JOY_BTN50",
-     "control": "panel.selector.2.pos.5",
+     "control": "panel.selector.3.pos.5",
      "label": "ND MODE PLAN",
      "type": "latched"
     },
     {
      "input": "JOY_BTN51",
-     "control": "panel.selector.3.pos.1",
+     "control": "panel.selector.4.pos.1",
      "label": "ND RANGE 10",
      "type": "latched"
     },
     {
      "input": "JOY_BTN52",
-     "control": "panel.selector.3.pos.2",
+     "control": "panel.selector.4.pos.2",
      "label": "ND RANGE 20",
      "type": "latched"
     },
     {
      "input": "JOY_BTN53",
-     "control": "panel.selector.3.pos.3",
+     "control": "panel.selector.4.pos.3",
      "label": "ND RANGE 40",
      "type": "latched"
     },
     {
      "input": "JOY_BTN54",
-     "control": "panel.selector.3.pos.4",
+     "control": "panel.selector.4.pos.4",
      "label": "ND RANGE 80",
      "type": "latched"
     },
     {
      "input": "JOY_BTN55",
-     "control": "panel.selector.3.pos.5",
+     "control": "panel.selector.4.pos.5",
      "label": "ND RANGE 160",
      "type": "latched"
     },
     {
      "input": "JOY_BTN56",
-     "control": "panel.selector.3.pos.6",
+     "control": "panel.selector.4.pos.6",
      "label": "ND RANGE 320",
      "type": "latched"
     },
     {
      "input": "JOY_BTN57",
-     "control": "panel.selector.4.pos.1",
+     "control": "panel.selector.5.pos.1",
      "label": "NAV 1 ADF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN58",
-     "control": "panel.selector.4.pos.2",
+     "control": "panel.selector.5.pos.2",
      "label": "NAV 1 OFF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN59",
-     "control": "panel.selector.4.pos.3",
+     "control": "panel.selector.5.pos.3",
      "label": "NAV 1 VOR",
      "type": "latched"
     },
     {
      "input": "JOY_BTN60",
-     "control": "panel.selector.5.pos.1",
+     "control": "panel.selector.6.pos.1",
      "label": "NAV 2 ADF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN61",
-     "control": "panel.selector.5.pos.2",
+     "control": "panel.selector.6.pos.2",
      "label": "NAV 2 OFF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN62",
-     "control": "panel.selector.5.pos.3",
+     "control": "panel.selector.6.pos.3",
      "label": "NAV 2 VOR",
      "type": "latched"
     },
     {
      "input": "JOY_BTN65",
-     "control": "panel.button.1",
+     "control": "panel.button.23",
      "label": "FD",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN66",
-     "control": "panel.button.2",
+     "control": "panel.button.24",
      "label": "LS",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN67",
-     "control": "panel.button.3",
+     "control": "panel.button.25",
      "label": "CSTR",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN68",
-     "control": "panel.button.4",
+     "control": "panel.button.26",
      "label": "WPT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN69",
-     "control": "panel.button.5",
+     "control": "panel.button.27",
      "label": "VOR.D",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN70",
-     "control": "panel.button.6",
+     "control": "panel.button.28",
      "label": "NDB",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN71",
-     "control": "panel.button.7",
+     "control": "panel.button.29",
      "label": "ARPT",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN72",
-     "control": "panel.encoder.1.press",
+     "control": "panel.encoder.6.press",
      "label": "BARO STD PUSH",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN73",
-     "control": "panel.button.8",
+     "control": "panel.button.30",
      "label": "BARO STD PULL",
      "type": "momentary"
     },
     {
      "input": "JOY_BTN74",
-     "control": "panel.encoder.1.ccw",
+     "control": "panel.encoder.6.ccw",
      "label": "BARO -",
      "type": "rotary"
     },
     {
      "input": "JOY_BTN75",
-     "control": "panel.encoder.1.cw",
+     "control": "panel.encoder.6.cw",
      "label": "BARO +",
      "type": "rotary"
     },
     {
      "input": "JOY_BTN76",
-     "control": "panel.selector.1.pos.1",
+     "control": "panel.selector.7.pos.1",
      "label": "in Hg",
      "type": "latched"
     },
     {
      "input": "JOY_BTN77",
-     "control": "panel.selector.1.pos.2",
+     "control": "panel.selector.7.pos.2",
      "label": "h Pa",
      "type": "latched"
     },
     {
      "input": "JOY_BTN78",
-     "control": "panel.selector.2.pos.1",
+     "control": "panel.selector.8.pos.1",
      "label": "ND MODE LS",
      "type": "latched"
     },
     {
      "input": "JOY_BTN79",
-     "control": "panel.selector.2.pos.2",
+     "control": "panel.selector.8.pos.2",
      "label": "ND MODE VOR",
      "type": "latched"
     },
     {
      "input": "JOY_BTN80",
-     "control": "panel.selector.2.pos.3",
+     "control": "panel.selector.8.pos.3",
      "label": "ND MODE NAV",
      "type": "latched"
     },
     {
      "input": "JOY_BTN81",
-     "control": "panel.selector.2.pos.4",
+     "control": "panel.selector.8.pos.4",
      "label": "ND MODE ARC",
      "type": "latched"
     },
     {
      "input": "JOY_BTN82",
-     "control": "panel.selector.2.pos.5",
+     "control": "panel.selector.8.pos.5",
      "label": "ND MODE PLAN",
      "type": "latched"
     },
     {
      "input": "JOY_BTN83",
-     "control": "panel.selector.3.pos.1",
+     "control": "panel.selector.9.pos.1",
      "label": "ND RANGE 10",
      "type": "latched"
     },
     {
      "input": "JOY_BTN84",
-     "control": "panel.selector.3.pos.2",
+     "control": "panel.selector.9.pos.2",
      "label": "ND RANGE 20",
      "type": "latched"
     },
     {
      "input": "JOY_BTN85",
-     "control": "panel.selector.3.pos.3",
+     "control": "panel.selector.9.pos.3",
      "label": "ND RANGE 40",
      "type": "latched"
     },
     {
      "input": "JOY_BTN86",
-     "control": "panel.selector.3.pos.4",
+     "control": "panel.selector.9.pos.4",
      "label": "ND RANGE 80",
      "type": "latched"
     },
     {
      "input": "JOY_BTN87",
-     "control": "panel.selector.3.pos.5",
+     "control": "panel.selector.9.pos.5",
      "label": "ND RANGE 160",
      "type": "latched"
     },
     {
      "input": "JOY_BTN88",
-     "control": "panel.selector.3.pos.6",
+     "control": "panel.selector.9.pos.6",
      "label": "ND RANGE 320",
      "type": "latched"
     },
     {
      "input": "JOY_BTN89",
-     "control": "panel.selector.4.pos.1",
+     "control": "panel.selector.10.pos.1",
      "label": "NAV 1 VOR",
      "type": "latched"
     },
     {
      "input": "JOY_BTN90",
-     "control": "panel.selector.4.pos.2",
+     "control": "panel.selector.10.pos.2",
      "label": "NAV 1 OFF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN91",
-     "control": "panel.selector.4.pos.3",
+     "control": "panel.selector.10.pos.3",
      "label": "NAV 1 ADF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN92",
-     "control": "panel.selector.5.pos.1",
+     "control": "panel.selector.11.pos.1",
      "label": "NAV 2 VOR",
      "type": "latched"
     },
     {
      "input": "JOY_BTN93",
-     "control": "panel.selector.5.pos.2",
+     "control": "panel.selector.11.pos.2",
      "label": "NAV 2 OFF",
      "type": "latched"
     },
     {
      "input": "JOY_BTN94",
-     "control": "panel.selector.5.pos.3",
+     "control": "panel.selector.11.pos.3",
      "label": "NAV 2 ADF",
      "type": "latched"
     }

@@ -33,7 +33,11 @@ return§Return
 enter§Return
 back§Backspace
 oem_102§Oem102
-sysrq§ScrollLock
+sysrq§PrintScreen
+scroll§ScrollLock
+capital§CapsLock
+prior§PageUp
+next§PageDown
 0§D0
 1§D1
 2§D2

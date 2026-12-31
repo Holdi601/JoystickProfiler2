@@ -122,3 +122,16 @@ Rewrite only lines matching `^key<FlightAction>\[\]=\{...\};$`. In each: remove 
 In-game check (25/25 on 2026-10-10; watcher run 2026-10-11: 29/30): `tools\e2e\games\Arma3Settings.ps1` (stages prime / prepare / launch / check / restore; test profile `JoyProE2E`; main menu > Options > Controls only, arma3_x64.exe without BattlEye).
 
 Samples: https://github.com/Florian-DELRIEU/Arma (Florian.Arma3Profile), https://github.com/ademirt/Arma3, https://github.com/teef22/Arma3_profile_stub.
+
+## Keyboard and mouse (since 2.8)
+`--include-keyboard` on import and export, `engine keys uses --game Arma3` (`ArmaProfileIntegration.Keys.cs`). An action takes any number of keys.
+
+- Read: single keys, a key or mouse button with one held key, wheel steps. Left alone and never written: double taps, mouse clicks (`+0x80`), mouse movement, head tracking, XInput.
+- Combinations [OBS, a real 2.22 profile]: key with key `held << 24 | 0x130000 | DIK` (LCtrl+W = 0x1D130011), key with mouse button `held << 24 | 0x110000 | b` (+0x80 click), key with wheel `held << 24 | 0x100004 / 5`; right Ctrl gives negative numbers. Any key can be the held one. The old form `held << 24 | DIK` is read and stays when the key does not change.
+- Wheel: `0x100004` up, `0x100005` down [OBS]. Mouse buttons `0x10000 + b`, b = 0..7.
+- Written: only the lines of cataloged actions the profile binds. In them only the keys JoyPro wrote or took over on import are replaced (list in `<profile>.joypro.json`); a key the user added in the game stays. No export mode clears other keys.
+- **A missing line means the game uses its defaults.** When JoyPro adds the line it writes the default keys too; they come from the installed game's config (`CfgDefaultKeysPresets >> Default >> Mappings`). When they cannot be read, the key is refused with the reason.
+- A key another function has in the same aircraft: without `--replace-game-keys` the bind stays out and is listed; with it that function loses the key and is listed. A function outside JoyPro's list never loses a key. Actions the game itself lets share a key (gear up / down, auto-hover on / off, map open / close ...) are no conflict.
+- Where a key works: helicopter, plane or both from the catalog; on foot, cars, boats, cameras and Zeus are not in an aircraft and no conflict. The groups are from the Arma 3 config, class `UserActionsConflictGroups` (`ActionGroups`, `Exceptions`) [OBS 2.22 `bin.pbo`].
+- Defaults in the config are codes, sums as text (`"256+0x11"`, `"(0x00100000 + 4)"`) and pairs `{held, input}`; `"STICK_..."` texts are joystick defaults [OBS].
+- Checked on a copy of a real profile (53 keys and mouse buttons of flight actions): import and export again leaves it byte-identical. Not checked in the game: a key JoyPro wrote.

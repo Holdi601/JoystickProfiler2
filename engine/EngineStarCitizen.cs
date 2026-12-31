@@ -91,7 +91,7 @@ namespace JoyPro.Engine
             {
                 if (source == null)
                     continue;
-                if (source.InputType == "kb" && !effectiveOptions.IncludeKeyboard)
+                if ((source.InputType == "kb" || source.InputType == "mo") && !effectiveOptions.IncludeKeyboard)
                 {
                     keyboardSkipped++;
                     result.SkippedEntries++;
@@ -121,8 +121,12 @@ namespace JoyPro.Engine
                 resolved.Add(new KeyValuePair<ScBindSource, ScBindingState>(source, state));
             }
             if (keyboardSkipped > 0)
-                AddUnique(result.Warnings, keyboardSkipped.ToString(CultureInfo.InvariantCulture) + " keyboard bind(s) not exported (use --include-keyboard true to include them).");
+                AddUnique(result.Warnings, keyboardSkipped.ToString(CultureInfo.InvariantCulture) + " keyboard or mouse bind(s) not exported (use --include-keyboard true to include them).");
             // Without Star Citizen binds clean and nuke could only erase the game's binds (and switch off its defaults).
+            if (effectiveOptions.PlanOnly)
+                resolved.RemoveAll(p => p.Key.InputType != "kb" && p.Key.InputType != "mo");
+            if (resolved.Count == 0 && effectiveOptions.PlanOnly)
+                return result;
             if (resolved.Count == 0)
             {
                 AddUnique(result.Warnings, "The profile has no Star Citizen binds. actionmaps.xml was left unchanged.");
@@ -171,6 +175,23 @@ namespace JoyPro.Engine
             }
 
             ScActionmapsDocument document = ScActionmapsDocument.Open(paths.ActionmapsFile, hasLocalActionmaps, localActionData);
+            // The profile's keys and mouse buttons against the game's own (rebinds of the ship controls, keyboard defaults).
+            GameKeyPlan keyPlan = PlanKeys(document, catalog, wanted, mode, effectiveOptions.ReplaceGameKeys);
+            result.KeyPlan = keyPlan;
+            if (effectiveOptions.PlanOnly)
+                return result;
+            foreach (Dictionary<string, ScWantedRebind> types in wanted.Values)
+                foreach (string type in types.Where(t => keyPlan.LeftOut.Contains(t.Value)).Select(t => t.Key).ToList())
+                {
+                    types.Remove(type);
+                    result.SkippedEntries++;
+                }
+            foreach (string key in wanted.Where(w => w.Value.Count == 0).Select(w => w.Key).ToList())
+                wanted.Remove(key);
+            result.SkippedTakenInputs.AddRange(keyPlan.Skipped());
+            foreach (string line in keyPlan.Describe().Concat(keyPlan.Problems()))
+                AddUnique(result.Warnings, line);
+            Dictionary<string, HashSet<string>> ownedBefore = GameOwnershipStore.Load(paths.ActionmapsFile, result.Warnings);
             Dictionary<int, string> slotsBefore = document.JoystickProductsByInstance();
             document.SetJoystickProducts(slotPlan, result.Warnings);
             // A connected device listed under more slots than there are devices of its product (an old slot the game
@@ -180,8 +201,8 @@ namespace JoyPro.Engine
             List<ScWantedRebind> writtenRebinds = new List<ScWantedRebind>();
 
             // Joystick slots whose device is connected: only their ship rebinds (and the game's js1 defaults when js1 is
-            // one of them) may be released. Slots of devices that are not connected stay as they are; mouse and gamepad
-            // rebinds are never touched, keyboard rebinds only with --include-keyboard. A rebind with an empty input
+            // one of them) may be released. Slots of devices that are not connected stay as they are; gamepad rebinds are
+            // never touched, keyboard and mouse rebinds go by the rule of all games (EngineStarCitizenKeys.cs). A rebind with an empty input
             // ("js1_ ", a default the game switched off) binds nothing and is never released.
             HashSet<int> ownedSlots = OwnedJoystickSlots(slotPlan, hasLocalActionmaps ? localActionData.JoystickOptions : null, KeptDevices(effectiveOptions.KeepDevices));
             Func<XElement, bool> releasable = rebind =>
@@ -190,7 +211,7 @@ namespace JoyPro.Engine
                 if (input.EndsWith("_", StringComparison.Ordinal))
                     return false;
                 string type = RebindType(rebind);
-                return type == "js" ? ownedSlots.Contains(RebindInstance(rebind)) : type == "kb" && effectiveOptions.IncludeKeyboard;
+                return type == "js" && ownedSlots.Contains(RebindInstance(rebind));
             };
             // Each input the profile writes and the ship action it gets ("same input" = same input string, modifiers in it).
             // Several actions of the profile on one input are no conflict among themselves.
@@ -309,8 +330,10 @@ namespace JoyPro.Engine
 
             // Merge, merge-overwrite and clean: a game bind on an input the profile gives another ship action goes
             // (conflict). An action with a default joystick bind gets "js1_ " instead, so its default does not come back.
-            // Merge-overwrite: a ship action the profile binds also loses its binds of the other input type the export
-            // owns (the keyboard with --include-keyboard, a connected joystick).
+            // Merge-overwrite: a ship action the profile binds also loses its binds on a connected joystick when the
+            // profile has it on another input type.
+            if (mode != StarCitizenExportMode.Add)
+                ReleaseKeys(document, catalog, keyPlan, wanted, mode, ownedBefore, effectiveOptions.IncludeKeyboard, result);
             if (mode != StarCitizenExportMode.Add)
             {
                 foreach (XElement action in document.ShipActions().ToList())
@@ -355,9 +378,9 @@ namespace JoyPro.Engine
 
             // Axis settings of the axis rebinds JoyPro wrote: option groups (invert, exponent/curve, sensitivity) and
             // device options (dead zone, saturation). Ownership next to actionmaps.xml lets merge keep in-game changes.
-            Dictionary<string, HashSet<string>> ownedBefore = GameOwnershipStore.Load(paths.ActionmapsFile, result.Warnings);
             Dictionary<string, HashSet<string>> owned = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
             ApplyAxisSettings(document, writtenRebinds, optionTree, mode, ownedBefore, owned, result);
+            KeepKeyOwnership(document, wanted, ownedBefore, owned);
 
             // Clean releases the ship binds of the devices the export writes, nuke those of the connected devices it does
             // not use (not with add, which never removes anything).
@@ -367,7 +390,6 @@ namespace JoyPro.Engine
             if (mode == StarCitizenExportMode.Clean || nuke)
             {
                 HashSet<int> usedSlots = new HashSet<int>(slotPlan.DeviceToSlot.Values);
-                bool keyboardUsed = wanted.Values.Any(t => t.ContainsKey("kb"));
                 foreach (XElement action in document.ShipActions().ToList())
                 {
                     string key = BuildNodeKey((string)action.Parent.Attribute("name"), (string)action.Attribute("name"));
@@ -378,12 +400,7 @@ namespace JoyPro.Engine
                         string type = RebindType(rebind);
                         if ((wantedTypes != null && wantedTypes.ContainsKey(type)) || !releasable(rebind))
                             continue;
-                        bool release;
-                        if (type == "js")
-                            release = usedSlots.Contains(RebindInstance(rebind)) ? mode == StarCitizenExportMode.Clean : nuke;
-                        else
-                            release = keyboardUsed ? mode == StarCitizenExportMode.Clean : nuke;
-                        if (!release)
+                        if (!(usedSlots.Contains(RebindInstance(rebind)) ? mode == StarCitizenExportMode.Clean : nuke))
                             continue;
                         ScActionmapsDocument.RemoveWithIndent(rebind);
                         result.MergeConflictsOverwritten++;
@@ -947,7 +964,15 @@ namespace JoyPro.Engine
                     int instance;
                     List<string> inputTokens;
                     string parseError;
-                    if (!TryParseScInput(rebind.Input, out inputType, out instance, out inputTokens, out parseError))
+                    // A mouse button or wheel step ("mo1_mouse4"): with the keys, when they are asked for.
+                    GameKeyPress mousePress = options.IncludeKeyboard && rebind.Input.Trim().StartsWith("mo", StringComparison.OrdinalIgnoreCase) ? PressOf(BodyOf(rebind.Input), scToDxKeyboard) : null;
+                    if (mousePress != null && mousePress.Mouse)
+                    {
+                        inputType = "mo";
+                        instance = 1;
+                        inputTokens = new List<string> { mousePress.Input };
+                    }
+                    else if (!TryParseScInput(rebind.Input, out inputType, out instance, out inputTokens, out parseError))
                     {
                         result.SkippedEntries++;
                         AddUnique(result.Warnings, "Skipping Star Citizen rebind '" + rebind.Input + "' for " + nodeKey + ": " + parseError);
@@ -966,7 +991,7 @@ namespace JoyPro.Engine
                         AddUnique(result.Warnings, "Skipping Star Citizen rebind with unresolved device: " + rebind.Input + " (" + nodeKey + ").");
                         continue;
                     }
-                    if (string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase) && !options.IncludeKeyboard)
+                    if (DeviceKinds.IsKeyboard(device) && !options.IncludeKeyboard)
                     {
                         result.CandidatesFilteredByDevice++;
                         continue;
@@ -985,7 +1010,9 @@ namespace JoyPro.Engine
 
                     string mainRaw = inputTokens[inputTokens.Count - 1];
                     string mainInput;
-                    if (!TryConvertScTokenToJoyPro(inputType, mainRaw, scToDxKeyboard, out mainInput))
+                    if (inputType == "mo")
+                        mainInput = mainRaw;
+                    else if (!TryConvertScTokenToJoyPro(inputType, mainRaw, scToDxKeyboard, out mainInput))
                     {
                         result.SkippedEntries++;
                         AddUnique(result.Warnings, "Skipping unsupported Star Citizen input token '" + mainRaw + "' for " + nodeKey + ".");
@@ -1010,6 +1037,8 @@ namespace JoyPro.Engine
                         modifier.sw = false;
                         reformers.Add(modifier.toReformerString());
                     }
+                    if (inputType == "mo")
+                        reformers.AddRange(GameKeyInputs.Reformers(mousePress.Modifiers));
 
                     ScImportCandidate candidate = new ScImportCandidate();
                     candidate.NodeKey = nodeKey;
@@ -1028,6 +1057,9 @@ namespace JoyPro.Engine
                     {
                         case "kb":
                             candidate.RelationName = actionHints.KeyboardRelationName;
+                            break;
+                        case "mo":
+                            candidate.RelationName = actionHints.MouseRelationName;
                             break;
                         case "gp":
                             candidate.RelationName = actionHints.GamepadRelationName;
@@ -1354,7 +1386,7 @@ namespace JoyPro.Engine
             LoadKeyboardConversion(scToDx, dxToSc, warnings);
             _ = scToDx;
 
-            if (source.InputType == "kb")
+            if (source.InputType == "kb" || source.InputType == "mo")
             {
                 List<string> tokens = new List<string>();
                 for (int i = 0; i < source.Reformers.Count; i++)
@@ -1362,15 +1394,30 @@ namespace JoyPro.Engine
                     Modifier mod = Modifier.ReformerToMod(source.Reformers[i]);
                     if (mod == null || string.IsNullOrWhiteSpace(mod.key))
                         continue;
+                    // Star Citizen combines keys and mouse buttons with keys only.
+                    if (!DeviceKinds.IsKeyboard(mod.device))
+                    {
+                        AddUnique(warnings, "Skipping '" + source.NodeKey + "' on " + source.Input + ": it is held with '" + mod.key + "' of a controller, which Star Citizen cannot combine with a key or mouse button.");
+                        return false;
+                    }
                     string modToken;
                     if (TryConvertJoyProTokenToSc("kb", mod.key, dxToSc, out modToken))
                         tokens.Add(modToken);
                 }
                 string mainToken;
-                if (!TryConvertJoyProTokenToSc("kb", source.Input, dxToSc, out mainToken))
+                if (source.InputType == "mo")
+                {
+                    mainToken = MouseTokenToSc(source.Input);
+                    if (mainToken.Length == 0)
+                    {
+                        AddUnique(warnings, "Skipping '" + source.NodeKey + "': '" + source.Input + "' is not a mouse button or wheel step (mouse movement is never changed).");
+                        return false;
+                    }
+                }
+                else if (!TryConvertJoyProTokenToSc("kb", source.Input, dxToSc, out mainToken))
                     return false;
                 tokens.Add(mainToken);
-                convertedInput = "kb1_" + string.Join("+", tokens);
+                convertedInput = source.InputType + "1_" + string.Join("+", tokens);
                 return true;
             }
 
@@ -1493,6 +1540,8 @@ namespace JoyPro.Engine
                         : ((string)action.Attribute("joystick") ?? string.Empty).Trim();
                     if (entry.DefaultJoystick == "0" || entry.DefaultJoystick == "1")
                         entry.DefaultJoystick = string.Empty;
+                    entry.DefaultKeyboard = DefaultInput(action, "keyboard", "defaultKeyboard");
+                    entry.DefaultMouse = DefaultInput(action, "mouse", "defaultMouse");
 
                     foreach (XElement rebind in action.Elements().Where(e => e.Name.LocalName.Equals("rebind", StringComparison.OrdinalIgnoreCase)))
                     {
@@ -1578,10 +1627,8 @@ namespace JoyPro.Engine
                 item.Order = action.Order;
                 item.OptionGroup = action.OptionGroup ?? string.Empty;
                 item.DefaultJoystick = action.DefaultJoystick ?? string.Empty;
-                item.DefaultKeyboardInput = action.Rebinds
-                    .Where(r => r != null && !string.IsNullOrWhiteSpace(r.DefaultInput))
-                    .Select(r => r.DefaultInput.Trim())
-                    .FirstOrDefault(v => v.StartsWith("kb", StringComparison.OrdinalIgnoreCase));
+                item.DefaultKeyboard = action.DefaultKeyboard ?? string.Empty;
+                item.DefaultMouse = action.DefaultMouse ?? string.Empty;
                 output[BuildNodeKey(action.Category, action.Id)] = item;
             }
 
@@ -1666,6 +1713,8 @@ namespace JoyPro.Engine
                     string lower = input.ToLowerInvariant();
                     if (lower.StartsWith("kb", StringComparison.Ordinal))
                         hints.KeyboardRelationName = relationName;
+                    else if (lower.StartsWith("mo", StringComparison.Ordinal))
+                        hints.MouseRelationName = relationName;
                     else if (lower.StartsWith("gp", StringComparison.Ordinal))
                         hints.GamepadRelationName = relationName;
                     else if (lower.StartsWith("js", StringComparison.Ordinal))
@@ -1720,6 +1769,18 @@ namespace JoyPro.Engine
             return false;
         }
 
+        // MOUSE_BTN1 -> mouse1, the wheel -> mwheel_up / mwheel_down (names of the game's defaultProfile.xml); "" otherwise.
+        private static string MouseTokenToSc(string token)
+        {
+            int button;
+            if (Games.GameKeyInputs.TryMouseButton(token, out button))
+                return "mouse" + (button + 1).ToString(CultureInfo.InvariantCulture);
+            string value = (token ?? string.Empty).Trim();
+            if (string.Equals(value, Games.GameKeyInputs.WheelUp, StringComparison.OrdinalIgnoreCase))
+                return "mwheel_up";
+            return string.Equals(value, Games.GameKeyInputs.WheelDown, StringComparison.OrdinalIgnoreCase) ? "mwheel_down" : string.Empty;
+        }
+
         private static bool TryConvertJoyProTokenToSc(
             string inputType,
             string token,
@@ -1734,14 +1795,13 @@ namespace JoyPro.Engine
             if (inputType == "kb")
             {
                 string mapped;
-                if (dxToScKeyboard != null &&
-                    dxToScKeyboard.TryGetValue(value, out mapped) &&
+                if (KeyboardKeyNames.TryLookup(dxToScKeyboard, value, out mapped) &&
                     !string.IsNullOrWhiteSpace(mapped))
                 {
                     output = mapped.Trim().ToLowerInvariant();
                     return true;
                 }
-                output = value.ToLowerInvariant();
+                output = KeyboardKeyNames.ToDirectInput(value).ToLowerInvariant();
                 return true;
             }
 
@@ -1834,6 +1894,8 @@ namespace JoyPro.Engine
         {
             if (inputType == "kb")
                 return "Keyboard";
+            if (inputType == "mo")
+                return DeviceKinds.Mouse;
 
             if (inputType == "gp")
                 return ResolveGamepadDeviceName(gamepadProduct);
@@ -2291,8 +2353,9 @@ namespace JoyPro.Engine
                     continue;
                 }
 
-                // Extra binds (experimental multi-bind): Star Citizen keeps one joystick input per action, so only the
-                // main bind is written, with a warning naming the relation (off: one note for all).
+                // Extra binds: Star Citizen keeps one input per action for each of joystick, keyboard and mouse, so the first
+                // of each is written, with a warning naming the relation for the others (off: one note for all).
+                List<Bind> relationBinds = new List<Bind> { bind };
                 int scExtras = MultiBind.Extras(relation).Count(b => MultiBind.IsBound(relation, b));
                 if (scExtras > 0 && relation.NODES.Any(n => n != null && string.Equals((n.Game ?? string.Empty).Trim(), "StarCitizen", StringComparison.OrdinalIgnoreCase)))
                 {
@@ -2300,7 +2363,9 @@ namespace JoyPro.Engine
                     {
                         string scReason;
                         MultiBind.SupportOf("StarCitizen", out scReason);
-                        result.Warnings.Add(MultiBind.LimitedNote("Star Citizen", relation.NAME ?? relationEntry.Key, scExtras, scReason));
+                        relationBinds = MultiBind.TakenByMainOnly("StarCitizen", relation, bind);
+                        if (scExtras > relationBinds.Count - 1)
+                            result.Warnings.Add(MultiBind.LimitedNote("Star Citizen", relation.NAME ?? relationEntry.Key, scExtras - (relationBinds.Count - 1), scReason, relationBinds.Count));
                     }
                     else
                     {
@@ -2309,6 +2374,9 @@ namespace JoyPro.Engine
                     }
                 }
 
+              foreach (Bind relationBind in relationBinds)
+              {
+                bind = relationBind;
                 string input = relation.ISAXIS ? bind.JAxis : bind.JButton;
                 if (string.IsNullOrWhiteSpace(input) || string.IsNullOrWhiteSpace(bind.Joystick))
                 {
@@ -2345,6 +2413,7 @@ namespace JoyPro.Engine
                     source.Bind = bind;
                     output.Add(source);
                 }
+              }
             }
             if (scExtrasOff > 0)
                 result.Warnings.Add(MultiBind.OffNote("Star Citizen", scExtrasOff, scExtrasOffRelations));
@@ -2356,8 +2425,10 @@ namespace JoyPro.Engine
             string token = (device ?? string.Empty).Trim();
             if (token.Length == 0)
                 return "js";
-            if (string.Equals(token, "Keyboard", StringComparison.OrdinalIgnoreCase))
+            if (DeviceKinds.IsKeyboard(token))
                 return "kb";
+            if (DeviceKinds.IsMouse(token))
+                return "mo";
             if (IsLikelyGamepadDevice(token))
                 return "gp";
             return "js";
@@ -2532,7 +2603,7 @@ namespace JoyPro.Engine
                    SignatureSeparator +
                    (axis ? "1" : "0") +
                    SignatureSeparator +
-                   ((input ?? string.Empty).Trim().ToLowerInvariant()) +
+                   KeyboardKeyNames.CanonicalInput(device, input).ToLowerInvariant() +
                    SignatureSeparator +
                    join;
         }
@@ -2592,7 +2663,7 @@ namespace JoyPro.Engine
                    SignatureSeparator +
                    ((parsed.device ?? string.Empty).Trim().ToLowerInvariant()) +
                    SignatureSeparator +
-                   ((parsed.key ?? string.Empty).Trim().ToLowerInvariant());
+                   KeyboardKeyNames.CanonicalInput(parsed.device, parsed.key).ToLowerInvariant();
         }
 
         private static bool SameReformerSet(IEnumerable<string> left, IEnumerable<string> right)
@@ -3613,6 +3684,8 @@ namespace JoyPro.Engine
             public int Order;
             public string OptionGroup = string.Empty;
             public string DefaultJoystick = string.Empty;
+            public string DefaultKeyboard = string.Empty;
+            public string DefaultMouse = string.Empty;
             public List<ScRebindEntry> Rebinds;
 
             public ScActionEntry()
@@ -3641,12 +3714,14 @@ namespace JoyPro.Engine
             public int Order;
             public string OptionGroup;
             public string DefaultJoystick;
-            public string DefaultKeyboardInput;
+            public string DefaultKeyboard;
+            public string DefaultMouse;
         }
 
         private sealed class ScRebindMetadataHints
         {
             public string KeyboardRelationName;
+            public string MouseRelationName = string.Empty;
             public string GamepadRelationName;
             public string JoystickRelationName;
 

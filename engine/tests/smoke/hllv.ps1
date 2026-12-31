@@ -160,8 +160,8 @@ finally {
 
 # ---- Export modes for the keyboard pilot keys (one key per action; infantry and common keys never change):
 #   add       keeps every key; a key another pilot action has is skipped and reported
-#   merge / merge-overwrite  set the profile's key and drop the key of another pilot action on it (conflict)
-#   clean     drops the other changed pilot keys (the game falls back to its defaults); mouse buttons always stay
+#   merge / merge-overwrite  set the profile's key; the key of another pilot action on it goes only with --replace-game-keys
+#   clean     keeps the other pilot keys; mouse buttons always stay
 $hmDir = Join-Path $tempDir "hllv-modes"
 New-Item -ItemType Directory -Force -Path $hmDir | Out-Null
 $hmSav = Join-Path $hmDir "EnhancedInputUserSettings.sav"
@@ -192,7 +192,7 @@ try {
     $hmAdd = Run-Engine @("--profile", $hmProfile, "hllv", "export", $hmSav, "--mode", "add", "--include-keyboard")
     Assert-True ($hmAdd.ExitCode -eq 0) ("hllv add export failed: " + $hmAdd.Output)
     $hmAddJson = ($hmAdd.Output | Out-String | ForEach-Object { $_.Substring($_.IndexOf("{")) } | ConvertFrom-Json)
-    Assert-True (@($hmAddJson.SkippedTakenInputs | Where-Object { $_.Action -eq "Driver_RollLeft" -and $_.GameAction -eq "Driver_ReduceCollective" }).Count -eq 1) ("hllv add should report roll left on reduce collective's key: " + $hmAdd.Output)
+    Assert-True (@($hmAddJson.SkippedTakenInputs | Where-Object { $_.ActionId -eq "Driver_RollLeft" -and $_.GameActionId -eq "Driver_ReduceCollective" }).Count -eq 1) ("hllv add should report roll left on reduce collective's key: " + $hmAdd.Output)
     $hmScan = (Run-Engine @("hllv", "scan", $hmSav, "--text")).Output | Out-String
     Assert-Match $hmScan "Driver_YawLeft <- Keyboard A" "hllv add must keep the game's yaw key."
     Assert-Match $hmScan "Driver_ReduceCollective <- Keyboard S" "hllv add must keep reduce collective."
@@ -202,7 +202,7 @@ try {
 
     foreach ($hmMode in @("merge", "merge-overwrite")) {
         Copy-Item (Join-Path $engineDir "tests\fixtures\hllv\EnhancedInputUserSettings.sav") $hmSav -Force
-        $hmMerge = Run-Engine @("--profile", $hmProfile, "hllv", "export", $hmSav, "--mode", $hmMode, "--include-keyboard", "--text")
+        $hmMerge = Run-Engine @("--profile", $hmProfile, "hllv", "export", $hmSav, "--mode", $hmMode, "--include-keyboard", "--replace-game-keys", "--text")
         Assert-True ($hmMerge.ExitCode -eq 0) ("hllv $hmMode export failed: " + $hmMerge.Output)
         $hmScan = (Run-Engine @("hllv", "scan", $hmSav, "--text")).Output | Out-String
         Assert-Match $hmScan "Driver_YawLeft <- Keyboard Q" "hllv $hmMode should set the yaw key (one key per action)."
@@ -213,10 +213,18 @@ try {
         Assert-True (((Get-HmMapping $hmSav "Common_PushToTalk_Keyboard") + "|" + (Get-HmMapping $hmSav "Infantry_Prone_Keyboard")) -eq $hmNonFlight) "hllv $hmMode must leave the infantry and common keys identical."
     }
 
+    # Without an answer the game keeps its key and roll left is listed.
+    Copy-Item (Join-Path $engineDir "tests\fixtures\hllv\EnhancedInputUserSettings.sav") $hmSav -Force
+    $hmAsk = Run-Engine @("--profile", $hmProfile, "hllv", "export", $hmSav, "--mode", "merge", "--include-keyboard", "--text")
+    Assert-Match $hmAsk.Output "HM Roll" ("hllv merge must list roll left as not written: " + $hmAsk.Output)
+    $hmScan = (Run-Engine @("hllv", "scan", $hmSav, "--text")).Output | Out-String
+    Assert-Match $hmScan "Driver_ReduceCollective <- Keyboard S" "hllv merge must keep reduce collective's key while the user has not decided."
+    Assert-NotMatch $hmScan "Driver_RollLeft <- Keyboard S" "hllv merge must not put two functions on S."
+
     $hmClean = Run-Engine @("--profile", $hmProfile, "hllv", "export", $hmSav, "--mode", "clean", "--nuke-untouched-devices", "--include-keyboard", "--text")
     Assert-True ($hmClean.ExitCode -eq 0) ("hllv clean export failed: " + $hmClean.Output)
     $hmScan = (Run-Engine @("hllv", "scan", $hmSav, "--text")).Output | Out-String
-    Assert-NotMatch $hmScan "Driver_IncreaseCollective" "hllv clean should drop the other changed pilot keys."
+    Assert-Match $hmScan "Driver_IncreaseCollective <- Keyboard W" "hllv clean must keep the other pilot keys."
     Assert-Match $hmScan "Driver_Auto-Level uses 'ThumbMouseButton'" "hllv clean must keep the mouse button."
     Assert-True (((Get-HmMapping $hmSav "Common_PushToTalk_Keyboard") + "|" + (Get-HmMapping $hmSav "Infantry_Prone_Keyboard")) -eq $hmNonFlight) "hllv clean must leave the infantry and common keys identical."
 }

@@ -102,6 +102,62 @@ namespace JoyPro.Engine.Games
         public string FriendlyName { get; private set; }
         public Guid DeviceGuid { get; private set; }
         public bool HasDeviceGuid { get; private set; }
+        // The sim's keyboard and mouse have no GUID of their own ("{0}"); the ones of the shipped keyboard and mouse
+        // presets stand for them (DeviceGuid) while HasDeviceGuid, the mark of a joystick, stays false.
+        public static readonly Guid KeyboardGuid = new Guid("884b96c3-56ef-11d1-bc8c-00a0c91405dd");
+        public static readonly Guid MouseGuid = new Guid("378de44c-56ef-11d1-bc8c-00a0c91405dd");
+        // "Keyboard", "Mouse", or null for every other device (joysticks, gamepads, head trackers).
+        public string KeyDevice { get; private set; }
+        // A shipped preset the sim offers as the default (Primary="1").
+        public bool IsPrimaryPreset { get; private set; }
+
+        public static Guid KeyDeviceGuid(bool mouse)
+        {
+            return mouse ? MouseGuid : KeyboardGuid;
+        }
+
+        private void FindKeyDevice(string attrs)
+        {
+            string name = DeviceName.Trim();
+            string product = Attribute(attrs, "ProductID");
+            string guid = Attribute(attrs, "GUID").Trim('{', '}');
+            bool keyboard, mouse;
+            if (HasDeviceGuid)
+            {
+                keyboard = DeviceGuid == KeyboardGuid;
+                mouse = DeviceGuid == MouseGuid;
+            }
+            else
+            {
+                keyboard = guid == "0" && (name == "Keyboard" || product == "34891");
+                mouse = guid == "0" && (name == "Mouse" || product == "14221");
+            }
+            if (!keyboard && !mouse)
+                return;
+            KeyDevice = mouse ? GameKeyInputs.MouseDevice : GameKeyInputs.Keyboard;
+            DeviceGuid = KeyDeviceGuid(mouse);
+            HasDeviceGuid = IsPreset;
+        }
+
+        // The file is whole XML (a cut or damaged one is never written).
+        public static bool IsWellFormed(byte[] bytes)
+        {
+            try
+            {
+                using (MemoryStream stream = new MemoryStream(bytes))
+                using (System.Xml.XmlReader reader = System.Xml.XmlReader.Create(stream, new System.Xml.XmlReaderSettings { ConformanceLevel = System.Xml.ConformanceLevel.Fragment, DtdProcessing = System.Xml.DtdProcessing.Prohibit }))
+                {
+                    while (reader.Read())
+                    {
+                    }
+                }
+                return true;
+            }
+            catch (System.Xml.XmlException)
+            {
+                return false;
+            }
+        }
         public bool Is2024 { get; private set; }
         // A preset as packages ship them (root <DefaulftInput>, MSFS 2024 Community package): it lists only bound
         // actions, so new actions are added like in 2020 files.
@@ -233,7 +289,10 @@ namespace JoyPro.Engine.Games
             {
                 string line = lines[i];
                 if (line.Contains("<DefaulftInput"))
+                {
                     IsPreset = true;
+                    IsPrimaryPreset = line.Contains("Primary=\"1\"");
+                }
                 Match device = DeviceLine.Match(line);
                 if (device.Success)
                 {
@@ -244,6 +303,7 @@ namespace JoyPro.Engine.Games
                     Guid guid;
                     HasDeviceGuid = Guid.TryParse(Attribute(attrs, "GUID"), out guid) && guid != Guid.Empty;
                     DeviceGuid = guid;
+                    FindKeyDevice(attrs);
                     Is2024 = Is2024 || attrs.Contains("HWVer=");
                     continue;
                 }

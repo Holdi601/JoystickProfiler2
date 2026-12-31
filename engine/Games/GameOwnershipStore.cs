@@ -43,8 +43,29 @@ namespace JoyPro.Engine.Games
             return owned;
         }
 
+        [ThreadStatic]
+        private static bool unchanged;
+
+        // While it is in use nothing is recorded: what a writer puts into the file then stays the game's own (a function of
+        // the game the user moved to another key).
+        public static IDisposable Unchanged()
+        {
+            unchanged = true;
+            return new Reset();
+        }
+
+        private sealed class Reset : IDisposable
+        {
+            public void Dispose()
+            {
+                unchanged = false;
+            }
+        }
+
         public static void Save(string configPath, string game, Dictionary<string, HashSet<string>> owned)
         {
+            if (unchanged)
+                return;
             Document document = new Document
             {
                 Game = game,

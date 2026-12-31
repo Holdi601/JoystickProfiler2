@@ -257,6 +257,7 @@ public sealed partial class MainWindowViewModel
         foreach (RelationListItem relation in allRelations)
             relationSubjects[relation.Name] = SubjectOf(relation, relation.BindDeviceFull, relation.IsBound, relation.BindInputRaw, relation.Modifiers, relation.ExtraInputs);
         RelationFilter.SetSubjects(relationSubjects.Values);
+        OnBindsReloadedForKeyboard();
     }
 
     // Shows the relations that pass the filters (and keeps the open relation selected when it is still in the list).

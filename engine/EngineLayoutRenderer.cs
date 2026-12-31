@@ -222,6 +222,12 @@ namespace JoyPro.Engine
             for (int j = 0; j < joysticksToRender.Count; j++)
             {
                 string joystick = joysticksToRender[j];
+                // (2.8) the keyboard and the mouse: JoyPro's own drawing, no layout file
+                if (DeviceKinds.IsKeyOrMouse(joystick))
+                {
+                    RenderKeyboard(result, joystick, planeTargets, includePlaneExports, includeOverview, visualOptions);
+                    continue;
+                }
                 string deviceLayout;
                 joystickToLayout.TryGetValue(joystick, out deviceLayout);
                 bool onlyPerAircraft = !joystickToLayout.ContainsKey(joystick) && planeTargets.Any(t => AircraftLayout(perAircraft, joystick, t.Key, t.Value) != null);
@@ -272,6 +278,39 @@ namespace JoyPro.Engine
             }
 
             return result;
+        }
+
+        // The sheets of the keyboard or the mouse; an aircraft without a bind on it gets none.
+        private static void RenderKeyboard(LayoutRenderResult result, string device, List<KeyValuePair<string, string>> planeTargets, bool includePlaneExports, bool includeOverview,
+            LayoutVisualOptions options)
+        {
+            device = JoyPro.DeviceReference.KeyboardBoards.IsMouse(device) ? JoyPro.DeviceReference.KeyboardBoards.Mouse : JoyPro.DeviceReference.KeyboardBoards.Keyboard;
+            if (EngineKeyboardSheet.UsesOf(device, null, null).Count == 0)
+            {
+                AddUnique(result.Warnings, "No binds on the " + device.ToLowerInvariant() + " in this profile.");
+                return;
+            }
+            result.RenderedJoysticks.Add(device);
+            foreach (KeyValuePair<string, string> target in includePlaneExports ? planeTargets : new List<KeyValuePair<string, string>>())
+            {
+                if (EngineKeyboardSheet.UsesOf(device, target.Key, target.Value).Count == 0)
+                    continue;
+                string planeDir = Path.Combine(result.ExportPath, target.Key, target.Value);
+                Directory.CreateDirectory(planeDir);
+                string file = Path.Combine(planeDir, device + ".png");
+                using (Bitmap rendered = EngineKeyboardSheet.Render(device, target.Key, target.Value, !options.LightStyle, options.PrintWidth))
+                    rendered.Save(JoyPro.Engine.TestSandbox.EnsureWritable(file, "Image save"), ImageFormat.Png);
+                result.PlaneImagesWritten++;
+                result.WrittenFiles.Add(file);
+            }
+            if (includeOverview)
+            {
+                string file = Path.Combine(result.ExportPath, device + ".png");
+                using (Bitmap rendered = EngineKeyboardSheet.Render(device, null, null, !options.LightStyle, options.PrintWidth))
+                    rendered.Save(JoyPro.Engine.TestSandbox.EnsureWritable(file, "Image save"), ImageFormat.Png);
+                result.OverviewImagesWritten++;
+                result.WrittenFiles.Add(file);
+            }
         }
 
         // One device's pages from one layout (its aircraft, the overview).
@@ -559,7 +598,7 @@ namespace JoyPro.Engine
             if (output == null)
                 return;
             string candidate = (value ?? string.Empty).Trim();
-            if (candidate.Length == 0 || string.Equals(candidate, "Keyboard", StringComparison.OrdinalIgnoreCase))
+            if (candidate.Length == 0 || DeviceKinds.IsKeyOrMouse(candidate))
                 return;
             output.Add(candidate);
         }

@@ -182,3 +182,34 @@ try {
 finally {
     $env:JOYPRO_FAKE_DEVICES = $wdmPreviousFakeDevices
 }
+
+# Keyboard keys and mouse buttons: listed (the newer of the ini and the save game file), never written.
+$wdkPreviousFakeDevices = $env:JOYPRO_FAKE_DEVICES
+$env:JOYPRO_FAKE_DEVICES = Join-Path $engineDir "tests\fixtures\wardogs\devices.tsv"
+try {
+    $wdkSaved = Join-Path $tempDir "wardogs-keys\Saved"
+    $wdkIni = Join-Path $wdkSaved "Config\WindowsClient\GameUserSettings.ini"
+    New-Item -Path (Split-Path $wdkIni), (Join-Path $wdkSaved "SaveGames") -ItemType Directory -Force | Out-Null
+    $wdkText = [System.IO.File]::ReadAllText((Join-Path $engineDir "tests\fixtures\wardogs\GameUserSettings.ini")).TrimEnd() + "`r`n`r`n[/Script/BHEnhancedInput.BHEnhancedInputPlayerBinds]`r`nCustomKeybindings=(((TagName=`"Input.NamedActions.Vehicle.Camera.ToggleFreeLook`"), (PrimaryKey=(Key=LeftAlt),SecondaryKey=(Key=LeftShift,bIsCustom=True))),((TagName=`"Input.NamedActions.Player.VOIP.PushToTalk.Squad`"), (PrimaryKey=(Key=ThumbMouseButton,bIsCustom=True))),((TagName=`"Input.NamedActions.Player.FastSwim`"), (PrimaryKey=(bIsCustom=True))))`r`n"
+    [System.IO.File]::WriteAllText($wdkIni, $wdkText)
+    $wdkKeys = Run-Engine @("keys", "uses", "--with-defaults", "--game", "Wardogs", "--path", $wdkIni, "--text")
+    Assert-True ($wdkKeys.ExitCode -eq 0) ("wardogs keys failed: " + $wdkKeys.Output)
+    Assert-Match $wdkKeys.Output "(?m)^Keys: 3\s*$" ("wardogs keys should skip a function without a key: " + $wdkKeys.Output)
+    Assert-Match $wdkKeys.Output "Vehicle\.Camera\.ToggleFreeLook \(Vehicle Camera Toggle Free Look\) <- Keyboard LeftAlt \[current, default\] Vehicle fixed" ("wardogs keys should know a key that is not custom as default: " + $wdkKeys.Output)
+    Assert-Match $wdkKeys.Output "ToggleFreeLook .* <- Keyboard LeftShift \[current\]" "wardogs keys should read the second key."
+    Assert-Match $wdkKeys.Output "PushToTalk\.Squad .* <- Mouse MOUSE_BTN4 \[current\]" "wardogs keys should read a mouse button."
+    $wdkProfile = Join-Path $tempDir "wardogs-keys.pr0file"
+    Run-Engine @("--profile", $wdkProfile, "relations", "add", "WD Key", "--node", "Wardogs:Fire", "--device", "Keyboard", "--input", "F5", "--text") | Out-Null
+    $wdkExport = Run-Engine @("--profile", $wdkProfile, "wardogs", "export", $wdkIni, "--include-keyboard", "--text")
+    Assert-Match $wdkExport.Output "JoyPro does not write them" ("a WARDOGS key must be refused with the reason: " + $wdkExport.Output)
+    Assert-True ([System.IO.File]::ReadAllText($wdkIni).Contains($wdkText.Substring($wdkText.IndexOf("CustomKeybindings=")))) "the WARDOGS keys must stay as they are."
+    # A newer save game file is read instead of the ini (the one of Hell Let Loose: Vietnam has the same form).
+    Copy-Item -Path (Join-Path $engineDir "tests\fixtures\hllv\EnhancedInputUserSettings.sav") -Destination (Join-Path $wdkSaved "SaveGames") -Force
+    (Get-Item (Join-Path $wdkSaved "SaveGames\EnhancedInputUserSettings.sav")).LastWriteTimeUtc = [DateTime]::UtcNow.AddMinutes(5)
+    $wdkSave = Run-Engine @("keys", "uses", "--with-defaults", "--game", "Wardogs", "--path", $wdkIni, "--text")
+    Assert-NotMatch $wdkSave.Output "ToggleFreeLook" ("wardogs keys should read the newer save game file: " + $wdkSave.Output)
+    Assert-Match $wdkSave.Output "(?m)^Keys: [1-9]" ("wardogs keys should read the save game file's keys: " + $wdkSave.Output)
+}
+finally {
+    $env:JOYPRO_FAKE_DEVICES = $wdkPreviousFakeDevices
+}

@@ -3898,6 +3898,18 @@
                                                         ToolTip.Tip="{l:T 'Take the input off this relation'}" />
                                                 <Button Classes="icon ghost" Tag="{StaticResource Icon.Delete}" Command="{Binding ClearModifiersFromSelectedBindCommand}" Content="{l:T 'Clear Modifiers'}" />
                                             </WrapPanel>
+                                            <CheckBox x:Name="RecordKeysBox" IsChecked="{Binding RecordKeysAndMouse}" IsEnabled="{Binding !IsRecordingInput}"
+                                                      IsVisible="{Binding !SelectedBindIsAxis}" Content="{l:T 'Record keys and mouse buttons too'}"
+                                                      ToolTip.Tip="{l:T 'Record then also takes a key or a mouse button; Ctrl, Shift or Alt held with it become its modifiers. Whether a game gets your keys is set per game on the Export page.'}" />
+                                            <Border x:Name="RecordMousePad" Classes="raised" Padding="12,14" IsVisible="{Binding IsRecordingMouse}" Cursor="Hand"
+                                                    PointerEntered="RecordPadPointerEntered" PointerExited="RecordPadPointerExited"
+                                                    PointerPressed="RecordPadUsed" PointerWheelChanged="RecordPadUsed" ContextRequested="RecordPadUsed">
+                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                                    <PathIcon Data="{StaticResource Icon.Record}" Width="16" Height="16" />
+                                                    <TextBlock Grid.Column="1" TextWrapping="Wrap"
+                                                               Text="{l:T 'For the left or right mouse button or the wheel: use it here, on this field. Every other mouse button and every key works anywhere in this window.'}" />
+                                                </Grid>
+                                            </Border>
                                             <Border Classes="raised" Padding="10,8">
                                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                                                     <PathIcon Data="{StaticResource Icon.Info}" Width="14" Height="14" Classes="info" />
@@ -4923,16 +4935,35 @@
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
                                         </ListBox>
-                                        <Border Classes="emptyState" IsVisible="{Binding HasNoLayoutSuggestions}" VerticalAlignment="Top" Padding="16">
-                                            <StackPanel Spacing="8">
-                                                <PathIcon Classes="emptyIcon" Data="{StaticResource Icon.Joystick}" />
-                                                <TextBlock Classes="h3" HorizontalAlignment="Center" Text="{l:T 'No devices listed'}" />
-                                                <TextBlock Classes="caption" TextAlignment="Center" Text="{l:T 'JoyPro looks for a picture of every connected stick, throttle and pedals.'}" />
-                                                <Button Classes="icon small accent" Tag="{StaticResource Icon.Search}" Content="{l:T 'Find my devices'}" Command="{Binding SuggestLayoutsCommand}" HorizontalAlignment="Center" />
-                                            </StackPanel>
-                                        </Border>
+                                        <!-- (a low window: the hint scrolls; the Keyboard and Mouse buttons below stay free) -->
+                                        <ScrollViewer IsVisible="{Binding HasNoLayoutSuggestions}" VerticalAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                            <Border Classes="emptyState" Padding="10,8">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Classes="h3" HorizontalAlignment="Center" Text="{l:T 'No devices listed'}" />
+                                                    <TextBlock Classes="caption" TextAlignment="Center" TextWrapping="Wrap" Text="{l:T 'JoyPro looks for a picture of every connected stick, throttle and pedals.'}" />
+                                                    <Button Classes="icon small accent" Tag="{StaticResource Icon.Search}" Content="{l:T 'Find my devices'}" Command="{Binding SuggestLayoutsCommand}" HorizontalAlignment="Center" />
+                                                </StackPanel>
+                                            </Border>
+                                        </ScrollViewer>
                                     </Panel>
                                     <StackPanel Grid.Row="3" Spacing="8">
+                                        <!-- The keyboard and the mouse: picked like a device, shown as a keyboard with what every key does. -->
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                                            <ToggleButton x:Name="PickKeyboardButton" Classes="deviceTile" IsChecked="{Binding IsKeyboardPicked, Mode=OneWay}" Command="{Binding ShowKeyboardOrMouseCommand}" CommandParameter="Keyboard"
+                                                          ToolTip.Tip="{l:T 'A keyboard with what every key does: your binds, the keys the games use and the free ones'}">
+                                                <StackPanel Spacing="1">
+                                                    <TextBlock Text="{l:T 'Keyboard'}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Classes="caption" Text="{Binding KeyboardCardText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </ToggleButton>
+                                            <ToggleButton x:Name="PickMouseButton" Grid.Column="1" Classes="deviceTile" IsChecked="{Binding IsMousePicked, Mode=OneWay}" Command="{Binding ShowKeyboardOrMouseCommand}" CommandParameter="Mouse"
+                                                          ToolTip.Tip="{l:T 'A mouse with what its buttons, its wheel and its movement do'}">
+                                                <StackPanel Spacing="1">
+                                                    <TextBlock Text="{l:T 'Mouse'}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Classes="caption" Text="{Binding MouseCardText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </ToggleButton>
+                                        </Grid>
                                         <StackPanel Spacing="4">
                                             <Button Classes="icon small accent" Tag="{StaticResource Icon.FolderOpen}" Content="{l:T 'Use my old JoyPro layouts...'}" Click="OldLayoutsClicked"
                                                     HorizontalAlignment="Stretch"
@@ -4985,7 +5016,7 @@
 
                             <!-- The picture: the device reference (your photo > the maker's photo > JoyPro's drawing) or the device's
                                  layout file, on the one picture canvas (Workspace* in MainWindowViewModel.LayoutReference.cs). -->
-                            <Border Grid.Column="1" Classes="surface" Padding="0" ClipToBounds="True">
+                            <Border Grid.Column="1" Classes="surface" Padding="0" ClipToBounds="True" IsVisible="{Binding LayoutShowsDevicePicture}">
                                 <Grid RowDefinitions="Auto,*,Auto">
                                     <!-- A narrow canvas (1280 px window): the drawing style, rows and Save go onto a second line instead
                                          of being cut off. -->
@@ -5766,8 +5797,11 @@
                                 </Grid>
                             </Border>
 
+                            <!-- The keyboard or the mouse (KeyboardViewModel.cs) in the place of both. -->
+                            <views:KeyboardView x:Name="LayoutKeyboardView" Grid.Column="1" Grid.ColumnSpan="2" IsVisible="{Binding LayoutShowsKeyboard}" />
+
                             <!-- The selected input and the legend -->
-                            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ScrollViewer Grid.Column="2" IsVisible="{Binding LayoutShowsDevicePicture}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Spacing="12" Margin="0,0,8,0">
                                     <Border Classes="surface">
                                         <StackPanel Spacing="10">
@@ -6045,6 +6079,30 @@
                                             <TextBox Classes="search" Text="{Binding LayoutLegendFilter}" Watermark="{l:T 'Filter inputs, parts or commands'}" />
                                             <TextBlock Classes="caption" IsVisible="{Binding LayoutShowsReference}"
                                                        Text="{l:T 'Part and command can be edited; your texts are kept for this model. Empty command = the bind of your profile.'}" />
+                                            <!-- The selected row's input on the right control: its own number, another control, or off this one -->
+                                            <Border x:Name="LegendInputBox" Classes="sunken" Padding="10,8">
+                                                <Border.IsVisible>
+                                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                        <Binding Path="LayoutShowsReference" />
+                                                        <Binding Path="DeviceReference.HasSelectedInputRow" FallbackValue="False" />
+                                                    </MultiBinding>
+                                                </Border.IsVisible>
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Text="{Binding DeviceReference.SelectedInputTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                                        <Button Classes="small" Content="{l:T 'Own number'}" Command="{Binding DeviceReference.SeparateInputCommand}"
+                                                                ToolTip.Tip="{l:T 'This row leaves the control it shares with others and gets a control of its own'}" />
+                                                        <Button Classes="small" Content="{l:T 'Take the input off'}" Command="{Binding DeviceReference.ReleaseInputCommand}"
+                                                                ToolTip.Tip="{l:T 'The control stays, but without this input. Your binds do not change.'}" />
+                                                    </WrapPanel>
+                                                    <StackPanel Spacing="6">
+                                                        <ComboBox ItemsSource="{Binding DeviceReference.InputTargets}" SelectedItem="{Binding DeviceReference.SelectedInputTarget}" PlaceholderText="{l:T 'Another control'}"
+                                                                  HorizontalAlignment="Stretch" MaxDropDownHeight="320" />
+                                                        <Button Classes="small" Content="{l:T 'Move there'}" Command="{Binding DeviceReference.MoveInputCommand}" HorizontalAlignment="Left"
+                                                                ToolTip.Tip="{l:T 'Puts this input on the control picked above. Your binds do not change.'}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
                                             <!-- Reference: input, physical name, bound command (editable) -->
                                             <ListBox Classes="cards compact" ItemsSource="{Binding ReferenceLegendItems}" SelectedItem="{Binding DeviceReference.SelectedLegendRow}" MaxHeight="520"
                                                      IsVisible="{Binding LayoutShowsReference}">
@@ -6576,6 +6634,49 @@
                                     <TextBlock Text="{l:T 'Every export backs up the game files first. Paths, keyboard and DCS options: \'Options and paths\' below.'}"
                                                VerticalAlignment="Center" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,6" />
                                 </WrapPanel>
+                                <!-- Keys of the profile the games use for something else (MainWindowViewModel.GameKeys.cs,
+                                     docs/keyboard-and-mouse.md): a choice per key; never holds an export back -->
+                                <Border x:Name="GameKeysPanel" IsVisible="{Binding HasGameKeyRows}" BorderBrush="{DynamicResource JP.BorderStrongBrush}" BorderThickness="1" CornerRadius="10" Padding="10,8">
+                                    <StackPanel Spacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <PathIcon Data="{StaticResource Icon.Warning}" Width="16" Height="16" Classes="warn" />
+                                            <TextBlock Text="{l:T 'Keys the game already uses'}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding GameKeysText}" TextWrapping="Wrap" IsVisible="{Binding GameKeysText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        <TextBlock Classes="caption" Text="{Binding GameKeysNotChecked}" TextWrapping="Wrap" IsVisible="{Binding GameKeysNotChecked, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        <ScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto">
+                                            <ItemsControl x:Name="GameKeysList" ItemsSource="{Binding GameKeyRows}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:GameKeyRow">
+                                                        <Border Classes="surface" Padding="8,6" Margin="0,0,10,4">
+                                                            <Grid ColumnDefinitions="170,*,Auto" ColumnSpacing="10">
+                                                                <StackPanel VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding InputText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                                    <TextBlock Classes="caption" Text="{Binding AircraftText}" TextWrapping="Wrap" IsVisible="{Binding AircraftText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                                </StackPanel>
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                                    <TextBlock Text="{Binding Sentence}" TextWrapping="Wrap" />
+                                                                    <TextBlock Classes="caption" Text="{Binding EffectText}" TextWrapping="Wrap" />
+                                                                    <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" Foreground="{DynamicResource JP.WarnTextBrush}" IsVisible="{Binding HasProblem}" />
+                                                                    <WrapPanel ItemSpacing="6" IsVisible="{Binding IsMoving}">
+                                                                        <TextBox Text="{Binding MoveTo}" Width="170" Watermark="{l:T 'New key, e.g. LAlt+G'}" />
+                                                                        <Button Classes="small" Content="{l:T 'Move'}" Command="{Binding #RootWindow.DataContext.ChooseGameKeyCommand}" CommandParameter="{Binding}" />
+                                                                    </WrapPanel>
+                                                                </StackPanel>
+                                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                                    <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" PlaceholderText="{l:T 'Choose...'}" MinWidth="200" />
+                                                                    <Button Classes="small ghost" Content="{Binding IgnoreText}" Command="{Binding #RootWindow.DataContext.IgnoreGameKeyCommand}" CommandParameter="{Binding}"
+                                                                            ToolTip.Tip="{l:T 'Hides this line; the export does the same as before'}" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                        <CheckBox Content="{Binding IgnoredGameKeysText}" IsChecked="{Binding ShowIgnoredGameKeys}" IsVisible="{Binding HasIgnoredGameKeys}" />
+                                    </StackPanel>
+                                </Border>
                                 <ItemsControl ItemsSource="{Binding ExportGames}">
                                     <ItemsControl.Styles>
                                         <Style Selector="TextBlock.state">
@@ -6602,6 +6703,9 @@
                                                             <TextBlock Text="{Binding Name}" FontSize="{DynamicResource JP.FontSize.16}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                             <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Opacity="0.8" />
                                                             <TextBlock Text="{Binding CompanionNote}" TextWrapping="Wrap" Opacity="0.8" FontSize="{DynamicResource JP.FontSize.12}" IsVisible="{Binding HasCompanionNote}" />
+                                                            <CheckBox IsChecked="{Binding WritesKeys}" IsVisible="{Binding CanWriteKeys}" Content="{l:T 'Write keyboard and mouse binds'}"
+                                                                      ToolTip.Tip="{l:T 'On: an export of this game also writes the keys and mouse buttons of your profile. Your other keys in the game stay as they are. Off: only your devices.'}" />
+                                                            <TextBlock Classes="caption" Text="{Binding KeysNote}" TextWrapping="Wrap" IsVisible="{Binding KeysNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                                             <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ExportState, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                                                                 <PathIcon Data="{StaticResource Icon.Ok}" Width="16" Height="16" Classes="ok" IsVisible="{Binding ExportSucceeded}" />
                                                                 <PathIcon Data="{StaticResource Icon.Error}" Width="16" Height="16" Classes="error" IsVisible="{Binding ExportFailed}" />
@@ -7574,6 +7678,11 @@
                 <!-- Reports (MainWindowViewModel.Reports.cs): a new report, the user's reports with the developer's answers. -->
                 <Panel IsVisible="{Binding IsReportsStage}" controls:ViewParts.Area="reports">
                     <views:ReportsView x:Name="ReportsPage" />
+                </Panel>
+
+                <!-- Voice commands for VoiceAttack (MainWindowViewModel.VoiceCommands.cs). -->
+                <Panel IsVisible="{Binding IsVoiceStage}" controls:ViewParts.Area="voice">
+                    <views:VoiceCommandsView x:Name="VoiceCommandsPage" />
                 </Panel>
 
                 <Border IsVisible="{Binding IsSettingsStage}" controls:ViewParts.Area="settings" CornerRadius="12" Padding="10">
@@ -9507,6 +9616,7 @@
                     <ToggleButton x:Name="Nav_vjoy" Command="{Binding GoVirtualJoystickCommand}" Classes="nav" Tag="{StaticResource Icon.Joystick}" Content="{Binding VirtualJoystickNavTitle}" IsChecked="{Binding IsVirtualJoystickStage}" ToolTip.Tip="{l:T 'Virtual joystick (vJoy + HidHide): per game one virtual device instead of your real ones'}" />
                     <ToggleButton x:Name="Nav_statistics" Command="{Binding GoStatisticsCommand}" Classes="nav" Tag="{StaticResource Icon.Chart}" Content="{l:T 'Statistics'}" IsChecked="{Binding IsStatisticsStage}" IsVisible="False" ToolTip.Tip="{l:T 'Your most played games, aircraft and ships, streaks and fun facts (from your games\' logs, on this PC only)'}" />
                     <ToggleButton x:Name="Nav_cockpits" Command="{Binding GoCockpitsCommand}" Classes="nav" Tag="{StaticResource Icon.Airplane}" Content="{l:T 'Cockpits'}" IsChecked="{Binding IsCockpitsStage}" ToolTip.Tip="{l:T 'Cockpit reference: stick and throttle of real and fictional aircraft per version, with JoyPro\'s drawings, the panels and sources'}" />
+                    <ToggleButton x:Name="Nav_voice" Command="{Binding GoVoiceCommandsCommand}" Classes="nav" Tag="{StaticResource Icon.Microphone}" Content="{l:T 'Voice commands'}" IsChecked="{Binding IsVoiceStage}" ToolTip.Tip="{l:T 'Voice commands for the program VoiceAttack, made from your profile'}" />
                     <!-- Reports: highlighted (an amber outline, Styles/IconStyles.axaml ToggleButton.nav.reports), with the number of
                          unread answers of the developer. -->
                     <ToggleButton x:Name="Nav_reports" Command="{Binding GoReportsCommand}" Classes="nav reports" ContentTemplate="{x:Null}" Tag="{StaticResource Icon.Bug}" IsChecked="{Binding IsReportsStage}"

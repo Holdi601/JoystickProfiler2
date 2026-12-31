@@ -92,6 +92,9 @@ namespace JoyPro.Engine.Games
         // else the aircraft keys the relation is limited to. Import: null = not known per aircraft, empty = found in every
         // profile of its device and category (all aircraft), else the aircraft of the profiles it was found in.
         public List<string> Aircraft { get; set; }
+        // Import: limit the relation to Aircraft right away (BMS keys: one key per function and aircraft, so the same
+        // function with another key in another aircraft must stay two relations for one aircraft each).
+        public bool KeepAircraft { get; set; }
 
         public GameInputBinding()
         {
@@ -108,7 +111,18 @@ namespace JoyPro.Engine.Games
 
         public bool IsKeyboard
         {
-            get { return string.Equals((Device ?? string.Empty).Trim(), "Keyboard", StringComparison.OrdinalIgnoreCase); }
+            get { return DeviceKinds.IsKeyboard(Device); }
+        }
+
+        public bool IsMouse
+        {
+            get { return DeviceKinds.IsMouse(Device); }
+        }
+
+        // A keyboard key or a mouse input: exported and imported only when the user switched the game's keyboard on.
+        public bool IsKeyOrMouse
+        {
+            get { return IsKeyboard || IsMouse; }
         }
 
         public string Describe()
@@ -232,6 +246,12 @@ namespace JoyPro.Engine.Games
         }
     }
 
+    // Games whose Write also takes mouse binds (GameInputBinding.IsMouse, MOUSE_* tokens). For every other game the export
+    // leaves them out and says so. A game with its own key list (IGameKeyList) writes them too.
+    internal interface IGameMouseBinds
+    {
+    }
+
     internal sealed class GameExportRequest
     {
         public string ConfigPath { get; set; }
@@ -239,6 +259,17 @@ namespace JoyPro.Engine.Games
         public bool DryRun { get; set; }
         // --include-keyboard: keyboard binds reach Write only when the user asked for them.
         public bool IncludeKeyboard { get; set; }
+        // --replace-game-keys: a key of the profile the game uses for another function (same context) is taken from that
+        // function. Off: the profile's key is not written and listed (GameIoResult.SkippedTakenInputs).
+        public bool ReplaceGameKeys { get; set; }
+        // What the check decided for the profile's keys (GameKeyCheck). Set by RunExport; see TakesKey.
+        public GameKeyPlan KeyPlan { get; set; }
+        // The press as the game tells it apart (IGameKeyRules.GamePress); null = as it is.
+        public Func<GameKeyPress, GameKeyPress> GamePress { get; set; }
+        // The game's keys the user chose to replace or move (GameKeyInputs.Token), and the keys JoyPro itself wrote before.
+        // Set by RunExport; see ReleasesKey.
+        public HashSet<string> ReplacedKeys { get; private set; }
+        public Func<string, string, IEnumerable<string>, bool> WroteKey { get; set; }
         // --nuke-untouched-devices: devices without binds in the export lose their binds too (see ExclusiveFlightSim).
         public bool NukeUnusedDevices { get; set; }
         // The profile has no binds for the game but settings (engine ffb set ... --game G): only those are written,
@@ -253,7 +284,107 @@ namespace JoyPro.Engine.Games
             ConfigPath = string.Empty;
             Mode = GameExportMode.MergeOverwrite;
             Bindings = new List<GameInputBinding>();
+            ReplacedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         }
+
+        // For the writers of IGameKeyRules: whether this bind takes its key from that function of the game.
+        public bool TakesKey(GameInputBinding want, string gameAction, string aircraft)
+        {
+            if (!IncludeKeyboard || Mode == GameExportMode.Add)
+                return false;
+            GameKeyPress press = GameKeyCheck.PressOf(want.Device, want.Input, want.Reformers);
+            GameKeyConflict known = KeyPlan == null || press == null ? null : KeyPlan.Conflicts.FirstOrDefault(c =>
+                string.Equals(c.ActionId, want.ActionId, StringComparison.OrdinalIgnoreCase) && string.Equals(c.GameActionId, gameAction, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(c.Press, press.Token, StringComparison.OrdinalIgnoreCase) && GameKeyCheck.SameAircraft(c.Aircraft, aircraft));
+            return known != null ? known.Effect != GameKeyAnswer.Keep : ReplaceGameKeys;
+        }
+
+        // The profile has this function on other keys only, so this one becomes free with the export (when it was JoyPro's
+        // or the function has one key only).
+        public bool KeyMoves(string actionId, GameKeyPress press, string aircraft, ICollection<object> leftOut = null)
+        {
+            if (Mode == GameExportMode.Add || press == null)
+                return false;
+            Func<GameKeyPress, string> token = p => (GamePress == null ? p : GamePress(p)).Token;
+            string old = token(press);
+            bool any = false;
+            foreach (GameInputBinding bind in Bindings.Where(b => b.IsKeyOrMouse && string.Equals(b.ActionId, actionId, StringComparison.OrdinalIgnoreCase)))
+            {
+                GameKeyPress own = GameKeyCheck.PressOf(bind.Device, bind.Input, bind.Reformers);
+                ICollection<object> kept = leftOut ?? (KeyPlan == null ? null : KeyPlan.LeftOut);
+                if (own == null || (kept != null && kept.Contains(bind)) || (bind.Aircraft != null && bind.Aircraft.Count > 0 && !bind.Aircraft.Any(a => GameKeyCheck.SameAircraft(a, aircraft))))
+                    continue;
+                if (string.Equals(token(own), old, StringComparison.OrdinalIgnoreCase))
+                    return false;
+                any = true;
+            }
+            return any;
+        }
+
+        // A key JoyPro itself wrote (or took over with an import): free when the profile has the function on another key or on
+        // no key any more (a profile without any key for the game leaves them all alone, see ReleasesKey).
+        public bool OwnKeyLeaves(string actionId, GameKeyPress press, string aircraft, ICollection<object> leftOut = null)
+        {
+            return KeyMoves(actionId, press, aircraft, leftOut) ||
+                   Mode != GameExportMode.Add && press != null && Bindings.Any(b => b.IsKeyOrMouse) && !Bindings.Any(b => b.IsKeyOrMouse && string.Equals(b.ActionId, actionId, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // The one rule for the game's keys and mouse buttons (docs/keyboard-and-mouse.md): an entry of the game goes when
+        // the user chose to take that key from it (conflict: the writer sees another function of the same context on a key
+        // of the profile), or when JoyPro wrote it for an action the profile has on another key now ("my profile wins";
+        // clean: also for an action the profile does not have any more). Every other key of the user stays, in every mode, and
+        // a profile without any key for the game leaves them all alone (JoyPro's mark can come from another profile).
+        // (Not asked for the profile's own entries.)
+        public bool ReleasesKey(string actionId, string device, string input, IEnumerable<string> reformers, bool conflict)
+        {
+            if (!IncludeKeyboard || Mode == GameExportMode.Add)
+                return false;
+            if (conflict)
+            {
+                if (ReplaceGameKeys)
+                    return true;
+                GameKeyPress press = GameKeyCheck.PressOf(device, input, reformers);
+                if (press != null && ReplacedKeys.Contains(press.Token))
+                    return true;
+                // (else a key JoyPro wrote itself: the profile's own functions swap their keys)
+            }
+            return WroteKey != null && Bindings.Any(b => b.IsKeyOrMouse) && WroteKey(actionId, input, reformers) &&
+                   (Mode == GameExportMode.Clean || Mode == GameExportMode.MergeOverwrite && Bindings.Any(b => b.IsKeyOrMouse && string.Equals(b.ActionId, actionId, StringComparison.OrdinalIgnoreCase)));
+        }
+    }
+
+    // Games that tell keys apart in their own way. Their writers see more than one list of keys can show (a file per
+    // aircraft, places per function), so they leave a bind out themselves and list it (GameKeyInputs.Skipped); what they may
+    // take is the check's answer all the same (GameExportRequest.TakesKey, KeyMoves).
+    internal interface IGameKeyRules
+    {
+        // The press as the game keeps it (BMS and X-Plane: the left and the right Shift are one). May return the same object.
+        GameKeyPress GamePress(GameKeyPress press);
+        // Whether an action of the profile and this use of the same key get in each other's way.
+        bool KeysMeet(GameCatalog catalog, string actionId, GameKeyUse use);
+        // A function has one key only: a new one always frees the old one.
+        bool OneKeyPerFunction { get; }
+    }
+
+    // Games whose Read can leave the keyboard and the mouse out altogether, with every note about them: what somebody who
+    // uses only controllers sees and gets is then as if JoyPro knew no keys of the game.
+    internal interface IGameKeySwitch
+    {
+        bool LeaveKeysOut { get; set; }
+    }
+
+    // Games whose Read leaves the plain key binds out: they come from here for an import with keys, the watcher and the
+    // check of the profile's keys.
+    internal interface IGameKeyReader
+    {
+        IEnumerable<GameInputBinding> ReadKeyBinds(string configPath, GameCatalog catalog, List<string> warnings);
+    }
+
+    // Games where a key can mean different things in different parts of the game (plane, helicopter ...): the part an
+    // action belongs to, "" = everywhere. Two functions in different parts never fight over a key.
+    internal interface IGameKeyContext
+    {
+        string KeyContext(string actionId);
     }
 
     // For games with fixed gamepad layouts JoyPro knows (XInput-only games in virtual Xbox mode): action id -> the Unreal

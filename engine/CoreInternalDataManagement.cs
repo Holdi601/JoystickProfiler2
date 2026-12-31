@@ -45,8 +45,12 @@ namespace JoyPro
         public static List<string> KeptDuplicates = new List<string>();
         // Pr0file.ExportSkipMarks and Pr0file.SyncedGames.
         public static List<string> ExportSkipMarks = new List<string>();
+        // Pr0file.GameKeyChoices (GameKeyChoices).
+        public static List<string> GameKeyChoices = new List<string>();
         // Pr0file.DismissedSuggestions (EngineDismissedSuggestions).
         public static List<string> DismissedSuggestions = new List<string>();
+        // Pr0file.VoiceCommands (EngineVoice).
+        public static List<string> VoiceCommands = new List<string>();
         public static List<string> SyncedGames = new List<string>();
         // Pr0file.ReviewedAutoAdds (EngineAutoAddRepair).
         public static List<string> ReviewedAutoAdds = new List<string>();
@@ -252,7 +256,9 @@ namespace JoyPro
             HeadTracking = string.Empty;
             KeptDuplicates = new List<string>();
             ExportSkipMarks = new List<string>();
+            GameKeyChoices = new List<string>();
             DismissedSuggestions = new List<string>();
+            VoiceCommands = new List<string>();
             SyncedGames = new List<string>();
             ReviewedAutoAdds = new List<string>();
             AircraftGrips = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -750,7 +756,9 @@ namespace JoyPro
             HeadTracking = profile.HeadTracking ?? string.Empty;
             KeptDuplicates = profile.KeptDuplicates == null ? new List<string>() : profile.KeptDuplicates.Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             ExportSkipMarks = profile.ExportSkipMarks == null ? new List<string>() : profile.ExportSkipMarks.Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.Ordinal).ToList();
+            GameKeyChoices = profile.GameKeyChoices == null ? new List<string>() : profile.GameKeyChoices.Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.Ordinal).ToList();
             DismissedSuggestions = profile.DismissedSuggestions == null ? new List<string>() : profile.DismissedSuggestions.Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            VoiceCommands = profile.VoiceCommands == null ? new List<string>() : profile.VoiceCommands.Where(v => !string.IsNullOrWhiteSpace(v)).ToList();
             SyncedGames = profile.SyncedGames == null ? new List<string>() : profile.SyncedGames.Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             AircraftGrips = profile.AircraftGrips == null
                 ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -852,7 +860,9 @@ namespace JoyPro
             public string HeadTracking;
             public List<string> KeptDuplicates;
             public List<string> ExportSkipMarks;
+            public List<string> GameKeyChoices;
             public List<string> DismissedSuggestions;
+            public List<string> VoiceCommands;
             public List<string> SyncedGames;
             public Dictionary<string, string> AircraftGrips;
             public List<string> GripSwapBases;
@@ -906,7 +916,9 @@ namespace JoyPro
                 HeadTracking = HeadTracking,
                 KeptDuplicates = KeptDuplicates,
                 ExportSkipMarks = ExportSkipMarks,
+                GameKeyChoices = GameKeyChoices,
                 DismissedSuggestions = DismissedSuggestions,
+                VoiceCommands = VoiceCommands,
                 SyncedGames = SyncedGames,
                 AircraftGrips = AircraftGrips,
                 GripSwapBases = GripSwapBases,
@@ -969,7 +981,9 @@ namespace JoyPro
             HeadTracking = state.HeadTracking ?? string.Empty;
             KeptDuplicates = state.KeptDuplicates;
             ExportSkipMarks = state.ExportSkipMarks ?? new List<string>();
+            GameKeyChoices = state.GameKeyChoices ?? new List<string>();
             DismissedSuggestions = state.DismissedSuggestions ?? new List<string>();
+            VoiceCommands = state.VoiceCommands ?? new List<string>();
             SyncedGames = state.SyncedGames ?? new List<string>();
             AircraftGrips = state.AircraftGrips ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             GripSwapBases = state.GripSwapBases ?? new List<string>();
@@ -3001,7 +3015,7 @@ namespace JoyPro
             {
                 string normalized = NormalizeJoystickDeviceName(devices[i]);
                 if (!string.IsNullOrWhiteSpace(normalized) &&
-                    !string.Equals(normalized, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    !DeviceKinds.IsKeyOrMouse(normalized))
                 {
                     result.Add(normalized);
                 }
@@ -3015,7 +3029,7 @@ namespace JoyPro
 
         private static void AddWmiConnectedJoysticksForLoad(HashSet<string> result)
         {
-            if (result == null)
+            if (result == null || DirectInputDeviceDiscovery.NoControllers)
                 return;
 
             try
@@ -3033,7 +3047,7 @@ namespace JoyPro
 
                         string normalized = NormalizeJoystickDeviceName(name.Trim());
                         if (!string.IsNullOrWhiteSpace(normalized) &&
-                            !string.Equals(normalized, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                            !DeviceKinds.IsKeyOrMouse(normalized))
                         {
                             result.Add(normalized);
                         }
@@ -3105,7 +3119,7 @@ namespace JoyPro
 
                 string joystick = NormalizeJoystickDeviceName(bind.Joystick);
                 if (string.IsNullOrWhiteSpace(joystick) ||
-                    string.Equals(joystick, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    DeviceKinds.IsKeyOrMouse(joystick))
                 {
                     continue;
                 }
@@ -3122,7 +3136,7 @@ namespace JoyPro
 
                 string joystick = NormalizeJoystickDeviceName(modifier.device);
                 if (string.IsNullOrWhiteSpace(joystick) ||
-                    string.Equals(joystick, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    DeviceKinds.IsKeyOrMouse(joystick))
                 {
                     continue;
                 }
@@ -3157,7 +3171,7 @@ namespace JoyPro
                 {
                     string joystick = NormalizeJoystickDeviceName(LocalJoysticks[i]);
                     if (!string.IsNullOrWhiteSpace(joystick) &&
-                        !string.Equals(joystick, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                        !DeviceKinds.IsKeyOrMouse(joystick))
                     {
                         names.Add(joystick);
                     }
@@ -3172,7 +3186,7 @@ namespace JoyPro
 
                 string joystick = NormalizeJoystickDeviceName(bind.Joystick);
                 if (!string.IsNullOrWhiteSpace(joystick) &&
-                    !string.Equals(joystick, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    !DeviceKinds.IsKeyOrMouse(joystick))
                 {
                     names.Add(joystick);
                 }
@@ -3182,7 +3196,7 @@ namespace JoyPro
             {
                 string joystick = NormalizeJoystickDeviceName(entry.Key);
                 if (!string.IsNullOrWhiteSpace(joystick) &&
-                    !string.Equals(joystick, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    !DeviceKinds.IsKeyOrMouse(joystick))
                 {
                     names.Add(joystick);
                 }
@@ -3196,7 +3210,7 @@ namespace JoyPro
 
                 string joystick = NormalizeJoystickDeviceName(modifier.device);
                 if (!string.IsNullOrWhiteSpace(joystick) &&
-                    !string.Equals(joystick, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    !DeviceKinds.IsKeyOrMouse(joystick))
                 {
                     names.Add(joystick);
                 }
@@ -3218,7 +3232,7 @@ namespace JoyPro
             {
                 string name = NormalizeJoystickDeviceName(raw ?? string.Empty);
                 if (string.IsNullOrWhiteSpace(name) ||
-                    string.Equals(name, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    DeviceKinds.IsKeyOrMouse(name))
                 {
                     continue;
                 }
@@ -4345,7 +4359,9 @@ namespace JoyPro
             profile.HeadTracking = string.IsNullOrWhiteSpace(HeadTracking) ? null : HeadTracking;
             profile.KeptDuplicates = KeptDuplicates == null || KeptDuplicates.Count == 0 ? null : KeptDuplicates.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
             profile.ExportSkipMarks = ExportSkipMarks == null || ExportSkipMarks.Count == 0 ? null : ExportSkipMarks.OrderBy(k => k, StringComparer.Ordinal).ToList();
+            profile.GameKeyChoices = GameKeyChoices == null || GameKeyChoices.Count == 0 ? null : GameKeyChoices.OrderBy(k => k, StringComparer.Ordinal).ToList();
             profile.DismissedSuggestions = DismissedSuggestions == null || DismissedSuggestions.Count == 0 ? null : DismissedSuggestions.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
+            profile.VoiceCommands = VoiceCommands == null || VoiceCommands.Count == 0 ? null : VoiceCommands.ToList();
             profile.SyncedGames = SyncedGames == null || SyncedGames.Count == 0 ? null : SyncedGames.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
             profile.DatabaseFingerprint = fingerprint ?? string.Empty;
             // Strings of their own: the saved bytes do not depend on which other object of the graph shares a string (the

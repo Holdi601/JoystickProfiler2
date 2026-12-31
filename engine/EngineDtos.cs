@@ -480,6 +480,8 @@ namespace JoyPro.Engine
         public int SkippedEntries { get; set; }
         // "Only add": binds not written because the game uses their input for another function (ExportSkippedBinds.cs).
         public List<ExportSkippedBind> SkippedTakenInputs { get; set; } = new List<ExportSkippedBind>();
+        // Keys and mouse buttons against the game's own ("engine keys check"); not part of the output.
+        internal GameKeyPlan KeyPlan { get; set; }
         public List<string> WrittenFiles { get; set; }
         public List<string> Errors { get; set; }
         public List<string> Warnings { get; set; }
@@ -604,6 +606,8 @@ namespace JoyPro.Engine
         public int SkippedEntries { get; set; }
         // "Only add": binds not written because the game uses their input for another function (ExportSkippedBinds.cs).
         public List<ExportSkippedBind> SkippedTakenInputs { get; set; } = new List<ExportSkippedBind>();
+        // Keys and mouse buttons against the game's own ("engine keys check"); not part of the output.
+        internal GameKeyPlan KeyPlan { get; set; }
         public List<string> JoystickOptions { get; set; }
         // Stale joystick slots removed from actionmaps.xml: "js3 (<product>) -> js1", the same connected device listed
         // under more slots than there are devices of its product.
@@ -653,6 +657,10 @@ namespace JoyPro.Engine
         public bool PreferLocalOrder { get; set; }
         // Keyboard binds are written only when asked for; nuke releases ship binds of devices the export does not use.
         public bool IncludeKeyboard { get; set; }
+        // --replace-game-keys: the game's functions give up the keys the profile uses (without an answer of the user).
+        public bool ReplaceGameKeys { get; set; }
+        // "engine keys check": only the plan of the keys, nothing is written.
+        internal bool PlanOnly { get; set; }
         public bool NukeUnusedDevices { get; set; }
         // Devices JoyPro never clears in any mode (the import's ignored devices, the vJoy device JoyPro tunnels into):
         // their js slots keep every rebind, like the slot of a device that is not connected.

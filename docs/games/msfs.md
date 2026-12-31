@@ -151,7 +151,7 @@ path). The watcher's records (`<data>\Sync\MSFS.json`) are not carried over; the
   - per device and aircraft, three preset slots (general = transversal, category, aircraft), each with the preset
     file name (`keyboard_2024_planes.xml`; empty = none). [OBS 2026-10-10]
   - field hashes (2026-10-19, `engine\Games\MsfsSimProfile.cs`): instance GUID `e494a07827809546` (string; keyboard
-    and mouse a number), type `c5e29153ab70ce33` (1 joystick, 15 keyboard/mouse), product ID `9c6a107054980963`,
+    and mouse `{0}`, told apart by the product ID 0x884B and 0x378D), type `c5e29153ab70ce33` (1 joystick, 15 keyboard/mouse), product ID `9c6a107054980963`,
     composite ID `419c4be1028db14a`, preset file `e5374a443ee0986e`, category `dd0e07ae6ad0a4fc`, aircraft
     `6ef48b11820c125d`; slots `ae7f5b37a56a781c` (general), `8b57821791389404` (category), `6bc4c835749736a7`
     (aircraft) inside a record that carries the device fields itself. The file ends with 5 bytes after the tree.
@@ -312,8 +312,8 @@ import|scan`, GUI import wizard) read what the user set up in the sim (`engine\G
   read (a real blob path is about 205 characters plus the user name).
 - **JoyPro's package** (`Community2024\joypro-input-profiles`) is read besides; its absence is no error.
 - Per device and category one profile: `--game-profile <name>`, else the most recently saved one (a warning names the
-  others). JoyPro's presets and the user's profiles are chosen separately. Keyboard/mouse/gamepad profiles (`GUID="{0}"`)
-  are counted, not imported; binds of every managed context are imported, flight and general ones (see "Managed
+  others). JoyPro's presets and the user's profiles are chosen separately. Gamepad profiles (`GUID="{0}"`)
+  are counted, not imported; keyboard and mouse profiles: "Keyboard and mouse" below; binds of every managed context are imported, flight and general ones (see "Managed
   contexts"; only menu, world map and developer binds are counted and left out); axis tuning (device Sensitivity page,
   per-action override, invert, no-curve flag) as before. Flight actions are read first, so an input bound to a flight
   and a camera action (throttle axis and cockpit zoom) gives a relation named after the flight action; an axis the
@@ -530,10 +530,51 @@ and developer ones (`MsfsIntegration.IsManagedContext`):
 ## Action list
 2024 profiles list every action of their contexts (unbound ones as empty `<Action/>`). 2020 profiles only hold bound actions: seed with the SDK Event IDs (`KEY_` + name).
 
+## Keyboard and mouse
+Formats (2026-12-30):
+- A saved keyboard profile is an input profile like a joystick's: `<Device DeviceName="Keyboard" GUID="{0}"
+  ProductID="34891" CompositeID="0">` (0x884B). 2024 lists every function (empty `<Action/>`), 2020 only the bound ones, all
+  contexts in one file. [SRC two public user files: MSFS 2024 `inputprofile_2012295680` of github.com/Kasper7777/KestrelAir,
+  MSFS 2020 `inputprofile_1380571776` of github.com/dmenne/FS2020Control] A saved mouse profile was not seen; the records name
+  the mouse with product ID 0x378D (14221), so JoyPro expects the same form with `DeviceName="Mouse"`.
+- Other devices also have `GUID="{0}"` (XInput pads: product ID 1; Tobii), so the name or the product ID decides.
+- `profile_00` has records for the keyboard and the mouse like for any device (GUID `{0}`): an own general profile and
+  the default airplane preset can be in use side by side, per aircraft. [OBS a full install, the KestrelAir profile_00]
+- Keys are Windows virtual key codes, left and right modifiers apart (160-165). [OBS shipped presets
+  `fs-input-profiles\InputProfiles\Categories\*\Keyboard_2024_*.xml`, both user files] Never seen, so refused: number pad Enter,
+  Caps Lock, Num Lock, Print Screen, the Windows keys, the extra key of European keyboards, F13-F15 and `` ` ``.
+- Mouse codes: left 0, right 1, middle 2, button 4 is 3, button 5 is 4, wheel up 5, wheel down 6, movement 7-12. [OBS shipped
+  `Mouse_2024_*.xml`]
+- Layout: MSFS 2024 keeps the place on a US keyboard and turns it for the layout in use, but not for actions with flag 32768
+  (NO_KEYBOARD_LAYOUT). [SRC https://docs.flightsimulator.com/msfs2024/retail/devmode/editors/input-editors/the-input-profile-editor]
+  In the MSFS 2020 file of a German user the texts are those of the German keys, so 2020 seems to keep the code of the
+  layout in use [INF]; it is not documented. JoyPro does not write or import a key there whose code differs from the US one.
+- The flight contexts work together: in the shipped presets only a handful of keys are in two of them, while cameras,
+  menus, EFB and the walking character reuse the same keys. JoyPro takes all flight contexts as one, every other context
+  for itself.
+
+JoyPro (since 2.8, `--include-keyboard`, off by default; `engine\Games\MsfsIntegration.Keys.cs`):
+- Written is only a keyboard or mouse profile of the user's own: MSFS 2024 every one the records name (Steam folder or Store
+  save, with backup, check and rollback as for joysticks), MSFS 2020 the one in the `remote` folder (several: named with
+  `--game-profile`, else none). While the sim uses its default preset nothing is written: the message says how to make an own
+  profile. Never written: `profile_00`, a keyboard preset in JoyPro's package (it would replace all default keys) and import
+  files for keys.
+- In every mode only the functions the profile binds change; flags stay. The key goes into the free place (Primary or
+  Secondary); both full: listed as "no free place". A key another function of the same context has is left out and listed;
+  `--replace-game-keys` takes it (not in only add), each with a warning; menu and chat functions and everything on the mouse are
+  never taken away. The same key in another context is only a note. A key changed in JoyPro replaces the one JoyPro wrote or
+  imported before. A file that is not whole XML is left as it is.
+- Refused: modifiers other than Shift, Ctrl and Alt, keys as modifiers of a mouse button (separate profiles), mouse movement.
+- Import reads the own profiles in use (per aircraft as for joysticks). Left out and counted: combinations of two ordinary
+  keys, unknown codes, functions that are not in the list; menu and developer contexts.
+- `engine keys uses --game MSFS2024 --with-defaults`: the defaults are the shipped presets with `Primary="1"`; current is the own profile of a category, else
+  the default. A default preset an own profile replaced is not "current".
+- Not verified in the sim: that it takes the written profiles (format as its own), the mouse profile file, the layout of 2020.
+
 ## JoyPro implementation (`engine msfs2020 ...`, `engine msfs2024 ...`)
 - Config path: one profile file or a folder (Steam `remote` folder of 2020/2024, or a folder of 2024 exports). `engine msfs2020 paths` lists the 2020 Steam folders, `engine msfs2024 paths` the 2024 package and Steam folders; both also list the Microsoft Store save folder (`...\SystemAppData\wgs`) when there is one. Import reads the Store profiles of both sims. MSFS 2020's Store profiles are never written. MSFS 2024's are written by the export to the package (the profile the sim uses per device and category, `--user-profiles`, see "Writing your own MSFS 2024 profiles"); the Store save folder itself is refused as an export path in both sims.
 - 2024 workflow: run `engine msfs2024 export <Community folder>` (GUI: the discovered package path) with the sim closed: it writes JoyPro's presets into the package and your binds into the profiles the sim uses (Steam remote folder or Microsoft Store save). Only for a device and category JoyPro could not update there (or with `--import-files` for all of them, `--user-profiles false` for none), import the files of `Documents\JoyPro2\MSFS 2024 import files` in Controls (see "Getting the binds into the sim"). The old route still works for an exported file: Controls > cogwheel > Export, `engine msfs2024 export <file>`, then Import in the sim. 2020 Steam: edit the `remote` folder with the sim closed.
-- Device = the `GUID` attribute (DirectInput instance GUID), so no connected device is needed; keyboard/mouse profiles (`GUID="{0}"`) are skipped.
+- Device = the `GUID` attribute (DirectInput instance GUID), so no connected device is needed; keyboard/mouse profiles (`GUID="{0}"`): "Keyboard and mouse" below.
 - One profile per device (and 2024 category) is used: the one picked with `--game-profile <FriendlyName>`, or the only one. Devices with several profiles are skipped with a warning listing their names.
 - Written: only actions in managed contexts (flight and general, see above) and in the catalog; only changed `<Action>` elements are re-rendered. Axis binds set flag 4 and 128 (invert) and the axis settings below; a released 2024 action becomes an empty element again, a released 2020 action is removed.
 - KEY codes: buttons N-1, first hat up/right/down/left 256-259 (no diagonals), full axes X/Y/Z 1026/1042/1058, Rx/Ry/Rz 770/786/802, sliders 514/530. The last KEY of a combination is the main input, other buttons of the same device are modifiers; axes take no modifiers. Half axes are not read.

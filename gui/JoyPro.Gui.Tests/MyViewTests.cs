@@ -252,7 +252,7 @@ public sealed class MyViewTests : IDisposable
             List<Control> parts = PartsOfAllPages(content);
             output.WriteLine("parts: " + parts.Count);
             Assert.True(parts.Count > 1000, parts.Count.ToString());
-            Assert.Equal(16, parts.Select(p => ViewParts.Describe(p)!.Area).Distinct().Count());
+            Assert.Equal(17, parts.Select(p => ViewParts.Describe(p)!.Area).Distinct().Count());
             Dictionary<string, List<Control>> candidates = ViewParts.Candidates(content, parts.Select(p => p.GetType().Name).ToHashSet());
             List<string> wrong = [];
             foreach (Control part in parts)
@@ -434,13 +434,8 @@ public sealed class MyViewTests : IDisposable
     internal static void Shuffle(MainWindowViewModel vm, HiddenWindow main, int seed, int count, Action<string> note, Action? wait = null)
     {
         MainWindow window = (MainWindow)main.Window;
-        foreach (UiStage stage in Stages)
-        {
-            vm.CurrentStage = stage;
-            Settle();
-        }
-        vm.CurrentStage = UiStage.Settings;
-        Settle();
+        ShowEveryPage();
+        ShowEveryPage(); // (a page can look different the second time)
         Control content = Content(main);
         string before = Picture(content);
         Dictionary<string, string> values = Values(vm);
@@ -496,12 +491,22 @@ public sealed class MyViewTests : IDisposable
         Assert.NotEqual(before, once);
         vm.CurrentStage = UiStage.Settings;
         vm.ResetMyViewCommand.Execute(null);
-        Settle();
+        // (a page takes its sizes again when it is shown: the Layout page's device card shows its arrow by the height)
+        ShowEveryPage();
         Assert.Equal(before, Picture(content));
         Dictionary<string, string> after = Values(vm);
         List<string> differs = values.Where(v => after[v.Key] != v.Value).Select(v => v.Key + ": " + v.Value + " -> " + after[v.Key]).ToList();
         Assert.True(differs.Count == 0, string.Join("\n", differs));
         Assert.Empty(content.GetLogicalDescendants().OfType<PlacedGroup>());
+
+        void ShowEveryPage()
+        {
+            foreach (UiStage stage in Stages.Append(UiStage.Settings))
+            {
+                vm.CurrentStage = stage;
+                Settle();
+            }
+        }
 
         // Also what the pages load by themselves after they open.
         void Settle()

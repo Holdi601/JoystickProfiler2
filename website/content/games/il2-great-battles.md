@@ -125,7 +125,7 @@ feedback and noise filter values JoyPro set show on **Settings > Input devices**
 |---|---|
 | **Only add** | Nothing is removed. A bind whose input IL-2 already uses for another action is not written and gets a mark "Not written to the game". |
 | **Update, keep the game's binds** | Your binds go in; IL-2's other binds stay, except a bind of another action on an input you use. |
-| **Update, my profile wins** | As above, and every action you bind loses its other inputs (joysticks; keyboard only with the keyboard option). |
+| **Update, my profile wins** | As above, and every action you bind loses its other inputs (joysticks; of the keyboard, only keys JoyPro wrote itself). |
 | **Replace on my devices** | The joysticks you write keep only your binds. |
 | **+ Also clear my other devices** | Connected joysticks without a bind in your profile lose their binds. |
 

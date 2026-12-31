@@ -227,7 +227,7 @@ namespace JoyPro.Engine.Games
         private static string KeyFromJoyPro(string key, Dictionary<string, string> dxToIl)
         {
             string name;
-            return dxToIl.TryGetValue(key, out name) ? name : key.ToLowerInvariant();
+            return KeyboardKeyNames.TryLookup(dxToIl, key, out name) ? name : key.ToLowerInvariant();
         }
 
         // ---- device numbers ------------------------------------------------------------------------------------
@@ -893,7 +893,7 @@ namespace JoyPro.Engine.Games
             Dictionary<string, string> dxToIl, Dictionary<string, int> numbers, GameIoResult result, bool assign, out string main)
         {
             main = string.Empty;
-            if (string.Equals((joyProDevice ?? string.Empty).Trim(), "Keyboard", StringComparison.OrdinalIgnoreCase))
+            if (DeviceKinds.IsKeyboard(joyProDevice))
             {
                 if (axis)
                     return "a keyboard key cannot drive an axis.";
@@ -1002,6 +1002,21 @@ namespace JoyPro.Engine.Games
                 }
                 return true;
             };
+            // Keys go by the rule of all games (GameExportRequest.ReleasesKey).
+            Func<string, KoreaInput, bool, bool> releasesKey = (action, input, conflict) =>
+            {
+                string d;
+                string t;
+                bool a;
+                List<string> held = new List<string>();
+                foreach (string modifier in input.Modifiers)
+                {
+                    if (DeviceKeyOf(modifier) != "key" || !TryDecode(modifier, names, il2ToDx, out d, out t, out a))
+                        return false;
+                    held.Add(Il2LegacyInput.KeyboardReformer(t));
+                }
+                return TryDecode(input.Main, names, il2ToDx, out d, out t, out a) && request.ReleasesKey(action, DeviceKinds.Keyboard, t, held, conflict);
+            };
             Dictionary<string, HashSet<string>> owned = GameOwnershipStore.Load(request.ConfigPath, result.Warnings);
             Dictionary<string, HashSet<string>> ownedBefore = owned.ToDictionary(e => e.Key, e => new HashSet<string>(e.Value, StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
             if (request.Mode != GameExportMode.Add && request.Mode != GameExportMode.Merge)
@@ -1083,11 +1098,11 @@ namespace JoyPro.Engine.Games
                         // A conflict: the profile puts another action on this input (all modes but "Only add").
                         bool conflict = sure && request.Mode != GameExportMode.Add && wantedIdentities.Contains(identity);
                         // Nuke: joysticks the export does not use; clean: the other binds of the joysticks it writes.
-                        bool nuked = device != "key" && request.NukeUnusedDevices && !written.Contains(device);
-                        bool cleaned = device != "key" && request.Mode == GameExportMode.Clean && written.Contains(device);
+                        bool nuked = request.NukeUnusedDevices && !written.Contains(device);
+                        bool cleaned = request.Mode == GameExportMode.Clean && written.Contains(device);
                         // "My profile wins": an action the profile binds keeps only the profile's inputs (a move fully moves).
                         bool moved = sure && request.Mode == GameExportMode.MergeOverwrite && mine.Count > 0;
-                        drop = conflict || nuked || cleaned || moved;
+                        drop = device == "key" ? sure && releasesKey(key, input, conflict) : conflict || nuked || cleaned || moved;
                     }
                     if (drop)
                         continue;
@@ -1115,7 +1130,8 @@ namespace JoyPro.Engine.Games
                     List<KeyValuePair<string, string>> holders;
                     KeyValuePair<string, string> held = gameInputs.TryGetValue(Identity(w.Input), out holders)
                         ? holders.FirstOrDefault(h => !string.Equals(h.Key, key, StringComparison.OrdinalIgnoreCase) && !WantsInput(byAction, h.Key, Identity(w.Input)) &&
-                                                       (request.Mode == GameExportMode.Add || !releasable(h.Key, ParseInput(h.Value))))
+                                                       (request.Mode == GameExportMode.Add || !releasable(h.Key, ParseInput(h.Value)) ||
+                                                        (w.Input.DeviceKey == "key" && !releasesKey(h.Key, ParseInput(h.Value), true))))
                         : default(KeyValuePair<string, string>);
                     if (held.Key != null)
                     {

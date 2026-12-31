@@ -201,11 +201,28 @@ namespace JoyPro.Engine.Games
             };
         }
 
+        private static bool ReleasesKey(GameExportRequest request, string action, EliteSlot slot, Dictionary<string, string> keyNames, bool conflict)
+        {
+            string device;
+            string token;
+            if (!DecodeInput(slot.Device, slot.Key, null, keyNames, out device, out token) || slot.Modifiers.Any(m => !DeviceKinds.IsKeyboard(m.Key)))
+                return false;
+            List<string> reformers = new List<string>();
+            foreach (KeyValuePair<string, string> modifier in slot.Modifiers)
+            {
+                string key;
+                if (!DecodeInput(modifier.Key, modifier.Value, null, keyNames, out device, out key))
+                    return false;
+                reformers.Add(Il2LegacyInput.KeyboardReformer(key));
+            }
+            return request.ReleasesKey(action, DeviceKinds.Keyboard, token, reformers, conflict);
+        }
+
         private static bool DecodeInput(string eliteDevice, string key, EliteDevices map, Dictionary<string, string> keys, out string device, out string token)
         {
             device = string.Empty;
             token = string.Empty;
-            if (string.Equals(eliteDevice, "Keyboard", StringComparison.OrdinalIgnoreCase))
+            if (DeviceKinds.IsKeyboard(eliteDevice))
             {
                 string name;
                 if (!keys.TryGetValue(key, out name))
@@ -289,6 +306,7 @@ namespace JoyPro.Engine.Games
                     usedDevices.Add(want.Device);
             }
 
+            Dictionary<string, string> keyNames = EliteData.KeysToJoyPro();
             HashSet<string> managed = new HashSet<string>(request.Catalog.Actions.Select(a => a.Id), StringComparer.Ordinal);
             int released = 0;
             int written = 0;
@@ -297,7 +315,7 @@ namespace JoyPro.Engine.Games
             List<EliteWanted> allWants = wanted.Values.SelectMany(l => l).ToList();
             List<EliteElement> elements = file.Elements.Where(e => managed.Contains(e.Name)).ToList();
             // A joystick slot is JoyPro's when its device (and every joystick modifier) is connected: the import reads
-            // only those. Keyboard slots only count with --include-keyboard; mouse and pad slots never. A device JoyPro
+            // only those. Keyboard slots go by the rule of all games (GameExportRequest.ReleasesKey); mouse and pad slots never. A device JoyPro
             // never clears (the vJoy device it tunnels into, an ignored device) is not JoyPro's either.
             Func<EliteSlot, bool> joystickOwned = slot => !NonJoystickDevices.Contains(slot.Device) && map.Resolve(slot.Device) != null && !map.Resolve(slot.Device).Kept &&
                                                           slot.Modifiers.All(m => NonJoystickDevices.Contains(m.Key) || map.Resolve(m.Key) != null);
@@ -315,12 +333,12 @@ namespace JoyPro.Engine.Games
                 {
                     if (slot.Device == NoDevice || slot.Device.Length == 0 || wants.Any(w => w.Matches(slot)))
                         continue;
-                    bool keyboard = string.Equals(slot.Device, "Keyboard", StringComparison.OrdinalIgnoreCase);
+                    bool keyboard = DeviceKinds.IsKeyboard(slot.Device);
                     bool conflict = !add && allWants.Any(w => w.Matches(slot));
                     bool moved = request.Mode == GameExportMode.MergeOverwrite && wants.Count > 0;
                     bool releasing;
                     if (keyboard)
-                        releasing = request.IncludeKeyboard && (conflict || moved);
+                        releasing = ReleasesKey(request, element.Name, slot, keyNames, conflict);
                     else if (NonJoystickDevices.Contains(slot.Device) || !joystickOwned(slot))
                         releasing = false; // mouse, pad, a device that is not connected: not JoyPro's to clear
                     else
@@ -605,7 +623,7 @@ namespace JoyPro.Engine.Games
         {
             key = key ?? string.Empty;
             eliteDevice = eliteDevice ?? string.Empty;
-            if (string.Equals(eliteDevice, "Keyboard", StringComparison.OrdinalIgnoreCase))
+            if (DeviceKinds.IsKeyboard(eliteDevice))
                 return "keyboard key " + (key.StartsWith("Key_", StringComparison.Ordinal) ? key.Substring(4) : key);
             if (NonJoystickDevices.Contains(eliteDevice))
                 return eliteDevice + " " + key;
@@ -706,11 +724,11 @@ namespace JoyPro.Engine.Games
         {
             device = string.Empty;
             key = string.Empty;
-            if (string.Equals((joyProDevice ?? string.Empty).Trim(), "Keyboard", StringComparison.OrdinalIgnoreCase))
+            if (DeviceKinds.IsKeyboard(joyProDevice))
             {
                 if (axis)
                     return "an Elite axis cannot take a key.";
-                if (!keys.TryGetValue((input ?? string.Empty).Trim(), out key))
+                if (!KeyboardKeyNames.TryLookup(keys, input, out key))
                     return "key '" + input + "' has no Elite key name.";
                 device = "Keyboard";
                 return string.Empty;

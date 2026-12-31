@@ -407,7 +407,7 @@ public sealed partial class MainWindowViewModel
         args.AddRange(["--mode", EffectiveExportMode]);
         if (RegistryGameDryRun)
             args.Add("--dry-run");
-        if (RegistryGameIncludeKeyboard)
+        if (WritesKeys(SelectedRegistryGame!.GameId))
             args.Add("--include-keyboard");
         if (ExportNukeUntouchedDevices)
             args.Add("--nuke-untouched-devices");

@@ -659,7 +659,7 @@ namespace JoyPro.Engine.Games
         {
             targets = new List<JsonTarget>();
             if (binding.IsKeyboard)
-                return "keyboard keys belong to the BMS key file; JoyPro writes only joystick inputs.";
+                return "keyboard keys are not in the BMS device files.";
             JsonDevice device = JsonDeviceFor(files, binding.Device, devices);
             if (device == null)
                 return "BMS has no binding file for '" + binding.Device + "' yet; start the BMS launcher once with it connected, close it and export again.";

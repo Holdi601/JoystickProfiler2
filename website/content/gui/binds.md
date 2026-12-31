@@ -1037,3 +1037,9 @@ Relation window: adds the found action to the relation. In a new relation, the f
 
 <!-- entry: CloseCommand -->
 Relation window: closes the window. Every change is saved already.
+
+<!-- entry: bind:RecordKeysAndMouse -->
+<!-- easy: Tick it to record keys and mouse buttons too. -->
+**Record keys and mouse buttons too** (off by default): Record then also takes a key or a mouse button, with the Ctrl,
+Shift or Alt you hold. Left click, right click and the wheel count only on the field that appears. Whether a game gets your
+keys is set per game on the Export page. JoyPro remembers the tick.

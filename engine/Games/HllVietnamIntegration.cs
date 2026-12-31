@@ -291,11 +291,10 @@ namespace JoyPro.Engine.Games
                     continue;
                 }
 
-                // Not bound in JoyPro: clean drops every changed keyboard key (the game falls back to its default); merge
-                // and merge-overwrite drop a key the profile gives another pilot action (a conflict). Mouse buttons stay.
-                bool release = mapping != null && GameKeyCodes.NameFromUnrealKey(mapping.CurrentKey).Length > 0 &&
-                               (request.Mode == GameExportMode.Clean ||
-                                (request.Mode != GameExportMode.Add && keysInUse.Contains(mapping.CurrentKey ?? string.Empty)));
+                // Not bound in JoyPro: a key goes by the rule of all games (ReleasesKey; the game falls back to its default).
+                // Mouse buttons stay.
+                string gameKey = mapping == null ? string.Empty : GameKeyCodes.NameFromUnrealKey(mapping.CurrentKey);
+                bool release = gameKey.Length > 0 && request.ReleasesKey(action.Id, DeviceKinds.Keyboard, gameKey, null, keysInUse.Contains(mapping.CurrentKey ?? string.Empty));
                 if (release)
                 {
                     file.Mappings.Remove(mapping);

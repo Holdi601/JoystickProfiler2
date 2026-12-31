@@ -107,7 +107,8 @@ action buttons from 0 but axis-half buttons from 1, so the same button can show 
 | `...\GameUserSettings.ini.joypro-meta.json` | JoyPro's data of the exported binds (relation names, groups, tuning), read back by the next import |
 | `...\GameUserSettings.ini.jpbak` | the backup before the first write (also kept in JoyPro's backup store) |
 
-The keyboard binds of the same file and of `Saved\SaveGames\EnhancedInputUserSettings.sav` are not read or written.
+JoyPro shows the keys you changed in the game ([[page:gui/layout.html#keyboard-and-mouse|Layout page]]). It does not
+write keys here; change them in the game.
 JoyPro reads nothing from the installation: your settings file is the source of the command list.
 
 ## The export modes in WARDOGS

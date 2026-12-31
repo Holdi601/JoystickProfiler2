@@ -5469,27 +5469,27 @@
      "type": "latched"
     },
     {
-     "control": "panel.selector.1.pos.1",
+     "control": "panel.selector.4.pos.1",
      "label": "SELECT JETT L FUS MSL",
      "type": "latched"
     },
     {
-     "control": "panel.selector.1.pos.2",
+     "control": "panel.selector.4.pos.2",
      "label": "SELECT JETT SAFE",
      "type": "latched"
     },
     {
-     "control": "panel.selector.1.pos.3",
+     "control": "panel.selector.4.pos.3",
      "label": "SELECT JETT R FUS MSL",
      "type": "latched"
     },
     {
-     "control": "panel.selector.1.pos.4",
+     "control": "panel.selector.4.pos.4",
      "label": "SELECT JETT RACK LCHR",
      "type": "latched"
     },
     {
-     "control": "panel.selector.1.pos.5",
+     "control": "panel.selector.4.pos.5",
      "label": "SELECT JETT STORES",
      "type": "latched"
     },

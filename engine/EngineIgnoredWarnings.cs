@@ -10,6 +10,8 @@ namespace JoyPro.Engine
     //   "input|game:plane§device§input...|<relation>\t..." one button does two things (EngineCheckConflicts)
     //   "active|game|plane|relation|<id>\t<id>"           one button runs two commands (EngineCheckConflicts)
     //   "reserved|device§input|<relation>\tmodifier <name>" a button another program uses (EngineReservedInputs)
+    //   "gamekey|game|plane|press|game action|<relation>"  the game uses a key of the profile (GameKeyCheck; not pruned: the
+    //                                                      game's files say whether it is still there, not the profile)
     // A warning stays hidden while its relations (actions) are those of the entry or fewer of them. When one more joins,
     // the warning shows again and says what joined ("shown again"); the old entry stays only while it says that: ignoring
     // the warning again replaces it, a fix of the check drops it once nothing of that key is left (Prune). A listing never
@@ -36,7 +38,8 @@ namespace JoyPro.Engine
             string t = text ?? string.Empty;
             string kind = t.StartsWith(InputPrefix, StringComparison.OrdinalIgnoreCase) ? InputPrefix
                 : t.StartsWith(ActionPrefix, StringComparison.OrdinalIgnoreCase) ? ActionPrefix
-                : t.StartsWith(ReservedPrefix, StringComparison.OrdinalIgnoreCase) ? ReservedPrefix : string.Empty;
+                : t.StartsWith(ReservedPrefix, StringComparison.OrdinalIgnoreCase) ? ReservedPrefix
+                : t.StartsWith(GameKeyCheck.IgnorePrefix, StringComparison.OrdinalIgnoreCase) ? GameKeyCheck.IgnorePrefix : string.Empty;
             string rest = t.Substring(kind.Length);
             int bar = rest.LastIndexOf('|');
             Entry entry = new Entry { Text = t, Kind = kind, Key = bar < 0 ? rest : rest.Substring(0, bar) };
@@ -49,6 +52,28 @@ namespace JoyPro.Engine
                 }
             }
             return entry;
+        }
+
+        // The key under which an input warning is looked up: the same physical press gives the same text, whatever
+        // spelling a keyboard key has and in whatever order the modifiers are (the entry itself keeps what was seen).
+        internal static string SamePressKey(string kind, string key)
+        {
+            string text = key ?? string.Empty;
+            if (!string.Equals(kind, InputPrefix, StringComparison.OrdinalIgnoreCase))
+                return text;
+            string[] parts = text.Split('§');
+            if (parts.Length < 3)
+                return text;
+            string press = parts[0] + "§" + parts[1].Trim() + "§" + KeyboardKeyNames.CanonicalInput(parts[1], parts[2]);
+            if (parts.Length == 3)
+                return press;
+            // Modifiers: name§device§key§switch each; anything else is compared as it stands.
+            if ((parts.Length - 3) % 4 != 0)
+                return press + "§" + string.Join("§", parts.Skip(3));
+            List<string> modifiers = new List<string>();
+            for (int i = 3; i < parts.Length; i += 4)
+                modifiers.Add((parts[i + 1].Trim() + "§" + KeyboardKeyNames.CanonicalInput(parts[i + 1], parts[i + 2]) + "§" + parts[i + 3].Trim()).ToLowerInvariant());
+            return press + "§" + string.Join("§", modifiers.Distinct().OrderBy(m => m, StringComparer.Ordinal));
         }
 
         internal static string Text(string kind, string key, IEnumerable<string> members)
@@ -69,8 +94,9 @@ namespace JoyPro.Engine
                         continue;
                     Entry entry = Parse(text);
                     List<Entry> list;
-                    if (!byKey.TryGetValue(entry.Kind + entry.Key, out list))
-                        byKey[entry.Kind + entry.Key] = list = new List<Entry>();
+                    string lookup = entry.Kind + SamePressKey(entry.Kind, entry.Key);
+                    if (!byKey.TryGetValue(lookup, out list))
+                        byKey[lookup] = list = new List<Entry>();
                     list.Add(entry);
                 }
             }
@@ -79,7 +105,7 @@ namespace JoyPro.Engine
             public bool Covers(string kind, string key, ICollection<string> now)
             {
                 List<Entry> list;
-                return byKey.TryGetValue(kind + key, out list) && list.Any(e => now.All(e.Set.Contains));
+                return byKey.TryGetValue(kind + SamePressKey(kind, key), out list) && list.Any(e => now.All(e.Set.Contains));
             }
 
             // The entry of a warning that shows again (one more relation or action joined since it was ignored); null: the
@@ -87,7 +113,7 @@ namespace JoyPro.Engine
             public Entry ShownAgain(string kind, string key, ICollection<string> now)
             {
                 List<Entry> list;
-                if (!byKey.TryGetValue(kind + key, out list) || list.Any(e => now.All(e.Set.Contains)))
+                if (!byKey.TryGetValue(kind + SamePressKey(kind, key), out list) || list.Any(e => now.All(e.Set.Contains)))
                     return null;
                 return list.OrderByDescending(e => e.Set.Count(now.Contains)).ThenBy(e => e.Text, StringComparer.OrdinalIgnoreCase).First();
             }
@@ -115,7 +141,8 @@ namespace JoyPro.Engine
 
         private static bool SameWarning(Entry entry, string kind, string key)
         {
-            return string.Equals(entry.Kind, kind, StringComparison.OrdinalIgnoreCase) && string.Equals(entry.Key, key, StringComparison.OrdinalIgnoreCase);
+            return string.Equals(entry.Kind, kind, StringComparison.OrdinalIgnoreCase) &&
+                   string.Equals(SamePressKey(kind, entry.Key), SamePressKey(kind, key), StringComparison.OrdinalIgnoreCase);
         }
 
         // "Show again": forgets the entries of these warnings' keys (kinds: the kinds looked at). Returns how many went.
@@ -124,10 +151,11 @@ namespace JoyPro.Engine
             if (InternalDataManagement.KeptDuplicates == null)
                 return 0;
             HashSet<string> wanted = new HashSet<string>(kinds, StringComparer.OrdinalIgnoreCase);
+            HashSet<string> presses = keys == null ? null : new HashSet<string>(keys.Select(k => SamePressKey(InputPrefix, k)), StringComparer.OrdinalIgnoreCase);
             return InternalDataManagement.KeptDuplicates.RemoveAll(text =>
             {
                 Entry entry = Parse(text);
-                return wanted.Contains(entry.Kind) && (keys == null || keys.Contains(entry.Key));
+                return wanted.Contains(entry.Kind) && (keys == null || keys.Contains(entry.Key) || entry.Kind == InputPrefix && presses.Contains(SamePressKey(InputPrefix, entry.Key)));
             });
         }
 
@@ -148,7 +176,7 @@ namespace JoyPro.Engine
             if (entries.Any(e => e.Kind == InputPrefix))
             {
                 foreach (EngineInputConflict conflict in EngineCheckConflicts.InputConflicts(includeKept: true, withTitles: false))
-                    present.Add(InputPrefix + conflict.Key);
+                    present.Add(InputPrefix + SamePressKey(InputPrefix, conflict.Key));
             }
             if (entries.Any(e => e.Kind == ActionPrefix))
             {
@@ -163,7 +191,7 @@ namespace JoyPro.Engine
             return list.RemoveAll(text =>
             {
                 Entry entry = Parse(text);
-                return !present.Contains(entry.Kind + entry.Key);
+                return entry.Kind != GameKeyCheck.IgnorePrefix && !present.Contains(entry.Kind + SamePressKey(entry.Kind, entry.Key));
             });
         }
     }

@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using JoyPro.Engine;
 using JoyPro.Gui.Models;
 using JoyPro.Gui.Services;
 
@@ -181,10 +182,10 @@ public sealed partial class MainWindowViewModel
         List<BindDeviceChoice> choices = [];
         foreach (string device in allBinds.Where(b => b.HasBind).Select(b => b.Device)
                      .Concat(allBinds.SelectMany(b => b.ExtraBinds).Select(e => e.Device))
-                     .Concat(BindDeviceChoices.Where(c => !c.IsKeyboard).Select(c => c.Device)))
+                     .Concat(BindDeviceChoices.Where(c => !DeviceKinds.IsKeyOrMouse(c.Device)).Select(c => c.Device)))
         {
             if (string.IsNullOrWhiteSpace(device) || device.Equals("<unbound>", StringComparison.OrdinalIgnoreCase) ||
-                device.Equals("Keyboard", StringComparison.OrdinalIgnoreCase) || choices.Any(c => c.Device.Equals(device, StringComparison.OrdinalIgnoreCase)))
+                DeviceKinds.IsKeyOrMouse(device) || choices.Any(c => c.Device.Equals(device, StringComparison.OrdinalIgnoreCase)))
                 continue;
             choices.Add(new BindDeviceChoice(device, DisplayText.ShortDevice(device)));
         }
@@ -198,14 +199,22 @@ public sealed partial class MainWindowViewModel
     private string SelectedRelationForExtra() => (SelectedBind?.RelationName ?? SelectedRelation?.Name ?? string.Empty).Trim();
 
     // binds extra add for the selected relation; true when the engine saved it.
-    private async Task<bool> AddExtraBindAsync(string relation, string device, string input)
+    private async Task<bool> AddExtraBindAsync(string relation, string device, string input, IReadOnlyList<string>? heldKeys = null)
     {
         if (relation.Length == 0 || string.IsNullOrWhiteSpace(device) || string.IsNullOrWhiteSpace(input))
         {
             StatusText = T("Pick a device and an input first.");
             return false;
         }
-        EngineCommandResult? result = await RunEngineAsync(["binds", "extra", "add", relation, "--device", device.Trim(), "--input", input.Trim()],
+        List<string> args = ["binds", "extra", "add", relation, "--device", device.Trim(), "--input", input.Trim()];
+        // A recorded key or mouse button has the keys held with it, not the main input's modifiers.
+        if (heldKeys != null && DeviceKinds.IsKeyOrMouse(device))
+        {
+            args.AddRange(["--copy-modifiers", "false"]);
+            foreach (string key in heldKeys)
+                args.AddRange(["--modifier", ModifierOptionFor(key)]);
+        }
+        EngineCommandResult? result = await RunEngineAsync(args,
             includeProfile: true, mutatesProfile: true, busyLabel: N("Adding another input..."));
         if (result?.ExitCode != 0)
             return false;
@@ -239,13 +248,16 @@ public sealed partial class MainWindowViewModel
             TimeoutMs = ParseOrDefault(RecordTimeoutMs, 6000, 500, 120000),
             WarmupMs = ParseOrDefault(RecordWarmupMs, 300, 0, 5000),
             AxisThresholdPercent = ParseOrDefault(RecordAxisThresholdPercent, 30, 1, 100),
-            RecordReleaseOfHeldButtons = RecordReleaseOfHeldButtons
+            RecordReleaseOfHeldButtons = RecordReleaseOfHeldButtons,
+            IncludeKeyboard = RecordKeysAndMouse, KeysByPlace = true, IncludeMouse = RecordKeysAndMouse, KeyCombinations = true,
+            KeysCount = RecordedKeysCount, MouseCounts = RecordedMouseCounts
         };
         recordInputCts?.Dispose();
         recordInputCts = new CancellationTokenSource();
         try
         {
             IsRecordingInput = true;
+            BeginKeyRecording(options.AxisMode, RecordKeysAndMouse, RecordKeysAndMouse);
             RecordStatusText = T("Recording another input... press the next control.");
             JoystickCaptureService.CaptureResult? capture = await joystickCaptureService.CaptureNextAsync(options, recordInputCts.Token);
             if (capture == null)
@@ -253,7 +265,7 @@ public sealed partial class MainWindowViewModel
                 RecordStatusText = T("Record timed out.");
                 return;
             }
-            if (await AddExtraBindAsync(relation, capture.Device, capture.Input))
+            if (await AddExtraBindAsync(relation, capture.Device, capture.Input, capture.Modifiers))
                 RecordStatusText = StatusText;
         }
         catch (OperationCanceledException)
@@ -263,6 +275,7 @@ public sealed partial class MainWindowViewModel
         finally
         {
             IsRecordingInput = false;
+            EndKeyRecording();
             recordInputCts?.Dispose();
             recordInputCts = null;
         }

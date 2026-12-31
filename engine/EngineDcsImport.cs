@@ -335,7 +335,7 @@ namespace JoyPro.Engine
                 }
                 if (options != null && options.IgnoreEasyPlanes && IsEasyPlaneToken(plane))
                     continue;
-                if (options != null && !options.IncludeKeyboard && string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                if (options != null && !options.IncludeKeyboard && DeviceKinds.IsKeyboard(device))
                     continue;
                 if (planeFilter.Count > 0 && !planeFilter.Contains(plane))
                     continue;
@@ -391,7 +391,7 @@ namespace JoyPro.Engine
                 string device = ExtractDeviceName(file);
                 if (options != null && options.IgnoreEasyPlanes && IsEasyPlaneToken(plane))
                     continue;
-                if (options != null && !options.IncludeKeyboard && string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                if (options != null && !options.IncludeKeyboard && DeviceKinds.IsKeyboard(device))
                     continue;
                 if (planeFilter.Count > 0 && !planeFilter.Contains(plane))
                     continue;
@@ -491,7 +491,7 @@ namespace JoyPro.Engine
             {
                 string device = ExtractDeviceName(file);
                 Guid guid;
-                if (string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase) || !DcsDeviceNames.TryGetInstanceGuid(device, out guid))
+                if (DeviceKinds.IsKeyOrMouse(device) || !DcsDeviceNames.TryGetInstanceGuid(device, out guid))
                     continue;
                 string name = StripDeviceGuidSuffix(device);
                 Dictionary<Guid, List<string>> guids;
@@ -565,7 +565,7 @@ namespace JoyPro.Engine
                         continue;
                     string device = plan.LiveName(ExtractDeviceName(file));
                     Guid guid;
-                    if (string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase) || !DcsDeviceNames.TryGetInstanceGuid(device, out guid))
+                    if (DeviceKinds.IsKeyOrMouse(device) || !DcsDeviceNames.TryGetInstanceGuid(device, out guid))
                         continue;
                     if (connected.Contains(guid))
                         continue;
@@ -731,10 +731,10 @@ namespace JoyPro.Engine
             AddDevicesWithoutFile(pairs, options, result);
             foreach (DefaultsPair pair in pairs
                 .OrderBy(p => p.Plane, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(p => string.Equals(p.Device, "Keyboard", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+                .ThenBy(p => DeviceKinds.IsKeyboard(p.Device) ? 1 : 0)
                 .ThenBy(p => p.Device, StringComparer.OrdinalIgnoreCase))
             {
-                bool keyboard = string.Equals(pair.Device, "Keyboard", StringComparison.OrdinalIgnoreCase);
+                bool keyboard = DeviceKinds.IsKeyboard(pair.Device);
                 if (keyboard && !options.IncludeKeyboard)
                     continue;
                 string defaultsFile = DefaultsProfilePath(pair.SourceFile, pair.Plane, keyboard);
@@ -835,14 +835,14 @@ namespace JoyPro.Engine
             HashSet<string> ignored = new HashSet<string>(options.IgnoreDeviceFilter ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
             HashSet<string> ignoredByName = BuildGuidlessDeviceFilterSet(ignored);
             HashSet<string> devices = new HashSet<string>(
-                (result.MatchedDevices ?? new List<string>()).Where(d => !string.Equals(d, "Keyboard", StringComparison.OrdinalIgnoreCase)),
+                (result.MatchedDevices ?? new List<string>()).Where(d => !DeviceKinds.IsKeyOrMouse(d)),
                 StringComparer.OrdinalIgnoreCase);
             try
             {
                 foreach (JoyPro.Engine.Games.GameDevice device in JoyPro.Engine.Games.GameDeviceDirectory.Discover(new List<string>()).Devices)
                 {
                     string name = (device.JoyProName ?? string.Empty).Trim();
-                    if (!device.Connected || name.Length == 0 || string.Equals(name, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (!device.Connected || name.Length == 0 || DeviceKinds.IsKeyOrMouse(name))
                         continue;
                     if (deviceFilter.Count > 0 && !MatchesDeviceFilter(name, deviceFilter, deviceFilterByName))
                         continue;
@@ -1239,7 +1239,7 @@ namespace JoyPro.Engine
                 return;
             if (string.IsNullOrWhiteSpace(device))
                 return;
-            if (string.Equals(device.Trim(), "Keyboard", StringComparison.OrdinalIgnoreCase))
+            if (DeviceKinds.IsKeyboard(device))
                 return;
 
             string ffBlock;

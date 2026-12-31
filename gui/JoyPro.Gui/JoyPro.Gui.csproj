@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <Version>2.7.18</Version>
+    <Version>2.8.0</Version>
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -42,6 +42,8 @@
          the editor previews a function with the forwarder's own code (docs/virtual-joystick.md "Virtual functions"). -->
     <Compile Include="..\..\engine\VJoy\VirtualFunctions.cs" Link="VJoy\VirtualFunctions.cs" />
     <Compile Include="..\..\engine\VJoy\VirtualFunctionRuntime.cs" Link="VJoy\VirtualFunctionRuntime.cs" />
+    <!-- The keyboards and the mouse of the Layout page (engine\DeviceReference\KeyboardBoards.cs, the same file as the engine's). -->
+    <EmbeddedResource Include="..\..\engine\DeviceReference\keyboards.json" LogicalName="JoyPro.Keyboards.json" />
     <!-- Device reference pictures (docs/device-reference.md): the engine's catalog reader, identification and schematic
          builder (plain C# 7.3, "#nullable disable" for NET), so the layout pages draw a device without an engine call. -->
     <Compile Include="..\..\engine\DeviceReference\*.cs" Link="DeviceReference\%(Filename)%(Extension)" />
@@ -50,6 +52,10 @@
     <Compile Include="..\..\engine\ProfileHistory.cs" Link="History\ProfileHistory.cs" />
     <!-- Readable DCS command names (localization keys -> DCS's English text), shared with the engine. -->
     <Compile Include="..\..\engine\DcsCommandNames.cs" Link="Engine\DcsCommandNames.cs" />
+    <!-- One name per key and the kinds of device a bind can be on (docs/keyboard-and-mouse.md), shared with the engine. -->
+    <Compile Include="..\..\engine\KeyboardKeyNames.cs" Link="Engine\KeyboardKeyNames.cs" />
+    <Compile Include="..\..\engine\DeviceKinds.cs" Link="Engine\DeviceKinds.cs" />
+    <Compile Include="..\..\engine\Games\GameKeyCodes.cs" Link="Engine\GameKeyCodes.cs" />
     <!-- JoyPro's own action names and explanations (DB\Functions\ActionTexts) and the unexplained-abbreviation check. -->
     <Compile Include="..\..\engine\ActionTexts.cs" Link="Engine\ActionTexts.cs" />
     <!-- Setup wizard (docs/setup-wizard.md): the engine's planner, plan file and edit rules (plain C# 7.3, "#nullable

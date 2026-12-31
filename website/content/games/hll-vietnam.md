@@ -91,8 +91,8 @@ of this game and the same function of your flight sims. Then "Collective" is one
 ## Export
 
 The pretend controller needs no export: **Start** on the Virtual Joystick page builds its table from your relations.
-An export writes only the keyboard pilot keys, and only when you ticked the keyboard at the import (the choice is kept
-per game): **close the game**, open **Export**, press **Export now** on its card.
+An export writes only the keyboard pilot keys: **close the game**, open **Export**, tick
+**Write keyboard and mouse binds** on its card and press **Export now**.
 
 :::ingame What you see in Hell Let Loose: Vietnam
 The game sees one Xbox controller: its menus show pad buttons (for example "B EXIT" in the main menu). Your stick,
@@ -118,7 +118,8 @@ show in the game's key settings.
 - **Yaw and look move together** in layouts A and B: the game puts yaw and look left / right on the same stick axis
   and decides by context. JoyPro pins one physical axis there and warns about the second.
 - **The collective goes the wrong way**: tick *Invert* on the collective relation. It swaps the two triggers.
-- **A pilot key was not written**: keyboard keys are written only with the keyboard choice of the import.
+- **A pilot key was not written**: tick **Write keyboard and mouse binds** on the game's card on the Export page. A key the game
+  uses for something else stays with the game until you choose.
 
 More: [[page:how-do-i/xbox-only-games.html|Play an Xbox-only game with a HOTAS]].
 :::
@@ -181,7 +182,7 @@ One key per pilot action. A mouse button on a pilot action always stays; infantr
 |---|---|
 | **Only add** | The game's key stays; a key another pilot action has is skipped and marked "Not written to the game". |
 | **Update, keep the game's binds** / **Update, my profile wins** | The profile's key is set; another pilot action on that key loses it (the game then uses its default there). |
-| **Replace on my devices** | The other pilot keys you changed in the game go back to the game's defaults. |
+| **Replace on my devices** | As above. Pilot keys you changed in the game stay. |
 | **+ Also clear my other devices** | Nothing to clear: the game stores no joystick binds. |
 
 ## What is never touched

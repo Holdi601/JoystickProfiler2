@@ -259,7 +259,7 @@ namespace JoyPro.Engine.Games
 
         private static string ModifierFromJoyPro(string key)
         {
-            switch (key)
+            switch (KeyboardKeyNames.ToDirectInput(key))
             {
                 case "LeftControl":
                 case "RightControl": return "CTRL";
@@ -300,12 +300,19 @@ namespace JoyPro.Engine.Games
             return KeyNames.TryGetValue(parts[parts.Length - 1].Trim(), out key);
         }
 
+        private static bool ReleasesKey(GameExportRequest request, FsxChild child, bool conflict)
+        {
+            string key;
+            List<string> reformers;
+            return TryDecodeKey(child.Key, out key, out reformers) && request.ReleasesKey(child.Event ?? string.Empty, DeviceKinds.Keyboard, key, reformers, conflict);
+        }
+
         private static bool TryEncodeKey(GameInputBinding binding, out string text, out string problem)
         {
             text = null;
             problem = string.Empty;
             string main;
-            if (!KeyNamesBack.TryGetValue(binding.Input ?? string.Empty, out main))
+            if (!KeyboardKeyNames.TryLookup(KeyNamesBack, binding.Input, out main))
             {
                 problem = "the key '" + binding.Input + "' has no FSX/Prepar3D name JoyPro knows.";
                 return false;
@@ -315,7 +322,7 @@ namespace JoyPro.Engine.Games
             {
                 string device;
                 string modifierKey;
-                string word = Il2LegacyInput.TrySplitReformer(reformer, out device, out modifierKey) && string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase)
+                string word = Il2LegacyInput.TrySplitReformer(reformer, out device, out modifierKey) && DeviceKinds.IsKeyboard(device)
                     ? ModifierFromJoyPro(modifierKey) : null;
                 if (word == null)
                 {
@@ -589,8 +596,7 @@ namespace JoyPro.Engine.Games
             }
 
             // "My profile wins" (merge-overwrite): an event the profile binds loses its other inputs, so a moved bind
-            // fully moves. Only inputs JoyPro owns in this export: connected devices (the maps above) and the keyboard
-            // when the export includes it. Inputs JoyPro wrote before count like any other bind of the sim. Clean clears
+            // fully moves. Only inputs JoyPro owns in this export: connected devices (the maps above). Inputs JoyPro wrote before count like any other bind of the sim. Clean clears
             // only the devices it writes (below), as in every game.
             if (overwrite)
             {
@@ -598,8 +604,14 @@ namespace JoyPro.Engine.Games
                 HashSet<string> profileEvents = new HashSet<string>(wanted.Values.Select(w => w.Binding.ActionId), StringComparer.OrdinalIgnoreCase);
                 foreach (KeyValuePair<string, FsxChild> e in existing)
                 {
-                    if (e.Key.StartsWith("KEYBOARD|", StringComparison.Ordinal) && !request.IncludeKeyboard)
+                    if (e.Key.StartsWith("KEYBOARD|", StringComparison.Ordinal))
                     {
+                        // Keys go by the rule of all games.
+                        if (!wanted.ContainsKey(e.Key) && ReleasesKey(request, e.Value, false))
+                        {
+                            file.Remove(e.Value);
+                            continue;
+                        }
                         if (GameOwnershipStore.Contains(owned, e.Value.Event ?? string.Empty, e.Key))
                             GameOwnershipStore.Add(newOwned, e.Value.Event, e.Key);
                         continue;
@@ -670,6 +682,13 @@ namespace JoyPro.Engine.Games
                 {
                     // Merge and "my profile wins": another event on the profile's input is a conflict and is replaced.
                     bool sameEvent = string.Equals(current.Event, want.Binding.ActionId, StringComparison.OrdinalIgnoreCase);
+                    if (!sameEvent && want.Kind == "Key" && !ReleasesKey(request, current, true))
+                    {
+                        result.ConflictsKept++;
+                        result.BindingsSkipped++;
+                        result.SkippedTakenInputs.Add(SkippedMultiBind(want.Binding, string.IsNullOrEmpty(current.Event) ? current.Up ?? string.Empty : current.Event));
+                        continue;
+                    }
                     if (!sameEvent)
                         result.Warnings.Add(label + " replaced '" + current.Event + "' on its input.");
                     bool rewrite = !sameEvent;

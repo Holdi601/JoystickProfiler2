@@ -70,3 +70,6 @@ exit reads them back; the SaveGames folder is restored at the end, so the user's
 ## The vJoy route
 The virtual joystick (docs/virtual-joystick.md) puts the whole HOTAS on one vJoy device, which then needs one channel
 in the game; this avoids the shared-key overlap of several raw-input devices.
+
+## Keyboard and mouse: possible only in part, not built (checked 2026-12-30)
+The keys are in `EnhancedInputUserSettings.sav`, which JoyPro writes already, under `KB<ACTION>` names. Only changed functions are in the file, and the names are not derived from the menu: the one seen is `KBHACKING` [OBS]. The list of names and the default keys are in packed game files JoyPro does not read. So JoyPro could change a function the user changed once in the game, but it could not list the others or tell which key the game uses by default. Worth building only after the names of all functions are known (change every key once in the menu, then read the file).

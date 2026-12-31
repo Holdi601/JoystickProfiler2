@@ -111,6 +111,20 @@ public static class DeviceMarkerText
             return T("Slider {0}", upper["JOY_SLIDER".Length..]);
         if (upper.StartsWith("JOY_", StringComparison.Ordinal))
             return T("Axis {0}", upper["JOY_".Length..]);
+        if (upper.StartsWith("MOUSE_", StringComparison.Ordinal))
+            return upper switch
+            {
+                "MOUSE_BTN1" => T("Left mouse button"),
+                "MOUSE_BTN2" => T("Right mouse button"),
+                "MOUSE_BTN3" => T("Middle mouse button"),
+                "MOUSE_WHEEL_UP" => T("Wheel up"),
+                "MOUSE_WHEEL_DOWN" => T("Wheel down"),
+                "MOUSE_X" => T("Mouse left/right"),
+                "MOUSE_Y" => T("Mouse up/down"),
+                "MOUSE_WHEEL" => T("Mouse wheel"),
+                _ when upper.StartsWith("MOUSE_BTN", StringComparison.Ordinal) => T("Mouse button {0}", upper["MOUSE_BTN".Length..]),
+                _ => token
+            };
         return token;
     }
 

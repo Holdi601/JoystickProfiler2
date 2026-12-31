@@ -50,6 +50,25 @@ public sealed partial class ExportGameItem : ObservableObject
 
     public int Bound { get; }
 
+    // Relations of the game with a key or mouse button.
+    public int KeyBinds { get; init; }
+
+    public bool HasKeyBinds => KeyBinds > 0;
+
+    // The game's files hold keys for actions: there is something to write.
+    public bool TakesKeys { get; init; } = true;
+
+    public bool CanWriteKeys => CanExport && TakesKeys;
+
+    // "Write keyboard and mouse binds": the export of this game writes them (remembered per game).
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(KeysNote))]
+    private bool writesKeys;
+
+    // Keys in the profile that the export leaves out.
+    public string KeysNote => KeyBinds == 0 || WritesKeys && TakesKeys ? string.Empty
+        : Plural("{0} keyboard or mouse bind of your profile is not written.", "{0} keyboard or mouse binds of your profile are not written.", KeyBinds, KeyBinds);
+
     public bool Installed { get; }
 
     // The user does not have the game (Settings > Games): no tile.

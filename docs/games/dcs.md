@@ -322,7 +322,10 @@ The keyboard is never taken over like a stick, in any mode; clean, nuke and "eve
   not exported; no keyboard file is written.
 - `--keep-keyboard-defaults false`: the profile's keyboard binds are written into `keyboard\Keyboard.diff.lua` of their
   aircraft. A DCS default key the profile binds to another action loses that default use (one `removed` entry); every
-  other DCS default key of the aircraft stays. An aircraft without keyboard binds in the profile gets no keyboard file.
+  other DCS default key of the aircraft stays, and so does every key the user set in DCS for a function the profile binds
+  no key to, also in clean (up to 2.7 clean took those away). The export lists each key taken from a DCS function; the user can keep
+  the function on its key or move it to another one ([keyboard and mouse](../keyboard-and-mouse.md)). An aircraft without
+  keyboard binds in the profile gets no keyboard file.
 - `--clear-keyboard-defaults true` (with keep false, command line only): also every other DCS default key of the
   written aircraft is removed (`KeyboardCleanProfile`).
 - Up to 2.4.0, keep false removed every DCS default key of each aircraft the profile had a keyboard bind for, so DCS

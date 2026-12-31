@@ -92,7 +92,7 @@ Every file gets a `.jpbak` copy and a versioned backup before the first write.
 |---|---|
 | **Only add** | Nothing is removed. A bind whose input another control has is not written and gets a mark. |
 | **Update, keep the game's binds** | Your binds go into a free place of the control; only conflicts are removed. |
-| **Update, my profile wins** | As above, and a control you bind loses its other joystick inputs (with the keyboard option also its keys). |
+| **Update, my profile wins** | As above, and a control you bind loses its other joystick inputs (of the keyboard, only keys JoyPro wrote itself). |
 | **Replace on my devices** | The devices you export keep only your binds. Keys and mouse binds stay. |
 | **+ Also clear my other devices** | The same for the other connected devices of Device 1-4. |
 

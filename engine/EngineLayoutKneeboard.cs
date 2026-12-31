@@ -90,6 +90,9 @@ namespace JoyPro.Engine
             bool removeOld = PopFlag(args, "--remove-old");
             bool dryRun = PopFlag(args, "--dry-run");
             string pictureOption = (PopOptionValue(args, "--picture") ?? "top").Trim().ToLowerInvariant();
+            string keyboardError = EngineKeyboardSheet.TakeOptions(PopOptionValue(args, "--keyboard-size"), PopOptionValue(args, "--keyboard-labels"), PopOptionValue(args, "--keyboard-shape"));
+            if (keyboardError.Length > 0)
+                return Fail(keyboardError);
             JoyPro.DeviceReference.SheetStyle sheetStyle = PopSheetStyleOptions(args, out string sheetStyleError);
             if (sheetStyleError.Length > 0)
                 return Fail(sheetStyleError);
@@ -401,7 +404,8 @@ namespace JoyPro.Engine
             return 0;
         }
 
-        // The devices of a list page: the ones asked for, else every device with a bind in this aircraft.
+        // The devices of a list page: the ones asked for, else every device with a bind in this aircraft (the keyboard and the
+        // mouse only when they are asked for).
         private static List<string> KneeboardDevicesOf(string game, string plane, List<string> devices)
         {
             List<string> found = new List<string>();
@@ -409,7 +413,7 @@ namespace JoyPro.Engine
             {
                 Bind bind = entry.Value;
                 string joystick = bind == null ? string.Empty : (bind.Joystick ?? string.Empty).Trim();
-                if (joystick.Length == 0 || string.Equals(joystick, "Keyboard", StringComparison.OrdinalIgnoreCase) || bind.Rl == null)
+                if (joystick.Length == 0 || bind.Rl == null || devices.Count == 0 && DeviceKinds.IsKeyOrMouse(joystick))
                     continue;
                 if (devices.Count > 0 && !devices.Any(d => SameKneeboardDevice(d, joystick)))
                     continue;

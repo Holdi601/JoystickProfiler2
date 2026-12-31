@@ -57,7 +57,8 @@ only inside the game.
   files back exactly as they were, byte for byte.
 - The **first export** into a game that already has its own binds asks once: "Import first?". Choose **Import first**
   if you want to keep what you made in the game, **Export anyway** to replace it.
-- Devices that are **not plugged in** keep their binds. Your **mouse** and **gamepad** binds are never touched.
+- Devices that are **not plugged in** keep their binds. Your **gamepad** binds are never touched.
+  Keys and mouse buttons change only when you tick **Write keyboard and mouse binds**.
 
 ### What you notice in the game
 
@@ -88,8 +89,9 @@ vehicle) when the game keeps binds per aircraft. Every mode works only in the ai
 | Other game binds on your devices | kept | kept | kept | **removed** |
 | Game defaults on your devices | kept | kept | kept unless they hold one of your actions | **removed** |
 | Connected devices without binds in the profile | kept | kept | your actions removed from them | kept, unless **Also clear my other devices** |
-| Devices that are not connected, mouse, gamepad | never touched | never touched | never touched | never touched |
-| Keyboard | only with the keyboard option | only with the keyboard option | only with the keyboard option | only with the keyboard option |
+| Devices that are not connected, gamepad | never touched | never touched | never touched | never touched |
+| Keys and mouse buttons | only those of your profile, with **Write keyboard and mouse binds** | the same | the same | the same |
+| A key the game uses for something else | stays with the game | stays with the game unless you choose otherwise (DCS: your profile gets it) | the same | the same |
 | Aircraft not in the export | never touched | never touched | never touched | never touched (DCS: unless the option "lose the DCS default binds in every other aircraft") |
 
 **Also clear my other devices** is not used with Only add. With the other modes it

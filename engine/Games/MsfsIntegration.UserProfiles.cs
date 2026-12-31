@@ -200,12 +200,19 @@ namespace JoyPro.Engine.Games
 
         // Writes the export's binds into the user's active profiles. Returns the devices and categories that were not
         // updated (the caller writes import files for them), as "<guid N>|G" / "<guid N>|A".
-        private HashSet<string> WriteUserProfilesOf2024(GameExportRequest request, GameIoResult result)
+        // keys: the export's keys, into the own keyboard and mouse profiles (MsfsIntegration.Keys.cs): another way to put
+        // them in, nothing taken from other actions unasked, and no import files.
+        private HashSet<string> WriteUserProfilesOf2024(GameExportRequest request, GameIoResult result, bool keys = false)
         {
             HashSet<string> fallback = new HashSet<string>(StringComparer.Ordinal);
             Dictionary<Guid, Dictionary<string, List<MsfsWanted>>> wantedByDevice = WantedByDevice(request);
             if (sim != 2024 || wantedByDevice.Count == 0)
                 return fallback;
+            if (!WriteUserProfiles && keys)
+            {
+                SkipKeys(result, wantedByDevice.Values.SelectMany(d => d.Values).Sum(w => w.Count), "writing into your own MSFS 2024 profiles is switched off, and keys can go nowhere else.");
+                return fallback;
+            }
             if (!WriteUserProfiles)
             {
                 foreach (Guid device in wantedByDevice.Keys)
@@ -221,7 +228,7 @@ namespace JoyPro.Engine.Games
             List<UserProfileTarget> targets = new List<UserProfileTarget>();
             // "My profile wins" also takes the export's actions off the profiles of connected devices without binds of
             // the export; clean leaves those alone, as in every game.
-            bool replace = request.Mode == GameExportMode.MergeOverwrite;
+            bool replace = !keys && request.Mode == GameExportMode.MergeOverwrite;
             List<string> sourceNotes = new List<string>();
             List<KeyValuePair<MsfsProfileSourceKind, string>> sources = new List<KeyValuePair<MsfsProfileSourceKind, string>>();
             foreach (string remote in MsfsUserProfiles.SteamRemoteFolders(sim, new List<string>()))
@@ -254,7 +261,7 @@ namespace JoyPro.Engine.Games
                     continue;
                 // The export's devices, and every device whose profiles hold binds JoyPro wrote (a relation deleted in
                 // JoyPro takes its bind out of the profile again; merge-overwrite).
-                foreach (Guid device in wantedByDevice.Keys.Concat(records.Records.Keys).Distinct().ToList())
+                foreach (Guid device in wantedByDevice.Keys.Concat(keys ? new List<Guid>() : records.Records.Keys.ToList()).Distinct().ToList())
                 {
                     foreach (bool general in new[] { true, false })
                     {
@@ -297,7 +304,7 @@ namespace JoyPro.Engine.Games
                                 continue;
                             }
                             bool categoryFits = general ? profile.CategoryKey.Length == 0 || profile.IsGeneralCategory : profile.CategoryKey == "AIRPLANE";
-                            if (!profile.HasDeviceGuid || profile.DeviceGuid != device || !profile.Is2024 || profile.IsPreset || !categoryFits)
+                            if ((keys ? profile.KeyDevice == null : !profile.HasDeviceGuid) || profile.DeviceGuid != device || !profile.Is2024 || profile.IsPreset || !categoryFits)
                             {
                                 problems.Add("your profile " + active + used + " is not a " + Label(general) + " profile of this device (device {" + profile.DeviceGuid.ToString().ToUpperInvariant() +
                                              "}, category " + (profile.CategoryKey.Length == 0 ? "none" : profile.CategoryKey) + ")");
@@ -403,6 +410,14 @@ namespace JoyPro.Engine.Games
                 string reason;
                 if (!noTarget.TryGetValue(key, out reason))
                     reason = sources.Count == 0 ? "no own MSFS 2024 profiles on this PC (Steam remote folder or Microsoft Store save)" : "the sim's device records (profile_00) were not found";
+                if (keys)
+                {
+                    bool generalSlot = general;
+                    int count = wantedByDevice[device].Where(e => GoesToGeneral(e.Key, request.Catalog.Find(e.Key), SlotProfile(chosen, device, true), SlotProfile(chosen, device, false)) == generalSlot)
+                        .Sum(e => e.Value.Count(w => w.Aircraft == null));
+                    SkipKeys(result, count, "MSFS 2024 '" + DeviceLabel(request, device) + "' (" + Label(general) + "): " + reason + ". " + OwnKeyProfileHint(DeviceLabel(request, device), Label(general)));
+                    continue;
+                }
                 AddUpdate(result, DeviceLabel(request, device), Label(general), string.Empty, "import-file", reason, 0, new List<string>(), string.Empty);
                 result.Steps.Add("MSFS 2024 '" + DeviceLabel(request, device) + "' (" + Label(general) + "): not written into your profiles: " + reason + "; the binds are in the import file.");
             }
@@ -426,15 +441,30 @@ namespace JoyPro.Engine.Games
                 // "My profile wins" and conflicts per aircraft: the actions the export binds for this profile's aircraft.
                 if (target.Profile.RecordAircraft == null)
                     target.Profile.RecordAircraft = target.AircraftText.Length == 0 ? new List<string>() : target.Aircraft;
-                ApplyToProfile(target.Profile, userRequest, target.Wanted, ProfileActions(wantedByDevice, target.Aircraft), owned, new Dictionary<string, string>(StringComparer.Ordinal), new HashSet<string>(StringComparer.Ordinal), target.Scratch);
+                if (keys && !MsfsProfileFile.IsWellFormed(File.ReadAllBytes(target.FilePath)))
+                {
+                    SkipKeys(result, target.Wanted.Values.Sum(w => w.Count), "your profile '" + target.Profile.FriendlyName + "' (" + target.ProfileName + ") is damaged, JoyPro left it as it is. " +
+                                                                             "Make a new " + DeviceLabel(request, target.Device).ToLowerInvariant() + " profile in the sim (Controls), then export again.");
+                    target.Status = "damaged";
+                    continue;
+                }
+                if (keys)
+                {
+                    ApplyKeys(target.Profile, request, target.Wanted, owned, new Dictionary<string, string>(StringComparer.Ordinal), target.Scratch);
+                    result.Warnings.AddRange(target.Scratch.Warnings.Where(w => !result.Warnings.Contains(w)));
+                    result.Steps.AddRange(target.Scratch.Steps.Where(s => !result.Steps.Contains(s)));
+                }
+                else
+                    ApplyToProfile(target.Profile, userRequest, target.Wanted, ProfileActions(wantedByDevice, target.Aircraft), owned, new Dictionary<string, string>(StringComparer.Ordinal), new HashSet<string>(StringComparer.Ordinal), target.Scratch);
                 // "Only add": the binds not written because the profile uses the input for another action.
                 result.SkippedTakenInputs.AddRange(target.Scratch.SkippedTakenInputs);
-                result.BindingsSkipped += target.Scratch.SkippedTakenInputs.Count;
+                result.BindingsSkipped += target.Scratch.SkippedTakenInputs.Count + (keys ? target.Scratch.BindingsSkipped : 0);
                 target.NewBytes = target.Profile.ToBytes();
                 if (!request.DryRun)
                     GameOwnershipStore.Save(ownershipKey, GameId, owned);
             }
 
+            targets.RemoveAll(t => t.Status == "damaged");
             if (request.DryRun)
             {
                 foreach (UserProfileTarget target in targets)
@@ -455,7 +485,8 @@ namespace JoyPro.Engine.Games
                     target.Reason = "MSFS 2024 is running (" + string.Join(", ", running) + "); close it and export again";
                     Report(request, result, target, null);
                 }
-                result.Warnings.Add("MSFS 2024 is running (" + string.Join(", ", running) + "): JoyPro did not write into your MSFS profiles (the sim writes its save back on exit). Close the sim and export again; the binds are in the import files meanwhile.");
+                result.Warnings.Add("MSFS 2024 is running (" + string.Join(", ", running) + "): JoyPro did not write into your MSFS profiles (the sim writes its save back on exit). Close the sim and export again" +
+                                    (keys ? "." : "; the binds are in the import files meanwhile."));
                 return fallback;
             }
 
@@ -599,6 +630,12 @@ namespace JoyPro.Engine.Games
             }
         }
 
+        private static MsfsProfileFile SlotProfile(Dictionary<string, List<UserProfileTarget>> chosen, Guid device, bool general)
+        {
+            List<UserProfileTarget> targets;
+            return chosen.TryGetValue(device.ToString("N") + "|" + (general ? "G" : "A"), out targets) ? targets[0].Profile : null;
+        }
+
         // The profile binds an action of the export in the sim's flight contexts.
         private static bool HoldsProfileAction(MsfsProfileFile profile, HashSet<string> actions)
         {
@@ -673,7 +710,10 @@ namespace JoyPro.Engine.Games
                 MsfsAction action = profile == null ? null : profile.Find(entry.Key);
                 foreach (MsfsWanted wanted in entry.Value)
                 {
-                    if (action != null && action.Combos.Any(c => c.Signature == wanted.Combo.Signature))
+                    if (action != null && action.Combos.Any(c => target.Profile.KeyDevice != null ? SameKeys(c, wanted.Combo) : c.Signature == wanted.Combo.Signature))
+                        continue;
+                    // A key left out has its own warning or stands in the list of taken keys.
+                    if (target.Profile.KeyDevice != null)
                         continue;
                     string reason = target.Scratch.Warnings.FirstOrDefault(w => w.Contains("(" + entry.Key + ")") || w.StartsWith(entry.Key + " ", StringComparison.Ordinal));
                     if (reason == null)
@@ -685,6 +725,8 @@ namespace JoyPro.Engine.Games
 
         private static string DeviceLabel(GameExportRequest request, Guid device)
         {
+            if (device == MsfsProfileFile.KeyboardGuid || device == MsfsProfileFile.MouseGuid)
+                return device == MsfsProfileFile.MouseGuid ? GameKeyInputs.MouseDevice : GameKeyInputs.Keyboard;
             GameDevice connected = request.Devices == null ? null : request.Devices.Devices.FirstOrDefault(d => d.InstanceGuid == device);
             if (connected != null && !string.IsNullOrWhiteSpace(connected.InstanceName))
                 return connected.InstanceName.Trim();
@@ -703,6 +745,16 @@ namespace JoyPro.Engine.Games
         {
             string device = target.DeviceName.Length > 0 ? target.DeviceName : DeviceLabel(request, target.Device);
             int binds = target.Wanted.Values.Sum(v => v.Count) - target.NotWritten.Count;
+            bool keys = target.Profile.KeyDevice != null;
+            // The joystick binds were counted when they went into JoyPro's presets.
+            if (keys)
+            {
+                binds = target.Wanted.Values.Sum(v => v.Count) - target.Scratch.BindingsSkipped - target.Scratch.SkippedTakenInputs.Count;
+                if (target.Status == "import-file")
+                    result.BindingsSkipped += binds;
+                else
+                    result.BindingsWritten += binds;
+            }
             string active = target.AircraftText.Length > 0 ? target.AircraftText : "all your aircraft";
             string where = (target.Kind == MsfsProfileSourceKind.Store ? "Microsoft Store save" : "Steam") + ", " + target.ProfileName;
             string text;
@@ -720,13 +772,19 @@ namespace JoyPro.Engine.Games
                            " action(s) would change (" + where + ")";
                     break;
                 default:
-                    text = "your profile '" + target.Profile.FriendlyName + "' was not changed: " + target.Reason + "; the binds are in the import file";
+                    text = "your profile '" + target.Profile.FriendlyName + "' was not changed: " + target.Reason + (keys ? string.Empty : "; the binds are in the import file");
                     break;
             }
             result.Steps.Add("MSFS 2024 '" + device + "' (" + Label(target.General) + "): " + text + ".");
+            if (keys && target.Status == "import-file")
+            {
+                result.Warnings.Add("The keys were not written into your MSFS 2024 profile '" + target.Profile.FriendlyName + "': " + target.Reason + ".");
+            }
             foreach (string missing in target.NotWritten)
                 result.Warnings.Add("MSFS 2024 '" + device + "': not written: " + missing + ".");
-            AddUpdate(result, device, Label(target.General), target.Profile.FriendlyName, target.Status, target.Reason, Math.Max(0, binds), target.NotWritten, target.AircraftText);
+            // (A profile update that is none means "see the import file"; there is none for keys.)
+            if (!keys || target.Status != "import-file")
+                AddUpdate(result, device, Label(target.General), target.Profile.FriendlyName, target.Status, target.Reason, Math.Max(0, binds), target.NotWritten, target.AircraftText);
             JoyPro.Logging.JoyProLog.Info("MSFS", "Direct write " + target.Status + ": " + device + " {" + target.Device.ToString().ToUpperInvariant() + "} " + Label(target.General) + " -> '" +
                 target.Profile.FriendlyName + "' " + target.ProfileName + " (" + target.Kind + ", " + target.Folder + ", records " + target.RecordsNaming.ToString(CultureInfo.InvariantCulture) + "/" +
                 target.Records.ToString(CultureInfo.InvariantCulture) + "): " + target.Profile.ChangedActions.ToString(CultureInfo.InvariantCulture) + " action(s) changed (" +

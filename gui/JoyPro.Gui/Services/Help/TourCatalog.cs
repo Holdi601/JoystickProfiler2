@@ -645,6 +645,12 @@ public static class TourCatalog
         ]),
         ("cockpits", UiStage.Cockpits, []),
         ("statistics", UiStage.Statistics, []),
+        ("voice", UiStage.VoiceCommands,
+        [
+            new(N("What you say"), N("Tick an action and change the words if you like. The key next to it is what VoiceAttack presses in the game."), "name:VoicePickPanel"),
+            new(N("The file"), N("JoyPro makes a file with your voice commands. Import it in VoiceAttack with Import Commands."), "name:VoiceFilePanel"),
+            new(N("Changes"), N("Changed the words in VoiceAttack? Compare here and choose what to take over."), "name:VoiceReadPanel", Essential: false)
+        ]),
         ("reports", UiStage.Reports,
         [
             new(N("A new report"), N("Write what happened, then press Send report. JoyPro shows what goes in before anything is sent."), "name:NewReportPanel"),

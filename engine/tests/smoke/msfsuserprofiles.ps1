@@ -11,20 +11,22 @@ function Write-MupString([System.IO.BinaryWriter]$W, [string]$Text) {
 }
 
 # A wgs user folder with one container per entry of $Containers (@{ Name; Blobs = @(@{ Name; Bytes; Time }) }).
-function New-MupWgsStore([string]$WgsFolder, [string]$Family, [object[]]$Containers) {
+# -Synced: uploaded state and sizes as in a real save (an export writes only into such a one).
+function New-MupWgsStore([string]$WgsFolder, [string]$Family, [object[]]$Containers, [switch]$Synced) {
     $user = Join-Path $WgsFolder "0009000A1B2C3D_69F80140"
     New-Item -Path $user -ItemType Directory -Force | Out-Null
     $ms = New-Object System.IO.MemoryStream
     $w = New-Object System.IO.BinaryWriter($ms)
     $w.Write([uint32]14); $w.Write([int]$Containers.Count); $w.Write([uint32]0)
     Write-MupString $w ($Family.Replace("_8wekyb3d8bbwe", "_1.0.0.0_x64__8wekyb3d8bbwe") + "!App")
-    $w.Write([uint64]133700000000000000); $w.Write([uint32]0)
+    $w.Write([uint64]133700000000000000); $w.Write([uint32]$(if ($Synced) { 3 } else { 0 }))
     Write-MupString $w "00000000-0000-0000-0000-000000000000"
     $w.Write([uint64]0)
     foreach ($container in $Containers) {
         $folder = [Guid]::NewGuid()
         Write-MupString $w $container.Name; Write-MupString $w $container.Name; Write-MupString $w '"0x8DCC4B5A1E2F3A4"'
-        $w.Write([byte]1); $w.Write([uint32]0); $w.Write($folder.ToByteArray()); $w.Write([uint64]133700000000000000); $w.Write((New-Object byte[] 16))
+        $w.Write([byte]1); $w.Write([uint32]$(if ($Synced) { 1 } else { 0 })); $w.Write($folder.ToByteArray()); $w.Write([uint64]133700000000000000)
+        $w.Write([uint64]0); $w.Write([uint64]$(if ($Synced) { (@($container.Blobs) | ForEach-Object { $_.Bytes.Length } | Measure-Object -Sum).Sum } else { 0 }))
         $dir = Join-Path $user $folder.ToString("N").ToUpperInvariant()
         New-Item -Path $dir -ItemType Directory -Force | Out-Null
         $cms = New-Object System.IO.MemoryStream

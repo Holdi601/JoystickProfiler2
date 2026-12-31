@@ -60,7 +60,7 @@
             </Button>
 
             <!-- Devices -->
-            <Button Classes="small icon" Padding="4,4" Classes.accent="{Binding HasDeviceFilter}" Tag="{StaticResource Icon.Joystick}" Content="{Binding DevicesLabel}"
+            <Button Classes="small icon" Padding="4,4" Classes.accent="{Binding HasDeviceFilter}" Tag="{StaticResource Icon.Joystick}" Content="{Binding DevicesLabel}" IsVisible="{Binding #FilterRoot.ShowsAll}"
                     IsEnabled="{Binding HasDevices}" ToolTip.Tip="{l:T 'Only relations bound to these devices'}">
                 <Button.Flyout>
                     <Flyout Placement="BottomEdgeAlignedLeft">
@@ -91,7 +91,7 @@
         </WrapPanel>
 
         <!-- Bound / not bound, axis / button -->
-        <WrapPanel ItemSpacing="0" LineSpacing="0">
+        <WrapPanel ItemSpacing="0" LineSpacing="0" IsVisible="{Binding #FilterRoot.ShowsAll}">
             <ToggleButton Classes="filterChip trimmed" Content="{Binding BoundAllLabel}" IsChecked="{Binding IsBoundAll, Mode=OneWay}" Command="{Binding SetBoundCommand}" CommandParameter="all"
                           ToolTip.Tip="{l:T 'Bound and not bound'}" />
             <ToggleButton Classes="filterChip trimmed" Content="{Binding BoundLabel}" IsChecked="{Binding IsBoundOnly, Mode=OneWay}" Command="{Binding SetBoundCommand}" CommandParameter="bound"

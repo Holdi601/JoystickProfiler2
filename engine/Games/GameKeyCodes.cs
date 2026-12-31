@@ -1,3 +1,6 @@
+#if NET
+#nullable disable
+#endif
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,7 +18,7 @@ namespace JoyPro.Engine.Games
 
         public static bool TryGetDik(string keyName, out int dik)
         {
-            return DikByName.TryGetValue((keyName ?? string.Empty).Trim(), out dik);
+            return KeyboardKeyNames.TryLookup(DikByName, keyName, out dik);
         }
 
         public static string NameFromDik(int dik)
@@ -32,7 +35,7 @@ namespace JoyPro.Engine.Games
 
         public static bool TryGetUnrealKey(string keyName, out string unrealKey)
         {
-            return UnrealByName.TryGetValue((keyName ?? string.Empty).Trim(), out unrealKey);
+            return KeyboardKeyNames.TryLookup(UnrealByName, keyName, out unrealKey);
         }
 
         public static string NameFromUnrealKey(string unrealKey)

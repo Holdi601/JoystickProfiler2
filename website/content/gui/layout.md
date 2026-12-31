@@ -40,6 +40,22 @@ The button gets a yellow mark. JoyPro puts nothing on it by itself. All of them 
 [[page:gui/settings.html#buttons-used-by-other-programs|Settings > Devices]]. Many buttons? JoyPro can read them from
 OpenKneeboard and VoiceAttack there.
 
+## Keyboard and mouse
+
+**Keyboard** and **Mouse** are below your devices on the left. Click one: you see what every key does.
+
+- First pick your game or aircraft under **Games/Aircraft**. Then you also see the keys the game uses.
+- **Blue**: your bind. **Dashed frame**: the game uses it. **Orange**: both. **Empty**: free.
+- **While you hold** shows what the keys do with Ctrl, Shift or Alt.
+- Click a key. Below the keyboard stands what is on it. Pick a relation in the list and press **Bind here**.
+- Both use the key? Then it is marked. **Change** opens the Export page: there you choose who gets it.
+
+**Save picture...** makes a picture of it. The cheat sheets and the kneeboard have a page for the keyboard too.
+
+![The keyboard on the Layout page: what each key does in the F-16](shot:layout-keyboard)
+
+![The mouse on the Layout page](shot:layout-mouse)
+
 ## Your binds on the DCS kneeboard
 
 JoyPro can put a page with your binds on the kneeboard of each DCS aircraft. You read it right in the cockpit.
@@ -231,6 +247,9 @@ rename in the legend). Everything is kept on this PC as your layer over JoyPro's
 saves the change as a small file and opens a prefilled issue form on GitHub; you decide there whether to send it.
 **Model... > Reset to JoyPro's default...** removes all your changes of a device (asks first; **Undo the reset** puts
 them back).
+
+Is an input on the wrong control, or do different knobs share one number? Pick its row in the legend. The box above the
+list then has **Own number**, **Take the input off** and **Move there**. Your binds do not change.
 
 ## Keys
 
@@ -772,6 +791,19 @@ Closes the question without an answer; it comes back when the device is shown ag
 Adds a marker in the middle of the layout file's picture with the input, type and modifiers set below (or switch on
 **Place marker** and click the spot). Ctrl+Z takes it back.
 
+<!-- entry: SeparateInputCommand -->
+<!-- easy: Gives this input a number of its own. -->
+**Own number**: the input leaves the control it shares with others and gets a control of its own. Drag it to its place on
+the picture. Your binds do not change.
+
+<!-- entry: ReleaseInputCommand -->
+<!-- easy: Takes this input off the control. -->
+**Take the input off**: the control stays, but without this input. Your binds do not change.
+
+<!-- entry: MoveInputCommand -->
+<!-- easy: Puts this input on the control you picked. -->
+**Move there**: puts the input on the control picked in the list. Your binds do not change.
+
 <!-- entry: MapPendingPressCommand -->
 Says that this bound input is the hat's press. It is saved as your definition of the device, and the legend and tables
 show the press from then on.
@@ -958,3 +990,50 @@ the list. It opens that bind on the Relations page; put it on another button the
 
 <!-- entry: CloseWorkspaceReserveCommand -->
 Closes the box for the other program; nothing changes.
+
+<!-- entry: ShowKeyboardOrMouseCommand -->
+<!-- easy: Shows what every key and mouse button does. -->
+**Keyboard** / **Mouse** below the devices: shows a keyboard or a mouse with your binds, the keys the game uses and the
+free ones. Nothing changes; the game's keys are read in the background. Engine: [[cli:keys uses]].
+
+<!-- entry: KeyboardBoardButton -->
+<!-- easy: Pick the size and the letters of your keyboard. -->
+The size of the drawn keyboard, the language of its labels and the shape of its Enter key. It changes only the picture;
+JoyPro remembers it.
+
+<!-- entry: click:SavePictureClicked -->
+**Save picture...**: saves the keyboard or the mouse as a PNG, with the filters and held keys as you see them.
+
+<!-- entry: ShowPlainCommand -->
+<!-- easy: What the keys do alone. -->
+**Nothing** next to "While you hold": shows what the keys do when no Ctrl, Shift or Alt is held.
+
+<!-- entry: ToggleCommand -->
+<!-- easy: What the keys do while you hold this one. -->
+A held key next to "While you hold": shows the binds that need this key held, such as Left Ctrl. Several can be on at
+once; press it again to switch it off.
+
+<!-- entry: ShowEveryCombinationCommand -->
+**Every combination**: shows all binds of a key at once, with the keys held for them. "+2" on a key means two more binds.
+
+<!-- entry: ShowFullSizeCommand -->
+Some of your binds are on keys the chosen keyboard does not have. This shows a full-size keyboard with all of them.
+
+<!-- entry: AddKeyToRelationCommand -->
+<!-- easy: The relation keeps its button and gets this key too. -->
+**Add this key**: the relation picked in the list keeps its button and also works with this key. One undo step; the game
+gets it with the next export.
+
+<!-- entry: CloseKeyCommand -->
+The x of the panel (also Esc): closes the panel of the picked key. The bind stays.
+
+<!-- entry: GoExportCommand -->
+<!-- easy: Opens the page where you choose who gets the key. -->
+**Change** on a key you and the game both use: opens the Export page. There you choose whether the game keeps the key,
+you take it, or the game's action moves to another key.
+
+<!-- entry: OpenKeyboardRelationCommand -->
+**Open** on a bind of the picked key: opens its relation with its actions, games and aircraft. Nothing changes.
+
+<!-- entry: ShowCombinationCommand -->
+A line under "With other keys held": shows the keyboard with these keys held, so you see what else is on this key.

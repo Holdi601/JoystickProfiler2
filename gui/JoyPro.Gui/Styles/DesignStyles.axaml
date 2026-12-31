@@ -435,6 +435,21 @@
     </Style>
 
     <!-- Filter chips (group filters) -->
+    <!-- The keyboard and the mouse under the device list of the Layout page: a card like the devices' -->
+    <Style Selector="ToggleButton.deviceTile">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="{DynamicResource JP.SurfaceAltBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JP.BorderBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.deviceTile:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource JP.AccentSoftBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JP.AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource JP.TextBrush}" />
+    </Style>
     <Style Selector="ToggleButton.filterChip">
         <Setter Property="CornerRadius" Value="14" />
         <Setter Property="Padding" Value="10,3" />

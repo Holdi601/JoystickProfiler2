@@ -26,7 +26,7 @@ Assert-Match $scRefresh.Output "(?m)^Actions With Option Group:\s+2\s*$" "db ref
 Assert-Match $scRefresh.Output "(?m)^Joystick Option Groups:\s+4\s*$" "db refresh-starcitizen should keep the joystick option tree."
 $scRefreshCatalog = [System.IO.File]::ReadAllText((Join-Path $scRefreshDb "AllBinds.xml"))
 Assert-Match $scRefreshCatalog '<action name="v_pitch"><!--@ui_CIPitch//true--><optionGroup name="flight_move_pitch"/><defaultJoystick input="y"/></action>' "the catalog should keep the action line older builds read and add the option group and the game's default joystick input after the comment."
-Assert-Match $scRefreshCatalog '<action name="v_fire"><!--@ui_CIFire//false--><defaultJoystick input="button1"/></action>' "an action without option group keeps the old catalog line plus the game's default joystick input."
+Assert-Match $scRefreshCatalog '<action name="v_fire"><!--@ui_CIFire//false--><defaultJoystick input="button1"/><defaultKeyboard input="mouse1"/></action>' "an action without option group keeps the old catalog line plus the game's default inputs."
 Assert-Match $scRefreshCatalog '<optiontree type="joystick"' "the catalog should contain the joystick option tree."
 Assert-NotMatch $scRefreshCatalog '<optiontree type="keyboard"' "the catalog should only keep the joystick option tree."
 

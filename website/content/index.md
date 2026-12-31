@@ -28,6 +28,14 @@ no telemetry.
 
 These are the answers of JoyPro's welcome. JoyPro asks them once, after the first start.
 
+## New in 2.8
+
+:::cards
+- [[page:gui/layout.html#keyboard-and-mouse|See your keyboard and mouse at a glance]]: What every key does, in your profile and in the game. Click a key to bind it.
+- [[page:gui/export.html#keys-and-mouse-buttons|Keys and mouse buttons in your profile]]: JoyPro writes them into the game too, if you want. It shows first which keys the game already uses.
+- [[page:gui/voice.html|Say it instead of pressing it]]: JoyPro makes the commands for VoiceAttack from your profile.
+:::
+
 ## New in 2.7
 
 :::cards

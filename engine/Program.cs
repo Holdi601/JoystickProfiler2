@@ -465,8 +465,14 @@ namespace JoyPro.Engine
                 case "profile":
                     exitCode = Measure("command.execute", () => RunProfile(command, outPath, textOutput));
                     break;
+                case "voice":
+                    exitCode = Measure("command.execute", () => RunVoice(command, outPath, textOutput));
+                    break;
                 case "export-marks":
                     exitCode = Measure("command.execute", () => RunExportMarks(command, outPath, textOutput));
+                    break;
+                case "keys":
+                    exitCode = Measure("command.execute", () => RunKeys(command, outPath, textOutput));
                     break;
                 case "db":
                     exitCode = Measure("command.execute", () => RunDb(command, outPath, textOutput));
@@ -838,6 +844,82 @@ namespace JoyPro.Engine
             }
             doc.Marks = ExportSkipMarks.List(game);
             EmitPayload(textOutput ? ExportSkipMarks.ToText(doc) : EngineSerialization.ToJson(doc), outPath);
+            return 0;
+        }
+
+        // engine keys check|choose|uses|ignore|show: the profile's keys and mouse buttons against the games' own (EngineKeysCli).
+        private static int RunKeys(List<string> command, string outPath, bool textOutput)
+        {
+            string action = command.Count == 0 ? "check" : command[0].ToLowerInvariant();
+            List<string> args = command.Skip(1).ToList();
+            string game = PopOptionValue(args, "--game") ?? string.Empty;
+            string path = PopOptionValue(args, "--path");
+            List<string> keys = PopOptionValues(args, "--key").Select(k => (k ?? string.Empty).Trim()).Where(k => k.Length > 0).ToList();
+            bool all = PopFlag(args, "--all");
+            string choice = PopOptionValue(args, "--choice");
+            string to = PopOptionValue(args, "--to");
+            bool includeIgnored = PopFlag(args, "--include-ignored");
+            bool withDefaults = PopFlag(args, "--with-defaults");
+            List<string> aircraft = PopOptionValues(args, "--aircraft").Select(k => (k ?? string.Empty).Trim()).Where(k => k.Length > 0).ToList();
+            if (args.Count > 0)
+                return Fail("Unknown keys argument(s): " + string.Join(" ", args));
+            if (game.Trim().Length > 0)
+            {
+                string resolved = GameInstalls.Resolve(game);
+                if (resolved.Length == 0)
+                    return Fail("Unknown game: " + game + " (engine games installs lists the game ids).");
+                game = resolved;
+            }
+            if (!string.IsNullOrWhiteSpace(path) && game.Length == 0)
+                return Fail("--path needs --game <id>.");
+            path = string.IsNullOrWhiteSpace(path) ? null : NormalizePath(path);
+            GameKeyCheckDocument doc;
+            switch (action)
+            {
+                case "check":
+                    doc = EngineKeysCli.Check(game, path, includeIgnored);
+                    break;
+                case "uses":
+                    if (game.Length == 0)
+                        return Fail(EngineKeysCli.Usage);
+                    if (withDefaults)
+                    {
+                        Games.IGameIntegration listed;
+                        if (!Games.GameRegistry.TryResolve(game, out listed))
+                            return Fail("--with-defaults is not for " + game + ": engine keys uses --game " + game + " lists its keys.");
+                        string list;
+                        if (Games.GameCommands.KeysWithDefaults(listed, path, textOutput, out list) != 0)
+                            return Fail(list);
+                        EmitPayload(list, outPath);
+                        return 0;
+                    }
+                    GameKeyUsesDocument uses = GameKeyUsesDocument.Of(game, path, aircraft);
+                    EmitPayload(textOutput ? uses.ToText() : EngineSerialization.ToJson(uses), outPath);
+                    return 0;
+                case "choose":
+                    if (game.Length == 0 || (keys.Count == 0 && !all) || string.IsNullOrWhiteSpace(choice))
+                        return Fail(EngineKeysCli.Usage);
+                    string error = EngineKeysCli.Choose(game, path, keys, all, choice, to, out doc);
+                    if (error.Length > 0)
+                        return Fail(error);
+                    break;
+                case "ignore":
+                    if (game.Length == 0 || keys.Count == 0)
+                        return Fail(EngineKeysCli.Usage);
+                    doc = EngineKeysCli.Check(game, path, true);
+                    doc.Changed = EngineKeysCli.Ignore(doc, keys);
+                    break;
+                case "show":
+                    if (keys.Count == 0)
+                        return Fail(EngineKeysCli.Usage);
+                    doc = new GameKeyCheckDocument { Changed = EngineIgnoredWarnings.Forget(new[] { GameKeyCheck.IgnorePrefix }, keys) };
+                    break;
+                default:
+                    return Fail(EngineKeysCli.Usage);
+            }
+            if (action != "check" && doc.Changed == 0)
+                CommandChangedNothing = true;
+            EmitPayload(textOutput ? EngineKeysCli.ToText(doc) : EngineSerialization.ToJson(doc), outPath);
             return 0;
         }
 
@@ -1515,6 +1597,16 @@ namespace JoyPro.Engine
                 string defaultInput;
                 if (defaultJoystickByKey.TryGetValue(action.Category + "___" + action.Id, out defaultInput))
                     action.DefaultJoystick = defaultInput;
+            }
+            foreach (StarCitizenActionEntry source in parsedCatalogs.SelectMany(v => v.Actions).Where(v => !string.IsNullOrWhiteSpace(v.DefaultKeyboard) || !string.IsNullOrWhiteSpace(v.DefaultMouse)))
+            {
+                foreach (StarCitizenActionEntry action in selected.Actions.Where(v => string.Equals(v.Id, source.Id, StringComparison.OrdinalIgnoreCase) && string.Equals(v.Category, source.Category, StringComparison.OrdinalIgnoreCase)))
+                {
+                    if (string.IsNullOrWhiteSpace(action.DefaultKeyboard))
+                        action.DefaultKeyboard = source.DefaultKeyboard;
+                    if (string.IsNullOrWhiteSpace(action.DefaultMouse))
+                        action.DefaultMouse = source.DefaultMouse;
+                }
             }
             result.OptionGroupActions = selected.Actions.Count(v => !string.IsNullOrWhiteSpace(v.OptionGroup));
             result.OptionTreeGroups = optionTree == null ? 0 : optionTree.Descendants().Count(e => string.Equals(e.Name.LocalName, "optiongroup", StringComparison.OrdinalIgnoreCase));
@@ -2197,9 +2289,17 @@ namespace JoyPro.Engine
                     if (defaultJoystick == "0" || defaultJoystick == "1")
                         defaultJoystick = string.Empty;
 
+                    // The keyboard and mouse defaults of the ship controls, for the check of the profile's keys.
+                    bool ship = EngineStarCitizen.IsFlightMap(category);
+                    string defaultKeyboard = ship ? EngineStarCitizen.DefaultInput(action, "keyboard", "defaultKeyboard") : string.Empty;
+                    string defaultMouse = ship ? EngineStarCitizen.DefaultInput(action, "mouse", "defaultMouse") : string.Empty;
                     string key = category + "___" + id;
                     if (actionByKey.TryGetValue(key, out StarCitizenActionEntry existing))
                     {
+                        if (string.IsNullOrWhiteSpace(existing.DefaultKeyboard))
+                            existing.DefaultKeyboard = defaultKeyboard;
+                        if (string.IsNullOrWhiteSpace(existing.DefaultMouse))
+                            existing.DefaultMouse = defaultMouse;
                         catalog.DuplicateActionsSkipped++;
                         if (string.IsNullOrWhiteSpace(existing.OptionGroup) && optionGroup.Length > 0)
                             existing.OptionGroup = optionGroup;
@@ -2223,6 +2323,8 @@ namespace JoyPro.Engine
                     entry.IsAxis = isAxis || inferredAxis;
                     entry.OptionGroup = optionGroup;
                     entry.DefaultJoystick = defaultJoystick;
+                    entry.DefaultKeyboard = defaultKeyboard;
+                    entry.DefaultMouse = defaultMouse;
                     actionByKey.Add(key, entry);
                 }
             }
@@ -3436,6 +3538,10 @@ namespace JoyPro.Engine
                         sb.Append(EscapeXmlAttribute(action.DefaultJoystick.Trim()));
                         sb.Append("\"/>");
                     }
+                    if (!string.IsNullOrWhiteSpace(action.DefaultKeyboard))
+                        sb.Append("<defaultKeyboard input=\"" + EscapeXmlAttribute(action.DefaultKeyboard.Trim()) + "\"/>");
+                    if (!string.IsNullOrWhiteSpace(action.DefaultMouse))
+                        sb.Append("<defaultMouse input=\"" + EscapeXmlAttribute(action.DefaultMouse.Trim()) + "\"/>");
                     sb.AppendLine("</action>");
                 }
 
@@ -4018,6 +4124,9 @@ namespace JoyPro.Engine
             JoyPro.DeviceReference.SheetStyle sheetStyleOptions = PopSheetStyleOptions(args, out string sheetStyleError);
             if (sheetStyleError.Length > 0)
                 return Fail(sheetStyleError);
+            string keyboardError = EngineKeyboardSheet.TakeOptions(PopOptionValue(args, "--keyboard-size"), PopOptionValue(args, "--keyboard-labels"), PopOptionValue(args, "--keyboard-shape"));
+            if (keyboardError.Length > 0)
+                return Fail(keyboardError);
             string buttonSymbol = PopOptionValue(args, "--button-symbol");
             string axisSymbol = PopOptionValue(args, "--axis-symbol");
             string povSymbol = PopOptionValue(args, "--pov-symbol");
@@ -4339,6 +4448,10 @@ namespace JoyPro.Engine
             bool il2Nuke = PopOptionBoolean(args, "--nuke-untouched-devices", false, out bool il2NukeProvided);
             if (il2NukeProvided && action != "export")
                 return Fail("--nuke-untouched-devices is only valid with 'il2 export'.");
+            bool il2Keyboard = PopOptionBoolean(args, "--include-keyboard", true, out bool il2KeyboardProvided);
+            bool il2ReplaceKeys = PopOptionBoolean(args, "--replace-game-keys", false, out bool il2ReplaceKeysProvided);
+            if ((il2KeyboardProvided || il2ReplaceKeysProvided) && action != "export")
+                return Fail("--include-keyboard and --replace-game-keys are only valid with 'il2 export'.");
             List<string> deviceOptions = PopOptionValues(args, "--device");
             deviceOptions.AddRange(PopOptionValues(args, "--devices"));
             List<string> ignoredDeviceOptions = PopOptionValues(args, "--ignore-device");
@@ -4475,7 +4588,7 @@ namespace JoyPro.Engine
                         // Devices JoyPro never clears: the import's ignored devices and the vJoy device JoyPro tunnels into.
                         List<string> il2KeepDevices = ParseDelimitedOptionValues(ignoredDeviceOptions);
                         VJoyTunnel.AddTo(il2KeepDevices);
-                        EngineIl2ExportResult export = EngineIl2.Export(path, exportMode, BuildStatusSink("il2 export"), il2Nuke, il2KeepDevices);
+                        EngineIl2ExportResult export = EngineIl2.Export(path, exportMode, BuildStatusSink("il2 export"), il2Nuke, il2KeepDevices, il2Keyboard, il2ReplaceKeys);
                         if (export.Errors == null || export.Errors.Count == 0)
                         {
                             EngineSync.RecordAfterExport("IL2Game", path, export.Warnings);
@@ -4550,6 +4663,9 @@ namespace JoyPro.Engine
                 VJoyTunnel.AddTo(ignoredDeviceOptions);
             // Keyboard binds are imported and exported only on request (flight/ship actions only).
             bool includeKeyboard = PopOptionBoolean(args, "--include-keyboard", false, out bool includeKeyboardProvided);
+            bool scReplaceKeys = PopOptionBoolean(args, "--replace-game-keys", false, out bool scReplaceKeysProvided);
+            if (scReplaceKeysProvided && action != "export")
+                return Fail("--replace-game-keys is only valid with 'starcitizen export'.");
             bool keepKeyboardDefaults = PopOptionBoolean(args, "--keep-keyboard-defaults", false, out bool keepKeyboardDefaultsProvided);
             bool preferLocalOrder = PopOptionBoolean(args, "--prefer-local-order", true, out bool preferLocalOrderProvided);
             bool nukeUnusedDevices = PopOptionBoolean(args, "--nuke-untouched-devices", false, out bool nukeProvided);
@@ -4684,6 +4800,7 @@ namespace JoyPro.Engine
                         exportOptions.KeepKeyboardDefaults = keepKeyboardDefaults;
                         exportOptions.PreferLocalOrder = preferLocalOrder;
                         exportOptions.IncludeKeyboard = includeKeyboard;
+                        exportOptions.ReplaceGameKeys = scReplaceKeys;
                         exportOptions.NukeUnusedDevices = nukeUnusedDevices;
                         // Devices JoyPro never clears: the import's ignored devices and the vJoy device JoyPro tunnels into.
                         exportOptions.KeepDevices = ParseDelimitedOptionValues(ignoredDeviceOptions);
@@ -6061,7 +6178,7 @@ namespace JoyPro.Engine
                 foreach (string raw in InternalDataManagement.JoystickFFB.Keys)
                 {
                     string device = (raw ?? string.Empty).Trim();
-                    if (device.Length > 0 && !string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (device.Length > 0 && !DeviceKinds.IsKeyOrMouse(device))
                         available.Add(device);
                 }
             }
@@ -8732,6 +8849,7 @@ namespace JoyPro.Engine
 
             InternalDataManagement.AllRelations[finalName] = relation;
             EngineDismissedSuggestions.Rename(oldName, finalName);
+            EngineVoice.RenameRelation(oldName, finalName);
             JoyPro.Engine.Axis.BindTuning.RenameLinks(oldName, finalName);
             return finalName;
         }
@@ -11541,7 +11659,10 @@ namespace JoyPro.Engine
             if (result.TotalChanges == 0)
                 return Fail("No profile references were updated for device '" + oldResolved + "'.");
             if (MovesReservedInputs(newResolved, null))
+            {
                 EngineReservedInputs.Rename(oldResolved, newResolved, result.Warnings);
+                EngineVoice.FollowDevice(oldResolved, newResolved, input => input);
+            }
 
             string payload = textOutput ? ToText(result) : EngineSerialization.ToJson(result);
             EmitPayload(payload, outPath);
@@ -12309,7 +12430,7 @@ namespace JoyPro.Engine
                 for (int i = 0; i < InternalDataManagement.LocalJoysticks.Length; i++)
                 {
                     string joy = InternalDataManagement.LocalJoysticks[i];
-                    if (!string.IsNullOrWhiteSpace(joy) && !string.Equals(joy.Trim(), "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (!string.IsNullOrWhiteSpace(joy) && !DeviceKinds.IsKeyOrMouse(joy))
                         output.Add(joy.Trim());
                 }
             }
@@ -12322,7 +12443,7 @@ namespace JoyPro.Engine
                     continue;
 
                 string joy = (bind.Joystick ?? string.Empty).Trim();
-                if (joy.Length > 0 && !string.Equals(joy, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                if (joy.Length > 0 && !DeviceKinds.IsKeyOrMouse(joy))
                     output.Add(joy);
             }
 
@@ -12333,7 +12454,7 @@ namespace JoyPro.Engine
                     continue;
 
                 string joy = (modifier.device ?? string.Empty).Trim();
-                if (joy.Length > 0 && !string.Equals(joy, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                if (joy.Length > 0 && !DeviceKinds.IsKeyOrMouse(joy))
                     output.Add(joy);
             }
 
@@ -12342,7 +12463,7 @@ namespace JoyPro.Engine
                 foreach (KeyValuePair<string, string> kvp in InternalDataManagement.LocalJoystickPGUID)
                 {
                     string joy = (kvp.Key ?? string.Empty).Trim();
-                    if (joy.Length > 0 && !string.Equals(joy, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (joy.Length > 0 && !DeviceKinds.IsKeyOrMouse(joy))
                         output.Add(joy);
                 }
             }
@@ -12352,7 +12473,7 @@ namespace JoyPro.Engine
                 foreach (KeyValuePair<string, string> kvp in InternalDataManagement.JoystickAliases)
                 {
                     string joy = (kvp.Key ?? string.Empty).Trim();
-                    if (joy.Length > 0 && !string.Equals(joy, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (joy.Length > 0 && !DeviceKinds.IsKeyOrMouse(joy))
                         output.Add(joy);
                 }
             }
@@ -12362,7 +12483,7 @@ namespace JoyPro.Engine
                 foreach (KeyValuePair<string, string> kvp in InternalDataManagement.JoystickFileImages)
                 {
                     string joy = (kvp.Key ?? string.Empty).Trim();
-                    if (joy.Length > 0 && !string.Equals(joy, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (joy.Length > 0 && !DeviceKinds.IsKeyOrMouse(joy))
                         output.Add(joy);
                 }
             }
@@ -12372,7 +12493,7 @@ namespace JoyPro.Engine
                 foreach (KeyValuePair<string, bool> kvp in InternalDataManagement.JoystickActivity)
                 {
                     string joy = (kvp.Key ?? string.Empty).Trim();
-                    if (joy.Length > 0 && !string.Equals(joy, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (joy.Length > 0 && !DeviceKinds.IsKeyOrMouse(joy))
                         output.Add(joy);
                 }
             }
@@ -12382,7 +12503,7 @@ namespace JoyPro.Engine
                 foreach (KeyValuePair<string, ForceFeedbackS> kvp in InternalDataManagement.JoystickFFB)
                 {
                     string joy = (kvp.Key ?? string.Empty).Trim();
-                    if (joy.Length > 0 && !string.Equals(joy, "Keyboard", StringComparison.OrdinalIgnoreCase))
+                    if (joy.Length > 0 && !DeviceKinds.IsKeyOrMouse(joy))
                         output.Add(joy);
                 }
             }
@@ -12523,7 +12644,7 @@ namespace JoyPro.Engine
 
         private static bool AddWmiConnectedJoysticks(HashSet<string> output, List<string> warnings)
         {
-            if (output == null)
+            if (output == null || DirectInputDeviceDiscovery.NoControllers)
                 return false;
 
             try
@@ -12643,7 +12764,7 @@ namespace JoyPro.Engine
                 map,
                 InternalDataManagement.JoystickFFB == null
                     ? new List<string>()
-                    : InternalDataManagement.JoystickFFB.Keys.Where(k => !string.IsNullOrWhiteSpace(k) && !string.Equals(k.Trim(), "Keyboard", StringComparison.OrdinalIgnoreCase)),
+                    : InternalDataManagement.JoystickFFB.Keys.Where(k => !string.IsNullOrWhiteSpace(k) && !DeviceKinds.IsKeyOrMouse(k)),
                 "profile-ffb",
                 0);
             AddDeviceCandidates(
@@ -15253,8 +15374,12 @@ namespace JoyPro.Engine
                     return EngineSync.IsMutating(command);
                 case "export-marks":
                     return action == "dismiss";
+                case "keys":
+                    return action == "choose" || action == "ignore" || action == "show";
                 case "vjoy":
                     return EngineVJoy.IsMutating(command);
+                case "voice":
+                    return IsVoiceMutating(command);
                 case "ffb":
                     return action == "set" || action == "clear";
                 case "relations":
@@ -15571,6 +15696,10 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine profile head-tracking [yes|no|clear]   (the Setup wizard's head-tracking / VR answer kept in the profile: with yes Auto Group and the suggestions make no look-around relations in the sims that support head tracking; the recenter stays)");
             Console.WriteLine("  engine profile game-state --game <id> [--path <config>]   (has this profile imported from or exported to the game, and does the game have binds of its own: the GUI asks 'Import first?' before the first export)");
             Console.WriteLine("  engine export-marks list [--game <id>]   (binds an 'Only add' export did not write because the game uses their button for another function, with the game's function and the date; they clear at the next export that writes the bind or finds the button free)");
+            Console.WriteLine("  engine keys check [--game <id>] [--path <game file or folder>] [--include-ignored]   (the keys and mouse buttons of the profile the game itself uses for something else, with what an export does about each; reads only)");
+            Console.WriteLine("  engine keys choose --game <id> (--key <key> ... | --all) --choice keep|replace|move|ask [--to <new key>]   (keep: the game keeps its function and your bind is not written; replace: the game's function loses the key; move: it gets the key given with --to, like LeftAlt+G; ask: forget the choice; <key> as 'keys check' shows it)");
+            Console.WriteLine("  engine keys uses --game <id> [--aircraft <name> ...] [--path <game file or folder>] [--with-defaults]   (every key and mouse button the game uses now, which of them are binds of the profile and which the profile wants for something else; --with-defaults: the list as the game holds it, also the defaults you changed there and the keys nobody can change, without the profile; not for DCS, IL-2 and Star Citizen; reads only)");
+            Console.WriteLine("  engine keys ignore --game <id> --key <key> | show --key <key>   (hide a line of the check, show it again)");
             Console.WriteLine("  engine export-marks dismiss --game <id> --relation <name> [--aircraft <a>]   ('Keep as is': the Check shows no card for these marks; --game takes the game id or an alias (il2, wt); --aircraft: only the marks of that aircraft; a warning when no open mark matches)");
             Console.WriteLine("  engine profile auto-added [--apply [--skip \"key;key\"] | --keep]   (aircraft an earlier load correction switched on that you never bound, found in the profile history; --apply takes them out, --keep stops asking; one undo step)");
             Console.WriteLine("  engine profile games   (games and DCS aircraft the profile has relations for, with how many are bound: what each export writes)");
@@ -15677,7 +15806,7 @@ namespace JoyPro.Engine
                                   (registryGame is Games.IGameDisconnectedDevices ? "; devices that are not connected only with --include-disconnected" : string.Empty) + ")");
                 string aircraftOption = registryGame is Games.IGameAircraftScope && ((Games.IGameAircraftScope)registryGame).HasExportAircraftOption ? " [--aircraft <aircraft-key>]" : string.Empty;
                 string msfsProfileOptions = msfs2024 ? " [--user-profiles true|false] [--import-files]" : string.Empty;
-                Console.WriteLine("  engine " + gameArea + " export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]" + profileOption + aircraftOption + msfsProfileOptions + archiveOption +
+                Console.WriteLine("  engine " + gameArea + " export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard]" + (registryGame is Games.IGameKeyList && registryGame.KeyboardBinds != Games.GameFeature.No ? " [--replace-game-keys]" : string.Empty) + " [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]" + profileOption + aircraftOption + msfsProfileOptions + archiveOption +
                                   ExportScopeHelpNote(registryGame));
                 if (registryGame.SupportsCatalogRefresh)
                     Console.WriteLine("  engine " + gameArea + " refresh-db [<source-path>] [--path <source-path>] [--dry-run]" +
@@ -15697,9 +15826,9 @@ namespace JoyPro.Engine
                     Console.WriteLine("      refresh-db also lists the installed aircraft in DB\\" + registryGame.DbFolder + "\\aircraft.tsv (engine db planes --game " + registryGame.GameId + "; --node " + registryGame.GameId + ":<action>:<aircraft key> limits a relation to one);" +
                                       " the game's presets apply to every aircraft, so export writes the relations for all aircraft plus, with --aircraft <aircraft-key>, those limited to that aircraft");
             }
-            Console.WriteLine("  engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--layout-map <joystick>@<aircraft>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] " + SheetStyleUsage + " [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; <joystick>@<aircraft> = the layout of the grip that aircraft is flown with on a grip-taking base; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)");
+            Console.WriteLine("  engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--layout-map <joystick>@<aircraft>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] " + SheetStyleUsage + " [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>] [--keyboard-size full|tkl|75|65|60] [--keyboard-labels auto|us|de|fr|...] [--keyboard-shape auto|iso|ansi]   (--device Keyboard or --device Mouse: a drawing of the keyboard or the mouse with its binds, without a layout file, only when asked for; a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; <joystick>@<aircraft> = the layout of the grip that aircraft is flown with on a grip-taking base; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)");
             Console.WriteLine("  engine layout callouts (--model <catalog id> | --layout <device-layout.json>) [--picture <file>] [--schematic] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>] [--arrange] [--device <name>] [--game <name> --plane <name>] [--sample] [--png <file>] [--light] [--print-width <px>] [--save <file.json>] " + SheetStyleUsage + "   (tables around the device picture with orthogonal lines; exit code 1 when the sheet check finds problems, the picture and file are written all the same; --check-all [query] checks every model)");
-            Console.WriteLine("  engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--layout-map <joystick>@<aircraft>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] " + SheetStyleUsage + " [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>]   (kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\\DCS*\\Kneeboard\\<aircraft>\\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\\<game>\\<aircraft>\\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)");
+            Console.WriteLine("  engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--layout-map <joystick>@<aircraft>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] " + SheetStyleUsage + " [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>] [--keyboard-size full|tkl|75|65|60] [--keyboard-labels auto|us|de|fr|...] [--keyboard-shape auto|iso|ansi]   (--device Keyboard|Mouse adds a page of the keyboard or the mouse; kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\\DCS*\\Kneeboard\\<aircraft>\\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\\<game>\\<aircraft>\\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)");
             Console.WriteLine("  engine layout titles --device <name>   (the game's own menu titles of the device's binds, per game and aircraft)");
             Console.WriteLine("  engine layout image <device> [--set <layout file>|--clear]   (the layout file the profile uses for a device; --clear: JoyPro's picture again, --set puts one back)");
             Console.WriteLine("  engine layout multiview <file.json> [--views <folder>] [--png <file>] [--device <name>] [--game <g> --plane <p>] [--light] [--print-width <px>] " + SheetStyleUsage + "   (a page with several views of a device: each view as view-<n>.png, the page as one picture; layout render draws it when --layout-map points to it)");
@@ -15715,6 +15844,14 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine devices reserve [list] [--device <device>]   (alias: reserved; the inputs reserved for other programs, e.g. OpenKneeboard or VoiceAttack: this PC's list for every profile, with what the loaded profile uses there)");
             Console.WriteLine("  engine devices reserve set <device> <input> [--program <name>] [--action <text>] [--forward on|off]   (<input>: JOY_BTN17 or 17, JOY_BTN_POV1_U, JOY_X; --program: the other program, default \"Other program\"; again with another name renames it; --action: what the program does with it; --forward on: the virtual joystick passes the input on all the same. Auto Assign, the Setup wizard and everything else that picks inputs leaves it free, also as a modifier; binding it by hand works and profile validate warns)");
             Console.WriteLine("  engine devices reserve import openkneeboard|voiceattack [--file <path>] [--joystick <n>=<device>]... [--take <device>§<input>]... [--take-all]   (reads the buttons the program listens to from its own file, without changing it, and lists them; only --take and --take-all reserve something. Without --file the program's own file on this PC; --joystick: which device is VoiceAttack's joystick n, when its settings do not say)");
+            Console.WriteLine("  engine voice list [--game <game>] [--plane <aircraft>|*]   (the voice commands of the profile for VoiceAttack: phrase, key, button; --plane *: the ones for all aircraft)");
+            Console.WriteLine("  engine voice suggest --game <game> [--plane <aircraft>] [--relation <relation>]...   (every relation with an action there: its voice command, or a phrase and a key JoyPro proposes; nothing is changed)");
+            Console.WriteLine("  engine voice add --game <game> [--plane <aircraft>] (--relation <relation>... | --all | --from <rows.json>) [--add-keys]   (adds voice commands; the key is the relation's own keyboard bind, else the key the game has, else a free one, which becomes a keyboard bind of the relation only with --add-keys; --from: [{\"Relation\",\"Phrase\",\"Keys\"}])");
+            Console.WriteLine("  engine voice set <relation> --game <game> [--plane <aircraft>] [--phrase <text>] [--key <keys>|auto] [--add-key] [--hold <seconds>] [--button <device>§<input> | --no-button] [--from-joypro]   (one voice command; several phrases with \";\"; --key RightControl+G; --button: this button starts it in VoiceAttack too and is reserved for it; --from-joypro: JoyPro writes a command again that you had built further in VoiceAttack)");
+            Console.WriteLine("  engine voice remove (<relation>... | --all) [--game <game>] [--plane <aircraft>|*] [--remove-key]   (--remove-key: a key that was added for the voice command goes too)");
+            Console.WriteLine("  engine voice export [--game <game>] [--plane <aircraft>|*] [--file <file.vap>] [--changed] [--joystick <n>=<device>]...   (writes a .vap to import in VoiceAttack, one per game and aircraft, by default into JoyPro's data folder \"voice\"; --changed: only commands changed since the last file; never writes into VoiceAttack's own data)");
+            Console.WriteLine("  engine voice read [--file <file.vap or VoiceAttack.dat>] [--game <game>] [--plane <aircraft>|*] [--va-profile <name>] [--joystick <n>=<device>]... [--take <change>[=<relation>]]... [--take-all]   (compares VoiceAttack's commands with the profile, without changing VoiceAttack; --take takes a change over, --take-all every one that leaves no question)");
+            Console.WriteLine("  engine voice move-button --from <device>§<input> --to <device>§<input> [--file <file.vap or VoiceAttack.dat>] [--folder <folder>] [--joystick <n>=<device>]...   (another button for whatever VoiceAttack starts with it, also for your own commands: writes a .vap with these commands to import)");
             Console.WriteLine("  engine devices reserve remove <device> (<input> | --all)   (the input is free again; the profile is not changed)");
             Console.WriteLine("  engine devices auto-remap [--dry-run]   (alias: remap; a profile device that is not connected gets the connected device of the same product with a new GUID)");
             Console.WriteLine("  engine devices remove <device-name> [--device <name>]... [--devices <a,b>] [--confirm true|false]   (aliases: purge, clear; several devices: one history step)");
@@ -16696,6 +16833,8 @@ namespace JoyPro.Engine
             public string OptionGroup { get; set; }
             // The game's default joystick input (defaultProfile.xml joystick="y"); JoyPro's clean mode unbinds it.
             public string DefaultJoystick { get; set; }
+            public string DefaultKeyboard { get; set; }
+            public string DefaultMouse { get; set; }
 
             public StarCitizenActionEntry()
             {

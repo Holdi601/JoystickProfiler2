@@ -62,6 +62,8 @@
                         ToolTip.Tip="{l:T 'Looks up the buttons you set in OpenKneeboard and shows them. Nothing changes in OpenKneeboard, and you choose which ones to reserve.'}" />
                 <Button Classes="icon" Tag="{StaticResource Icon.Import}" Content="{l:T 'Read from VoiceAttack'}" Command="{Binding ReadReservedFromCommand}" CommandParameter="VoiceAttack"
                         ToolTip.Tip="{l:T 'Looks up the joystick buttons of your VoiceAttack commands and shows them. Nothing changes in VoiceAttack, and you choose which ones to reserve.'}" />
+                <Button x:Name="OpenVoiceCommandsButton" Classes="icon" Tag="{StaticResource Icon.Microphone}" Content="{l:T 'Voice commands...'}" Command="{Binding GoVoiceCommandsCommand}"
+                        ToolTip.Tip="{l:T 'Make voice commands for VoiceAttack from your profile, and give a VoiceAttack command another button'}" />
             </WrapPanel>
             <controls:ReservedImportPanel />
             <TextBlock Text="{Binding ReserveStatus}" IsVisible="{Binding HasReserveStatus}" TextWrapping="Wrap" />

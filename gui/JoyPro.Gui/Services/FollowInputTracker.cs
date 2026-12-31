@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
+using JoyPro.Engine;
+
 namespace JoyPro.Gui.Services;
 
 // "Follow input" on the Binds page: decides from the live input monitor's events when the user used an input to find
@@ -42,7 +44,7 @@ internal sealed class FollowInputTracker
     public string? OnButton(string device, string input, bool down, bool firstReport)
     {
         if (string.IsNullOrWhiteSpace(device) || string.IsNullOrWhiteSpace(input) ||
-            string.Equals(device, "Keyboard", StringComparison.OrdinalIgnoreCase))
+            DeviceKinds.IsKeyOrMouse(device))
             return null;
         string key = device.Trim() + "|" + input.Trim();
         long now = clock();

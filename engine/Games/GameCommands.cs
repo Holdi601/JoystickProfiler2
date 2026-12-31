@@ -62,6 +62,7 @@ namespace JoyPro.Engine.Games
             string aircraft = PopValue(args, "--aircraft");
             bool replace = PopFlag(args, "--replace");
             bool includeKeyboard = PopSwitch(args, "--include-keyboard");
+            bool replaceGameKeys = PopSwitch(args, "--replace-game-keys");
             bool nuke = PopSwitch(args, "--nuke-untouched-devices");
             // export: devices JoyPro never clears (the import's ignored devices; the vJoy device JoyPro tunnels into is
             // added by RunExport). scan / import: the binds of these devices are left out.
@@ -153,6 +154,11 @@ namespace JoyPro.Engine.Games
             else if (includeSimDefaultsGiven && includeSimDefaults)
                 return Fail(game.DisplayName + " has no default presets of its own; --include-sim-defaults is only for Microsoft Flight Simulator.");
 
+            // Without --include-keyboard an import or export knows nothing of the keys of these games.
+            IGameKeySwitch keySwitch = game as IGameKeySwitch;
+            if (keySwitch != null)
+                keySwitch.LeaveKeysOut = !includeKeyboard && (action == "import" || action == "export");
+
             IGameUserProfileWrite userProfileWrite = game as IGameUserProfileWrite;
             if (userProfileWrite != null)
             {
@@ -188,9 +194,25 @@ namespace JoyPro.Engine.Games
                 case "scan":
                     return RunScan(game, explicitPath, keepDevices, textOutput, out payload);
                 case "import":
-                    return RunImport(game, explicitPath, !replace, includeKeyboard, limitToProfileAircraft, keepDevices, textOutput, out payload);
+                    try
+                    {
+                        return RunImport(game, explicitPath, !replace, includeKeyboard, limitToProfileAircraft, keepDevices, textOutput, out payload);
+                    }
+                    finally
+                    {
+                        if (keySwitch != null)
+                            keySwitch.LeaveKeysOut = false;
+                    }
                 case "export":
-                    return RunExport(game, explicitPath, modeRaw, dryRun, includeKeyboard, nuke, keepDevices, textOutput, out payload);
+                    try
+                    {
+                        return RunExport(game, explicitPath, modeRaw, dryRun, includeKeyboard, replaceGameKeys, nuke, keepDevices, textOutput, out payload);
+                    }
+                    finally
+                    {
+                        if (keySwitch != null)
+                            keySwitch.LeaveKeysOut = false;
+                    }
                 case "refresh-db":
                     return RunRefresh(game, explicitPath, dryRun, textOutput, out payload);
                 default:
@@ -259,6 +281,46 @@ namespace JoyPro.Engine.Games
             return result.Errors.Count == 0 ? 0 : 1;
         }
 
+        // The keys and mouse buttons the game uses now and by default (IGameKeyList), read only.
+        // "engine keys uses --with-defaults": the game's list as its files hold it, with the defaults the user changed and
+        // which keys JoyPro cannot change.
+        internal static int KeysWithDefaults(IGameIntegration game, string explicitPath, bool textOutput, out string payload)
+        {
+            List<string> warnings = new List<string>();
+            List<GameKeyUse> keys = GameKeys(game, explicitPath, warnings);
+            if (keys == null)
+            {
+                payload = game.DisplayName + ": JoyPro cannot list this game's keys.";
+                return 1;
+            }
+            if (!textOutput)
+            {
+                payload = EngineSerialization.ToJson(new { Game = game.GameId, Keys = keys, Warnings = warnings });
+                return 0;
+            }
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine(game.DisplayName + " Keys");
+            sb.AppendLine("Keys: " + keys.Count.ToString(CultureInfo.InvariantCulture));
+            foreach (GameKeyUse key in keys)
+                sb.AppendLine("  - " + key.Action + (string.IsNullOrEmpty(key.Title) || key.Title == key.Action ? string.Empty : " (" + key.Title + ")") + " <- " + key.Device + " " + key.InputText + " [" + (key.IsCurrent ? "current" : string.Empty) + (key.IsCurrent && key.IsDefault ? ", " : string.Empty) +
+                              (key.IsDefault ? "default" : string.Empty) + "]" + (key.Context.Length > 0 ? " " + key.Context : string.Empty) + (key.Aircraft.Length > 0 ? " (" + key.Aircraft + ")" : string.Empty) +
+                              (key.CanChange ? string.Empty : " fixed"));
+            AppendList(sb, "Warnings", warnings);
+            payload = sb.ToString();
+            return 0;
+        }
+
+        // For the check of the profile's keys against the game's own: null when the game has no key list. A path of ""
+        // is the config the export would use.
+        internal static List<GameKeyUse> GameKeys(IGameIntegration game, string explicitPath, List<string> warnings)
+        {
+            IGameKeyList list = game as IGameKeyList;
+            if (list == null)
+                return null;
+            string path = ResolveConfigPath(game, explicitPath, warnings);
+            return list.ReadGameKeys(path ?? string.Empty, GameCatalogStore.Load(game, warnings), warnings) ?? new List<GameKeyUse>();
+        }
+
         private static int RunImport(IGameIntegration game, string explicitPath, bool merge, bool includeKeyboard, bool limitToProfileAircraft, List<string> ignoredDevices,
                                      bool textOutput, out string payload)
         {
@@ -271,6 +333,14 @@ namespace JoyPro.Engine.Games
 
             result.LimitToProfileAircraft = limitToProfileAircraft;
             GameCatalog catalog = GameCatalogStore.Load(game, new List<string>());
+            // Asked for, the keys of a game whose Read leaves them out come along as well.
+            IGameKeyReader keyReader = game as IGameKeyReader;
+            if (includeKeyboard && keyReader != null && result.Errors.Count == 0 && !IsIgnoredDevice(DeviceKinds.Keyboard, ignoredDevices))
+            {
+                List<GameInputBinding> keys = (keyReader.ReadKeyBinds(result.ConfigPath, catalog, result.Warnings) ?? new List<GameInputBinding>()).ToList();
+                result.Bindings.AddRange(keys);
+                result.BindingsRead += keys.Count;
+            }
             List<GameInputBinding> toImport = WithoutKeyboard(result.Bindings, includeKeyboard, result, "imported");
             List<GameInputBinding> applied = GameProfileBridge.ApplyImport(game, catalog, toImport, merge, result);
             // Experimental multi-bind (setting on): functions the file has on several inputs, offered as one relation each.
@@ -423,7 +493,7 @@ namespace JoyPro.Engine.Games
             return result.Errors.Count == 0;
         }
 
-        private static int RunExport(IGameIntegration game, string explicitPath, string modeRaw, bool dryRun, bool includeKeyboard, bool nuke, List<string> keepDevices, bool textOutput, out string payload)
+        private static int RunExport(IGameIntegration game, string explicitPath, string modeRaw, bool dryRun, bool includeKeyboard, bool replaceGameKeys, bool nuke, List<string> keepDevices, bool textOutput, out string payload)
         {
             GameIoResult result = new GameIoResult();
             result.Game = game.GameId;
@@ -470,6 +540,7 @@ namespace JoyPro.Engine.Games
                 Mode = mode,
                 DryRun = dryRun,
                 IncludeKeyboard = includeKeyboard,
+                ReplaceGameKeys = replaceGameKeys,
                 NukeUnusedDevices = nuke,
                 Catalog = LoadOrBuildCatalog(game, dryRun, result),
                 Devices = GameDeviceDirectory.Discover(result.Warnings)
@@ -492,6 +563,7 @@ namespace JoyPro.Engine.Games
                 result.Steps.Add("Never cleared (ignored devices, the vJoy device JoyPro tunnels into): " + string.Join(", ", keptNames) + ".");
 
             List<GameInputBinding> bindings = WithoutKeyboard(GameProfileBridge.CollectBindings(game, result), includeKeyboard, result, "exported");
+            bindings = WithoutUnsupportedMouse(game, bindings, result);
             foreach (GameInputBinding binding in bindings)
             {
                 if (request.Catalog.Actions.Count > 0 && !request.Catalog.Contains(binding.ActionId))
@@ -502,6 +574,21 @@ namespace JoyPro.Engine.Games
                 }
                 request.Bindings.Add(binding);
             }
+            IGameKeyRules ownRules = game as IGameKeyRules;
+            GameKeyPlan keyPlan = PlanKeys(game, request, result.Warnings);
+            request.KeyPlan = keyPlan;
+            if (keyPlan.LeftOut.Count > 0 && ownRules == null)
+            {
+                int before = request.Bindings.Count;
+                request.Bindings.RemoveAll(b => keyPlan.LeftOut.Contains(b));
+                result.BindingsSkipped += before - request.Bindings.Count;
+                result.SkippedTakenInputs.AddRange(keyPlan.Skipped());
+            }
+            foreach (GameKeyConflict conflict in keyPlan.Conflicts.Where(c => c.Effect != GameKeyAnswer.Keep))
+                request.ReplacedKeys.Add(conflict.Press);
+            // (A writer with rules of its own names the functions that lost a key itself.)
+            result.Warnings.AddRange(keyPlan.Describe(ownRules != null));
+            result.Warnings.AddRange(keyPlan.Problems());
             JoyPro.Logging.JoyProLog.Info("Export", game.GameId + " export to " + path + ": mode=" + result.Mode + ", dry-run=" + dryRun + ", include-keyboard=" + includeKeyboard +
                                                     ", nuke-untouched-devices=" + nuke + ", " + request.Bindings.Count.ToString(CultureInfo.InvariantCulture) + " bind(s), " +
                                                     result.BindingsSkipped.ToString(CultureInfo.InvariantCulture) + " skipped, catalog " + request.Catalog.Actions.Count.ToString(CultureInfo.InvariantCulture) +
@@ -539,6 +626,8 @@ namespace JoyPro.Engine.Games
             WarnDeviceLimit(game, request.Bindings, result);
             GameIoResult written = game.Write(request) ?? new GameIoResult();
             MergeInto(result, written);
+            if (keyPlan.Moves.Count > 0 && written.Errors.Count == 0 && !dryRun)
+                MoveGameKeys(game, request, keyPlan, result);
             // JoyPro's own data of the exported binds (names, groups, modifiers, tuning) for a later import.
             if (!dryRun && written.Errors.Count == 0)
             {
@@ -561,6 +650,128 @@ namespace JoyPro.Engine.Games
                 result.Steps.Add(game.Notes);
             payload = Render(result, textOutput, request.Bindings);
             return result.Errors.Count == 0 ? 0 : 1;
+        }
+
+        // The profile's keys and mouse buttons against the game's own (GameKeyCheck): the same plan for the export and for
+        // "engine keys check". Reads only.
+        internal static GameKeyPlan PlanKeys(IGameIntegration game, GameExportRequest request, List<string> warnings)
+        {
+            List<WantedGameKey> wanted = WantedKeys(game, request.Catalog, request.Bindings);
+            if (wanted.Count == 0)
+                return new GameKeyPlan();
+            GameMetadataStoreKeys(game, request);
+            IGameKeyRules own = game as IGameKeyRules;
+            GameKeyPlanRules rules = new GameKeyPlanRules();
+            if (own != null)
+            {
+                rules.GamePress = request.GamePress = own.GamePress;
+                rules.Meet = (action, use) => own.KeysMeet(request.Catalog, action, use);
+                rules.Leaves = (use, leftOut) => use.CanChange && (own.OneKeyPerFunction && request.KeyMoves(use.Action, use.AsPress(), use.Aircraft, leftOut) || use.IsJoyPro && request.OwnKeyLeaves(use.Action, use.AsPress(), use.Aircraft, leftOut));
+            }
+            else
+                rules.Leaves = (use, leftOut) => request.IncludeKeyboard && (request.Mode == GameExportMode.Clean || request.Mode == GameExportMode.MergeOverwrite) &&
+                    request.WroteKey(use.Action, use.Input, GameKeyInputs.Reformers(use.Modifiers)) &&
+                    (request.KeyMoves(use.Action, use.AsPress(), use.Aircraft, leftOut) ||
+                     request.Mode == GameExportMode.Clean && !request.Bindings.Any(b => b.IsKeyOrMouse && string.Equals(b.ActionId, use.Action, StringComparison.OrdinalIgnoreCase)));
+            return GameKeyCheck.Plan(game.GameId, game.DisplayName, KeyUses(game, request, warnings), wanted,
+                                     request.ReplaceGameKeys ? GameKeyAnswer.Replace : GameKeyAnswer.Keep, true, request.Mode == GameExportMode.Add, rules);
+        }
+
+        // What JoyPro wrote into this file before (its metadata next to the file).
+        private static void GameMetadataStoreKeys(IGameIntegration game, GameExportRequest request)
+        {
+            Dictionary<string, BindMetadata> written = GameMetadataStore.Load(game, request.ConfigPath, null);
+            request.WroteKey = (action, input, reformers) => written.ContainsKey(GameMetadataStore.Key(action, DeviceKinds.Keyboard, false, input, reformers)) ||
+                                                             written.ContainsKey(GameMetadataStore.Key(action, DeviceKinds.Mouse, false, input, reformers));
+        }
+
+        private static List<WantedGameKey> WantedKeys(IGameIntegration game, GameCatalog catalog, IEnumerable<GameInputBinding> bindings)
+        {
+            List<WantedGameKey> wanted = new List<WantedGameKey>();
+            IGameKeyContext context = game as IGameKeyContext;
+            foreach (GameInputBinding binding in bindings.Where(b => b.IsKeyOrMouse))
+            {
+                GameKeyPress press = GameKeyCheck.PressOf(binding.Device, binding.Input, binding.Reformers);
+                if (press == null)
+                    continue;
+                GameAction action = catalog == null ? null : catalog.Find(binding.ActionId);
+                // (A relation for some aircraft only: one entry for each.)
+                foreach (string aircraft in binding.Aircraft == null || binding.Aircraft.Count == 0 ? new List<string> { string.Empty } : binding.Aircraft)
+                    wanted.Add(new WantedGameKey { Relation = binding.RelationName, ActionId = binding.ActionId, Action = action == null ? binding.ActionId : action.Title, Aircraft = aircraft, Press = press, Context = context == null ? string.Empty : context.KeyContext(binding.ActionId), Source = binding });
+            }
+            return wanted;
+        }
+
+        // The game's keys: its own list (IGameKeyList), else the key binds JoyPro reads from its file.
+        private static List<GameKeyUse> KeyUses(IGameIntegration game, GameExportRequest request, List<string> warnings)
+        {
+            IGameKeyList list = game as IGameKeyList;
+            if (list != null)
+                return list.ReadGameKeys(request.ConfigPath, request.Catalog, warnings) ?? new List<GameKeyUse>();
+            IGameKeyContext context = game as IGameKeyContext;
+            GameScanResult scan = null;
+            try
+            {
+                scan = game.Read(request.ConfigPath, request.Catalog, request.Devices);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                warnings.Add("The game's own keys could not be read: " + WriteProblems.Text(ex));
+            }
+            List<GameInputBinding> binds = scan == null || scan.Bindings == null ? new List<GameInputBinding>() : scan.Bindings.ToList();
+            IGameKeyReader reader = game as IGameKeyReader;
+            if (reader != null)
+                binds.AddRange(reader.ReadKeyBinds(request.ConfigPath, request.Catalog, warnings) ?? new List<GameInputBinding>());
+            return binds.Where(b => b.IsKeyOrMouse).Select(b => GameKeyCheck.UseOf(b, request.Catalog, context == null ? string.Empty : context.KeyContext(b.ActionId)))
+                .Where(u => u != null).ToList();
+        }
+
+        // The functions of the game the user put on another key: written like any bind, with everything else kept. They
+        // are the game's, not the profile's: JoyPro does not remember them as its own.
+        private static void MoveGameKeys(IGameIntegration game, GameExportRequest request, GameKeyPlan plan, GameIoResult result)
+        {
+            GameExportRequest moves = new GameExportRequest
+            {
+                ConfigPath = request.ConfigPath, Mode = GameExportMode.Merge, IncludeKeyboard = true, Catalog = request.Catalog, Devices = request.Devices, WroteKey = request.WroteKey, GamePress = request.GamePress
+            };
+            foreach (GameKeyMove move in plan.Moves)
+                moves.Bindings.Add(new GameInputBinding
+                {
+                    ActionId = move.GameActionId, Device = move.To.Mouse ? DeviceKinds.Mouse : DeviceKinds.Keyboard, Input = move.To.Input,
+                    Reformers = GameKeyInputs.Reformers(move.To.Modifiers), RelationName = "moved key"
+                });
+            GameIoResult moved;
+            using (GameOwnershipStore.Unchanged())
+                moved = game.Write(moves) ?? new GameIoResult();
+            result.FilesWritten.AddRange(moved.FilesWritten.Where(f => !result.FilesWritten.Contains(f)));
+            result.Warnings.AddRange(moved.Warnings.Where(w => !result.Warnings.Contains(w)));
+            result.Errors.AddRange(moved.Errors);
+        }
+
+        // "engine keys check": the plan an export into this game would follow. Null with the reason when there is nothing
+        // to compare (no file of the game, no keys in the profile).
+        internal static GameKeyPlan CheckKeys(IGameIntegration game, string explicitPath, bool replaceGameKeys, List<string> warnings, out int keys, out string reason)
+        {
+            keys = 0;
+            reason = string.Empty;
+            GameIoResult ignored = new GameIoResult();
+            List<GameInputBinding> bindings = WithoutUnsupportedMouse(game, GameProfileBridge.CollectBindings(game, ignored).Where(b => b.IsKeyOrMouse).ToList(), ignored);
+            if (bindings.Count == 0)
+                return null;
+            keys = bindings.Count;
+            string path = ResolveConfigPath(game, explicitPath, new List<string>());
+            if (string.IsNullOrWhiteSpace(path) && !(game is IGameKeyList))
+            {
+                reason = game.DisplayName + ": no config file found, its own keys are not known.";
+                return null;
+            }
+            GameExportRequest request = new GameExportRequest
+            {
+                ConfigPath = path ?? string.Empty, Mode = GameExportMode.MergeOverwrite, DryRun = true, IncludeKeyboard = true, ReplaceGameKeys = replaceGameKeys,
+                Catalog = GameCatalogStore.Load(game, warnings), Devices = GameDeviceDirectory.Discover(new List<string>())
+            };
+            request.Bindings.AddRange(bindings.Where(b => request.Catalog.Actions.Count == 0 || request.Catalog.Contains(b.ActionId)));
+            return PlanKeys(game, request, warnings);
         }
 
         private static int RunRefresh(IGameIntegration game, string sourcePath, bool dryRun, bool textOutput, out string payload)
@@ -684,6 +895,19 @@ namespace JoyPro.Engine.Games
                     return false;
             }
             return true;
+        }
+
+        // The keys the game uses, with its config where it lies ("" = found by JoyPro); null when there is no config and the
+        // game has no key list of its own.
+        internal static List<GameKeyUse> KeyUsesOf(IGameIntegration game, string explicitPath, List<string> warnings)
+        {
+            string path = ResolveConfigPath(game, explicitPath ?? string.Empty, new List<string>());
+            if (string.IsNullOrWhiteSpace(path) && !(game is IGameKeyList))
+                return null;
+            return KeyUses(game, new GameExportRequest
+            {
+                ConfigPath = path ?? string.Empty, IncludeKeyboard = true, Catalog = LoadOrBuildCatalog(game, true, new GameIoResult()), Devices = GameDeviceDirectory.Discover(new List<string>())
+            }, warnings);
         }
 
         private static string ResolveConfigPath(IGameIntegration game, string explicitPath, List<string> warnings)
@@ -905,14 +1129,30 @@ namespace JoyPro.Engine.Games
                                     " Switch it to virtual mode: engine vjoy mode " + game.GameId + " " + limit.SuggestedMode + ".");
         }
 
+        // A game JoyPro has no mouse writer for: its mouse binds stay out, each named once.
+        private static List<GameInputBinding> WithoutUnsupportedMouse(IGameIntegration game, List<GameInputBinding> bindings, GameIoResult result)
+        {
+            if (game is IGameMouseBinds || game is IGameKeyList)
+                return bindings;
+            foreach (GameInputBinding binding in bindings.Where(b => b.IsMouse))
+            {
+                result.BindingsSkipped++;
+                result.Warnings.Add("Relation '" + binding.RelationName + "': JoyPro does not write mouse binds for " + game.DisplayName + "; set " + binding.Input + " in the game.");
+            }
+            return bindings.Where(b => !b.IsMouse).ToList();
+        }
+
         private static List<GameInputBinding> WithoutKeyboard(List<GameInputBinding> bindings, bool includeKeyboard, GameIoResult result, string verb)
         {
             if (includeKeyboard)
                 return bindings;
             int keyboard = bindings.Count(b => b.IsKeyboard);
+            int mouse = bindings.Count(b => b.IsMouse);
             if (keyboard > 0)
                 result.Steps.Add(keyboard.ToString(CultureInfo.InvariantCulture) + " keyboard bind(s) not " + verb + " (add --include-keyboard to include them).");
-            return bindings.Where(b => !b.IsKeyboard).ToList();
+            if (mouse > 0)
+                result.Steps.Add(mouse.ToString(CultureInfo.InvariantCulture) + " mouse bind(s) not " + verb + " (add --include-keyboard to include them).");
+            return bindings.Where(b => !b.IsKeyOrMouse).ToList();
         }
     }
 }

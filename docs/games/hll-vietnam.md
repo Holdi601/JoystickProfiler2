@@ -131,9 +131,11 @@ What JoyPro writes:
   mapping list is rewritten on its own; every other byte stays identical (`GvasKeyMappings`).
 - Key names are translated to Unreal FKey names (`Space` → `SpaceBar`, `D1` → `One`, ...).
 - One key per pilot action. `add` keeps the game's key and skips a key another pilot action has (listed as a skipped
-  multi-bind); `merge` / `merge-overwrite` set the profile's key and drop the key of another pilot action on it
-  (conflict, the game then uses its default there); `clean` drops the other changed pilot keys. A mouse button on a
-  pilot action always stays. Infantry and common keys never change. No ownership file any more.
+  multi-bind); `merge` / `merge-overwrite` / `clean` set the profile's key. Another pilot action keeps its key on it
+  until the user chooses to replace or move it ([keyboard and mouse](../keyboard-and-mouse.md)). `clean` also takes back
+  keys JoyPro wrote for actions the profile no longer has; keys the user changed in the game stay (up to 2.7.18 `clean`
+  dropped them, even without `--include-keyboard`). A mouse button on a pilot action always stays. Infantry and common
+  keys never change.
 
 The game only lists keyboard and mouse keys in its key selector, and gamepad keys are not player-mappable. That is why
 JoyPro does not write gamepad binds (`IGameGamepadBinds` is not implemented).

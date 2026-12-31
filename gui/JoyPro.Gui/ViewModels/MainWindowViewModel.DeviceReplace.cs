@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
+using JoyPro.Engine;
 using JoyPro.Gui.Localization;
 using CommunityToolkit.Mvvm.Input;
 using JoyPro.Gui.Models;
@@ -277,7 +278,7 @@ public partial class MainWindowViewModel
         lastHudDevices.Any(d => SameDevice(d.Device, device)) || ConnectedDevices.Any(d => SameDevice(d, device));
 
     private static bool IsKeyboardLike(string device) =>
-        string.Equals(device.Trim(), "Keyboard", StringComparison.OrdinalIgnoreCase) || string.Equals(device.Trim(), "Mouse", StringComparison.OrdinalIgnoreCase);
+        DeviceKinds.IsKeyOrMouse(device);
 
     partial void OnReplaceOldDeviceChanged(string? value)
     {

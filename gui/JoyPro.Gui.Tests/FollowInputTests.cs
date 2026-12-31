@@ -664,10 +664,10 @@ public sealed class FollowInputTests
         Assert.True(capture.LastOptions?.RecordReleaseOfHeldButtons);
     });
 
-    internal static async Task<(MainWindowViewModel Vm, FollowCapture Capture)> CreateBindsPageAsync()
+    internal static async Task<(MainWindowViewModel Vm, FollowCapture Capture)> CreateBindsPageAsync(List<string>? calls = null)
     {
         FollowCapture capture = new();
-        MainWindowViewModel vm = new(new FollowEngine(), capture, loadPersistedUiSettings: false)
+        MainWindowViewModel vm = new(new FollowEngine { Calls = calls }, capture, loadPersistedUiSettings: false)
         {
             EnginePath = typeof(MainWindowViewModel).Assembly.Location,
             ProfilePath = Path.Combine(Path.GetTempPath(), "JoyPro2.Gui.Tests", "follow.pr0file"),
@@ -686,11 +686,13 @@ public sealed class FollowInputTests
         public bool Monitoring { get; private set; }
         public CancellationToken LastToken { get; private set; }
         public JoystickCaptureService.CaptureOptions? LastOptions { get; private set; }
+        // What the next recording gets; nothing by default.
+        public JoystickCaptureService.CaptureResult? Next { get; set; }
 
         public Task<JoystickCaptureService.CaptureResult?> CaptureNextAsync(JoystickCaptureService.CaptureOptions options, CancellationToken cancellationToken)
         {
             LastOptions = options;
-            return Task.FromResult<JoystickCaptureService.CaptureResult?>(null);
+            return Task.FromResult(Next);
         }
 
         public Task MonitorAsync(Action<JoystickInputEvent> onEvent, Action<JoystickAxisSnapshot>? onAxes, CancellationToken cancellationToken)
@@ -706,12 +708,18 @@ public sealed class FollowInputTests
     private sealed class FollowEngine : IEngineCliClient
     {
         private static readonly string[] Relations = ["Fire", "Gear", "Hook", "Lights", "Thrust", "Zoom"];
+        public List<string>? Calls { get; init; }
 
         public Task<EngineCommandResult> RunAsync(string engineExePath, IReadOnlyList<string> arguments, CancellationToken cancellationToken = default)
         {
             string output = string.Empty;
             List<string> args = arguments.ToList();
             bool text = args.Contains("--text");
+            if (Calls != null)
+            {
+                lock (Calls)
+                    Calls.Add(string.Join(" ", args));
+            }
             if (Has(args, "relations", "list"))
             {
                 output = true

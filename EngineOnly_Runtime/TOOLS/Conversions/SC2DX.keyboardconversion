@@ -25,7 +25,9 @@ right§RightArrow
 np_multiply§NumberPadStar
 np_period§NumberPadPeriod
 np_divide§NumberPadSlash
+np_add§NumberPadPlus
 np_plus§NumberPadPlus
+np_subtract§NumberPadMinus
 np_minus§NumberPadMinus
 np_0§NumberPad0
 np_1§NumberPad1
@@ -49,5 +51,9 @@ lshift§LeftShift
 rshift§RightShift
 grave§Grave
 enter§Return
+backspace§Backspace
 back§Backspace
+pgup§PageUp
+pgdn§PageDown
+print§PrintScreen
 oem102§Oem102

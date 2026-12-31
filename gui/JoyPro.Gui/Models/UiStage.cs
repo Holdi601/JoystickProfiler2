@@ -15,5 +15,6 @@ public enum UiStage
     VirtualJoystick = 10,
     Cockpits = 11,
     Statistics = 12,
-    Reports = 13
+    Reports = 13,
+    VoiceCommands = 14
 }

@@ -122,7 +122,7 @@ try {
 
     # The watcher looks at the JSON files, not at the device files the launcher rebuilds.
     $bjSync = Run-Engine @("sync", "status", "--game", "FalconBMS", "--path", $bjConfig)
-    Assert-Match $bjSync.Output "JSON`",`"Filters`":\[`"DeviceBindings_\*\.json`"\]" ("the BMS watcher should watch the JSON binding files: " + $bjSync.Output)
+    Assert-Match $bjSync.Output "JSON`",`"Filters`":\[`"DeviceBindings_\*\.json`",`"KeyboardBindings_\*\.json`"\]" ("the BMS watcher should watch the JSON binding files: " + $bjSync.Output)
     Assert-NotMatch $bjSync.Output "Setup\.v100" "the BMS watcher must not watch the device files the 4.38.2 launcher rebuilds."
 
     # The new launcher before its first start with the devices: no device files yet, a clear message, nothing written.

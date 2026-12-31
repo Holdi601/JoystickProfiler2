@@ -2367,3 +2367,171 @@ engine devices copy-to "L-VPC Stick MT-50CM2 {...}" "MOZA AB9 Base {...}" --dry-
 - An input of B another relation uses is left out (warning) unless `--merge add`; inputs the relation has already are
   counted as "already there". One profile version: Ctrl+Z undoes the whole copy.
 :::
+
+<!-- entry: voice list -->
+:::layer beginner
+Lists the voice commands of your profile: what you say, which key is pressed and the button, if there is one.
+
+```powershell
+engine voice list --text --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+```
+:::
+
+:::layer advanced
+- `--game <game>` and `--plane <aircraft>` narrow the list; `--plane *` lists the commands for all aircraft together.
+- Read-only.
+:::
+
+:::layer technical
+- Output: JSON or text; exit code `0`. The commands are stored in the profile (`VoiceCommands`). Reference:
+  [[doc:voice-commands]].
+:::
+
+<!-- entry: voice suggest -->
+:::layer beginner
+Shows what you could say for each action, with a key for it. Nothing is changed.
+
+```powershell
+engine voice suggest --game X4 --text --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+```
+:::
+
+:::layer advanced
+- `--plane <aircraft>`: the actions of one aircraft. `--relation <relation>` (repeatable): only these.
+- The key is the one of your profile, else the one the game has, else a free one. The output says which.
+- Take them over with [[cli:voice add]].
+:::
+
+:::layer technical
+- Output: JSON with `Relation`, `Phrase`, `Keys`, `KeySource` and a note where something is to check, or text; exit code
+  `0`, or `1` without `--game`.
+:::
+
+<!-- entry: voice add -->
+:::layer beginner
+Makes voice commands for relations of your profile.
+
+```powershell
+engine voice add --game X4 --relation "Boost" --add-keys --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+```
+:::
+
+:::layer advanced
+- `--relation` (repeatable) or `--all`. `--from <rows.json>` takes your own phrases and keys:
+  `[{"Relation":"Boost","Phrase":"boost","Keys":"RightControl+B"}]`.
+- `--add-keys`: a relation without a key gets a free one, next to its button. Without it such a relation is left out and
+  named.
+- Export the profile to the game afterwards when keys were added.
+:::
+
+:::layer technical
+- Output: JSON (`Changed`, `Rows`, `Failed`, `Notes`) or text; exit code `1` when nothing could be added. One step of the
+  profile history.
+- A phrase belongs to one command only.
+:::
+
+<!-- entry: voice set -->
+:::layer beginner
+Changes one voice command: what you say, its key, how long the key is held, or its button.
+
+```powershell
+engine voice set "Boost" --game X4 --phrase "boost; full power" --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+```
+:::
+
+:::layer advanced
+- `--phrase`: several ways to say it are separated by `;`.
+- `--key RightControl+G`, or `auto` for JoyPro's proposal. `--add-key` puts a new key into the profile too.
+- `--hold <seconds>`: how long the key stays pressed.
+- `--button <device>§<input>`: this button starts the command too; it is then reserved for VoiceAttack. `--no-button`
+  takes it away.
+- `--from-joypro`: JoyPro writes a command again that you had built further in VoiceAttack.
+:::
+
+:::layer technical
+- Output: the command as JSON or text; exit code `1` for an unknown relation, a phrase in use or a wrong key.
+:::
+
+<!-- entry: voice remove -->
+:::layer beginner
+Removes voice commands from your profile. VoiceAttack keeps its own until you delete them there.
+
+```powershell
+engine voice remove "Boost" --game X4 --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+```
+:::
+
+:::layer advanced
+- `--all` removes every one, narrowed by `--game` and `--plane`.
+- `--remove-key` also takes away the key that was added for the voice command. A key you bound yourself stays.
+:::
+
+:::layer technical
+- Exit code `0`, or `1` when there is no such voice command. One step of the profile history.
+:::
+
+<!-- entry: voice export -->
+:::layer beginner
+Makes the file you import in VoiceAttack: Edit Profile, **Import Commands**, choose the file, **Import**, **Done**.
+
+```powershell
+engine voice export --game X4 --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+```
+:::
+
+:::layer advanced
+- One file per game and aircraft. `--file <file.vap>` names it yourself.
+- `--changed`: only the commands that changed since the last file.
+- `--joystick <n>=<device>` (repeatable): the number VoiceAttack gives a device, for commands with a button. JoyPro
+  remembers it.
+- JoyPro never writes into VoiceAttack's own folders.
+:::
+
+:::layer technical
+- Output: JSON (`Files`, `NextSteps`, `Notes`) or text. The default folder is `voice` in the JoyPro data folder. The
+  profile keeps what was written, for [[cli:voice read]].
+:::
+
+<!-- entry: voice read -->
+:::layer beginner
+Compares the commands in VoiceAttack with your profile and lists what differs. VoiceAttack is not changed.
+
+```powershell
+engine voice read --text --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+```
+:::
+
+:::layer advanced
+- `--take <change>` (repeatable) takes one change over, `--take-all` every one that leaves no question. For a command of
+  your own: `--take <change>=<relation>`.
+- `--file` reads a profile you exported in VoiceAttack or a copy of `VoiceAttack.dat`. Without it JoyPro reads
+  VoiceAttack's data on this PC.
+- `--va-profile <name>`: only this VoiceAttack profile.
+:::
+
+:::layer technical
+- Output: JSON (`Changes`, `Notes`) or text; exit code `1` when the file is missing or damaged. Commands without
+  JoyPro's mark are only counted, or proposed when their key belongs to a relation.
+:::
+
+<!-- entry: voice move-button -->
+:::layer beginner
+Puts another button on the VoiceAttack commands of a button, also on commands you made yourself. It makes a file to
+import in VoiceAttack.
+
+```powershell
+engine voice move-button --from "Stick§JOY_BTN5" --to "Stick§JOY_BTN9" --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+```
+:::
+
+:::layer advanced
+- `--file` reads another VoiceAttack file, `--folder` is where the new one goes.
+- The new button is reserved for VoiceAttack. The old one stays reserved until you free it, because VoiceAttack listens
+  to it until you import the file.
+- Hat directions and two buttons together are not moved.
+:::
+
+:::layer technical
+- Output: JSON (`From`, `To`, `Files`, `Phrases`, `NextSteps`) or text; exit code `1` when no command listens to the old
+  button, or VoiceAttack's number of a device is not known (`--joystick <n>=<device>`).
+:::

@@ -365,12 +365,13 @@ function Get-CommandSummaryForDocs {
         "vjoy import-gremlin" { return "Imports a Joystick Gremlin R13/R14 profile into a game's virtual functions and modes and lists what JoyPro cannot do and what differs; --replace starts over, --dry-run previews." }
         "vjoy limits" { return "What each game reads of one joystick (buttons, axes, hats) with confidence and source; vJoy offers 128 buttons, 8 axes and 4 hats." }
         default {
-            # Registry games (engine <game> paths|catalog|scan|import|export|refresh-db) share one command family.
-            if ($key -match "^\S+ (paths|catalog|scan|import|export|refresh-db)$") {
+            # Registry games (engine <game> paths|catalog|scan|keys|import|export|refresh-db) share one command family.
+            if ($key -match "^\S+ (paths|catalog|scan|keys|import|export|refresh-db)$") {
                 switch ($Matches[1]) {
                     "paths" { return "Lists where JoyPro looks for this game's controls on this machine: files, folders or registry keys (your config location from games config set first). A file the game has not written yet can be listed (e.g. Arma Reforger's JoyPro.conf, Project Wingman's Input.ini)." }
                     "catalog" { return "Lists every action of JoyPro's command list of this game with its kind and category: <data>\GameData\DB\<Game>\actions.tsv, else the program folder's DB\<Game>." }
                     "scan" { return "Reads the game's controls (its control file or folder, or registry values for Nuclear Option and Tiny Combat Arena; Ace Combat 8 stores none) and shows the joystick binds, without changing the profile. Without a command list yet (fresh install) it first builds the list from the game and saves it." }
+                    "keys" { return "Lists the keyboard keys and mouse buttons the game uses now, with the function, the aircraft or place each one works in and whether it is the game's default. Changes nothing. Falcon BMS, Arma 2, Operation Arrowhead, Arma 3, Arma Reforger and WARDOGS so far; for other games it says that JoyPro cannot list the keys." }
                     "import" { return "Imports the game's joystick binds into the loaded profile (merged by default; --replace starts from an empty relation list). Without a command list yet it first builds the list from the game." }
                     "export" { return "Writes the profile's binds for this game. Only the flight actions JoyPro manages are changed, the game must be closed, and the game's files are backed up first (engine backups). Without a command list yet it first builds the list from the game." }
                     "refresh-db" { return (Get-InlineHelpDescription $CommandLine) }
@@ -911,6 +912,9 @@ function Get-ArgumentDocLine {
         "--include-off" { return "For devices inputs, include `_OFF` release variants for joystick axis/button/POV tokens." }
         "--layout-map" { return "Map joystick name to layout/image file path. Example: --layout-map 'VKB Gladiator NXT=C:\\JoyPro\\LayoutImages\\VKB.layout'." }
         "--layout-maps" { return "CSV version of --layout-map entries. Example: --layout-maps 'StickA=C:\\A.layout,StickB=C:\\B.layout'." }
+        "--keyboard-size" { return "With --device Keyboard: the drawn keyboard: full (default), tkl (no number block), 75, 65 or 60 (percent)." }
+        "--keyboard-labels" { return "With --device Keyboard: the labels on the keys: auto (default, the active Windows layout) or us, uk, de, fr, ..." }
+        "--keyboard-shape" { return "With --device Keyboard: iso (tall Enter, a key beside the left Shift), ansi, or auto (default, as the labels' layout)." }
         "--include-overview" { return "For layout render: include overview image(s) in export root that show relation names on each input token (true/false)." }
         "--include-planes" { return "For layout render: include per-game/per-plane output images showing command descriptions (true/false)." }
         "--skip-missing-layouts" { return "For layout render: skip unmapped/missing joystick layouts as warnings (true) or fail the command (false)." }
@@ -1337,12 +1341,13 @@ function Get-ExampleCommand {
         "vjoy restore-hidhide" { return @("engine vjoy restore-hidhide --dry-run --text", "engine vjoy restore-hidhide --text") }
         "vjoy recover" { return @("engine vjoy recover --text") }
         default {
-            if ($key -match "^(\S+) (paths|catalog|scan|import|export|refresh-db)$") {
+            if ($key -match "^(\S+) (paths|catalog|scan|keys|import|export|refresh-db)$") {
                 $area = $Matches[1]
                 switch ($Matches[2]) {
                     "paths" { return @("engine " + $area + " paths --text") }
                     "catalog" { return @("engine " + $area + " catalog --text") }
                     "scan" { return @("engine " + $area + " scan --text") }
+                    "keys" { return @("engine " + $area + " keys --text") }
                     "import" { return @("engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' " + $area + " import --text") }
                     "export" { return @("engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' " + $area + " export --dry-run --text", "engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' " + $area + " export --mode merge-overwrite --text") }
                     "refresh-db" { return @("engine " + $area + " refresh-db --text") }

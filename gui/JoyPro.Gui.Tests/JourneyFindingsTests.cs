@@ -106,9 +106,9 @@ public sealed class JourneyFindingsTests : IDisposable
         Assert.Equal(WarBrd, vm.BindDeviceInput);
         Assert.Equal(["JOY_X", "JOY_Y", "JOY_Z", "JOY_RX", "JOY_RY", "JOY_RZ"], vm.BindInputChoices.ToArray());
 
-        // A button relation: that device's buttons and hat directions; the keyboard last, its keys only when picked.
+        // A button relation: that device's buttons and hat directions; keyboard and mouse last, their inputs only when picked.
         vm.SelectedBind = vm.Binds.Single(b => b.RelationName == "Gear");
-        Assert.True(vm.BindDeviceChoices.Last().IsKeyboard);
+        Assert.Equal(["Keyboard", "Mouse"], vm.BindDeviceChoices.TakeLast(2).Select(c => c.Device));
         vm.SelectedBindDeviceChoice = vm.BindDeviceChoices.Single(c => c.Device == Throttle);
         Assert.Equal(94, vm.BindInputChoices.Count);
         Assert.Equal("JOY_BTN1", vm.BindInputChoices[0]);
@@ -118,6 +118,11 @@ public sealed class JourneyFindingsTests : IDisposable
         Assert.Equal("Keyboard", vm.BindDeviceInput);
         Assert.Contains("LShift", vm.BindInputChoices);
         Assert.DoesNotContain("JOY_BTN1", vm.BindInputChoices);
+        vm.SelectedBindDeviceChoice = vm.BindDeviceChoices.Single(c => c.Device == "Mouse");
+        Assert.Contains("MOUSE_BTN1", vm.BindInputChoices);
+        Assert.Contains("MOUSE_WHEEL_UP", vm.BindInputChoices);
+        Assert.DoesNotContain("MOUSE_X", vm.BindInputChoices);
+        Assert.DoesNotContain("LShift", vm.BindInputChoices);
     }
 
     [Fact]
@@ -133,7 +138,7 @@ public sealed class JourneyFindingsTests : IDisposable
         Assert.Equal(["Old Pedals (not connected)", "Stick {A1}", "Stick {B2}"], axis.Select(c => c.Label).ToArray());
 
         List<BindDeviceChoice> button = MainWindowViewModel.BuildBindDeviceChoices([stickA, panel], axis: false, currentDevice: null);
-        Assert.Equal(["Panel", "Stick", "Keyboard"], button.Select(c => c.Label).ToArray());
+        Assert.Equal(["Panel", "Stick", "Keyboard", "Mouse"], button.Select(c => c.Label).ToArray());
 
         // The bound device is shown even when JoyPro would not offer it (vJoy).
         List<BindDeviceChoice> current = MainWindowViewModel.BuildBindDeviceChoices([stickA], axis: true, currentDevice: "vJoy Device {E5}");

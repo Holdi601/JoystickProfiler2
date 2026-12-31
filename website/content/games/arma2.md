@@ -41,8 +41,8 @@ stay, and only free buttons get new jobs. See
   sensitivity slider of each axis.
 - **Relations**: one relation is one function in every game. Arma 2 and Operation Arrowhead are two games in it, so a
   relation can hold both.
-- **Export**: JoyPro rewrites only the key lines of the flight actions. Keyboard and mouse binds stay, also on those
-  actions.
+- **Export**: JoyPro rewrites only the key lines of the flight actions. The keys and mouse buttons your
+  profile does not use stay, also on those actions.
 
 ## Import your Arma 2 binds
 
@@ -51,8 +51,9 @@ stay, and only free buttons get new jobs. See
 2. Press **Import** on the card of the game you play and keep **Add to my profile**.
 3. Press **Import now**. **See my relations** opens what came in.
 
-JoyPro manages your joysticks only: keyboard binds are not imported or exported, and Arma 2 knows no joystick buttons
-with modifiers.
+**Keyboard**: JoyPro reads and writes keys too. Tick **Also take the keyboard keys** at the import and
+**Write keyboard and mouse binds** on the Export page. Your other keys in the game stay.
+Mouse buttons and the wheel work the same way. Arma 2 knows no joystick buttons with modifiers.
 
 ## Build and check relations
 
@@ -115,8 +116,8 @@ key line that is missing is added after the last key line (a missing line means 
 
 ## The export modes in Arma 2
 
-Only the lines of cataloged aircraft and helicopter actions change. Keyboard, mouse, TrackIR and Xbox pad codes and
-keyboard combos always stay.
+Only the lines of cataloged aircraft and helicopter actions change. TrackIR and Xbox pad codes always stay,
+and so does every key and mouse button your profile does not use.
 
 | Mode | What happens in the profile |
 |---|---|
@@ -129,7 +130,7 @@ keyboard combos always stay.
 ## What is never touched
 
 - Infantry, vehicle, menu and every other line that is not a cataloged flight action.
-- Keyboard, mouse, TrackIR and Xbox pad codes.
+- TrackIR and Xbox pad codes, and every key and mouse button your profile does not use.
 - Joysticks that are not connected, codes whose number range has no device in the list, the import's ignored devices
   and the vJoy device JoyPro tunnels into.
 - The device list: JoyPro adds no entries and changes only `sensitivity[]` and the mode of existing ones;

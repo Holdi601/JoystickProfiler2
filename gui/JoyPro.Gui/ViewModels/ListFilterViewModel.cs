@@ -253,7 +253,7 @@ public sealed partial class ListFilterViewModel : ObservableObject
     [RelayCommand]
     private void ToggleNoActionInGames() => NoActionInGames = !NoActionInGames;
 
-    private string TickedGameNames
+    internal string TickedGameNames
     {
         get
         {
@@ -363,6 +363,16 @@ public sealed partial class ListFilterViewModel : ObservableObject
             return !IsFiltered;
         return PassSearch(s) && PassGroups(s) && PassGames(s) && PassDevices(s) && PassBound(s) && PassKind(s);
     }
+
+    // The keyboard view: another game's or aircraft's binds leave a key free, a group or a search only marks keys.
+    internal bool MatchesGames(FilterSubject s) => PassGames(s);
+
+    internal bool MatchesGroupsAndSearch(FilterSubject s) => PassSearch(s) && PassGroups(s);
+
+    internal bool MatchesGroups(FilterSubject s) => PassGroups(s);
+
+    // The ticked games and aircraft: "MSFS2020|" for a whole game, "DCS|F-16C_50" for one aircraft.
+    internal List<string> TickedGames() => wholeGames.Select(g => g + "|").Concat(planes).Order(StringComparer.OrdinalIgnoreCase).ToList();
 
     private bool PassSearch(FilterSubject s)
     {

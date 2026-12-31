@@ -156,3 +156,6 @@ start):**
 - Menu facts: a pad created before the game starts may not reach it (as in HLL: Vietnam), so the script creates it once
   the title shows; the title's prompt blinks; a mouse click only selects a menu row; the main menu has ACE COMBAT STORE
   and SYSTEM has AGREEMENTS (never opened); on BUTTON MAPPING the pad's X is "Reset Settings".
+
+## ACE COMBAT 7, keyboard and mouse: not possible so far (checked 2026-12-30)
+`Input.ini` holds joystick sections only: `[JoystickSetting]`, `[JoystickMappingFormat]` and one `[Joystick-<GUID>]` per device; there is no keyboard section and no key name in it [OBS 2026-10-12]. The keys set in the game's menu are not in any text file; the only other file is the save `SaveGames\<Steam id>\ACE7Save.sav`, whose content is not readable and which also holds the campaign progress. JoyPro must not touch that file. A way around it, keys sent by JoyPro, is no change of the game's binds.

@@ -60,6 +60,7 @@ program stays reserved until the user removes it, or imports OpenKneeboard's bin
   picks the device, and JoyPro remembers it.
 - Every length and offset is checked against the file. Files over 512 MB, unpacked profiles over 256 MB, damaged files and
   other layouts end in one plain sentence: JoyPro cannot read this file, the buttons can be reserved by hand.
+- Voice commands JoyPro made, and moving a button of any VoiceAttack command: [voice commands](voice-commands.md).
 
 ## The virtual joystick
 

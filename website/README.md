@@ -148,7 +148,7 @@ demo profile (`WebsiteScreenshotTests.RenderWebsiteScreenshots`); the header sho
 response panel, Follow input, bind on the picture, the Layout page's modes and cheat sheets, the HUD designer, the HUD
 over a game, the page for OBS (headless Edge) and a style gallery, the force feedback editor and inspector, the virtual
 joystick functions, the Cockpits stick page, the Output panel, a confirmation window, the first-start setup and the five
-setup wizard steps. `JOYPRO_WEBSITE_SHOTS_ONLY=design,settings,hud,layout,ffb,vjoy,wizard,setup` renders only some
+setup wizard steps. `JOYPRO_WEBSITE_SHOTS_ONLY=design,settings,hud,layout,keys,ffb,vjoy,wizard,setup` renders only some
 groups. The test's own folders shown as text (profile, data, logs, sandbox user folders) are replaced by the demo
 user's in the picture; whatever still shows this PC's user name or temp folder is listed in `leaks.txt` and fails the
 test. Use a short neutral output folder anyway. Wider renders than 1600 px are scaled down to WebP by `--shots`.

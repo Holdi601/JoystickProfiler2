@@ -137,6 +137,11 @@ public static class HelpCatalog
             N("JoyPro uses this to put your most-used aircraft first when it sets up buttons."),
             N("Nothing to do here; it fills by itself while you play."),
             N("What you play most.")),
+        new("voice", N("Voice commands"),
+            N("Say a command, and the program VoiceAttack presses the key of that action in your game."),
+            N("JoyPro makes the voice commands from the actions of your profile, so you do not have to type them into VoiceAttack."),
+            N("Tick actions, save, make the file and import it in VoiceAttack. Later, compare to bring changes back."),
+            N("Talk to your game: JoyPro prepares the commands.")),
         new("reports", N("Reports"),
             N("Report a problem to the developer, and see your reports with the developer's answers."),
             N("A report helps to fix JoyPro for you and everyone. Only your text and the versions are public; the report file stays private."),
@@ -198,6 +203,7 @@ public static class HelpCatalog
         UiStage.Cockpits => "cockpits",
         UiStage.Statistics => "statistics",
         UiStage.Reports => "reports",
+        UiStage.VoiceCommands => "voice",
         _ => "start"
     };
 

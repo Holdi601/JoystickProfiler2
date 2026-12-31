@@ -51,7 +51,8 @@ stay, and only free buttons get new jobs. See
 2. Press **Import** on the Arma Reforger card and keep **Add to my profile**.
 3. Press **Import now**. **See my relations** opens what came in.
 
-Keyboard binds and modifiers are not imported or exported in Reforger: JoyPro manages your joysticks only.
+Keyboard binds and modifiers are not imported or exported in Reforger. JoyPro shows which keys the game uses
+([[page:gui/layout.html#keyboard-and-mouse|Layout page]]); change them in the game.
 
 ## Build and check relations
 

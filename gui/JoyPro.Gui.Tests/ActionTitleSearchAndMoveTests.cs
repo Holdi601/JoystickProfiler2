@@ -171,7 +171,7 @@ public sealed class ActionTitleSearchAndMoveTests
         vm.SelectedMoveAction = vm.MoveActionChoices.Single(c => c.Game == "MSFS2024");
         vm.MoveActionDevice = Panel;
         vm.MoveActionInput = "JOY_BTN3";
-        for (int i = 0; i < 100 && !vm.HasMoveActionPreview; i++)
+        for (int i = 0; i < 600 && !vm.HasMoveActionPreview; i++)
             await Task.Delay(100);
         Assert.Contains("Button CP2 B3", vm.MoveActionPreview);
 

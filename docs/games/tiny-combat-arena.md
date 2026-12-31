@@ -68,3 +68,6 @@ SYSTEM has "CLEAR ALL SAVE DATA": the script never clicks there.
 
 Open bug reports of the game: twist and throttle axes not registering on a Logitech Extreme 3D and a T.16000M (WEB);
 those are Rewired-recognized devices (definition GUID instead of zeros), which JoyPro does not handle yet.
+
+## Keyboard: possible, not built (checked 2026-12-30)
+Possible in the same way as Nuclear Option (see "Keyboard: possible" there for the key table): the registry holds the complete keyboard maps of the map categories 0, 3, 4, 8, 9 and 11 and mouse maps for 0, 3, 8, 9 and 11, defaults included [OBS]. More work than Nuclear Option: a function sits in several categories, so every category that has the action must be changed together, as the joystick writer does. The hard-coded Escape stays.

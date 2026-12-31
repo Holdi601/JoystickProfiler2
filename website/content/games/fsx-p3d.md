@@ -111,7 +111,7 @@ and never written.
 |---|---|
 | **Only add** | Never removes or replaces a block. A bind on an input that has another event is not written and is listed. |
 | **Update, keep the game's binds** | Replaces the event on your input (the conflict) and keeps everything else. |
-| **Update, my profile wins** | Also removes the other inputs of the events you bind (connected devices; keyboard only with the keyboard option). |
+| **Update, my profile wins** | Also removes the other inputs of the events you bind (connected devices; of the keyboard, only keys JoyPro wrote itself). |
 | **Replace on my devices** | The main maps of the devices you write keep only your binds. |
 | **+ Also clear my other devices** | The main maps of the other connected devices are emptied (the maps stay). |
 

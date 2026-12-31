@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Linq;
 using System.Text.RegularExpressions;
+using JoyPro.Engine;
 using JoyPro.DeviceReference;
 using JoyPro.Gui.Models;
 
@@ -26,7 +27,7 @@ public static class KeyboardLikeDevices
     public static bool IsKeyboardLike(string? device)
     {
         string name = DeviceMarkerText.DeviceName(device);
-        if (name.Length == 0 || string.Equals(name, "Keyboard", StringComparison.OrdinalIgnoreCase))
+        if (name.Length == 0 || DeviceKinds.IsKeyOrMouse(name))
             return false;
         if (NamePattern.IsMatch(name))
             return true;

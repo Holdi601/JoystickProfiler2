@@ -596,6 +596,7 @@ public sealed partial class MainWindowViewModel
         string wanted = (device ?? string.Empty).Trim();
         if (wanted.Length == 0)
             return;
+        LayoutShowsKeyboard = false;
         LayoutSuggestionItem? suggestion = LayoutSuggestions.FirstOrDefault(s => SameDevice(s.Device, wanted));
         if (suggestion == null && !TryResolveRememberedLayoutPathForDevice(wanted, out _))
         {
@@ -678,7 +679,7 @@ public sealed partial class MainWindowViewModel
     // The Layout page opened without a picked device: the first one (a known device first) is shown at once.
     private void PickFirstLayoutDevice()
     {
-        if (SelectedLayoutSuggestion != null || LayoutSuggestions.Count == 0)
+        if (SelectedLayoutSuggestion != null || LayoutSuggestions.Count == 0 || LayoutShowsKeyboard)
             return;
         SelectedLayoutSuggestion = LayoutSuggestions.FirstOrDefault(s => s.HasLayout) ?? LayoutSuggestions[0];
     }

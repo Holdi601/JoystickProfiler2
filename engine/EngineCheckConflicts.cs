@@ -162,15 +162,17 @@ namespace JoyPro.Engine
                         key.Append(game).Append(":").Append(aircraft.Key.Trim()).Append("§").Append(joystick).Append("§").Append(input);
                         foreach (string reformer in reformers)
                             key.Append("§").Append(reformer ?? string.Empty);
+                        // One physical press: both spellings of a key and the modifiers in any order are the same.
+                        string press = EngineIgnoredWarnings.SamePressKey(InputPrefix, key.ToString());
                         EngineInputConflict conflict;
-                        if (!byKey.TryGetValue(key.ToString(), out conflict))
+                        if (!byKey.TryGetValue(press, out conflict))
                         {
                             conflict = new EngineInputConflict
                             {
                                 Key = key.ToString(), Game = game, Plane = aircraft.Key.Trim(), Device = joystick, Input = input, IsAxis = relation.ISAXIS,
                                 Modifiers = reformers.Select(ModifierName).Where(m => m.Length > 0).ToList()
                             };
-                            byKey[conflict.Key] = conflict;
+                            byKey[press] = conflict;
                             order.Add(conflict);
                         }
                         EngineConflictSide side = conflict.Sides.FirstOrDefault(s => string.Equals(s.Relation, resolvedName, StringComparison.OrdinalIgnoreCase));

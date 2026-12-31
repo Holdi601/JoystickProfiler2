@@ -581,7 +581,10 @@ namespace JoyPro.Engine.Games
                     bool moved = request.Mode == GameExportMode.MergeOverwrite && mine.Count > 0;
                     bool release;
                     if (current.IsKeyboard)
-                        release = request.IncludeKeyboard && (conflict || moved);
+                    {
+                        GameInputBinding key = ReadKey(control, current);
+                        release = key != null && request.ReleasesKey(control.Name, DeviceKinds.Keyboard, key.Input, key.Reformers, conflict);
+                    }
                     else if (current.IsMouse || current.Joy < 0 || !owned.Contains(current.Joy))
                         release = false;
                     else
@@ -708,7 +711,7 @@ namespace JoyPro.Engine.Games
                 foreach (string reformer in binding.Reformers ?? new List<string>())
                 {
                     string[] parts = reformer.Split('§');
-                    string key = parts.Length >= 3 && string.Equals(parts[1], "Keyboard", StringComparison.OrdinalIgnoreCase) ? parts[2] : string.Empty;
+                    string key = parts.Length >= 3 && DeviceKinds.IsKeyboard(parts[1]) ? parts[2] : string.Empty;
                     if (key.EndsWith("Shift", StringComparison.OrdinalIgnoreCase))
                         shift = true;
                     else if (key.EndsWith("Alt", StringComparison.OrdinalIgnoreCase) || key.EndsWith("Menu", StringComparison.OrdinalIgnoreCase))

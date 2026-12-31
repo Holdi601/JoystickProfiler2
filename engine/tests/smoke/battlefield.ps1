@@ -194,14 +194,21 @@ try {
     $bmAdd = Run-Engine @("--profile", $bmProfile, "bf6", "export", $bmFile, "--mode", "add", "--include-keyboard")
     Assert-True ($bmAdd.ExitCode -eq 0) ("bf6 add export failed: " + $bmAdd.Output)
     $bmAddJson = ($bmAdd.Output | Out-String | ForEach-Object { $_.Substring($_.IndexOf("{")) } | ConvertFrom-Json)
-    Assert-True (@($bmAddJson.SkippedTakenInputs | Where-Object { $_.Action -eq "jet.ConceptZoom" -and $_.GameAction -eq "jet.ConceptFire" }).Count -eq 1) ("bf6 add should report zoom on the fire key: " + $bmAdd.Output)
+    Assert-True (@($bmAddJson.SkippedTakenInputs | Where-Object { $_.ActionId -eq "jet.ConceptZoom" -and $_.GameActionId -eq "jet.ConceptFire" }).Count -eq 1) ("bf6 add should report zoom on the fire key: " + $bmAdd.Output)
     $bmAfter = [System.IO.File]::ReadAllText($bmFile)
     Assert-Match $bmAfter "(?m)^GstKeyBinding\.jet\.ConceptFire\.0\.button 57$" "bf6 add must keep the fire key."
     Assert-Match $bmAfter "(?m)^GstKeyBinding\.jet\.ConceptZoom\.1\.button 255$" "bf6 add must not write zoom on the fire key."
     # Fire's only joystick slot is bound: add and merge keep it (the game's slots are not multiplied).
     Assert-True ((Get-BmNonFlight $bmAfter) -eq $bmNonFlight) "bf6 add must leave the non-flight lines identical."
 
-    $bmMerge = Run-Engine @("--profile", $bmProfile, "bf6", "export", $bmFile, "--mode", "merge", "--include-keyboard", "--text")
+    # Without an answer the game keeps its key in merge too; --replace-game-keys gives it to the profile.
+    $bmAsk = Run-Engine @("--profile", $bmProfile, "bf6", "export", $bmFile, "--mode", "merge", "--include-keyboard", "--text")
+    Assert-True ($bmAsk.ExitCode -eq 0) ("bf6 merge export without an answer failed: " + $bmAsk.Output)
+    $bmAfter = [System.IO.File]::ReadAllText($bmFile)
+    Assert-Match $bmAfter "(?m)^GstKeyBinding\.jet\.ConceptFire\.0\.button 57$" "bf6 merge must keep the fire key while the user has not decided."
+    Assert-Match $bmAsk.Output "BM Zoom .*Space" ("bf6 merge must list zoom as not written: " + $bmAsk.Output)
+
+    $bmMerge = Run-Engine @("--profile", $bmProfile, "bf6", "export", $bmFile, "--mode", "merge", "--include-keyboard", "--replace-game-keys", "--text")
     Assert-True ($bmMerge.ExitCode -eq 0) ("bf6 merge export failed: " + $bmMerge.Output)
     $bmAfter = [System.IO.File]::ReadAllText($bmFile)
     Assert-Match $bmAfter "(?m)^GstKeyBinding\.jet\.ConceptFire\.0\.button 255$" "bf6 merge should free the fire key the profile gives zoom (conflict)."
@@ -220,7 +227,7 @@ try {
     $bmClean = Run-Engine @("--profile", $bmProfile, "bf6", "export", $bmFile, "--mode", "clean", "--nuke-untouched-devices", "--include-keyboard", "--text")
     Assert-True ($bmClean.ExitCode -eq 0) ("bf6 clean + nuke export failed: " + $bmClean.Output)
     $bmAfter = [System.IO.File]::ReadAllText($bmFile)
-    Assert-Match $bmAfter "(?m)^GstKeyBinding\.helicopter\.ConceptFire\.0\.button 255$" "bf6 clean should release the other flight keys of the written keyboard."
+    Assert-Match $bmAfter "(?m)^GstKeyBinding\.helicopter\.ConceptFire\.0\.button 57$" "bf6 clean must keep the other flight keys of the keyboard."
     Assert-Match $bmAfter "(?m)^GstKeyBinding\.jet\.ConceptPitch\.0\.button 208$" "bf6 clean must keep keys on axis actions (the import does not read them)."
     Assert-True ((Get-BmNonFlight $bmAfter) -eq $bmNonFlight) "bf6 clean + nuke must leave the non-flight lines identical."
 

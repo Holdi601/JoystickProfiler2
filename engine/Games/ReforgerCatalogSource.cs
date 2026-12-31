@@ -154,6 +154,27 @@ namespace JoyPro.Engine.Games
             return catalog;
         }
 
+        // The game's keys and mouse buttons (IGameKeyList); userConfig = the text of InputUserSettings.conf or null.
+        public static List<GameKeyUse> Keys(string source, string userConfig, GameCatalog catalog, List<string> warnings)
+        {
+            GameIoResult read = new GameIoResult();
+            Dictionary<string, string> files = LoadGameFiles(source, read);
+            warnings.AddRange(read.Warnings.Concat(read.Errors));
+            string inputText;
+            if (files == null || !files.TryGetValue(InputConfig, out inputText))
+            {
+                warnings.Add("The default keys of Arma Reforger could not be read from " + source + ".");
+                return new List<GameKeyUse>();
+            }
+            Dictionary<string, List<MenuEntry>> menu = ReadMenu(files);
+            Dictionary<string, string> texts = ReadLocalization(files, warnings);
+            return ReforgerKeys.Read(inputText, userConfig, catalog, (action, preset) =>
+            {
+                List<MenuEntry> entries;
+                return Title(action, NormalizePreset(preset), string.Empty, menu.TryGetValue(action, out entries) ? entries : new List<MenuEntry>(), texts);
+            }, warnings);
+        }
+
         // Path (as in the archives) -> text of the wanted game files: from the archives under <game>\addons (or the .pak
         // files of a folder, or one .pak), else from a folder of extracted files; a single .conf is the input config.
         private static Dictionary<string, string> LoadGameFiles(string source, GameIoResult result)

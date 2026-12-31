@@ -68,6 +68,10 @@ namespace JoyPro
         [OptionalField]
         public List<string> DismissedSuggestions;
 
+        // Voice commands for VoiceAttack (2.8, EngineVoice): one JSON object per line; null when there are none.
+        [OptionalField]
+        public List<string> VoiceCommands;
+
         // The aircraft of the command lists when DatabaseFingerprint was stamped, "game<TAB>aircraft" (2.6.2): the load
         // correction's "Auto Add DB Items" switches an aircraft on only when it is new since then (a module added to
         // the lists), never one that was there and simply not chosen (docs/relation-builder.md "Load correction").
@@ -91,6 +95,11 @@ namespace JoyPro
         // A base with a grip of its own for some aircraft is one of them. Null (every older profile, none ticked).
         [OptionalField]
         public List<string> GripSwapBases;
+
+        // (2.8.0) What the user chose for keys and mouse buttons the game already uses for another function, one JSON
+        // object per line (GameKeyChoices): keep the game's, replace it, or move the game's function to another key.
+        [OptionalField]
+        public List<string> GameKeyChoices;
 
         public Pr0file()
         {

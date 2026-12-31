@@ -434,3 +434,96 @@ checks another config folder and needs `--game`. Read-only.
 - Output: JSON or text with `--text`. Exit code `1` for an unknown game or without `--game`.
 - Related: [[cli:sync status]], [[cli:sync diff]], [[cli:profile game-state]], [[doc:sync-watcher]].
 :::
+
+<!-- entry: keys check -->
+:::layer beginner
+Lists every key and mouse button of your profile that the game itself uses for something else, and what an export does
+about it. The Export page shows the same list under **Keys the game already uses**.
+
+```powershell
+engine keys check --game X4 --text --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+```
+:::
+
+:::layer advanced
+- Without `--game` every game is checked that the profile has keys for.
+- `--path <file or folder>` checks another copy of the game's file. It needs `--game`.
+- `--include-ignored` also lists the lines you hid.
+- Read-only. Answer with [[cli:keys choose]].
+:::
+
+:::layer technical
+- Output: JSON (`KeysChecked`, `Conflicts` with `Key`, `Relation`, `Input`, `GameAction`, `IsDefault`, `Answer`, `Effect`,
+  `CanReplace`, `CanMove`, `Problem`, `Ignored`; `NotChecked` = the games whose keys are not known, with the reason) or
+  text; exit code `0`.
+- Only functions that work in the same situation meet: a key on foot is no conflict in a helicopter. Reference:
+  [[doc:keyboard-and-mouse]].
+:::
+
+<!-- entry: keys choose -->
+:::layer beginner
+Says who gets a key that both your profile and the game use: the game keeps it, your profile takes it, or the game's
+function moves to another key.
+
+```powershell
+engine keys choose --game X4 --all --choice keep --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+```
+:::
+
+:::layer advanced
+- `--choice keep`: the game keeps its function and your bind is not written. `replace`: your bind is written and the
+  game's function loses the key. `move --to LeftAlt+G`: your bind is written and the game's function gets the new key.
+- `--choice ask` forgets the answer.
+- `--key <key>` (repeatable) names the line as [[cli:keys check]] shows it; `--all` answers every line. `move` needs a key of
+  its own for each function, so it does not go with `--all`.
+- The games change with the next export. An export in the mode `add` never takes a key from the game.
+:::
+
+:::layer technical
+- Writes `GameKeyChoices` in the profile (one step of the history); output as [[cli:keys check]].
+- Exit code `1`: an unknown key, `--to` without a key, a new key that is in use, or a function JoyPro cannot change. Then no
+  answer is stored.
+- `--replace-game-keys` on an export answers `replace` for every line without an answer.
+:::
+
+<!-- entry: keys uses -->
+:::layer beginner
+Lists every key and mouse button the game uses now, and which of them are binds of your profile. The keyboard on the
+Layout page shows the same.
+
+```powershell
+engine keys uses --game X4 --text --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+```
+:::
+
+:::layer advanced
+- `--aircraft <name>` (repeatable): for DCS, whose keys are set per aircraft.
+- `--path <file or folder>`: another copy of the game's file.
+- `--with-defaults`: the list as the game holds it, also the defaults you changed in the game and the keys nobody can
+  change. It does not look at the profile. Not for DCS, IL-2 and Star Citizen.
+- Read-only.
+:::
+
+:::layer technical
+- Output: JSON (`Uses` with `Action`, `Title`, `Device`, `Input`, `Modifiers`, `Aircraft`, `Context`, `IsDefault`,
+  `Relation`) or text; exit code `0`. With `--with-defaults` the list is `Keys` and also has `IsCurrent` and `CanChange`.
+- A game whose keys JoyPro cannot read says so in `Missing`. Reference: [[doc:keyboard-and-mouse]].
+:::
+
+<!-- entry: keys ignore -->
+:::layer beginner
+Hides a line of the list of keys the game already uses, or shows it again. The export does the same as before.
+
+```powershell
+engine keys ignore --game X4 --key "<key from keys check>" --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file"
+```
+:::
+
+:::layer advanced
+- `keys show --key <key>` shows it again.
+- `--key` can be given several times.
+:::
+
+:::layer technical
+- Stored in the profile with the other ignored warnings. Output as [[cli:keys check]] with `Changed`; exit code `0`.
+:::

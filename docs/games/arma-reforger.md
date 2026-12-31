@@ -187,3 +187,9 @@ file; stable and experimental use separate folders; whether a preset replaces or
 real settings format; until then everything in the two settings files is built from the scripts.
 
 Sources: https://community.bistudio.com/wiki/Arma_Reforger:Input_Manager, https://github.com/BohemiaInteractive/Arma-Reforger-Script-Diff, https://github.com/jscrobinson/reforger_hotas_config, https://github.com/Nywed01/arma-reforger-hotas-blank-preset.
+
+## Keyboard and mouse (since 2.8: listed, not written)
+- `engine keys uses --game ArmaReforger --with-defaults` lists the game's keys and mouse buttons: defaults from `Configs/System/chimeraInputCommon.conf` (`InputSourceValue` with `Input "keyboard:KC_W"` / `"mouse:button0"` / `"mouse:wheel+"`, combinations as `InputSourceCombo` with the held key first), names from `keyBindingMenu.conf` and the string table, where a key works from the contexts [OBS 1.9.0.13 PAK files]. A double click or hold filter is shown as such. `ReforgerKeys.cs`.
+- Changed keys: `InputUserSettings.conf`, the same form with only the changed actions. No real file with a changed key was seen yet, so the list says so when it reads one.
+- **Not written.** The official scripts (`InputBinding.c`: `SetCustomConfigs`, `CreateUserBinding`, `IsDefault` per action, device and preset; `SCR_SettingsManagerKeybindModule.c`) do not say whether the keys of a custom config replace the action's own keys or work next to them; the engine does that part. A wrong guess would leave the user with two keys on a function or none. The export refuses a key with this reason.
+- To find out: put one keyboard source for one helicopter action into `JoyPro.conf`, choose the preset in the game, and look in Settings > Controls and in flight whether the default key still works.

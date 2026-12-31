@@ -238,6 +238,13 @@ try {
     Assert-True ([System.IO.File]::ReadAllText((Join-Path $engineBin "DB\TinyCombatArena\actions.tsv")) -match "Drop Flares") "the shipped catalog must stay untouched."
     $tcarAgain = Run-Engine @("tca", "refresh-db", (Join-Path $tcarDir "game"), "--dry-run", "--text")
     Assert-True ($tcarAgain.ExitCode -eq 0) ("tca refresh-db dry run failed: " + $tcarAgain.Output)
+    # ---- keyboard and mouse (docs/keyboard-and-mouse-tests.md) ----------------------------------------------------------
+    . (Join-Path $engineDir "tests\lib\keyboardmouse.ps1")
+    Test-KmGame @{
+        Id = "TinyCombatArena"; Cmd = "tca"; Config = "registry.json"; Devices = "nuclearoption\devices.tsv"; Stick = "Smoke Stick {11111111-2222-3333-4444-555555555555}"
+        Actions = @("FireGun", "Pitch.Negative"); KeyNote = $true; Reason = "the keyboard map stays the game's"
+        Setup = { param($dir) Copy-Item $tcaFixture $dir -Force }
+    }
 }
 finally {
     Pop-Location

@@ -148,6 +148,9 @@ namespace JoyPro.Engine.Games
             public string Section;
             public string Command;
             public string Value;
+            // The key of a keyboard line as JoyPro names it.
+            public string Input;
+            public List<string> Reformers;
             public string Normalized;
             public string FileDevice;
             public string JoyProDevice;
@@ -247,6 +250,8 @@ namespace JoyPro.Engine.Games
                         Normalized = NormalizeKey(CanonicalKey(entry.Key, request.Devices)),
                         FileDevice = decoded ? input.FileDevice : DeviceTokenOf(entry.Key),
                         JoyProDevice = decoded ? input.Device : string.Empty,
+                        Input = decoded ? input.Input : string.Empty,
+                        Reformers = decoded ? input.Reformers : new List<string>(),
                         IsAxisCommand = AxisSections.Contains(section, StringComparer.OrdinalIgnoreCase)
                     });
                 }
@@ -261,6 +266,8 @@ namespace JoyPro.Engine.Games
             Func<Existing, bool> releasable = l => l.JoyProDevice.Length > 0 && IsFlightSection(l.Section) && (l.FileDevice.Length > 0 || request.IncludeKeyboard) &&
                                                    !request.Devices.IsKept(l.JoyProDevice);
             Func<Existing, string> idOf = l => Il2LegacyInput.Id(l.Section, l.Command);
+            // A keyboard line only goes by the rule of all games (GameExportRequest.ReleasesKey).
+            Func<Existing, bool, bool> releases = (l, conflict) => releasable(l) && (l.FileDevice.Length > 0 || request.ReleasesKey(idOf(l), DeviceKinds.Keyboard, l.Input, l.Reformers, conflict));
             Func<Existing, bool> wantedHere = l =>
             {
                 List<Il2LegacyWanted> same;
@@ -286,10 +293,18 @@ namespace JoyPro.Engine.Games
                 result.Steps.Add("Released " + released.ToString(CultureInfo.InvariantCulture) + " bind(s) of " + (request.Mode == GameExportMode.Clean ? "the written devices" : "unused devices") + ".");
 
             // "My profile wins": a command the profile binds keeps only the profile's inputs (a move fully moves).
+            if (request.Mode == GameExportMode.Clean)
+            {
+                foreach (Existing line in lines.Where(l => l.FileDevice.Length == 0 && !unwritten.Contains(idOf(l)) && !wantedHere(l) && releases(l, false)))
+                {
+                    if (remove.Add(line.Line))
+                        result.Steps.Add(idOf(line) + ": JoyPro's earlier key '" + line.Key + "' removed.");
+                }
+            }
             if (request.Mode == GameExportMode.MergeOverwrite)
             {
                 HashSet<string> bound = new HashSet<string>(wanted.Select(w => Il2LegacyInput.Id(w.Section, w.Command)), StringComparer.OrdinalIgnoreCase);
-                foreach (Existing line in lines.Where(l => bound.Contains(idOf(l)) && !unwritten.Contains(idOf(l)) && releasable(l) && !wantedHere(l)))
+                foreach (Existing line in lines.Where(l => bound.Contains(idOf(l)) && !unwritten.Contains(idOf(l)) && releases(l, false) && !wantedHere(l)))
                 {
                     if (remove.Add(line.Line))
                         result.Steps.Add(idOf(line) + ": the game's input '" + line.Key + "' removed (the profile binds the command elsewhere).");
@@ -303,10 +318,10 @@ namespace JoyPro.Engine.Games
             Dictionary<string, HashSet<string>> newOwned = overwrite
                 ? new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase)
                 : owned.ToDictionary(e => e.Key, e => new HashSet<string>(e.Value, StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
-            if (overwrite && !request.IncludeKeyboard)
+            if (overwrite)
             {
-                // Keyboard binds JoyPro owns stay owned when the export leaves the keyboard alone.
-                foreach (Existing line in lines.Where(l => l.FileDevice.Length == 0))
+                // Keyboard binds JoyPro owns stay owned while they stay in the file.
+                foreach (Existing line in lines.Where(l => l.FileDevice.Length == 0 && !remove.Contains(l.Line)))
                 {
                     string id = Il2LegacyInput.Id(line.Section, line.Command);
                     if (GameOwnershipStore.Contains(owned, id, line.Normalized))
@@ -341,7 +356,7 @@ namespace JoyPro.Engine.Games
                     continue;
                 }
                 List<Existing> replace = conflicts.Concat(sameCommand).ToList();
-                Existing kept = request.Mode == GameExportMode.Add ? replace.FirstOrDefault() : replace.FirstOrDefault(l => !releasable(l));
+                Existing kept = request.Mode == GameExportMode.Add ? replace.FirstOrDefault() : replace.FirstOrDefault(l => sameCommand.Contains(l) ? !releasable(l) : !releases(l, true));
                 if (kept != null)
                 {
                     result.ConflictsKept++;
@@ -368,7 +383,7 @@ namespace JoyPro.Engine.Games
                     {
                         // Merge and add keep the game's inputs (the command is full); merge-overwrite and clean replace them.
                         List<Existing> drops = commandInputs.Take(commandInputs.Count + 1 - room).ToList();
-                        if (!overwrite || room <= 0 || drops.Any(l => !releasable(l)))
+                        if (!overwrite || room <= 0 || drops.Any(l => !releases(l, false)))
                         {
                             result.ConflictsKept++;
                             result.BindingsSkipped++;

@@ -89,7 +89,7 @@ public sealed class QualityGateLayoutTests
                 new("Layout: your layouts, long device names", UiStage.Layout, OwnLayouts: true),
                 new("Export", UiStage.Export), new("Settings", UiStage.Settings), new("Advanced", UiStage.Advanced),
                 new("HUD", UiStage.Hud), new("Force feedback", UiStage.FfbTelemetry), new("Virtual joystick", UiStage.VirtualJoystick), new("Cockpits", UiStage.Cockpits),
-                new("Statistics", UiStage.Statistics),
+                new("Statistics", UiStage.Statistics), new("Voice commands", UiStage.VoiceCommands),
                 new("Relation editor: empty relation", UiStage.Relations, "QG empty relation"),
                 new("Relation editor: normal relation", UiStage.Relations, normal),
                 new("Relation editor: normal relation, Add actions", UiStage.Relations, normal, AddPanel: true),

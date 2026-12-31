@@ -41,8 +41,8 @@ flowchart LR
 
 Every game follows the same rules: JoyPro writes only the actions of the game's command list, refuses to write while
 the game runs, backs the files up first (**Undo last export** on the Export page puts them back byte for byte) and
-skips a device or action it cannot match instead of guessing. Devices that are not connected, your mouse, the
-import's ignored devices and the vJoy device JoyPro tunnels into are never cleared.
+skips a device or action it cannot match instead of guessing. Devices that are not connected, keys and mouse buttons your
+profile does not use, the import's ignored devices and the vJoy device JoyPro tunnels into are never cleared.
 
 {{game-index}}
 

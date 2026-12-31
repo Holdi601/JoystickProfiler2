@@ -25,7 +25,7 @@ namespace JoyPro.Gui.Tests;
 // The detail screenshots of the wiki's GUI pages (website/content/gui/*.md): tabs, panels, dialogs and wizard steps in
 // the light and the dark theme, with the fake profiles of the design, layout, force feedback, virtual joystick and
 // setup wizard renders. Same opt-in as RenderWebsiteScreenshots (JOYPRO_WEBSITE_SHOTS_OUT); JOYPRO_WEBSITE_SHOTS_ONLY
-// (comma list of groups: design, settings, hud, layout, ffb, vjoy, wizard, setup, and the 2.7 beginner screens welcome,
+// (comma list of groups: design, settings, hud, layout, keys, ffb, vjoy, wizard, setup, and the 2.7 beginner screens welcome,
 // tour, f1-help, quick-setup, vjoy-pad, layout-kneeboard, where-is-what or all of them as novice) renders only those.
 // Every render is searched for texts with this PC's user name or temp folder: they are listed in leaks.txt (a picture
 // must show only the neutral demo paths).
@@ -72,6 +72,8 @@ public sealed partial class WebsiteScreenshotTests
                 }
                 if (Wanted("layout") || Wanted("layout-kneeboard"))
                     LayoutShots(outDir, leaks, Wanted("layout"), Wanted("layout-kneeboard"));
+                if (Wanted("keys"))
+                    KeyboardAndVoiceShots(outDir, leaks);
                 if (Wanted("ffb"))
                     FfbShots(outDir, leaks);
                 if (Wanted("vjoy"))

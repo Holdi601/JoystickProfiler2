@@ -482,3 +482,7 @@ fits you. From there you can also start the quick setup that gets your buttons w
 <!-- entry: OpenPageWikiCommand -->
 **Open the wiki** opens the wiki page of the page that is open, in your browser. There every button of the page is
 explained in detail.
+
+<!-- entry: GoVoiceCommandsCommand -->
+<!-- easy: Say it instead of pressing it. -->
+Opens the Voice commands page: JoyPro makes commands for the program VoiceAttack from your profile.

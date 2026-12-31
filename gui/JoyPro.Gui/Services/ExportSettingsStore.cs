@@ -45,6 +45,11 @@ public sealed class ExportSettings
     public bool ValidationShowErrors { get; set; } = true;
     public bool ValidationShowWarnings { get; set; }
 
+    // Export: game id -> write the profile's keyboard and mouse binds (DCS: DcsKeepKeyboardDefaults). Seeded once from the
+    // import's keyboard boxes, which decided it up to 2.7 (MainWindowViewModel.GameKeys.cs).
+    public Dictionary<string, bool> WriteKeys { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public bool WriteKeysSeeded { get; set; }
+
     // "dcs", "il2", "starCitizen", "starCitizenSource" -> the path the user had.
     public Dictionary<string, string> Paths { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -132,6 +137,7 @@ public static class ExportSettingsStore
                 return new ExportSettings();
             // The dictionaries from the file compare case-insensitively like new ones.
             settings.Paths = new Dictionary<string, string>(settings.Paths ?? [], StringComparer.OrdinalIgnoreCase);
+            settings.WriteKeys = new Dictionary<string, bool>(settings.WriteKeys ?? [], StringComparer.OrdinalIgnoreCase);
             settings.RegistryPaths = new Dictionary<string, string>(settings.RegistryPaths ?? [], StringComparer.OrdinalIgnoreCase);
             Dictionary<string, ProfileExportTicks> profiles = new(StringComparer.OrdinalIgnoreCase);
             foreach ((string key, ProfileExportTicks ticks) in settings.Profiles ?? [])

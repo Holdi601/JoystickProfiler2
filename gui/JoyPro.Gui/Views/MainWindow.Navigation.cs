@@ -22,11 +22,34 @@ public partial class MainWindow : INavigationScrollHost
 
     private void AttachNavigationHistory()
     {
+        // While Record listens to the keyboard (MainWindowViewModel.KeyRecording.cs) a key does nothing else in the window:
+        // no button pressed again by Space, no shortcut. A text box keeps its keys.
+        AddHandler(KeyDownEvent, RecordingKey, RoutingStrategies.Tunnel);
+        AddHandler(KeyUpEvent, RecordingKey, RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, NavigationKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerPressedEvent, NavigationPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         // The user scrolls himself: a restore that waits for its list to fill up stops.
         AddHandler(PointerWheelChangedEvent, (_, _) => CancelPendingScrollRestore(), RoutingStrategies.Tunnel, handledEventsToo: true);
     }
+
+    private void RecordingKey(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel { IsRecordingKeys: true } && !TextBoxHasFocus())
+            e.Handled = true;
+    }
+
+    // The mouse field of a recording: the left and right button and the wheel count only over it.
+    private void RecordPadPointerEntered(object? sender, PointerEventArgs e) => SetPointerOnRecordPad(true);
+
+    private void RecordPadPointerExited(object? sender, PointerEventArgs e) => SetPointerOnRecordPad(false);
+
+    private void SetPointerOnRecordPad(bool on)
+    {
+        if (DataContext is MainWindowViewModel vm)
+            vm.IsPointerOnRecordPad = on;
+    }
+
+    private void RecordPadUsed(object? sender, RoutedEventArgs e) => e.Handled = true;
 
     private void NavigationKeyDown(object? sender, KeyEventArgs e)
     {
@@ -51,6 +74,12 @@ public partial class MainWindow : INavigationScrollHost
         PointerUpdateKind kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
         // Any other click (a scroll bar dragged, a list clicked) ends a restore that is still waiting.
         CancelPendingScrollRestore();
+        if (vm.IsRecordingMouse && kind is PointerUpdateKind.XButton1Pressed or PointerUpdateKind.XButton2Pressed)
+        {
+            // The recording takes them.
+            e.Handled = true;
+            return;
+        }
         if (kind == PointerUpdateKind.XButton1Pressed)
         {
             e.Handled = true;

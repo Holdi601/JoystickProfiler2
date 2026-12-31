@@ -88,6 +88,9 @@ namespace JoyPro.Engine
             // import or a take-over does not silently undo it (tester log on 2.4.2: a moved action came back with Import).
             // null in records written before 2.4.3 (nothing known until the next export).
             public List<string> ProfileKeys { get; set; }
+            // The baseline holds the game's keyboard and mouse keys too. False in records of versions that did not read them
+            // for this game: its keys are left out of the comparison until the next record (all of them would look new).
+            public bool KeysIncluded { get; set; }
         }
 
         private sealed class SyncDocument
@@ -116,12 +119,20 @@ namespace JoyPro.Engine
 
             public bool IsKeyboard
             {
-                get { return string.Equals(Device.Trim(), "Keyboard", StringComparison.OrdinalIgnoreCase); }
+                get { return DeviceKinds.IsKeyboard(Device); }
             }
+
+            // DCS binds: the stored state holds DCS's key names (as before keys had one identity).
+            public bool DcsKeys;
 
             public string Signature
             {
                 get { return GameProfileBridge.BuildSignature(Device, IsAxis, Input, Reformers); }
+            }
+
+            public string StoredSignature
+            {
+                get { return DcsKeys ? GameProfileBridge.BuildSignature(Device, IsAxis, Input, Reformers, KeyboardKeyNames.ToDcs) : Signature; }
             }
         }
 
@@ -1015,15 +1026,22 @@ namespace JoyPro.Engine
                                 // Falcon BMS 4.38.2: the binds are in User\Config\JSON; the launcher rebuilds the device
                                 // files of User\Config from them on every close, so those are not watched then.
                                 bool bmsJson = game.Id == "FalconBMS" && Games.FalconBmsIntegration.UsesJsonLayout(path);
-                                List<string> patterns = DirectoryPatterns(game.Id).Where(p => !bmsJson || !p.StartsWith("Setup.v100.", StringComparison.OrdinalIgnoreCase)).ToList();
+                                List<string> patterns = DirectoryPatterns(game.Id).Where(p => !bmsJson || (!p.StartsWith("Setup.v100.", StringComparison.OrdinalIgnoreCase) && !p.EndsWith(".key", StringComparison.OrdinalIgnoreCase))).ToList();
                                 location.Watch.Insert(0, new SyncWatch { Directory = path, Filters = patterns, IncludeSubdirectories = false });
                                 if (bmsJson)
-                                    location.Watch.Insert(1, new SyncWatch { Directory = Games.FalconBmsIntegration.JsonFolder(path), Filters = new List<string> { "DeviceBindings_*.json" }, IncludeSubdirectories = false });
+                                    location.Watch.Insert(1, new SyncWatch { Directory = Games.FalconBmsIntegration.JsonFolder(path), Filters = new List<string> { "DeviceBindings_*.json", "KeyboardBindings_*.json" }, IncludeSubdirectories = false });
                                 return location;
                             }
                             location.Exists = File.Exists(path) || userProfiles;
                             location.Watch.Add(new SyncWatch { Directory = Path.GetDirectoryName(path), Filters = new List<string> { Path.GetFileName(path) }, IncludeSubdirectories = false });
                             AddSettingsWatch(game, location);
+                            // X-Plane keeps its keys in a file of their own: watched once JoyPro has written to it.
+                            if (game.Registry is Games.XPlaneIntegration)
+                            {
+                                string keyList = Games.XPlaneIntegration.WrittenKeysPath(path);
+                                if (keyList.Length > 0)
+                                    location.Watch.Add(new SyncWatch { Directory = Path.GetDirectoryName(keyList), Filters = new List<string> { Path.GetFileName(keyList) }, IncludeSubdirectories = false });
+                            }
                             return location;
                         }
                 }
@@ -1110,7 +1128,7 @@ namespace JoyPro.Engine
         {
             switch (gameId)
             {
-                case "FalconBMS": return new[] { "Setup.v100.*.xml", "Falcon BMS User.cfg", "Feedback.ini", "*.pop" };
+                case "FalconBMS": return new[] { "Setup.v100.*.xml", "BMS - Auto*.key", "Falcon BMS User.cfg", "Feedback.ini", "*.pop" };
                 case "VTOLVR": return new[] { "BYOJ_*.xml" };
                 default: return new[] { "*" };
             }
@@ -1413,6 +1431,7 @@ namespace JoyPro.Engine
                 Reason = reason,
                 Fingerprint = CombinedFingerprint(stamps),
                 Items = stamps,
+                KeysIncluded = true,
                 // An export writes the profile into the game, a first import takes the game into the profile: both are
                 // "in step" from here on. Accept and apply keep the user's own edits pending (KeysInStep).
                 ProfileKeys = reason == "export" || reason == "import" || previous == null
@@ -1578,6 +1597,11 @@ namespace JoyPro.Engine
                             IGameImportReading importReading = game.Registry as IGameImportReading;
                             if (importReading != null)
                                 importReading.ImportReading = true;
+                            // (An export without keys calls this too: what is recorded holds the keys as well.)
+                            IGameKeySwitch keySwitch = game.Registry as IGameKeySwitch;
+                            bool leftOut = keySwitch != null && keySwitch.LeaveKeysOut;
+                            if (keySwitch != null)
+                                keySwitch.LeaveKeysOut = false;
                             GameScanResult result;
                             try
                             {
@@ -1587,8 +1611,14 @@ namespace JoyPro.Engine
                             {
                                 if (importReading != null)
                                     importReading.ImportReading = false;
+                                if (keySwitch != null)
+                                    keySwitch.LeaveKeysOut = leftOut;
                             }
                             result.ConfigPath = location.ConfigPath;
+                            // Games whose Read leaves the plain key binds out.
+                            IGameKeyReader keyReader = game.Registry as IGameKeyReader;
+                            if (keyReader != null && result.Errors.Count == 0)
+                                result.Bindings.AddRange(keyReader.ReadKeyBinds(location.ConfigPath, catalog, result.Warnings) ?? new List<GameInputBinding>());
                             errors.AddRange(result.Errors);
                             if (result.Errors.Count == 0)
                                 GameProfileBridge.ApplyImport(game.Registry, catalog, result.Bindings, false, result);
@@ -1701,6 +1731,7 @@ namespace JoyPro.Engine
                             Reformers = bind.AllReformers == null ? new List<string>() : bind.AllReformers.Where(r => !string.IsNullOrWhiteSpace(r)).ToList(),
                             Tuning = relation.ISAXIS ? BindTuning.Resolve(bind, game.Id, game.Kind == "dcs" ? plane : null).Tuning : null,
                             Relation = pair.Key,
+                            DcsKeys = game.Kind == "dcs",
                             Title = bind.AdditionalImportInfo ?? string.Empty,
                             Groups = relation.Groups == null ? new List<string>() : new List<string>(relation.Groups)
                         };
@@ -1715,8 +1746,8 @@ namespace JoyPro.Engine
         private static void Finish(SyncEntry entry)
         {
             string device = entry.Device.Trim().ToLowerInvariant();
-            string input = entry.Input.Trim().ToLowerInvariant();
-            entry.Key = entry.Plane.ToLowerInvariant() + Sep + entry.ActionKey + Sep + entry.Signature;
+            string input = KeyboardKeyNames.CanonicalInput(entry.Device, entry.Input).ToLowerInvariant();
+            entry.Key = entry.Plane.ToLowerInvariant() + Sep + entry.ActionKey + Sep + entry.StoredSignature;
             entry.LooseKey = entry.Plane.ToLowerInvariant() + Sep + entry.ActionKey + Sep + device + Sep + (entry.IsAxis ? "1" : "0") + Sep + input;
             entry.TuningText = entry.Tuning == null ? string.Empty : Semantic(entry.Tuning);
         }
@@ -1965,8 +1996,15 @@ namespace JoyPro.Engine
             GameCatalog catalog = game.Kind == "registry" ? GameCatalogStore.Load(game.Registry, new List<string>()) : null;
             Func<SyncEntry, bool> managed = e =>
                 (e.IsKeyboard ? keyboard : devices.Contains(e.Device)) &&
+                // Mouse binds are read only from the games whose own keys JoyPro lists.
+                (!DeviceKinds.IsMouse(e.Device) || game.Registry is IGameKeyList) &&
                 (catalog == null || catalog.Actions.Count == 0 || catalog.Contains(e.ActionId)) &&
                 (game.Kind != "starcitizen" || ScMap(e.ActionId).Length == 0 || EngineStarCitizen.IsFlightMap(ScMap(e.ActionId)));
+            if (diff.HasBaseline && !record.KeysIncluded && (game.Registry is IGameKeyList || game.Registry is IGameKeyReader))
+            {
+                file.RemoveAll(e => e.IsKeyboard || GameKeyInputs.IsMouse(e.Device));
+                profile.RemoveAll(e => e.IsKeyboard || GameKeyInputs.IsMouse(e.Device));
+            }
             file = file.Where(managed).ToList();
             profile = profile.Where(managed).ToList();
             diff.FileBinds = file.Count;

@@ -101,3 +101,10 @@ The `_aaaa...` tokens are hashes of the property names: the same logical field h
 4. ~~Whether `bUseHOTASHelicopters=True` is required~~: yes (see Files).
 
 Sources: thewardogsguide.com/wardogs-controls-hotas, allthings.how WARDOGS HOTAS guide; real files of an installed game (current file plus three `.bak` versions).
+
+## Keyboard and mouse (since 2.8: listed, not written)
+- `engine keys uses --game Wardogs` lists the keys changed in the game (`WardogsKeys.cs`), from the newer of the two files that hold them [OBS]:
+  - `GameUserSettings.ini`, `[/Script/BHEnhancedInput.BHEnhancedInputPlayerBinds]`: `CustomKeybindings=(((TagName="Input.NamedActions.Vehicle.Cyclic.X.Positive"), (PrimaryKey=(Key=Up,bIsCustom=True),SecondaryKey=(...))),...)`. Unreal key names; without `bIsCustom` the key is the default; `PrimaryKey=(bIsCustom=True)` = no key.
+  - `SaveGames\EnhancedInputUserSettings.sav`: the layout JoyPro knows from Hell Let Loose: Vietnam (`GvasKeyMappings`), mapping name = the same tag, slot 0 / 1 = first / second key.
+- Default keys are only in the packed game files; they are not listed.
+- **Not written:** both files hold the same keys and it is not known which one the game follows. On the PC looked at, the save game file was three hours newer than the ini, so the game does not always write both. The export refuses a key with this reason. To find out: change one key in only one of the files (game closed), start the game and look.

@@ -1,6 +1,6 @@
 {
   "about": "Hand-kept part of docs/games/support.md (engine games support, tools/game_support.ps1): categories, bind files, command-list sources, anti-cheat, in-game test results, open points, the documented-only titles and the reasons for partial cells. The marks come from the code; a cell here may only lower a mark (with a note). Test levels: e2e (a green in-game run), partial (in game, not green or not complete), files (checked against installed game files only), blind (not installed), none (documented only).",
-  "updated": "2026-11-01",
+  "updated": "2026-12-31",
   "categories": [
     { "id": "flight", "title": "Flight simulators", "note": "Civil and general flight simulators. JoyPro takes over the devices it writes (clean and nuke clear every other bind of those devices)." },
     { "id": "combat", "title": "Combat flight", "note": "Combat flight sims and combat flight games that read several joysticks." },
@@ -19,7 +19,8 @@
       "open": "aircraft-specific profile slots are not written (JoyPro's presets reach only aircraft the sim has not set up yet); the Xbox or Steam cloud copy can win",
       "cells": {
         "watcher": { "note": "Live watcher test 2026-10-17 (`tools\\e2e\\games\\Watchdog.ps1`): incomplete: the run reached Controls of the test aircraft, but the rebind of a button was not captured (the kit needs two clicks, fixed since); later runs did not reach the main menu on the portrait display." },
-        "modifiers": { "note": "MSFS: modifier buttons of the same device only." }
+        "keyboard": { "note": "MSFS: only in a keyboard or mouse profile you made in the sim, never in its default one." },
+        "modifiers": { "note": "MSFS: modifier buttons of the same device only; Shift, Ctrl and Alt for keys." }
       }
     },
     {
@@ -30,18 +31,20 @@
       "test": { "level": "e2e", "result": "41/41", "date": "2026-10-10", "note": "controls, sensitivity and a flight" },
       "open": "the Steam cloud can put an older profile back",
       "cells": {
-        "modifiers": { "note": "MSFS: modifier buttons of the same device only." }
+        "keyboard": { "note": "MSFS: only in a keyboard or mouse profile you made in the sim, never in its default one." },
+        "modifiers": { "note": "MSFS: modifier buttons of the same device only; Shift, Ctrl and Alt for keys." }
       }
     },
     {
       "id": "XPlane12", "category": "flight", "doc": "xplane.md",
-      "bindFile": "`Output\\preferences\\X-Plane Joystick Settings.prf`, `control profiles\\*.prf` (line based)",
+      "bindFile": "`Output\\preferences\\X-Plane Joystick Settings.prf`, `control profiles\\*.prf`; keys: `X-Plane Keys.prf` beside them (line based)",
       "listSource": "`Resources\\plugins\\Commands.txt`", "listSize": "2779",
       "antiCheat": "none known",
       "test": { "level": "e2e", "result": "33/33", "date": "2026-10-11", "note": "binds and response curves, main menu" },
-      "open": "meaning of the use codes 74-77; HID versus DirectInput axis order; keyboard shortcuts (Keys.prf) are not written",
+      "open": "meaning of the use codes 74-77; HID versus DirectInput axis order; what Keys.prf means by a key name on a keyboard that is not US",
       "cells": {
         "watcher": { "note": "Live watcher test 2026-10-17 (`tools\\e2e\\games\\Watchdog.ps1`): not run yet: X-Plane 12 was never started on this PC; its first start flies the tutorial and writes no joystick preferences before a quit." },
+        "modifiers": { "note": "X-Plane: Shift, Ctrl and Alt on keyboard keys; joystick buttons take no modifier." },
         "ffb": { "mark": "◐", "note": "X-Plane 12: only the per-device switch \"control-loaded axes\" for force feedback sticks; the sim has no stick force feedback effects of its own (plugins only)." }
       }
     },
@@ -51,7 +54,10 @@
       "listSource": "`Resources\\plugins\\Commands.txt`", "listSize": "2066",
       "antiCheat": "none known",
       "test": { "level": "files", "note": "installed, never started" },
-      "open": "the in-game menu check is pending"
+      "open": "the in-game menu check is pending",
+      "cells": {
+        "modifiers": { "note": "X-Plane: Shift, Ctrl and Alt on keyboard keys; joystick buttons take no modifier." }
+      }
     },
     {
       "id": "FSX", "category": "flight", "doc": "fsx-p3d.md",
@@ -189,13 +195,13 @@
     },
     {
       "id": "FalconBMS", "category": "combat", "doc": "falcon-bms.md",
-      "bindFile": "`<BMS>\\User\\Config\\Setup.v100.<device> {GUID}.xml` (launcher XML) + `User.cfg`, `Feedback.ini`, `.pop`",
+      "bindFile": "`<BMS>\\User\\Config\\Setup.v100.<device> {GUID}.xml` (launcher XML) + `User.cfg`, `Feedback.ini`, `.pop`; keys: `KeyboardBindings_<aircraft>.json` or `BMS - Auto.key`",
       "listSource": "`BMS - Full.key`", "listSize": "939",
       "antiCheat": "none known",
       "test": { "level": "partial", "result": "20/21", "date": "2026-10-09", "note": "Falcon BMS: 20 of 21 steps; entering an active cockpit failed (an earlier settings run: 20/26, trim calibration)." },
       "open": "a full run including the flight part; the curve formula; custom axis shaping",
       "cells": {
-        "keyboard": { "note": "Falcon BMS: the key file stays the one BMS manages." },
+        "keyboard": { "note": "Falcon BMS: keys only, no mouse buttons (the game's key files hold none); not yet checked in the game." },
         "modifiers": { "note": "Falcon BMS: only the one DX shift layer; no modifiers on axes." }
       }
     },
@@ -387,7 +393,8 @@
       "devices": "up to 256 buttons, 8 axes, one hat that the file can encode (inferred)",
       "antiCheat": "BattlEye (the in-game test starts without it)",
       "test": { "level": "e2e", "result": "25/25", "date": "2026-10-10", "note": "settings and binds; config watcher run 2026-10-11: 29/30, all watcher steps pass" },
-      "open": "joystick modifiers unconfirmed; one dead zone read back as 0.07 in the watcher run"
+      "open": "joystick modifiers unconfirmed; one dead zone read back as 0.07 in the watcher run",
+      "cells": { "keyboard": { "note": "Arma 2 / 3: keys, mouse buttons and wheel steps; a written key is not yet checked in the game." } }
     },
     {
       "id": "Arma2", "title": "Arma 2", "category": "military", "doc": "arma2.md",
@@ -395,7 +402,8 @@
       "listSource": "`Dta\\bin.pbo` + stringtable", "listSize": "66",
       "antiCheat": "none known",
       "test": { "level": "e2e", "result": "17/17", "date": "2026-10-10" },
-      "open": "combos and the collective after a real first start; no merged full axis"
+      "open": "combos and the collective after a real first start; no merged full axis",
+      "cells": { "keyboard": { "note": "Arma 2 / 3: keys, mouse buttons and wheel steps; a written key is not yet checked in the game." } }
     },
     {
       "id": "Arma2OA", "title": "Arma 2: Operation Arrowhead", "category": "military", "doc": "arma2.md",
@@ -403,7 +411,8 @@
       "listSource": "`Expansion\\dta\\bin.pbo` + stringtable", "listSize": "68",
       "antiCheat": "BattlEye (`ArmA2OA_BE`, multiplayer)",
       "test": { "level": "e2e", "result": "17/17", "date": "2026-10-05" },
-      "open": "the direction of the \"more sensitive\" slider"
+      "open": "the direction of the \"more sensitive\" slider",
+      "cells": { "keyboard": { "note": "Arma 2 / 3: keys, mouse buttons and wheel steps; a written key is not yet checked in the game." } }
     },
     {
       "id": "ArmaReforger", "category": "military", "doc": "arma-reforger.md",

@@ -1,0 +1,195 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:JoyPro.Gui.Localization"
+             xmlns:vm="using:JoyPro.Gui.ViewModels"
+             xmlns:controls="using:JoyPro.Gui.Views.Controls"
+             x:Name="KeyboardRoot"
+             x:Class="JoyPro.Gui.Views.KeyboardView"
+             x:DataType="vm:MainWindowViewModel">
+    <!-- The keyboard and the mouse of the Layout page (ViewModels/KeyboardViewModel.cs, MainWindowViewModel.KeyboardView.cs):
+         filters and modifier buttons above, the drawing (Controls/KeyboardCanvas.cs), the legend, and under it the selected
+         key with everything on it and the relation list to bind it. The panel opens with the first click on a key. -->
+    <Border Classes="surface" Padding="0" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto,Auto">
+            <Border Classes="toolbar" Padding="12,8">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                            <Border Classes="iconBadge">
+                                <Panel>
+                                    <PathIcon Data="{StaticResource Icon.Keycap}" IsVisible="{Binding KeyboardPage.IsKeyboard}" />
+                                    <PathIcon Data="{StaticResource Icon.Cursor}" IsVisible="{Binding KeyboardPage.IsMouse}" />
+                                </Panel>
+                            </Border>
+                            <TextBlock Classes="h2" Text="{Binding KeyboardPage.Heading}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Grid Grid.Column="1" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" MaxWidth="300" />
+                            </Grid.ColumnDefinitions>
+                            <controls:ListFilterBar x:Name="KeyboardFilterBar" ShowsAll="False" DataContext="{Binding KeyboardPage.Filter}" VerticalAlignment="Center" MaxWidth="520" />
+                            <TextBox x:Name="KeyboardSearch" Grid.Column="1" Classes="search" Text="{Binding KeyboardPage.SearchText}" MinWidth="80" VerticalAlignment="Top"
+                                     Watermark="{l:T 'Search'}" ToolTip.Tip="{l:T 'What fits stays bright on the keyboard, the rest goes pale'}" />
+                        </Grid>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                            <Button x:Name="KeyboardBoardButton" Classes="icon small" Tag="{StaticResource Icon.Keycap}" Content="{Binding KeyboardPage.BoardText}" IsVisible="{Binding KeyboardPage.IsKeyboard}"
+                                    ToolTip.Tip="{l:T 'The size and the labels of your keyboard'}">
+                                <Button.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedRight">
+                                        <StackPanel x:Name="KeyboardBoardChoices" Spacing="12" Width="260" Margin="4">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Classes="label" Text="{l:T 'Size'}" />
+                                                <ComboBox x:Name="KeyboardSizeBox" ItemsSource="{Binding KeyboardPage.SizeChoices}" SelectedItem="{Binding KeyboardPage.SelectedSize}" HorizontalAlignment="Stretch">
+                                                    <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:KeyboardChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                            </StackPanel>
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Classes="label" Text="{l:T 'Labels on the keys'}" />
+                                                <ComboBox x:Name="KeyboardLabelsBox" ItemsSource="{Binding KeyboardPage.LayoutChoices}" SelectedItem="{Binding KeyboardPage.SelectedLayout}" HorizontalAlignment="Stretch">
+                                                    <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:KeyboardChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                            </StackPanel>
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Classes="label" Text="{l:T 'Shape of the Enter key'}" />
+                                                <ComboBox x:Name="KeyboardShapeBox" ItemsSource="{Binding KeyboardPage.ShapeChoices}" SelectedItem="{Binding KeyboardPage.SelectedShape}" HorizontalAlignment="Stretch">
+                                                    <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:KeyboardChoice"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                            <Button x:Name="SaveKeyboardPicture" Classes="icon small" Tag="{StaticResource Icon.Export}" Content="{l:T 'Save picture...'}" Click="SavePictureClicked" VerticalAlignment="Top"
+                                    ToolTip.Tip="{l:T 'Saves this keyboard or mouse as a PNG picture, with the filters and modifiers as they are'}" />
+                        </StackPanel>
+                    </Grid>
+                    <WrapPanel ItemSpacing="0" LineSpacing="0">
+                        <TextBlock Classes="caption" Text="{l:T 'While you hold'}" VerticalAlignment="Center" Margin="0,0,8,6" />
+                        <ToggleButton x:Name="PlainCombination" Classes="filterChip" Content="{l:T 'Nothing'}" IsChecked="{Binding KeyboardPage.IsPlain, Mode=OneWay}" Command="{Binding KeyboardPage.ShowPlainCommand}"
+                                      ToolTip.Tip="{l:T 'What the keys do alone'}" />
+                        <ItemsControl ItemsSource="{Binding KeyboardPage.Slots}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:KeyboardSlotItem">
+                                    <ToggleButton Classes="filterChip trimmed" MaxWidth="180" Content="{Binding Label}" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding Tip}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ToggleButton x:Name="EveryCombination" Classes="filterChip" Content="{l:T 'Every combination'}" IsChecked="{Binding KeyboardPage.ShowsAll, Mode=OneWay}"
+                                      Command="{Binding KeyboardPage.ShowEveryCombinationCommand}" ToolTip.Tip="{l:T 'Every bind of a key at once, with the keys held for it; +2 means two more binds on the key'}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer x:Name="KeyboardScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <controls:KeyboardCanvas x:Name="KeyboardDrawing" Model="{Binding KeyboardPage}" Margin="4,8" VerticalAlignment="Center"
+                                         AutomationProperties.Name="{Binding KeyboardPage.Heading}" />
+            </ScrollViewer>
+
+            <!-- The legend with counts -->
+            <WrapPanel x:Name="KeyboardLegend" Grid.Row="2" ItemSpacing="18" LineSpacing="4" Margin="14,6,14,10">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <controls:KeyStateSwatch State="Profile" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding KeyboardPage.ProfileText}" FontSize="{DynamicResource JP.FontSize.12}" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding KeyboardPage.ShowsGameKeys, FallbackValue=False}">
+                    <controls:KeyStateSwatch State="Game" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding KeyboardPage.GameText}" FontSize="{DynamicResource JP.FontSize.12}" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding KeyboardPage.ShowsGameKeys, FallbackValue=False}">
+                    <controls:KeyStateSwatch State="Conflict" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding KeyboardPage.ConflictText}" FontSize="{DynamicResource JP.FontSize.12}" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <controls:KeyStateSwatch State="Free" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding KeyboardPage.FreeText}" FontSize="{DynamicResource JP.FontSize.12}" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Classes="caption" Text="{Binding KeyboardPage.GameHint}" IsVisible="{Binding KeyboardPage.HasGameHint, FallbackValue=False}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Button Classes="small ghost" Padding="6,1" MinHeight="0" Content="{Binding KeyboardPage.MissingText}" IsVisible="{Binding KeyboardPage.HasMissing, FallbackValue=False}" Command="{Binding KeyboardPage.ShowFullSizeCommand}"
+                        VerticalAlignment="Center" ToolTip.Tip="{l:T 'Show a keyboard with these keys'}" />
+            </WrapPanel>
+
+            <!-- The selected key: name and state | everything on it | bind it -->
+            <Border x:Name="KeyboardKeyPanel" Grid.Row="3" IsVisible="{Binding KeyboardPage.HasSelection, FallbackValue=False}" Background="{DynamicResource JP.SurfaceAltBrush}" BorderBrush="{DynamicResource JP.BorderBrush}"
+                    BorderThickness="0,1,0,0" Padding="14,10,14,12" Height="216">
+                <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                        <Panel>
+                            <Border Classes="keycap large" MaxWidth="360" IsVisible="{Binding KeyboardPage.IsKeyboard}"><TextBlock Text="{Binding KeyboardPage.SelectedTitle}" TextTrimming="CharacterEllipsis" /></Border>
+                            <TextBlock Classes="h2" Text="{Binding KeyboardPage.SelectedTitle}" IsVisible="{Binding KeyboardPage.IsMouse}" VerticalAlignment="Center" />
+                        </Panel>
+                        <TextBlock Grid.Column="1" Text="{Binding KeyboardPage.SelectedState}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Classes="icon small accent" Tag="{StaticResource Icon.Link}" Content="{l:T 'Bind here'}" Command="{Binding BindSelectedLayoutMarkerCommand}" CommandParameter="{x:Null}" IsVisible="{Binding !KeyboardPickIsElsewhere}"
+                                    IsEnabled="{Binding KeyboardPickIsNew}" ToolTip.Tip="{l:T 'Binds the relation picked in the list to this key'}" />
+                            <Button Classes="icon small accent" Tag="{StaticResource Icon.Link}" Content="{l:T 'Add this key'}" Command="{Binding AddKeyToRelationCommand}" IsVisible="{Binding KeyboardPickIsElsewhere}"
+                                    ToolTip.Tip="{l:T 'The relation keeps its stick or button and works with this key too'}" />
+                            <Button Classes="icon small" Tag="{StaticResource Icon.Swap}" Content="{l:T 'Move here'}" Command="{Binding BindSelectedLayoutMarkerCommand}" CommandParameter="{x:Null}" IsVisible="{Binding KeyboardPickIsElsewhere}"
+                                    ToolTip.Tip="{l:T 'This key instead of the input the relation has now'}" />
+                            <Button Classes="icon small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Unbind'}" Command="{Binding FreeSelectedLayoutMarkerCommand}" IsVisible="{Binding VisualAssignTargetIsBound}"
+                                    ToolTip.Tip="{l:T 'Remove the bind from this input (asks first)'}" />
+                        </StackPanel>
+                        <Button Grid.Column="3" Classes="icon small ghost iconOnly" Tag="{StaticResource Icon.Close}" Command="{Binding KeyboardPage.CloseKeyCommand}" ToolTip.Tip="{l:T 'Close (Esc)'}" />
+                    </Grid>
+                    <Grid Grid.Row="1" ColumnDefinitions="3*,2*" ColumnSpacing="18">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="4" Margin="0,0,8,0">
+                                <TextBlock Classes="caption" Text="{l:T 'Nothing is on this key in this combination.'}" IsVisible="{Binding KeyboardPage.HasNoRows}" TextWrapping="Wrap" />
+                                <ListBox x:Name="KeyboardUses" Classes="cards compact" ItemsSource="{Binding KeyboardPage.Rows}" SelectedItem="{Binding KeyboardPage.SelectedRow}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:KeyboardUseRow">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <StackPanel Spacing="1">
+                                                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Combination, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="   " /><Run Text="{Binding Title, Mode=OneWay}" /></TextBlock>
+                                                    <TextBlock Classes="caption" Text="{Binding Aircraft}" IsVisible="{Binding HasAircraft}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Aircraft}" />
+                                                    <TextBlock Classes="caption" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Detail}" />
+                                                    <TextBlock Classes="caption" Text="{Binding EffectText}" IsVisible="{Binding HasEffect}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                    <Border Classes="chip warn" IsVisible="{Binding IsConflict}"><TextBlock Text="{l:T 'Conflict'}" /></Border>
+                                                    <Border Classes="chip" IsVisible="{Binding IsGame}"><TextBlock Text="{l:T 'The game'}" /></Border>
+                                                    <Button Classes="small ghost" IsVisible="{Binding HasEffect}" Content="{l:T 'Change'}" Command="{Binding #KeyboardRoot.DataContext.GoExportCommand}"
+                                                            ToolTip.Tip="{l:T 'Opens the Export page: there you choose who gets the key'}" />
+                                                    <Button Classes="small ghost" IsVisible="{Binding IsProfile}" Content="{l:T 'Open'}" Command="{Binding #KeyboardRoot.DataContext.OpenKeyboardRelationCommand}" CommandParameter="{Binding Relation}"
+                                                            ToolTip.Tip="{l:T 'Opens the relation: its actions, games and aircraft'}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock Classes="label" Text="{l:T 'WITH OTHER KEYS HELD'}" IsVisible="{Binding KeyboardPage.HasOtherRows}" Margin="0,6,0,0" />
+                                <ItemsControl ItemsSource="{Binding KeyboardPage.OtherRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:KeyboardUseRow">
+                                            <Button Classes="small ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,3" Command="{Binding #KeyboardRoot.DataContext.KeyboardPage.ShowCombinationCommand}"
+                                                    CommandParameter="{Binding}" ToolTip.Tip="{l:T 'Show the keyboard with these keys held'}">
+                                                <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Combination, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="   " /><Run Text="{Binding Title, Mode=OneWay}" /></TextBlock>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" RowSpacing="6">
+                            <TextBox x:Name="KeyboardBindSearch" Classes="search" Text="{Binding LayoutBindSearch}" Watermark="{l:T 'Search what it should do'}" />
+                            <ListBox Grid.Row="1" x:Name="KeyboardBindCandidates" Classes="cards compact" ItemsSource="{Binding LayoutBindCandidates}" SelectedItem="{Binding SelectedLayoutBindCandidate}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Grid.Row="2" Classes="caption" Text="{Binding KeyboardBindNote}" IsVisible="{Binding HasKeyboardBindNote}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding KeyboardBindNote}" />
+                            <TextBlock Grid.Row="2" Classes="caption" Text="{Binding VisualAssignStatus}" IsVisible="{Binding ShowsKeyboardStatus}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding VisualAssignStatus}" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>
