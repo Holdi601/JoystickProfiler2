@@ -90,6 +90,7 @@ public sealed partial class MainWindowViewModel
         new DuplicateRuleChoice { Rule = "all", Label = N("All problems") },
         new DuplicateRuleChoice { Rule = "duplicates", Label = N("Same command on two buttons") },
         new DuplicateRuleChoice { Rule = "errors", Label = N("Errors") },
+        new DuplicateRuleChoice { Rule = "reserved", Label = N("Reserved for another program") },
         new DuplicateRuleChoice { Rule = "notes", Label = N("Notes") }
     ];
 
@@ -518,15 +519,19 @@ public sealed partial class MainWindowViewModel
         if (kind is "all" or "errors")
             AddSection("export-skips", T("Not written to the game"), T("The export left these binds out: the game uses their button for something else, or has no free place for another input. Each card says which."), "warning",
                 SortedAll("export-skips", () => exportSkipCards).Where(Matches));
+        if (kind is "all" or "reserved")
+            AddSection("reserved-inputs", T("Reserved for another program"), T("Another program listens to these buttons, and your profile uses them too: every press does both."), "warning",
+                SortedAll("reserved-inputs", () => reservedUseCards).Where(Matches));
         if (kind is "all" or "notes")
             AddSection("notes", T("Notes"), T("Harmless, worth a look."), "note",
-                SortedAll("notes", () => allValidationIssues.Where(i => i.Kind == "Warning").Select(Plain)).Where(Matches));
+                SortedAll("notes", () => allValidationIssues.Where(i => i.Kind == "Warning" && !reservedMessages.Contains(i.Message)).Select(Plain)).Where(Matches));
         int errorCards = inputConflictCards.Count + actionConflictCards.Count + allValidationIssues.Count(i => i.Kind == "Error" && !conflictMessages.Contains(i.Message));
-        int warningCards = duplicateCards.Count + copyCards.Count + exportSkipCards.Count;
-        int noteCards = allValidationIssues.Count(i => i.Kind == "Warning");
+        int warningCards = duplicateCards.Count + copyCards.Count + exportSkipCards.Count + reservedUseCards.Count;
+        int noteCards = allValidationIssues.Count(i => i.Kind == "Warning" && !reservedMessages.Contains(i.Message));
         CheckSummaryText = errorCards == 0 && warningCards == 0 && noteCards == 0 ? string.Empty
             : T("To look at: {0}, {1}, {2}", Plural("{0} error", "{0} errors", errorCards), Plural("{0} warning", "{0} warnings", warningCards),
                 Plural("{0} note", "{0} notes", noteCards));
+        UpdateCheckOverview(errorCards, warningCards, noteCards);
         UpdateIgnoredWarnings(words);
 
         for (int i = CheckSections.Count - 1; i >= 0; i--)

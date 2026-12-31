@@ -53,6 +53,9 @@ Press **Wrong device?** on the device's card (Start page: under **Picture and mo
 and pick the real device from the list. JoyPro remembers it. With problem reports switched on, the next version recognises the device for
 everyone.
 
+Is only the grip on your base wrong? Press **Wrong device?** and pick your grip: the grips that fit the base are at
+the top of the list. JoyPro sets the grip and sends no report.
+
 **I use another grip on my base for some aircraft.**
 Tick **I swap grips on this base between aircraft** next to the grip list (setup or Layout page). Then JoyPro asks
 which grip you fly each aircraft with. See [[page:how-do-i/grip-per-aircraft.html|Fly each aircraft with its own

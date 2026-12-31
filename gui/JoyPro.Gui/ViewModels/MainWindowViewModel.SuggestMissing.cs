@@ -42,7 +42,7 @@ public sealed partial class MainWindowViewModel
     {
         if (!SuggestInstalledGamesOnly || !gameInstallsKnown)
             return [];
-        List<string> games = installedGames.Where(g => !IsGameHidden(g)).OrderBy(g => g, StringComparer.OrdinalIgnoreCase).ToList();
+        List<string> games = installedGames.Where(g => !IsGameHidden(g) && !IsCompanionProgram(g)).OrderBy(g => g, StringComparer.OrdinalIgnoreCase).ToList();
         return games.Count == 0 ? [] : ["--game", string.Join("|", games)];
     }
 

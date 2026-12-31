@@ -41,7 +41,8 @@ try {
     Assert-True ($gcSources.ExitCode -eq 0) ("media sources failed: " + $gcSources.Output)
     $gcSourceList = [IO.File]::ReadAllText($gcSourcesOut) | ConvertFrom-Json
     Assert-True (@($gcSourceList.Games).Count -ge 30) "media sources should list every game."
-    foreach ($game in @($gcSourceList.Games)) {
+    # (a program next to the games has no cover: its badge or its own icon)
+    foreach ($game in @($gcSourceList.Games | Where-Object { $_.GameId -ne "OpenKneeboard" })) {
         Assert-True (@($game.Sources).Count -ge 1) ("no cover source for " + $game.GameId)
         foreach ($source in @($game.Sources)) {
             Assert-True ($source.Url -like "https://*") ($game.GameId + ": the cover source must be https: " + $source.Url)

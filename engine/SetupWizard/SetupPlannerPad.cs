@@ -167,7 +167,7 @@ namespace JoyPro.Setup
                     continue;
                 modifiers.Add(new SetupPlanModifier
                 {
-                    Name = "JoyPro Shift " + (modifiers.Count(m => !m.Switch) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    Name = run.Request.ModifierName("JoyPro Shift " + (modifiers.Count(m => !m.Switch) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), modifiers.Select(m => m.Name), slot.Input),
                     Device = slot.Device.Device,
                     Input = slot.Input.Input,
                     Control = slot.Control,

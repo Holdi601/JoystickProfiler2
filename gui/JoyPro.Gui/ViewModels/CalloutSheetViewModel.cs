@@ -36,6 +36,13 @@ public sealed partial class CalloutSheetViewModel : ObservableObject
     // What a row shows per column (0 = no modifier, 1.. = the modifier columns); wins over TextOf.
     public Func<string, int, string>? TextOfColumn { get; set; }
 
+    // "reserved for OpenKneeboard" per input ("" = not reserved, docs/reserved-inputs.md).
+    public Func<string, string>? ReservedOf { get; set; }
+
+    public string ReservedText(CalloutRow row) => row.Input.Length > 0 ? ReservedOf?.Invoke(row.Input) ?? string.Empty : string.Empty;
+
+    internal void RefreshReserved() => Changed?.Invoke(this, EventArgs.Empty);
+
     [ObservableProperty] private CalloutTable? selectedTable;
     [ObservableProperty] private CalloutLine? selectedLine;
     [ObservableProperty] private int selectedRow = -1;

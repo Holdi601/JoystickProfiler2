@@ -238,9 +238,9 @@ public sealed partial class MainWindowViewModel
     {
         if (InstalledGamesForWelcome != null)
             return InstalledGamesForWelcome();
-        List<string> ids = GameInstalls.Where(g => g.Installed && !g.Disabled).Select(g => g.GameId).ToList();
+        List<string> ids = GameInstalls.Where(g => g.Installed && !g.Disabled && !g.Companion).Select(g => g.GameId).ToList();
         if (ids.Count == 0)
-            ids = GameCards.Where(c => c.Installed).Select(c => c.GameId).ToList();
+            ids = GameCards.Where(c => c.Installed && !c.Companion).Select(c => c.GameId).ToList();
         return ids;
     }
 

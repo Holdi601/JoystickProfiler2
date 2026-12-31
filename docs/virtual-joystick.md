@@ -55,6 +55,10 @@ the user's click (vJoy 2.1.9.1, HidHide 1.5.230, ViGEmBus 1.22.0; docs/component
   `--first-device` gives way to it. The Mapping tab shows the vJoy device of every slot ("vJoy 2  JOY_SLIDER2").
   JoyPro's in-game test kit (tools/e2e) uses vJoy device 1; virtual mode and the kit do not run at the same time.
 
+Buttons other programs use (OpenKneeboard, VoiceAttack): no new slot takes a vJoy input they listen to, and a reserved
+physical input is not passed on unless the user allows it ([reserved inputs](reserved-inputs.md)). `vjoy status` has them
+under `ReservedInputs`.
+
 ### Export, import, sync
 
 While a game in virtual mode is exported, imported, scanned or synced (`engine dcs|il2|sc|<game> export|import|scan`,

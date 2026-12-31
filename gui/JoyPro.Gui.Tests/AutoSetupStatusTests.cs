@@ -79,12 +79,13 @@ public sealed class AutoSetupStatusTests
         Assert.True(await WaitAsync(() => engine.SetupCalls == 2 && !vm.AutoSetupPending, 20000), "a device change did not ask again");
 
         // A look that runs while the user leaves the Start page stops (its process ends) and runs on the next visit.
-        engine.SetupDelayMs = 3000;
+        // (long enough that a busy PC cannot miss it: it ends by being cancelled)
+        engine.SetupDelayMs = 120000;
         engine.Statuses["IL2Game"] = "profile";
         vm.RefreshDashboardCommand.Execute(null);
         Assert.True(await WaitAsync(() => engine.SetupRunning, 20000), "the forced look never started");
         vm.CurrentStage = UiStage.Relations;
-        Assert.True(await WaitAsync(() => engine.SetupCancelled == 1 && !vm.AutoSetupPending, 3000), "leaving the Start page did not stop the look");
+        Assert.True(await WaitAsync(() => engine.SetupCancelled == 1 && !vm.AutoSetupPending, 20000), "leaving the Start page did not stop the look");
         Assert.Equal(["IL2Game"], vm.AutoSetupNewGames.Select(g => g.GameId));
         engine.SetupDelayMs = 0;
         vm.CurrentStage = UiStage.Start;

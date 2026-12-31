@@ -41,7 +41,7 @@ namespace JoyPro.Engine
                     continue;
                 Modifier own = InternalDataManagement.AllModifiers.Values.FirstOrDefault(m => m != null && string.Equals(m.device, pad.JoyProName, StringComparison.OrdinalIgnoreCase) &&
                                                                                              string.Equals(m.key, bumper.Input, StringComparison.OrdinalIgnoreCase) && !m.sw);
-                modifiers.Add(own ?? new Modifier { name = "JoyPro Shift " + (modifiers.Count + 1).ToString(CultureInfo.InvariantCulture), device = pad.JoyProName, key = bumper.Input, sw = false });
+                modifiers.Add(own ?? new Modifier { name = NewModifierName("JoyPro Shift " + (modifiers.Count + 1).ToString(CultureInfo.InvariantCulture), modifiers, pad.JoyProName, bumper.Input), device = pad.JoyProName, key = bumper.Input, sw = false });
             }
             return modifiers.Count > 0 ? modifiers : null;
         }

@@ -85,6 +85,10 @@ for". Change a role in its list. The box on the right says in words how JoyPro w
   throttle and the helicopter collective.
 - Rudder pedals JoyPro cannot name show as "Rudder pedals (model unknown)" and still get the rudder.
 - **Wrong device?** under a device: JoyPro took it for the wrong model. Pick the real one.
+- Is only the grip on your base wrong? Press **Wrong device?** and pick your grip: the grips that fit the base are at
+  the top of the list. JoyPro sets the grip and sends no report.
+- Does another program such as OpenKneeboard listen to some of your buttons? Reserve them first in **Settings >
+  Devices** ("Buttons used by other programs"). The wizard then leaves them free.
 - **Detect again** reads the devices again (plug in a device first).
 
 ### 3. Priorities
@@ -240,6 +244,9 @@ start. Changing it here does not change which games JoyPro watches.
 Step 2, **Wrong device?** under a device: JoyPro took it for the wrong model. Search the device list and pick yours;
 JoyPro remembers it for this device and reads the devices again. A short report (USB id, name, inputs, what JoyPro
 guessed and what you picked; nothing else) is kept so a later version recognises the device for everyone.
+
+Is only the grip on your base wrong? Press **Wrong device?** and pick your grip: the grips that fit the base are at
+the top of the list. JoyPro sets the grip and sends no report.
 
 <!-- entry: bind:SwapsGrips -->
 <!-- easy: Tick it only if you change grips between aircraft. -->

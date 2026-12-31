@@ -15,7 +15,9 @@ game config backups. The full story of the modes and what they do in each game i
 :::layer beginner
 ## The page from top to bottom
 
-1. **Check your profile**: **Check now** runs the [[page:flows/check.html|Check]]; its cards appear further down.
+1. **Check your profile**: **Check now** runs the [[page:flows/check.html|Check]]; its cards appear further down. The
+   line under the step counts the same cards, for example "Check done: 0 errors, 12 warnings, 0 notes. 12 buttons
+   used twice — see below.", and says "no problems found" only when the list is empty.
 2. **How JoyPro writes into the games**: four choices (Replace on my devices, Update keep the game's binds, Update my
    profile wins, Only add) and the tick **Also clear my other devices**.
 3. **Export to games**: one card per game with binds in your profile. Tick cards and press **Export ticked games**,
@@ -28,8 +30,9 @@ game config backups. The full story of the modes and what they do in each game i
 
 ![Export > Versions: every export of the profile, with the way back](shot:export-versions)
 
-Below: **Options and paths (for experts)**, then **Problems found by the check**, **Same button used twice** and
-**Game config backups**.
+Below: **Options and paths (for experts)**, then **Problems found by the check**, **Same button used twice** (after a
+check: how many buttons are used twice and how many commands sit on two buttons; the cards to fix them are in the
+check's list) and **Game config backups**.
 :::
 
 :::layer advanced

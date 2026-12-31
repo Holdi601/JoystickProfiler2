@@ -39,6 +39,8 @@ public sealed partial class ReferenceMarker : ObservableObject
     [ObservableProperty] private bool isHighlighted;
     // The bound command(s), one line (from the profile's binds or the user's text).
     [ObservableProperty] private string command = string.Empty;
+    // "reserved for OpenKneeboard": another program listens to one of its inputs (docs/reserved-inputs.md).
+    [ObservableProperty] private string reserved = string.Empty;
     // Placed by the user on this picture (else computed from the schematic).
     [ObservableProperty] private bool isPlaced;
     // Its position on the shown picture is known (JoyPro's drawing, a curated set for this photo, placed by the user):
@@ -88,6 +90,8 @@ public sealed class ReferenceCanvasMarker : ObservableObject, IDevicePartMarker
 
     public string Command => Part.Command;
 
+    public string Reserved => Part.Reserved;
+
     public bool IsSelected => Part.IsSelected;
 
     public double Radius => Math.Max(0.006, Part.Size) * width;
@@ -99,7 +103,8 @@ public sealed class ReferenceCanvasMarker : ObservableObject, IDevicePartMarker
     public bool IsHighlighted => Part.IsHighlighted;
 
     public string Details =>
-        Part.Name + (Part.InputsText.Length > 0 ? "\n" + Part.InputsText : string.Empty) + (Part.Command.Length > 0 ? "\n" + Part.Command : string.Empty);
+        Part.Name + (Part.InputsText.Length > 0 ? "\n" + Part.InputsText : string.Empty) + (Part.Command.Length > 0 ? "\n" + Part.Command : string.Empty) +
+        (Part.Reserved.Length > 0 ? "\n" + Part.Reserved : string.Empty);
 
     public double PictureWidth => width;
 
@@ -127,6 +132,10 @@ public sealed class ReferenceCanvasMarker : ObservableObject, IDevicePartMarker
                 break;
             case nameof(ReferenceMarker.Command):
                 OnPropertyChanged(nameof(Command));
+                OnPropertyChanged(nameof(Details));
+                break;
+            case nameof(ReferenceMarker.Reserved):
+                OnPropertyChanged(nameof(Reserved));
                 OnPropertyChanged(nameof(Details));
                 break;
             default:
@@ -164,6 +173,13 @@ public sealed partial class ReferenceLegendRow : ObservableObject
     public bool IsBound => HasInput && Command.Length > 0;
 
     public bool IsFree => HasInput && Command.Length == 0;
+    // "reserved for OpenKneeboard": another program listens to this input ("" = not reserved).
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsReserved))]
+    private string reserved = string.Empty;
+
+    public bool IsReserved => Reserved.Length > 0;
+
     // Where the part is shown: the pictures that know its position ("Front, Side"), else "not placed yet".
     [ObservableProperty] private string viewText = string.Empty;
 }

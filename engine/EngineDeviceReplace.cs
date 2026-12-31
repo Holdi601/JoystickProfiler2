@@ -70,6 +70,8 @@ namespace JoyPro.Engine
             // Relations already bound to the new input on the new device.
             public List<string> TargetRelations { get; set; }
             public string Note { get; set; }
+            // The program the old input is reserved for (EngineReservedInputs; moves along), empty when it is not.
+            public string Reserved { get; set; }
 
             public bool Mapped { get { return !string.IsNullOrEmpty(NewInput); } }
         }
@@ -97,6 +99,10 @@ namespace JoyPro.Engine
             public int RemovedTargetBinds { get; set; }
             public int MappedInputs { get; set; }
             public int UnmappedInputs { get; set; }
+            // Inputs of the old device reserved for other programs, and whether they go along (not to a vJoy device unless
+            // the user says so: the other program still listens to the physical one).
+            public int ReservedInputs { get; set; }
+            public bool MovesReserved { get; set; }
             public List<ReplaceMapping> Mappings { get; set; }
             public List<string> NewInputs { get; set; }
             public List<string> Steps { get; set; }
@@ -361,6 +367,8 @@ namespace JoyPro.Engine
         internal static void ApplyAutoRemap(AutoRemapEntry entry, GameDeviceDirectory directory)
         {
             ExchangeDeviceReferences(entry.OldDevice, entry.NewDevice);
+            // (the PC's list of reserved inputs stays as it is: this runs by itself, also when a profile opens, and Undo only
+            // brings the profile back; EngineReservedInputs.For finds a device that got a new ID by its name)
             RememberProductGuid(entry.NewDevice, ConnectedDevice(directory, entry.NewDevice));
         }
 
@@ -572,7 +580,7 @@ namespace JoyPro.Engine
             return GameInputTokens.TryParse(input, out parsed) && parsed.Kind == JoyInputKind.Axis;
         }
 
-        internal static ReplacePlan PlanDeviceReplace(string oldDevice, string newDevice, string mode, IDictionary<string, string> overrides, IDictionary<string, string> grips, GameDeviceDirectory directory, List<string> warnings)
+        internal static ReplacePlan PlanDeviceReplace(string oldDevice, string newDevice, string mode, IDictionary<string, string> overrides, IDictionary<string, string> grips, GameDeviceDirectory directory, List<string> warnings, bool withReserved = true)
         {
             ReplacePlan plan = new ReplacePlan { OldDevice = oldDevice, NewDevice = newDevice, RequestedMode = string.IsNullOrWhiteSpace(mode) ? "auto" : mode.Trim().ToLowerInvariant() };
             List<DeviceUse> uses = ProfileDeviceUse();
@@ -633,7 +641,7 @@ namespace JoyPro.Engine
                 ReplaceMapping m;
                 if (!mappings.TryGetValue(input, out m))
                 {
-                    m = new ReplaceMapping { OldInput = input, NewInput = string.Empty, Method = "none", Axis = IsAxisInput(input), Relations = new List<string>(), Modifiers = new List<string>(), TargetRelations = new List<string>(), Note = string.Empty };
+                    m = new ReplaceMapping { OldInput = input, NewInput = string.Empty, Method = "none", Axis = IsAxisInput(input), Relations = new List<string>(), Modifiers = new List<string>(), Reserved = string.Empty, TargetRelations = new List<string>(), Note = string.Empty };
                     m.OldPart = PartName(OldControlOf(oldLayout, input));
                     mappings[input] = m;
                 }
@@ -658,8 +666,24 @@ namespace JoyPro.Engine
                 }
             }
 
+            // Reserved for another program (EngineReservedInputs): the old device's move along, the new device's stay free.
+            // An input that is only reserved comes last: where a part is a guess, a bind has the first choice.
+            Dictionary<string, string> oldReserved = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), newReserved = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (EngineReservedInputs.Item item in EngineReservedInputs.Load(warnings))
+            {
+                if (EngineAircraftGrips.SameDevice(item.Device, oldDevice))
+                    oldReserved[item.Input] = item.Program;
+                else if (EngineAircraftGrips.SameDevice(item.Device, newDevice))
+                    newReserved[item.Input] = item.Program;
+            }
+            if (withReserved)
+            {
+                foreach (KeyValuePair<string, string> item in oldReserved)
+                    mappingOf(item.Key).Reserved = item.Value;
+            }
+
             HashSet<string> taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            List<ReplaceMapping> ordered = mappings.Values.OrderBy(m => m.Axis ? 0 : 1).ThenBy(m => DeviceVocabulary.NaturalKey(m.OldInput), StringComparer.Ordinal).ToList();
+            List<ReplaceMapping> ordered = mappings.Values.OrderBy(m => m.Relations.Count + m.Modifiers.Count > 0 ? 0 : 1).ThenBy(m => m.Axis ? 0 : 1).ThenBy(m => DeviceVocabulary.NaturalKey(m.OldInput), StringComparer.Ordinal).ToList();
             Action<ReplaceMapping, string, string, string> assign = (m, input, method, note) =>
             {
                 m.NewInput = input;
@@ -667,7 +691,12 @@ namespace JoyPro.Engine
                 m.Note = note ?? string.Empty;
                 taken.Add(input);
             };
-            Func<ReplaceMapping, string, bool> fits = (m, input) =>
+            Func<ReplaceMapping, string, string> reservedThere = (m, input) =>
+            {
+                string program;
+                return newReserved.TryGetValue(EngineReservedInputs.Normalize(input), out program) && !string.Equals(program, m.Reserved, StringComparison.OrdinalIgnoreCase) ? program : string.Empty;
+            };
+            Func<ReplaceMapping, string, bool> fits = (m, input) => (newReserved.Count == 0 || reservedThere(m, input).Length == 0) &&
                 !string.IsNullOrEmpty(input) && !taken.Contains(input) && IsAxisInput(input) == m.Axis && (newConnected == null || DeviceHasInput(newConnected, input));
 
             // Yours first (--map OLD=NEW, the preview's choices).
@@ -692,7 +721,7 @@ namespace JoyPro.Engine
                     if (fits(m, m.OldInput))
                         assign(m, m.OldInput, "same input", string.Empty);
                     else
-                        m.Note = "the new device has no " + m.OldInput;
+                        m.Note = reservedThere(m, m.OldInput).Length > 0 ? m.OldInput + " on the new device is reserved for " + EngineReservedInputs.ForText(reservedThere(m, m.OldInput)) : "the new device has no " + m.OldInput;
                 }
             }
             else
@@ -1026,8 +1055,44 @@ namespace JoyPro.Engine
             InternalDataManagement.ResyncRelations();
             InternalDataManagement.RecalcFigures();
             plan.Applied = true;
+            List<string> reservedSteps = MoveReservedInputs(plan, byInput);
             plan.Steps.Add(plan.MovedBinds + " bind(s) moved to " + plan.NewDevice + (plan.KeptOnOld > 0 ? ", " + plan.KeptOnOld + " stay on " + plan.OldDevice : string.Empty) +
                            (plan.RemovedTargetBinds > 0 ? ", " + plan.RemovedTargetBinds + " bind(s) of the new device replaced" : string.Empty) + ".");
+            plan.Steps.AddRange(reservedSteps);
+        }
+
+        // The inputs reserved for other programs go to the matching inputs of the new device; the ones without a match stay
+        // on the old device and are named. (The list belongs to the PC, not to the profile: Undo does not take this back.)
+        private static List<string> MoveReservedInputs(ReplacePlan plan, Dictionary<string, ReplaceMapping> byInput)
+        {
+            List<string> steps = new List<string>();
+            if (!plan.MovesReserved)
+            {
+                if (plan.ReservedInputs > 0)
+                    steps.Add("The buttons reserved for other programs stay on " + ReplaceNameOf(plan.OldDevice) + ": those programs still listen to it.");
+                return steps;
+            }
+            List<ReplaceMapping> reserved = plan.Mappings.Where(m => !string.IsNullOrEmpty(m.Reserved)).ToList();
+            if (reserved.Count == 0)
+                return steps;
+            Dictionary<string, string> map = byInput.Values.GroupBy(m => EngineReservedInputs.Normalize(m.OldInput), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().NewInput, StringComparer.OrdinalIgnoreCase);
+            List<EngineReservedInputs.Item> moved = EngineReservedInputs.Move(plan.OldDevice, plan.NewDevice, input =>
+            {
+                string target;
+                return map.TryGetValue(input, out target) ? target : string.Empty;
+            }, plan.Warnings);
+            foreach (ReplaceMapping m in reserved)
+            {
+                bool done = moved.Any(i => i.Input == EngineReservedInputs.Normalize(m.OldInput));
+                // The profile has OpenKneeboard's bind: an export writes the new button, nothing to choose there.
+                bool inProfile = done && OpenKneeboardReserved.IsBound(m.Reserved, plan.NewDevice, m.NewInput);
+                steps.Add(inProfile
+                    ? "Reserved for " + m.Reserved + ": " + DeviceVocabulary.InputName(m.OldInput) + " -> " + DeviceVocabulary.InputName(m.NewInput) + " of the new device. Export to " + m.Reserved + ", so that it uses the new button."
+                    : done
+                    ? "Reserved for " + EngineReservedInputs.ForText(m.Reserved) + ": " + DeviceVocabulary.InputName(m.OldInput) + " -> " + DeviceVocabulary.InputName(m.NewInput) + " of the new device. Choose the new input in " + (EngineReservedInputs.ForText(m.Reserved) == m.Reserved ? m.Reserved : "the other program") + " too."
+                    : "Reserved for " + EngineReservedInputs.ForText(m.Reserved) + ": " + DeviceVocabulary.InputName(m.OldInput) + " has no matching input on the new device. The reservation stays on " + ReplaceNameOf(plan.OldDevice) + ".");
+            }
+            return steps;
         }
 
         // ---- CLI ---------------------------------------------------------------------------------------------------------
@@ -1045,13 +1110,25 @@ namespace JoyPro.Engine
             if (!dryRun)
             {
                 foreach (AutoRemapEntry entry in result.Remapped)
+                {
                     ApplyAutoRemap(entry, directory);
+                    string left = EngineReservedInputs.AfterRemap(entry.OldDevice, entry.NewDevice);
+                    if (left.Length > 0)
+                        result.Warnings.Add(left);
+                }
                 result.Applied = result.Remapped.Count > 0;
             }
             if (!result.Applied)
                 CommandChangedNothing = true;
             EmitPayload(textOutput ? AutoRemapText(result) : EngineSerialization.ToJson(result), outPath);
             return 0;
+        }
+
+        // Do the inputs reserved for other programs go to the new device? As the user says (--reserved), else yes, but not to
+        // a vJoy device: the other program goes on listening to the physical one.
+        private static bool MovesReservedInputs(string newDevice, string choice)
+        {
+            return choice == null ? !EngineVJoy.IsVJoyName(newDevice) : choice.Trim().ToLowerInvariant() == "move";
         }
 
         // engine devices replace <old> <new> [--mode auto|same|layout] [--map OLD=NEW]... [--merge add|keep|replace]
@@ -1061,6 +1138,9 @@ namespace JoyPro.Engine
             bool dryRun = PopFlag(args, "--dry-run");
             string mode = PopOptionValue(args, "--mode") ?? "auto";
             string merge = PopOptionValue(args, "--merge");
+            string reservedToken = PopOptionValue(args, "--reserved");
+            if (reservedToken != null && reservedToken.Trim().ToLowerInvariant() != "move" && reservedToken.Trim().ToLowerInvariant() != "keep")
+                return Fail("--reserved must be move or keep.");
             string oldToken = PopOptionValue(args, "--old") ?? PopOptionValue(args, "--from");
             string newToken = PopOptionValue(args, "--new") ?? PopOptionValue(args, "--to");
             Dictionary<string, string> overrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1114,7 +1194,10 @@ namespace JoyPro.Engine
             if (ReplaceSameInstance(oldDevice, newDevice))
                 return Fail("The old and the new device are the same device: " + oldDevice + ".");
 
-            ReplacePlan plan = PlanDeviceReplace(oldDevice, newDevice, mode, overrides, grips, directory, warnings);
+            bool moveReserved = MovesReservedInputs(newDevice, reservedToken);
+            ReplacePlan plan = PlanDeviceReplace(oldDevice, newDevice, mode, overrides, grips, directory, warnings, withReserved: moveReserved);
+            plan.MovesReserved = moveReserved;
+            plan.ReservedInputs = EngineReservedInputs.Load(null).Count(i => EngineAircraftGrips.SameDevice(i.Device, oldDevice));
             plan.DryRun = dryRun;
             plan.Merge = merge ?? string.Empty;
             if (!dryRun)
@@ -1162,6 +1245,7 @@ namespace JoyPro.Engine
                 sb.AppendLine("  " + m.OldInput + (m.OldPart.Length > 0 ? " (" + m.OldPart + ")" : string.Empty) + " -> " +
                               (m.Mapped ? m.NewInput + (m.NewPart.Length > 0 ? " (" + m.NewPart + ")" : string.Empty) : "-") +
                               " | " + m.Method + (m.Note.Length > 0 ? ": " + m.Note : string.Empty) +
+                              (m.Reserved.Length > 0 ? " | reserved for " + m.Reserved : string.Empty) +
                               " | " + m.Relations.Count + " relation(s)" + (m.Modifiers.Count > 0 ? ", modifier " + string.Join(", ", m.Modifiers) : string.Empty) +
                               (m.TargetRelations.Count > 0 ? " | already on the new device: " + string.Join(", ", m.TargetRelations) : string.Empty));
             }

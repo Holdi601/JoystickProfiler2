@@ -162,7 +162,7 @@ public sealed class ForwardingTable
             };
             if (slot.Index < 0 || slot.Index >= limit || slot.Target < 0 || slot.Target >= limit)
                 continue;
-            lists[slot.Source].Add(new Slot(kind, (byte)slot.Index, (byte)device, (byte)slot.Target));
+            lists[slot.Source].Add(new Slot(kind, (byte)slot.Index, (byte)device, (byte)slot.Target, slot.Skip));
         }
 
         _bySource = lists.Select(l => l.ToArray()).ToArray();
@@ -225,6 +225,9 @@ public sealed class ForwardingTable
                     break;
                 default:
                     var hat = BinaryPrimitives.ReadUInt32LittleEndian(state.Slice(HatOffset + slot.Index * 4, 4));
+                    // A direction reserved for another program: the hat stays centred.
+                    if (slot.Skip != 0 && hat < 36000 && (slot.Skip & (1 << (int)((hat + 2250) / 4500 % 8))) != 0)
+                        hat = HatCentred;
                     SetHat(ref p, slot.Device, slot.Target, hat);
                     break;
             }
@@ -288,7 +291,7 @@ public sealed class ForwardingTable
         p.SetHat(target, centred ? HatCentred : raw % 36000);
     }
 
-    private readonly record struct Slot(byte Kind, byte Index, byte Device, byte Target);
+    private readonly record struct Slot(byte Kind, byte Index, byte Device, byte Target, int Skip);
 }
 
 /// <summary>The forwarding table as the engine writes it (engine vjoy forwarder-config).</summary>
@@ -355,7 +358,7 @@ public sealed class ForwarderConfig
         if (root.TryGetProperty("slots", out var slots) && slots.ValueKind == JsonValueKind.Array)
         {
             foreach (var slot in slots.EnumerateArray())
-                config.Slots.Add(new ForwarderSlot(Int(slot, "source", -1), Text(slot, "kind"), Int(slot, "index", -1), Int(slot, "device", 0), Int(slot, "target", -1)));
+                config.Slots.Add(new ForwarderSlot(Int(slot, "source", -1), Text(slot, "kind"), Int(slot, "index", -1), Int(slot, "device", 0), Int(slot, "target", -1)) { Skip = Int(slot, "skip", 0) });
         }
 
         if (root.TryGetProperty("functions", out var functions) && functions.ValueKind == JsonValueKind.Array)
@@ -394,7 +397,11 @@ public sealed class ForwarderConfig
 public sealed record ForwarderSource(string Device, string Name, Guid InstanceGuid);
 
 /// <summary>One slot: physical input (kind axis/button/hat, 0-based index) of a source -> vJoy device + 0-based target.</summary>
-public sealed record ForwarderSlot(int Source, string Kind, int Index, int Device, int Target);
+public sealed record ForwarderSlot(int Source, string Kind, int Index, int Device, int Target)
+{
+    /// <summary>Kind "hat": directions not passed on (bit 0 up .. 7 up-left), reserved for another program.</summary>
+    public int Skip { get; init; }
+}
 
 /// <summary>One Xbox slot: physical input of a source -> Xbox control (XB_LX, XB_A, XB_LY+, XB_DPAD ...).</summary>
 public sealed record XboxSlotConfig(int Source, string Kind, int Index, string Target)

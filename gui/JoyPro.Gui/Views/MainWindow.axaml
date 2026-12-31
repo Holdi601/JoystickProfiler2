@@ -888,7 +888,9 @@
                                                                         </Border>
                                                                         <TextBlock Text="{Binding NotInstalledHint}" IsVisible="{Binding NotInstalled}" FontSize="{DynamicResource JP.FontSize.11}" TextWrapping="Wrap" Opacity="0.8"
                                                                                    ToolTip.Tip="{Binding NotInstalledReason}" />
-                                                                        <CheckBox Classes="watchGame" IsChecked="{Binding Watch}" IsEnabled="{Binding CanWatch}" ToolTip.Tip="{Binding WatchTip}"
+                                                                        <TextBlock Text="{l:T 'Runs next to every game'}" IsVisible="{Binding Companion}" FontSize="{DynamicResource JP.FontSize.12}" TextWrapping="Wrap" Opacity="0.8" />
+                                                                        <TextBlock Text="{Binding CompanionNote}" IsVisible="{Binding HasCompanionNote}" FontSize="{DynamicResource JP.FontSize.11}" TextWrapping="Wrap" Opacity="0.8" />
+                                                                        <CheckBox Classes="watchGame" IsVisible="{Binding ShowsWatch}" IsChecked="{Binding Watch}" IsEnabled="{Binding CanWatch}" ToolTip.Tip="{Binding WatchTip}"
                                                                                   ToolTip.ShowOnDisabled="True" Padding="4,0,0,0" MinHeight="0">
                                                                             <TextBlock Text="{l:T 'Watch for changes'}" FontSize="{DynamicResource JP.FontSize.12}" />
                                                                         </CheckBox>
@@ -3620,6 +3622,7 @@
                                                                     </DataTemplate>
                                                                 </ListBox.ItemTemplate>
                                                             </ListBox>
+                                                            <controls:ReserveInputPanel />
                                                             <TextBlock Classes="label" Text="{l:T 'OR PICK ANOTHER RELATION'}" />
                                                             <TextBox Classes="search" Text="{Binding LayoutBindSearch}" Watermark="{l:T 'Search what it should do'}" />
                                                             <ListBox Classes="cards compact" ItemsSource="{Binding LayoutBindCandidates}" SelectedItem="{Binding SelectedLayoutBindCandidate}" MaxHeight="120">
@@ -3659,6 +3662,7 @@
                                                                             <TextBlock Text="{Binding Name}" FontSize="{DynamicResource JP.FontSize.12}" TextTrimming="CharacterEllipsis" />
                                                                             <TextBlock Text="{Binding Command}" FontSize="{DynamicResource JP.FontSize.11.5}" FontWeight="SemiBold" Foreground="{DynamicResource JP.Chip.OkTextBrush}" TextTrimming="CharacterEllipsis" IsVisible="{Binding IsBound}" />
                                                                             <TextBlock Classes="caption" Text="{l:T 'free'}" IsVisible="{Binding IsFree}" />
+                                                                            <TextBlock Text="{Binding Reserved}" IsVisible="{Binding IsReserved}" Classes="warnText" FontSize="{DynamicResource JP.FontSize.11}" TextTrimming="CharacterEllipsis" />
                                                                         </StackPanel>
                                                                     </Grid>
                                                                     </Border>
@@ -3920,6 +3924,7 @@
                                                                   PlaceholderText="{Binding BindInputPlaceholder}"
                                                                   IsEditable="True" />
                                                     </Grid>
+                                                    <TextBlock Classes="warnText" Text="{Binding BindInputReservedText}" IsVisible="{Binding HasBindInputReserved}" TextWrapping="Wrap" />
                                                     <WrapPanel ItemSpacing="8" LineSpacing="8">
                                                         <Button Classes="accent" Command="{Binding SetSelectedBindCommand}" Content="{l:T 'Set Bind'}" />
                                                         <Button Command="{Binding RefreshQuickBindOptionsCommand}" Content="{l:T 'Refresh Options'}" />
@@ -5159,7 +5164,8 @@
                                                                          SheetStyle="{Binding LayoutSheetStyle}"
                                                                          LiveInput="{Binding WorkspaceLiveInput}"
                                                                          RowClicked="LayoutCalloutRowClicked"
-                                                                         RowChangeRequested="LayoutCalloutRowChangeRequested" />
+                                                                         RowChangeRequested="LayoutCalloutRowChangeRequested"
+                                                                         RowReserveRequested="LayoutCalloutRowReserveRequested" />
                                         </Border>
                                         <Border x:Name="DeviceReferenceHost" Classes="canvasHost" IsVisible="{Binding LayoutShowsMarkerCanvas}">
                                             <!-- ShowChrome: no zoom bar or hint without a picture ("Pick a device on the left" lies there; quality gate I10) -->
@@ -5831,6 +5837,7 @@
                                                         <TextBlock Classes="warnText" Text="{l:T 'Nothing yet'}" IsVisible="{Binding !WorkspaceInputIsBound}" />
                                                     </StackPanel>
                                                 </Border>
+                                                <controls:ReserveInputPanel />
 
                                                 <!-- Edit markers -->
                                                 <StackPanel Spacing="8" IsVisible="{Binding IsLayoutFileEditMode}">
@@ -6053,8 +6060,11 @@
                                                             </StackPanel>
                                                             <TextBox Grid.Column="1" Classes="cell" Text="{Binding Name}" Watermark="{l:T 'part'}" ToolTip.Tip="{l:T 'The part\'s name (yours is kept for this model)'}" />
                                                             <TextBox Grid.Row="1" Grid.ColumnSpan="2" Classes="cell" Text="{Binding Command}" Watermark="{l:T 'not bound'}" ToolTip.Tip="{l:T 'What it does: the bind of your profile, or your own text'}" />
-                                                            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="caption" Text="{l:T 'On: {0}', Arg0={Binding ViewText}}"
-                                                                       ToolTip.Tip="{l:T 'The pictures of this device that show the part (its position is known there)'}" />
+                                                            <StackPanel Grid.Row="2" Grid.ColumnSpan="2">
+                                                                <TextBlock Classes="caption" Text="{l:T 'On: {0}', Arg0={Binding ViewText}}"
+                                                                           ToolTip.Tip="{l:T 'The pictures of this device that show the part (its position is known there)'}" />
+                                                                <TextBlock Text="{Binding Reserved}" IsVisible="{Binding IsReserved}" Classes="warnText" FontSize="{DynamicResource JP.FontSize.11}" TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
                                                         </Grid>
                                                         </Border>
                                                     </DataTemplate>
@@ -6070,6 +6080,7 @@
                                                             <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
                                                                 <TextBlock Text="{Binding Command}" FontSize="{DynamicResource JP.FontSize.12.5}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" IsVisible="{Binding IsBound}" />
                                                                 <TextBlock Classes="caption" Text="{l:T 'not bound'}" IsVisible="{Binding !IsBound}" />
+                                                                <TextBlock Text="{Binding Reserved}" IsVisible="{Binding IsReserved}" Classes="warnText" FontSize="{DynamicResource JP.FontSize.11}" TextTrimming="CharacterEllipsis" />
                                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                                     <TextBlock Classes="caption" Text="{Binding KindLabel}" />
                                                                     <TextBlock Classes="caption" Foreground="{DynamicResource JP.Chip.ModifierTextBrush}" Text="{Binding Modifier}" IsVisible="{Binding HasModifier}" />
@@ -6590,6 +6601,7 @@
                                                         <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="3">
                                                             <TextBlock Text="{Binding Name}" FontSize="{DynamicResource JP.FontSize.16}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                             <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Opacity="0.8" />
+                                                            <TextBlock Text="{Binding CompanionNote}" TextWrapping="Wrap" Opacity="0.8" FontSize="{DynamicResource JP.FontSize.12}" IsVisible="{Binding HasCompanionNote}" />
                                                             <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ExportState, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                                                                 <PathIcon Data="{StaticResource Icon.Ok}" Width="16" Height="16" Classes="ok" IsVisible="{Binding ExportSucceeded}" />
                                                                 <PathIcon Data="{StaticResource Icon.Error}" Width="16" Height="16" Classes="error" IsVisible="{Binding ExportFailed}" />
@@ -7872,6 +7884,7 @@
                                                             </StackPanel>
                                                             <TextBlock Text="{Binding Where}" FontSize="{DynamicResource JP.FontSize.12}" TextWrapping="Wrap" Opacity="0.85" />
                                                             <TextBlock Text="{Binding Note}" FontSize="{DynamicResource JP.FontSize.11}" TextWrapping="Wrap" Foreground="{DynamicResource JP.WarnTextBrush}" IsVisible="{Binding HasNote}" />
+                                                            <TextBlock Text="{Binding CompanionNote}" FontSize="{DynamicResource JP.FontSize.11}" TextWrapping="Wrap" IsVisible="{Binding HasCompanionNote}" />
                                                             <TextBlock Text="{Binding ActionsText}" FontSize="{DynamicResource JP.FontSize.11}" TextWrapping="Wrap" Foreground="{DynamicResource JP.WarnTextBrush}" IsVisible="{Binding HasNoActions}"
                                                                        ToolTip.Tip="{l:T 'A game JoyPro knows no action of is not offered on the Start page until its command list exists.'}" />
                                                             <TextBlock Text="{Binding ConfigPaths}" FontSize="{DynamicResource JP.FontSize.11}" TextWrapping="Wrap" Opacity="0.6" ToolTip.Tip="{l:T 'Where the game keeps its controls'}" />
@@ -8695,6 +8708,7 @@
                                             </Grid>
                                         </StackPanel>
                                     </Border>
+                                    <controls:ReservedInputsPanel x:Name="ReservedInputsCard" />
                                     <Expander Header="{l:T 'Device lists and names (for experts)'}" HorizontalAlignment="Stretch">
                                     <StackPanel Spacing="6" Margin="0,6,0,0">
                                     <WrapPanel>

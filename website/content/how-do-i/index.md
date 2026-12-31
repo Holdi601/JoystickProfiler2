@@ -15,6 +15,8 @@ Pick what you want to do. Each page starts with the short way. More details foll
 - [[page:how-do-i/undo-quick-setup.html|Undo the quick setup]]: Get the old buttons back.
 - [[page:how-do-i/where-is-what.html|See what each button does]]: The Where is what? window.
 - [[page:how-do-i/dcs-kneeboard.html|See my binds on the DCS kneeboard]]: A list in the cockpit.
+- [[page:gui/settings.html#buttons-used-by-other-programs|Buttons for OpenKneeboard or VoiceAttack]]: Tell JoyPro which buttons another program uses. It leaves them free. It can read them from the program for you.
+- [[game:openkneeboard|Turn kneeboard pages with your stick]]: JoyPro reads and writes OpenKneeboard's buttons like those of a game.
 - [[page:how-do-i/several-inputs.html|Several buttons for one function]]: Two sticks, and several actions at once.
 - [[page:how-do-i/where-functions-go.html|Where should functions go?]]: The same button everywhere, or like the real aircraft.
 - [[page:how-do-i/head-tracking.html|Head tracking and looking around]]: With or without TrackIR, Tobii or VR.

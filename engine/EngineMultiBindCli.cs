@@ -153,7 +153,7 @@ namespace JoyPro.Engine
             if (ReplaceSameInstance(oldDevice, newDevice))
                 return Fail("Device A and device B are the same device: " + oldDevice + ".");
 
-            ReplacePlan plan = PlanDeviceReplace(oldDevice, newDevice, mode, overrides, grips, directory, warnings);
+            ReplacePlan plan = PlanDeviceReplace(oldDevice, newDevice, mode, overrides, grips, directory, warnings, withReserved: false);
             plan.DryRun = dryRun;
             plan.Merge = merge;
             CopyToDevice(plan, merge, !dryRun);

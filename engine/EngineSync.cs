@@ -709,7 +709,8 @@ namespace JoyPro.Engine
         public static void RecordAfterExport(string gameId, string configPath, List<string> warnings)
         {
             // The statistics count every export (docs/usage-statistics.md).
-            Program.RecordUsageExport(gameId);
+            if (!Games.GameRegistry.IsCompanion(gameId))
+                Program.RecordUsageExport(gameId);
             try
             {
                 SyncGame game;

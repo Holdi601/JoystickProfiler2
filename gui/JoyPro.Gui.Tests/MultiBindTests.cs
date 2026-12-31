@@ -284,6 +284,23 @@ public sealed class MultiBindTests
         });
     }
 
+    // The Layout page frees the input that was picked: a relation's second input goes alone, the first one stays.
+    [Fact]
+    public async Task Layout_FreeingTheSecondInput_KeepsTheFirst()
+    {
+        MultiBindFakeEngine fake = new();
+        MainWindowViewModel vm = await LoadAsync(fake);
+        BindListItem second = vm.AllBoundInputs().Single(b => b.RelationName == "Weapon Release" && b.InputNumber == 2);
+        Assert.True(await vm.AssignInputAsync(second.Device, second.Input, second.ModifiersSummary, "BTN 2", "Weapon Release", MainWindowViewModel.NoRelation));
+        IReadOnlyList<string> remove = fake.Calls.Single(c => AxisTuningTests.Seq(c, "binds", "extra", "remove"));
+        Assert.Equal(["binds", "extra", "remove", "Weapon Release", "2"], remove.SkipWhile(a => a != "binds").Take(5));
+        Assert.DoesNotContain(fake.Calls, c => AxisTuningTests.Seq(c, "binds", "clear"));
+
+        BindListItem first = vm.AllBoundInputs().Single(b => b.RelationName == "Weapon Release" && b.InputNumber == 1);
+        Assert.True(await vm.AssignInputAsync(first.Device, first.Input, first.ModifiersSummary, "BTN 1", "Weapon Release", MainWindowViewModel.NoRelation));
+        Assert.Equal(["binds", "clear", "Weapon Release", "--input-only"], fake.Calls.Single(c => AxisTuningTests.Seq(c, "binds", "clear")).SkipWhile(a => a != "binds").Take(4));
+    }
+
     // The Layout page (picture, tables, bind on the picture) with extra inputs on the stick: the VKB layout of
     // LayoutRedesignRenderTests, Weapon Release also on BTN 6 and Gun Trigger also on BTN 8 with Shift.
     [Fact]

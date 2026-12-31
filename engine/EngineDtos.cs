@@ -22,9 +22,13 @@ namespace JoyPro.Engine
         public string FormatVersion { get; set; }
         public string GeneratedUtc { get; set; }
         public List<EngineBindDto> Binds { get; set; }
+        // Inputs the profile binds for another program (OpenKneeboard): reserved without being on the PC's list
+        // (docs/reserved-inputs.md); only binds list fills it.
+        public List<EngineReservedInputs.ProfileItem> ReservedByProfile { get; set; }
 
         public EngineBindsDocument()
         {
+            ReservedByProfile = new List<EngineReservedInputs.ProfileItem>();
             FormatVersion = "1";
             GeneratedUtc = DateTime.UtcNow.ToString("o");
             Binds = new List<EngineBindDto>();

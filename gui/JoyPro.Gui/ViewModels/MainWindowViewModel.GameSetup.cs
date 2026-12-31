@@ -66,17 +66,19 @@ public sealed partial class MainWindowViewModel
         GameSetupStatus = string.Empty;
         GameSetupItems.Clear();
         // Found games first, then the ones JoyPro did not find; the engine's order within each.
-        foreach (GameInstallItem install in GameInstalls.OrderBy(g => g.Installed || g.Overridden || g.Detected ? 0 : 1))
+        // A program next to the games (OpenKneeboard) is no game to ask about: it is there when it is installed.
+        List<GameInstallItem> installs = GameInstalls.Where(g => !g.Companion).ToList();
+        foreach (GameInstallItem install in installs.OrderBy(g => g.Installed || g.Overridden || g.Detected ? 0 : 1))
             GameSetupItems.Add(new GameSetupItem(install));
 
-        List<GameInstallItem> found = GameInstalls.Where(g => g.Detected).ToList();
-        List<GameInstallItem> linked = GameInstalls.Where(g => g.Overridden).ToList();
-        int notFound = GameInstalls.Count - found.Count - linked.Count;
+        List<GameInstallItem> found = installs.Where(g => g.Detected).ToList();
+        List<GameInstallItem> linked = installs.Where(g => g.Overridden).ToList();
+        int notFound = installs.Count - found.Count - linked.Count;
         List<string> lines = [];
         lines.Add(found.Count == 0
-            ? T("JoyPro did not find any of its {0} games on this PC.", GameInstalls.Count)
+            ? T("JoyPro did not find any of its {0} games on this PC.", installs.Count)
             // A few found games are named; many are only counted (the list below shows each of them).
-            : T("JoyPro found {0} of its {1} games on this PC{2}", found.Count, GameInstalls.Count, (found.Count <= 5 ? ": " + string.Join(", ", found.Select(g => g.Name + " (" + g.Source + ")")) + "." : T(" (listed below, found ones first)."))));
+            : T("JoyPro found {0} of its {1} games on this PC{2}", found.Count, installs.Count, (found.Count <= 5 ? ": " + string.Join(", ", found.Select(g => g.Name + " (" + g.Source + ")")) + "." : T(" (listed below, found ones first)."))));
         if (linked.Count > 0)
             lines.Add(T("Linked by you: {0}.", string.Join(", ", linked.Select(g => g.Name))));
         if (notFound > 0)

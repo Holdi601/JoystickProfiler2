@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using JoyPro.Engine.Games;
 
 namespace JoyPro.Engine
 {
@@ -323,6 +324,7 @@ namespace JoyPro.Engine
             bool literalLeads = !u.Functions.Any(r => !r.Related && !r.Described) || u.Extra.Count > 0;
             string[] distinguishing = DistinguishingWords(words, u);
             LiteralHits(map, LiteralWords(query), wanted, rows, literalLeads || distinguishing.Length > 0);
+            OtherWordHits(map, content.Length > 0 ? content : words, wanted, rows);
             bool keyHit = KeyHits(map, query, wanted, rows);
             FollowDistinguishing(u, distinguishing, rows);
             return keyHit;
@@ -1165,6 +1167,40 @@ namespace JoyPro.Engine
             }
             return found;
         }
+
+        // Actions of a program next to the games (IGameActionWords) by other words for them than their titles, German ones
+        // included: every typed word must be one of the action's. Such a row is kept by the precision rule, and leads when
+        // the query names the program ("Kniebrett heller").
+        private static void OtherWordHits(EngineFunctionMap.Map map, string[] words, Func<EngineRelationSuggest.Command, bool> wanted, Dictionary<string, Row> rows)
+        {
+            // (the index has a program's commands only when it is on this PC: no look at the installations per search)
+            foreach (IGameIntegration game in GameRegistry.Companions)
+            {
+                IGameActionWords other = game as IGameActionWords;
+                if (other == null)
+                    continue;
+                HashSet<string> own = new HashSet<string>(other.OwnWords, StringComparer.Ordinal);
+                string[] typed = words.Where(w => !own.Contains(w) && !GermanFiller.Contains(w)).ToArray();
+                if (typed.Length == 0)
+                    continue;
+                bool named = words.Any(own.Contains);
+                foreach (EngineFunctionMap.Entry entry in map.Entries)
+                {
+                    if (!string.Equals(entry.Command.Game, game.GameId, StringComparison.OrdinalIgnoreCase) || !wanted(entry.Command))
+                        continue;
+                    HashSet<string> known = new HashSet<string>(EngineFunctionMap.Tokenize(other.WordsOf(entry.Command.Id)), StringComparer.Ordinal);
+                    if (!typed.All(known.Contains))
+                        continue;
+                    // Fewer other meanings first: "Kniebrett aus" is Hide before the on/off button.
+                    double fit = 100.0 * typed.Length / Math.Max(1, known.Count);
+                    Row row = Add(rows, entry, (named ? LiteralScore + ExactScore : WordScore + 150) + fit, "Another word for it", "words", null);
+                    row.Key = true;
+                    row.Literal |= named;
+                }
+            }
+        }
+
+        private static readonly HashSet<string> GermanFiller = new HashSet<string>(EngineFunctionMap.Tokenize("der die das den dem des im in auf und zum zur eine einen mein meine"), StringComparer.Ordinal);
 
         // The typed words as they are written in a title: '+' and '-' and brackets are only punctuation here ("TACAN
         // Channel (xx0x) - [Inc]" is "tacan channel xx 0 x inc"), filler words ("the", "of") left out.

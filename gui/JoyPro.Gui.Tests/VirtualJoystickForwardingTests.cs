@@ -108,6 +108,20 @@ public sealed class VirtualJoystickForwardingTests
         Assert.Equal(uint.MaxValue, table.Position(0).bHats);
     }
 
+    // "skip" 16: down is reserved for another program, so the virtual hat stays centred there.
+    [Fact]
+    public void Apply_LeavesOutTheReservedDirectionOfAHat()
+    {
+        ForwardingTable table = new(ForwarderConfig.Parse(Config.Replace("\"kind\":\"hat\",\"index\":0,", "\"kind\":\"hat\",\"index\":0,\"skip\":16,", StringComparison.Ordinal)));
+        byte[] stick = State();
+        foreach ((uint angle, uint shown) in new[] { (0u, 0u), (18000u, uint.MaxValue), (13500u, 13500u), (27000u, 27000u), (18100u, uint.MaxValue), (uint.MaxValue, uint.MaxValue) })
+        {
+            SetHat(stick, 0, angle);
+            table.Apply(0, stick);
+            Assert.Equal(shown, table.Position(0).bHats);
+        }
+    }
+
     [Fact]
     public void Release_LiftsButtonsAndCentresHatsButKeepsAxes()
     {

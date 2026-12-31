@@ -1942,6 +1942,295 @@
     }
    ],
    "vendor": "WINGFLEX"
+  },
+  {
+   "id": "wingflex-ecp32",
+   "name": "WINGFLEX ECP32 ECAM Control Panel",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "vidPids": [],
+    "names": [
+     "WINGFLEX ECP32"
+    ],
+    "note": "Airbus ECAM control panel at 1:1 scale with the SWITCHING panel above it: 22 keys and 6 rotary knobs (four 3-position selectors, two display brightness knobs). Pre-orders since 2026-12-21, shipping from 2026-12-30. Labels read from the maker's front photo; the maker says the controls can be mapped with third-party HID tools. Incomplete: USB VID:PID, USB product name and the button/axis numbering are not published yet (not in the maker's protocol documents on github.com/wingflexsim/DevDocument, not in MobiFlight, as of 2026-12-30), so no inputs are given; whether the brightness knobs report as axes is not confirmed. "
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0802/6266/0351/files/ecp32-png-front-view.png?v=1797036834",
+   "productUrl": "https://www.wingflex.com/pages/ecp32",
+   "sources": [
+    "https://www.wingflex.com/pages/ecp32",
+    "https://www.simflight.com/2026/12/22/wingflex-ecp32-airbus-ecam-panel-preorder/",
+    "https://msfsaddons.com/msfs-hardware/wingflex-ecp32-ecam-control-panel/"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "panel.axis.1",
+     "label": "ECAM UPPER DISPLAY brightness"
+    },
+    {
+     "control": "panel.axis.2",
+     "label": "ECAM LOWER DISPLAY brightness"
+    }
+   ],
+   "controls": [
+    {
+     "control": "panel.button.1",
+     "label": "Blank key 1",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.2",
+     "label": "T.O CONFIG",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.3",
+     "label": "Blank key 2",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.4",
+     "label": "EMER CANC (guarded)",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.5",
+     "label": "ENG",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.6",
+     "label": "BLEED",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.7",
+     "label": "PRESS",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.8",
+     "label": "ELEC",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.9",
+     "label": "HYD",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.10",
+     "label": "FUEL",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.11",
+     "label": "APU",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.12",
+     "label": "COND",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.13",
+     "label": "DOOR",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.14",
+     "label": "WHEEL",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.15",
+     "label": "F/CTL",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.16",
+     "label": "ALL",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.17",
+     "label": "CLR (left)",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.18",
+     "label": "Blank key 3",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.19",
+     "label": "STS",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.20",
+     "label": "RCL",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.21",
+     "label": "Blank key 4",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.22",
+     "label": "CLR (right)",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.23",
+     "label": "ATT HDG - CAPT 3",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.24",
+     "label": "ATT HDG - NORM",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.25",
+     "label": "ATT HDG - F/O 3",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.26",
+     "label": "AIR DATA - CAPT 3",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.27",
+     "label": "AIR DATA - NORM",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.28",
+     "label": "AIR DATA - F/O 3",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.29",
+     "label": "EIS DMC - CAPT 3",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.30",
+     "label": "EIS DMC - NORM",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.31",
+     "label": "EIS DMC - F/O 3",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.32",
+     "label": "ECAM/ND XFR - CAPT",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.33",
+     "label": "ECAM/ND XFR - NORM",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.34",
+     "label": "ECAM/ND XFR - F/O",
+     "type": "momentary"
+    }
+   ],
+   "vendor": "WINGFLEX"
+  },
+  {
+   "id": "wingflex-dpn32",
+   "name": "WINGFLEX DPN32 Gauge Display",
+   "kind": "panel",
+   "hand": "none",
+   "identify": {
+    "vidPids": [],
+    "names": [
+     "WINGFLEX DPN32"
+    ],
+    "note": "12.3-inch Airbus PFD/ND/ECAM display on one USB cable, with a control strip left of the screen: three brightness knobs, PFD/ND XFR and GPWS keys, the CONSOLE/FLOOR switch and four blank keys (shown as DP320 at FlightSimExpo 2026). Pre-orders since 2026-12-21, shipping from 2026-12-30. Labels read from the maker's photo; the maker says buttons and knobs use the standard HID game controller protocol. Incomplete: USB VID:PID, USB product name and the button/axis numbering are not published yet (not in the maker's protocol documents on github.com/wingflexsim/DevDocument, not in MobiFlight, as of 2026-12-30), so no inputs are given; whether the brightness knobs report as axes is not confirmed. "
+   },
+   "image": "https://cdn.shopify.com/s/files/1/0802/6266/0351/files/dpn32-hero.png?v=1797045165",
+   "productUrl": "https://www.wingflex.com/pages/dpn32",
+   "sources": [
+    "https://www.wingflex.com/pages/dpn32",
+    "https://www.simflight.com/2026/12/16/dpn32-wingflex-instrument-display/",
+    "https://msfsaddons.com/msfs-hardware/wingflex-dpn32-gauge-display-screen/"
+   ],
+   "confidence": "low",
+   "incomplete": true,
+   "axes": [
+    {
+     "control": "panel.axis.1",
+     "label": "PFD brightness"
+    },
+    {
+     "control": "panel.axis.2",
+     "label": "ND brightness"
+    },
+    {
+     "control": "panel.axis.3",
+     "label": "TERR brightness"
+    }
+   ],
+   "controls": [
+    {
+     "control": "panel.button.1",
+     "label": "PFD/ND XFR",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.2",
+     "label": "CONSOLE/FLOOR - BRT",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.3",
+     "label": "CONSOLE/FLOOR - DIM",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.4",
+     "label": "CONSOLE/FLOOR - OFF",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.5",
+     "label": "PULL GPWS",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.6",
+     "label": "Blank key 1",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.7",
+     "label": "Blank key 2",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.8",
+     "label": "Blank key 3",
+     "type": "momentary"
+    },
+    {
+     "control": "panel.button.9",
+     "label": "Blank key 4",
+     "type": "momentary"
+    }
+   ],
+   "vendor": "WINGFLEX"
   }
  ]
 }

@@ -24,6 +24,9 @@ public interface IDeviceMarker
     // What the input does (the bound relation), "" when nothing is bound.
     string Command { get; }
 
+    // "reserved for OpenKneeboard" when another program listens to it, else "".
+    string Reserved => string.Empty;
+
     bool IsSelected { get; }
 }
 

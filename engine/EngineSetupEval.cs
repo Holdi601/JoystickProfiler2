@@ -2292,6 +2292,8 @@ namespace JoyPro.Engine
                 Console.WriteLine(SetupEvalUsage);
                 return 0;
             }
+            // (the inputs reserved on this PC say nothing about the planner)
+            EngineReservedInputs.Off = true;
             int random = PopOptionInt(args, "--random", 20);
             // --random-pool <ids|@file>: the random setups are built around these catalog devices (one each, then again).
             string poolText = PopOptionValue(args, "--random-pool");

@@ -72,6 +72,8 @@ namespace JoyPro.Engine
     {
         public List<EngineInputConflict> InputConflicts { get; set; } = new List<EngineInputConflict>();
         public List<EngineActionConflict> ActionConflicts { get; set; } = new List<EngineActionConflict>();
+        // Reserved for another program (OpenKneeboard, VoiceAttack ...) and used by the profile (EngineReservedInputs).
+        public List<EngineReservedInputs.Use> ReservedInputs { get; set; } = new List<EngineReservedInputs.Use>();
         public List<EngineDuplicatePlaneName> PlaneNames { get; set; } = new List<EngineDuplicatePlaneName>();
         public int Changed { get; set; }
         public int KeptCount { get; set; }
@@ -88,7 +90,8 @@ namespace JoyPro.Engine
         internal static bool IsConflictEntry(string entry)
         {
             string e = entry ?? string.Empty;
-            return e.StartsWith(InputPrefix, StringComparison.OrdinalIgnoreCase) || e.StartsWith(ActionPrefix, StringComparison.OrdinalIgnoreCase);
+            return e.StartsWith(InputPrefix, StringComparison.OrdinalIgnoreCase) || e.StartsWith(ActionPrefix, StringComparison.OrdinalIgnoreCase) ||
+                   e.StartsWith(EngineIgnoredWarnings.ReservedPrefix, StringComparison.OrdinalIgnoreCase);
         }
 
         private static string Game(string game)
@@ -446,6 +449,12 @@ namespace JoyPro.Engine
             foreach (EngineActionConflict c in result.ActionConflicts)
                 sb.AppendLine("  - '" + c.Relation + "' " + c.Game + " " + c.Plane + ": " + string.Join(", ", c.Actions.Select(a => a.Title.Length > 0 ? a.Title : a.Id)) +
                               (c.Kept ? " [ignored]" : c.ShownAgain ? " [shown again" + (c.NowAlsoIn.Count > 0 ? ", now also " + string.Join(", ", c.Actions.Where(a => c.NowAlsoIn.Contains(a.Id)).Select(a => a.Title.Length > 0 ? a.Title : a.Id)) : string.Empty) + "]" : string.Empty));
+            if (result.ReservedInputs.Count > 0)
+            {
+                sb.AppendLine("Inputs reserved for other programs: " + result.ReservedInputs.Count.ToString(CultureInfo.InvariantCulture));
+                foreach (EngineReservedInputs.Use use in result.ReservedInputs)
+                    sb.AppendLine("  - " + use.Message + (use.Kept ? " [ignored]" : use.ShownAgain ? " [shown again" + (use.NowAlsoIn.Count > 0 ? ", now also " + string.Join(", ", use.NowAlsoIn) : string.Empty) + "]" : string.Empty));
+            }
             if (result.KeptCount > 0)
                 sb.AppendLine("Ignored: " + result.KeptCount.ToString(CultureInfo.InvariantCulture));
             if (result.Changed > 0)

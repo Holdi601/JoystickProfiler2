@@ -133,6 +133,9 @@ namespace JoyPro.Engine
                 Places = w => RegistryFolders(@"SOFTWARE\Lockheed Martin\Prepar3D v5", "SetupPath") },
             new Spec { GameId = "P3D6", FolderNames = new[] { @"Prepar3D v6", @"Lockheed Martin\Prepar3D v6" }, Name = "Prepar3D v6", Markers = new[] { "Prepar3D.exe" }, UninstallNames = new[] { "Lockheed Martin Prepar3D v6", "Prepar3D v6" },
                 Places = w => RegistryFolders(@"SOFTWARE\Lockheed Martin\Prepar3D v6", "SetupPath") },
+            // A program next to the games (IGameCompanion): docs/games/openkneeboard.md.
+            new Spec { GameId = "OpenKneeboard", Name = "OpenKneeboard", Markers = new[] { @"bin\OpenKneeboardApp.exe", "OpenKneeboardApp.exe" }, UninstallNames = new[] { "OpenKneeboard" },
+                Places = w => Existing(Path.Combine(ProgramFiles(), "OpenKneeboard")) },
         };
 
         // Games that keep their controls inside the installation: their config location follows the installation folder
@@ -147,6 +150,12 @@ namespace JoyPro.Engine
         public static IEnumerable<string> GameIds
         {
             get { return Specs.Select(s => s.GameId); }
+        }
+
+        // Without the programs next to the games (GameRegistry.Companions): what counts flights and hours.
+        public static IEnumerable<string> GamesOnly
+        {
+            get { return GameIds.Where(id => !GameRegistry.IsCompanion(id)); }
         }
 
         // The game's Steam app ids (empty when it is not on Steam or unknown).
@@ -232,6 +241,7 @@ namespace JoyPro.Engine
                 install.Note = "JoyPro does not know this game.";
                 return install;
             }
+            install.Companion = GameRegistry.IsCompanion(gameId);
             install.Markers = spec.Markers.ToList();
             install.FolderNames = HandInstallNames(spec).ToList();
             install.ConfigInInstallation = ConfigInInstallation.Contains(spec.GameId);
@@ -1105,6 +1115,8 @@ namespace JoyPro.Engine
         // How many actions JoyPro knows for the game on this PC (its command list, or JoyPro's own table; DCS: the
         // aircraft lists, IL-2 / Star Citizen: 1 when the list is there). -1 = not counted (engine games installs counts).
         public int Actions { get; set; }
+        // A program that runs next to every game (OpenKneeboard), not a game.
+        public bool Companion { get; set; }
         // Why there are none (empty when there are).
         public string ActionsNote { get; set; }
 

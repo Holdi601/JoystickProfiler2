@@ -34,6 +34,9 @@ the earlier result.
 
 ## How functions are placed
 
+Inputs reserved for another program (OpenKneeboard, VoiceAttack ...) stay free, also as a modifier or mode switch
+([reserved inputs](reserved-inputs.md)).
+
 1. **Your own layout first.** With `--overwrite`, every relation goes back on the control it had before (same
    product, same input, same shift state), also after Windows gave the device a new id. `--no-style` ignores it.
 2. **Strong matches.** A function goes to its own position: TMS forward on the TMS hat, pickle on the weapon release, gear

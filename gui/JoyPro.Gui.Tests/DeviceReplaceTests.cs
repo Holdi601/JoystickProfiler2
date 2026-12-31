@@ -109,6 +109,29 @@ public sealed class DeviceReplaceTests
         Assert.Equal("4 bind(s) of CLSE Joystick VPC V.F.X F14 DirectX moved to VPforce Rhino FFB Joystick. 1 stay on CLSE Joystick VPC V.F.X F14 DirectX (no matching input).", vm.DeviceRemapNoticeTitle);
     }
 
+    // Buttons reserved for other programs: the box starts as the engine plans it, and the user's choice is what is sent.
+    [Theory]
+    [InlineData(0, true, null)]
+    [InlineData(2, true, "move")]
+    [InlineData(1, false, "keep")]
+    public async Task ReplaceWindow_AsksAboutReservedButtons(int count, bool moves, string? sent)
+    {
+        ReplaceFakeEngine fake = new() { Reserved = count, MovesReserved = moves };
+        MainWindowViewModel vm = CreateVm(fake);
+        vm.ProfilePath = TempProfile();
+        await vm.PrepareReplaceDeviceAsync(OldStick, NewStick);
+        Assert.Equal(count > 0, vm.ReplaceHasReserved);
+        Assert.Equal(moves, vm.ReplaceMovesReserved);
+        if (count > 0)
+            Assert.Equal(count == 1 ? "Move the reservation of 1 button for another program too" : "Move the reservations of 2 buttons for other programs too", vm.ReplaceReservedText);
+        fake.Calls.Clear();
+        Assert.True(await vm.ApplyReplaceDeviceAsync());
+        IReadOnlyList<string> apply = Assert.Single(fake.Calls, c => NoviceGuiTests.Seq(c, "devices", "replace"));
+        Assert.Equal(sent != null, apply.Contains("--reserved"));
+        if (sent != null)
+            Assert.True(NoviceGuiTests.Seq(apply, "--reserved", sent));
+    }
+
     [Fact]
     public async Task ReplaceWindow_FailedApply_KeepsTheWindowAndSaysWhy()
     {
@@ -157,6 +180,10 @@ public sealed class DeviceReplaceTests
 
         public bool FailApply { get; set; }
 
+        public int Reserved { get; set; }
+
+        public bool MovesReserved { get; set; }
+
         public Task<EngineCommandResult> RunAsync(string engineExePath, IReadOnlyList<string> arguments, CancellationToken cancellationToken = default)
         {
             lock (Calls)
@@ -187,7 +214,7 @@ public sealed class DeviceReplaceTests
                 bool dry = args.Contains("--dry-run");
                 return "{\"OldDevice\":\"" + OldStick + "\",\"NewDevice\":\"" + NewStick + "\",\"RequestedMode\":\"auto\",\"Mode\":\"layout\"," +
                        "\"ModeReason\":\"a different device: inputs are mapped by their part on the device\",\"OldModel\":\"generic layout (stick)\",\"NewModel\":\"VPforce Rhino\"," +
-                       "\"OldConnected\":false,\"NewConnected\":true,\"OldBinds\":5,\"OldModifiers\":0,\"TargetBinds\":2,\"NeedsMergeChoice\":true,\"Merge\":\"\",\"DryRun\":" + (dry ? "true" : "false") +
+                       "\"OldConnected\":false,\"NewConnected\":true,\"OldBinds\":5,\"OldModifiers\":0,\"TargetBinds\":2,\"ReservedInputs\":" + Reserved + ",\"MovesReserved\":" + (MovesReserved ? "true" : "false") + ",\"NeedsMergeChoice\":true,\"Merge\":\"\",\"DryRun\":" + (dry ? "true" : "false") +
                        ",\"Applied\":" + (dry ? "false" : "true") + ",\"MovedBinds\":" + (dry ? 0 : 4) + ",\"KeptOnOld\":" + (dry ? 0 : 1) + ",\"RemovedTargetBinds\":0,\"MappedInputs\":2,\"UnmappedInputs\":1," +
                        "\"Mappings\":[" +
                        "{\"OldInput\":\"JOY_X\",\"NewInput\":\"JOY_X\",\"OldPart\":\"Stick (roll / pitch)\",\"NewPart\":\"Stick (roll / pitch)\",\"Method\":\"same part\",\"Axis\":true,\"Relations\":[\"Roll\",\"HCU_X\",\"SPACE_STRAFE_HOR\"],\"Modifiers\":[],\"TargetRelations\":[],\"Note\":\"\",\"Mapped\":true}," +

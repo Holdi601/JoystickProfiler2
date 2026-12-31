@@ -474,6 +474,28 @@ namespace JoyPro.Engine.Games
         string ResolveConfigPath(string path);
     }
 
+    // A program that runs next to every game (OpenKneeboard), not a game: JoyPro imports, binds and exports its buttons,
+    // but it is no game to fly, watch, count or set up (GameRegistry.All).
+    internal interface IGameCompanion
+    {
+    }
+
+    // Words a player would type for an action besides its title, English and German, separated by spaces: the search finds
+    // the action when every typed word is one of them (EngineRelationSearch.OtherWordHits).
+    internal interface IGameActionWords
+    {
+        string WordsOf(string actionId);
+        // Words that name the program itself ("kneeboard"): with one of them the action leads the results.
+        IEnumerable<string> OwnWords { get; }
+    }
+
+    // What the user should know about the control file JoyPro picked (OpenKneeboard: which of its profiles), shown with the
+    // installation (engine games installs, Settings > Games); empty when there is nothing to say.
+    internal interface IGameConfigNote
+    {
+        string ConfigNote();
+    }
+
     internal interface IGameIntegration
     {
         // Value of RelationItem.Game and of the plane key for this game.

@@ -21,6 +21,9 @@ device in its place.
 JoyPro shows the wrong model? Press **Wrong device?** on the device's card (on the Start page under **Picture and
 model**) and pick the real one from the list. JoyPro remembers it.
 
+Is only the grip on your base wrong? Press **Wrong device?** and pick your grip: the grips that fit the base are at
+the top of the list. JoyPro sets the grip and sends no report.
+
 Some products report the same name and USB id, for example the WinCtrl F/A-18 UFC1 + HUD1 and the CarrierAce
 UFC 2.0 + HUD, or a MOZA MTP throttle with the MTLP panel on the AB9's port. JoyPro then asks once which one you have (the
 orange **Which model?** on the device card).

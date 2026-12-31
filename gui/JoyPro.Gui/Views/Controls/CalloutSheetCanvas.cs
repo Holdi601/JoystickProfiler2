@@ -125,6 +125,9 @@ public sealed class CalloutSheetCanvas : Control
     // Right-click > Change...: the host opens the bind panel on that input.
     public event EventHandler<(string Input, bool Modifier)>? RowChangeRequested;
 
+    // Right-click > Reserve for another program...
+    public event EventHandler<string>? RowReserveRequested;
+
     // The sheet's font: Bahnschrift SemiCondensed, then the language's fallbacks (CJK of the language, symbols).
     private static FontFamily SheetFont => SheetFonts.Get("Bahnschrift SemiCondensed, Bahnschrift, Segoe UI, ");
     private readonly SchematicPainter schematicPainter = new();
@@ -559,6 +562,9 @@ public sealed class CalloutSheetCanvas : Control
                 context.DrawRectangle(new Pen(new SolidColorBrush(Color.Parse("#F59E0B")), Math.Max(1.5, rh * 0.06)), full);
             }
             string main = vm.RowText(table, row, 0);
+            string reserved = vm.ReservedText(row);
+            if (reserved.Length > 0)
+                context.DrawRectangle(new SolidColorBrush(Color.Parse("#F59E0B")), null, new Rect(cell.X, cell.Y + rh * 0.08, Math.Max(2, rh * 0.09), rh * 0.84));
             if (table.IsGrid)
             {
                 // A key's cell holds its lines (a switch's up and down), parted faintly.
@@ -586,6 +592,8 @@ public sealed class CalloutSheetCanvas : Control
                 // (2.7.7) a key whose input number is not known says so, like a list row without an input
                 if (main.Length == 0 && row.NoNumber)
                     DrawText(context, T("not mapped: click to map it"), regular, sheet.RowHeight * 0.38, faint, new Rect(cell.X + rh * 0.2 + labelWidth, cell.Y, cell.Width - labelWidth - rh * 0.3, rh));
+                else if (main.Length == 0 && reserved.Length > 0)
+                    DrawText(context, reserved, regular, sheet.RowHeight * 0.38, faint, new Rect(cell.X + rh * 0.2 + labelWidth, cell.Y, cell.Width - labelWidth - rh * 0.3, rh));
                 else
                     DrawText(context, main, regular, sheet.RowHeight * RowText(0.5), text, new Rect(cell.X + rh * 0.2 + labelWidth, cell.Y, cell.Width - labelWidth - rh * 0.3, rh));
                 continue;
@@ -601,6 +609,13 @@ public sealed class CalloutSheetCanvas : Control
                 double tagWidth = Math.Min(textRect.Width * 0.45, TextWidth(tag, regular, sheet.RowHeight * 0.34) + rh * 0.15);
                 DrawText(context, tag, regular, sheet.RowHeight * 0.34, faint, new Rect(textRect.Right - tagWidth, cell.Y, tagWidth, rh));
                 textRect = new Rect(textRect.X, textRect.Y, Math.Max(0, textRect.Width - tagWidth), textRect.Height);
+            }
+            // Another program listens to it: "reserved for OpenKneeboard" at the cell's end.
+            if (reserved.Length > 0)
+            {
+                double reservedWidth = Math.Min(textRect.Width * (main.Length > 0 ? 0.5 : 0.8), TextWidth(reserved, regular, sheet.RowHeight * 0.34) + rh * 0.15);
+                DrawText(context, reserved, regular, sheet.RowHeight * 0.34, faint, new Rect(textRect.Right - reservedWidth, cell.Y, reservedWidth, rh));
+                textRect = new Rect(textRect.X, textRect.Y, Math.Max(0, textRect.Width - reservedWidth), textRect.Height);
             }
             if (main.Length > 0)
                 DrawText(context, main, regular, sheet.RowHeight * RowText(0.5), text, textRect);
@@ -1013,7 +1028,10 @@ public sealed class CalloutSheetCanvas : Control
         if (this.TryFindResource("Icon.Delete", out object? bin) && bin is Geometry geometry)
             clear.Icon = new PathIcon { Data = geometry, Width = 14, Height = 14 };
         clear.Click += (_, _) => vm.ClearRow(table, row, column);
-        ContextMenu menu = new() { ItemsSource = new[] { change, clear } };
+        // Another program listens to it (OpenKneeboard, VoiceAttack ...): the side panel asks which one.
+        MenuItem reserve = new() { Header = vm.ReservedText(target).Length > 0 ? T("Change the reservation...") : T("Reserve for another program...") };
+        reserve.Click += (_, _) => RowReserveRequested?.Invoke(this, target.Input);
+        ContextMenu menu = new() { ItemsSource = new[] { change, clear, reserve } };
         menu.Open(this);
     }
 

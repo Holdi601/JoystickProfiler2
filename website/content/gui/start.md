@@ -353,6 +353,9 @@ it. Settings > Devices always shows the picture options.
 for the wrong model. Search the device list and pick yours; JoyPro remembers it for this device and shows the card again. A short report (USB id, name, inputs, what JoyPro
 guessed and what you picked; nothing else) is kept so a later version recognises the device for everyone.
 
+Is only the grip on your base wrong? Press **Wrong device?** and pick your grip: the grips that fit the base are at
+the top of the list. JoyPro sets the grip and sends no report.
+
 <!-- entry: ShowOldDevicesCommand -->
 **More in your binds, not connected: n** (below the device cards): your binds still use these devices, but they are not
 plugged in now (an old stick, a device you sold, an unplugged panel). The line opens Settings > Devices with their group

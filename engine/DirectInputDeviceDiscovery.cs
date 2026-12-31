@@ -14,6 +14,13 @@ namespace JoyPro
         private static readonly EnumDevicesCallback DeviceEnumCallback = EnumDevicesCallbackImpl;
         private static readonly IntPtr DeviceEnumCallbackPtr = Marshal.GetFunctionPointerForDelegate(DeviceEnumCallback);
 
+        // Tests: no controller of this PC is listed or opened (docs/testing.md "Test sandbox"). Hundreds of engine starts
+        // would otherwise open every joystick driver, vJoy's too.
+        internal static bool NoControllers
+        {
+            get { return Environment.GetEnvironmentVariable("JOYPRO_TEST_NO_CONTROLLERS") == "1"; }
+        }
+
         public static List<string> EnumerateConnectedDevices(List<string> warnings)
         {
             HashSet<string> output = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -207,6 +214,8 @@ namespace JoyPro
             List<DirectInputDeviceInfo> output = new List<DirectInputDeviceInfo>();
             IDirectInput8W directInput = null;
             GCHandle stateHandle = default(GCHandle);
+            if (NoControllers)
+                return output;
 
             try
             {

@@ -421,6 +421,11 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine p3d6 import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>]   (--ignore-device(s): the binds of these devices are left out)
   engine p3d6 export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (flight only: clean takes over the devices it writes, nuke clears unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
   engine p3d6 refresh-db [<source-path>] [--path <source-path>] [--dry-run]   (reads the installed game or <source-path> and adds its new actions to the catalog, the known ones stay; writes it only when it changes)
+  engine openkneeboard paths
+  engine openkneeboard catalog
+  engine openkneeboard scan [<config-path>] [--path <config-path>] [--ignore-device <name>] [--ignore-devices <csv>]
+  engine openkneeboard import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>]   (--ignore-device(s): the binds of these devices are left out)
+  engine openkneeboard export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)
   engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--layout-map <joystick>@<aircraft>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; <joystick>@<aircraft> = the layout of the grip that aircraft is flown with on a grip-taking base; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)
   engine layout callouts (--model <catalog id> | --layout <device-layout.json>) [--picture <file>] [--schematic] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>] [--arrange] [--device <name>] [--game <name> --plane <name>] [--sample] [--png <file>] [--light] [--print-width <px>] [--save <file.json>] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>]   (tables around the device picture with orthogonal lines; exit code 1 when the sheet check finds problems, the picture and file are written all the same; --check-all [query] checks every model)
   engine layout kneeboard [--target dcs|folder] [--saved-games <folder>] [--folder <folder>] [--game <name>] [--plane <name>] [--planes <csv>] [--include-easy] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<layout file>] [--layout-map <joystick>@<aircraft>=<layout file>] [--postfix <text>] [--size <px>] [--page list|portrait|original] [--picture top|none] [--combine true|false] [--style dark|light] [--remove-old] [--dry-run] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--drawing-style lines|cel] [--drawing-preset <p>] [--drawing-ink|--drawing-paper|--drawing-accent <#RRGGBB>]   (kneeboard pages of each aircraft, by default a list of the bound controls in large text grouped by control (more pages when needed: _p2), with the device picture at the top; portrait|original: the cheat sheet picture. DCS <Saved Games>\DCS*\Kneeboard\<aircraft>\JoyPro_<aircraft>_<device>.png, also read by OpenKneeboard; --target folder: <folder>\<game>\<aircraft>\; default: every aircraft the devices have binds in; only JoyPro's own pictures are written or replaced, other files stay untouched)
@@ -434,8 +439,12 @@ engine profile save "C:\profiles\my_setup.pr0file"
   engine devices list [--connected] [--profile-devices]
   engine devices inputs [--include-off]   (aliases: catalog, input-catalog)
   engine devices exchange <old-device> <new-device> [--old <name>] [--new <name>] [--confirm true|false]   (alias: swap; renames the device, inputs stay)
-  engine devices replace <old-device> <new-device> [--old <name>] [--new <name>] [--mode auto|same|layout] [--map OLD=NEW]... [--merge add|keep|replace] [--grip <device>=<grip id>]... [--dry-run]   (moves binds and modifiers input by input: same = the same input ids, layout = by the part on the device (device catalog), auto = same for the same product, else layout; --merge where the new device already has a bind on the input: add = both stay (default), keep = the new device's bind wins, replace = the old device's bind wins; --old/--from and --new/--to name the devices instead of the positions; --dry-run previews)
+  engine devices replace <old-device> <new-device> [--old <name>] [--new <name>] [--mode auto|same|layout] [--map OLD=NEW]... [--merge add|keep|replace] [--grip <device>=<grip id>]... [--reserved move|keep] [--dry-run]   (moves binds and modifiers input by input: same = the same input ids, layout = by the part on the device (device catalog), auto = same for the same product, else layout; --merge where the new device already has a bind on the input: add = both stay (default), keep = the new device's bind wins, replace = the old device's bind wins; --old/--from and --new/--to name the devices instead of the positions; --reserved: the inputs reserved for other programs go along (default) or stay on the old device (default when the new one is a vJoy device); --dry-run previews)
   engine devices copy-to <device-A> <device-B> [--mode auto|same|layout] [--map OLD=NEW]... [--grip <device>=<grip id>]... [--merge skip|add] [--dry-run]   (not with --multi-bind off: every bind of A gets the matching input of B as one more input of the same relation, matched like devices replace; A keeps its binds; an input of B another relation uses is left out unless --merge add; --dry-run previews; one undo step)
+  engine devices reserve [list] [--device <device>]   (alias: reserved; the inputs reserved for other programs, e.g. OpenKneeboard or VoiceAttack: this PC's list for every profile, with what the loaded profile uses there)
+  engine devices reserve set <device> <input> [--program <name>] [--action <text>] [--forward on|off]   (<input>: JOY_BTN17 or 17, JOY_BTN_POV1_U, JOY_X; --program: the other program, default "Other program"; again with another name renames it; --action: what the program does with it; --forward on: the virtual joystick passes the input on all the same. Auto Assign, the Setup wizard and everything else that picks inputs leaves it free, also as a modifier; binding it by hand works and profile validate warns)
+  engine devices reserve import openkneeboard|voiceattack [--file <path>] [--joystick <n>=<device>]... [--take <device>§<input>]... [--take-all]   (reads the buttons the program listens to from its own file, without changing it, and lists them; only --take and --take-all reserve something. Without --file the program's own file on this PC; --joystick: which device is VoiceAttack's joystick n, when its settings do not say)
+  engine devices reserve remove <device> (<input> | --all)   (the input is free again; the profile is not changed)
   engine devices auto-remap [--dry-run]   (alias: remap; a profile device that is not connected gets the connected device of the same product with a new GUID)
   engine devices remove <device-name> [--device <name>]... [--devices <a,b>] [--confirm true|false]   (aliases: purge, clear; several devices: one history step)
   engine devices grips [list] | set <device> --aircraft <aircraft|*> --grip <grip id> | clear <device> [--aircraft <aircraft|*>] | swap <device> on|off   (the grip per aircraft on a grip-taking base, kept in the profile; * = every aircraft, do not ask again; swap off: one grip for every aircraft, its grips per aircraft are forgotten)
@@ -5872,6 +5881,89 @@ Examples:
 engine p3d6 refresh-db --text
 ```
 
+### `engine openkneeboard paths`
+What it does: Lists where JoyPro looks for this game's controls on this machine: files, folders or registry keys (your config location from games config set first). A file the game has not written yet can be listed (e.g. Arma Reforger's JoyPro.conf, Project Wingman's Input.ini).
+
+Arguments and example values:
+- No command-specific arguments.
+
+Examples:
+```powershell
+engine openkneeboard paths --text
+```
+
+### `engine openkneeboard catalog`
+What it does: Lists every action of JoyPro's command list of this game with its kind and category: <data>\GameData\DB\<Game>\actions.tsv, else the program folder's DB\<Game>.
+
+Arguments and example values:
+- No command-specific arguments.
+
+Examples:
+```powershell
+engine openkneeboard catalog --text
+```
+
+### `engine openkneeboard scan [<config-path>] [--path <config-path>] [--ignore-device <name>] [--ignore-devices <csv>]`
+What it does: Reads the game's controls (its control file or folder, or registry values for Nuclear Option and Tiny Combat Arena; Ace Combat 8 stores none) and shows the joystick binds, without changing the profile. Without a command list yet (fresh install) it first builds the list from the game and saves it.
+
+Arguments and example values:
+- `<config-path>`: The game's controls: its control file or folder, or a registry key for the games that keep them there. Optional: by default the one engine openkneeboard paths lists first.
+- `--path`: Optional explicit path override. Use when you prefer option form over positional path.
+- `--ignore-device`: Leave the binds of this device out (one per flag; a name without {GUID} means every device of that name). Example: --ignore-device 'vJoy Device'.
+- `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
+- `--ignore-devices`: Leave the binds of these devices out (separated by commas, | or ;). Example: --ignore-devices 'vJoy Device,Old Pedals'.
+- `<csv>`: Comma-separated values. Example: 0.1,0.2,0.3 or VKB,LEFT VPC Throttle.
+
+How arguments interact:
+- --ignore-device / --ignore-devices leave the binds of those devices out of the scan or import (the result names how many).
+
+Examples:
+```powershell
+engine openkneeboard scan --text
+```
+
+### `engine openkneeboard import [<config-path>] [--path <config-path>] [--replace] [--include-keyboard] [--ignore-device <name>] [--ignore-devices <csv>]   (--ignore-device(s): the binds of these devices are left out)`
+What it does: Imports the game's joystick binds into the loaded profile (merged by default; --replace starts from an empty relation list). Without a command list yet it first builds the list from the game.
+
+Arguments and example values:
+- `<config-path>`: The game's controls: its control file or folder, or a registry key for the games that keep them there. Optional: by default the one engine openkneeboard paths lists first.
+- `--path`: Optional explicit path override. Use when you prefer option form over positional path.
+- `--replace`: For game import: start from an empty relation list instead of merging into the loaded profile.
+- `--include-keyboard`: Command argument. See examples for typical values.
+- `--ignore-device`: Leave the binds of this device out (one per flag; a name without {GUID} means every device of that name). Example: --ignore-device 'vJoy Device'.
+- `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
+- `--ignore-devices`: Leave the binds of these devices out (separated by commas, | or ;). Example: --ignore-devices 'vJoy Device,Old Pedals'.
+- `<csv>`: Comma-separated values. Example: 0.1,0.2,0.3 or VKB,LEFT VPC Throttle.
+
+How arguments interact:
+- --ignore-device / --ignore-devices leave the binds of those devices out of the scan or import (the result names how many).
+
+Examples:
+```powershell
+engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' openkneeboard import --text
+```
+
+### `engine openkneeboard export [<config-path>] [--path <config-path>] [--mode clean|add|merge|merge-overwrite] [--dry-run] [--include-keyboard] [--nuke-untouched-devices] [--ignore-device <name>] [--ignore-devices <csv>]   (only aircraft/helicopter actions: clean and nuke release those on the written / unused devices; --ignore-device(s) and --vjoy-tunnel devices are never cleared)`
+What it does: Writes the profile's binds for this game. Only the flight actions JoyPro manages are changed, the game must be closed, and the game's files are backed up first (engine backups). Without a command list yet it first builds the list from the game.
+
+Arguments and example values:
+- `<config-path>`: The game's controls: its control file or folder, or a registry key for the games that keep them there. Optional: by default the one engine openkneeboard paths lists first.
+- `--path`: Optional explicit path override. Use when you prefer option form over positional path.
+- `--mode`: Export mode for DCS/IL2 export commands: clean, add, merge, merge-overwrite.
+- `--dry-run`: Report what the export would write; the game's files are not changed.
+- `--include-keyboard`: Command argument. See examples for typical values.
+- `--nuke-untouched-devices`: DCS export only: delete untouched device .diff.lua/.jp files under Config\\Input (true/false).
+- `--ignore-device`: Exclude one device per flag. Example: --ignore-device Keyboard.
+- `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
+- `--ignore-devices`: Exclude devices, separated by commas, | or ;. Example: --ignore-devices Keyboard,Mouse.
+- `<csv>`: Comma-separated values. Example: 0.1,0.2,0.3 or VKB,LEFT VPC Throttle.
+- `--vjoy-tunnel`: Global option: the vJoy device JoyPro tunnels into (1-16, or none): virtual mode writes there; imports and scans of games in native mode leave only that vJoy device out.
+
+Examples:
+```powershell
+engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' openkneeboard export --dry-run --text engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' openkneeboard export --mode merge-overwrite --text
+```
+
 ### `engine layout render [--path <export-folder>] [--device <name>] [--devices <csv>] [--layout-map <joystick>=<path.layout>] [--layout-map <joystick>@<aircraft>=<path.layout>] [--game <name>] [--games <csv>] [--plane <name>] [--planes <csv>] [--include-overview true|false] [--include-planes true|false] [--skip-missing-layouts true|false] [--draw-markers true|false] [--draw-legend-table true|false] [--marker-size <n>] [--legend-width <n>] [--legend-max-rows <n>] [--legend-font-size <n>] [--button-symbol circle|square|triangle|diamond|bar] [--axis-symbol circle|square|triangle|diamond|bar] [--pov-symbol circle|square|triangle|diamond|bar] [--slider-symbol circle|square|triangle|diamond|bar] [--sheet-style joypro|print|high-contrast|dark-sheet|<style.json>] [--font <family>] [--font-size <n>] [--font-weight normal|semibold|bold] [--text-color <#RRGGBB|#AARRGGBB>] [--outline-color <color|none>] [--label-background <color|none>] [--page-background <color>] [--table-background <color>] [--table-border <color>] [--header-background <color>] [--header-text <color>] [--table-text <color>] [--line-color <color>] [--marker-color-button <color>] [--marker-color-axis <color>] [--marker-color-hat <color>] [--marker-color-slider <color>] [--modifier-colors <modifier=#RRGGBB,...>] [--style dark|light] [--print-width <px>] [--combine true|false] [--drawing-style lines|cel] [--drawing-preset joypro|manual|blueprint|print|custom] [--drawing-ink <#RRGGBB>] [--drawing-paper <#RRGGBB>] [--drawing-accent <#RRGGBB>]   (a --layout-map to a device layout .json with tables and lines draws JoyPro 1 style sheets; <joystick>@<aircraft> = the layout of the grip that aircraft is flown with on a grip-taking base; the sheet style options colour the page, tables, lines, markers and labels, a device's own style in its layout wins; the --drawing-* options paint JoyPro's own drawings, default: the GUI's settings)`
 What it does: Renders joystick layout images per game/plane (command descriptions) and overview images (relation names) from JoyPro .layout mappings.
 
@@ -6291,7 +6383,7 @@ Examples:
 engine --profile 'C:\JoyPro\profiles\pilot_main.pr0file' devices exchange 'LEFT VPC Throttle' 'RIGHT VPC Throttle' --confirm false --text
 ```
 
-### `engine devices replace <old-device> <new-device> [--old <name>] [--new <name>] [--mode auto|same|layout] [--map OLD=NEW]... [--merge add|keep|replace] [--grip <device>=<grip id>]... [--dry-run]   (moves binds and modifiers input by input: same = the same input ids, layout = by the part on the device (device catalog), auto = same for the same product, else layout; --merge where the new device already has a bind on the input: add = both stay (default), keep = the new device's bind wins, replace = the old device's bind wins; --old/--from and --new/--to name the devices instead of the positions; --dry-run previews)`
+### `engine devices replace <old-device> <new-device> [--old <name>] [--new <name>] [--mode auto|same|layout] [--map OLD=NEW]... [--merge add|keep|replace] [--grip <device>=<grip id>]... [--reserved move|keep] [--dry-run]   (moves binds and modifiers input by input: same = the same input ids, layout = by the part on the device (device catalog), auto = same for the same product, else layout; --merge where the new device already has a bind on the input: add = both stay (default), keep = the new device's bind wins, replace = the old device's bind wins; --old/--from and --new/--to name the devices instead of the positions; --reserved: the inputs reserved for other programs go along (default) or stay on the old device (default when the new one is a vJoy device); --dry-run previews)`
 What it does: Moves the binds and modifiers of one device to another, input by input: same = the same input ids, layout = by the part on the device (device catalog), auto (default) = same for the same product, else layout. --merge decides where the new device already has a bind on the input: add = both stay (default), keep = the new device's bind wins, replace = the old device's bind wins. --old/--from and --new/--to name the devices instead of the positions; --dry-run previews.
 
 Arguments and example values:
@@ -6306,6 +6398,7 @@ Arguments and example values:
 - `--grip`: The grip on a base (device or VID:PID = grip id), for the layout match.
 - `<device>`: Command argument. See examples for typical values.
 - `<grip id>`: Command argument. See examples for typical values.
+- `--reserved`: Command argument. See examples for typical values.
 - `--dry-run`: Show the plan (every input's match); the profile is not changed.
 - `--from`: Copy structure from existing relation(s).
 - `--to`: The target: the new position (relations item move), the file or folder to write (telemetry export), the folder to unpack into (support unpack). Example: C:\Cases\case1.
@@ -6334,6 +6427,66 @@ Arguments and example values:
 Examples:
 ```powershell
 engine devices copy-to <device-A> <device-B> --text
+```
+
+### `engine devices reserve [list] [--device <device>]   (alias: reserved; the inputs reserved for other programs, e.g. OpenKneeboard or VoiceAttack: this PC's list for every profile, with what the loaded profile uses there)`
+What it does: Alias: reserved; the inputs reserved for other programs, e.g. OpenKneeboard or VoiceAttack: this PC's list for every profile, with what the loaded profile uses there.
+
+Arguments and example values:
+- `--device`: Include one device per flag. Example: --device LEFT VPC Throttle.
+- `<device>`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine devices reserve --text
+```
+
+### `engine devices reserve set <device> <input> [--program <name>] [--action <text>] [--forward on|off]   (<input>: JOY_BTN17 or 17, JOY_BTN_POV1_U, JOY_X; --program: the other program, default "Other program"; again with another name renames it; --action: what the program does with it; --forward on: the virtual joystick passes the input on all the same. Auto Assign, the Setup wizard and everything else that picks inputs leaves it free, also as a modifier; binding it by hand works and profile validate warns)`
+What it does: <input>: JOY_BTN17 or 17, JOY_BTN_POV1_U, JOY_X; --program: the other program, default "Other program"; again with another name renames it; --action: what the program does with it; --forward on: the virtual joystick passes the input on all the same. Auto Assign, the Setup wizard and everything else that picks inputs leaves it free, also as a modifier; binding it by hand works and profile validate warns.
+
+Arguments and example values:
+- `<device>`: Command argument. See examples for typical values.
+- `<input>`: Command argument. See examples for typical values.
+- `--program`: Command argument. See examples for typical values.
+- `<name>`: Name value for surrounding option. Example: A-10C_2 or LEFT VPC Throttle.
+- `--action`: Command argument. See examples for typical values.
+- `<text>`: Free text. Example: 'Throttle curves for helicopters'.
+- `--forward`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine devices reserve set <device> <input> --text
+```
+
+### `engine devices reserve import openkneeboard|voiceattack [--file <path>] [--joystick <n>=<device>]... [--take <device>§<input>]... [--take-all]   (reads the buttons the program listens to from its own file, without changing it, and lists them; only --take and --take-all reserve something. Without --file the program's own file on this PC; --joystick: which device is VoiceAttack's joystick n, when its settings do not say)`
+What it does: Reads the buttons the program listens to from its own file, without changing it, and lists them; only --take and --take-all reserve something. Without --file the program's own file on this PC; --joystick: which device is VoiceAttack's joystick n, when its settings do not say.
+
+Arguments and example values:
+- `--file`: Command argument. See examples for typical values.
+- `<path>`: Filesystem path value. Example: C:\\JoyPro\\logs\\preview.png.
+- `--joystick`: Command argument. See examples for typical values.
+- `<n>`: Integer numeric value. Example: 45.
+- `<device>`: Command argument. See examples for typical values.
+- `--take`: Command argument. See examples for typical values.
+- `<input>`: Command argument. See examples for typical values.
+- `--take-all`: Command argument. See examples for typical values.
+
+Examples:
+```powershell
+engine devices reserve import openkneeboard|voiceattack --text
+```
+
+### `engine devices reserve remove <device> (<input> | --all)   (the input is free again; the profile is not changed)`
+What it does: The input is free again; the profile is not changed.
+
+Arguments and example values:
+- `<device>`: Command argument. See examples for typical values.
+- `<input>`: Command argument. See examples for typical values.
+- `--all`: Apply operation to all matches (or select all relations/devices where supported).
+
+Examples:
+```powershell
+engine devices reserve remove <device> (<input> --text
 ```
 
 ### `engine devices auto-remap [--dry-run]   (alias: remap; a profile device that is not connected gets the connected device of the same product with a new GUID)`

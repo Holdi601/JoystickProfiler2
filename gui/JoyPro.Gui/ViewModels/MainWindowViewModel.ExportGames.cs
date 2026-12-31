@@ -60,7 +60,8 @@ public sealed partial class MainWindowViewModel
                     ExportGameItem game = new(gameId, DisplayText.GameName(gameId, ReadJsonString(item, "Name")), ReadJsonString(item, "Exporter"), ReadJsonInt(item, "Relations"), ReadJsonInt(item, "Bound"),
                         installed && !notOwned, notOwned, started: GameWasStarted(gameId))
                     {
-                        HasBackup = gamesWithBackups.Contains(gameId)
+                        HasBackup = gamesWithBackups.Contains(gameId),
+                        CompanionNote = GameInstalls.FirstOrDefault(g => string.Equals(g.GameId, gameId, StringComparison.OrdinalIgnoreCase))?.CompanionNote ?? string.Empty
                     };
                     if (gameTicks.TryGetValue(gameId, out bool tick))
                         game.IsSelected = tick;

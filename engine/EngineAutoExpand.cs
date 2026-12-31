@@ -56,7 +56,7 @@ namespace JoyPro.Engine
         private static Dictionary<string, HashSet<string>> CommandIds(List<string> warnings)
         {
             Dictionary<string, HashSet<string>> ids = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
-            foreach (EngineRelationSuggest.Command command in EngineRelationSuggest.Index(warnings).Where(c => c != null && !string.IsNullOrEmpty(c.Id) && !c.FromYourFiles))
+            foreach (EngineRelationSuggest.Command command in EngineRelationSuggest.Index(warnings).Where(c => c != null && !string.IsNullOrEmpty(c.Id) && !c.FromYourFiles && !Games.GameRegistry.IsCompanion(c.Game)))
             {
                 string game = EngineAutoGroup.IsDcs(command.Game) ? "DCS" : command.Game;
                 string key = game == "DCS" ? "DCS|" + command.Plane : game + "|" + game;

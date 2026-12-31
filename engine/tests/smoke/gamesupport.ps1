@@ -22,6 +22,12 @@ foreach ($gsRow in $gsReport.Rows) {
     Assert-True (@($gsRow.Cells.PSObject.Properties).Count -eq 18) ("Every row has the 18 feature cells: " + $gsRow.GameId)
 }
 
+# A program next to the games is listed, not counted as a game.
+$gsGames = @($gsReport.Rows | Where-Object { -not $_.Companion })
+Assert-True ((@($gsReport.Rows).Count - $gsGames.Count) -eq 1) "OpenKneeboard is the one program next to the games."
+$gsText = Run-Engine @("games", "support", "--text")
+Assert-Match $gsText.Output ("Game support: " + $gsGames.Count + " titles \(" + @($gsGames | Where-Object { $_.InEngine }).Count + " in the engine\), 1 program") ("The counts must leave the program out: " + $gsText.Output)
+
 # Facts the matrix takes from the code.
 $gsDcs = $gsReport.Rows | Where-Object { $_.GameId -eq "DCS" }
 Assert-True ($gsDcs.Cells.telemetry.Mark -eq [string][char]0x2713) "DCS has telemetry force feedback (EngineFfbTelemetry)."

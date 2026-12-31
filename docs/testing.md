@@ -32,6 +32,10 @@ run, tray host, the engine's usage commands in a process and the server, the Sta
 Light and Dark with `JOYPRO_USAGE_RENDER_OUT`), `UsageSettingsTests` and the smoke part `engine\tests\smoke\usage.ps1`.
 The GUI tests point `JOYPRO_USAGE_ROOT` at an empty folder, so no test reads this PC's games.
 
+Inputs reserved for other programs ([reserved inputs](reserved-inputs.md)): `ReservedInputsTests` (renders with
+`JOYPRO_RESERVED_RENDER_OUT`) and the smoke parts `engine\tests\smoke\reservedinputs.ps1` and
+`reservedimport.ps1` (reading OpenKneeboard and VoiceAttack, the virtual joystick; all files are built by the test).
+
 Check page with thousands of findings: `CheckResponsivenessTests` (5000 relations, 3000 errors, 900 duplicate cards in a
 HiddenWindow; a UI-thread probe fails any block over 400 ms; `JOYPRO_CHECK_REPLAY=<folder>` replays real engine outputs,
 `JOYPRO_CHECK_REPORT=<file>` writes the timings). The Check's cards on a copy of a real profile with the real engine, rendered
@@ -117,6 +121,10 @@ dry sink and synthetic devices (30 s per phase; `JOYPRO_FORWARDER_SOAK=1` 5 minu
 No test, gate run or smoke run may write into a real game folder, Saved Games, Documents or JoyPro's own folders of
 the PC (2.4.3: a test view model's export path defaulted to the real `Saved Games\DCS`, and "Export first" wrote into
 the user's `Config\Input`).
+
+No test lists or opens the controllers of the PC either: `JOYPRO_TEST_NO_CONTROLLERS=1` (set by the GUI tests' module
+initializer and the smoke script, inherited by every engine they start) makes the engine and the app find none, so
+joystick drivers such as vJoy stay untouched. Only the opt-in vJoy tests (`JOYPRO_RECORD_VJOY=1`) use a real one.
 
 - **Engine.** `JOYPRO_TEST_SANDBOX=<root>` makes the engine refuse every write outside `<root>`, the temp folder,
   `JOYPRO_DATA_DIR` and the folders listed in `JOYPRO_TEST_SANDBOX_ALLOW` (`;`-separated). Without its own
@@ -278,7 +286,7 @@ into copies of the game's config or as dry runs, and the real config files are f
 | I7 | engine server start (a fresh server after the gate's first start; the first start right after the build has its own cold-start budget), profile load, the games list on the Start page (with the Start card's background look beside it), the first Lay out with AI preview after it (rules only), relation open, 200 actions at once, save, suggestions, catalog, search, export per game, the Statistics page's `usage stats` (1 s) stay within the budgets of `QualityGate\Budgets.cs` |
 | I8 | texts of the main pages have at least 3:1 contrast to their background in Light and Dark |
 | I9 | every game the UI names (games list, supported games page, badges, trailer) has an integration, catalog actions and a function map; labels are names, not abbreviations |
-| I10 | every page and the relation editor (empty, normal, large relation) at MinWidth, 1280x720 and 1920x1080, 100 % and 150 %, Light and Dark: no overlapping controls or chips, no text drawn over a control or chip it does not belong to, no cut-off text, no pre-filled search that finds nothing; also at 150 % and 200 % text size (Settings > Appearance) and with a serif and a wide font at 150 % text, each with 150 % Windows scaling, in Dark; the Layout page also with the profile's devices as own layouts (long names, "Your layout · N markers" chips; the header names the picture in words, match at most 100 %) |
+| I10 | every page and the relation editor (empty, normal, large relation) at MinWidth, 1280x720 and 1920x1080, 100 % and 150 %, Light and Dark: no overlapping controls or chips, no text drawn over a control or chip it does not belong to, no cut-off text, no pre-filled search that finds nothing; also at 150 % and 200 % text size (Settings > Appearance) and with a serif and a wide font at 150 % text, each with 150 % Windows scaling, in Dark; the Layout page also with the profile's devices as own layouts (long names, "Your layout · N markers" chips; the header names the picture in words, match at most 100 %). All pages in one run take over 20 GB of memory; `JOYPRO_QUALITY_GATE_LAYOUT_PART=1/5` to `5/5` checks them in five runs |
 | I11 | every phrase of `engine/tests/fixtures/phrases/phrases.json` (names, synonyms, slang, paraphrases, everyday sentences, German) finds its function offline: search box 95 %, catalog filter 90 %, JoyPro assistant 95 %, Manage / Edit with AI 90 %, By description 90 %, search top-row precision 90 %; the app's catalog filter on one phrase and one sentence per function 85 %; failures in `phrase-failures.txt` |
 | I12 | opt-in (`-HudSoakMinutes <n>` / `JOYPRO_QUALITY_GATE_HUD_SOAK=<n>`; otherwise a note and no time spent): the HUD and the stream page stay within the HUD soak's budgets ("Speed"), report `hud-soak.md` |
 

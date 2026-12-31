@@ -169,7 +169,7 @@ public sealed partial class MainWindowViewModel
 
     private CalloutSheetViewModel CreateLayoutCallouts()
     {
-        CalloutSheetViewModel callouts = new() { TextOfColumn = CalloutRowText, ConfirmDelete = ConfirmDeleteAsync };
+        CalloutSheetViewModel callouts = new() { TextOfColumn = CalloutRowText, ReservedOf = input => ReservedMark(ResolveLayoutEditorContextDevice(), input), ConfirmDelete = ConfirmDeleteAsync };
         callouts.BindRequested += (_, request) => _ = BindCalloutRowAsync(request);
         callouts.PartPlaced += (_, placed) => OnCalloutPartPlaced(placed.Part, placed.X, placed.Y);
         callouts.PropertyChanged += (_, e) =>

@@ -895,7 +895,10 @@ namespace JoyPro.Engine
                 mine = mine.Where(c => !outliers.Contains(c)).ToList();
             List<Meaning> meanings = context.MeaningsOf(relation, verdict, mine);
             context.LastMeanings = meanings;
-            Func<string, string, bool> allowed = context.PlaneFilter(relation, slot, mine);
+            // A program next to the games (OpenKneeboard) is never suggested, and its relation gets no game: one button would do both.
+            bool companion = GameRegistry.IsCompanionRelation(relation);
+            Func<string, string, bool> planeAllowed = context.PlaneFilter(relation, slot, mine);
+            Func<string, string, bool> allowed = (game, plane) => !companion && !GameRegistry.IsCompanion(game) && planeAllowed(game, plane);
 
             // 1. Function catalog: every function the relation's commands are (the union of their meanings), weighted by
             // how many of them agree; the function the relation is named after counts fully.
@@ -1890,7 +1893,7 @@ namespace JoyPro.Engine
             files.Add(DcsFoundCommands.FilePath());
             files.Add(Path.Combine(ListFolder("IL2"), "IL2.actions"));
             files.Add(Path.Combine(ListFolder("StarCitizen"), "AllBinds.xml"));
-            foreach (IGameIntegration game in GameRegistry.All)
+            foreach (IGameIntegration game in GameRegistry.Offered)
                 files.Add(IndexOverrideFolder().Length > 0 ? Path.Combine(ListFolder(game.DbFolder), GameCatalogStore.FileName) : GameCatalogStore.CatalogPath(game));
             return files;
         }
@@ -1975,7 +1978,7 @@ namespace JoyPro.Engine
             }
 
             string over = IndexOverrideFolder();
-            foreach (IGameIntegration game in GameRegistry.All)
+            foreach (IGameIntegration game in GameRegistry.Offered)
             {
                 if (over.Length == 0)
                 {

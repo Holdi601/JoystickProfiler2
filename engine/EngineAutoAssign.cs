@@ -110,6 +110,12 @@ namespace JoyPro.Engine
                 return !used.TryGetValue(key, out bits) || !Overlaps(bits, planes);
             }
 
+            // Nothing uses the input, in no game and with no modifier.
+            public bool Unused(Resource resource)
+            {
+                return !used.Any(u => u.Key.StartsWith(resource.BaseKey, StringComparison.OrdinalIgnoreCase) && u.Value.Any(w => w != 0));
+            }
+
             public void Add(string key, ulong[] planes, string exclusive = "")
             {
                 ulong[] bits;
@@ -183,6 +189,9 @@ namespace JoyPro.Engine
             {
                 ulong[] bits = new ulong[words];
                 bool any = false;
+                // (OpenKneeboard runs next to every game)
+                if (OpenKneeboardReserved.Claims(relation))
+                    return Enumerable.Repeat(ulong.MaxValue, words).ToArray();
                 foreach (string key in Keys(relation))
                 {
                     int bit;
@@ -307,6 +316,8 @@ namespace JoyPro.Engine
             // Inputs the profile already uses stay taken for the aircraft of their relation, unless it is re-assigned.
             Dictionary<string, Relation> relations = InternalDataManagement.AllRelations;
             List<Demand> demands = new List<Demand>();
+            // Relations with an OpenKneeboard action: it hears the button in every game (AssignEverywhere).
+            List<Demand> everywhere = new List<Demand>();
             Occupancy occupancy = new Occupancy();
             foreach (KeyValuePair<string, Relation> pair in relations.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
             {
@@ -324,7 +335,8 @@ namespace JoyPro.Engine
                 // The relation's other inputs (multi-bind) stay where they are: their inputs are taken.
                 foreach (Bind extra in MultiBind.ActiveExtras(relation).Where(e => MultiBind.IsBound(relation, e)))
                     occupancy.Add(BindKey(extra, relation.ISAXIS, usable), planes.Bits(relation));
-                if (bound && (!options.Overwrite || !movable))
+                // (a button OpenKneeboard has stays: it is reserved for exactly that)
+                if (bound && (!options.Overwrite || !movable || OpenKneeboardReserved.Claims(relation)))
                 {
                     occupancy.Add(BindKey(bind, relation.ISAXIS, usable), planes.Bits(relation));
                     result.KeptExisting++;
@@ -344,7 +356,7 @@ namespace JoyPro.Engine
                     continue;
                 Demand demand = new Demand { Relation = relation, Planes = planes.Bits(relation), Slot = slot, IsAxis = relation.ISAXIS, Previous = bound ? bind : null };
                 Rank(demand, catalogAircraft);
-                demands.Add(demand);
+                (OpenKneeboardReserved.Claims(relation) ? everywhere : demands).Add(demand);
             }
 
             List<Resource> resources = BuildResources(usable);
@@ -372,12 +384,22 @@ namespace JoyPro.Engine
             if (!options.IgnoreStyle && Program.UsageStyleEnabled)
                 LearnUsageStyle(demands, usable, resources, relationSlots, catalogAircraft, result);
 
+            // Inputs other programs listen to (EngineReservedInputs): nothing goes on them, no shift and no mode switch either.
+            // (They were there until here to tell what the hardware is and which control the user's own binds are on.)
+            EngineReservedInputs.Lookup reservedFor = EngineReservedInputs.For(usable.Select(d => d.JoyProName), result.Warnings);
+            List<Resource> reserved = !reservedFor.Any ? new List<Resource>() : resources.Where(r => reservedFor.Has(r.Device.JoyProName, r.Input)).ToList();
+            if (reserved.Count > 0)
+            {
+                resources.RemoveAll(reserved.Contains);
+                result.Warnings.Add(EngineReservedInputs.LeftFreeText(reserved.Select(r => new EngineReservedInputs.Item { Device = r.Device.JoyProName, Input = r.Input, Program = reservedFor.Program(r.Device.JoyProName, r.Input) })));
+            }
+
             // Phase layers on a latched mode switch (up = air to air, down = air to ground) when the grips are too few
             // (or always with --phase-layers on), and shift layers (at most options.MaxModifiers) only when the grip
             // buttons do not suffice. The mode switch's layers come on top of the shift buttons: no hand holds them.
             List<Resource> modeSwitch;
             // (a modifier or mode switch is held for every aircraft: never on a device some aircraft fly with another grip)
-            List<Modifier> phaseModifiers = ChoosePhaseModifiers(resources.Where(r => r.OtherGrip == null).ToList(), demands, options, result, out modeSwitch);
+            List<Modifier> phaseModifiers = ChoosePhaseModifiers(resources.Where(r => r.OtherGrip == null).ToList(), reserved, demands, options, result, out modeSwitch);
             List<Resource> unswitched = resources.Where(r => !modeSwitch.Contains(r)).ToList();
             List<Modifier> modifiers = ChooseModifiers(unswitched.Where(r => r.OtherGrip == null).ToList(), demands, options.MaxModifiers, usable);
             // (a game controller as the flying device: its bumpers are the shifts - docs/gamepad-layout.md)
@@ -432,6 +454,9 @@ namespace JoyPro.Engine
                 // A member of a directional set (TMS, DMS, CMS, trim ...) goes only with its set on one hat (AssignGroups).
                 AssignGreedy(demands.Where(d => !placed.Contains(d) && d.DirRole.Length == 0).ToList(), layered, occupancy, assigned, strongOnly);
             }
+
+            AssignEverywhere(everywhere, layered, usable, occupancy, assigned);
+            demands.AddRange(everywhere);
 
             foreach (Tuple<Demand, Resource> item in assigned.OrderBy(a => a.Item1.Relation.NAME, StringComparer.OrdinalIgnoreCase))
             {
@@ -731,14 +756,34 @@ namespace JoyPro.Engine
 
         private static string PhaseOf(Modifier modifier)
         {
-            string name = modifier.name ?? string.Empty;
+            // ("JoyPro Mode A2A 2": the name was taken by a modifier on a reserved input, NewModifierName)
+            string name = Regex.Replace(modifier.name ?? string.Empty, @" \d+$", string.Empty);
             return name.EndsWith(" A2A", StringComparison.Ordinal) ? SetupPhases.A2A : name.EndsWith(" A2G", StringComparison.Ordinal) ? SetupPhases.A2G : string.Empty;
         }
 
         // The latched mode switch for phase layers (docs/auto-assign.md#phase-layers): with --phase-layers on whenever the
         // setup has one, with auto when the busiest aircraft has more grip functions than grip buttons and some of them
         // belong to one combat phase only. Up = air to air, down = air to ground; one position = the phase that matters less.
-        private static List<Modifier> ChoosePhaseModifiers(List<Resource> resources, List<Demand> demands, AutoAssignOptions options, EngineAutoAssignResult result, out List<Resource> modeSwitch)
+        // (SetupReserved.FreeModifierName: never the profile's modifier of that name on a reserved input)
+        private static string NewModifierName(string name, List<Modifier> modifiers, string device, string input)
+        {
+            EngineReservedInputs.Lookup reserved = null;
+            return SetupReserved.FreeModifierName(name, n =>
+            {
+                Modifier there;
+                if (!InternalDataManagement.AllModifiers.TryGetValue(n, out there) || there == null)
+                    return false;
+                reserved = reserved ?? EngineReservedInputs.For(InternalDataManagement.AllModifiers.Values.Where(m => m != null).Select(m => m.device));
+                return reserved.Has(there.device, there.key);
+            }, n => InternalDataManagement.AllModifiers.ContainsKey(n) || modifiers.Any(m => string.Equals(m.name, n, StringComparison.OrdinalIgnoreCase)), n =>
+            {
+                Modifier there;
+                return InternalDataManagement.AllModifiers.TryGetValue(n, out there) && there != null && !modifiers.Any(m => string.Equals(m.name, n, StringComparison.OrdinalIgnoreCase)) &&
+                       EngineAircraftGrips.SameDevice(there.device, device) && string.Equals(there.key, input, StringComparison.OrdinalIgnoreCase);
+            });
+        }
+
+        private static List<Modifier> ChoosePhaseModifiers(List<Resource> resources, List<Resource> reserved, List<Demand> demands, AutoAssignOptions options, EngineAutoAssignResult result, out List<Resource> modeSwitch)
         {
             modeSwitch = new List<Resource>();
             List<Modifier> modifiers = new List<Modifier>();
@@ -751,6 +796,9 @@ namespace JoyPro.Engine
                 string key, position;
                 int rank;
                 if (!SetupPhases.ModeSwitchPosition(resource.Control, resource.Type, resource.Label, out key, out position, out rank))
+                    continue;
+                // (a switch with a position another program listens to: no mode switch)
+                if (reserved.Any(r => r.Device == resource.Device && (r.Control == key || r.Control.StartsWith(key + ".", StringComparison.Ordinal))))
                     continue;
                 string kind = resource.Device.Model.Kind;
                 rank += kind == "throttle" || kind == "collective" || kind == "quadrant" ? 0 : kind == "panel" ? 2 : 1;
@@ -792,7 +840,7 @@ namespace JoyPro.Engine
             {
                 modifiers.Add(new Modifier
                 {
-                    name = "JoyPro Mode " + phases[i].ToUpperInvariant(),
+                    name = NewModifierName("JoyPro Mode " + phases[i].ToUpperInvariant(), modifiers, order[i].Device.JoyProName, order[i].Input),
                     device = order[i].Device.JoyProName,
                     key = order[i].Input,
                     sw = true
@@ -920,6 +968,24 @@ namespace JoyPro.Engine
         {
             assigned.Add(Tuple.Create(demand, resource));
             occupancy.Add(resource.Key, demand.Planes, demand.Exclusive);
+        }
+
+        // OpenKneeboard's relations, after everything else: it hears the button in every game and whatever modifier is held,
+        // so each one gets an input nothing uses, on no layer and not as a modifier. Without one the relation stays unbound.
+        private static void AssignEverywhere(List<Demand> demands, List<Resource> resources, List<RosterDevice> devices, Occupancy occupancy, List<Tuple<Demand, Resource>> assigned)
+        {
+            if (demands.Count == 0)
+                return;
+            HashSet<string> modifiers = new HashSet<string>(InternalDataManagement.AllModifiers.Values
+                .Concat(InternalDataManagement.AllBinds.Values.Where(b => b != null && b.AllReformers != null).SelectMany(b => b.AllReformers).Select(Modifier.ReformerToMod))
+                .Where(m => m != null).Select(m => MapDevice(m.device, devices) + "|" + m.key + "|"), StringComparer.OrdinalIgnoreCase);
+            foreach (Demand demand in demands)
+            {
+                Tuple<Resource, double> best = resources.Where(r => r.Layer == 0 && r.OtherGrip == null && !modifiers.Contains(r.BaseKey) && occupancy.Unused(r))
+                    .Select(r => Tuple.Create(r, Score(demand, r))).Where(c => c.Item2 > Forbidden).OrderByDescending(c => c.Item2).FirstOrDefault();
+                if (best != null)
+                    Place(demand, best.Item1, occupancy, assigned);
+            }
         }
 
         // Functions that share one hat, switch or 2D stick in real aircraft (TMS up/down/left/right/press, slew X/Y ...) go
@@ -1315,7 +1381,7 @@ namespace JoyPro.Engine
                         break;
                     modifiers.Add(new Modifier
                     {
-                        name = "JoyPro Shift " + (modifiers.Count + 1).ToString(CultureInfo.InvariantCulture),
+                        name = NewModifierName("JoyPro Shift " + (modifiers.Count + 1).ToString(CultureInfo.InvariantCulture), modifiers, candidate.Device.JoyProName, candidate.Input),
                         device = candidate.Device.JoyProName,
                         key = candidate.Input,
                         sw = false

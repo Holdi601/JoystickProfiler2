@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:JoyPro.Gui.Localization"
+             xmlns:vm="using:JoyPro.Gui.ViewModels"
+             x:Class="JoyPro.Gui.Views.Controls.ReservedImportPanel"
+             x:DataType="vm:MainWindowViewModel">
+    <!-- What "Read from OpenKneeboard" / "Read from VoiceAttack" found (MainWindowViewModel.ReservedImport.cs): a preview,
+         nothing is reserved before "Reserve ... buttons". -->
+    <Border Classes="sunken" Padding="12,10" IsVisible="{Binding IsReservedImportOpen}">
+        <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding ReservedImportTitle}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="icon iconOnly ghost small" Tag="{StaticResource Icon.Close}" Command="{Binding CloseReservedImportCommand}" VerticalAlignment="Center"
+                        ToolTip.Tip="{l:T 'Close without reserving anything'}" AutomationProperties.Name="{l:T 'Close without reserving anything'}" />
+            </Grid>
+            <TextBlock Classes="caption" Text="{Binding ReservedImportPlace}" TextWrapping="Wrap" IsVisible="{Binding ReservedImportPlace, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Classes="warnText" Text="{Binding ReservedImportError}" TextWrapping="Wrap" IsVisible="{Binding HasReservedImportError}" />
+            <StackPanel Spacing="4" IsVisible="{Binding HasReservedImportJoysticks}">
+                <TextBlock Classes="hint" TextWrapping="Wrap" Text="{l:T 'VoiceAttack numbers your devices. Choose which device each number is (VoiceAttack shows the numbers in its joystick options).'}" />
+                <ItemsControl ItemsSource="{Binding ReservedImportJoysticks}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ReservedImportJoystick">
+                            <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="0,0,0,4">
+                                <TextBlock Text="{Binding Title}" MinWidth="170" VerticalAlignment="Center" />
+                                <ComboBox Width="300" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" DisplayMemberBinding="{Binding Label, x:DataType=vm:BindDeviceChoice}"
+                                          PlaceholderText="{l:T 'Pick your device'}" />
+                            </WrapPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding HasReservedImportChoices}"
+                       Text="{l:T 'Untick what JoyPro may still use. Nothing is reserved before you press the button below.'}" />
+            <ItemsControl x:Name="ReservedImportList" ItemsSource="{Binding ReservedImportRows}" IsVisible="{Binding HasReservedImportRows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ReservedImportRow">
+                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8" Margin="0,2">
+                            <CheckBox IsChecked="{Binding IsChosen}" IsEnabled="{Binding CanTake}" MinWidth="0" VerticalAlignment="Center" AutomationProperties.Name="{Binding WhereText}" />
+                            <Border Grid.Column="1" Classes="keycap" MinWidth="64" VerticalAlignment="Center"><TextBlock Text="{Binding Label}" HorizontalAlignment="Center" /></Border>
+                            <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ActionText}" TextWrapping="Wrap" IsVisible="{Binding HasAction}" />
+                                <TextBlock Classes="caption" Text="{Binding WhereText}" TextWrapping="Wrap" />
+                                <TextBlock Classes="caption" FontStyle="Italic" Text="{Binding ReasonText}" TextWrapping="Wrap" IsVisible="{Binding HasReason}" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="caption" Text="{Binding ReservedImportNotes}" TextWrapping="Wrap" IsVisible="{Binding HasReservedImportNotes}" />
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <Button Classes="icon accent" Tag="{StaticResource Icon.Check}" Content="{Binding ReservedImportTakeText}" Command="{Binding TakeReservedImportCommand}" IsVisible="{Binding HasReservedImportChoices}"
+                        IsEnabled="{Binding CanTakeReservedImport}" />
+                <Button Content="{l:T 'Tick all'}" Command="{Binding TickReservedImportCommand}" CommandParameter="all" IsVisible="{Binding HasReservedImportChoices}" />
+                <Button Content="{l:T 'Tick none'}" Command="{Binding TickReservedImportCommand}" CommandParameter="none" IsVisible="{Binding HasReservedImportChoices}" />
+                <Button Classes="icon" Tag="{StaticResource Icon.Folder}" Content="{l:T 'Choose another file...'}" Click="ChooseFileClicked" ToolTip.Tip="{Binding ReservedImportFileTip}" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

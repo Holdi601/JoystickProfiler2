@@ -12,8 +12,9 @@ public sealed partial class DeviceReplaceRow : ObservableObject
     public static string LeaveOut => T("(stays on the old device)");
 
     public DeviceReplaceRow(string oldInput, string oldPart, string newInput, string newPart, string method, string note, bool axis,
-        IReadOnlyList<string> relations, IReadOnlyList<string> modifiers, IReadOnlyList<string> targetRelations, IReadOnlyList<string> choices)
+        IReadOnlyList<string> relations, IReadOnlyList<string> modifiers, IReadOnlyList<string> targetRelations, IReadOnlyList<string> choices, string reserved = "")
     {
+        Reserved = reserved;
         OldInput = oldInput;
         OldPart = oldPart;
         EngineNewInput = newInput;
@@ -27,6 +28,9 @@ public sealed partial class DeviceReplaceRow : ObservableObject
         Choices = choices;
         chosenInput = newInput.Length > 0 ? newInput : LeaveOut;
     }
+
+    // The program the old input is reserved for (docs/reserved-inputs.md); "" = not reserved.
+    public string Reserved { get; }
 
     public string OldInput { get; }
 
@@ -92,6 +96,8 @@ public sealed partial class DeviceReplaceRow : ObservableObject
                 parts.Add(Relations.Count == 1 ? Relations[0] : Relations[0] + " +" + (Relations.Count - 1));
             if (Modifiers.Count > 0)
                 parts.Add(T("modifier {0}", string.Join(", ", Modifiers)));
+            if (Reserved.Length > 0)
+                parts.Add(T("reserved for {0}", new JoyPro.Gui.Services.ReservedInput(string.Empty, OldInput, Reserved).ProgramInText));
             return string.Join("; ", parts);
         }
     }

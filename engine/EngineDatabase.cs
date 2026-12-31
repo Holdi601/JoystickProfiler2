@@ -610,7 +610,7 @@ namespace JoyPro.Engine
             if (folder.Equals("DCS", StringComparison.OrdinalIgnoreCase) || folder.Equals("IL2", StringComparison.OrdinalIgnoreCase) ||
                 folder.Equals("IL2Game", StringComparison.OrdinalIgnoreCase) || folder.Equals("StarCitizen", StringComparison.OrdinalIgnoreCase))
                 return true;
-            return Games.GameRegistry.All.Any(g => string.Equals(g.DbFolder, folder, StringComparison.OrdinalIgnoreCase));
+            return Games.GameRegistry.AllWithCompanions.Any(g => string.Equals(g.DbFolder, folder, StringComparison.OrdinalIgnoreCase));
         }
 
         private static string CanonicalGameFromDbFolder(string folder)

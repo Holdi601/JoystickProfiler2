@@ -21,6 +21,7 @@ Errors first (red, with their own icon), then warnings (amber), then notes:
 | One button runs two commands | error | one relation has two commands of the same aircraft (or game) on |
 | Other errors | error | the rest of the check's errors (a modifier button that is also a normal button, ...) |
 | Same command on two buttons | warning | one command of an aircraft is on in two relations: the game gets it on two buttons |
+| Reserved for another program | warning | a bind or a modifier uses an input that is reserved for another program ([reserved inputs](../reserved-inputs.md)) |
 | Copied relations | warning | an import made copies of a relation on the same button, or one relation per aircraft for one button |
 | Not written to the game | warning | "Only add" left a bind out: the game already uses the button for something else; or the game has no free place for another input of the command (Elite: Primary and Secondary in use) |
 | Notes | note | harmless, worth a look |
@@ -63,6 +64,7 @@ Fixes per kind:
 | One button does two things | - | Keep only 'X' on this button (the aircraft is switched off in the other relations), Ignore | Move 'X' to another button, Switch off all of them, unknown commands |
 | One button runs two commands | - | Keep only 'A' (the other commands of the relation are switched off for these aircraft), Ignore | Move one to another button, Switch all of them off, unknown commands |
 | Not written to the game | Export with 'Update' to replace it (not for "no free place") | Move to another button, Keep as is | - |
+| Reserved for another program | - | Move 'X' to another button, Ignore | Remove the reservation |
 | Copied relations | Merge into one | - | Merge all copied relations |
 
 ## Ignored warnings

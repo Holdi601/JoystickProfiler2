@@ -28,7 +28,8 @@ public sealed partial class MainWindowViewModel
         WrongDetectionViewModel question = WrongDetectionFor(card.Device, card.ModelId, card.ModelName.Length > 0 ? card.ModelName : card.Model, "device card");
         if (!await WrongDetectionDialog.AskAsync(question))
             return;
-        StatusText = T("JoyPro now treats '{0}' as {1}. A report for the device list is kept.", card.Title, question.Selected?.Name ?? string.Empty);
+        StatusText = question.Reported ? T("JoyPro now treats '{0}' as {1}. A report for the device list is kept.", card.Title, question.Selected?.Name ?? string.Empty)
+            : T("Always this grip on the {0}:", card.Title) + " " + (question.Selected?.Name ?? string.Empty);
         await LoadDeviceCardsAsync();
     }
 
@@ -49,6 +50,7 @@ public sealed partial class MainWindowViewModel
         await ShowDeviceReferenceForAsync(device);
         if (lastHudDevices.Count > 0)
             _ = RebuildDeviceCardsAsync();
-        StatusText = T("JoyPro now treats '{0}' as {1}. A report for the device list is kept.", item?.DisplayName ?? device, question.Selected?.Name ?? string.Empty);
+        StatusText = question.Reported ? T("JoyPro now treats '{0}' as {1}. A report for the device list is kept.", item?.DisplayName ?? device, question.Selected?.Name ?? string.Empty)
+            : T("Always this grip on the {0}:", item?.DisplayName ?? device) + " " + (question.Selected?.Name ?? string.Empty);
     }
 }

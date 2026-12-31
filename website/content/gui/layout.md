@@ -28,6 +28,18 @@ game. You find it at the top right of this page, on the Start page and in the tr
 
 ![The Where is what? window](shot:where-is-what)
 
+## A button another program uses
+
+Do you use OpenKneeboard, VoiceAttack or a similar program? Then some of your buttons are taken, and JoyPro cannot see it.
+
+1. Click the button on the picture. Or right-click its row in the table.
+2. Press **Reserve for another program...**.
+3. Pick the program and press **Reserve it**.
+
+The button gets a yellow mark. JoyPro puts nothing on it by itself. All of them are listed in
+[[page:gui/settings.html#buttons-used-by-other-programs|Settings > Devices]]. Many buttons? JoyPro can read them from
+OpenKneeboard and VoiceAttack there.
+
 ## Your binds on the DCS kneeboard
 
 JoyPro can put a page with your binds on the kneeboard of each DCS aircraft. You read it right in the cockpit.
@@ -573,6 +585,9 @@ one...**, **Undo the last model choice**, **Reset to JoyPro's default...** and, 
 everywhere from now on (**Undo the last model choice** takes it back) and keeps a short report (USB id, name, inputs,
 its guess and your pick) so a later version recognises the device for everyone.
 
+Is only the grip on your base wrong? Press **Wrong device?** and pick your grip: the grips that fit the base are at
+the top of the list. JoyPro sets the grip and sends no report.
+
 <!-- entry: ResetDeviceLayoutCommand -->
 Removes everything you changed of this device's picture: marker positions, tables and lines, renamed parts, your photo,
 your own definition, and the layout file the profile uses (the file itself stays). Asks first; **Undo the reset** puts
@@ -921,3 +936,25 @@ Layout window: reads the binds again, for example after you changed something on
 <!-- entry: click:CloseClicked -->
 Closes the layout window. JoyPro remembers where it was (monitor, place, size) and what it showed; it opens there next
 time. Left open when JoyPro closes, it comes back with the next start.
+
+<!-- entry: OpenWorkspaceReserveCommand -->
+<!-- easy: Tell JoyPro that another program uses this button. -->
+**Reserve for another program...** (**Change...** when it is reserved): opens a small box where you pick the program that
+listens to this button, for example OpenKneeboard or VoiceAttack. JoyPro then puts nothing on the button by itself.
+
+<!-- entry: SaveWorkspaceReserveCommand -->
+<!-- easy: JoyPro leaves this button free for the other program. -->
+**Reserve it**: marks the button as used by the program in the box, so Auto Assign and the Setup wizard leave it free. Your
+binds stay as they are; the check warns when one of them uses the button. Engine: [[cli:devices reserve set]].
+
+<!-- entry: RemoveWorkspaceReserveCommand -->
+**Remove** next to "Reserved for ...": the other program does not use the button any more, so JoyPro may put a function
+on it again (asks first). Your binds do not change. Engine: [[cli:devices reserve remove]].
+
+<!-- entry: OpenWorkspaceReservedBindCommand -->
+<!-- easy: Shows the bind that gives this button to the other program. -->
+**Open the OpenKneeboard bind**: your profile itself gives this button to OpenKneeboard, so there is nothing to remove from
+the list. It opens that bind on the Relations page; put it on another button there and this one is free again.
+
+<!-- entry: CloseWorkspaceReserveCommand -->
+Closes the box for the other program; nothing changes.

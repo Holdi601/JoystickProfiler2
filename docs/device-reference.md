@@ -93,6 +93,8 @@ the device reports. It checks them against the catalog (`DB/Devices`, 340 models
    JoyPro guessed, what the user picked; nothing else) is written to `<data>\Reports\pending\wrong-detection-*.json`.
    `WrongDetection.SubmitWrongDetection` hands it to the automatic problem reports (docs/logging.md "Automatic problem
    reports"): with the user's yes it becomes a GitHub issue (label `wrong-detection`), else it waits in the queue.
+   When JoyPro shows a base, its grips are at the top of the list; picking one of them (2.7.18) is remembered as the
+   base's grip and makes no report.
 
 ### Reset to default
 

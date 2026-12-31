@@ -49,7 +49,16 @@ public sealed partial class GameInstallItem : ObservableObject
 
     public string Note { get; }
 
-    public bool HasNote => Note.Length > 0;
+    // A program that runs next to every game (OpenKneeboard: engine "Companion"), not a game: offered only when it is
+    // installed, never watched, not in the setup, not counted as a game.
+    public bool Companion { get; init; }
+
+    // A companion's note says which of its profiles JoyPro uses: no warning.
+    public bool HasNote => Note.Length > 0 && !Companion;
+
+    public string CompanionNote => Companion ? JoyPro.Gui.Services.EngineText.Tr(Note) : string.Empty;
+
+    public bool HasCompanionNote => CompanionNote.Length > 0;
 
     public string ConfigPaths { get; }
 
@@ -98,7 +107,7 @@ public sealed partial class GameInstallItem : ObservableObject
 
     // Not installed and nothing known: JoyPro cannot do anything for it on this PC, so the Start page leaves it out
     // (an installed game without a list stays: Update builds the list from its files).
-    public bool OfferedOnStartPage => !(HasNoActions && !Installed);
+    public bool OfferedOnStartPage => Installed || !(HasNoActions || Companion);
 
     [ObservableProperty]
     private Bitmap? cover;

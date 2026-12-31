@@ -123,6 +123,7 @@ namespace JoyPro.Setup
             // there around it and stays (no snap view or single takes its directions).
             public bool KeptAnchor;
             public SetupExistingRelation Source;
+            public bool Everywhere { get { return Source != null && Source.Everywhere; } }
             public string StyleDevice = string.Empty;
             public string StyleInput = string.Empty;
             public bool StyleShifted;
@@ -196,6 +197,7 @@ namespace JoyPro.Setup
             public double Realism;
             public List<Demand> Demands = new List<Demand>();
             public List<Slot> Slots = new List<Slot>();
+            public bool AnyEverywhere;
             public List<SetupPlanModifier> Modifiers = new List<SetupPlanModifier>();
             public Dictionary<Demand, Slot> Placed = new Dictionary<Demand, Slot>();
             public List<Demand>[] Occupants;
@@ -863,7 +865,7 @@ namespace JoyPro.Setup
             if (request.Functions == null || !request.Functions.TryGetValue(relation.Function, out function) || function.Prefs.Count == 0)
                 return Enumerable.Empty<SetupPlanRelation>();
             List<Regex> prefs = function.Prefs.Select(p => new Regex("^" + Regex.Escape(p).Replace("\\*", ".*") + "$", RegexOptions.IgnoreCase)).ToList();
-            return plan.Inputs.Where(i => i.IsAxis == relation.IsAxis && prefs.Any(p => p.IsMatch(i.Control ?? string.Empty)))
+            return plan.Inputs.Where(i => i.Reserved.Length == 0 && i.IsAxis == relation.IsAxis && prefs.Any(p => p.IsMatch(i.Control ?? string.Empty)))
                 .OrderBy(i => i.Device == device ? 0 : 1)
                 .Select(i => new SetupPlanRelation { Device = i.Device, Input = i.Input, Control = i.Control ?? string.Empty, Label = i.Label ?? string.Empty, IsAxis = i.IsAxis });
         }
@@ -1192,6 +1194,9 @@ namespace JoyPro.Setup
                 string key, position;
                 int rank;
                 if (!SetupPhases.ModeSwitchPosition(input.Control, input.Type, input.Label, out key, out position, out rank))
+                    continue;
+                // (a switch with a position another program listens to: no mode switch)
+                if (request.ReservedInputs.Any(i => i.Device == input.Device && (i.Control == key || i.Control.StartsWith(key + ".", StringComparison.Ordinal))))
                     continue;
                 string id = input.Device + "|" + key;
                 ModeSwitch entry;
@@ -3233,7 +3238,7 @@ namespace JoyPro.Setup
                 };
                 demand.Aircraft = relation.Nodes.Select(NodeKey).Where(k => k.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
                 bool replace = options.ReplaceExisting && (options.ReplaceOnly == null || options.ReplaceOnly.Contains(relation.Name));
-                if (bound && (!replace || !inScope))
+                if (bound && (!replace || !inScope || relation.Everywhere))
                 {
                     demand.Kept = true;
                     demand.KeptKey = relation.Device + "|" + relation.Input + "|" + relation.Modifier;
@@ -3331,7 +3336,7 @@ namespace JoyPro.Setup
             Dictionary<string, HashSet<string>> keptLabels = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
             foreach (Demand kept in demands.Where(d => d.Kept && d.Source != null))
             {
-                SetupInput at = request.Inputs.FirstOrDefault(i => i.Device == kept.Source.Device && string.Equals(i.Input, kept.Source.Input, StringComparison.OrdinalIgnoreCase));
+                SetupInput at = request.FindInput(kept.Source.Device, kept.Source.Input);
                 string label = at != null ? (at.Label ?? string.Empty).Trim() : string.Empty;
                 if (label.Length < 3 || !SetupPhases.IsFunctionLabel(label))
                     continue;
@@ -3350,7 +3355,7 @@ namespace JoyPro.Setup
             foreach (Demand kept in demands.Where(d => d.Kept && d.Source != null))
             {
                 SetupFunction keptFunction;
-                SetupInput at = request.Inputs.FirstOrDefault(i => i.Device == kept.Source.Device && string.Equals(i.Input, kept.Source.Input, StringComparison.OrdinalIgnoreCase));
+                SetupInput at = request.FindInput(kept.Source.Device, kept.Source.Input);
                 if (at == null || at.IsAxis || !request.Functions.TryGetValue(kept.FunctionId, out keptFunction) || keptFunction.Group.Length == 0)
                     continue;
                 foreach (string plane in kept.Aircraft)
@@ -3598,6 +3603,11 @@ namespace JoyPro.Setup
                 }
                 demand.Bits = Bits(run, demand.Aircraft);
                 demand.DirectBits = Bits(run, demand.Aircraft, false);
+                if (demand.Everywhere)
+                {
+                    demand.Bits = Enumerable.Repeat(ulong.MaxValue, run.Words).ToArray();
+                    run.AnyEverywhere |= !demand.Kept;
+                }
                 demand.ShareKey = ShareKey(demand.Function);
                 foreach (string plane in demand.Aircraft)
                 {
@@ -3975,6 +3985,8 @@ namespace JoyPro.Setup
         // throttle and the aircraft's throttle on one lever).
         internal static bool Conflict(Demand a, Demand b)
         {
+            if (a.Everywhere || b.Everywhere)
+                return true;
             if (!Overlaps(a.Bits, b.Bits))
                 return false;
             if (a.DirectBits == null || b.DirectBits == null || Overlaps(a.DirectBits, b.DirectBits))
@@ -4027,7 +4039,7 @@ namespace JoyPro.Setup
             SetupRequest request = run.Request;
             List<Slot> slots = new List<Slot>();
             Dictionary<string, SetupDevice> devices = request.Devices.Where(d => SetupRoles.Binds(d.Role)).ToDictionary(d => d.Device, StringComparer.Ordinal);
-            foreach (SetupInput input in request.Inputs.Where(i => devices.ContainsKey(i.Device)).OrderBy(i => i.Device, StringComparer.Ordinal).ThenBy(i => InputOrder(i.Input)).ThenBy(i => i.Input, StringComparer.Ordinal))
+            foreach (SetupInput input in request.AllInputs().Where(i => devices.ContainsKey(i.Device)).OrderBy(i => i.Device, StringComparer.Ordinal).ThenBy(i => InputOrder(i.Input)).ThenBy(i => i.Input, StringComparer.Ordinal))
             {
                 if (slots.Any(s => s.Device.Device == input.Device && string.Equals(s.Input.Input, input.Input, StringComparison.OrdinalIgnoreCase)))
                     continue;
@@ -4048,6 +4060,8 @@ namespace JoyPro.Setup
                 }
             }
             KeypadAndMfdPanels(slots);
+            // (reserved for another program: they said what the hardware is, nothing goes on them - no function, no modifier)
+            slots.RemoveAll(s => s.Input.Reserved.Length > 0);
 
             // Phase layers first (the positions of the mode switch); the whole switch stays unbound (its centre is the
             // normal layer).
@@ -4063,7 +4077,7 @@ namespace JoyPro.Setup
                     string phase = phasePlan.Phases[i];
                     modifiers.Add(new SetupPlanModifier
                     {
-                        Name = "JoyPro Mode " + phase.ToUpperInvariant(),
+                        Name = request.ModifierName("JoyPro Mode " + phase.ToUpperInvariant(), modifiers.Select(m => m.Name), position),
                         Device = position.Device,
                         Input = position.Input,
                         Control = position.Control,
@@ -4121,7 +4135,7 @@ namespace JoyPro.Setup
                         continue;
                     modifiers.Add(new SetupPlanModifier
                     {
-                        Name = "JoyPro Shift " + (modifiers.Count(m => !m.Switch) + 1).ToString(CultureInfo.InvariantCulture),
+                        Name = request.ModifierName("JoyPro Shift " + (modifiers.Count(m => !m.Switch) + 1).ToString(CultureInfo.InvariantCulture), modifiers.Select(m => m.Name), slot.Input),
                         Device = slot.Device.Device,
                         Input = slot.Input.Input,
                         Control = slot.Control,
@@ -4970,7 +4984,7 @@ namespace JoyPro.Setup
                     return true;
                 // A one-way engine start / stop never on the centre of a 3-way switch, a position labelled for another system
                 // (BAT center), ENG CRANK for a stop, or any position of a 3-way switch not labelled for the engine (B5).
-                if (!style && EngineSwitchMisuse(id, slot.Input, run.Request.Inputs).Length > 0)
+                if (!style && EngineSwitchMisuse(id, slot.Input, run.Request.AllInputs()).Length > 0)
                     return true;
                 // A latched switch (it stays where it is put) only for a function with an ON / OFF pair (gear up / down,
                 // lights on / off): a held function would be held all flight, a one-shot or toggle fires at every flip.
@@ -5844,6 +5858,15 @@ namespace JoyPro.Setup
                 if (lever != null && !run.Occupants[lever.Index].Any(o => o.IsAxis && ThrottleFunction.IsMatch(o.FunctionId) && Overlaps(o.Bits, demand.Bits)))
                     return false;
             }
+            // (a program next to the games hears the button whatever modifier is held: the plain button, and nothing on its other
+            // layers)
+            if (run.AnyEverywhere)
+            {
+                if (demand.Everywhere && (slot.Layer != 0 || run.KeptAt.Keys.Any(k => k.StartsWith(slot.Device.Device + "|" + slot.Input.Input + "|", StringComparison.OrdinalIgnoreCase))))
+                    return false;
+                if (run.Slots.Any(s => s.Input == slot.Input && s != slot && run.Occupants[s.Index].Any(o => o != except && o != demand && (o.Everywhere || demand.Everywhere))))
+                    return false;
+            }
             foreach (Demand other in run.Occupants[slot.Index])
             {
                 if (other != except && other != demand && Conflict(other, demand) && !SharedBrakeLever(other, demand, slot) && !SharedGunTrigger(run, other, demand, slot) && !SharedTwinSlider(run, other, demand, slot))
@@ -6468,7 +6491,11 @@ namespace JoyPro.Setup
                 Modifiers = run.Modifiers
             };
             HashSet<string> binding = new HashSet<string>(request.Devices.Where(d => SetupRoles.Binds(d.Role)).Select(d => d.Device), StringComparer.Ordinal);
-            plan.Inputs = request.Inputs.Where(i => binding.Contains(i.Device)).ToList();
+            plan.Inputs = request.AllInputs().Where(i => binding.Contains(i.Device)).ToList();
+            string leftFree = SetupReserved.LeftFree(request.ReservedInputs.Where(i => binding.Contains(i.Device))
+                .Select(i => SetupRoles.Short(request.Devices.First(d => d.Device == i.Device)) + " " + JoyPro.DeviceReference.DeviceVocabulary.InputName(i.Input) + " (" + i.Reserved + ")"));
+            if (leftFree.Length > 0)
+                plan.Notes.Add(leftFree);
             plan.Warnings.AddRange(request.Warnings.Distinct());
 
             Dictionary<int, string> keyOf = run.AircraftIndex.ToDictionary(p => p.Value, p => p.Key);
@@ -6577,7 +6604,7 @@ namespace JoyPro.Setup
                     relation.Device = demand.Source.Device;
                     relation.Input = demand.Source.Input;
                     relation.Modifier = demand.Source.Modifier;
-                    SetupInput input = request.Inputs.FirstOrDefault(i => i.Device == relation.Device && string.Equals(i.Input, relation.Input, StringComparison.OrdinalIgnoreCase));
+                    SetupInput input = request.FindInput(relation.Device, relation.Input);
                     relation.Control = input != null ? input.Control : string.Empty;
                     relation.Label = input != null ? input.Label : string.Empty;
                     relation.Reason = "your bind, kept";

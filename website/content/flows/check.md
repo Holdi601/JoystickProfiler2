@@ -23,9 +23,11 @@ flowchart LR
 ## Run the Check
 
 Press **Check** in the bottom bar (or **Check now** on the Export page). The results show on the Export page under
-**Problems found by the check**: "To look at: 0 errors, 1 warning, 0 notes".
+**Problems found by the check**: "To look at: 0 errors, 1 warning, 0 notes". The step **Check your profile** on the
+Export page and the box **Same button used twice** count the same cards, so they never say "no problems" while the
+list has some.
 
-![The Check with a card "Not written to DCS World"](shot:check)
+![The Export page](shot:export)
 
 **Red cards are errors**: fix them before you export, or the game will do something you did not want. **Amber cards
 are warnings**: worth a look, often fine. **Notes** are harmless.

@@ -621,6 +621,8 @@ public sealed class JoystickCaptureService : IJoystickCaptureService
     private static List<DirectInputPollingDevice> CreateDirectInputPollingDevices(string preferredDevice, List<string> warnings)
     {
         List<DirectInputPollingDevice> output = [];
+        if (DirectInputDeviceDiscovery.NoControllers)
+            return output;
         IDirectInput8W? directInput = null;
         GCHandle stateHandle = default;
 
@@ -1110,6 +1112,8 @@ public sealed class JoystickCaptureService : IJoystickCaptureService
     private static List<WinMmDevice> EnumerateWinMmDevices()
     {
         List<WinMmDevice> output = [];
+        if (DirectInputDeviceDiscovery.NoControllers)
+            return output;
         uint deviceSlots = joyGetNumDevs();
         uint capsSize = (uint)Marshal.SizeOf(typeof(JoyCaps));
         for (uint id = 0; id < deviceSlots; id++)

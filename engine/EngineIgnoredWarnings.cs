@@ -9,6 +9,7 @@ namespace JoyPro.Engine
     //   "game|id|plane|<relation>\t<relation>"            the same command on several buttons (EngineRelationDuplicates)
     //   "input|game:plane§device§input...|<relation>\t..." one button does two things (EngineCheckConflicts)
     //   "active|game|plane|relation|<id>\t<id>"           one button runs two commands (EngineCheckConflicts)
+    //   "reserved|device§input|<relation>\tmodifier <name>" a button another program uses (EngineReservedInputs)
     // A warning stays hidden while its relations (actions) are those of the entry or fewer of them. When one more joins,
     // the warning shows again and says what joined ("shown again"); the old entry stays only while it says that: ignoring
     // the warning again replaces it, a fix of the check drops it once nothing of that key is left (Prune). A listing never
@@ -17,11 +18,12 @@ namespace JoyPro.Engine
     {
         internal const string InputPrefix = "input|";
         internal const string ActionPrefix = "active|";
+        internal const string ReservedPrefix = "reserved|";
 
         internal sealed class Entry
         {
             public string Text = string.Empty;
-            // "", InputPrefix or ActionPrefix.
+            // "", InputPrefix, ActionPrefix or ReservedPrefix.
             public string Kind = string.Empty;
             // The warning's key (duplicates: game|id|plane; input conflicts: game:plane§device§input...; action conflicts:
             // game|plane|relation).
@@ -33,7 +35,8 @@ namespace JoyPro.Engine
         {
             string t = text ?? string.Empty;
             string kind = t.StartsWith(InputPrefix, StringComparison.OrdinalIgnoreCase) ? InputPrefix
-                : t.StartsWith(ActionPrefix, StringComparison.OrdinalIgnoreCase) ? ActionPrefix : string.Empty;
+                : t.StartsWith(ActionPrefix, StringComparison.OrdinalIgnoreCase) ? ActionPrefix
+                : t.StartsWith(ReservedPrefix, StringComparison.OrdinalIgnoreCase) ? ReservedPrefix : string.Empty;
             string rest = t.Substring(kind.Length);
             int bar = rest.LastIndexOf('|');
             Entry entry = new Entry { Text = t, Kind = kind, Key = bar < 0 ? rest : rest.Substring(0, bar) };
@@ -151,6 +154,11 @@ namespace JoyPro.Engine
             {
                 foreach (EngineActionConflict conflict in EngineCheckConflicts.ActionConflicts(includeKept: true, withTitles: false))
                     present.Add(ActionPrefix + conflict.Key);
+            }
+            if (entries.Any(e => e.Kind == ReservedPrefix))
+            {
+                foreach (EngineReservedInputs.Use use in EngineReservedInputs.Uses(includeKept: true))
+                    present.Add(ReservedPrefix + use.Key);
             }
             return list.RemoveAll(text =>
             {

@@ -1,0 +1,83 @@
+{
+  "Devices": {
+    "{11111111-2222-3333-4444-000000000001}": {
+      "ButtonBindings": [
+        {
+          "Action": "NEXT_PAGE",
+          "Buttons": [
+            9
+          ]
+        },
+        {
+          "Action": "PREVIOUS_PAGE",
+          "Buttons": [
+            281474976719656
+          ]
+        },
+        {
+          "Action": "TOGGLE_VISIBILITY",
+          "Buttons": [
+            4,
+            7
+          ]
+        },
+        {
+          "Action": "NEXT_TAB",
+          "Buttons": [
+            4,
+            8
+          ]
+        },
+        {
+          "Action": "FUTURE_ACTION",
+          "Buttons": [
+            11
+          ],
+          "FutureOption": 1.50
+        },
+        {
+          "Action": "SHOW",
+          "Buttons": [
+            562949953421312
+          ]
+        }
+      ],
+      "FutureMember": {"Kept": [1, 2]},
+      "ID": "{11111111-2222-3333-4444-000000000001}",
+      "Kind": "GameController",
+      "Name": "VJ Stick"
+    },
+    "{11111111-2222-3333-4444-000000000002}": {
+      "ID": "{11111111-2222-3333-4444-000000000002}",
+      "Kind": "GameController",
+      "Name": "VJ Throttle"
+    },
+    "{11111111-2222-3333-4444-000000000009}": {
+      "ButtonBindings": [
+        {
+          "Action": "SWITCH_KNEEBOARDS",
+          "Buttons": [
+            0
+          ]
+        }
+      ],
+      "ID": "{11111111-2222-3333-4444-000000000009}",
+      "Kind": "GameController",
+      "Name": "Unplugged Pedals"
+    },
+    "{6f1d2b61-d5a0-11cf-bfc7-444553540000}": {
+      "ButtonBindings": [
+        {
+          "Action": "NEXT_PAGE",
+          "Buttons": [
+            209
+          ]
+        }
+      ],
+      "ID": "{6f1d2b61-d5a0-11cf-bfc7-444553540000}",
+      "Kind": "Keyboard",
+      "Name": "Keyboard"
+    }
+  },
+  "FutureRoot": 12345678901234567890
+}

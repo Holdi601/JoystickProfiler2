@@ -5,6 +5,8 @@
 #   <BugsFolder>\<yyMMdd>_<issue>_<short title>\<id>.zip      (one new folder per report; nothing is extracted or run)
 # and adds one line per downloaded zip to <BugsFolder>\reports-index.tsv (issue, title, version, zip path), so the smoke
 # tests and the next session pick them up. Already downloaded zips are skipped. Read-only on GitHub.
+# Copies of reports whose issue has been closed for -KeepClosedDays (30; 0 = never) are deleted again: only folders of
+# the form above that hold an <id>.zip, never one with a file keep.txt. (The files on GitHub: clean-report-files.yml.)
 # Informational: it never fails (exit code 0 also without gh, without a login or offline), so release and smoke scripts
 # can call it as a step that only prints.
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools\report-relay\pull_open_reports.ps1 [-Repo owner/name] [-Limit 200] [-Json <file>]
@@ -17,6 +19,9 @@ param(
     [string]$BugsFolder = $env:JOYPRO_BUGS_FOLDER,
     [string]$ReportsRepo = "Holdi601/JoystickProfiler2-private",
     [string]$ReleaseTag = "problem-reports",
+    [int]$KeepClosedDays = 30,
+    # (only say which copies would be deleted)
+    [switch]$CleanDryRun,
     [switch]$NoDownload
 )
 
@@ -30,6 +35,28 @@ function Get-Slug([string]$text) {
     if ($slug.Length -gt 40) { $slug = $slug.Substring(0, 40).Trim('-') }
     if (-not $slug) { $slug = "report" }
     return $slug
+}
+
+# Deletes the local copies of reports whose issue was closed long ago (see the top of the file).
+function Remove-OldReportCopies([string]$repository) {
+    if ($KeepClosedDays -le 0 -or [string]::IsNullOrWhiteSpace($BugsFolder) -or -not (Test-Path $BugsFolder)) { return }
+    $limit = [datetime]::UtcNow.AddDays(-$KeepClosedDays)
+    $removed = 0
+    foreach ($folder in @(Get-ChildItem -LiteralPath $BugsFolder -Directory | Where-Object { $_.Name -match '^\d{6}_\d+_.+' })) {
+        $number = [regex]::Match($folder.Name, '^\d{6}_(\d+)_').Groups[1].Value
+        if (($folder.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -or (Test-Path (Join-Path $folder.FullName "keep.txt"))) { continue }
+        if (@(Get-ChildItem -LiteralPath $folder.FullName -File | Where-Object { $_.Name -match '^r-\d{8}-[0-9a-f]{12}\.zip$' }).Count -eq 0) { continue }
+        $answer = (& gh issue view $number --repo $repository --json "state,closedAt" 2>$null | Out-String)
+        if ($LASTEXITCODE -ne 0 -or -not $answer.Trim()) { continue }
+        $issue = $answer | ConvertFrom-Json
+        if ($issue.state -ne "CLOSED" -or -not $issue.closedAt) { continue }
+        $closed = ([datetime]$issue.closedAt).ToUniversalTime()
+        if ($closed -gt $limit) { continue }
+        if ($CleanDryRun) { Write-Host ("  would delete the copy of #{0} (closed {1:yyyy-MM-dd}): {2}" -f $number, $closed, $folder.FullName); continue }
+        try { Remove-Item -LiteralPath $folder.FullName -Recurse -Force -ErrorAction Stop; $removed++ }
+        catch { Write-Host ("  copy of #{0} could not be deleted: {1}" -f $number, $_.Exception.Message) }
+    }
+    if ($removed -gt 0) { Write-Note ("{0} copies of reports closed more than {1} days ago deleted from {2}" -f $removed, $KeepClosedDays, $BugsFolder) }
 }
 
 # The zip <id>.zip of the draft release into $folder; $true when it is there and starts with "PK".
@@ -66,6 +93,7 @@ try {
     }
     if (-not $Repo) { Write-Note "skipped (no repository known; pass -Repo owner/name)"; exit 0 }
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { Write-Note "skipped (the GitHub CLI gh is not installed)"; exit 0 }
+    if (-not $NoDownload) { Remove-OldReportCopies $Repo }
 
     $raw = & gh issue list --repo $Repo --label auto-report --state open --limit $Limit --json "number,title,labels,createdAt,updatedAt,comments,body" 2>&1
     if ($LASTEXITCODE -ne 0) {

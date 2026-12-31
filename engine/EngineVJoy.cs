@@ -212,9 +212,11 @@ namespace JoyPro.Engine
 
         // Every physical input the games use (relations with an active node of the game and a bind on a game
         // controller, and the modifier buttons of those binds).
-        public static List<VJoyUsedInput> CollectUsedInputs(IEnumerable<string> games)
+        // leftOut: the reserved inputs that are not among them (VJoyReserved).
+        public static List<VJoyUsedInput> CollectUsedInputs(IEnumerable<string> games, List<VJoyReserved.LeftOut> leftOut = null)
         {
             List<string> gameList = games.ToList();
+            EngineReservedInputs.Lookup reserved = gameList.Count == 0 ? null : VJoyReserved.Sources(BoundDevices());
             Dictionary<string, VJoyUsedInput> used = new Dictionary<string, VJoyUsedInput>(StringComparer.OrdinalIgnoreCase);
             foreach (KeyValuePair<string, Relation> entry in InternalDataManagement.AllRelations)
             {
@@ -233,19 +235,27 @@ namespace JoyPro.Engine
                 foreach (Bind used1 in MultiBind.ActiveBinds(relation, bind))
                 {
                     string input = relation.ISAXIS ? used1.JAxis : used1.JButton;
-                    AddUsed(used, used1.Joystick, input, relation.NAME ?? entry.Key, relationGames);
+                    AddUsed(used, used1.Joystick, input, relation.NAME ?? entry.Key, relationGames, reserved, leftOut);
                     foreach (string reformer in used1.AllReformers ?? new List<string>())
                     {
                         Modifier modifier = Modifier.ReformerToMod(reformer);
                         if (modifier != null)
-                            AddUsed(used, modifier.device, modifier.key, (relation.NAME ?? entry.Key) + " (modifier " + modifier.name + ")", relationGames);
+                            AddUsed(used, modifier.device, modifier.key, (relation.NAME ?? entry.Key) + " (modifier " + modifier.name + ")", relationGames, reserved, leftOut);
                     }
                 }
             }
             return used.Values.OrderBy(u => u.Source, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
-        private static void AddUsed(Dictionary<string, VJoyUsedInput> used, string device, string token, string relation, List<string> games)
+        // Every device a bind or a modifier of the profile is on.
+        private static List<string> BoundDevices()
+        {
+            return MultiBind.WithActiveExtras(InternalDataManagement.AllBinds).Where(b => b.Value != null)
+                .SelectMany(b => new[] { b.Value.Joystick }.Concat((b.Value.AllReformers ?? new List<string>()).Select(Modifier.ReformerToMod).Where(m => m != null).Select(m => m.device)))
+                .Where(d => !string.IsNullOrWhiteSpace(d)).Select(d => d.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        private static void AddUsed(Dictionary<string, VJoyUsedInput> used, string device, string token, string relation, List<string> games, EngineReservedInputs.Lookup reserved, List<VJoyReserved.LeftOut> leftOut)
         {
             if (!IsJoystickDevice(device) || IsVJoyName(device))
                 return;
@@ -253,6 +263,13 @@ namespace JoyPro.Engine
             int direction;
             if (!VJoyInput.TryFromBindToken(token, out input, out direction))
                 return;
+            string program = reserved == null ? string.Empty : reserved.LeftOutFor(device, token);
+            // (one relation for the game and for OpenKneeboard: both on purpose)
+            if (program.Length > 0 && !OpenKneeboardReserved.Owns(relation, program))
+            {
+                VJoyReserved.Add(leftOut, device.Trim(), token, program, relation);
+                return;
+            }
             string source = device.Trim();
             string slotToken = input.ToSlotToken();
             string key = VJoyPlanner.Key(source, slotToken);
@@ -273,11 +290,37 @@ namespace JoyPro.Engine
 
         public static VJoyPlan BuildPlan(VJoySettings settings, IDictionary<int, VJoyDeviceCaps> caps, bool reset, bool prune)
         {
-            List<VJoyUsedInput> used = CollectUsedInputs(settings.VirtualGames());
-            VJoyPlan plan = VJoyPlanner.Plan(settings, used, caps, reset, prune, AvoidAxes(settings));
+            List<VJoyReserved.LeftOut> leftOut = new List<VJoyReserved.LeftOut>();
+            List<VJoyUsedInput> used = CollectUsedInputs(settings.VirtualGames(), leftOut);
+            VJoyPlan plan = VJoyPlanner.Plan(settings, used, caps, reset, prune, AvoidAxes(settings), VJoyReserved.FindTargets(settings));
+            // (the functions' inputs: also those of the games on the Xbox pad)
+            LeaveOutFunctionInputs(settings.AllFunctions().Where(f => f.Value.Enabled), leftOut, false);
+            plan.LeftOut = leftOut;
+            plan.Warnings.AddRange(leftOut.Select(VJoyReserved.LeftOutText));
             foreach (KeyValuePair<string, List<string>> game in LimitWarnings(settings, plan, used))
                 plan.Warnings.AddRange(game.Value);
             return plan;
+        }
+
+        // Reserved physical inputs a virtual function reads: named in leftOut; clear: taken out of the function (a copy).
+        private static void LeaveOutFunctionInputs(IEnumerable<KeyValuePair<string, VirtualFunction>> functions, List<VJoyReserved.LeftOut> leftOut, bool clear)
+        {
+            List<KeyValuePair<string, VirtualFunction>> list = functions.ToList();
+            EngineReservedInputs.Lookup reserved = list.Count == 0 ? null : VJoyReserved.Sources(list.SelectMany(f => f.Value.Inputs).Where(i => i.Device.Length > 0 && !VfChain.IsChain(i)).Select(i => i.Device));
+            if (reserved == null)
+                return;
+            foreach (KeyValuePair<string, VirtualFunction> function in list)
+            {
+                foreach (VfInput input in function.Value.Inputs.Where(i => i.Device.Length > 0 && i.Input.Length > 0 && !VfChain.IsChain(i)))
+                {
+                    string program = reserved.LeftOutFor(input.Device, input.Input);
+                    if (program.Length == 0)
+                        continue;
+                    VJoyReserved.Add(leftOut, input.Device.Trim(), input.Input, program, VJoyPlanner.VJoyFunctionLabel(function.Key, function.Value, input.Role));
+                    if (clear)
+                        input.Device = input.Input = string.Empty;
+                }
+            }
         }
 
         // Per virtual (vJoy) game: the slots of its inputs and its functions' outputs that lie above what the game
@@ -366,8 +409,18 @@ namespace JoyPro.Engine
 
         // The physical inputs an Xbox-target game uses (its relations' binds and their modifier buttons), with the
         // control its layout pins each to.
-        public static List<XboxUse> CollectXboxUses(string gameId, Dictionary<string, string> layout)
+        public static List<XboxUse> CollectXboxUses(string gameId, Dictionary<string, string> layout, List<VJoyReserved.LeftOut> leftOut = null)
         {
+            EngineReservedInputs.Lookup reserved = VJoyReserved.Sources(BoundDevices());
+            Func<string, string, string, bool> leave = (device, token, user) =>
+            {
+                string program = reserved == null || string.IsNullOrWhiteSpace(device) ? string.Empty : reserved.LeftOutFor(device, token);
+                if (program.Length > 0 && OpenKneeboardReserved.Owns(user, program))
+                    return false;
+                if (program.Length > 0)
+                    VJoyReserved.Add(leftOut, device.Trim(), token, program, user);
+                return program.Length > 0;
+            };
             Dictionary<string, XboxUse> used = new Dictionary<string, XboxUse>(StringComparer.OrdinalIgnoreCase);
             // The game's actions JoyPro presses through a function of its own (a chord, a hold: AceCombat8 Pad_Flares):
             // a hat direction bound to one stays that direction (the function reads it), not the whole hat on the D-pad.
@@ -400,7 +453,8 @@ namespace JoyPro.Engine
                 if (actions.Count == 0)
                     continue;
                 string name = relation.NAME ?? entry.Key;
-                AddXboxUse(used, bind.Joystick, relation.ISAXIS ? bind.JAxis : bind.JButton, name, actions, layout, actions.Any(functionActions.Contains));
+                if (!leave(bind.Joystick, relation.ISAXIS ? bind.JAxis : bind.JButton, name))
+                    AddXboxUse(used, bind.Joystick, relation.ISAXIS ? bind.JAxis : bind.JButton, name, actions, layout, actions.Any(functionActions.Contains));
                 XboxUse own;
                 VJoyInput ownInput;
                 int ownDirection;
@@ -417,7 +471,7 @@ namespace JoyPro.Engine
                 foreach (string reformer in bind.AllReformers ?? new List<string>())
                 {
                     Modifier modifier = Modifier.ReformerToMod(reformer);
-                    if (modifier != null)
+                    if (modifier != null && !leave(modifier.device, modifier.key, name + " (modifier " + modifier.name + ")"))
                         AddXboxUse(used, modifier.device, modifier.key, name + " (modifier " + modifier.name + ")", new List<string>(), layout);
                 }
             }
@@ -543,10 +597,13 @@ namespace JoyPro.Engine
                     continue;
                 }
                 Dictionary<string, string> layout = GamepadLayout(game, warnings);
-                List<XboxUse> uses = CollectXboxUses(game, layout);
+                List<VJoyReserved.LeftOut> leftOut = new List<VJoyReserved.LeftOut>();
+                List<XboxUse> uses = CollectXboxUses(game, layout, leftOut);
                 List<string> notes = PadAutoSetup(settings, game, uses, layout);
                 XboxPlan plan = XboxPlanner.Plan(game, settings.XboxTable(game), uses, reset, prune);
                 plan.Warnings.InsertRange(0, notes);
+                plan.LeftOut = leftOut;
+                plan.Warnings.InsertRange(0, leftOut.Select(VJoyReserved.LeftOutText));
                 plans.Add(plan);
             }
             return plans;
@@ -1789,6 +1846,9 @@ namespace JoyPro.Engine
                 scope.SwapForward(names);
                 scope.reverseAfter = action == "import" || action == "apply" || action == "accept";
                 scope.Note = "Virtual joystick mode: " + GameName(gameId) + " uses vJoy device(s) " + string.Join(", ", devices) + " (" + plan.Slots.Count.ToString(CultureInfo.InvariantCulture) + " slot(s)).";
+                List<VJoyReserved.LeftOut> leftOut = new List<VJoyReserved.LeftOut>();
+                CollectUsedInputs(new[] { gameId }, leftOut);
+                scope.Note += string.Concat(leftOut.Select(l => " " + VJoyReserved.LeftOutText(l)));
                 return scope;
             }
 
@@ -2475,7 +2535,16 @@ namespace JoyPro.Engine
                 { "ConfigCommand", n.ConfigArguments.Count == 0 ? string.Empty : "vJoyConfig " + Elevation.Quote(n.ConfigArguments) }
             }).ToList();
 
-            List<string> hiddenSources = plan.Slots.Select(s => s.Source).Concat(xboxPlans.SelectMany(x => x.Slots).Select(s => s.Source)).Concat(FunctionSources(settings)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            List<string> hiddenSources = HiddenSources(settings, plan, xboxPlans);
+            string blind = string.Empty;
+            // HidHide is (or is going to be) an allow list: other programs lose the hidden devices.
+            if (settings.HideDevices && settings.AllVirtualGames().Any(g => !VJoySettings.ReadsOnlyXbox(g)) && hidHide.Installed &&
+                (journal != null ? journal.Strategy == HidHideStrategy.AllowList : HidHidePlanner.KeepsAllowList(hidState)))
+            {
+                blind = VJoyReserved.HiddenFrom(hiddenSources, hidState.Apps);
+                if (blind.Length > 0)
+                    warnings.Add(blind);
+            }
             List<object> physical = new List<object>();
             foreach (string source in hiddenSources)
             {
@@ -2566,7 +2635,8 @@ namespace JoyPro.Engine
                 { "MappingChanged", plan.Changed },
                 { "RefreshRateHz", DisplayRefresh.HighestRateHz() },
                 { "Errors", plan.Errors },
-                { "Warnings", warnings.Concat(plan.Warnings).Distinct().ToList() }
+                { "Warnings", warnings.Concat(plan.Warnings).Distinct().ToList() },
+                { "ReservedInputs", VJoyReserved.StatusOf(plan.LeftOut.Concat(xboxPlans.SelectMany(x => x.LeftOut)), plan.ReservedUses, blind) }
             };
         }
 
@@ -2959,11 +3029,13 @@ namespace JoyPro.Engine
                 }
             }
             List<string> functionWarnings = new List<string>();
+            functionWarnings.AddRange(plan.Warnings.Where(w => w.IndexOf("does not pass it on", StringComparison.Ordinal) >= 0));
             List<KeyValuePair<string, VirtualFunction>> functions = settings.AllFunctions()
                 .Where(f => f.Value.Enabled && (functionGame.Length > 0 ? string.Equals(f.Key, functionGame, StringComparison.OrdinalIgnoreCase) : settings.WritesVJoyFunctions(f.Key) || string.Equals(f.Key, xboxGame, StringComparison.OrdinalIgnoreCase)))
                 .Where(f => settings.WritesVJoyFunctions(f.Key) || (string.Equals(f.Key, xboxGame, StringComparison.OrdinalIgnoreCase) && settings.IsXbox(f.Key)))
                 .Select(f => new KeyValuePair<string, VirtualFunction>(f.Key, f.Value.Clone()))
                 .ToList();
+            LeaveOutFunctionInputs(functions, null, true);
             // A vJoy output without a device goes to the first device virtual mode writes (the tunnel device).
             foreach (VfOutput output in functions.SelectMany(f => f.Value.Outputs).Where(o => o.VJoyDevice <= 0 && o.Target.Length > 0 && !o.Target.StartsWith("XB_", StringComparison.OrdinalIgnoreCase) && !o.Target.StartsWith("KEY_", StringComparison.OrdinalIgnoreCase)))
                 output.VJoyDevice = settings.FirstDevice;
@@ -2992,6 +3064,8 @@ namespace JoyPro.Engine
                 GameDeviceDirectory.TryParseJoyProName(source, out name, out guid);
                 sourceItems.Add(new Dictionary<string, object> { { "device", source }, { "name", name }, { "instanceGuid", guid.ToString("D") } });
             }
+            // Single directions of a hat that are reserved for another program are not passed on ("skip", as on the pad).
+            EngineReservedInputs.Lookup reservedSources = VJoyReserved.Sources(sources);
             List<object> slots = new List<object>();
             foreach (VJoySlot slot in vjoySlots)
             {
@@ -2999,8 +3073,10 @@ namespace JoyPro.Engine
                 VJoyInput target;
                 if (!VJoyInput.TryParseSlotToken(slot.Input, out input) || !VJoyInput.TryParseSlotToken(slot.Target, out target))
                     continue;
+                int reservedDirections = input.Kind == VJoyInputKind.Pov ? VJoyReserved.HatMask(reservedSources, slot.Source, input.Index) : 0;
                 slots.Add(new Dictionary<string, object>
                 {
+                    { "skip", reservedDirections },
                     { "source", sources.FindIndex(s => string.Equals(s, slot.Source, StringComparison.OrdinalIgnoreCase)) },
                     { "kind", VJoyPlanner.KindName(input.Kind) },
                     { "index", input.Index },
@@ -3053,8 +3129,13 @@ namespace JoyPro.Engine
                 };
                 if (oneDirection)
                     item["direction"] = hatDirection;
-                int skipMask;
-                if (!oneDirection && input.Kind == VJoyInputKind.Pov && hatSkip.TryGetValue(slot.Source.Trim() + "|" + input.Index.ToString(CultureInfo.InvariantCulture), out skipMask))
+                int skipMask = 0;
+                if (!oneDirection && input.Kind == VJoyInputKind.Pov)
+                {
+                    hatSkip.TryGetValue(slot.Source.Trim() + "|" + input.Index.ToString(CultureInfo.InvariantCulture), out skipMask);
+                    skipMask |= VJoyReserved.HatMask(reservedSources, slot.Source, input.Index);
+                }
+                if (skipMask != 0)
                     item["skip"] = skipMask;
                 // The axis curve the forwarder applies (it carries the invert too, so the "~" of the slot goes).
                 XboxAxisCurve curve;
@@ -3241,7 +3322,7 @@ namespace JoyPro.Engine
             // HID interface paths; the elevated step turns them into HidHide's instance paths (--dev-gaming).
             ElevatedHidHideRequest request = new ElevatedHidHideRequest { Op = "enable", Games = games, JournalPath = JournalPath() };
             List<XboxPlan> xboxPlans = BuildXboxPlans(settings, false, false, warnings).Where(x => games.Contains(x.Game, StringComparer.OrdinalIgnoreCase)).ToList();
-            foreach (string source in plan.Slots.Select(s => s.Source).Concat(xboxPlans.SelectMany(x => x.Slots).Select(s => s.Source)).Concat(FunctionSources(settings)).Distinct(StringComparer.OrdinalIgnoreCase))
+            foreach (string source in HiddenSources(settings, plan, xboxPlans))
             {
                 GameDevice device = scan.Find(source);
                 if (device == null)
@@ -3325,8 +3406,20 @@ namespace JoyPro.Engine
                         result = RunElevatedHidHide(request, warnings);
                 }
             }
+            if (result.Ok && result.Strategy == "allow-list")
+            {
+                string blind = VJoyReserved.HiddenFrom(HiddenSources(settings, plan, xboxPlans), CreateHidHide(false).Read().State.Apps);
+                if (blind.Length > 0)
+                    warnings.Add(blind);
+            }
             payload = HidHidePayload(result, warnings, textOutput, resolved);
             return result.Cancelled ? 2 : result.Ok ? 0 : 1;
+        }
+
+        // The physical devices the virtual joystick reads, which HidHide hides from the games.
+        private static List<string> HiddenSources(VJoySettings settings, VJoyPlan plan, List<XboxPlan> xboxPlans)
+        {
+            return plan.Slots.Select(s => s.Source).Concat(xboxPlans.SelectMany(x => x.Slots).Select(s => s.Source)).Concat(FunctionSources(settings)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         }
 
         // The known programs of the games in Native + functions (full paths).

@@ -688,6 +688,9 @@ public sealed partial class MainWindowViewModel
     // imported was watched from the next start of JoyPro on.
     internal void OnEngineCommandFinished(IReadOnlyList<string> commandArgs, int exitCode)
     {
+        // (an export or import of OpenKneeboard also writes the list of reserved buttons)
+        if (IsExportOrImportCommand(commandArgs) && !commandArgs.Contains("--dry-run", StringComparer.OrdinalIgnoreCase))
+            GameSyncPost(ReloadReservedInputs);
         if (exitCode != 0 || !gameSyncWatcherStarted || !WatchGameConfigs || commandArgs.Count < 2)
             return;
         if ((string.Equals(commandArgs[1], "export", StringComparison.OrdinalIgnoreCase) || string.Equals(commandArgs[1], "import", StringComparison.OrdinalIgnoreCase)) &&

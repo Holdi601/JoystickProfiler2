@@ -570,7 +570,7 @@ namespace JoyPro.Engine
                 foreach (SetupExistingRelation existing in request.Existing.Where(e => e.Function.Length > 0 && e.Device.Length > 0 && e.OnSetup &&
                                                                                        e.Nodes.Any(n => string.Equals(n.Aircraft, refPlane, StringComparison.OrdinalIgnoreCase))))
                 {
-                    SetupInput input = request.Inputs.FirstOrDefault(i => i.Device == existing.Device && string.Equals(i.Input, existing.Input, StringComparison.OrdinalIgnoreCase));
+                    SetupInput input = request.FindInput(existing.Device, existing.Input);
                     if (input == null || string.IsNullOrEmpty(input.Control))
                         continue;
                     string id = "usage-style:" + refPlane + ":" + existing.Function;
@@ -791,7 +791,7 @@ namespace JoyPro.Engine
 
         public IEnumerable<string> Games
         {
-            get { return GameInstalls.GameIds; }
+            get { return GameInstalls.GamesOnly; }
         }
 
         public string GameName(string game)

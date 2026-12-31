@@ -511,7 +511,7 @@ namespace JoyPro.Engine
             {
                 EngineRelationSuggest.Command c = entry.Command;
                 string plane = c.Game == "DCS" ? c.Plane : c.Game;
-                if (known.Contains(c.Game + "|" + c.Id + "|" + plane))
+                if (known.Contains(c.Game + "|" + c.Id + "|" + plane) || Games.GameRegistry.IsCompanion(c.Game))
                     continue;
                 if (!aircraft.ContainsKey(plane) && (map.AutoGroupIgnore.Contains(plane) ||
                                                      (c.Game == "DCS" && (NoAircraftMarks.Any(m => plane.IndexOf(m, StringComparison.OrdinalIgnoreCase) >= 0) || actionsPerPlane[c.Plane] < 300))))

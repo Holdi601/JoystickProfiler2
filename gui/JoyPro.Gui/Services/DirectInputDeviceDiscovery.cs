@@ -16,11 +16,16 @@ internal static class DirectInputDeviceDiscovery
     private static readonly EnumDevicesCallback DeviceEnumCallback = EnumDevicesCallbackImpl;
     private static readonly IntPtr DeviceEnumCallbackPtr = Marshal.GetFunctionPointerForDelegate(DeviceEnumCallback);
 
+    // Tests: no controller of this PC is listed or opened (docs/testing.md "Test sandbox").
+    internal static bool NoControllers => Environment.GetEnvironmentVariable("JOYPRO_TEST_NO_CONTROLLERS") == "1";
+
     public static List<string> EnumerateConnectedDevices(List<string>? warnings)
     {
         HashSet<string> output = new(StringComparer.OrdinalIgnoreCase);
         IDirectInput8W? directInput = null;
         GCHandle stateHandle = default;
+        if (NoControllers)
+            return [];
 
         try
         {

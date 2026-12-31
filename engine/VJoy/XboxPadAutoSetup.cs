@@ -529,6 +529,7 @@ namespace JoyPro.Engine
                         busy.Add(input.Device.Trim() + "|" + hat.ToString(CultureInfo.InvariantCulture));
                 }
             }
+            ReservedHatsBusy(busy, functions, PadDevices().Select(d => d.Device));
             // The devices of the game's must-haves first (the stick and its grip), their lowest hat first.
             List<string> deviceOrder = new List<string>();
             foreach (string[] essential in conventions.PadEssentials ?? new string[0][])
@@ -713,6 +714,7 @@ namespace JoyPro.Engine
                 int index = deviceOrder.FindIndex(d => string.Equals(d, device, StringComparison.OrdinalIgnoreCase));
                 return index < 0 ? int.MaxValue : index;
             };
+            ReservedHatsBusy(busy, functions, parts.Values.Select(p => p.Key));
             string chosen = known.Keys.Where(k => !busy.Contains(k))
                 .OrderBy(k => known[k]).ThenBy(k => deviceRank(parts[k].Key)).ThenBy(k => parts[k].Key, StringComparer.OrdinalIgnoreCase).ThenBy(k => parts[k].Value)
                 .FirstOrDefault();
@@ -730,6 +732,25 @@ namespace JoyPro.Engine
                 notes.Add(GameName(game) + " looks around with " + sticks + ": no axis of the profile is on it, so JoyPro feeds it from the hat " + token + " of " + source +
                           " (each direction holds the stick out while held; the hat keeps its job in your other games).");
             return notes;
+        }
+
+        // A hat with a direction reserved for another program (EngineReservedInputs) is not free. A hat JoyPro already uses for
+        // this game stays (a reservation never takes a working bind away).
+        private static void ReservedHatsBusy(HashSet<string> busy, List<VirtualFunction> functions, IEnumerable<string> devices)
+        {
+            List<string> names = devices.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            EngineReservedInputs.Lookup reserved = EngineReservedInputs.For(names, null, () => PadDevices().Select(d => d.Device));
+            if (!reserved.Any)
+                return;
+            foreach (string device in names)
+            {
+                for (int hat = 0; hat < VJoySettings.MaxPovs; hat++)
+                {
+                    int own;
+                    if (reserved.HasHat(device, hat) && !functions.Any(f => f != null && f.Enabled && f.Inputs.Any(i => string.Equals(i.Device.Trim(), device, StringComparison.OrdinalIgnoreCase) && HatOfToken(i.Input, out own) && own == hat)))
+                        busy.Add(device + "|" + hat.ToString(CultureInfo.InvariantCulture));
+                }
+            }
         }
 
         // A connected game controller's hats (0-based) and axes (JOY_X ...): its catalog layout (base and grip), else what

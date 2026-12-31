@@ -299,7 +299,9 @@ public sealed partial class MainWindowViewModel
         return names;
     }
 
-    private string FindRelationBoundTo(string device, string input, string modifier)
+    private string FindRelationBoundTo(string device, string input, string modifier) => BindOn(device, input, modifier)?.RelationName ?? string.Empty;
+
+    private BindListItem? BindOn(string device, string input, string modifier)
     {
         // Every input of a relation (its other inputs too, multi-bind).
         BindListItem? bind = AllBoundInputs().FirstOrDefault(b =>
@@ -313,7 +315,7 @@ public sealed partial class MainWindowViewModel
             SameDeviceName(b.Device, device) &&
             string.Equals((b.Input ?? string.Empty).Trim(), input.Trim(), StringComparison.OrdinalIgnoreCase) &&
             SameModifiers(b.ModifiersSummary, modifier));
-        return bind?.RelationName ?? string.Empty;
+        return bind;
     }
 
     // The same device name without the GUID; Virpil's hand prefixes "LEFT " and "L-" (and "RIGHT "/"R-") count as one.

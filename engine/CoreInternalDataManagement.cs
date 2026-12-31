@@ -2881,6 +2881,9 @@ namespace JoyPro
                 Program.ApplyAutoRemap(entry, directory);
                 replaced++;
                 ReportLoadCorrectionMessage("Load correction: replaced missing device '" + entry.OldDevice + "' with '" + entry.NewDevice + "' (" + entry.Reason + ").");
+                string left = EngineReservedInputs.AfterRemap(entry.OldDevice, entry.NewDevice);
+                if (left.Length > 0)
+                    ReportLoadCorrectionMessage("Load correction: " + left);
                 RecordLoadCorrectionEntry(new LoadCorrectionReportEntry { Kind = "device-remap", Action = confirmSuggestions ? "confirmed" : "auto", Confidence = "high", OldTitle = entry.OldDevice, NewTitle = entry.NewDevice, Reason = "missing profile device remapped (same product, new GUID)", Details = entry.Reason });
             }
             if (replaced > 0)

@@ -316,6 +316,9 @@ namespace JoyPro.Engine
                     result.SkippedKeyboardEntries++;
                     continue;
                 }
+                // A key picked by hand or recorded may have another spelling (NumberPad1, LeftArrow): DCS only knows its own.
+                if (KeyboardKeyNames.IsKeyboard(device))
+                    key = KeyboardKeyNames.ToDcs(key);
 
                 string name = string.IsNullOrWhiteSpace(bind.AdditionalImportInfo)
                     ? (string.IsNullOrWhiteSpace(relation.NAME) ? entry.Key : relation.NAME)

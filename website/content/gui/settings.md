@@ -52,7 +52,7 @@ The first start opens **Games** only; everything else is a click away. Most peop
 | Report a problem | The automatic problem reports and the logs (the report itself: the Reports page) |
 | Local AI | The optional language model |
 | Components | vJoy, HidHide, ViGEmBus and other optional programs |
-| Devices | Your devices, their names, replace or remove a device |
+| Devices | Your devices, their names, replace or remove a device; buttons other programs use |
 | Command lists (DB) and game paths | Expert information |
 | DCS: default binds | DCS's own default binds in the DCS installation |
 | Command lists of DCS, Star Citizen and IL-2 | Expert updates of the command lists |
@@ -400,6 +400,21 @@ group **Not connected (only in your binds)** below, closed, with their number; e
 out of the profile; it asks first and keeps a copy of the profile too.
 - "Device lists and names (for experts)": **List Devices**, **Input Catalog**, **Device Details**, and the old
   **Exchange Device** / **Remove Device Refs** by typed names.
+
+#### Buttons used by other programs
+
+Programs like OpenKneeboard or VoiceAttack listen to your buttons all the time. JoyPro cannot see that. So tell it:
+
+1. Press **Press the button**, then the button on your device. Or pick the device and the button in the lists.
+2. Pick the program or type its name.
+3. Press **Reserve it**.
+
+You have many buttons in OpenKneeboard or VoiceAttack? Press **Read from OpenKneeboard** or **Read from VoiceAttack**.
+JoyPro shows the buttons it finds there. Untick the ones you do not want, then press **Reserve ... buttons**. JoyPro only
+reads the other program's file and never changes it.
+
+JoyPro then puts nothing on that button by itself, not even as a shift button. **Check** warns you when your profile uses
+it. You can still use the button by hand. The list is for this PC and every profile.
 
 ### Command lists (DB) and game paths: information for experts
 
@@ -1272,6 +1287,63 @@ the game: nothing changes until you export.
 <!-- entry: CancelRemoveOldDevicesCommand -->
 **Cancel** (under the list of **Remove the ones not connected...**): closes the list; nothing is removed.
 
+<!-- entry: RecordReservedInputCommand -->
+<!-- easy: Click it, then press the button on your device. -->
+**Press the button** (Buttons used by other programs): press it, then the button, hat or axis on your device, and JoyPro
+fills in the device and the button. **Stop** ends it without a change; nothing is reserved until you press **Reserve it**.
+
+<!-- entry: SaveReservedInputCommand -->
+<!-- easy: JoyPro leaves this button free for the other program. -->
+**Reserve it**: marks the button as used by the other program, so Auto Assign and the Setup wizard leave it free. Your
+binds stay as they are; the check warns when one of them uses the button. Engine: [[cli:devices reserve set]].
+
+<!-- entry: OpenReservedRowBindButton -->
+<!-- easy: Shows the bind that gives this button to the other program. -->
+**Open the OpenKneeboard bind** on a line of the list: your profile itself gives this button to OpenKneeboard. It opens that
+bind on the Relations page; put it on another button there and this line goes away.
+
+<!-- entry: ReadReservedFromCommand -->
+<!-- easy: Lists the buttons you set in the other program. -->
+**Read from OpenKneeboard** / **Read from VoiceAttack**: reads the program's own button file and shows what it finds, with
+what each button does there. Nothing is reserved yet and the other program does not change. Buttons that are on your list
+already, or on a device that is not connected, cannot be ticked; the line says why. Engine:
+[[cli:devices reserve import]].
+
+<!-- entry: bind:IsChosen -->
+The tick in front of a found button: ticked ones are reserved when you press **Reserve ... buttons**.
+
+<!-- entry: bind:Selected -->
+**Joystick 1, 2 ...** (VoiceAttack): VoiceAttack only numbers your devices. When its settings do not say which device a
+number is, pick it here once; JoyPro remembers it.
+
+<!-- entry: TakeReservedImportCommand -->
+<!-- easy: Puts the ticked buttons on the list. -->
+**Reserve ... buttons**: puts the ticked buttons on the list of buttons used by other programs. Your binds stay as they
+are. Engine: [[cli:devices reserve import]].
+
+<!-- entry: TickReservedImportCommand -->
+**Tick all** / **Tick none**: ticks or unticks every found button that can be reserved.
+
+<!-- entry: click:ChooseFileClicked -->
+**Choose another file...**: reads another button file, for example a copy or the one of another OpenKneeboard profile. The
+file is only read.
+
+<!-- entry: CloseReservedImportCommand -->
+**X** on the list of found buttons: closes it without reserving anything.
+
+<!-- entry: bind:Item.Forward -->
+<!-- easy: Ticked: your game gets this button too. -->
+**Also pass it on to the virtual joystick** on a reserved button (only when a game uses the virtual joystick): off, only
+the other program reacts to the button. On, your game gets it too. Engine: [[cli:devices reserve set]].
+
+<!-- entry: label:Change... -->
+**Change...** on a reserved button: puts it into the boxes below, so you can name another program. Nothing changes until
+you press **Change the program**. Engine: [[cli:devices reserve set]].
+
+<!-- entry: label:Remove -->
+**Remove** on a reserved button: the other program does not use it any more, so JoyPro may put a function on it again
+(asks first). Your binds do not change. Engine: [[cli:devices reserve remove]].
+
 <!-- entry: OpenReplaceDeviceCommand -->
 **Replace...** on a card (and **Replace device...** below): opens the window that gives every bind and modifier of a
 device to another device, input by input, with a preview, for example a new stick or a profile from an old PC.
@@ -1282,6 +1354,9 @@ takes the move back.
 **Wrong device?** on a card: JoyPro took the device for the wrong model. Search the device list and pick yours; JoyPro
 remembers it for this device and shows the card again. A short report (USB id, name, inputs, what JoyPro guessed and
 what you picked; nothing else) is kept so a later version recognises the device for everyone.
+
+Is only the grip on your base wrong? Press **Wrong device?** and pick your grip: the grips that fit the base are at
+the top of the list. JoyPro sets the grip and sends no report.
 
 <!-- entry: RemoveDeviceCardCommand -->
 **Remove** on a card of a device your profile uses: removes every bind and modifier of that device from the profile;

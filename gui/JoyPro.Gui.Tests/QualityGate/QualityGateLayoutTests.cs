@@ -97,6 +97,11 @@ public sealed class QualityGateLayoutTests
                 new("Relation editor: placeholder name", UiStage.Relations, "Relation 024", AddPanel: true),
                 new("Export: problems found by the check", UiStage.Export, Check: true),
             ];
+            // JOYPRO_QUALITY_GATE_LAYOUT_PART=<n>/<of>: only every <of>th page, so that <of> runs together check all of them.
+            // The windows of one run stay in memory (the icons' shared geometries hold them): all pages take over 20 GB.
+            string[] part = (Environment.GetEnvironmentVariable("JOYPRO_QUALITY_GATE_LAYOUT_PART") ?? string.Empty).Split('/');
+            if (part.Length == 2 && int.TryParse(part[0], out int partNumber) && int.TryParse(part[1], out int parts) && partNumber >= 1 && partNumber <= parts)
+                variants = variants.Where((_, i) => i % parts == partNumber - 1).ToList();
             try
             {
                 foreach (Variant variant in variants)

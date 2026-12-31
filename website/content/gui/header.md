@@ -113,6 +113,9 @@ device to another one:
   matching part go by their order (shown as a guess).
 - When the new device already has binds on some inputs: **Keep both**, **Keep the new device's binds** or **Replace
   them with the old device's binds**.
+- **Move the reservation of ... buttons for other programs too** (only when the old device has buttons reserved for another program): ticked, they go to
+  the new device; choose the new button in the other program too. Unticked, they stay on the old device. For the virtual
+  joystick it starts unticked, because the other program still listens to your real device.
 - **Move binds** asks first, keeps a copy of the profile next to it and does it as shown (Undo takes it back);
   **Cancel** closes without a change.
 
@@ -314,6 +317,12 @@ Closes the list of **Details** or **Compare** on the right of the History panel.
 <!-- entry: OpenReplaceDeviceCommand -->
 **Replace device...** in the notice about moved devices: opens the window to move the binds of a device to another one
 yourself, input by input, with a preview, for example a new stick or a device JoyPro did not move by itself.
+
+<!-- entry: bind:ReplaceMovesReserved -->
+<!-- easy: Ticked: the buttons for other programs move to the new device too. -->
+**Move the reservation of ... buttons for other programs too** (window **Replace a device**): ticked, the buttons you
+reserved for another program go to the new device; set the new button in that program too. Unticked, they stay reserved on
+the old device. Engine: [[cli:devices replace]] with `--reserved`.
 
 <!-- entry: UndoDeviceRemapCommand -->
 **Undo** in the notice about moved devices: puts the binds back on the old devices and closes the notice. Works while

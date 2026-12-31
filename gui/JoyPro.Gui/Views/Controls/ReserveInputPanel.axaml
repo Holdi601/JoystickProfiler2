@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:JoyPro.Gui.Localization"
+             xmlns:vm="using:JoyPro.Gui.ViewModels"
+             x:Class="JoyPro.Gui.Views.Controls.ReserveInputPanel"
+             x:DataType="vm:MainWindowViewModel">
+    <!-- The selected input on the Layout page is used by another program (docs/reserved-inputs.md): mark it, change the
+         program, remove the mark (MainWindowViewModel.Reserved.cs). -->
+    <StackPanel Spacing="6" IsVisible="{Binding CanReserveWorkspaceInput}">
+        <Button x:Name="ReserveInputButton" Classes="icon small" Tag="{StaticResource Icon.Shield}" Content="{l:T 'Reserve for another program...'}" Command="{Binding OpenWorkspaceReserveCommand}"
+                IsVisible="{Binding ShowWorkspaceReserveButton}" HorizontalAlignment="Stretch"
+                ToolTip.Tip="{l:T 'Another program (OpenKneeboard, VoiceAttack ...) listens to this button: JoyPro then puts nothing on it by itself'}" />
+        <Border Classes="sunken" Padding="10,8" IsVisible="{Binding WorkspaceIsReserved}">
+            <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <PathIcon Data="{StaticResource Icon.Shield}" Width="14" Height="14" Foreground="{DynamicResource StatusWarnBrush}" />
+                    <TextBlock x:Name="ReservedText" Grid.Column="1" Text="{Binding WorkspaceReservedText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                </Grid>
+                <TextBlock Classes="caption" Text="{Binding WorkspaceReservedOwnerText}" IsVisible="{Binding WorkspaceReservedByBind}" TextWrapping="Wrap" />
+                <Button x:Name="OpenReservedBindButton" Classes="icon small" Tag="{StaticResource Icon.Link}" Content="{Binding WorkspaceOpenOwnerText}" Command="{Binding OpenWorkspaceReservedBindCommand}"
+                        IsVisible="{Binding WorkspaceReservedByBind}" HorizontalAlignment="Stretch"
+                        ToolTip.Tip="{l:T 'Opens the bind that gives this button to the other program. Give it another button there and this one is free again.'}" />
+                <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding WorkspaceReservedByList}">
+                    <Button Classes="icon small" Tag="{StaticResource Icon.Pencil}" Content="{l:T 'Change...'}" Command="{Binding OpenWorkspaceReserveCommand}"
+                            ToolTip.Tip="{l:T 'Name another program for this button'}" />
+                    <Button Classes="icon small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove'}" Command="{Binding RemoveWorkspaceReserveCommand}"
+                            ToolTip.Tip="{l:T 'The other program does not use this button any more (asks first)'}" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+        <Border Classes="raised" Padding="10,8" IsVisible="{Binding WorkspaceReserveOpen}">
+            <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                    <TextBlock Text="{l:T 'Which program uses it?'}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="icon iconOnly ghost small" Tag="{StaticResource Icon.Close}" Command="{Binding CloseWorkspaceReserveCommand}" ToolTip.Tip="{l:T 'Close'}" />
+                </Grid>
+                <ComboBox x:Name="ReserveProgramBox" ItemsSource="{Binding ReserveProgramChoices}" SelectedItem="{Binding WorkspaceReserveProgram, Mode=OneWay}" Text="{Binding WorkspaceReserveProgram}"
+                          IsEditable="True" HorizontalAlignment="Stretch" ToolTip.Tip="{l:T 'Pick a program or type its name'}" />
+                <Button Classes="icon small accent" Tag="{StaticResource Icon.Check}" Content="{l:T 'Reserve it'}" Command="{Binding SaveWorkspaceReserveCommand}" HorizontalAlignment="Stretch" />
+                <TextBlock Classes="caption" TextWrapping="Wrap"
+                           Text="{l:T 'Auto Assign and the Setup wizard leave the button free, with every modifier. Your own binds stay as they are.'}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

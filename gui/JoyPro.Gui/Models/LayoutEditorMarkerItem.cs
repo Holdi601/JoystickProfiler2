@@ -11,6 +11,13 @@ public sealed partial class LayoutEditorMarkerItem : ObservableObject, IDeviceMa
     [ObservableProperty]
     private string command = string.Empty;
 
+    // "reserved for OpenKneeboard": another program listens to this input ("" = not reserved).
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsReserved))]
+    private string reserved = string.Empty;
+
+    public bool IsReserved => Reserved.Length > 0;
+
     string IDeviceMarker.Input => Token ?? string.Empty;
 
     string IDeviceMarker.Kind => Type ?? "button";

@@ -203,4 +203,57 @@ internal static class EngineTexts
         N("the same input as for the other aircraft that have it"), N("the other half of its pair"), N("next to the other half of its pair"),
         N("its other half ({0}) found no input, and one half of a pair alone is no use")
     ];
+
+    // Inputs reserved for other programs (engine/EngineReservedInputs.cs, SetupWizard/SetupReserved.cs, EngineDeviceReplace.cs,
+    // EngineExpandGrips.cs).
+    public static readonly string[] Reserved =
+    [
+        N("Left free for other programs: {0}."),
+        N("{0} on {1} is reserved for {2}, but {3} uses it"), N("{0} on {1} is reserved for {2}, but {3} use it"),
+        N("Reserved for {0}: {1} -> {2} of the new device. Choose the new input in {3} too."),
+        N("Reserved for {0}: {1} -> {2} of the new device. Export to {3}, so that it uses the new button."),
+        N("Reserved for {0}: {1} has no matching input on the new device. The reservation stays on {2}."),
+        N("{0} on the new device is reserved for {1}"),
+        N("\"{0}\" would be on {1} of the {2}, which is reserved for {3}"),
+        N("Still reserved on the old device, because the new one has another reservation there: {0}."),
+        N("The list of reserved inputs could not be saved ({0}): {1}"),
+        N("The buttons reserved for other programs are still listed under the old name '{0}'. Reserve them on '{1}' again."),
+        N("The list of reserved inputs could not be read ({0}): {1}"),
+        N("The list of reserved inputs is damaged and is not used ({0}). JoyPro keeps a copy of it when you reserve an input again."),
+        N("The damaged list was kept as {0}."),
+        N("another program"), N("the other program"), N("the modifier {0}"),
+        N("The buttons reserved for other programs stay on {0}: those programs still listen to it.")
+    ];
+
+    // The buttons read from OpenKneeboard and VoiceAttack (engine/EngineReservedImport.cs).
+    public static readonly string[] ReservedImport =
+    [
+        N("Choose which of your devices this joystick is."), N("This device is not connected and not in your profile."), N("Already reserved for {0}."),
+        N("{0} shortcut was left out: JoyPro cannot read it (a hat or the mouse wheel). Reserve it by hand if you use it."),
+        N("{0} shortcuts were left out: JoyPro cannot read them (a hat or the mouse wheel). Reserve them by hand if you use them."),
+        N("OpenKneeboard has no settings on this PC. Start it once, or choose its DirectInput.json."),
+        N("OpenKneeboard's button file could not be read."), N("OpenKneeboard's button file was not found: {0}. Start OpenKneeboard once, or choose the file."),
+        N("VoiceAttack's commands were not found on this PC ({0}). Choose the file VoiceAttack.dat."),
+        N("JoyPro cannot read this file: it is damaged or from another version of VoiceAttack. You can reserve the buttons by hand."),
+        N("JoyPro cannot open this file. Close VoiceAttack and try again, or reserve the buttons by hand."),
+        N("JoyPro could not read every VoiceAttack profile ({0} left out). Reserve their buttons by hand."),
+        N("Joystick {0} is switched off in VoiceAttack's options.")
+    ];
+
+    // The virtual joystick beside other programs (engine/VJoy/VJoyReserved.cs).
+    public static readonly string[] ReservedVirtual =
+    [
+        N("vJoy {0} is used by {1} and by the virtual joystick ({2}): {3} reacts to it too. Give one of them another button."),
+        N("vJoy {0} is used by {1} and by {2}: {3} reacts to it too. Give one of them another button."), N("the virtual joystick ({0})"),
+        N("HidHide on this PC lets only the programs on its list see hidden devices. While the virtual joystick runs, {0} does not see your devices any more, so the buttons there stop working for it. Add the program to HidHide's list of allowed programs."),
+        N("HidHide on this PC lets only the programs on its list see hidden devices. While the virtual joystick runs, {0} do not see your devices any more, so the buttons there stop working for them. Add these programs to HidHide's list of allowed programs.")
+    ];
+
+    // Programs next to the games (engine/Games/OpenKneeboardProfiles.cs: which profile JoyPro uses).
+    public static readonly string[] Companions =
+    [
+        N("OpenKneeboard has {0} profiles. JoyPro uses the active one, '{1}'. Profiles without buttons of their own follow it, the others stay as they are."),
+        N("OpenKneeboard has {0} profiles. JoyPro uses the active one, '{1}'. The other profiles stay as they are."),
+        N("These are the buttons of an older OpenKneeboard version. JoyPro reads them, but writes only for the current version: update OpenKneeboard and start it once.")
+    ];
 }

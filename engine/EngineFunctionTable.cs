@@ -92,7 +92,7 @@ namespace JoyPro.Engine
             foreach (EngineFunctionMap.Entry e in map.Entries)
             {
                 string game = e.Command.Game;
-                if (string.IsNullOrEmpty(game) || game == "DCS" || own.Contains(game))
+                if (string.IsNullOrEmpty(game) || game == "DCS" || own.Contains(game) || Games.GameRegistry.IsCompanion(game))
                     continue;
                 foreach (EngineFunctionMap.Assignment a in e.Functions)
                 {

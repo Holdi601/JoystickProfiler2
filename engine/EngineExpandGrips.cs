@@ -256,6 +256,15 @@ namespace JoyPro.Engine
                 SetupInput byRole = roleInput.Length == 0 ? null : targetInputs.FirstOrDefault(i => i.Device == targetDevice && string.Equals(i.Input, roleInput, StringComparison.OrdinalIgnoreCase));
                 bool roleIsReal = byRole != null && positions.Any(p => SetupPlanner.SamePosition(byRole.Control, p));
                 SetupInput real = roleIsReal ? null : ByFunction(Named(targetInputs), targetDevice, positions);
+                // (docs/reserved-inputs.md: never onto an input another program listens to)
+                SetupInput taken = real != null && real.Reserved.Length > 0 ? real : null;
+                if (taken != null)
+                    real = null;
+                if (byRole != null && byRole.Reserved.Length > 0 && !string.Equals(roleInput, line.Input, StringComparison.OrdinalIgnoreCase))
+                {
+                    taken = byRole;
+                    roleInput = string.Empty;
+                }
                 string input = real != null ? real.Input : roleInput;
                 string how = real != null ? "where the real " + label(line.Target) + " has it: the " + DeviceVocabulary.Describe(real.Control, real.Label)
                     : from != null ? "the " + DeviceVocabulary.Describe(from.Control, string.Empty) : string.Empty;
@@ -273,7 +282,9 @@ namespace JoyPro.Engine
                     line.Kind = "unplaced";
                     line.Selected = false;
                     line.Bound = false;
-                    line.Why = from == null
+                    line.Why = taken != null
+                        ? "\"" + relationName + "\" would be on " + DeviceVocabulary.InputName(taken.Input) + " of the " + targetName + ", which is reserved for " + EngineReservedInputs.ForText(taken.Reserved)
+                        : from == null
                         ? "\"" + relationName + "\" is on " + DeviceVocabulary.InputName(line.Input) + ", " + reason + "; in " + label(line.Target) + " you fly the " + targetName
                         : "\"" + relationName + "\" is on the " + DeviceVocabulary.Describe(from.Control, from.Label) + " of the " + sourceName + "; the " + targetName +
                           " you fly in " + label(line.Target) + " has no " + DeviceVocabulary.Describe(from.Control, string.Empty);

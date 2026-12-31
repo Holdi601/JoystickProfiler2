@@ -39,7 +39,12 @@ namespace JoyPro.Engine
             { "LeftCtrl", "LCtrl" }, { "RightCtrl", "RCtrl" }, { "LControl", "LCtrl" }, { "RControl", "RCtrl" },
             { "LMenu", "LAlt" }, { "RMenu", "RAlt" }, { "LeftWin", "LWin" }, { "RightWin", "RWin" },
             { "Capital", "CapsLock" }, { "Numlock", "NumLock" }, { "Snapshot", "SysRQ" }, { "Print", "SysRQ" },
-            { "Oem_102", "OEM102" }, { "BackSpace", "Back" }, { "NumPadEnter", "NumEnter" }
+            { "Oem_102", "OEM102" }, { "BackSpace", "Back" }, { "NumPadEnter", "NumEnter" },
+            // Windows' names, as the app's recorder writes them.
+            { "NumPad0", "Num0" }, { "NumPad1", "Num1" }, { "NumPad2", "Num2" }, { "NumPad3", "Num3" }, { "NumPad4", "Num4" },
+            { "NumPad5", "Num5" }, { "NumPad6", "Num6" }, { "NumPad7", "Num7" }, { "NumPad8", "Num8" }, { "NumPad9", "Num9" },
+            { "Multiply", "Num*" }, { "Add", "Num+" }, { "Subtract", "Num-" }, { "Decimal", "Num." }, { "Divide", "Num/" },
+            { "LBracket", "[" }, { "RBracket", "]" }
         };
 
         // DCS's own modifier names of the keyboard (modifiers.lua of a fresh profile): a merge keeps a name the user gave

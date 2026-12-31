@@ -170,6 +170,12 @@ namespace JoyPro.Engine.Games
             return node.AIRCRAFT.Values.Any(v => v);
         }
 
+        private static bool JoinsByInput(IGameIntegration game, Relation relation)
+        {
+            bool companion = game is IGameCompanion;
+            return (relation.NODES ?? new List<RelationItem>()).All(n => n == null || (companion ? GameRegistry.GameMatches(game, n.Game) : !GameRegistry.IsCompanion(n.Game)));
+        }
+
         // Applies imported bindings. A binding that a relation with its node already has is kept as is; it fills
         // a relation with its node but no bind; it joins a relation with the same device/input/modifiers; and
         // only otherwise creates a relation named after the action. An action bound on two devices (or twice on
@@ -199,7 +205,9 @@ namespace JoyPro.Engine.Games
                 {
                     string input = entry.Value.ISAXIS ? existingBind.JAxis : existingBind.JButton;
                     string signature = BuildSignature(existingBind.Joystick, entry.Value.ISAXIS, input, existingBind.AllReformers);
-                    if (!relationBySignature.ContainsKey(signature))
+                    // A button a program next to the games uses (OpenKneeboard) and a game's use of it stay apart: the
+                    // check then says that it is bound twice.
+                    if (!relationBySignature.ContainsKey(signature) && JoinsByInput(game, entry.Value))
                         relationBySignature[signature] = entry.Key;
                 }
             }
@@ -540,6 +548,9 @@ namespace JoyPro.Engine.Games
             string root = (title ?? string.Empty).Trim();
             if (root.Length == 0)
                 root = "Relation";
+            // A program's button and a game's stay two relations, also by name ("Kneeboard next page" is DCS's too).
+            if (GameRegistry.IsCompanion(gameId))
+                return UniqueRelationName(root + " (" + GameLabel(gameName, gameId) + ")", existing);
             Relation clash;
             bool dcs = EngineAutoGroup.IsDcs(gameId);
             if (existing.TryGetValue(root, out clash) && clash != null &&

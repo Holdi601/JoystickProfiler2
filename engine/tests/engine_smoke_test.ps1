@@ -154,6 +154,9 @@ $previousSandbox = $env:JOYPRO_TEST_SANDBOX
 $smokeSandbox = Join-Path ([System.IO.Path]::GetTempPath()) ("engine-smoke-sandbox-" + [Guid]::NewGuid().ToString("N"))
 New-Item -Path $smokeSandbox -ItemType Directory | Out-Null
 $env:JOYPRO_TEST_SANDBOX = $smokeSandbox
+# No engine below lists or opens the controllers of this PC (joystick drivers such as vJoy stay untouched).
+$previousNoControllers = $env:JOYPRO_TEST_NO_CONTROLLERS
+$env:JOYPRO_TEST_NO_CONTROLLERS = "1"
 
 Write-Host "Running CLI smoke tests..."
 
@@ -3555,7 +3558,7 @@ return diff
     # The parts that read real game catalogs (DB\<game>, CleanProfile) run only with the development game lists. A new
     # part that needs them goes into this list (check: it must pass in a checkout without EngineOnly_Runtime\DB\<game>).
     $smokeNeedingGameData = @("aiallgames.ps1", "arma.ps1", "autoaddcorrection.ps1", "bms.ps1", "dbupdatefirststart.ps1", "elite.ps1", "grebels.ps1", "il2.ps1", "legacyids.ps1", "msfs.ps1", "multibind.ps1",
-        "nlgroup.ps1", "nuclearoption.ps1", "progress.ps1", "reforger.ps1", "relationtransfer.ps1", "relationexpand.ps1", "autoexpand.ps1", "roundtrip.ps1", "relationassistant.ps1", "relationbuilder.ps1", "searchliteral.ps1", "searchranking.ps1", "suggestlearned.ps1", "autogroupown.ps1", "autogroupslots.ps1", "samebutton.ps1", "setupwizard.ps1", "autosetup.ps1", "autoassignmatrix.ps1", "sync.ps1",
+        "nlgroup.ps1", "nuclearoption.ps1", "progress.ps1", "reforger.ps1", "relationtransfer.ps1", "relationexpand.ps1", "autoexpand.ps1", "roundtrip.ps1", "relationassistant.ps1", "relationbuilder.ps1", "reservedinputs.ps1", "searchliteral.ps1", "searchranking.ps1", "suggestlearned.ps1", "autogroupown.ps1", "autogroupslots.ps1", "samebutton.ps1", "setupwizard.ps1", "autosetup.ps1", "autoassignmatrix.ps1", "sync.ps1",
         "tinycombatarena.ps1", "vtolvr.ps1", "wardogs.ps1", "warthunder.ps1", "x4.ps1", "xplane.ps1")
     foreach ($gameSmoke in @(Get-ChildItem -Path (Join-Path $engineDir "tests\smoke") -Filter "*.ps1" -ErrorAction SilentlyContinue | Sort-Object Name)) {
         if ($smokeNeedingGameData -contains $gameSmoke.Name -and (Skip-WithoutGameData ("smoke\" + $gameSmoke.Name))) {
@@ -3593,6 +3596,7 @@ finally {
     $env:JOYPRO_LOG_DIR = $previousSmokeLogDir
     $env:JOYPRO_NO_INTERNET_PICTURES = $previousNoInternetPictures
     $env:JOYPRO_TEST_SANDBOX = $previousSandbox
+    $env:JOYPRO_TEST_NO_CONTROLLERS = $previousNoControllers
 }
 
 # No engine of the run tried to write outside the sandbox (a part that swallowed the exit code is caught here).

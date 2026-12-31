@@ -534,13 +534,16 @@
      "Saitek X52 Flight Control System",
      "X52 Flight Controller"
     ],
-    "note": "One USB device with stick + throttle. Numbering assembled from the X52 Pro driver map (0-based there, converted to 1-based DirectInput) and community maps; positions of A/B/C/D/E and the throttle-hat directions should be verified on hardware. Scroll-wheel click, MFD buttons and mouse axes not mapped."
+    "note": "One USB device with stick + throttle. The numbers from 16 up differ from the X52 Pro: a labelled button chart of the X52, FlightGear's X52 file and EDRefCard agree (only EDRefCard has up and down of the upper stick hat the other way round). Mouse axes not mapped."
    },
    "productUrl": "https://www.logitechg.com/en-us/shop/c/simulation",
    "sources": [
     "http://hacks4ros.github.io/h4r_x52_joyext/doc/doxygen/d3/d14/x52_general.html",
     "https://devicehunt.com/view/type/usb/vendor/06A3",
-    "https://manuals.plus/asin/B000LQ4HTS"
+    "https://manuals.plus/asin/B000LQ4HTS",
+    "https://forums.flightsimulator.com/t/saitek-logitech-x52-hotas-button-axis-assignment-charts/662698",
+    "https://gitlab.com/flightgear/fgdata/-/blob/next/Input/Joysticks/Saitek/X52.xml",
+    "https://github.com/richardbuckle/EDRefCard/blob/dev/www/scripts/bindingsData.py"
    ],
    "confidence": "medium",
    "axes": [
@@ -670,25 +673,25 @@
      "type": "momentary"
     },
     {
-     "input": "JOY_BTN20",
+     "input": "JOY_BTN16",
      "control": "stick.hat.dms.up",
      "finger": "thumb",
      "type": "momentary"
     },
     {
-     "input": "JOY_BTN21",
+     "input": "JOY_BTN17",
      "control": "stick.hat.dms.right",
      "finger": "thumb",
      "type": "momentary"
     },
     {
-     "input": "JOY_BTN22",
+     "input": "JOY_BTN18",
      "control": "stick.hat.dms.down",
      "finger": "thumb",
      "type": "momentary"
     },
     {
-     "input": "JOY_BTN23",
+     "input": "JOY_BTN19",
      "control": "stick.hat.dms.left",
      "finger": "thumb",
      "type": "momentary"
@@ -744,71 +747,96 @@
      "label": "T6"
     },
     {
-     "input": "JOY_BTN16",
+     "input": "JOY_BTN31",
      "control": "throttle.button.3",
      "type": "momentary",
      "label": "Mouse button (throttle mini-stick press)"
     },
     {
-     "input": "JOY_BTN17",
+     "input": "JOY_BTN33",
      "control": "throttle.button.4",
      "type": "rotary",
-     "label": "Scroll wheel forward"
+     "label": "Scroll wheel forward (rear of the throttle)"
     },
     {
-     "input": "JOY_BTN18",
+     "input": "JOY_BTN34",
      "control": "throttle.button.5",
      "type": "rotary",
-     "label": "Scroll wheel back"
+     "label": "Scroll wheel back (rear of the throttle)"
     },
     {
-     "input": "JOY_BTN31",
+     "input": "JOY_BTN32",
+     "control": "throttle.button.7",
+     "finger": "index",
+     "type": "momentary",
+     "label": "Scroll wheel click (rear of the throttle)"
+    },
+    {
+     "input": "JOY_BTN30",
      "control": "throttle.button.6",
      "finger": "index",
      "type": "momentary",
      "label": "I (clutch)"
     },
     {
-     "input": "JOY_BTN24",
+     "input": "JOY_BTN22",
      "control": "throttle.hat.1.down",
      "finger": "thumb",
      "type": "momentary"
     },
     {
-     "input": "JOY_BTN25",
+     "input": "JOY_BTN21",
      "control": "throttle.hat.1.right",
      "finger": "thumb",
      "type": "momentary"
     },
     {
-     "input": "JOY_BTN26",
+     "input": "JOY_BTN20",
      "control": "throttle.hat.1.up",
      "finger": "thumb",
      "type": "momentary"
     },
     {
-     "input": "JOY_BTN27",
+     "input": "JOY_BTN23",
      "control": "throttle.hat.1.left",
      "finger": "thumb",
      "type": "momentary"
     },
     {
-     "input": "JOY_BTN28",
+     "input": "JOY_BTN24",
      "control": "throttle.base.button.1",
      "type": "selector",
      "label": "MODE 1"
     },
     {
-     "input": "JOY_BTN29",
+     "input": "JOY_BTN25",
      "control": "throttle.base.button.2",
      "type": "selector",
      "label": "MODE 2"
     },
     {
-     "input": "JOY_BTN30",
+     "input": "JOY_BTN26",
      "control": "throttle.base.button.3",
      "type": "selector",
      "label": "MODE 3"
+    },
+    {
+     "input": "JOY_BTN27",
+     "control": "throttle.base.button.4",
+     "type": "momentary",
+     "label": "Function (below the display)"
+    },
+    {
+     "input": "JOY_BTN28",
+     "control": "throttle.base.button.5",
+     "type": "momentary",
+     "label": "Start/Stop (below the display)"
+    },
+    {
+     "input": "JOY_BTN29",
+     "control": "throttle.base.button.6",
+     "type": "momentary",
+     "label": "Reset (below the display)"
     }
    ]
   },
@@ -825,14 +853,16 @@
      "Saitek X52 Pro Flight Control System",
      "X52 Pro Flight Control System"
     ],
-    "note": "One USB device with stick + throttle. Numbering assembled from the X52 Pro driver map (0-based there, converted to 1-based DirectInput) and community maps; positions of A/B/C/D/E and the throttle-hat directions should be verified on hardware. Scroll-wheel click, MFD buttons and mouse axes not mapped."
+    "note": "One USB device with stick + throttle. Numbering assembled from the X52 Pro driver map (0-based there, converted to 1-based DirectInput) and community maps; positions of A/B/C/D/E should be verified on hardware; throttle hat up is button 24 (DCS default binds, EDRefCard, X-Plane). MFD buttons and mouse axes not mapped. Saitek-branded and Logitech-branded (Logitech G X52 Professional HOTAS, after Logitech bought Saitek) units are the same hardware with the same USB id 06A3:0762: the Logitech user guide shows the same controls, including the scroll wheel on the rear of the throttle (index finger) with its built-in button. Scroll wheel forward/back = 17/18, wheel click = 19 (EDRefCard SaitekX52Pro: 17 rear wheel down, 18 up, 19 rear wheel click; an X-Plane X52 Pro .joy map, 0-based 16/17/18 = wheel page down/up/press). The wheel faces away on the maker's photo; a user correction (2026-12) took its two scroll directions for buttons that do not exist."
    },
    "productUrl": "https://www.logitechg.com/en-us/shop/c/simulation",
    "sources": [
     "http://hacks4ros.github.io/h4r_x52_joyext/doc/doxygen/d3/d14/x52_general.html",
+    "https://www.logitech.com/assets/65327/2/x52-professional-hotas.pdf",
+    "https://github.com/richardbuckle/EDRefCard/blob/dev/www/scripts/bindingsData.py",
     "https://devicehunt.com/view/type/usb/vendor/06A3",
     "https://manuals.plus/asin/B000LQ4HTS",
-    "DCS World Mods/aircraft/A-10C_2/Input/A-10C_2/joystick/Saitek X52 Pro Flight Control System.lua (HOTAS equivalence; coolie up/down follow this catalog's hat directions)"
+    "DCS World Mods/aircraft/A-10C_2/Input/A-10C_2/joystick/Saitek X52 Pro Flight Control System.lua (HOTAS equivalence and throttle hat directions)"
    ],
    "confidence": "medium",
    "axes": [
@@ -1050,14 +1080,23 @@
     {
      "input": "JOY_BTN17",
      "control": "throttle.button.4",
+     "finger": "index",
      "type": "rotary",
-     "label": "Scroll wheel forward"
+     "label": "Scroll wheel forward (rear of the throttle)"
     },
     {
      "input": "JOY_BTN18",
      "control": "throttle.button.5",
+     "finger": "index",
      "type": "rotary",
-     "label": "Scroll wheel back"
+     "label": "Scroll wheel back (rear of the throttle)"
+    },
+    {
+     "input": "JOY_BTN19",
+     "control": "throttle.button.7",
+     "finger": "index",
+     "type": "momentary",
+     "label": "Scroll wheel click (rear of the throttle)"
     },
     {
      "input": "JOY_BTN31",
@@ -1067,7 +1106,7 @@
      "label": "I (clutch)"
     },
     {
-     "input": "JOY_BTN24",
+     "input": "JOY_BTN26",
      "control": "throttle.hat.1.down",
      "finger": "thumb",
      "type": "momentary",
@@ -1081,7 +1120,7 @@
      "hotas": "throttle.coolie.right"
     },
     {
-     "input": "JOY_BTN26",
+     "input": "JOY_BTN24",
      "control": "throttle.hat.1.up",
      "finger": "thumb",
      "type": "momentary",

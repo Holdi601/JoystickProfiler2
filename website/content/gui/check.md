@@ -9,7 +9,7 @@ by the check**. What each kind of card means and how the fixes work: [[page:flow
 :::video check-page "The Check page"
 :::
 
-![The Check with one card](shot:check)
+![The Export page](shot:export)
 
 :::layer beginner
 ## Using the list
@@ -24,6 +24,11 @@ by the check**. What each kind of card means and how the fixes work: [[page:flow
 - **Ignore** on a card keeps the binds as they are and hides the warning. It comes back by itself, marked **New** and
   "Shown again: now also on ...", when the command lands on one more button. So you work through the list once and
   afterwards see only what is new.
+- **Reserved for another program**: a button you gave to another program (OpenKneeboard, VoiceAttack ...) also has a
+  function in your profile. Move the function to another button, or remove the reservation. When one of your
+  own OpenKneeboard binds gives the button to it, **Open the OpenKneeboard bind** leads there instead.
+- **Used by another program**: the virtual joystick writes a virtual button that OpenKneeboard or VoiceAttack listens to.
+  Change one of the two; JoyPro moves nothing by itself.
 - **Ignored warnings (n)** (only while you ignored some) lists the hidden ones with **Show again** for each and
   **Show all again**. Typing "ignore list", "hidden" or "muted" into the search opens it too.
 - **Check in its own window** shows the same list in a window of its own: put it next to the main window or on a

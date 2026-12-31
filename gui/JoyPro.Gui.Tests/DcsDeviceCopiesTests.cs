@@ -151,6 +151,33 @@ public sealed class DcsDeviceCopiesTests
         Assert.DoesNotContain(vm.CheckSections, s => s.Kind == "copies");
     }
 
+    // Report #47: the engine's own check found nothing, the list further down had warnings (one button in several
+    // relations). The step "Check your profile" and the box "Same button used twice" now count the same as the list.
+    [Fact]
+    public async Task CheckSummary_CountsTheButtonsUsedTwice_LikeTheListBelow()
+    {
+        CopiesFakeEngine fake = new() { SameButton = true };
+        MainWindowViewModel vm = NewVm(fake);
+        Assert.Equal("No conflict scan executed yet.", vm.ConflictSummary);
+
+        await vm.ValidateProfileCommand.ExecuteAsync(null);
+
+        Assert.Equal("To look at: 0 errors, 3 warnings, 0 notes", vm.CheckSummaryText);
+        Assert.Equal("Check done: 0 errors, 3 warnings, 0 notes. 3 buttons used twice — see below.", vm.ValidationSummary);
+        Assert.Equal("3 buttons used twice — see 'Problems found by the check' above.", vm.ConflictSummary);
+
+        // Fixed: both say so.
+        vm = NewVm(new CopiesFakeEngine());
+        await vm.ValidateProfileCommand.ExecuteAsync(null);
+        Assert.Equal("2 buttons used twice — see 'Problems found by the check' above.", vm.ConflictSummary);
+        CheckIssueCard card = vm.CheckSections.Single(s => s.Kind == "copies").Cards.First();
+        await ((CommunityToolkit.Mvvm.Input.IAsyncRelayCommand)card.MoreFixes.Single().Command!).ExecuteAsync(null);
+        await vm.ValidateProfileCommand.ExecuteAsync(null);
+        Assert.Equal(string.Empty, vm.CheckSummaryText);
+        Assert.Equal("Check done: no problems found.", vm.ValidationSummary);
+        Assert.Equal("No button is used twice.", vm.ConflictSummary);
+    }
+
     [Fact]
     public async Task MergeAll_IsOneCall_WithoutAName()
     {

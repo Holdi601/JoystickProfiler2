@@ -45,7 +45,7 @@ namespace JoyPro.Engine
         internal static List<string> Games()
         {
             if (games == null)
-                games = EngineRelationSuggest.Index(new List<string>()).Select(c => c.Game).Where(g => g.Length > 0 && g != "DCS").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                games = EngineRelationSuggest.Index(new List<string>()).Select(c => c.Game).Where(g => g.Length > 0 && g != "DCS" && !JoyPro.Engine.Games.GameRegistry.IsCompanion(g)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             return games;
         }
 

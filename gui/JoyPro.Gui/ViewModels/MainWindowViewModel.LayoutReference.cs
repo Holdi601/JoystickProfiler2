@@ -422,6 +422,8 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(WorkspaceInputCommand));
         OnPropertyChanged(nameof(WorkspaceInputIsBound));
         OnPropertyChanged(nameof(HasSelectedPartRows));
+        WorkspaceReserveOpen = false;
+        NotifyWorkspaceReserved();
     }
 
     partial void OnLayoutShowsLayoutFileChanged(bool value)

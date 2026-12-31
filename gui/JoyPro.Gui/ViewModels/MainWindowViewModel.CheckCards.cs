@@ -34,6 +34,9 @@ public sealed partial class MainWindowViewModel
     private readonly List<CheckIssueCard> inputConflictCards = [];
     private readonly List<CheckIssueCard> actionConflictCards = [];
     private readonly HashSet<string> conflictMessages = new(StringComparer.Ordinal);
+    // Binds and modifiers on inputs another program listens to (docs/reserved-inputs.md), from the same answer.
+    private readonly List<CheckIssueCard> reservedUseCards = [];
+    private readonly HashSet<string> reservedMessages = new(StringComparer.Ordinal);
 
     // ---------------------------------------------------------------------------------------------------------
     // Words
@@ -375,6 +378,8 @@ public sealed partial class MainWindowViewModel
         public List<CheckIssueCard> Inputs { get; } = [];
         public List<CheckIssueCard> Actions { get; } = [];
         public HashSet<string> Messages { get; } = new(StringComparer.Ordinal);
+        public List<CheckIssueCard> Reserved { get; } = [];
+        public HashSet<string> ReservedMessages { get; } = new(StringComparer.Ordinal);
         // The ignored ones, for the list "Ignored warnings".
         public List<CheckIssueCard> Ignored { get; } = [];
     }
@@ -389,6 +394,11 @@ public sealed partial class MainWindowViewModel
         ignoredConflictCards.AddRange(data.Ignored);
         conflictMessages.Clear();
         conflictMessages.UnionWith(data.Messages);
+        reservedUseCards.Clear();
+        reservedUseCards.AddRange(data.Reserved);
+        reservedMessages.Clear();
+        reservedMessages.UnionWith(data.ReservedMessages);
+        checkPresortedCards["reserved-inputs"] = (sort, SortCheckCards(reservedUseCards, sort));
         checkPresortedCards["input-conflicts"] = (sort, SortCheckCards(inputConflictCards, sort));
         checkPresortedCards["action-conflicts"] = (sort, SortCheckCards(actionConflictCards, sort));
         checkDataVersion++;
@@ -450,6 +460,16 @@ public sealed partial class MainWindowViewModel
             {
                 CheckIssueCard card = BuildActionConflictCard(group.ToList());
                 (group.First().Kept ? data.Ignored : data.Actions).Add(card);
+            }
+            if (root.TryGetProperty("ReservedInputs", out JsonElement reserved) && reserved.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement use in reserved.EnumerateArray())
+                {
+                    bool kept = ReadJsonBool(use, "Kept");
+                    if (!kept)
+                        data.ReservedMessages.Add(ReadJsonString(use, "Message"));
+                    (kept ? data.Ignored : data.Reserved).Add(BuildReservedUseCard(use, kept));
+                }
             }
         }
         catch (JsonException)
@@ -678,6 +698,101 @@ public sealed partial class MainWindowViewModel
             SearchText = string.Join("\n", new[] { title, buttons, sentence, string.Join(" ", rows.Select(r => r.Left + " " + r.Right)), string.Join(" ", planes) }),
             Keys = keys,
             Relations = [relation]
+        };
+    }
+
+    // A bind or a modifier on an input another program listens to: both react to every press.
+    private CheckIssueCard BuildReservedUseCard(JsonElement use, bool kept)
+    {
+        string device = ReadJsonString(use, "Device"), input = ReadJsonString(use, "Input");
+        ReservedInput item = new(device, input, ReadJsonString(use, "Program"));
+        string program = item.ProgramInText;
+        List<string> relations = ReadStringArray(use, "Relations"), modifiers = ReadStringArray(use, "Modifiers");
+        bool axis = ReadJsonBool(use, "IsAxis");
+        // The profile's own binds of that program on the button: while they are there, removing the reservation does nothing.
+        List<string> owners = ReadStringArray(use, "Owners");
+        List<string> keys = [ReadJsonString(use, "Key")];
+        string button = ButtonWords(device, input, null);
+        string ModifierWords(string name) => T("the modifier '{0}'", name);
+        // JoyPro's own virtual joystick writes this vJoy input too; FoundOnly: not on the list, found in the program's own file.
+        List<string> virtualUsers = ReadStringArray(use, "Virtual").Select(EngineText.Tr).ToList();
+        bool found = ReadJsonBool(use, "FoundOnly");
+        List<string> who = relations.Select(r => "'" + r + "'").Concat(modifiers.Select(ModifierWords)).Concat(virtualUsers).ToList();
+        string users = CheckIssueText.Join(who, T("and"));
+        string title = found ? T("Used by {0}", program) : T("Reserved for {0}", program);
+        string buttons = T("{0} in {1}", button, users);
+        string sentence = found
+            ? T("{0} is used by {1} and by {2}: every press does all of it.", button, program, users)
+            : who.Count == 1
+            ? T("{0} is reserved for {1}, but {2} uses it: every press does both.", button, program, users)
+            : T("{0} is reserved for {1}, but {2} use it: every press does all of it.", button, program, users);
+        if (kept)
+            return IgnoredCard("reserved-inputs", "warning", title, buttons, sentence, [], string.Empty, string.Empty, keys, string.Empty, relations, []);
+        const string modifierPrefix = "modifier ";
+        string shownAgain = ReadJsonBool(use, "ShownAgain")
+            ? ShownAgainWords(true, ReadStringArray(use, "NowAlsoIn").Select(n => n.StartsWith(modifierPrefix, StringComparison.Ordinal) ? ModifierWords(n[modifierPrefix.Length..]) : "'" + n + "'").ToList())
+            : string.Empty;
+        List<CheckFix> fixes = axis ? [] : relations.Select(r => new CheckFix
+        {
+            Text = T("Move '{0}' to another button", r),
+            Tip = T("Opens the move dialog: press the new button."),
+            Command = new AsyncRelayCommand(() => OpenMoveForRelationAsync(r))
+        }).ToList();
+        if (virtualUsers.Count > 0)
+        {
+            fixes.Add(new CheckFix
+            {
+                Text = T("Open the Virtual Joystick page"),
+                Tip = T("Give this input of the virtual joystick another place there, or another button in the other program."),
+                Command = GoVirtualJoystickCommand
+            });
+        }
+        foreach (string owner in owners)
+        {
+            fixes.Add(new CheckFix
+            {
+                Text = T("Open the {0} bind", program),
+                Tip = T("'{0}' puts {1} on this button. Give it another button there and this one is free again.", owner, program),
+                Command = new AsyncRelayCommand(() => OpenCheckRelationAsync(owner, item.Program, [], []))
+            });
+        }
+        fixes.Add(new CheckFix
+        {
+            Text = T("Ignore"),
+            Tip = T("The binds stay as they are and this warning is hidden. It comes back when something else lands on this button. Ctrl+Z undoes it."),
+            Command = new AsyncRelayCommand(() => FixConflictsAsync(["--ignore"], keys, IgnoredStatus()))
+        });
+        return new CheckIssueCard
+        {
+            Kind = "reserved-inputs",
+            Severity = "warning",
+            Title = title,
+            ButtonsLine = buttons,
+            Sentence = sentence,
+            Fixes = fixes,
+            MoreFixes = found || owners.Count > 0 ? [] :
+            [
+                new CheckFix
+                {
+                    Text = T("Remove the reservation"),
+                    Tip = T("{0} does not use this button any more: JoyPro may use it again.", program),
+                    Command = new AsyncRelayCommand(async () =>
+                    {
+                        if (ReservedFor(device, input) is { } own)
+                            await RemoveReservedAsync(own);
+                    }),
+                    IsDelete = true
+                }
+            ],
+            OpenButtons = relations.Select(r => OpenFix(r, button, string.Empty, [], [])).ToList(),
+            IsNew = shownAgain.Length > 0,
+            ShownAgainText = shownAgain,
+            GroupLabel = DisplayText.ShortDevice(device),
+            RelationsSort = string.Join(" / ", relations.Concat(modifiers).Concat(virtualUsers)),
+            RelationGroup = relations.FirstOrDefault() ?? string.Empty,
+            SearchText = string.Join("\n", new[] { title, buttons, sentence }),
+            Keys = keys,
+            Relations = relations
         };
     }
 

@@ -92,7 +92,11 @@ public sealed partial class MainWindowViewModel
             // supported here; Settings > Games says why.
             if (!game.OfferedOnStartPage)
                 continue;
-            GameCardItem card = new(game.GameId, game.Name, kind, command, game.Installed, canRefresh);
+            GameCardItem card = new(game.GameId, game.Name, kind, command, game.Installed, canRefresh)
+            {
+                Companion = game.Companion,
+                CompanionNote = game.CompanionNote
+            };
             if (old.TryGetValue(game.GameId, out GameCardItem? previous))
             {
                 card.Result = previous.Result;
@@ -103,12 +107,12 @@ public sealed partial class MainWindowViewModel
             card.Cover ??= game.Cover;
             card.NeedsDbUpdate = DbUpdateItems.Any(u => string.Equals(u.Game, game.GameId, StringComparison.OrdinalIgnoreCase));
             // Installed: ticked unless the user unticked it; not found: off (ticks itself once installed).
-            card.Watch = gameWatchChoices.IsWatched(game.GameId, game.Installed);
+            card.Watch = !game.Companion && gameWatchChoices.IsWatched(game.GameId, game.Installed);
             card.WatchChanged = OnGameCardWatchChanged;
             cards.Add(card);
         }
-        // Installed games first, then by name.
-        cards = cards.OrderBy(c => c.Installed ? 0 : 1).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        // Installed games first, then the programs next to them, then by name.
+        cards = cards.OrderBy(c => c.Installed ? (c.Companion ? 1 : 0) : 2).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         GameCards.Clear();
         foreach (GameCardItem card in cards)
             GameCards.Add(card);

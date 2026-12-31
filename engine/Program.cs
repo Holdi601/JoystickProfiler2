@@ -3527,7 +3527,7 @@ namespace JoyPro.Engine
             if (args.Count > 0)
                 return Fail("Unknown games integrations argument(s): " + string.Join(" ", args));
 
-            List<Games.IGameIntegration> games = Games.GameRegistry.All.ToList();
+            List<Games.IGameIntegration> games = Games.GameRegistry.AllWithCompanions.ToList();
             string payload;
             if (textOutput)
             {
@@ -3558,6 +3558,7 @@ namespace JoyPro.Engine
                         g.Notes,
                         g.SupportsCatalogRefresh,
                         SupportsGameProfile = g is Games.IGameProfileSelection,
+                        Companion = g is Games.IGameCompanion,
                         SupportsAircraft = g is Games.IGameAircraftScope && ((Games.IGameAircraftScope)g).HasExportAircraftOption,
                         Actions = Games.GameCommands.Actions
                     }).ToList()
@@ -3749,6 +3750,10 @@ namespace JoyPro.Engine
             {
                 install.ConfigPaths = GameInstalls.ConfigPaths(install.GameId, warnings);
                 GameInstalls.CountActions(install);
+                Games.IGameIntegration integration;
+                Games.IGameConfigNote note = install.Installed && Games.GameRegistry.TryResolve(install.GameId, out integration) ? integration as Games.IGameConfigNote : null;
+                if (note != null && install.Note.Length == 0)
+                    install.Note = note.ConfigNote();
             }
             EmitPayload(textOutput ? GameInstalls.ToText(installs) : EngineSerialization.ToJson(new { Games = installs, Warnings = warnings }), outPath);
             return 0;
@@ -9108,6 +9113,7 @@ namespace JoyPro.Engine
             result.Binds = binds
                 .OrderBy(b => b.RelationName)
                 .ToList();
+            result.ReservedByProfile = EngineReservedInputs.OfProfile();
             return result;
         }
 
@@ -11388,6 +11394,10 @@ namespace JoyPro.Engine
                 case "grips":
                     // (2.7.7) the grip per aircraft of a grip-taking base (EngineAircraftGrips)
                     return RunDevicesGrips(command.Skip(1).ToList(), outPath, textOutput);
+                case "reserve":
+                case "reserved":
+                    // (2.7.18) inputs other programs listen to (EngineReservedInputs): this PC's list
+                    return RunDevicesReserve(command.Skip(1).ToList(), outPath, textOutput);
                 case "axis-curve":
                 case "axis-curves":
                     // (2.7.10) the device axis curve: the layer under every relation curve on that axis
@@ -11530,6 +11540,8 @@ namespace JoyPro.Engine
 
             if (result.TotalChanges == 0)
                 return Fail("No profile references were updated for device '" + oldResolved + "'.");
+            if (MovesReservedInputs(newResolved, null))
+                EngineReservedInputs.Rename(oldResolved, newResolved, result.Warnings);
 
             string payload = textOutput ? ToText(result) : EngineSerialization.ToJson(result);
             EmitPayload(payload, outPath);
@@ -11877,6 +11889,13 @@ namespace JoyPro.Engine
             {
                 AddUnique(result.BindErrors, conflict.Message);
                 AddUnique(result.Errors, conflict.Message);
+            }
+
+            // Buttons other programs listen to (EngineReservedInputs) that a bind or a modifier uses; ignored ones are not listed.
+            foreach (EngineReservedInputs.Use use in EngineReservedInputs.Uses(includeKept: false))
+            {
+                AddUnique(result.ReservedWarnings, use.Message);
+                AddUnique(result.Warnings, use.Message);
             }
 
             Dictionary<string, Dictionary<string, bool>> modifierUsedOnCraft =
@@ -12475,7 +12494,7 @@ namespace JoyPro.Engine
 
         private static bool AddJoyCplConnectedJoysticks(HashSet<string> output, List<string> warnings)
         {
-            if (output == null)
+            if (output == null || DirectInputDeviceDiscovery.NoControllers)
                 return false;
 
             try
@@ -14635,6 +14654,13 @@ namespace JoyPro.Engine
             for (int i = 0; i < data.ModifierErrors.Count; i++)
                 sb.AppendLine("  - " + data.ModifierErrors[i]);
 
+            // (only with a reserved input in use: docs/reserved-inputs.md)
+            if (data.ReservedWarnings.Count > 0)
+            {
+                sb.AppendLine("Reserved Inputs: " + data.ReservedWarnings.Count.ToString(CultureInfo.InvariantCulture));
+                foreach (string warning in data.ReservedWarnings)
+                    sb.AppendLine("  - " + warning);
+            }
             sb.AppendLine("Duplicate Active Errors: " + data.DuplicateActiveErrors.Count.ToString(CultureInfo.InvariantCulture));
             for (int i = 0; i < data.DuplicateActiveErrors.Count; i++)
                 sb.AppendLine("  - " + data.DuplicateActiveErrors[i]);
@@ -15632,7 +15658,7 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine vjoy apply-hidhide [--dry-run] [--owner-pid N] [--exe <game.exe>]... [--trusted <program.exe>]...   (hides the mapped physical devices from the virtual-mode games only; one administrator prompt, exit code 2 when it is declined; journal first)");
             Console.WriteLine("  engine vjoy restore-hidhide [--dry-run] [--force]   (undoes exactly JoyPro's HidHide changes and restores the previous HidHide state, also while the session's owner runs; --force is accepted like for recover and changes nothing here; one administrator prompt, exit code 2 when it is declined)");
             Console.WriteLine("  engine vjoy recover [--dry-run] [--force]   (restores a session whose owner (the GUI) is gone; --force: also while it runs; one administrator prompt, exit code 2 when it is declined)");
-            foreach (Games.IGameIntegration registryGame in Games.GameRegistry.All)
+            foreach (Games.IGameIntegration registryGame in Games.GameRegistry.AllWithCompanions)
             {
                 string gameArea = registryGame.Aliases[0];
                 Console.WriteLine("  engine " + gameArea + " paths");
@@ -15684,8 +15710,12 @@ namespace JoyPro.Engine
             Console.WriteLine("  engine devices list [--connected] [--profile-devices]");
             Console.WriteLine("  engine devices inputs [--include-off]   (aliases: catalog, input-catalog)");
             Console.WriteLine("  engine devices exchange <old-device> <new-device> [--old <name>] [--new <name>] [--confirm true|false]   (alias: swap; renames the device, inputs stay)");
-            Console.WriteLine("  engine devices replace <old-device> <new-device> [--old <name>] [--new <name>] [--mode auto|same|layout] [--map OLD=NEW]... [--merge add|keep|replace] [--grip <device>=<grip id>]... [--dry-run]   (moves binds and modifiers input by input: same = the same input ids, layout = by the part on the device (device catalog), auto = same for the same product, else layout; --merge where the new device already has a bind on the input: add = both stay (default), keep = the new device's bind wins, replace = the old device's bind wins; --old/--from and --new/--to name the devices instead of the positions; --dry-run previews)");
+            Console.WriteLine("  engine devices replace <old-device> <new-device> [--old <name>] [--new <name>] [--mode auto|same|layout] [--map OLD=NEW]... [--merge add|keep|replace] [--grip <device>=<grip id>]... [--reserved move|keep] [--dry-run]   (moves binds and modifiers input by input: same = the same input ids, layout = by the part on the device (device catalog), auto = same for the same product, else layout; --merge where the new device already has a bind on the input: add = both stay (default), keep = the new device's bind wins, replace = the old device's bind wins; --old/--from and --new/--to name the devices instead of the positions; --reserved: the inputs reserved for other programs go along (default) or stay on the old device (default when the new one is a vJoy device); --dry-run previews)");
             Console.WriteLine("  engine devices copy-to <device-A> <device-B> [--mode auto|same|layout] [--map OLD=NEW]... [--grip <device>=<grip id>]... [--merge skip|add] [--dry-run]   (not with --multi-bind off: every bind of A gets the matching input of B as one more input of the same relation, matched like devices replace; A keeps its binds; an input of B another relation uses is left out unless --merge add; --dry-run previews; one undo step)");
+            Console.WriteLine("  engine devices reserve [list] [--device <device>]   (alias: reserved; the inputs reserved for other programs, e.g. OpenKneeboard or VoiceAttack: this PC's list for every profile, with what the loaded profile uses there)");
+            Console.WriteLine("  engine devices reserve set <device> <input> [--program <name>] [--action <text>] [--forward on|off]   (<input>: JOY_BTN17 or 17, JOY_BTN_POV1_U, JOY_X; --program: the other program, default \"Other program\"; again with another name renames it; --action: what the program does with it; --forward on: the virtual joystick passes the input on all the same. Auto Assign, the Setup wizard and everything else that picks inputs leaves it free, also as a modifier; binding it by hand works and profile validate warns)");
+            Console.WriteLine("  engine devices reserve import openkneeboard|voiceattack [--file <path>] [--joystick <n>=<device>]... [--take <device>§<input>]... [--take-all]   (reads the buttons the program listens to from its own file, without changing it, and lists them; only --take and --take-all reserve something. Without --file the program's own file on this PC; --joystick: which device is VoiceAttack's joystick n, when its settings do not say)");
+            Console.WriteLine("  engine devices reserve remove <device> (<input> | --all)   (the input is free again; the profile is not changed)");
             Console.WriteLine("  engine devices auto-remap [--dry-run]   (alias: remap; a profile device that is not connected gets the connected device of the same product with a new GUID)");
             Console.WriteLine("  engine devices remove <device-name> [--device <name>]... [--devices <a,b>] [--confirm true|false]   (aliases: purge, clear; several devices: one history step)");
             Console.WriteLine("  engine devices grips [list] | set <device> --aircraft <aircraft|*> --grip <grip id> | clear <device> [--aircraft <aircraft|*>] | swap <device> on|off   (the grip per aircraft on a grip-taking base, kept in the profile; * = every aircraft, do not ask again; swap off: one grip for every aircraft, its grips per aircraft are forgotten)");
@@ -16041,6 +16071,8 @@ namespace JoyPro.Engine
             public List<string> Warnings { get; set; }
             public List<string> Errors { get; set; }
             public List<string> RelationWarnings { get; set; }
+            // A bind or modifier on an input reserved for another program (also in Warnings).
+            public List<string> ReservedWarnings { get; set; }
             public List<string> BindErrors { get; set; }
             public List<string> ModifierErrors { get; set; }
             public List<string> DuplicateActiveErrors { get; set; }
@@ -16081,6 +16113,7 @@ namespace JoyPro.Engine
                 Warnings = new List<string>();
                 Errors = new List<string>();
                 RelationWarnings = new List<string>();
+                ReservedWarnings = new List<string>();
                 BindErrors = new List<string>();
                 ModifierErrors = new List<string>();
                 DuplicateActiveErrors = new List<string>();

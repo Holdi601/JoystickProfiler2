@@ -212,7 +212,7 @@ namespace JoyPro.Engine
         // an axis (null: unknown slot, no row).
         internal static List<Derived> Rows(string folder, List<CatalogRow> rows, Func<string, bool?> slotAxis, List<string> warnings)
         {
-            List<EngineRelationSuggest.Command> commands = EngineRelationSuggest.Index(warnings ?? new List<string>());
+            List<EngineRelationSuggest.Command> commands = EngineRelationSuggest.Index(warnings ?? new List<string>()).Where(c => c == null || !Games.GameRegistry.IsCompanion(c.Game)).ToList();
             string key = folder + "|" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(commands).ToString(CultureInfo.InvariantCulture) + "|" + commands.Count.ToString(CultureInfo.InvariantCulture) + "|" +
                          rows.Count.ToString(CultureInfo.InvariantCulture);
             lock (Sync)

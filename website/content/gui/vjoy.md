@@ -64,6 +64,12 @@ Then the page is called **Pretend controller** and shows only what these games n
 [[page:how-do-i/xbox-only-games.html|Play an Xbox-only game with a HOTAS]].
 :::
 
+:::note Buttons for OpenKneeboard or VoiceAttack
+A button you reserved for another program does not go to the virtual joystick, so your game does not react to it as well.
+The page lists these buttons under **Buttons other programs use**. Want both? Press **Pass it on all the same**. JoyPro also
+never puts one of your binds on a virtual button that another program listens to.
+:::
+
 :::tip Test first
 **Test** reads your devices and shows on the **Live test** tab what the game would get, without touching vJoy or
 HidHide. Move your stick and watch the bars.
@@ -396,6 +402,12 @@ administrator rights) and adds what is missing. It never takes anything away fro
 <!-- entry: RestoreHidHideCommand -->
 Shown while a HidHide session of JoyPro is open: gives HidHide back the setup it had before JoyPro changed it, for
 example after JoyPro or the PC crashed (Windows asks for administrator rights). Engine: [[cli:vjoy restore-hidhide]].
+
+<!-- entry: label:Pass it on all the same -->
+<!-- easy: Your game gets this button too. -->
+**Pass it on all the same** (Buttons other programs use): the virtual joystick sends this button to your game although
+another program listens to it, so one press does both. Switch it off again in Settings > Devices. Engine:
+[[cli:devices reserve set]].
 
 <!-- entry: SetUpVJoyMaximumCommand -->
 Asks first, then runs vJoyConfig once so each vJoy device JoyPro uses has 8 axes, 128 buttons and 4 hats (one

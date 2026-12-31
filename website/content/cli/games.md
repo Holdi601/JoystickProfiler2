@@ -6497,3 +6497,135 @@ engine bf2042 refresh-db --text
 - Related: [[cli:bf2042 catalog]], [[cli:bf6 refresh-db]]; game page [[game:battlefield]].
 :::
 
+<!-- entry: openkneeboard paths -->
+:::layer beginner
+Lists where JoyPro finds the button file of OpenKneeboard on this PC. OpenKneeboard is a program that runs next to your
+games. The first file is what [[cli:openkneeboard scan]], [[cli:openkneeboard import]] and [[cli:openkneeboard export]] use
+when you give no path.
+
+```powershell
+engine openkneeboard paths --text
+```
+:::
+
+:::layer advanced
+- `%LOCALAPPDATA%\OpenKneeboard\Settings\Profiles\<id>\DirectInput.json` of the active OpenKneeboard profile. Older versions:
+  `Settings\DirectInput.json` or `Saved Games\OpenKneeboard\DirectInput.json` (read only).
+- A config location you set yourself ([[cli:games config set]], Settings > Games) comes first.
+- No options. Reads only; it also works while OpenKneeboard runs.
+:::
+
+:::layer technical
+- Output: JSON (`Game`, `DisplayName`, `ConfigPaths`, `Warnings`), or text with `--text`. Exit code `0`, also when nothing was
+  found (empty list).
+- `engine openkneeboard` without an action runs `paths`; `engine okb` is the same command area.
+- Related: [[cli:games installs]] (its `Note` names the profile when there are several); page [[game:openkneeboard]].
+:::
+
+<!-- entry: openkneeboard catalog -->
+:::layer beginner
+Lists the 22 OpenKneeboard actions JoyPro can bind: pages, tabs, bookmarks, show and hide, zoom, brightness, tint, profiles.
+
+```powershell
+engine openkneeboard catalog --text
+```
+:::
+
+:::layer advanced
+- The list ships with JoyPro; there is nothing to build and no `refresh-db`.
+- All actions are buttons. OpenKneeboard has no axes.
+- No options. Reads only; works without OpenKneeboard installed.
+:::
+
+:::layer technical
+- Output: JSON (`Game`, `Source`, `Actions` with `Id`, `Title`, `IsAxis`, `Category`, `Warnings`), or text with `--text`.
+- The ids are OpenKneeboard's own names (`NEXT_PAGE`, `TOGGLE_VISIBILITY`).
+- Related: [[cli:openkneeboard scan]], [[cli:openkneeboard export]]; page [[game:openkneeboard]].
+:::
+
+<!-- entry: openkneeboard scan -->
+:::layer beginner
+Shows the joystick buttons OpenKneeboard has now, without changing your profile or OpenKneeboard. **Look first** on its card
+of the Start page runs it.
+
+```powershell
+engine openkneeboard scan --text
+```
+:::
+
+:::layer advanced
+- Path (positional or `--path`): another `DirectInput.json`.
+- Buttons pressed together are shown as a button and its modifiers.
+- Bindings with an action or a button JoyPro does not know are counted, not listed. Keyboard entries are not read.
+- `--ignore-device <name>` / `--ignore-devices <a;b>` leave the binds of those devices out.
+- Refused when OpenKneeboard is not installed (set its folder: [[cli:games install set]]). It may run.
+:::
+
+:::layer technical
+- Output: JSON (`ConfigPath`, `BindingsRead`, `Bindings` with `ActionId`, `Device`, `Input`, `Reformers`, then `Steps`,
+  `Warnings`, `Errors`), or text with `--text`.
+- Exit code `0`; `1` when the file is missing or damaged.
+- Related: [[cli:openkneeboard import]], [[cli:openkneeboard paths]]; page [[game:openkneeboard]].
+:::
+
+<!-- entry: openkneeboard import -->
+:::layer beginner
+Reads the joystick buttons of OpenKneeboard into your JoyPro profile. Nothing in OpenKneeboard changes. **Import** on its
+card of the Start page runs it.
+
+```powershell
+engine openkneeboard import --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
+```
+:::
+
+:::layer advanced
+- Default: adds to the open profile (`--merge` means the same); `--replace` replaces every relation of the profile by what
+  OpenKneeboard has.
+- The new relations are named like "Kneeboard next page (OpenKneeboard)". A button a game uses too stays in its own relation.
+- A profile of OpenKneeboard without buttons of its own is read with those of the default profile.
+- `--ignore-device <name>` / `--ignore-devices <a;b>` leave the binds of those devices out.
+:::
+
+:::layer technical
+- Output: JSON of the import result or a text report with `--text`; exit code `1` on an error (no file found, a damaged file).
+- With `--profile` the profile is saved afterwards; the state before is kept in its history.
+- OpenKneeboard is not watched for changes like a game.
+- Related: [[cli:openkneeboard scan]], [[cli:openkneeboard export]]; page [[game:openkneeboard]].
+:::
+
+<!-- entry: openkneeboard export -->
+:::layer beginner
+Writes the OpenKneeboard buttons of your profile into its active profile. Close OpenKneeboard first. **Export now** on its
+card of the Export page runs it.
+
+```powershell
+engine openkneeboard export --mode clean --profile "C:\Users\Pilot\Documents\JoyPro\My Sticks.pr0file" --text
+```
+:::
+
+:::layer advanced
+A conflict is another action on the same buttons of the same device.
+
+| `--mode` | In `DirectInput.json` |
+|---|---|
+| `add` | nothing is removed; a bind whose button already does something else gets a mark "Not written to the game" |
+| `merge` | another action on the same button is removed |
+| `merge-overwrite` (engine default) | as `merge`, and an action you bind loses its other buttons on connected devices |
+| `clean` (GUI default) | the written devices keep only the actions of your profile |
+
+- `--nuke-untouched-devices`: the same for connected devices the export does not use (not with `add`).
+- Buttons 1 to 128 and hats 1 to 4. A modifier must be on the same device; a modifier that stays on after a press and axes are
+  skipped with a warning.
+- Never touched: devices that are not connected, keyboard and mouse entries, actions and buttons JoyPro does not know, every
+  other field of the file, the other profiles of OpenKneeboard.
+- Safety: refused while `OpenKneeboardApp` runs; the file is backed up first (undo: [[cli:backups list]]). `--dry-run` writes
+  nothing. A damaged file is never written over.
+:::
+
+:::layer technical
+- Output: JSON of the export result or a text report with `--text`; exit code `1` on an error.
+- When the file already has these buttons, it is not written ("already has these buttons; its file was not changed").
+- The first export into a profile that follows the default profile writes the complete device list.
+- Only the current version's file is written. An older location is refused with a message.
+- Related: [[cli:openkneeboard import]], [[cli:export-marks list]]; page [[game:openkneeboard]].
+:::

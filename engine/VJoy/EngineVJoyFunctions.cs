@@ -956,6 +956,7 @@ namespace JoyPro.Engine
                     taken.Add((output.VJoyDevice <= 0 ? settings.FirstDevice : output.VJoyDevice).ToString(CultureInfo.InvariantCulture) + ":" + VJoyPlanner.Normalize(output.Target));
             }
             Dictionary<int, string> avoid = AvoidAxes(settings);
+            VJoyReserved.Targets reserved = xbox ? new VJoyReserved.Targets() : VJoyReserved.FindTargetsNow(settings);
             GameInputLimit limit = GameInputLimits.For(game);
             List<VfRoleInfo> roles = VirtualFunctionCatalog.ExpandOutputs(function);
             foreach (VfOutput output in function.Outputs.Where(o => o.Target.Length == 0).ToList())
@@ -1004,7 +1005,7 @@ namespace JoyPro.Engine
                             continue;
                         string token = want == "axis" ? VfTokens.AxisTokens[i] : want == "hat" ? VfTokens.HatToken(i) : VfTokens.ButtonToken(i);
                         string key = device.ToString(CultureInfo.InvariantCulture) + ":" + VJoyPlanner.Normalize(token);
-                        if (taken.Contains(key))
+                        if (taken.Contains(key) || reserved.Has(device, token))
                             continue;
                         taken.Add(key);
                         output.Target = token;
@@ -1022,7 +1023,7 @@ namespace JoyPro.Engine
                 }
                 if (!found)
                     notes.Add(output.Role + ": no free vJoy " + (want == "axis" ? "axis" : want == "hat" ? "hat" : "button") + " left on devices " +
-                              settings.FirstDevice.ToString(CultureInfo.InvariantCulture) + "-" + settings.LastDevice.ToString(CultureInfo.InvariantCulture) + ".");
+                              settings.FirstDevice.ToString(CultureInfo.InvariantCulture) + "-" + settings.LastDevice.ToString(CultureInfo.InvariantCulture) + "." + (reserved.Any ? " Those other programs listen to are left free." : string.Empty));
             }
             return notes;
         }

@@ -34,7 +34,7 @@ public sealed partial class MainWindowViewModel
         // Installed games; ticked are the watched ones (the Start page's "Watch for changes") that were started once
         // (their control files exist), not every installed game; the user can change it here. From the Start page's auto
         // setup: the games it names.
-        SetupGameChoice[] games = GameCards.Where(c => c.Installed)
+        SetupGameChoice[] games = GameCards.Where(c => c.Installed && !c.Companion)
             .Select(c => new SetupGameChoice(c.GameId, c.Name, gameWatchChoices.IsWatched(c.GameId, c.Installed), GameWasStarted(c.GameId)))
             .ToArray();
         if (chosen != null && chosen.Count > 0)

@@ -44,7 +44,7 @@ public sealed partial class MainWindowViewModel
 
     public int ConnectedDeviceCount => DeviceCards.Count(c => c.Connected);
 
-    public int InstalledGameCount => GameCards.Count(g => g.Installed);
+    public int InstalledGameCount => GameCards.Count(g => g.Installed && !g.Companion);
 
     public bool HasDashboardDevices => DashboardDevices.Count > 0;
 

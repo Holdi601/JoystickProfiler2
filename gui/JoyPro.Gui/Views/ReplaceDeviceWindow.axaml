@@ -18,7 +18,7 @@
     <!-- Everything above the buttons scrolls as one; the buttons always stay in view (a small screen at 150 %). -->
     <Grid x:Name="ReplaceRoot" RowDefinitions="*,Auto" Margin="16" RowSpacing="10">
         <ScrollViewer x:Name="ReplaceScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
         <StackPanel Spacing="4">
             <TextBlock Text="{l:T 'Replace a device'}" FontSize="{DynamicResource JP.FontSize.22}" FontWeight="Bold" />
             <TextBlock TextWrapping="Wrap" Opacity="0.85"
@@ -101,6 +101,11 @@
                 </WrapPanel>
             </StackPanel>
         </Border>
+
+        <CheckBox Grid.Row="6" IsChecked="{Binding ReplaceMovesReserved}" IsVisible="{Binding ReplaceHasReserved}"
+                  ToolTip.Tip="{l:T 'On: set the new button in the other program too. Off: the buttons stay reserved on the old device, because the other program still listens to it.'}">
+            <TextBlock Text="{Binding ReplaceReservedText}" TextWrapping="Wrap" />
+        </CheckBox>
 
         </Grid>
         </ScrollViewer>

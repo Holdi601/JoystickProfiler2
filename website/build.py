@@ -136,6 +136,9 @@ VIEW_PAGES = {
     "DrawingStyleEditor.axaml": "layout",
     "DevicePictureBar.axaml": "layout",
     "TelemetryRecordingPanel.axaml": "settings",
+    "ReservedInputsPanel.axaml": "settings",
+    "ReservedImportPanel.axaml": "settings",
+    "ReserveInputPanel.axaml": "layout",
     "ReplaceDeviceWindow.axaml": "header",
     "ExpandRelationsWindow.axaml": "relations",
     "ConfirmWindow.axaml": "overlays",
@@ -189,7 +192,7 @@ GAME_FEATURES = [
 # The categories of the game pages (front matter `category:`), in the order of the games index and the side menu.
 GAME_CATEGORIES = [
     ("flight", "Flight simulators"), ("combat", "Combat flight"), ("space", "Space"), ("military", "Military sims"),
-    ("arcade", "Arcade, one-device and pad games"), ("other", "Other games"),
+    ("arcade", "Arcade, one-device and pad games"), ("companion", "Programs next to your games"), ("other", "Other games"),
 ]
 LEVEL_WORDS = {"native": "native (its own bind files)", "virtual": "virtual joystick (vJoy)", "xbox": "virtual Xbox pad",
                "documented": "documented only"}
@@ -1192,6 +1195,18 @@ class Renderer:
 
         self.md.renderer.rules["fence"] = fence
 
+        def html_inline(tokens, idx, options, env):
+            # A placeholder in running text ("Open '<relation>'", "<game>") is text, not a tag: the browser would drop
+            # it. Real tags are <br> and friends, a tag with attributes, or one that is closed in the same text.
+            content = tokens[idx].content
+            m = re.fullmatch(r"<([A-Za-z][\w-]*)( [\w -]+)?>", content)
+            if m and m.group(1) not in ("br", "wbr", "hr") and not any(
+                    t.type == "html_inline" and t.content == f"</{m.group(1)}>" for t in tokens[idx + 1:]):
+                return esc(content)
+            return content
+
+        self.md.renderer.rules["html_inline"] = html_inline
+
     def render(self, text: str, page_url: str, env: dict, source: str | None = None) -> str:
         env.setdefault("page_url", page_url)
         text = self.expand(text, page_url, env)
@@ -1505,7 +1520,8 @@ class Site:
     def extra_stats(self) -> dict[str, str]:
         if hasattr(self, "_extra"):
             return self._extra
-        rows = self.support.get("Rows", [])
+        # (a program next to the games is listed, not counted)
+        rows = [r for r in self.support.get("Rows", []) if not r.get("Companion")]
         langs = len(list((GUI / "Localization" / "Strings").glob("*.json")))
         jp1 = self.loc.get("jp1", {})
         jp2 = self.loc.get("jp2", {})

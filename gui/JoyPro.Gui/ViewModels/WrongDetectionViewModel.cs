@@ -82,8 +82,25 @@ public sealed partial class WrongDetectionViewModel : ObservableObject
 
     public bool CanConfirm => Selected != null && !string.Equals(Selected.Id, GuessedId, StringComparison.OrdinalIgnoreCase);
 
-    // The report file of the last Confirm (empty before).
+    // The report file of the last Confirm (empty before, and empty when the pick was the grip of the guessed base).
     public string ReportFile { get; private set; } = string.Empty;
+
+    // (2.7.18) Whether the last Confirm queued a report. Not for the grip of the base JoyPro showed (a MOZA AB9 reports
+    // the same USB id, name and 128 buttons whatever grip is on it, so the base was right and only the grip was open):
+    // that pick is the answer to "Which grip?", remembered like it, not a wrong detection for the device list.
+    public bool Reported { get; private set; }
+
+    // The ids of the grips that fit the guessed model when it is a base (empty otherwise).
+    private HashSet<string> GripsOfGuess()
+    {
+        RefDevice? guessed = catalog?.Find(GuessedId);
+        if (catalog == null || guessed == null || guessed.Kind != "base")
+            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return new HashSet<string>(catalog.GripsOf(guessed.Id).Select(g => g.Id), StringComparer.OrdinalIgnoreCase);
+    }
+
+    // Whether the pick is a grip of the base JoyPro showed.
+    public bool IsGripOfGuess => Selected != null && GripsOfGuess().Contains(Selected.Id);
 
     partial void OnQueryChanged(string value) => Refresh();
 
@@ -95,11 +112,13 @@ public sealed partial class WrongDetectionViewModel : ObservableObject
         if (catalog == null)
             return;
         string vid = DeviceMatchRules.VidOf(VidPid);
+        HashSet<string> grips = GripsOfGuess();
         string[] words = (Query ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         IEnumerable<RefDevice> found = catalog.Devices.Where(d => d.Origin == "catalog" || d.Origin == "user")
             .Where(d => words.All(w => d.Id.Contains(w, StringComparison.OrdinalIgnoreCase) || d.Name.Contains(w, StringComparison.OrdinalIgnoreCase) ||
                                        d.Vendor.Contains(w, StringComparison.OrdinalIgnoreCase) || d.Names.Any(n => n.Contains(w, StringComparison.OrdinalIgnoreCase))))
-            .OrderByDescending(d => vid.Length > 0 && d.VidPids.Any(v => v.StartsWith(vid + ":", StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(d => grips.Contains(d.Id))
+            .ThenByDescending(d => vid.Length > 0 && d.VidPids.Any(v => v.StartsWith(vid + ":", StringComparison.OrdinalIgnoreCase)))
             .ThenBy(d => d.Vendor, StringComparer.OrdinalIgnoreCase)
             .ThenBy(d => d.Name, StringComparer.OrdinalIgnoreCase);
         foreach (RefDevice d in found.Take(200))
@@ -114,6 +133,10 @@ public sealed partial class WrongDetectionViewModel : ObservableObject
         if (Selected == null)
             return false;
         WrongDetection.Remember(Device, VidPid, Selected.Id);
+        ReportFile = string.Empty;
+        Reported = !IsGripOfGuess;
+        if (!Reported)
+            return true;
         ReportFile = WrongDetection.Queue(new WrongDetectionReport
         {
             AppVersion = AppInfo.Version,

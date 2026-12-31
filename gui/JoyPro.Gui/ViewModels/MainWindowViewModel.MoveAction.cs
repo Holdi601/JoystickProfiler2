@@ -288,7 +288,8 @@ public sealed partial class MainWindowViewModel
             return;
         }
         ReadMoveActionTaken(result.StandardOutput);
-        MoveActionPreview = MoveActionTaken && MoveActionIfTaken.Length == 0 ? string.Empty : DescribeMove(result.StandardOutput, done: false);
+        MoveActionPreview = MoveActionTaken && MoveActionIfTaken.Length == 0 ? string.Empty
+            : WithReservedHint(DescribeMove(result.StandardOutput, done: false), MoveActionDevice, MoveActionInput);
     }
 
     // The engine says the button is taken: what is there and the three ways out, in words.

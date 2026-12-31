@@ -142,6 +142,39 @@
       "licence": "(c) WINGFLEX; maker's product photo, linked only, not redistributed",
       "width": 2560,
       "height": 2560
+    },
+    {
+      "model": "wingflex-ecp32",
+      "url": "https://cdn.shopify.com/s/files/1/0802/6266/0351/files/ecp32-png-front-view.png?v=1797036834",
+      "view": "front",
+      "page": "https://www.wingflex.com/pages/ecp32",
+      "sha256": "76037824f93f8959cb9c829d63bac747204f3ebfb9ca0b90161dcdf2d61b9b9f",
+      "confidence": "high",
+      "licence": "(c) WINGFLEX; maker's product photo, linked only, not redistributed",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "model": "wingflex-ecp32",
+      "url": "https://cdn.shopify.com/s/files/1/0802/6266/0351/files/ecp32-png-three-quarter-view.png?v=1797036834",
+      "view": "three-quarter",
+      "page": "https://www.wingflex.com/pages/ecp32",
+      "sha256": "839e43d207122dab43c95fa267b4837ebc5424ba3960d78d5b4a517f6b12fad7",
+      "confidence": "high",
+      "licence": "(c) WINGFLEX; maker's product photo, linked only, not redistributed",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "model": "wingflex-dpn32",
+      "url": "https://cdn.shopify.com/s/files/1/0802/6266/0351/files/dpn32-hero.png?v=1797045165",
+      "view": "three-quarter",
+      "page": "https://www.wingflex.com/pages/dpn32",
+      "sha256": "11218dd4d65abc4f7d56ce912b83ff224e556dbd60fbb511e362298bd22a027a",
+      "confidence": "high",
+      "licence": "(c) WINGFLEX; maker's product photo, linked only, not redistributed",
+      "width": 2000,
+      "height": 1125
     }
   ]
 }

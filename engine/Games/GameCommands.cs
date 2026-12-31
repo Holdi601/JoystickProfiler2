@@ -287,6 +287,16 @@ namespace JoyPro.Engine.Games
             IGameOwnershipTracking tracking = game as IGameOwnershipTracking;
             if (tracking != null)
                 tracking.RecordImport(result.ConfigPath, applied, GameDeviceDirectory.Discover(result.Warnings), result);
+            if (game is OpenKneeboardIntegration && result.Errors.Count == 0 && (string.IsNullOrWhiteSpace(explicitPath) || IsDiscoveredConfigPath(game, explicitPath)))
+            {
+                List<EngineReservedInputs.Item> buttons = new List<EngineReservedInputs.Item>();
+                foreach (GameInputBinding binding in applied)
+                    OpenKneeboardReserved.Add(buttons, binding.Device, binding.Input);
+                Dictionary<string, HashSet<string>> inFile = OpenKneeboardIntegration.ButtonsInFile(result.ConfigPath, GameDeviceDirectory.Discover(new List<string>()));
+                foreach (string ignored in inFile.Keys.Where(d => IsIgnoredDevice(d, ignoredDevices)).ToList())
+                    inFile.Remove(ignored);
+                OpenKneeboardReserved.KeepImported(buttons, inFile, result.Warnings);
+            }
             // A game never exported (no watcher record yet) is watched from its import on (engine sync).
             // Also with --path when it names one of the game's own config locations (the GUI passes the path box, which
             // its "Detect" button fills with the first discovered path): a file elsewhere is not watched.
@@ -443,7 +453,7 @@ namespace JoyPro.Engine.Games
             List<string> running = GameProcessGuard.FindRunning(game);
             if (running.Count > 0 && !dryRun)
             {
-                result.Errors.Add(game.DisplayName + " is running (" + string.Join(", ", running) + "). Close the game first; it overwrites its config on exit.");
+                result.Errors.Add(GameProcessGuard.RunningMessage(game, running));
                 payload = Render(result, textOutput, null);
                 return 1;
             }
@@ -487,7 +497,7 @@ namespace JoyPro.Engine.Games
                 if (request.Catalog.Actions.Count > 0 && !request.Catalog.Contains(binding.ActionId))
                 {
                     result.BindingsSkipped++;
-                    result.Warnings.Add("Relation '" + binding.RelationName + "': '" + binding.ActionId + "' is not a " + game.DisplayName + " flight action JoyPro manages; skipped.");
+                    result.Warnings.Add("Relation '" + binding.RelationName + "': '" + binding.ActionId + "' is not " + (game is IGameCompanion ? "an action of " + game.DisplayName + " JoyPro knows" : "a " + game.DisplayName + " flight action JoyPro manages") + "; skipped.");
                     continue;
                 }
                 request.Bindings.Add(binding);

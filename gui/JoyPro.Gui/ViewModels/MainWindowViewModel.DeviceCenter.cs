@@ -299,6 +299,7 @@ public sealed partial class MainWindowViewModel
         RebuildDashboard();
         // The Binds page's hand pick lists the device cards.
         RebuildBindPickOptions();
+        ReloadReservedInputs();
         // The 3D views of the connected devices (downloaded packs, not shipped): in the background.
         _ = CheckDevice3DAsync(DeviceCards.Where(c => c.Connected).Select(c => c.ModelId).ToList());
         // Their reference photos (offered once per session, or downloaded automatically): in the background.

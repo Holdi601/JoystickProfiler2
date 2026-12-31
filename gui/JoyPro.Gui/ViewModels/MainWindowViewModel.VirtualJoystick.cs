@@ -452,6 +452,7 @@ public sealed partial class MainWindowViewModel
     private void NotifyVirtualJoystickState()
     {
         OnPropertyChanged(nameof(HasVirtualJoystickGames));
+        RebuildReservedInputRows();
         OnPropertyChanged(nameof(HasXboxGames));
         OnPropertyChanged(nameof(VirtualJoystickNeedsViGEm));
         OnPropertyChanged(nameof(VirtualJoystickViGEmMissingText));
@@ -593,6 +594,7 @@ public sealed partial class MainWindowViewModel
                 if (root.TryGetProperty("VJoy", out JsonElement vjoyDevices))
                     ReadVJoyDirectInputNames(vjoyDevices);
                 ApplyVirtualFunctionsStatus(root);
+                ApplyVirtualJoystickReserved(root);
                 // Problems of the table (no free slot left) show; the message of the user's last action stays otherwise.
                 List<string> errors = ReadStringArray(root, "Errors");
                 if (errors.Count > 0)

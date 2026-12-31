@@ -271,6 +271,9 @@ public sealed class DeviceMarkerCanvas : Control
     private static readonly IPen BadgeSelectedPen = new Pen(Brushes.White, 1.5);
     private static readonly IPen GuidePen = new Pen(new SolidColorBrush(Color.Parse("#22D3EE")), 1, new DashStyle([5, 3], 0));
     private static readonly IBrush LabelBrush = new SolidColorBrush(Color.Parse("#F8FAFC"));
+    // An input another program listens to (docs/reserved-inputs.md): an amber edge and its words.
+    private static readonly IPen ReservedPen = new Pen(new SolidColorBrush(Color.Parse("#F59E0B")), 2);
+
     private static readonly IBrush CommandBrush = new SolidColorBrush(Color.Parse("#CBD5E1"));
     private static readonly IBrush ModifierBrush = new SolidColorBrush(Color.Parse("#FCD34D"));
     private static readonly IBrush ShadowBrush = new SolidColorBrush(Color.Parse("#33000000"));
@@ -891,7 +894,7 @@ public sealed class DeviceMarkerCanvas : Control
             // No room for a label: the number at the part.
             Rect rect = badge.BadgeRect;
             IBrush numberFill = part.IsHighlighted ? HighlightFill : selected ? accent : bindMode ? (partBound ? new SolidColorBrush(Color.Parse("#15803D")) : FreeDotFill) : new SolidColorBrush(Color.Parse("#1D4ED8"));
-            context.DrawRectangle(numberFill, bindMode && !partBound && !selected ? FreeDotPen : new Pen(Brushes.White, 1.5), rect, rect.Height / 2, rect.Height / 2);
+            context.DrawRectangle(numberFill, part.Reserved.Length > 0 ? ReservedPen : bindMode && !partBound && !selected ? FreeDotPen : new Pen(Brushes.White, 1.5), rect, rect.Height / 2, rect.Height / 2);
             badge.Label.Draw(context, new Point(rect.Center.X - badge.Label.WidthIncludingTrailingWhitespace / 2, rect.Center.Y - badge.Label.Height / 2));
             return;
         }
@@ -914,7 +917,7 @@ public sealed class DeviceMarkerCanvas : Control
             Rect rect = badge.CommandRect;
             bool bound = badge.IsBound;
             IBrush fill = part.IsHighlighted ? HighlightFill : bound ? PartLabelFill : PartBadgeFill;
-            IPen pen = selected ? new Pen(accent, 2) : bindMode && bound ? BoundLabelPen : PartLabelPen;
+            IPen pen = selected ? new Pen(accent, 2) : part.Reserved.Length > 0 ? ReservedPen : bindMode && bound ? BoundLabelPen : PartLabelPen;
             context.DrawRectangle(fill, pen, rect, 3, 3);
             badge.Command.Draw(context, new Point(rect.X + badge.PadX, rect.Y + (rect.Height - badge.Command.Height) / 2));
         }
@@ -938,7 +941,9 @@ public sealed class DeviceMarkerCanvas : Control
         bool bound = showCommands && command.Length > 0;
         TextLayout? text = null;
         if (bound)
-            text = new TextLayout(command, bold, 12, PartLabelText, textTrimming: TextTrimming.CharacterEllipsis, maxWidth: 230);
+            text = new TextLayout(part.Reserved.Length > 0 ? command + "\n" + part.Reserved : command, bold, 12, PartLabelText, textTrimming: TextTrimming.CharacterEllipsis, maxWidth: 230);
+        else if (showCommands && part.Reserved.Length > 0)
+            text = new TextLayout(part.Reserved, bold, 10.5, PartBadgeText, textTrimming: TextTrimming.CharacterEllipsis, maxWidth: 230);
         else if (ShowBadges)
             text = new TextLayout(part.Badge, bold, 10.5, PartBadgeText);
         Size labelSize = text == null ? default : new Size(text.WidthIncludingTrailingWhitespace + 12, text.Height + 4);
@@ -1051,6 +1056,8 @@ public sealed class DeviceMarkerCanvas : Control
                 }
             }
             badge.Command.Draw(context, badge.Rect.TopLeft);
+            if (badge.Marker.Reserved.Length > 0)
+                context.DrawRectangle(null, ReservedPen, badge.Rect.Inflate(2), 3, 3);
             if (selected || ReferenceEquals(badge.Marker, hovered))
                 context.DrawRectangle(null, new Pen(accent, selected ? 2 : 1), badge.Rect.Inflate(3), 3, 3);
             return;
@@ -1265,7 +1272,7 @@ public sealed class DeviceMarkerCanvas : Control
             }
             else
             {
-                IPen pen = ReferenceEquals(badge.Marker, hovered) ? BadgeHoverPen : free ? BadgeFreePen : boundInBind ? BoundLabelPen : BadgePen;
+                IPen pen = ReferenceEquals(badge.Marker, hovered) ? BadgeHoverPen : badge.Marker.Reserved.Length > 0 ? ReservedPen : free ? BadgeFreePen : boundInBind ? BoundLabelPen : BadgePen;
                 context.DrawRectangle(free ? BadgeFreeBrush : boundInBind ? BadgeBoundBrush : BadgeBrush, pen, rect, radius, radius);
             }
 
@@ -1364,7 +1371,7 @@ public sealed class DeviceMarkerCanvas : Control
                 : new TextLayout(marker.Modifier.Trim() + " +", bold, 10.5 * scale, ModifierBrush);
             double used = padX * 2 + dotSize + gap + label.WidthIncludingTrailingWhitespace + (modifier == null ? 0 : modifier.WidthIncludingTrailingWhitespace + gap / 2);
             TextLayout? command = null;
-            string text = (marker.Command ?? string.Empty).Trim();
+            string text = string.Join(" · ", new[] { (marker.Command ?? string.Empty).Trim(), marker.Reserved }.Where(t => t.Length > 0));
             if (showCommands && text.Length > 0 && maxWidth - used - gap > 24)
                 command = new TextLayout(text, regular, 11 * scale, CommandBrush, textTrimming: TextTrimming.CharacterEllipsis, maxWidth: maxWidth - used - gap);
             double width = used + (command == null ? 0 : gap + command.WidthIncludingTrailingWhitespace);
@@ -1538,7 +1545,7 @@ public sealed class DeviceMarkerCanvas : Control
             string? tip = hit switch
             {
                 IDevicePartMarker part => part.Details,
-                not null => hit.Input + (string.IsNullOrWhiteSpace(hit.Modifier) ? string.Empty : T(" with {0}", hit.Modifier)) + (string.IsNullOrWhiteSpace(hit.Command) ? string.Empty : "\n" + hit.Command),
+                not null => hit.Input + (string.IsNullOrWhiteSpace(hit.Modifier) ? string.Empty : T(" with {0}", hit.Modifier)) + (string.IsNullOrWhiteSpace(hit.Command) ? string.Empty : "\n" + hit.Command) + (hit.Reserved.Length > 0 ? "\n" + hit.Reserved : string.Empty),
                 _ => null
             };
             ToolTip.SetTip(this, tip);

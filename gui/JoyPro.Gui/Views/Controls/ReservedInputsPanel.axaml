@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:JoyPro.Gui.Localization"
+             xmlns:vm="using:JoyPro.Gui.ViewModels"
+             xmlns:controls="using:JoyPro.Gui.Views.Controls"
+             x:Class="JoyPro.Gui.Views.Controls.ReservedInputsPanel"
+             x:DataType="vm:MainWindowViewModel">
+    <!-- Settings > Devices: the buttons other programs listen to (docs/reserved-inputs.md), all of them in one list with
+         add, change and remove (MainWindowViewModel.Reserved.cs). -->
+    <Border Classes="card">
+        <StackPanel Spacing="8">
+            <TextBlock Text="{l:T 'Buttons used by other programs'}" FontWeight="SemiBold" />
+            <TextBlock Classes="hint" TextWrapping="Wrap"
+                       Text="{l:T 'Programs like OpenKneeboard or VoiceAttack listen to your buttons all the time. List those buttons here: JoyPro puts nothing on them by itself, and the check tells you when your profile uses one. The list is for this PC and every profile.'}" />
+            <ItemsControl x:Name="ReservedInputsList" ItemsSource="{Binding ReservedInputRows}" IsVisible="{Binding HasReservedInputs}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ReservedInputRow">
+                        <Border Classes="sunken" Padding="10,6" Margin="0,0,0,4">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                                <Border Classes="keycap" MinWidth="64" VerticalAlignment="Center"><TextBlock Text="{Binding Label}" HorizontalAlignment="Center" /></Border>
+                                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding ProgramText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding WhereText}" ToolTip.Tip="{Binding Item.Device}" />
+                                    <TextBlock Classes="caption" Text="{Binding OwnerText}" IsVisible="{Binding HasOwner}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="caption" Text="{l:T 'This device is not connected now.'}" IsVisible="{Binding NotConnected}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="warnText" Text="{Binding UsedByText}" IsVisible="{Binding IsUsed}" FontSize="{DynamicResource JP.FontSize.11.5}" TextWrapping="Wrap" />
+                                    <CheckBox IsChecked="{Binding Item.Forward, Mode=OneWay}" IsVisible="{Binding ShowForward}"
+                                              Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).ToggleReservedForwardCommand}" CommandParameter="{Binding}"
+                                              ToolTip.Tip="{l:T 'Off: the virtual joystick leaves this button out, so only the other program reacts to it. On: your game gets it too.'}">
+                                        <TextBlock Text="{l:T 'Also pass it on to the virtual joystick'}" TextWrapping="Wrap" />
+                                    </CheckBox>
+                                </StackPanel>
+                                <Button Grid.Column="2" Classes="icon small" Tag="{StaticResource Icon.Pencil}" Content="{l:T 'Change...'}" VerticalAlignment="Center" IsVisible="{Binding !HasOwner}"
+                                        Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).EditReservedInputCommand}" CommandParameter="{Binding}"
+                                        ToolTip.Tip="{l:T 'Name another program for this button'}" />
+                                <Button x:Name="OpenReservedRowBindButton" Grid.Column="2" Grid.ColumnSpan="2" Classes="icon small" Tag="{StaticResource Icon.Link}" Content="{Binding OpenOwnerText}" VerticalAlignment="Center" IsVisible="{Binding HasOwner}"
+                                        Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).OpenReservedRowBindCommand}" CommandParameter="{Binding}"
+                                        ToolTip.Tip="{l:T 'Opens the bind that gives this button to the other program. Give it another button there and this one is free again.'}" />
+                                <Button Grid.Column="3" Classes="icon small" Tag="{StaticResource Icon.Delete}" Content="{l:T 'Remove'}" VerticalAlignment="Center" IsVisible="{Binding !HasOwner}"
+                                        Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).RemoveReservedInputCommand}" CommandParameter="{Binding}"
+                                        ToolTip.Tip="{l:T 'The other program does not use this button any more (asks first)'}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="caption" Text="{l:T 'No button is reserved.'}" IsVisible="{Binding !HasReservedInputs}" />
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <Button Classes="icon" Tag="{StaticResource Icon.Record}" Content="{l:T 'Press the button'}" Command="{Binding RecordReservedInputCommand}" IsVisible="{Binding !IsRecordingReserve}"
+                        ToolTip.Tip="{l:T 'Press this, then the button on your device: it is filled in for you'}" />
+                <Button Classes="icon" Tag="{StaticResource Icon.Close}" Content="{l:T 'Stop'}" Command="{Binding RecordReservedInputCommand}" IsVisible="{Binding IsRecordingReserve}" />
+                <ComboBox Width="250" ItemsSource="{Binding ReserveDeviceChoices}" SelectedItem="{Binding SelectedReserveDevice}" DisplayMemberBinding="{Binding Label, x:DataType=vm:BindDeviceChoice}"
+                          PlaceholderText="{l:T 'Pick your device'}" />
+                <ComboBox Width="190" ItemsSource="{Binding ReserveInputChoices}" SelectedItem="{Binding ReserveInput}" Text="{Binding ReserveInput}" IsEditable="True"
+                          PlaceholderText="{l:T 'Button, hat or axis'}" />
+                <ComboBox x:Name="ReserveListProgramBox" Width="190" ItemsSource="{Binding ReserveProgramChoices}" SelectedItem="{Binding ReserveProgram, Mode=OneWay}" Text="{Binding ReserveProgram}" IsEditable="True"
+                          ToolTip.Tip="{l:T 'Pick a program or type its name'}" />
+                <Button Classes="icon accent" Tag="{StaticResource Icon.Check}" Content="{Binding ReserveSaveText}" Command="{Binding SaveReservedInputCommand}" IsEnabled="{Binding CanSaveReservedInput}" />
+            </WrapPanel>
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <Button Classes="icon" Tag="{StaticResource Icon.Import}" Content="{l:T 'Read from OpenKneeboard'}" Command="{Binding ReadReservedFromCommand}" CommandParameter="OpenKneeboard"
+                        ToolTip.Tip="{l:T 'Looks up the buttons you set in OpenKneeboard and shows them. Nothing changes in OpenKneeboard, and you choose which ones to reserve.'}" />
+                <Button Classes="icon" Tag="{StaticResource Icon.Import}" Content="{l:T 'Read from VoiceAttack'}" Command="{Binding ReadReservedFromCommand}" CommandParameter="VoiceAttack"
+                        ToolTip.Tip="{l:T 'Looks up the joystick buttons of your VoiceAttack commands and shows them. Nothing changes in VoiceAttack, and you choose which ones to reserve.'}" />
+            </WrapPanel>
+            <controls:ReservedImportPanel />
+            <TextBlock Text="{Binding ReserveStatus}" IsVisible="{Binding HasReserveStatus}" TextWrapping="Wrap" />
+        </StackPanel>
+    </Border>
+</UserControl>

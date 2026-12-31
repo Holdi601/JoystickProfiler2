@@ -65,7 +65,7 @@ namespace JoyPro.Engine
                 new EngineMediaGame { GameId = "IL2Game", Name = "IL-2 Great Battles" },
                 new EngineMediaGame { GameId = "StarCitizen", Name = "Star Citizen" }
             };
-            games.AddRange(GameRegistry.All.Select(g => new EngineMediaGame { GameId = g.GameId, Name = g.DisplayName }));
+            games.AddRange(GameRegistry.AllWithCompanions.Select(g => new EngineMediaGame { GameId = g.GameId, Name = g.DisplayName }));
             return games;
         }
 

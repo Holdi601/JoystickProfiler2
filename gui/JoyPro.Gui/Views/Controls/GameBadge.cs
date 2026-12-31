@@ -88,6 +88,8 @@ public sealed class GameBadge : Control
         ["P3D6"] = ("Prepar3D v6", "#294E7E", "Icon.Airplane"),
         ["GRebels"] = ("G-Rebels", "#5E2E4A", "Icon.Airplane"),
         ["TinyCombatArena"] = ("Tiny Combat Arena", "#4A5E2E", "Icon.Airplane"),
+        // A program next to the games (engine IGameCompanion).
+        ["OpenKneeboard"] = ("OpenKneeboard", "#4B5563", "Icon.File"),
     };
 
     // One name per game everywhere in the GUI (cards, Settings > Games, lists, chips, pickers, status lines): the game's
@@ -134,6 +136,7 @@ public sealed class GameBadge : Control
         ["P3D4"] = "Prepar3D v4",
         ["P3D5"] = "Prepar3D v5",
         ["P3D6"] = "Prepar3D v6",
+        ["OpenKneeboard"] = "OpenKneeboard",
     };
 
     // The full readable name of a game (FullNames, else the badge's text); empty for an unknown id.

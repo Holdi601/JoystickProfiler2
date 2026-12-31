@@ -1120,6 +1120,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         RebuildLayoutEditorInputOptions();
         RebuildLayoutEditorMarkerTokenOptions();
         RebuildLayoutEditorModifierOptions();
+        ReloadReservedInputs();
         RefreshRelationValidationState();
         RefreshModifierValidationState();
 
@@ -1370,7 +1371,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             RebuildBindInputChoices();
         }
     }
-    partial void OnBindInputValueChanged(string value) => UpdateRecordTargetContext();
+    partial void OnBindInputValueChanged(string value)
+    {
+        UpdateRecordTargetContext();
+        OnPropertyChanged(nameof(BindInputReservedText));
+        OnPropertyChanged(nameof(HasBindInputReserved));
+    }
     partial void OnRelationNodeGameInputChanged(string value)
     {
         if (RelationNodeSearchResults.Count > 0)
@@ -1971,7 +1977,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         string? duplicate = FindModifierNameByDeviceInput(device, input);
         return duplicate != null
             ? T("Input already used by modifier '{0}'.", duplicate)
-            : string.Empty;
+            : ReservedHint(device, input);
     }
 
     private bool RelationNameExists(string name)
@@ -2438,6 +2444,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         plainCheckCards.Clear();
         inputConflictCards.Clear();
         actionConflictCards.Clear();
+        reservedUseCards.Clear();
+        reservedMessages.Clear();
         conflictMessages.Clear();
         checkShownCards.Clear();
         checkSortedCards.Clear();
@@ -3613,17 +3621,19 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
         // The JSON of 5000 binds is read off the UI thread (half a second on the UI thread froze the Binds page).
         string output = result.StandardOutput;
-        (bool parsedJson, List<BindListItem> jsonBinds, List<(string Relation, string Reformer)> reformers) = await Task.Run(() =>
+        (bool parsedJson, List<BindListItem> jsonBinds, List<(string Relation, string Reformer)> reformers, List<ReservedInput> reserved) = await Task.Run(() =>
         {
             List<(string Relation, string Reformer)> sink = [];
-            bool ok = TryParseBindsFromJson(output, out List<BindListItem> list, sink);
-            return (ok, list, sink);
+            List<ReservedInput> byProfile = [];
+            bool ok = TryParseBindsFromJson(output, out List<BindListItem> list, sink, byProfile);
+            return (ok, list, sink, byProfile);
         });
         if (parsedJson)
             ApplyParsedBinds(jsonBinds, reformers);
         else
             ParseBinds(output);
         OnBindsReloadedForPictures();
+        ReloadReservedWithBinds(reserved);
     }
 
     [RelayCommand]
@@ -4160,7 +4170,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     }
 
     // reformerSink: off the UI thread the modifiers are collected here and registered on the UI thread afterwards.
-    private bool TryParseBindsFromJson(string output, out List<BindListItem> parsedBinds, List<(string Relation, string Reformer)>? reformerSink = null)
+    private bool TryParseBindsFromJson(string output, out List<BindListItem> parsedBinds, List<(string Relation, string Reformer)>? reformerSink = null,
+        List<ReservedInput>? reservedSink = null)
     {
         parsedBinds = [];
         if (string.IsNullOrWhiteSpace(output))
@@ -4175,6 +4186,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             if (!root.TryGetProperty("Binds", out JsonElement bindsEl) ||
                 bindsEl.ValueKind != JsonValueKind.Array)
                 return false;
+            reservedSink?.AddRange(ReservedInputs.FromProfile(root));
 
             foreach (JsonElement bindEl in bindsEl.EnumerateArray())
             {
@@ -5121,7 +5133,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         if (!string.IsNullOrWhiteSpace(target))
             await ShowBindAsync(target);
         await ReloadAxisTuningAfterBindChangeAsync();
-        StatusText = BoundStatus(target);
+        StatusText = BoundStatus(target) + ReservedBindHint(target);
         return true;
     }
 
@@ -5907,8 +5919,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             bool bound = await SetBindFromEditorAsync(target);
             if (bound)
             {
-                RecordStatusText = T("Bound '{0}' to {1}.", target, capturedShown);
-                StatusText = T("Bound {0} to {1}.", target, capturedShown);
+                RecordStatusText = WithReservedHint(T("Bound '{0}' to {1}.", target, capturedShown), capture.Device, capture.Input);
+                StatusText = WithReservedHint(T("Bound {0} to {1}.", target, capturedShown), capture.Device, capture.Input);
                 JoyProLog.Info("Record", "Bound '" + target + "' to " + captured);
             }
             else
@@ -5986,7 +5998,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             RecordStatusText = "Modifier captured: " + DeviceLabelForStatus(capture.Device) + " " + capture.Input;
             if (!string.IsNullOrWhiteSpace(captureDiagnostics))
                 RecordStatusText += " | " + captureDiagnostics;
-            StatusText = T("Modifier input captured and ready to create.");
+            StatusText = WithReservedHint(T("Modifier input captured and ready to create."), capture.Device, capture.Input);
             EnsureQuickBindOptionContains(capture.Device, capture.Input);
             ModifierCreateDevice = capture.Device;
             ModifierCreateInput = capture.Input;
@@ -7162,7 +7174,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             else
                 ApplyDuplicates("{\"Duplicates\":[],\"Groups\":[]}");
             // One button that does two things, a relation with two commands: cards with the commands and their fixes.
-            if (allValidationIssues.Any(i => i.Kind == "Error") || data.IgnoredCount > 0)
+            // (and a bind on an input another program listens to: the answer's section "Reserved Inputs:")
+            if (allValidationIssues.Any(i => i.Kind == "Error") || data.IgnoredCount > 0 || data.HasReserved)
                 await LoadConflictIssuesAsync();
             else
                 ApplyConflicts(string.Empty);
@@ -7328,6 +7341,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         public int WarningCount { get; set; }
         // Warnings the user ignored ("Ignored: n"): the duplicates and conflicts are read for the list even without others.
         public int IgnoredCount { get; set; }
+        // The answer has the section "Reserved Inputs:" (a bind on a button of another program).
+        public bool HasReserved { get; set; }
         public string Sort { get; set; } = string.Empty;
         public List<CheckIssueCard> SortedErrors { get; set; } = [];
         public List<CheckIssueCard> SortedNotes { get; set; } = [];
@@ -7375,9 +7390,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 currentKind = "Error";
                 continue;
             }
-            if (line.StartsWith("Relation Warnings:", StringComparison.OrdinalIgnoreCase))
+            if (line.StartsWith("Relation Warnings:", StringComparison.OrdinalIgnoreCase) || line.StartsWith("Reserved Inputs:", StringComparison.OrdinalIgnoreCase))
             {
                 currentKind = "Warning";
+                data.HasReserved |= line.StartsWith("Reserved Inputs:", StringComparison.OrdinalIgnoreCase);
                 continue;
             }
             if (line.TrimStart().StartsWith("- ", StringComparison.Ordinal))
@@ -7419,9 +7435,39 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         checkPresortedCards["errors"] = (data.Sort, data.SortedErrors);
         checkPresortedCards["notes"] = (data.Sort, data.SortedNotes);
         checkDataVersion++;
+        checkHasRun = true;
         RebuildValidationFilter();
+    }
 
-        ConflictSummary = T("Conflicts are resolved during profile merge operations (mode right or left).");
+    // A check ran in this session: the step "Check your profile" and the box "Same button used twice" then say what the
+    // list further down shows.
+    private bool checkHasRun;
+
+    // The step's line and the "Same button used twice" box from the same counts as the list's "To look at" line. Before,
+    // the step counted only the engine's own findings, so "no problems found" stood above warnings of the other checks
+    // (a button in several relations, copied relations, binds not written to the game; report #47).
+    private void UpdateCheckOverview(int errorCards, int warningCards, int noteCards)
+    {
+        if (!checkHasRun)
+            return;
+        int buttonsTwice = inputConflictCards.Count + copyCards.Count;
+        int commandsTwice = duplicateCards.Count;
+        List<string> twice = [];
+        if (buttonsTwice > 0)
+            twice.Add(Plural("{0} button used twice", "{0} buttons used twice", buttonsTwice));
+        if (commandsTwice > 0)
+            twice.Add(Plural("{0} command on two buttons", "{0} commands on two buttons", commandsTwice));
+        ConflictSummary = twice.Count == 0
+            ? T("No button is used twice.")
+            : T("{0} — see 'Problems found by the check' above.", JoinAnd(twice));
+        if (errorCards == 0 && warningCards == 0 && noteCards == 0)
+        {
+            ValidationSummary = T("Check done: no problems found.");
+            return;
+        }
+        string counts = T("Check done: {0}, {1}, {2}.", Plural("{0} error", "{0} errors", errorCards),
+            Plural("{0} warning", "{0} warnings", warningCards), Plural("{0} note", "{0} notes", noteCards));
+        ValidationSummary = counts + " " + (twice.Count > 0 ? T("{0} — see below.", JoinAnd(twice)) : T("See the list below."));
     }
 
     // The connected devices with VID:PID, HID name and DirectInput axes / buttons / hats (engine games devices), shown in
@@ -7552,6 +7598,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         if (result?.ExitCode == 0)
         {
             await RefreshDevicesAsync();
+            ReloadReservedInputs();
             await RefreshBindsAndModifiersAfterChangeAsync();
         }
     }
@@ -8411,7 +8458,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         // A notice nobody waits for (countsAsBusy false) takes its turn in the queue but shows no busy state.
         if (countsAsBusy)
         {
-            pendingEngineCalls++;
+            System.Threading.Interlocked.Increment(ref pendingEngineCalls);
             IsBusy = true;
         }
         await engineCallGate.WaitAsync();
@@ -8516,11 +8563,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         finally
         {
             engineCallGate.Release();
-            if (countsAsBusy)
-                pendingEngineCalls--;
-            if (countsAsBusy && pendingEngineCalls <= 0)
+            int stillPending = countsAsBusy ? System.Threading.Interlocked.Decrement(ref pendingEngineCalls) : 1;
+            if (stillPending <= 0)
             {
-                pendingEngineCalls = 0;
                 IsBusy = false;
                 EndBusyProgress();
             }
@@ -10386,7 +10431,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
         foreach (string raw in ParseCsv(ImportDevicesCsv))
             devices.Add(raw);
-        devices.Add(T("Keyboard"));
+        devices.Add("Keyboard"); // a name in the profile, not a text
 
         ImportDeviceOptions.Clear();
         foreach (string device in devices.OrderBy(v => v, StringComparer.OrdinalIgnoreCase))
@@ -11326,7 +11371,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 devices.Add(device.Trim());
         }
 
-        devices.Add(T("Keyboard"));
+        devices.Add("Keyboard"); // a name in the profile, not a text
 
         foreach (string input in DeviceInputsCatalog)
         {
@@ -11805,12 +11850,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         ModifierCreateTargetRelation = string.Empty;
     }
 
-    private static string BuildModifierReformerString(string name, string device, string input, bool inverted)
+    internal static string BuildModifierReformerString(string name, string device, string input, bool inverted)
     {
         string safeName = SanitizeReformerToken(name, "Modifier");
         string safeDevice = SanitizeReformerToken(device, "Keyboard");
         string safeInput = SanitizeReformerToken(input, safeName);
-        return safeName + ModifierReformerSeparator + safeDevice + ModifierReformerSeparator + safeInput + ModifierReformerSeparator + (inverted ? T("True") : T("False"));
+        return safeName + ModifierReformerSeparator + safeDevice + ModifierReformerSeparator + safeInput + ModifierReformerSeparator + (inverted ? "True" : "False");
     }
 
     private static string SanitizeReformerToken(string value, string fallback)

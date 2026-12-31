@@ -6,7 +6,8 @@
     { "id": "combat", "title": "Combat flight", "note": "Combat flight sims and combat flight games that read several joysticks." },
     { "id": "space", "title": "Space", "note": "Space sims: clean and nuke touch only the cataloged ship actions, on-foot and vehicle binds stay." },
     { "id": "military", "title": "Military sims", "note": "Infantry sims with aircraft and helicopters: JoyPro writes only the cataloged aircraft and helicopter actions." },
-    { "id": "arcade", "title": "Arcade and one-device games", "note": "Arcade flight games and shooters that read one joystick, only Xbox pads, or a fixed layout (docs: one-device-games.md)." }
+    { "id": "arcade", "title": "Arcade and one-device games", "note": "Arcade flight games and shooters that read one joystick, only Xbox pads, or a fixed layout (docs: one-device-games.md)." },
+    { "id": "companion", "title": "Programs next to your games", "note": "No games: programs that run next to them and have buttons of their own. JoyPro reads and writes those buttons; whatever belongs to flying a game does not apply." }
   ],
   "games": [
     {
@@ -586,6 +587,16 @@
       "antiCheat": "none known",
       "open": "installed, but needs Ubisoft Connect with a login and a first start; at most the `settings.ini` dead zone could be set",
       "cells": { "vjoy": { "note": "Recommended: one vJoy device, binds made in the game." } }
+    },
+    { "id": "OpenKneeboard", "title": "OpenKneeboard", "category": "companion", "doc": "openkneeboard.md",
+      "bindFile": "`%LOCALAPPDATA%\\OpenKneeboard\\Settings\\Profiles\\<profile>\\DirectInput.json` (JSON, one list per device) of the active profile",
+      "listSource": "JoyPro's own list of OpenKneeboard's actions",
+      "listSize": "22",
+      "devices": "every connected joystick, buttons 1-128 and 4 hats, no axes",
+      "antiCheat": "none",
+      "test": { "level": "e2e", "result": "", "date": "2026-12-30", "note": "OpenKneeboard 1.12.16: a button JoyPro exported switched exactly one tab per press, foreign entries stayed, no export while it runs" },
+      "open": "hats and combinations were not pressed in the program; what it does with a file that changes while it runs",
+      "cells": { "modifiers": { "note": "OpenKneeboard: buttons pressed together must be on the same device; no modifiers that stay on after a press." } }
     }
   ]
 }

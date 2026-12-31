@@ -63,6 +63,11 @@ public sealed partial class ExportGameItem : ObservableObject
 
     public ObservableCollection<ExportPlaneItem> Planes { get; } = [];
 
+    // A program next to the games: which of its profiles the export writes to (empty: it has only one).
+    public string CompanionNote { get; init; } = string.Empty;
+
+    public bool HasCompanionNote => CompanionNote.Length > 0;
+
     public bool HasPlanes => Planes.Count > 0;
 
     public bool AllPlanesSelected => Planes.All(p => p.IsSelected);

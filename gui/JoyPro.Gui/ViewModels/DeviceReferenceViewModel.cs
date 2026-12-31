@@ -836,6 +836,7 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         KnownMarkerCount = loadedPicture.KnownCount;
         UpdateMissingMarkers();
         Status = PictureStatus(loadedPicture, source);
+        MarkReserved();
         RebuildCanvasMarkers();
         SelectedMarker = selectedId == null ? null : Markers.FirstOrDefault(m => m.Id == selectedId);
         OnPropertyChanged(nameof(HasNoKnownPositions));
@@ -924,6 +925,30 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         PictureChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    // "reserved for OpenKneeboard" per input ("" = not reserved): the page's list of reserved inputs.
+    internal Func<string, string>? ReservedOf { get; set; }
+
+    // Marks the legend rows and the parts on the picture that another program listens to.
+    internal void ApplyReserved()
+    {
+        if (MarkReserved())
+            PictureChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private bool MarkReserved()
+    {
+        bool changed = false;
+        foreach (ReferenceLegendRow row in Legend)
+        {
+            string text = row.Input.Length > 0 ? ReservedOf?.Invoke(row.Input) ?? string.Empty : string.Empty;
+            changed |= text != row.Reserved;
+            row.Reserved = text;
+        }
+        foreach (ReferenceMarker marker in Markers)
+            marker.Reserved = string.Join(", ", Legend.Where(r => r.Marker == marker && r.Reserved.Length > 0).Select(r => r.Reserved).Distinct());
+        return changed;
+    }
+
     // What each input does in the profile (input -> command text, e.g. "Gear Up (F-16C)"). Rows the user wrote
     // himself keep his text.
     public void SetBindings(IReadOnlyDictionary<string, string> commandsByInput)
@@ -950,6 +975,7 @@ public sealed partial class DeviceReferenceViewModel : ObservableObject
         {
             updating = false;
         }
+        ApplyReserved();
         PictureChanged?.Invoke(this, EventArgs.Empty);
     }
 

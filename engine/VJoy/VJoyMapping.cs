@@ -559,9 +559,15 @@ namespace JoyPro.Engine.VJoy
         public Dictionary<int, string> AvoidAxes { get; set; }
         // The virtual functions' vJoy outputs (Source = game, Input = "<function id>:<role>", Device, Target).
         public List<VJoySlot> FunctionTargets { get; set; }
+        // vJoy inputs other programs use (VJoyReserved) that this table or a function writes: input -> who.
+        internal List<KeyValuePair<VJoyReserved.Target, string>> ReservedUses { get; set; }
+        // Physical inputs reserved for other programs that are not passed on (VJoyReserved).
+        internal List<VJoyReserved.LeftOut> LeftOut { get; set; }
 
         public VJoyPlan()
         {
+            ReservedUses = new List<KeyValuePair<VJoyReserved.Target, string>>();
+            LeftOut = new List<VJoyReserved.LeftOut>();
             AvoidAxes = new Dictionary<int, string>();
             FunctionTargets = new List<VJoySlot>();
             Slots = new List<VJoySlot>();
@@ -584,7 +590,7 @@ namespace JoyPro.Engine.VJoy
         // Keeps every slot that is still valid (stable), gives the new inputs free slots and computes what the vJoy
         // devices must offer. reset: start from an empty table; prune: drop slots no virtual-mode game uses any more.
         public static VJoyPlan Plan(VJoySettings settings, List<VJoyUsedInput> used, IDictionary<int, VJoyDeviceCaps> caps, bool reset, bool prune,
-                                    IDictionary<int, string> avoidAxes = null)
+                                    IDictionary<int, string> avoidAxes = null, VJoyReserved.Targets reserved = null)
         {
             settings.Normalize();
             VJoyPlan plan = new VJoyPlan();
@@ -665,7 +671,21 @@ namespace JoyPro.Engine.VJoy
                     if (!functionTaken.ContainsKey(key))
                         functionTaken[key] = label;
                     taken[key] = true;
+                    VJoyReserved.Target busy = reserved == null || shiftBase ? null : reserved.On(device, output.Target);
+                    if (busy != null)
+                        plan.ReservedUses.Add(new KeyValuePair<VJoyReserved.Target, string>(busy, label));
                 }
+            }
+            if (reserved != null)
+            {
+                foreach (VJoySlot slot in plan.Slots.Where(s => !plan.Unused.Contains(s)))
+                {
+                    VJoyReserved.Target busy = reserved.On(slot.Device, slot.Target);
+                    if (busy != null)
+                        plan.ReservedUses.Add(new KeyValuePair<VJoyReserved.Target, string>(busy, "the virtual joystick (" + EngineReservedInputs.Words(slot.Source, slot.Input) + ")"));
+                }
+                foreach (KeyValuePair<VJoyReserved.Target, string> use in plan.ReservedUses)
+                    plan.Warnings.Add(VJoyReserved.DoubleUseText(use.Key, use.Value));
             }
 
             // New inputs in a fixed order (device, then axes, buttons, hats by number), so the same profile always
@@ -680,11 +700,12 @@ namespace JoyPro.Engine.VJoy
                 VJoyInput input;
                 if (!VJoyInput.TryParseSlotToken(item.Input, out input))
                     continue;
-                VJoySlot slot = Assign(settings, plan.Slots, taken, item.Source, input, plan.AvoidAxes);
+                VJoySlot slot = Assign(settings, plan.Slots, taken, item.Source, input, plan.AvoidAxes, reserved);
                 if (slot == null)
                 {
                     plan.Errors.Add("No free vJoy " + KindName(input.Kind) + " left on devices " + settings.FirstDevice.ToString(CultureInfo.InvariantCulture) + "-" +
-                                    settings.LastDevice.ToString(CultureInfo.InvariantCulture) + " for " + item.Source + " " + item.Input + ".");
+                                    settings.LastDevice.ToString(CultureInfo.InvariantCulture) + " for " + item.Source + " " + item.Input + "." +
+                                    (reserved != null && reserved.Any ? " Those other programs listen to are left free." : string.Empty));
                     continue;
                 }
                 seenSources.Add(Key(item.Source, item.Input));
@@ -810,9 +831,9 @@ namespace JoyPro.Engine.VJoy
         }
 
         private static VJoySlot Assign(VJoySettings settings, List<VJoySlot> slots, Dictionary<string, bool> taken, string source, VJoyInput input,
-                                       IDictionary<int, string> avoidAxes)
+                                       IDictionary<int, string> avoidAxes, VJoyReserved.Targets reserved)
         {
-            Func<VJoyInput, bool> allowed = t => t.Kind != VJoyInputKind.Axis || avoidAxes == null || !avoidAxes.ContainsKey(t.Index);
+            Func<int, VJoyInput, bool> allowed = (d, t) => (t.Kind != VJoyInputKind.Axis || avoidAxes == null || !avoidAxes.ContainsKey(t.Index)) && (reserved == null || !reserved.Has(d, t.ToSlotToken()));
             // The devices this physical device already uses come first: one stick stays on one vJoy device where it can.
             List<int> order = slots.Where(s => string.Equals(s.Source, source, StringComparison.OrdinalIgnoreCase))
                 .Select(s => s.Device)
@@ -826,12 +847,12 @@ namespace JoyPro.Engine.VJoy
             foreach (int device in order)
             {
                 // An axis keeps its own axis where it is free (X stays X), else the first free one.
-                if (input.Kind == VJoyInputKind.Axis && !taken.ContainsKey(TargetKey(device, input)) && allowed(input))
+                if (input.Kind == VJoyInputKind.Axis && !taken.ContainsKey(TargetKey(device, input)) && allowed(device, input))
                     return Take(taken, source, input, device, input);
                 for (int i = 0; i < input.Limit; i++)
                 {
                     VJoyInput target = new VJoyInput { Kind = input.Kind, Index = i };
-                    if (!taken.ContainsKey(TargetKey(device, target)) && allowed(target))
+                    if (!taken.ContainsKey(TargetKey(device, target)) && allowed(device, target))
                         return Take(taken, source, input, device, target);
                 }
             }

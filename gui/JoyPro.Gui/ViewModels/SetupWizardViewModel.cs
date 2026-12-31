@@ -318,7 +318,8 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         if (!await WrongDetectionDialog.AskAsync(question))
             return;
         await DetectDevicesAsync();
-        Status = T("JoyPro now treats '{0}' as {1}. A report for the device list is kept.", row.Name, question.Selected?.Name ?? string.Empty);
+        Status = question.Reported ? T("JoyPro now treats '{0}' as {1}. A report for the device list is kept.", row.Name, question.Selected?.Name ?? string.Empty)
+            : T("Always this grip on the {0}:", row.Name) + " " + (question.Selected?.Name ?? string.Empty);
     }
 
     // ---- 3 priorities ----
@@ -1532,8 +1533,11 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         if (Plan == null || relation == null || relation.Kept)
             return;
         List<string> layers;
-        foreach (SetupInput input in SetupPlanEdit.Targets(Plan, relation, out layers).OrderBy(i => i.Device, StringComparer.Ordinal).ThenBy(i => InputOrder(i.Input)))
+        foreach (SetupInput input in SetupPlanEdit.Targets(Plan, relation, out layers).OrderBy(i => i.Reserved.Length > 0).ThenBy(i => i.Device, StringComparer.Ordinal).ThenBy(i => InputOrder(i.Input)))
         {
+            // (another program listens to it: at the end of the list, and it says so)
+            string reserved = input.Reserved.Length == 0 ? string.Empty
+                : " (" + T("reserved for {0}", new ReservedInput(input.Device, input.Input, input.Reserved).ProgramInText) + ")";
             foreach (string layer in layers)
             {
                 if (SetupPlanEdit.Conflicts(Plan, relation, input.Device, input.Input, layer, null).Count > 0)
@@ -1542,7 +1546,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
                     continue;
                 SetupDevice? device = Plan.Devices.FirstOrDefault(d => d.Device == input.Device);
                 MoveTargets.Add(new SetupTargetItem(input.Device, input.Input, layer,
-                    (device != null ? SetupRoles.Short(device) : ReadableNames.Device(input.Device)) + " " + ReadableNames.Where(input.Input, input.Control, input.Label) + (layer.Length > 0 ? " + " + layer : string.Empty)));
+                    (device != null ? SetupRoles.Short(device) : ReadableNames.Device(input.Device)) + " " + ReadableNames.Where(input.Input, input.Control, input.Label) + (layer.Length > 0 ? " + " + layer : string.Empty) + reserved));
             }
         }
         foreach (SetupReviewRow row in ReviewRows.Where(r => r.Relation != relation && !r.IsKept && r.Relation.IsAxis == relation.IsAxis))

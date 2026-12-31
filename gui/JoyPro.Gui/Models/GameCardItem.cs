@@ -35,6 +35,16 @@ public sealed partial class GameCardItem : ObservableObject
 
     public bool CanImport => Installed;
 
+    // A program next to the games (OpenKneeboard): no "Watch for changes", not in the setup.
+    public bool Companion { get; init; }
+
+    // Which of the program's profiles JoyPro uses (empty: it has only one).
+    public string CompanionNote { get; init; } = string.Empty;
+
+    public bool HasCompanionNote => CompanionNote.Length > 0;
+
+    public bool ShowsWatch => !Companion;
+
     // The binds of the user's own in the game (engine setup games, the Start page's look at the games): null while
     // unknown. Import is offered only when there is something to take over (the owner, 2026-12-22: ACE COMBAT 8 offered
     // an import that read nothing and still said "Done"); a game with nothing found keeps a small "Import anyway" in
@@ -75,7 +85,7 @@ public sealed partial class GameCardItem : ObservableObject
     [ObservableProperty]
     private bool watch;
 
-    public bool CanWatch => Installed;
+    public bool CanWatch => Installed && !Companion;
 
     public string WatchTip => Installed
         ? T("Watch for changes: JoyPro notices when you change binds in this game and offers to take them over. Untick it and JoyPro leaves this game alone (import and export still work).")

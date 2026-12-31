@@ -98,6 +98,28 @@
                                     </StackPanel>
                                     <TextBlock Text="{Binding VJoyMaximumText}" TextWrapping="Wrap" FontSize="{DynamicResource JP.FontSize.12}" Foreground="{DynamicResource JP.WarnTextBrush}"
                                                IsVisible="{Binding VJoyMaximumText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    <Border Classes="callout warn" IsVisible="{Binding ShowVirtualJoystickReserved}">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{l:T 'Buttons other programs use'}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{l:T 'The virtual joystick leaves these buttons out, so your game does not react to them as well:'}" TextWrapping="Wrap" IsVisible="{Binding HasVirtualJoystickLeftOut}" />
+                                            <ItemsControl ItemsSource="{Binding VirtualJoystickLeftOut}" IsVisible="{Binding HasVirtualJoystickLeftOut}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:VirtualJoystickLeftOutItem">
+                                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,2">
+                                                            <StackPanel VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" ToolTip.Tip="{Binding Input.Device}" />
+                                                                <TextBlock Classes="caption" Text="{Binding UsersText}" TextWrapping="Wrap" />
+                                                            </StackPanel>
+                                                            <Button Grid.Column="1" Content="{l:T 'Pass it on all the same'}" VerticalAlignment="Center"
+                                                                    Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).ForwardReservedCommand}" CommandParameter="{Binding}"
+                                                                    ToolTip.Tip="{l:T 'Your game gets this button too: one press does both. Switch it off again under Settings, Devices.'}" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Text="{Binding VirtualJoystickReservedNotes}" TextWrapping="Wrap" IsVisible="{Binding HasVirtualJoystickReservedNotes}" />
+                                        </StackPanel>
+                                    </Border>
                                     <TextBlock Text="{Binding VirtualJoystickNeedsText}" TextWrapping="Wrap" FontSize="{DynamicResource JP.FontSize.12}"
                                                IsVisible="{Binding VirtualJoystickNeedsText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                     <TextBlock Text="{Binding VirtualJoystickNeedsDetails}" TextWrapping="Wrap" FontSize="{DynamicResource JP.FontSize.12}" Opacity="0.8"

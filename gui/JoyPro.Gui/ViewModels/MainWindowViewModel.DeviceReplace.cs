@@ -54,6 +54,7 @@ public partial class MainWindowViewModel
             busyLabel: N("Looking for devices with a new ID..."), forceText: false, historyNote: note);
         if (result == null || result.ExitCode != 0)
             return;
+        ReloadReservedInputs();
         List<DeviceRemapNoticeItem> remapped = [];
         List<string> skipped = [];
         bool applied = false;
@@ -308,6 +309,19 @@ public partial class MainWindowViewModel
             _ = PreviewReplaceDeviceAsync();
     }
 
+    // The old device has buttons reserved for other programs: they go along when the user wants it. Off by itself for a
+    // virtual joystick (the engine): the other program still listens to the real device.
+    [ObservableProperty]
+    private bool replaceMovesReserved;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReplaceHasReserved), nameof(ReplaceReservedText))]
+    private int replaceReservedCount;
+
+    public bool ReplaceHasReserved => ReplaceReservedCount > 0;
+
+    public string ReplaceReservedText => Plural("Move the reservation of {0} button for another program too", "Move the reservations of {0} buttons for other programs too", ReplaceReservedCount, ReplaceReservedCount);
+
     private List<string> ReplaceArgs(bool dryRun, bool withChoices)
     {
         List<string> args = ["devices", "replace", ReplaceOldDevice!.Trim(), ReplaceNewDevice!.Trim(), "--mode", ReplaceMode];
@@ -326,6 +340,8 @@ public partial class MainWindowViewModel
         }
         if (dryRun)
             args.Add("--dry-run");
+        else if (ReplaceHasReserved)
+            args.AddRange(["--reserved", ReplaceMovesReserved ? "move" : "keep"]);
         return args;
     }
 
@@ -340,6 +356,7 @@ public partial class MainWindowViewModel
             ReplaceSummary = string.IsNullOrWhiteSpace(ReplaceOldDevice) ? T("Pick the old device (the one whose binds move).") : T("Pick the device that gets the binds.");
             ReplaceModels = ReplaceCounts = ReplaceWarnings = string.Empty;
             ReplaceNeedsMerge = false;
+            ReplaceReservedCount = 0;
             return;
         }
         IsReplacePreviewing = true;
@@ -383,7 +400,7 @@ public partial class MainWindowViewModel
                         choices.Add(mapped);
                     ReplaceRows.Add(new DeviceReplaceRow(ReadJsonString(m, "OldInput"), ReadJsonString(m, "OldPart"), mapped, ReadJsonString(m, "NewPart"),
                         ReadJsonString(m, "Method"), ReadJsonString(m, "Note"), axis, ReadJsonStrings(m, "Relations"), ReadJsonStrings(m, "Modifiers"),
-                        ReadJsonStrings(m, "TargetRelations"), choices));
+                        ReadJsonStrings(m, "TargetRelations"), choices, ReadJsonString(m, "Reserved")));
                 }
             }
             foreach (DeviceReplaceRow row in ReplaceRows)
@@ -402,6 +419,8 @@ public partial class MainWindowViewModel
                 : T("{0} ({1}, not connected)  ->  {2} ({3})", DeviceRemapNoticeItem.ShortName(ReadJsonString(root, "OldDevice")), ReadJsonString(root, "OldModel"),
                     DeviceRemapNoticeItem.ShortName(ReadJsonString(root, "NewDevice")), ReadJsonString(root, "NewModel"));
             ReplaceWarnings = string.Join(Environment.NewLine, ReadJsonStrings(root, "Warnings").Select(Loc.Translate));
+            ReplaceReservedCount = ReadJsonInt(root, "ReservedInputs");
+            ReplaceMovesReserved = ReadJsonBool(root, "MovesReserved");
             int targetBinds = ReadJsonInt(root, "TargetBinds");
             ReplaceNeedsMerge = ReadJsonBool(root, "NeedsMergeChoice");
             ReplaceMergeText = ReplaceNeedsMerge
@@ -483,6 +502,8 @@ public partial class MainWindowViewModel
             return false;
         }
         int moved = 0, kept = 0, removed = 0;
+        // The buttons reserved for other programs moved along (the engine).
+        ReloadReservedInputs();
         try
         {
             using JsonDocument doc = JsonDocument.Parse(ExtractJsonPayload(result.StandardOutput));

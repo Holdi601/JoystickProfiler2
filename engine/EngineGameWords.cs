@@ -61,7 +61,7 @@ namespace JoyPro.Engine
                 Dictionary<string, string> names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 foreach (KeyValuePair<string, string> pair in BuiltInLabels)
                     names[pair.Key] = pair.Value;
-                foreach (IGameIntegration game in GameRegistry.All)
+                foreach (IGameIntegration game in GameRegistry.AllWithCompanions)
                     names[game.GameId] = Regex.Replace(game.DisplayName ?? game.GameId, @"\s*\([^)]*\)", string.Empty).Trim();
                 try
                 {
@@ -93,7 +93,7 @@ namespace JoyPro.Engine
                     AddTerm(terms, pair.Key, entry, false);
                     AddTerm(terms, pair.Value, entry, false);
                 }
-                foreach (IGameIntegration game in GameRegistry.All)
+                foreach (IGameIntegration game in GameRegistry.AllWithCompanions)
                 {
                     Entry entry = new Entry { Id = game.GameId, Label = names[game.GameId], Games = new List<string> { game.GameId } };
                     AddTerm(terms, game.GameId, entry, false);

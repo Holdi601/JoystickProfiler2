@@ -946,6 +946,8 @@ engine devices replace "Joystick - HOTAS Warthog" "VKB Gladiator NXT EVO" --dry-
 - `--mode auto` (default): `same` when it is the same product (same name, USB id or catalog model), else `layout` (the
   parts of the device catalog). `same` or `layout` forces one (GUI: **Same input ids (1:1)**, **By layout (device
   catalog)**).
+- `--reserved move|keep`: buttons reserved for other programs go to the new device or stay on the old one. Without it they
+  move, except to a vJoy device.
 - `--map OLD=NEW` (repeatable): your choice for one input; `NEW = none` leaves it on the old device. An axis goes only to
   an axis, a button only to a button or hat direction.
 - `--grip <device or VID:PID>=<grip id>` (repeatable): which grip a base carries.
@@ -965,9 +967,101 @@ engine devices replace "Joystick - HOTAS Warthog" "VKB Gladiator NXT EVO" --dry-
 - Failures (exit `1`): `The profile has no binds on '...'. Devices with binds: ...`, `'...' is neither connected nor in
   the profile. Connected: ...`, `The old and the new device are the same device: ...`, `... already has <n> bind(s).
   Choose how to merge: ...`, `No input of ... fits ...; nothing was moved. Map inputs yourself with --map OLD=NEW.`,
-  `--mode must be auto, same or layout.`, `--merge must be add, keep or replace.`
+  `--mode must be auto, same or layout.`, `--merge must be add, keep or replace.`, `--reserved must be move or keep.`
 - One undo step with `--profile` (not for a dry run). Reference: [[doc:devices]]. Related: [[cli:devices exchange]]
   (same inputs, everything at once), [[cli:devices auto-remap]].
+:::
+
+<!-- entry: devices reserve -->
+:::layer beginner
+Lists the buttons that are reserved for other programs, such as OpenKneeboard or VoiceAttack. JoyPro puts nothing on
+them by itself.
+
+```powershell
+engine devices reserve list --text
+```
+:::
+
+:::layer advanced
+- `--device <device>`: only that device. `reserved` is the same command.
+- With `--profile` each entry also says which binds and modifiers of the profile use the input. Buttons the profile's own
+  OpenKneeboard binds use are listed too, with the bind's name, although they are not on the PC's list.
+- The list is for this PC and every profile. Add with [[cli:devices reserve set]], free with
+  [[cli:devices reserve remove]].
+:::
+
+:::layer technical
+- Output: JSON (`Reserved` with device, input, input name, program, connected and what uses it; `Owners`
+  = the binds that reserve it, `FromProfile` = only they do; `Warnings`) or text;
+  exit code `0`. The list is `reserved-inputs.json` in the JoyPro data folder; a damaged file counts as empty and gives a
+  warning. Reference: [[doc:reserved-inputs]].
+:::
+
+<!-- entry: devices reserve set -->
+:::layer beginner
+Reserves a button, hat direction or axis for another program. Auto Assign and the Setup wizard then leave it free.
+
+```powershell
+engine devices reserve set "VKB Gladiator NXT EVO" 17 --program OpenKneeboard
+```
+:::
+
+:::layer advanced
+- `<input>`: `JOY_BTN17` or just `17`, `JOY_BTN_POV1_U` for hat 1 up, `JOY_X` for an axis.
+- `--program <name>`: any name; without it "Other program". Run it again with another name to rename it.
+- `--action <text>`: what the program does with the button, for your list.
+- `--forward on|off`: with `on` the virtual joystick passes the button on to the game all the same.
+- The input is free of automatic binds with every modifier, and it is not chosen as a modifier. Binding it by hand
+  still works; `profile validate` warns.
+:::
+
+:::layer technical
+- Output: the new list as JSON or text; exit code `0`, or `1` for an unknown device or input. Writes only
+  `reserved-inputs.json` in the JoyPro data folder; the profile does not change. Reference: [[doc:reserved-inputs]].
+:::
+
+<!-- entry: devices reserve import -->
+:::layer beginner
+Shows the buttons you set in OpenKneeboard or VoiceAttack, so you can reserve them without typing. It only lists them
+until you add `--take-all` or `--take`.
+
+```powershell
+engine devices reserve import openkneeboard --text
+```
+:::
+
+:::layer advanced
+- `openkneeboard` reads the button file of the profile OpenKneeboard uses, `voiceattack` reads `VoiceAttack.dat`.
+  `--file <path>` reads another file. The files are never changed.
+- `--take-all` reserves everything that can be reserved, `--take <key>` (repeatable) one entry; the key is in the JSON.
+- `--joystick <n>=<device>` (repeatable): which device VoiceAttack's joystick `n` is, when its settings do not say so.
+  JoyPro remembers it.
+- Reading again only proposes. It removes no reservation.
+:::
+
+:::layer technical
+- Output: JSON (`Program`, `File`, `Found`, `Error`, `Joysticks`, `Items` with `Key`, device, input, action, `ReservedFor`,
+  `CanTake` and `Reason`, `Skipped`, `Changed`, `Warnings`) or text; exit code `0`, or `1` when the file is missing or
+  cannot be read. Reference: [[doc:reserved-inputs]].
+:::
+
+<!-- entry: devices reserve remove -->
+:::layer beginner
+Frees a reserved button again: JoyPro may put a function on it.
+
+```powershell
+engine devices reserve remove "VKB Gladiator NXT EVO" 17
+```
+:::
+
+:::layer advanced
+- `--all` instead of an input frees every reserved input of the device.
+- The profile and the other program do not change.
+:::
+
+:::layer technical
+- Output: the new list as JSON or text; exit code `0`, or `1` when nothing was reserved there. Reference:
+  [[doc:reserved-inputs]].
 :::
 
 <!-- entry: devices auto-remap -->
@@ -989,6 +1083,8 @@ engine devices auto-remap --dry-run --profile "C:\Users\Pilot\Documents\JoyPro\M
   skipped too.
 - A pair is moved like [[cli:devices exchange]] (binds, modifiers, the device's settings), and the new device's USB id
   is remembered.
+- Buttons reserved for other programs ([[cli:devices reserve]]) are not rewritten: they are found by the device's name. A
+  warning says so when the device has another name now.
 - `--dry-run` lists the pairs and changes nothing. Alias: `devices remap`.
 :::
 

@@ -1296,6 +1296,14 @@ public partial class MainWindow : Window
         vm.SetLayoutCanvasModeCommand.Execute("bind");
     }
 
+    private void LayoutCalloutRowReserveRequested(object? sender, string input)
+    {
+        if (DataContext is not MainWindowViewModel vm)
+            return;
+        vm.SelectCalloutInput(input);
+        vm.OpenWorkspaceReserve();
+    }
+
     private Point calloutDragStart;
     private string? calloutDragRelation;
 

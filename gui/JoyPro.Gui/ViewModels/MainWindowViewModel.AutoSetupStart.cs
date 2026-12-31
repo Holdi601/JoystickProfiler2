@@ -90,7 +90,7 @@ public sealed partial class MainWindowViewModel
 
     internal bool AutoSetupPending => autoSetupTask is { IsCompleted: false };
 
-    internal string AutoSetupKeyForTests => AutoSetupKeyNow(GameCards.Where(c => c.Installed).ToList()) + " / kept " + autoSetupKey;
+    internal string AutoSetupKeyForTests => AutoSetupKeyNow(GameCards.Where(c => c.Installed && !c.Companion).ToList()) + " / kept " + autoSetupKey;
 
     // What the answer depends on: the installed games, the profile (file, size of its lists, last save), the devices
     // and every change the app was told about.
@@ -124,7 +124,7 @@ public sealed partial class MainWindowViewModel
         // One look waits already: it reads the key when it starts, and looks again when the key changed meanwhile.
         if (autoSetupTask is { IsCompleted: false })
             return;
-        List<GameCardItem> installed = GameCards.Where(c => c.Installed).ToList();
+        List<GameCardItem> installed = GameCards.Where(c => c.Installed && !c.Companion).ToList();
         if (installed.Count == 0)
         {
             autoSetupKey = AutoSetupKeyNow(installed);
@@ -187,7 +187,7 @@ public sealed partial class MainWindowViewModel
         // while this one was stopping: once more, with the new key.
         if (CurrentStage == UiStage.Start && autoSetupCts == null && !autoSetupRunning)
         {
-            List<GameCardItem> installed = GameCards.Where(c => c.Installed).ToList();
+            List<GameCardItem> installed = GameCards.Where(c => c.Installed && !c.Companion).ToList();
             if (installed.Count > 0 && AutoSetupKeyNow(installed) != autoSetupKey)
             {
                 CancellationTokenSource again = new();
@@ -201,7 +201,7 @@ public sealed partial class MainWindowViewModel
     // page's own look); else at normal priority (the user asked: the quick path).
     private async Task LookAtGamesAsync(CancellationToken token, bool background)
     {
-        List<GameCardItem> installed = GameCards.Where(c => c.Installed).ToList();
+        List<GameCardItem> installed = GameCards.Where(c => c.Installed && !c.Companion).ToList();
         string key = AutoSetupKeyNow(installed);
         if (installed.Count == 0)
         {

@@ -48,9 +48,45 @@ namespace JoyPro.Engine.Games
             new FsxIntegration(FsxIntegration.Sim.P3D6)
         };
 
+        // The games. Programs that run next to them (IGameCompanion) are not in this list: whatever goes through the games
+        // (watcher, usage, Auto Assign, setup wizard, HUD, virtual joystick, AI checks) leaves them out unless it asks for
+        // AllWithCompanions.
         public static IReadOnlyList<IGameIntegration> All
         {
             get { return Integrations; }
+        }
+
+        private static readonly List<IGameIntegration> CompanionPrograms = new List<IGameIntegration> { new OpenKneeboardIntegration() };
+
+        // Programs next to the games whose buttons JoyPro imports, binds and exports like a game's.
+        public static IReadOnlyList<IGameIntegration> Companions
+        {
+            get { return CompanionPrograms; }
+        }
+
+        public static IEnumerable<IGameIntegration> AllWithCompanions
+        {
+            get { return Integrations.Concat(CompanionPrograms); }
+        }
+
+        // The games, and the companion programs that are on this PC (found, or their folder set by the user).
+        public static IEnumerable<IGameIntegration> Offered
+        {
+            get { return Integrations.Concat(CompanionPrograms.Where(p => GameInstalls.Find(p.GameId, new List<string>()).Installed)); }
+        }
+
+        public static bool IsCompanion(string game)
+        {
+            IGameIntegration found;
+            return TryResolve(game, out found) && found is IGameCompanion;
+        }
+
+        // A relation that binds a companion program's action and no game's: its button is the program's, so nothing adds
+        // game actions to it by itself (suggestions, Auto Group, filling, expanding).
+        public static bool IsCompanionRelation(Relation relation)
+        {
+            List<RelationItem> nodes = relation == null || relation.NODES == null ? new List<RelationItem>() : relation.NODES.Where(n => n != null).ToList();
+            return nodes.Count > 0 && nodes.All(n => IsCompanion(n.Game));
         }
 
         // The answer per name, kept: the list of integrations never changes, and a profile's nodes ask for the same few
@@ -66,7 +102,7 @@ namespace JoyPro.Engine.Games
                 game = null;
                 return false;
             }
-            game = ResolveCache.GetOrAdd(key, k => Integrations.FirstOrDefault(g =>
+            game = ResolveCache.GetOrAdd(key, k => AllWithCompanions.FirstOrDefault(g =>
                 Normalize(g.GameId) == k ||
                 Normalize(g.DisplayName) == k ||
                 g.Aliases.Any(a => Normalize(a) == k)));
@@ -192,6 +228,12 @@ namespace JoyPro.Engine.Games
     {
         // Set only by the smoke test, which writes temp copies and must not fail while the developer plays.
         public const string IgnoreRunningGamesVariable = "JOYPRO_TEST_IGNORE_RUNNING_GAMES";
+
+        public static string RunningMessage(IGameIntegration game, IEnumerable<string> running)
+        {
+            return game.DisplayName + " is running (" + string.Join(", ", running) + "). " +
+                   (game is IGameCompanion ? "Close it first; it reads its buttons only when it starts." : "Close the game first; it overwrites its config on exit.");
+        }
 
         public static List<string> FindRunning(IGameIntegration game)
         {

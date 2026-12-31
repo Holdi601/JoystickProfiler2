@@ -28,6 +28,9 @@ internal static class TestEnvironment
     internal static void Initialize()
     {
         ExternalProcess.Start = _ => null;
+        // No test and no engine a test starts lists or opens the controllers of this PC; only the opt-in vJoy tests do.
+        if (Environment.GetEnvironmentVariable("JOYPRO_RECORD_VJOY") != "1")
+            Environment.SetEnvironmentVariable("JOYPRO_TEST_NO_CONTROLLERS", "1");
         // (diagnostics, opt-in) JOYPRO_TEST_MEMLOG=<file>: every 15 s the managed heap, committed GC memory, private bytes
         // and handles of the test host, to tell a managed leak from native memory (render targets, windows).
         string? memLog = Environment.GetEnvironmentVariable("JOYPRO_TEST_MEMLOG");

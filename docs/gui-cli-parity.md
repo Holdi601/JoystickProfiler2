@@ -91,6 +91,7 @@ Force Feedback, Settings, Advanced), the profile bar at the top, and the confirm
 | `devices exchange <old> <new>` | Settings > Devices > "Device lists and names (for experts)" (Exchange Old/New) | EXPERT | Renames the device only; the inputs stay. |
 | `devices replace <old> <new> [--mode] [--map] [--merge] [--dry-run]` | **Replace device** window (device card **Replace...**, Settings > Devices, Layout device list, Binds > More, the remap notice): preview per input, changeable, merge choice | IMPROVED | Moves binds input by input (same ids or by layout); one Undo. |
 | `devices auto-remap [--dry-run]` | Runs when a profile opens (Engine options: Remap Missing Devices); notice with Undo | IMPROVED | Devices with a new ID (new PC) get their binds by themselves. |
+| `devices reserve list/set/remove` | Layout page: a button's panel, or right-click its row > **Reserve for another program...**; Settings > Devices > **Buttons used by other programs** (all of them, with **Press the button**) | FULL | Says what it means in one sentence; the program is a list you can type into. |
 | `devices remove <device>` | Device card **Remove** | IMPROVED | Was a typed name. Asks first, keeps a profile copy. |
 | `devices inputs` | Settings > Devices > "Device lists and names (for experts)" | EXPERT | |
 | `layout identify` | Layout page (identify per device) | FULL | |

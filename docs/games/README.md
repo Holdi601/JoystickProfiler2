@@ -50,6 +50,7 @@ Measured with a release-like engine folder (game data removed by `tools/ReleaseC
 | Falcon BMS | `bms refresh-db` | `BMS - Full.key` | 939 | 939 | 939 | — |
 | X4: Foundations | `x4 refresh-db` | `X4.exe` name tables, `.cat/.dat` archives | 128 | 128 | 128 | key names: JoyPro's `TOOLS\Conversions\X4Keys.tsv` |
 | Fate of the Galaxy | `fotg refresh-db` | the installed mod's `controlconfigdefaults.tbl` and `strings.tbl` / `*-lcl.tbm` (Knossos library, loose files or `.vp`) | — | 110 (2026-11-21, FotG 2.0.2; 30 controls switched off by the mod) | 110 | — ([fate-of-the-galaxy.md](fate-of-the-galaxy.md)) |
+| OpenKneeboard | — | JoyPro's own list ([openkneeboard.md](openkneeboard.md)); a program next to the games, not a game | — | 22 | 22 | — |
 | Elite Dangerous | `elite refresh-db` | stock and user `.binds`; `DeviceMappings.xml` read from the install | 201 | 201 | 201 | key names: JoyPro's `TOOLS\Conversions\EliteKeys.tsv` |
 | Arma 3 / Arma 2 OA / Arma 2 | `arma3` / `arma2oa` / `arma2 refresh-db` | **the game config** (`bin.pbo` > `config.bin`: `CfgDefaultKeysPresets` / `CfgDefaultKeysMapping`) with the English names of `languagecore`'s stringtable, no first start needed; the user's profile when there is one; JoyPro's axis relations | 37 / 20 / 19 | 51 / 68 / 66 | 51 / 68 / 66 | — (every dev id is rebuilt) |
 | Arma Reforger | `reforger refresh-db` | `.pak` files + localization | 15 | 15 | 15 | — |

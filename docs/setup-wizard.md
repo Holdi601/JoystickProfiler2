@@ -262,6 +262,9 @@ Panel controls (panel sweep 2026-11-28):
 
 ## How the plan is made
 
+Inputs reserved for another program are no places for the plan, with any modifier, and no modifier or mode switch
+([reserved inputs](reserved-inputs.md)). The notes say what was left free.
+
 1. **Relations.** One relation per function of the knowledge map (`DB/Functions`: the catalog rows per aircraft and
    game, plus the function map's actions the catalog does not list, as Auto Group uses them) for the chosen games'
    aircraft. Display keys and keypads only when the setup has such a device.

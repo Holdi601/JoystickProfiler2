@@ -645,6 +645,12 @@ namespace JoyPro.Engine.VJoy
         // Programs HidHide registers for itself; they are not "own entries" of the user.
         private static readonly string[] HidHideOwnApps = { "HidHideClient.exe" };
 
+        // The user runs HidHide as an allow list of his own, which JoyPro does not turn upside down (the choice PlanApply makes).
+        internal static bool KeepsAllowList(HidHideState current)
+        {
+            return !current.InverseOn && current.CloakOn && OwnApps(current).Count > 0;
+        }
+
         // What to change so the request holds. With an active journal (a running session) only the missing parts are
         // added and recorded on top of it; Previous stays the state before the first change.
         public static HidHidePlan PlanApply(HidHideState current, HidHideRequest request, HidHideJournal running)

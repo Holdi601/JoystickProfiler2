@@ -21,6 +21,9 @@ public sealed class QualityGateUiStringsTests
 {
     // Short labels everybody knows.
     private static readonly HashSet<string> KnownShortLabels = new(StringComparer.OrdinalIgnoreCase) { "DCS", "X4", "FSX", "BMS" };
+    // Programs JoyPro treats like a game: their id is their real name, and they have no flight functions to map. The search
+    // reaches their actions by their own words (engine\tests\smoke\openkneeboard.ps1).
+    private static readonly HashSet<string> Tools = new(StringComparer.OrdinalIgnoreCase) { "OpenKneeboard" };
 
     [Fact]
     public void I9_GamesNamedInTheUiHaveAnImplementation()
@@ -75,7 +78,7 @@ public sealed class QualityGateUiStringsTests
                 Gate.Fail("I9", "supported games page lists a game without an integration", id, title, "level " + level);
             if (Actions(id) == 0)
                 Gate.Fail("I9", "supported games page lists a game without catalog actions", id, title, "level " + level);
-            else if (functions == 0)
+            else if (functions == 0 && !Tools.Contains(id))
                 Gate.Fail("I9", "game has catalog actions but no function map (search by function and suggestions cannot reach it)", id, title, Actions(id) + " actions, level " + level);
         }
         foreach (string id in integrations.Where(i => !rows.Any(r => string.Equals(r.GameId, i, StringComparison.OrdinalIgnoreCase))))
@@ -87,7 +90,7 @@ public sealed class QualityGateUiStringsTests
         foreach (string id in installs.Select(i => i.GameId).Concat(catalog.Keys).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             string label = DisplayText.Game(id);
-            if (string.Equals(label, id, StringComparison.Ordinal) && id.Length > 1 && Regex.IsMatch(id[1..], "[A-Z0-9]") && !KnownShortLabels.Contains(label))
+            if (string.Equals(label, id, StringComparison.Ordinal) && id.Length > 1 && Regex.IsMatch(id[1..], "[A-Z0-9]") && !KnownShortLabels.Contains(label) && !Tools.Contains(id))
                 Gate.Fail("I9", "game label is the raw game id", id, label);
             else if (label.Replace(" ", string.Empty).Length <= 3 && !KnownShortLabels.Contains(label))
                 Gate.Fail("I9", "game label is an abbreviation", id, "'" + label + "'", "name: " + (installs.FirstOrDefault(i => i.GameId == id).Name ?? id));

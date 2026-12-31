@@ -6715,14 +6715,16 @@
       "hand": "none",
       "identify": {
         "vidPids": [
-          "3344:8328"
+          "3344:8328",
+          "3344:032B"
         ],
         "names": [
           "VPC Rotor TCS Plus Base",
           "VPC Collective",
-          "L-VPC Rotor TCS PLUS"
+          "L-VPC Rotor TCS PLUS",
+          "VPC Rotor TCS PLUS"
         ],
-        "note": "Collective base with throttle-correction twist (idle-stop detent, Engine Idle release button that can also be bound in the sim, mechanical lock switch). Grips attach on top. On the Dual-SF sheet the engine idle button is drawn as button 1 of the grip. VID:PID and DirectInput axis names are not published (sc-mapper community template marks its X = collective / Y = twist as provisional), so no input is set. 3344:8328 with the HID name 'L-VPC Rotor TCS PLUS' (firmware 20260218) from a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:3344-8328); the axis names are still not published."
+        "note": "Collective base with throttle-correction twist (idle-stop detent, Engine Idle release button that can also be bound in the sim, mechanical lock switch). Grips attach on top. On the Dual-SF sheet the engine idle button is drawn as button 1 of the grip. VID:PID and DirectInput axis names are not published (sc-mapper community template marks its X = collective / Y = twist as provisional), so no input is set. 3344:8328 with the HID name 'L-VPC Rotor TCS PLUS' (firmware 20260218) from a linux-hardware.org USB probe (https://linux-hardware.org/?id=usb:3344-8328); the axis names are still not published. 3344:032B with the HID name 'VPC Rotor TCS PLUS' (no hand prefix; 6 axes, 33 buttons, 0 hats with a grip on it) from a user's wrong-device report (JoyPro 2.7.17, 2026-12-24); the grip on it is not named."
       },
       "image": "https://cdn.shopify.com/s/files/1/0950/8264/3722/files/virpil-controls-rotor-tcs-plus-base-upgraded.1038.jpg",
       "productUrl": "https://eu.virpil-controls.com/products/vpc-rotor-tcs-plus-base-upgraded",

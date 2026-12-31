@@ -208,9 +208,12 @@ namespace JoyPro.Engine.VJoy
         // Inputs that found no control, in plain words.
         public List<string> Unfit { get; set; }
         public List<string> Warnings { get; set; }
+        // Physical inputs reserved for other programs that are not passed on (VJoyReserved).
+        internal List<VJoyReserved.LeftOut> LeftOut { get; set; }
 
         public XboxPlan()
         {
+            LeftOut = new List<VJoyReserved.LeftOut>();
             Game = string.Empty;
             Slots = new List<VJoySlot>();
             Added = new List<VJoySlot>();

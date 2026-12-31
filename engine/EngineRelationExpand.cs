@@ -655,7 +655,7 @@ namespace JoyPro.Engine
             // His modifier buttons never get a function of their own (a shift that also fires a command).
             foreach (SetupModifierChoice modifier in request.ExistingModifiers)
             {
-                SetupInput input = request.Inputs.FirstOrDefault(i => i.Device == modifier.Device && string.Equals(i.Input, modifier.Input, StringComparison.OrdinalIgnoreCase));
+                SetupInput input = request.FindInput(modifier.Device, modifier.Input);
                 SetupDevice device = request.Devices.FirstOrDefault(d => d.Device == modifier.Device);
                 if (input == null || device == null || string.IsNullOrEmpty(input.Control))
                     continue;
@@ -727,7 +727,7 @@ namespace JoyPro.Engine
             int functionRules = 0;
             foreach (SetupExistingRelation existing in request.Existing.Where(e => e.Function.Length > 0 && e.OnSetup))
             {
-                SetupInput input = request.Inputs.FirstOrDefault(i => i.Device == existing.Device && string.Equals(i.Input, existing.Input, StringComparison.OrdinalIgnoreCase));
+                SetupInput input = request.FindInput(existing.Device, existing.Input);
                 if (input == null || string.IsNullOrEmpty(input.Control))
                     continue;
                 List<string> classes = existing.Nodes.Select(n =>

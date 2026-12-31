@@ -59,6 +59,8 @@ namespace JoyPro.Setup
         // The real-HOTAS positions this input stands in for (device catalog "hotas", e.g. a T.16000M's only hat = the trim
         // hat): the real-position match of "Where should functions go?" uses these instead of Control.
         public List<string> Hotas = new List<string>();
+        // The program this input is reserved for (docs/reserved-inputs.md): never planned on, only by hand; "" = free.
+        public string Reserved = string.Empty;
     }
 
     // A function of the knowledge map (DB\Functions\slots.json + slot_controls.tsv): "TMS up", "Gear up", "Pitch".
@@ -176,6 +178,8 @@ namespace JoyPro.Setup
         public bool OnSetup;                      // the bind is on a device of this setup (else keyboard, vJoy, a missing device)
         public bool Missing;                      // (fix 2.7.6) the bind is on a device that is not connected: kept as it is, but its
                                                   // commands are planned as if unbound (it places nothing on this hardware)
+        public bool Everywhere;                   // a program next to the games listens to it (OpenKneeboard): its bind stays, a
+                                                  // new one only on an input no game uses
     }
 
     public sealed class SetupModifierChoice
@@ -252,7 +256,10 @@ namespace JoyPro.Setup
     public sealed class SetupRequest
     {
         public List<SetupDevice> Devices = new List<SetupDevice>();
+        // The inputs the planner may use; ReservedInputs: the devices' other ones, reserved for another program. They only
+        // tell what the hardware is (a replica panel, the control of a bind the user has there).
         public List<SetupInput> Inputs = new List<SetupInput>();
+        public List<SetupInput> ReservedInputs = new List<SetupInput>();
         public Dictionary<string, SetupFunction> Functions = new Dictionary<string, SetupFunction>(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, SetupAircraft> Aircraft = new Dictionary<string, SetupAircraft>(StringComparer.OrdinalIgnoreCase);
         public List<SetupCommand> Commands = new List<SetupCommand>();
@@ -268,6 +275,28 @@ namespace JoyPro.Setup
         public SetupOptions Options = new SetupOptions();
         public List<string> Warnings = new List<string>();
         public List<string> Notes = new List<string>();
+
+        // (ReservedInputs empty: the same list, nothing changes)
+        internal List<SetupInput> AllInputs()
+        {
+            return ReservedInputs.Count == 0 ? Inputs : Inputs.Concat(ReservedInputs).ToList();
+        }
+
+        // An input of the devices, reserved or not (what a bind of the profile sits on).
+        internal SetupInput FindInput(string device, string input)
+        {
+            Func<SetupInput, bool> same = i => i.Device == device && string.Equals(i.Input, input, StringComparison.OrdinalIgnoreCase);
+            return Inputs.FirstOrDefault(same) ?? ReservedInputs.FirstOrDefault(same);
+        }
+
+        // A name for a new modifier. The profile's modifier of that name on a reserved input is not the new one: the next
+        // free number then ("JoyPro Shift 2"), else setup apply would put the layer on the reserved input.
+        internal string ModifierName(string name, IEnumerable<string> taken, SetupInput button)
+        {
+            return SetupReserved.FreeModifierName(name, n => ExistingModifiers.Any(m => string.Equals(m.Name, n, StringComparison.OrdinalIgnoreCase) &&
+                ReservedInputs.Any(i => i.Device == m.Device && string.Equals(i.Input, m.Input, StringComparison.OrdinalIgnoreCase))), n => ExistingModifiers.Any(m => string.Equals(m.Name, n, StringComparison.OrdinalIgnoreCase)) || taken.Contains(n, StringComparer.OrdinalIgnoreCase),
+                n => !taken.Contains(n, StringComparer.OrdinalIgnoreCase) && ExistingModifiers.Any(m => string.Equals(m.Name, n, StringComparison.OrdinalIgnoreCase) && m.Device == button.Device && string.Equals(m.Input, button.Input, StringComparison.OrdinalIgnoreCase)));
+        }
     }
 
     // ---- The plan ----

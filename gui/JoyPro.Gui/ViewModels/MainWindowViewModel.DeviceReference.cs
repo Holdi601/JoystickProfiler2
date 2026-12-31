@@ -50,6 +50,7 @@ public sealed partial class MainWindowViewModel
         DeviceReferenceService.EnginePath = EnginePath ?? string.Empty;
         DeviceReferenceService.ApplySettings();
         DeviceReferenceViewModel reference = new() { CaptureService = joystickCaptureService, ConfirmDelete = ConfirmDeleteAsync };
+        reference.ReservedOf = input => ReservedMark(reference.DeviceName, input);
 
         reference.ShowDetectedSpots = persistUiFiles && DeviceReferenceService.DetectedSpotsEnabled;
         reference.PersistDetectedSpots = persistUiFiles;

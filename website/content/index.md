@@ -31,6 +31,8 @@ These are the answers of JoyPro's welcome. JoyPro asks them once, after the firs
 ## New in 2.7
 
 :::cards
+- [[page:gui/settings.html#buttons-used-by-other-programs|Buttons for OpenKneeboard or VoiceAttack]]: Tell JoyPro which buttons another program uses. It leaves them free. It can read them from the program for you.
+- [[game:openkneeboard|Turn kneeboard pages with your stick]]: JoyPro reads and writes OpenKneeboard's buttons like those of a game.
 - [[page:gui/settings.html#game-controllers|Fly with a game controller]]: An Xbox or PlayStation controller in every game: the bumpers are two extra layers, so every important function is in reach. After the DCS gamepad layouts of Tuuvas.
 - [[page:gui/setup-wizard.html#game-controllers-and-small-sticks|A lot on a small stick]]: A stick alone or a small HOTAS: gear, flaps, airbrake, targeting and radio go behind a shift button you hold. The gun and the countermeasures stay without one.
 - [[page:gui/export.html|Your exports and the way back]]: **Versions** on the Export page lists every export. Put your profile or the game's files back to how they were then.

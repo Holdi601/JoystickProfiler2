@@ -261,7 +261,10 @@ public sealed partial class MainWindowViewModel
     {
         string device = ResolveLayoutEditorContextDevice();
         foreach (LayoutEditorMarkerItem marker in LayoutEditorMarkers)
+        {
             marker.Command = device.Length == 0 ? string.Empty : FindRelationBoundTo(device, marker.Token ?? string.Empty, marker.Modifier ?? string.Empty);
+            marker.Reserved = ReservedMark(device, marker.Token);
+        }
         RebuildLayoutLegend();
         OnPropertyChanged(nameof(LayoutWorkspaceDeviceTitle));
         OnPropertyChanged(nameof(LayoutWorkspaceTemplateName));
@@ -637,20 +640,17 @@ public sealed partial class MainWindowViewModel
             ReportVisualAssign(T("{0} is free now.", target.Label), ok: true);
             return;
         }
-        ReportVisualAssign(T("Bound {0} to {1} {2}.", next, DeviceDisplayName(device), target.Label), ok: true);
+        ReportVisualAssign(WithReservedHint(T("Bound {0} to {1} {2}.", next, DeviceDisplayName(device), target.Label), device, target.Input), ok: true);
         FlashWorkspaceInput(target.Input);
     }
 
     // Moves the bind of an input: frees it from the relation that had it, binds the new relation (or nothing for
     // NoRelation), then reloads the binds.
-    private async Task<bool> AssignInputAsync(string device, string input, string modifier, string label, string previous, string next)
+    internal async Task<bool> AssignInputAsync(string device, string input, string modifier, string label, string previous, string next)
     {
         bool ok = true;
         if (!string.Equals(previous, NoRelation, StringComparison.Ordinal) && previous.Length > 0)
-        {
-            EngineCommandResult? clear = await RunEngineAsync(["binds", "clear", previous, "--input-only"], includeProfile: true, mutatesProfile: true, busyLabel: "Freeing " + label + "...");
-            ok = clear?.ExitCode == 0;
-        }
+            ok = await RemoveInputOfRelationAsync(previous, device, input, modifier, label);
 
         if (ok && !string.Equals(next, NoRelation, StringComparison.Ordinal))
         {
@@ -665,6 +665,17 @@ public sealed partial class MainWindowViewModel
         // The same refresh as Set Bind / Record: binds, the relations' bound state and counts, the modifiers' uses.
         await RefreshBindsAndModifiersAfterChangeAsync();
         return ok;
+    }
+
+    // Takes one input off a relation: its other inputs stay (its main input: "binds clear", as always).
+    private async Task<bool> RemoveInputOfRelationAsync(string relation, string device, string input, string modifier, string label)
+    {
+        int number = BindOn(device, input, modifier) is { } bind && string.Equals(bind.RelationName, relation, StringComparison.OrdinalIgnoreCase) ? bind.InputNumber : 1;
+        List<string> args = number > 1
+            ? ["binds", "extra", "remove", relation, number.ToString(System.Globalization.CultureInfo.InvariantCulture)]
+            : ["binds", "clear", relation, "--input-only"];
+        EngineCommandResult? result = await RunEngineAsync(args, includeProfile: true, mutatesProfile: true, busyLabel: "Freeing " + label + "...");
+        return result?.ExitCode == 0;
     }
 
     // Bind Studio's picture -> the Layout page with the same device (marker editing, the assistant, cheat sheets).

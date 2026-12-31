@@ -27,7 +27,7 @@ public sealed partial class MainWindowViewModel
     public bool ShowMultiBindPanel => SelectedBind != null;
 
     // Every bound input of the profile: each relation's main bind and its other inputs (one row each, InputNumber 2..).
-    private IEnumerable<BindListItem> AllBoundInputs() => allBinds.SelectMany(b => b.AllInputs()).Where(b => b.HasBind);
+    internal IEnumerable<BindListItem> AllBoundInputs() => allBinds.SelectMany(b => b.AllInputs()).Where(b => b.HasBind);
 
     // Copy to another device: device A (one the profile uses) and device B (any known device).
     public ObservableCollection<BindDeviceChoice> CopyDeviceChoices { get; } = [];
@@ -216,6 +216,7 @@ public sealed partial class MainWindowViewModel
         StatusText = modifiers.Length > 0
             ? T("Added another input to '{0}', with {1} as on the main input.", relation, modifiers)
             : T("Added another input to '{0}'.", relation);
+        StatusText = WithReservedHint(StatusText, device, input);
         return true;
     }
 

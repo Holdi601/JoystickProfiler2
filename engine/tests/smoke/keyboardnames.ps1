@@ -1,6 +1,6 @@
 # Keyboard key and modifier names (docs/testing.md). Dot-sourced by engine_smoke_test.ps1 (Run-Engine, Assert-*,
 # $tempDir). JoyPro 1 spells keys as DirectInput does (LeftAlt, LeftShift, Oem102), DCS its own way (LAlt, LShift,
-# OEM102); both are one key:
+# OEM102); both are one key (3. at the end: a DCS export always writes DCS's spelling):
 #   1. A profile with "KeyboardLeftAlt" (Keyboard, LeftAlt) and "LAlt" (Keyboard, LAlt): reading it merges them into one
 #      modifier with the user's name (KeyboardLeftAlt), saved as one history step of its own; every bind keeps its
 #      modifier (DCS relations with DCS's key spelling LAlt, an IL-2 relation keeps LeftAlt); a second run changes
@@ -31,8 +31,8 @@ try {
     function New-KnRelation([string]$Name, [string]$Game, [string]$Id) {
         return @{ NAME = $Name; ISAXIS = $false; Groups = @(); NODES = @(@{ ID = $Id; Game = $Game; AIRCRAFT = @{ SmokeKeys = $true } }) }
     }
-    function New-KnBind([string]$Device, [string]$Input, [string[]]$Reformers) {
-        return @{ Joystick = $Device; JAxis = ""; JButton = $Input; AllReformers = @($Reformers); Curvature = @(0.0); AdditionalImportInfo = ""; AliasJoystick = "" }
+    function New-KnBind([string]$Device, [string]$InputName, [string[]]$Reformers) {
+        return @{ Joystick = $Device; JAxis = ""; JButton = $InputName; AllReformers = @($Reformers); Curvature = @(0.0); AdditionalImportInfo = ""; AliasJoystick = "" }
     }
     $knDoc = @{
         Relations = @{
@@ -93,6 +93,27 @@ try {
     Assert-True (($knInputs -join ",") -eq "LShift,OEM102") ("the keyboard keys must be stored with DCS's spelling (LShift, OEM102), got: " + ($knInputs -join ","))
     $knImportedMods = @($knImported.Binds | ForEach-Object { @($_.AllReformers) } | Sort-Object -Unique)
     Assert-True ($knImportedMods.Count -eq 1 -and $knImportedMods[0] -eq $knMerged) ("the import must leave one modifier KeyboardLeftAlt on LAlt, got: " + ($knImportedMods -join " | "))
+
+    # ---- 3. DCS export writes DCS's spelling, whatever the profile holds (picked by hand or recorded)
+    $knSpell = [ordered]@{ "NumberPad1" = "Num1"; "NumPad2" = "Num2"; "LeftArrow" = "Left"; "Multiply" = "Num*"; "D5" = "5"; "Num3" = "Num3"; "K" = "K" }
+    $knExpDoc = @{ Relations = @{}; Binds = @{} }
+    $knIndex = 0
+    foreach ($knKey in $knSpell.Keys) {
+        $knIndex++
+        $knExpDoc.Relations["Spell $knIndex"] = (New-KnRelation "Spell $knIndex" "DCS" "kn_spell$knIndex")
+        $knExpDoc.Binds["Spell $knIndex"] = (New-KnBind "Keyboard" $knKey @())
+    }
+    $knExpProfile = Join-Path $knDir "spelling.pr0file"
+    [System.IO.File]::WriteAllText($knExpProfile, ($knExpDoc | ConvertTo-Json -Depth 10), $knUtf8)
+    $knExpSaved = Join-Path $knDir "export-saved"
+    New-Item -ItemType Directory -Force -Path (Join-Path $knExpSaved "Config\Input\SmokeKeys\keyboard") | Out-Null
+    $knExport = Run-Engine @("--profile", $knExpProfile, "--remap-missing-devices", "false", "dcs", "export", $knExpSaved, "--mode", "merge", "--keep-keyboard-defaults", "false", "--text")
+    Assert-True ($knExport.ExitCode -eq 0) ("dcs export with hand-picked key names failed: " + $knExport.Output)
+    $knExpFile = @(Get-ChildItem (Join-Path $knExpSaved "Config\Input\SmokeKeys\keyboard") -Filter *.diff.lua)
+    Assert-True ($knExpFile.Count -eq 1) ("the export must write one keyboard file.")
+    $knWritten = @([regex]::Matches([System.IO.File]::ReadAllText($knExpFile[0].FullName), '\["key"\] = "([^"]*)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
+    $knWanted = @($knSpell.Values | Sort-Object)
+    Assert-True (($knWritten -join " ") -ceq ($knWanted -join " ")) ("the export must write DCS's key names (" + ($knWanted -join " ") + "), got: " + ($knWritten -join " "))
 }
 finally {
     $env:JOYPRO_DATA_DIR = $knPrevious.Data

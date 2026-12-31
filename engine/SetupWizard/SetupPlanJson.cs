@@ -77,10 +77,14 @@ namespace JoyPro.Setup
 
         private static object InputObject(SetupInput i)
         {
-            return new Dictionary<string, object>
+            Dictionary<string, object> input = new Dictionary<string, object>
             {
                 { "Device", i.Device }, { "Input", i.Input }, { "Control", i.Control }, { "Label", i.Label }, { "Type", i.Type }, { "IsAxis", i.IsAxis }
             };
+            // (only where there is one: a plan without reservations stays byte for byte the same)
+            if (i.Reserved.Length > 0)
+                input["Reserved"] = i.Reserved;
+            return input;
         }
 
         private static SetupInput ReadInput(IDictionary<string, object> i)
@@ -88,7 +92,7 @@ namespace JoyPro.Setup
             return new SetupInput
             {
                 Device = Text(i, "Device"), Input = Text(i, "Input"), Control = Text(i, "Control"), Label = Text(i, "Label"),
-                Type = Text(i, "Type").Length > 0 ? Text(i, "Type") : "momentary", IsAxis = Bool(i, "IsAxis")
+                Type = Text(i, "Type").Length > 0 ? Text(i, "Type") : "momentary", IsAxis = Bool(i, "IsAxis"), Reserved = Text(i, "Reserved")
             };
         }
 

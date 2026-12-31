@@ -63,6 +63,9 @@ away when you open the report.
 Crashes, files JoyPro could not write and **Wrong device?** picks wait here when automatic sending is off (or when
 JoyPro was offline). **Send now** sends them, **Open Folder** shows them (one JSON file each).
 **Automatic reports settings** opens Settings > Report a problem with the switches.
+
+Is only the grip on your base wrong? Press **Wrong device?** and pick your grip: the grips that fit the base are at
+the top of the list. JoyPro sets the grip and sends no report.
 :::
 
 :::layer advanced

@@ -113,6 +113,24 @@ public sealed class LocalizationTests
         Assert.Equal("2 binds", Loc.Plural("{0} bind", "{0} binds", 2));
     }
 
+    // What goes into the profile stays English in every language: the engine reads "True" and "Keyboard" only.
+    [Theory]
+    [InlineData("de")]
+    [InlineData("ja")]
+    public void ModifiersInTheProfile_AreNeverTranslated(string language)
+    {
+        try
+        {
+            Loc.SetLanguage(language);
+            Assert.EndsWith("Keyboard\u00A7LCtrl\u00A7True", MainWindowViewModel.BuildModifierReformerString("Ctrl", string.Empty, "LCtrl", true));
+            Assert.EndsWith("Keyboard\u00A7LCtrl\u00A7False", MainWindowViewModel.BuildModifierReformerString("Ctrl", string.Empty, "LCtrl", false));
+        }
+        finally
+        {
+            Loc.SetLanguage("en");
+        }
+    }
+
     // The chips and labels of the main pages that used to stay English: binds of a modifier, an action's kind, the
     // device kind, the Cockpits filters (English values shown translated).
     [Fact]

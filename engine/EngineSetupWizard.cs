@@ -183,6 +183,7 @@ namespace JoyPro.Engine
                 }
             }
             SetupRoles.Propose(devices);
+            EngineReservedInputs.Mark(inputs, devices, warnings);
             return devices;
         }
 
@@ -675,7 +676,9 @@ namespace JoyPro.Engine
 
         public static SetupRequest Request(List<SetupDevice> devices, List<SetupInput> inputs, SetupOptions options, List<string> cockpitFiles, List<string> warnings)
         {
-            SetupRequest request = new SetupRequest { Devices = devices, Inputs = inputs, Options = options };
+            // (docs/reserved-inputs.md: the one filter for everything that plans - no reservations: the very same list)
+            SetupRequest request = new SetupRequest { Devices = devices, Inputs = inputs.All(i => i.Reserved.Length == 0) ? inputs : inputs.Where(i => i.Reserved.Length == 0).ToList(), Options = options };
+            request.ReservedInputs = inputs.Where(i => i.Reserved.Length > 0).ToList();
             request.Warnings.AddRange(warnings);
             foreach (string game in options.Games ?? new List<string>())
                 request.ModifierSupport[game] = EngineGameSupport.ModifierSupport(game);
@@ -715,7 +718,7 @@ namespace JoyPro.Engine
                 Relation relation = pair.Value;
                 if (relation == null || relation.NODES == null || relation.NODES.Count == 0)
                     continue;
-                SetupExistingRelation existing = new SetupExistingRelation { Name = pair.Key, IsAxis = relation.ISAXIS };
+                SetupExistingRelation existing = new SetupExistingRelation { Name = pair.Key, IsAxis = relation.ISAXIS, Everywhere = OpenKneeboardReserved.Claims(relation) };
                 Dictionary<string, int> votes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                 foreach (RelationItem node in relation.NODES.Where(n => n != null && !string.IsNullOrWhiteSpace(n.ID)))
                 {

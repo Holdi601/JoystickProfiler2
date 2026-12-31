@@ -422,6 +422,8 @@ namespace JoyPro.Engine.Games
         {
             Dictionary<string, string> result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             IntPtr deviceInfoSet = InvalidHandleValue;
+            if (DirectInputDeviceDiscovery.NoControllers)
+                return result;
             try
             {
                 Guid hidGuid;
@@ -646,6 +648,8 @@ namespace JoyPro.Engine.Games
             buttons = 0;
             povs = 0;
             hidPath = string.Empty;
+            if (DirectInputDeviceDiscovery.NoControllers)
+                return false;
 
             IntPtr directInput = IntPtr.Zero;
             IntPtr device = IntPtr.Zero;

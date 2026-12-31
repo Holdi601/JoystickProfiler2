@@ -96,6 +96,9 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    // A program next to the games (OpenKneeboard), no game.
+    public bool IsCompanionProgram(string gameId) => GameInstalls.Any(g => g.Companion && string.Equals(g.GameId, gameId, StringComparison.OrdinalIgnoreCase));
+
     private void NotifyInstallState()
     {
         OnPropertyChanged(nameof(IsDcsInstalled));
@@ -138,7 +141,8 @@ public sealed partial class MainWindowViewModel
                     {
                         // "games installs set" and older engines do not count: -1 (nothing is left out for it).
                         Actions = game.TryGetProperty("Actions", out JsonElement actions) && actions.ValueKind == JsonValueKind.Number && actions.TryGetInt32(out int n) ? n : -1,
-                        ActionsNote = ReadJsonString(game, "ActionsNote")
+                        ActionsNote = ReadJsonString(game, "ActionsNote"),
+                        Companion = ReadJsonBool(game, "Companion")
                     });
                 }
             }
@@ -170,10 +174,13 @@ public sealed partial class MainWindowViewModel
         installedGames.Clear();
         foreach (GameInstallItem item in GameInstalls.Where(g => g.Installed))
             installedGames.Add(item.GameId);
-        bool hiddenChanged = !hiddenGames.SetEquals(GameInstalls.Where(g => g.Disabled).Select(g => g.GameId));
+        // A program next to the games (OpenKneeboard) is only offered where it is installed: without it no list shows it,
+        // like a hidden game (Settings > Games keeps it, so its folder can be chosen).
+        List<string> hiddenNow = GameInstalls.Where(g => g.Disabled || (g.Companion && !g.Installed)).Select(g => g.GameId).ToList();
+        bool hiddenChanged = !hiddenGames.SetEquals(hiddenNow);
         hiddenGames.Clear();
-        foreach (GameInstallItem item in GameInstalls.Where(g => g.Disabled))
-            hiddenGames.Add(item.GameId);
+        foreach (string id in hiddenNow)
+            hiddenGames.Add(id);
         OwnedGameInstalls.Clear();
         HiddenGameInstalls.Clear();
         foreach (GameInstallItem item in GameInstalls)
@@ -182,8 +189,8 @@ public sealed partial class MainWindowViewModel
         OnPropertyChanged(nameof(HiddenGamesHeader));
         OnPropertyChanged(nameof(HiddenGamesTitle));
         gameInstallsKnown = true;
-        int installed = GameInstalls.Count(g => g.Installed);
-        GameInstallsStatus = T("{0} of {1} supported games are installed{2}. Games that are not installed are blocked for import, export, DB refresh and backup restore.", installed, GameInstalls.Count, (hiddenGames.Count > 0 ? T(" ({0} hidden)", hiddenGames.Count) : string.Empty));
+        int installed = GameInstalls.Count(g => g.Installed && !g.Companion);
+        GameInstallsStatus = T("{0} of {1} supported games are installed{2}. Games that are not installed are blocked for import, export, DB refresh and backup restore.", installed, GameInstalls.Count(g => !g.Companion), (HiddenGameInstalls.Count > 0 ? T(" ({0} hidden)", HiddenGameInstalls.Count) : string.Empty));
         AdoptEngineGamePaths();
         NotifyInstallState();
         RebuildGameCards();

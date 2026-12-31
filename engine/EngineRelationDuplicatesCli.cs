@@ -287,7 +287,9 @@ namespace JoyPro.Engine
                 {
                     List<EngineInputConflict> inputs = EngineCheckConflicts.InputConflicts(includeKept: true, withTitles: false).Where(c => keys.Contains(c.Key)).ToList();
                     List<EngineActionConflict> actions = EngineCheckConflicts.ActionConflicts(includeKept: true, withTitles: false).Where(c => keys.Contains(c.Key)).ToList();
-                    if (inputs.Count == 0 && actions.Count == 0)
+                    // (a reserved input: only ignored here - the bind moves with binds move or the reservation goes)
+                    List<EngineReservedInputs.Use> reserved = keepBoth ? EngineReservedInputs.Uses(includeKept: true).Where(u => keys.Contains(u.Key)).ToList() : new List<EngineReservedInputs.Use>();
+                    if (inputs.Count == 0 && actions.Count == 0 && reserved.Count == 0)
                         return Fail("Those conflicts are not there any more (nothing to resolve).");
                     string relationName = null;
                     if (keep != null)
@@ -302,13 +304,13 @@ namespace JoyPro.Engine
                     if (keepAction != null && (actions.Count == 0 || actions.Any(c => !c.Actions.Any(a => string.Equals(a.Id, keepAction.Trim(), StringComparison.OrdinalIgnoreCase)))))
                         return Fail("The action '" + keepAction + "' is not one of the actions of these conflicts.");
                     if (keepBoth)
-                        result.Changed = EngineCheckConflicts.KeepBoth(inputs, actions);
+                        result.Changed = EngineCheckConflicts.KeepBoth(inputs, actions) + reserved.Count(u => EngineIgnoredWarnings.Add(EngineIgnoredWarnings.ReservedPrefix, u.Key, u.Members()));
                     else if (keepAction != null)
                         result.Changed = actions.Sum(c => EngineCheckConflicts.KeepAction(c, keepAction.Trim()));
                     else
                         result.Changed = inputs.Sum(c => EngineCheckConflicts.KeepOnly(c, relationName)) + actions.Sum(c => offEverywhere ? EngineCheckConflicts.KeepAction(c, null) : 0);
                     if (string.IsNullOrWhiteSpace(EngineProfileHistory.Note))
-                        EngineProfileHistory.Note = keepBoth ? "Keeping both binds" : relationName != null ? "Keeping the input in '" + relationName + "' only"
+                        EngineProfileHistory.Note = keepBoth ? (inputs.Count + actions.Count == 0 ? "Ignoring a warning" : "Keeping both binds") : relationName != null ? "Keeping the input in '" + relationName + "' only"
                             : keepAction != null ? "Keeping one action on the input" : "Switching the conflicting actions off";
                 }
                 if (result.Changed > 0)
@@ -318,7 +320,7 @@ namespace JoyPro.Engine
             // "Show again": the ignored conflicts of these keys, or every ignored conflict (one undo step).
             if (forgetKept)
             {
-                result.Changed = EngineIgnoredWarnings.Forget(new[] { EngineIgnoredWarnings.InputPrefix, EngineIgnoredWarnings.ActionPrefix }, keys.Count > 0 ? keys : null);
+                result.Changed = EngineIgnoredWarnings.Forget(new[] { EngineIgnoredWarnings.InputPrefix, EngineIgnoredWarnings.ActionPrefix, EngineIgnoredWarnings.ReservedPrefix }, keys.Count > 0 ? keys : null);
                 EngineIgnoredWarnings.Prune();
                 if (string.IsNullOrWhiteSpace(EngineProfileHistory.Note))
                     EngineProfileHistory.Note = "Showing ignored warnings again";
@@ -327,7 +329,9 @@ namespace JoyPro.Engine
             List<EngineActionConflict> allActions = EngineCheckConflicts.ActionConflicts(includeKept: true, withTitles: true);
             result.InputConflicts = allInputs.Where(c => listKept ? c.Kept : includeKept || !c.Kept).ToList();
             result.ActionConflicts = allActions.Where(c => listKept ? c.Kept : includeKept || !c.Kept).ToList();
-            result.KeptCount = allInputs.Count(c => c.Kept) + allActions.Count(c => c.Kept);
+            List<EngineReservedInputs.Use> allReserved = EngineReservedInputs.Uses(includeKept: true, warnings: result.Warnings);
+            result.ReservedInputs = allReserved.Where(u => listKept ? u.Kept : includeKept || !u.Kept).ToList();
+            result.KeptCount = allInputs.Count(c => c.Kept) + allActions.Count(c => c.Kept) + allReserved.Count(u => u.Kept);
             result.PlaneNames = result.InputConflicts.Select(c => c.Game + "\u0001" + c.Plane).Concat(result.ActionConflicts.Select(c => c.Game + "\u0001" + c.Plane))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .Select(k => k.Split('\u0001'))

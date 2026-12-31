@@ -116,6 +116,10 @@
     <Compile Include="EngineRelationDuplicates.cs" />
     <Compile Include="EngineCheckConflicts.cs" />
     <Compile Include="EngineIgnoredWarnings.cs" />
+    <Compile Include="EngineReservedInputs.cs" />
+    <Compile Include="EngineReservedImport.cs" />
+    <Compile Include="VoiceAttackFile.cs" />
+    <Compile Include="VJoy\VJoyReserved.cs" />
     <Compile Include="EngineDismissedSuggestions.cs" />
     <Compile Include="EngineRelationDuplicateRules.cs" />
     <Compile Include="EngineRelationDuplicatesCli.cs" />
@@ -173,6 +177,7 @@
     <Compile Include="EngineSetupEvalAudit.cs" />
     <Compile Include="SetupWizard\AircraftGrouping.cs" />
     <Compile Include="SetupWizard\SetupModel.cs" />
+    <Compile Include="SetupWizard\SetupReserved.cs" />
     <Compile Include="SetupWizard\SetupVariants.cs" />
     <Compile Include="SetupWizard\SetupEconomy.cs" />
     <Compile Include="SetupWizard\SetupKeyboard.cs" />
@@ -353,6 +358,10 @@
     <Compile Include="Games\GRebelsSaveOptions.cs" />
     <Compile Include="Games\EliteDangerousIntegration.cs" />
     <Compile Include="Games\FreeSpaceOpenIntegration.cs" />
+    <Compile Include="Games\OpenKneeboardDocument.cs" />
+    <Compile Include="Games\OpenKneeboardIntegration.cs" />
+    <Compile Include="Games\OpenKneeboardProfiles.cs" />
+    <Compile Include="Games\OpenKneeboardReserved.cs" />
     <Compile Include="Games\FreeSpaceOpen\FsoControls.cs" />
     <Compile Include="Games\FreeSpaceOpen\FsoFiles.cs" />
     <Compile Include="Games\FreeSpaceOpen\FsoInstall.cs" />
