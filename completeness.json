@@ -1,25 +1,25 @@
 {
  "gui": {
-  "controls": 1278,
-  "full": 1278,
+  "controls": 1297,
+  "full": 1297,
   "basic": 0,
   "missing": 0,
   "missing_list": [],
   "basic_list": []
  },
  "cli": {
-  "commands": 469,
-  "full": 469,
+  "commands": 478,
+  "full": 478,
   "basic": 0,
   "missing": 0,
   "missing_list": []
  },
- "vm_commands": 900,
- "vm_commands_not_in_axaml": 97,
+ "vm_commands": 916,
+ "vm_commands_not_in_axaml": 102,
  "pages": {
-  "full": 76,
+  "full": 77,
   "skeleton": 0,
-  "generated": 191
+  "generated": 195
  },
  "pages_full": [
   "cli/index.html",
@@ -48,6 +48,7 @@
   "games/msfs2020.html",
   "games/msfs2024.html",
   "games/nuclear-option.html",
+  "games/openkneeboard.html",
   "games/other-games.html",
   "games/project-wingman.html",
   "games/starcitizen.html",
