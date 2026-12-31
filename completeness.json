@@ -1,25 +1,25 @@
 {
  "gui": {
-  "controls": 1297,
-  "full": 1297,
+  "controls": 1335,
+  "full": 1335,
   "basic": 0,
   "missing": 0,
   "missing_list": [],
   "basic_list": []
  },
  "cli": {
-  "commands": 478,
-  "full": 478,
+  "commands": 490,
+  "full": 490,
   "basic": 0,
   "missing": 0,
   "missing_list": []
  },
- "vm_commands": 916,
- "vm_commands_not_in_axaml": 102,
+ "vm_commands": 943,
+ "vm_commands_not_in_axaml": 106,
  "pages": {
-  "full": 77,
+  "full": 78,
   "skeleton": 0,
-  "generated": 195
+  "generated": 201
  },
  "pages_full": [
   "cli/index.html",
@@ -84,6 +84,7 @@
   "gui/start.html",
   "gui/statistics.html",
   "gui/vjoy.html",
+  "gui/voice.html",
   "how-do-i/change-one-button.html",
   "how-do-i/dcs-kneeboard.html",
   "how-do-i/easy-words-and-help.html",
